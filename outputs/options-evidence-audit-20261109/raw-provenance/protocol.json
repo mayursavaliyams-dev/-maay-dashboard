@@ -1,0 +1,37 @@
+{
+  "version": "raw-provenance-v1",
+  "frozenAt": "2026-11-08T19:56:56.8830133Z",
+  "witnesses": "outputs/options-evidence-audit-20261109/master-provenance/run-001/paired-witnesses.json",
+  "priorReport": "outputs/options-evidence-audit-20261109/master-provenance/run-001/report.json",
+  "selector": "inCurrentPaperWindow AND entryOneLotWithin25000",
+  "expectedDistinctObservations": 69,
+  "intendedScope": [
+    "All held NSE_FNO normalized tick gzip files on candidate days",
+    "All warehouse-capture journal files on candidate days",
+    "Dated L0_raw chain and L0_mirror files on candidate days",
+    "Exact depth source rows supporting selected endpoint witnesses"
+  ],
+  "proofFields": [
+    "depthAt",
+    "depthConnection",
+    "connectionId",
+    "connectionEpoch",
+    "packetType",
+    "packetCode",
+    "responseCode",
+    "frameId",
+    "frameSeq",
+    "rawPacket",
+    "rawFrame",
+    "providerBookTime"
+  ],
+  "rules": [
+    "Read originals only; write new audit directory only.",
+    "No runtime imports, feed calls, orders, settings, schedule or restart.",
+    "Full journal bodies inspected only for source/schema/provenance; no body or account contents copied to deliverable.",
+    "Truncated gzip files excluded from recovery; preserve originals.",
+    "Count target ID mentions only as leads, not certified tuple identity.",
+    "If packet/depth provenance unavailable, produce a specification only; no production patch or activation.",
+    "Dhan FULL last-trade time must not be renamed provider book-update time."
+  ]
+}

@@ -1,0 +1,401 @@
+{
+  "status": "HELD_CACHE_Q7_AND_FROZEN_SIGNAL_Q9_ONLY_FRESH_FETCH_WINDOW_BLOCKED",
+  "createdAt": "2026-11-09T07:33:27.176134+00:00",
+  "providerRequests": 0,
+  "q7": {
+    "source": "Already-held normalized Dhan cache, fetched 5 November; not a new provider fetch.",
+    "day": "2026-10-06",
+    "symbol": "HDFCBANK",
+    "side": "CE",
+    "offsetFiles": [
+      {
+        "offset": -3,
+        "rows": 384,
+        "regularRows": 374,
+        "fetchedAt": "2026-11-05T00:24:56.652Z",
+        "path": "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+        "sha256": "65601802b36fd1a02497cc627e0c9ef4c3160bc7568ada97dce9512e270b9c62"
+      },
+      {
+        "offset": -2,
+        "rows": 385,
+        "regularRows": 375,
+        "fetchedAt": "2026-11-05T00:22:34.270Z",
+        "path": "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+        "sha256": "485423b8c866f6ba2c6f2233398410ca5cdb0c08bcdcc0749dc66897bb5c155e"
+      },
+      {
+        "offset": -1,
+        "rows": 385,
+        "regularRows": 375,
+        "fetchedAt": "2026-11-05T00:20:11.998Z",
+        "path": "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+        "sha256": "e7b7dda55879e2313cd69662b57d3bf47e891df6b6bc285c1b772ed3aa6d4961"
+      },
+      {
+        "offset": 0,
+        "rows": 385,
+        "regularRows": 375,
+        "fetchedAt": "2026-11-05T00:19:01.204Z",
+        "path": "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM_2026-10-06_2026-10-06.json.gz",
+        "sha256": "5b42784b84fa2d56183ee36d051eaf283d7527b93e0a030bef310f5f4a2b2ba9"
+      },
+      {
+        "offset": 1,
+        "rows": 385,
+        "regularRows": 375,
+        "fetchedAt": "2026-11-05T00:21:23.112Z",
+        "path": "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+        "sha256": "0738f16c087f6fc3f2817c2664b789ba6053e4fac4f2befe952ee929a31b870e"
+      },
+      {
+        "offset": 2,
+        "rows": 385,
+        "regularRows": 375,
+        "fetchedAt": "2026-11-05T00:23:45.398Z",
+        "path": "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+        "sha256": "76ca97e481af06b07e2667f059ef98d32acc06776233571cf0431f644148813d"
+      },
+      {
+        "offset": 3,
+        "rows": 385,
+        "regularRows": 375,
+        "fetchedAt": "2026-11-05T00:26:07.780Z",
+        "path": "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+        "sha256": "8683336f5d9c4f577e554fadde012c4d56e086f72e02b9e3d5042cd36c9dbeb9"
+      }
+    ],
+    "rawRows": 2694,
+    "regularRows": 2624,
+    "excludedRows": {
+      "atOrAfter1530": 70
+    },
+    "distinctStrikes": 8,
+    "distinctStrikeMinutePairs": 2624,
+    "duplicateStrikeMinutePairs": 0,
+    "extraDuplicateRows": 0,
+    "joinFields": [
+      "fixed request symbol",
+      "fixed request side",
+      "returned strike",
+      "returned timestamp"
+    ],
+    "priceUsedForJoinOrSelection": false,
+    "regularGrid": "375 epoch-second minute labels, 09:15 <= IST timestamp < 15:30 on 6 October.",
+    "holdDefinition": "Hypothetical N-minute elapsed hold requires every label t through t+N inclusive, N+1 labels; terminal label must be <=15:29. All regular-grid starts are primary; entry-present conditioning is reported separately.",
+    "assumptions": [
+      "Provider bar-start versus bar-end convention is unverified; counts are timestamp-label coverage.",
+      "Common rolling MONTH nearest expiry selector is a request-level assumption; no per-bar exact expiry or option Security ID is supplied.",
+      "No forward filling, price continuity join or return-based selection.",
+      "These are hypothetical windows, not actual executed or fully identified trades."
+    ],
+    "coverageTable": [
+      {
+        "strike": 670,
+        "minutesPresent": 14,
+        "gridMinutes": 375,
+        "coveragePct": 3.7333333333333334,
+        "firstIST": "2026-10-06T09:16:00+05:30",
+        "lastIST": "2026-10-06T09:29:00+05:30",
+        "full9": 5,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 1.366120218579235,
+        "entryPresentStarts9": 14,
+        "conditionalCoveragePct9": 35.714285714285715,
+        "full18": 0,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 0.0,
+        "entryPresentStarts18": 14,
+        "conditionalCoveragePct18": 0.0
+      },
+      {
+        "strike": 680,
+        "minutesPresent": 375,
+        "gridMinutes": 375,
+        "coveragePct": 100.0,
+        "firstIST": "2026-10-06T09:15:00+05:30",
+        "lastIST": "2026-10-06T15:29:00+05:30",
+        "full9": 366,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 100.0,
+        "entryPresentStarts9": 366,
+        "conditionalCoveragePct9": 100.0,
+        "full18": 357,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 100.0,
+        "entryPresentStarts18": 357,
+        "conditionalCoveragePct18": 100.0
+      },
+      {
+        "strike": 690,
+        "minutesPresent": 375,
+        "gridMinutes": 375,
+        "coveragePct": 100.0,
+        "firstIST": "2026-10-06T09:15:00+05:30",
+        "lastIST": "2026-10-06T15:29:00+05:30",
+        "full9": 366,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 100.0,
+        "entryPresentStarts9": 366,
+        "conditionalCoveragePct9": 100.0,
+        "full18": 357,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 100.0,
+        "entryPresentStarts18": 357,
+        "conditionalCoveragePct18": 100.0
+      },
+      {
+        "strike": 700,
+        "minutesPresent": 375,
+        "gridMinutes": 375,
+        "coveragePct": 100.0,
+        "firstIST": "2026-10-06T09:15:00+05:30",
+        "lastIST": "2026-10-06T15:29:00+05:30",
+        "full9": 366,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 100.0,
+        "entryPresentStarts9": 366,
+        "conditionalCoveragePct9": 100.0,
+        "full18": 357,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 100.0,
+        "entryPresentStarts18": 357,
+        "conditionalCoveragePct18": 100.0
+      },
+      {
+        "strike": 710,
+        "minutesPresent": 375,
+        "gridMinutes": 375,
+        "coveragePct": 100.0,
+        "firstIST": "2026-10-06T09:15:00+05:30",
+        "lastIST": "2026-10-06T15:29:00+05:30",
+        "full9": 366,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 100.0,
+        "entryPresentStarts9": 366,
+        "conditionalCoveragePct9": 100.0,
+        "full18": 357,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 100.0,
+        "entryPresentStarts18": 357,
+        "conditionalCoveragePct18": 100.0
+      },
+      {
+        "strike": 720,
+        "minutesPresent": 375,
+        "gridMinutes": 375,
+        "coveragePct": 100.0,
+        "firstIST": "2026-10-06T09:15:00+05:30",
+        "lastIST": "2026-10-06T15:29:00+05:30",
+        "full9": 366,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 100.0,
+        "entryPresentStarts9": 366,
+        "conditionalCoveragePct9": 100.0,
+        "full18": 357,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 100.0,
+        "entryPresentStarts18": 357,
+        "conditionalCoveragePct18": 100.0
+      },
+      {
+        "strike": 730,
+        "minutesPresent": 375,
+        "gridMinutes": 375,
+        "coveragePct": 100.0,
+        "firstIST": "2026-10-06T09:15:00+05:30",
+        "lastIST": "2026-10-06T15:29:00+05:30",
+        "full9": 366,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 100.0,
+        "entryPresentStarts9": 366,
+        "conditionalCoveragePct9": 100.0,
+        "full18": 357,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 100.0,
+        "entryPresentStarts18": 357,
+        "conditionalCoveragePct18": 100.0
+      },
+      {
+        "strike": 740,
+        "minutesPresent": 360,
+        "gridMinutes": 375,
+        "coveragePct": 96.0,
+        "firstIST": "2026-10-06T09:30:00+05:30",
+        "lastIST": "2026-10-06T15:29:00+05:30",
+        "full9": 351,
+        "allGridStarts9": 366,
+        "allGridCoveragePct9": 95.90163934426229,
+        "entryPresentStarts9": 351,
+        "conditionalCoveragePct9": 100.0,
+        "full18": 342,
+        "allGridStarts18": 357,
+        "allGridCoveragePct18": 95.7983193277311,
+        "entryPresentStarts18": 342,
+        "conditionalCoveragePct18": 100.0
+      }
+    ],
+    "pooledHolds": {
+      "9": {
+        "full": 2552,
+        "allGridStarts": 2928,
+        "allGridCoveragePct": 87.1584699453552,
+        "entryPresentStarts": 2561,
+        "conditionalCoveragePct": 99.64857477547832
+      },
+      "18": {
+        "full": 2484,
+        "allGridStarts": 2856,
+        "allGridCoveragePct": 86.97478991596638,
+        "entryPresentStarts": 2498,
+        "conditionalCoveragePct": 99.43955164131305
+      }
+    },
+    "certifiedFixedContractOrExecutableCoverageClaimed": false
+  },
+  "q8": {
+    "planned": 5,
+    "attempted": 0,
+    "sent": 0,
+    "httpResponses": 0,
+    "bars": null,
+    "status": "NOT_SENT_WINDOW_BLOCKED",
+    "cases": [
+      {
+        "sequence": 8,
+        "question": "Q8",
+        "key": "ADANIENT:2026-11-02:1793592180000:UP",
+        "day": "2026-11-02",
+        "symbol": "ADANIENT",
+        "securityId": "67873",
+        "offset": null,
+        "outcome": "NOT_SENT_WINDOW_BLOCKED",
+        "httpStatus": null,
+        "fetchedBars": null,
+        "regularSessionBars": null
+      },
+      {
+        "sequence": 9,
+        "question": "Q8",
+        "key": "BAJAJ-AUTO:2026-11-03:1793683620000:UP",
+        "day": "2026-11-03",
+        "symbol": "BAJAJ-AUTO",
+        "securityId": "74838",
+        "offset": null,
+        "outcome": "NOT_SENT_WINDOW_BLOCKED",
+        "httpStatus": null,
+        "fetchedBars": null,
+        "regularSessionBars": null
+      },
+      {
+        "sequence": 10,
+        "question": "Q8",
+        "key": "HDFCBANK:2026-11-04:1793768580000:DOWN",
+        "day": "2026-11-04",
+        "symbol": "HDFCBANK",
+        "securityId": "116883",
+        "offset": null,
+        "outcome": "NOT_SENT_WINDOW_BLOCKED",
+        "httpStatus": null,
+        "fetchedBars": null,
+        "regularSessionBars": null
+      },
+      {
+        "sequence": 11,
+        "question": "Q8",
+        "key": "INFY:2026-11-05:1793852460000:UP",
+        "day": "2026-11-05",
+        "symbol": "INFY",
+        "securityId": "129683",
+        "offset": null,
+        "outcome": "NOT_SENT_WINDOW_BLOCKED",
+        "httpStatus": null,
+        "fetchedBars": null,
+        "regularSessionBars": null
+      },
+      {
+        "sequence": 12,
+        "question": "Q8",
+        "key": "RELIANCE:2026-11-06:1793941020000:UP",
+        "day": "2026-11-06",
+        "symbol": "RELIANCE",
+        "securityId": "144173",
+        "offset": null,
+        "outcome": "NOT_SENT_WINDOW_BLOCKED",
+        "httpStatus": null,
+        "fetchedBars": null,
+        "regularSessionBars": null
+      }
+    ]
+  },
+  "q9": {
+    "rawSignals": 10629,
+    "uniqueSignalIds": 10629,
+    "uniqueSymbols": 217,
+    "before1400": 7894,
+    "atOrAfter1400": 2735,
+    "exactly140000": 0,
+    "uniqueOptionContractsNamedByRawSignals": null,
+    "contractIdentityFieldsInRawSignalSchema": [],
+    "contractCountReason": "Underlying stock signals do not name expiry, strike or exact option identifier. Undefined is not zero.",
+    "candidateMapping": {
+      "method": "Earlier retrospective snapshot-based diagnostic mapping, not a raw signal contract field.",
+      "mappedSignalRows": 10125,
+      "unmappedSignalRows": 504,
+      "distinctLogicalTuples": 2150,
+      "certifiedContractOrTradeCountClaimed": false
+    },
+    "days": [
+      {
+        "day": "2026-11-02",
+        "signals": 2212,
+        "uniqueSymbols": 211,
+        "before1400": 1673,
+        "atOrAfter1400": 539
+      },
+      {
+        "day": "2026-11-03",
+        "signals": 1930,
+        "uniqueSymbols": 214,
+        "before1400": 1371,
+        "atOrAfter1400": 559
+      },
+      {
+        "day": "2026-11-04",
+        "signals": 2156,
+        "uniqueSymbols": 215,
+        "before1400": 1630,
+        "atOrAfter1400": 526
+      },
+      {
+        "day": "2026-11-05",
+        "signals": 2283,
+        "uniqueSymbols": 215,
+        "before1400": 1723,
+        "atOrAfter1400": 560
+      },
+      {
+        "day": "2026-11-06",
+        "signals": 2048,
+        "uniqueSymbols": 213,
+        "before1400": 1497,
+        "atOrAfter1400": 551
+      }
+    ],
+    "oneSideTransitionsExcluded": 2033
+  },
+  "requestOutcomeSource": "outputs\\options-evidence-audit-20261109\\round3-fetch\\result.json",
+  "sourceHashes": {
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+1_2026-10-06_2026-10-06.json.gz": "0738f16c087f6fc3f2817c2664b789ba6053e4fac4f2befe952ee929a31b870e",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+2_2026-10-06_2026-10-06.json.gz": "76ca97e481af06b07e2667f059ef98d32acc06776233571cf0431f644148813d",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+3_2026-10-06_2026-10-06.json.gz": "8683336f5d9c4f577e554fadde012c4d56e086f72e02b9e3d5042cd36c9dbeb9",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-1_2026-10-06_2026-10-06.json.gz": "e7b7dda55879e2313cd69662b57d3bf47e891df6b6bc285c1b772ed3aa6d4961",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-2_2026-10-06_2026-10-06.json.gz": "485423b8c866f6ba2c6f2233398410ca5cdb0c08bcdcc0749dc66897bb5c155e",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-3_2026-10-06_2026-10-06.json.gz": "65601802b36fd1a02497cc627e0c9ef4c3160bc7568ada97dce9512e270b9c62",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM_2026-10-06_2026-10-06.json.gz": "5b42784b84fa2d56183ee36d051eaf283d7527b93e0a030bef310f5f4a2b2ba9",
+    "outputs\\stock-weekly-reports\\2026-11-08T16-17-22-287Z-22532\\replay.json": "cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5",
+    "outputs\\options-evidence-audit-20261109\\run-001\\signals.csv": "020670f464d690db579dc4dcc5c3580fc61e94840e9195cd6eb14279e540cefe",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\result.json": "2dcc52f54e05e3f7f87c238763b4599f852ec7eb65ad7c5e1a99b0c5943434fd"
+  },
+  "sourceHashesUnchanged": true
+}

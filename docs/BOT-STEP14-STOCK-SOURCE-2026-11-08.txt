@@ -1,0 +1,38 @@
+INDIVIDUAL STOCK OPTIONS STEP 14: correct expiry-source attribution
+8 November 2026. Source-label correction only; no index or trading change.
+
+Verified defect
+The Dhan stock adapter returns source:dhan and the selected expiry in chain.expiry. stock-options.buildRecord correctly labeled spot/strike data as Dhan but hardcoded ind.expiry.src to upstox-contract (nearest). An isolated actual-source fixture reproduced this. Read-only held-file analysis found the mismatch in all 13,133 available Nov 2-6 stock-option records: 2,736 / 2,489 / 2,657 / 2,615 / 2,636 respectively, with 208 observed symbols per day. This count does not establish full current F&O coverage or independently verify contract dates.
+
+Installed correction
+stock-options.js now uses dhan-chain.expiry for explicit Dhan input. It does not claim nearest, master origin or API origin because DhanChain.getFull can accept an explicit expiry, and its returned metadata does not distinguish those origins. Explicit Upstox and legacy absent/null/empty source retain the existing label. Unknown explicit sources are labelled chain.expiry (source unverified), not attributed to Upstox. Source-less legacy attribution is backward compatibility, not newly verified provider identity.
+Only ind.expiry.src behavior changes. Expiry values, prices, IV, Greeks, OI/volume, deltas, sweep selection and archive columns remain unchanged. No historical file is rewritten; older records retain their original label when restored. The standalone source spelling is evidence provenance, not a claim of live freshness or authoritative expiry validation.
+
+Installed files
+- stock-options.js: two localized hunks, original line endings and existing dirty work preserved.
+- test/stock-expiry-source.test.js: 425 isolated assertions.
+- docs/155-STOCK-OPTIONS-STRUCTURE-AND-MOMENTS.md: dated addendum; older dated documentation preserved.
+Two originals backed up and exact baselines checked before atomic replacement.
+
+Verification
+Nine installed focused suites: 805 checks passed.
+New source regression425; stock-options29; stock-option-table27; stock-option-movers30; option-flow16; stock-chain23; stock-sweep-universe63; testing-rule156; data-path overrides36.
+The new suite fails36 expected assertions against baseline, and covers Dhan/explicit expiry, Upstox/legacy, unknown or malformed source values, absent expiry, unchanged numeric fields, real zeros, subsequent sweep deltas, future archive writes in temp fixtures and verbatim restore of old labels. Provider calls are injected fake functions; no real broker request occurs.
+Independent review passed425+29+27 checks and proved exact reversal of the two source hunks equals baseline bytes. Two syntax checks and scoped diff check passed. Fourteen protected source/data hashes are unchanged, including all five historical stock archives; three installed hashes match candidates.
+Read-only reconstructed-chain replay across all13,133 held records/447,855 strike rows matches baseline exactly except ind.expiry.src. These are reconstructed fixtures from compact held records, not original raw provider payloads or a historical market revalidation. Full repository, provider endpoints and browser UI checks were not run.
+
+Separate individual-stock Greek findings, not fixed in this step
+- Dhan adapter normalizes IV/delta/gamma/theta/vega; Upstox supplies option_greeks.
+- stock-options.buildRecord keeps IV/delta but drops gamma/theta/vega.
+- Compact archive stores IV, not the other Greeks; restore sets delta null.
+- stock-option-table.chainOf exposes IV but not full Greeks; option-chains UI displays IV.
+- Payoff prefill passes IV, not feed Greeks. payoff-engine independently computes modeled Greeks, with a12% assumed IV when missing/zero and per-leg ivAssumed; its DTE has separate existing assumptions.
+Thus adding fields at one stage would not repair the end-to-end displayed/calculated Greek output. No full Greek feature is claimed. A next stock-only step should define provenance/units and unknown handling across the intended output path before preserving/displaying more vendor fields, without silently filling historical gaps or substituting model values.
+
+Runtime
+GET-only checks17:48:07 IST: health OK, unchanged boot1794092203123, paper mode, execution disabled, liveOrdersPossible false. Source NOT activated; explicit restart approval still required. No restart, orders, credentials, paid/provider calls, account/settings, scheduler/launcher/software changes, historical recovery/rebuild, index source edits, calendar/Muhurat work, commit or push.
+
+Report: docs/BOT-STEP14-STOCK-SOURCE-2026-11-08.txt
+Backups and compact evidence: backups/codex-step14-stock-source-20261108/
+Workspace: C:\Users\Admin\Documents\Codex\2026-11-08\task\step14-stock-source-cycle\
+Useful receipts: held-source-audit.json, installed-held-parity.json, installed-tests.json, installed.json, final-verification.json, runtime-readonly.json, source.patch.

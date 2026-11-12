@@ -352,11 +352,11 @@ function run(argv = [], over = {}) {
   const steps = [];
   const step = (name, fn) => { try { const note = fn(); steps.push({ step: name, ok: true, note: note || null }); } catch (e) { steps.push({ step: name, ok: false, note: e.message }); } };
   if (trading && !over.skipCensus) {
-    step('1 sampled census', () => { const c = CC().census(day, undefined, { bars: 'sampled' }); sw.writeJsonSync(path.join(ROOT, 'data', 'capture-census', `${day}.json`), c); return `2X ${c.summary.baseRate.moves2x}`; });
+    step('1 sampled census', () => { const c = CC().census(day, undefined, { bars: 'sampled' }); CC().publishReport(c, path.join(ROOT, 'data', 'capture-census')); return `2X ${c.summary.baseRate.moves2x}`; });
     if (argv.includes('--fetch-official')) step('2a official fetch', () => { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'official-option-bars.js'), '--days', day, '--fetch', '--max', String(arg('max', 1500))], { cwd: ROOT, encoding: 'utf8', timeout: 90 * 60e3 }); if (r.status !== 0) throw new Error(`official-option-bars exit ${r.status}: ${(r.stderr || '').slice(-200)}`); return 'done'; });
     step('2b official census', () => {
       if (!fs.existsSync(path.join(ROOT, 'bt-data', 'official-opt-1min', `${day}.json.gz`))) return 'skipped: no official option bars for the day (sampled census is used, marked)';
-      const c = CC().census(day, undefined, { bars: 'official' }); sw.writeJsonSync(path.join(ROOT, 'data', 'capture-census', 'official', `${day}.json`), c); return `2X ${c.summary.baseRate.moves2x}`;
+      const c = CC().census(day, undefined, { bars: 'official' }); CC().publishReport(c, path.join(ROOT, 'data', 'capture-census', 'official')); return `2X ${c.summary.baseRate.moves2x}`;
     });
   }
   let ms = null;
@@ -369,7 +369,13 @@ function run(argv = [], over = {}) {
     return `${days.length} day(s)`;
   });
   let fill = null;
-  if (trading) step('4 re-derive + outcomes', () => { fill = fillDay(day, dirs, over.fillOpts || {}); return JSON.stringify({ rederived: fill.rederived, outcomes: fill.outcomes, notes: fill.notes }); });
+  if (trading) step('4 re-derive + outcomes', () => {
+    if (steps.some((s) => !s.ok && (s.step === '1 sampled census' || s.step === '2b official census'))) {
+      throw new Error('CENSUS_NOT_PUBLISHED: outcomes left unchanged after census publication failure');
+    }
+    fill = fillDay(day, dirs, over.fillOpts || {});
+    return JSON.stringify({ rederived: fill.rederived, outcomes: fill.outcomes, notes: fill.notes });
+  });
   let ev = null;
   step('5 evaluate', () => {
     ev = evaluateAll(day, dirs, { iter, ...(over.evalOpts || {}) });
@@ -389,6 +395,10 @@ function run(argv = [], over = {}) {
   return { day, trading, steps, fill, ev, weekly };
 }
 
-if (require.main === module) run(process.argv.slice(2));
+if (require.main === module) {
+  const result = run(process.argv.slice(2));
+  // Keep independent steps running, but let schedulers detect any failed step.
+  if (result.steps.some((step) => !step.ok)) process.exitCode = 1;
+}
 
 module.exports = { run, fillDay, evaluate2x, evaluateH4, evaluateAll, h4DayData, isoWeek, weeklyReport, defaultDirs, CLASS };

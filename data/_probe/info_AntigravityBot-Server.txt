@@ -1,0 +1,6 @@
+﻿TaskName   : AntigravityBot-Server
+TaskPath   : \
+State      : Ready  (Ready=enabled-and-armed, Disabled=off)
+LastRun    : 11/07/2026 19:34:06
+LastResult : 0
+NextRun    : 

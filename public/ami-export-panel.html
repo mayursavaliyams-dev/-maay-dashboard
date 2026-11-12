@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AmiBroker Export — LIVE_DASHBOARD signals + 5-min data | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  /* Page-local layout only; colours come from tokens.css. */
+  body { background: var(--bg); color: var(--text); margin: 0; }
+  .aep-top { display: flex; align-items: center; gap: 14px; padding: 10px 16px;
+    border-bottom: 1px solid var(--panel2); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+  .aep-top .logo { font-weight: 800; color: var(--amber); letter-spacing: 2px; }
+  .aep-top h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .aep-top .grow { flex: 1; }
+  .aep-badge { font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 3px 9px; border-radius: 4px;
+    color: #04110f; background: var(--green); }
+  .aep-badge.stale { color: var(--text); background: var(--amber); }
+  .aep-badge.off { color: var(--text); background: var(--panel2); }
+  .aep-state { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.err { background: var(--red); } .dot.warn { background: var(--amber); }
+
+  .aep-banner { display: flex; gap: 10px; align-items: center; padding: 7px 16px;
+    background: var(--panel2); border-bottom: 1px solid var(--panel); font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .aep-banner .tag { color: var(--amber); font-weight: 700; }
+
+  .aep-grid { display: grid; gap: 1px; background: var(--panel);
+    grid-template-columns: 1fr 340px;
+    grid-template-rows: minmax(300px,1.3fr) auto; height: calc(100vh - 150px); }
+  .aep-panel { background: var(--panel); padding: 12px 14px; overflow: auto; display: flex; flex-direction: column; min-height: 0; }
+  .aep-panel h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  .aep-panel h2 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  #aepChart { flex: 1; min-height: 0; width: 100%; }
+  #aepChartPanel { grid-column: 1; grid-row: 1; }
+  #aepSidePanel { grid-column: 2; grid-row: 1 / 3; overflow: auto; }
+  #aepTracePanel { grid-column: 1; grid-row: 2; max-height: 210px; }
+
+  .aep-symbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .aep-symbar input, .aep-symbar select { background: var(--panel); color: var(--text);
+    border: 1px solid var(--panel2); padding: 4px 8px; border-radius: 4px; font-size: 13px; }
+  .aep-symbar input { width: 180px; font-variant-numeric: tabular-nums; }
+  .aep-symbar .meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .aep-legend { display: flex; gap: 12px; font-size: 12px; margin: 4px 2px; flex-wrap: wrap; }
+  .aep-legend .sw { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+
+  .aep-kpis { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .aep-kpi { background: var(--panel2); border-radius: 5px; padding: 7px 11px; min-width: 84px; }
+  .aep-kpi .k { font-size: 10px; font-weight: 700; letter-spacing: .5px; color: var(--muted); }
+  .aep-kpi .v { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .aep-kpi .v .up { color: var(--green); } .aep-kpi .v .dn { color: var(--red); }
+
+  .aep-dirstats { display: flex; gap: 8px; margin-bottom: 10px; }
+  .aep-dirstats .d { flex: 1; text-align: center; padding: 6px; border-radius: 5px; background: var(--panel2); }
+  .aep-dirstats .d .n { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .aep-dirstats .d .l { font-size: 10px; color: var(--muted); letter-spacing: .5px; }
+  .d.up .n { color: var(--green); } .d.dn .n { color: var(--red); }
+
+  .aep-filter { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .aep-filter select, .aep-filter input { background: var(--panel); color: var(--text);
+    border: 1px solid var(--panel2); padding: 4px 7px; border-radius: 4px; font-size: 12px; }
+  .aep-filter input { width: 140px; }
+
+  table.aep-signals { border-collapse: collapse; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
+  table.aep-signals th, table.aep-signals td { text-align: right; padding: 3px 7px; border-bottom: 1px solid var(--panel2); white-space: nowrap; }
+  table.aep-signals th { color: var(--muted); position: sticky; top: 0; background: var(--panel); }
+  table.aep-signals td.lbl, table.aep-signals th.lbl { text-align: left; }
+  .sig-up { color: var(--green); font-weight: 700; } .sig-dn { color: var(--red); font-weight: 700; }
+  .st0 { color: var(--muted); } .st1 { color: var(--amber); } .st2 { color: var(--blue); }
+
+  table.aep-trace { border-collapse: collapse; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
+  table.aep-trace th, table.aep-trace td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--panel2); white-space: nowrap; }
+  table.aep-trace th { color: var(--muted); position: sticky; top: 0; background: var(--panel2); }
+  table.aep-trace td.muted { color: var(--muted); }
+
+  .aep-foot { padding: 6px 16px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--panel); background: var(--panel); }
+  .aep-foot code { color: var(--amber); }
+</style>
+</head>
+<body>
+  <header class="aep-top">
+    <span class="logo">AMI</span>
+    <h1>AmiBroker Export — LIVE_DASHBOARD signals + 5-min data</h1>
+    <div class="grow"></div>
+    <span id="aepBadge" class="aep-badge off">EXPORT</span>
+    <span id="aepState" class="aep-state"><span class="dot warn"></span>loading…</span>
+  </header>
+
+  <section class="aep-banner" id="aepBanner">
+    <span>Reading AmiBroker's OWN AFL export in <code id="aepDir" class="tag">…</code> — this is what its dashboard writes,
+    <span class="tag">as-of the file date</span>, flagged stale when it isn't today. Read-only; no orders, no writes.</span>
+  </section>
+
+  <main class="aep-grid">
+    <section class="aep-panel" id="aepChartPanel">
+      <h2>5-min bars + EMA <small id="aepChartMeta">loading…</small></h2>
+      <div class="aep-symbar">
+        <input id="aepSym" list="aepSymList" value="RELIANCE" spellcheck="false"
+               placeholder="AmiBroker symbol e.g. RELIANCE / NSE_NIFTY1!" />
+        <datalist id="aepSymList"></datalist>
+        <button id="aepLoad" class="aep-badge off" style="border:0;cursor:pointer">Load</button>
+        <select id="aepLimit">
+          <option value="120">120 bars</option>
+          <option value="400" selected>400 bars</option>
+          <option value="800">800 bars</option>
+        </select>
+        <span id="aepMeta" class="meta"></span>
+      </div>
+      <div class="aep-legend">
+        <span><span class="sw" style="background:var(--amber)"></span>Close</span>
+        <span><span class="sw" style="background:var(--green)"></span>EMA 9</span>
+        <span><span class="sw" style="background:#5b9cff"></span>EMA 21</span>
+        <span><span class="sw" style="background:#e879f9"></span>EMA 50</span>
+        <span><span class="sw" style="background:var(--muted)"></span>EMA 200</span>
+      </div>
+      <div id="aepChart"></div>
+    </section>
+
+    <section class="aep-panel" id="aepSidePanel">
+      <h2>LIVE_DASHBOARD signals <small id="aepSigMeta">loading…</small></h2>
+      <div class="aep-kpis" id="aepKpis"></div>
+      <div class="aep-dirstats" id="aepDirStats"></div>
+      <div class="aep-filter">
+        <select id="aepFDir"><option value="">all direction</option><option value="1">up (+1)</option><option value="-1">down (−1)</option></select>
+        <select id="aepFTf"><option value="">all TF</option></select>
+        <select id="aepFSt"><option value="">all status</option></select>
+        <input id="aepFq" placeholder="filter symbol…" />
+      </div>
+      <table class="aep-signals">
+        <thead><tr><th class="lbl">sym</th><th>tf</th><th>dir</th><th>entry</th><th>sl</th><th>tg</th><th>last</th><th>chg%</th><th>bars</th><th>st</th></tr></thead>
+        <tbody id="aepSigBody"></tbody>
+      </table>
+    </section>
+
+    <section class="aep-panel" id="aepTracePanel">
+      <h2>Trace <small>each candle fetch · sym · bars · span · EMA9/200 vs close · stale flagged</small></h2>
+      <table class="aep-trace">
+        <thead><tr><th>time</th><th>sym</th><th>bars</th><th>span</th><th>close</th><th>ema9</th><th>ema200</th><th>stale</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="aep-foot">
+    Data source: <code>Documents\ami_export</code> written by AmiBroker's LIVE_DASHBOARD.afl ·
+    routes <code>/api/ami-export-panel/summary</code> + <code>/candle</code> ·
+    read-only — this page places no orders and writes nothing.
+  </footer>
+
+  <script src="/js/lightweight-charts.js"></script>
+  <script src="/js/ami-export-panel.js"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

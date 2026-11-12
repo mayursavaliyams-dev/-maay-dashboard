@@ -1,0 +1,26 @@
+{
+  "created": {
+    "operation": "create_library_file",
+    "status": "succeeded",
+    "path": "/FNO-option-evidence-audit-2026-11-09.zip",
+    "file_id": "file_00000000c1fc81f787f34cea76488731",
+    "library_file_id": "libfile_fde3_f-f7e3fb3cf8d48191b56b27a3723bb16d_f9adc66b11d4819184533e7bf2e90dfb",
+    "file_name": "FNO-option-evidence-audit-2026-11-09.zip",
+    "current_version_number": 0,
+    "restored_from_version_number": null,
+    "xattrs": [
+      {
+        "name": "user.library-file-version",
+        "value": "0"
+      }
+    ],
+    "directory_id": "personal-root:v1",
+    "mime_type": "application/zip",
+    "library_artifact_type": "report",
+    "file_size_bytes": 2338950,
+    "external_connectors_accessed": false
+  },
+  "localFile": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\FNO-option-evidence-audit-2026-11-09.zip",
+  "localXattrsApplied": false,
+  "metadataFailure": "Windows Python has no os.setxattr; preserved returned identity here. Upload itself succeeded."
+}

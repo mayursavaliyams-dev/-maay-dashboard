@@ -48,6 +48,7 @@
  *   the reconcile reference (`wsReconcile`).
  */
 
+const SESSION = require('./session');
 const MIN_MS = 60e3;
 const DAY_MIN = 1440;
 
@@ -109,16 +110,23 @@ function sortDedupe(bars) {
  *   full  n === tf
  *   v     sum of volumes, or null if any constituent volume is null
  */
-function aggregate(bars1m, tf, cfg) {
+function aggregate(bars1m, tf, cfg, segment = 'NSE_FNO', calendar) {
   if (!Number.isInteger(tf) || tf <= 0) throw new Error(`aggregate: bad timeframe ${tf}`);
-  const { openMin, closeMin } = cfg._derived;
+  const bounds = new Map();
   const out = [];
   let cur = null, prevSlot = null, prevDay = null;
   for (const b of sortDedupe(bars1m || [])) {
     const { minOfDay, day } = istParts(b.t, cfg);
+    if (!bounds.has(day)) bounds.set(day, SESSION.forDay(day, cfg, calendar, segment));
+    const span = bounds.get(day), { openMin, closeMin } = span;
+    // Preserve configured historical aggregation for research years without a
+    // full calendar; it does not establish live trading/finality permission.
+    if ((span.unsupported && !span.historicalBoundsOnly) || (span.special && !span.tradingDay)) continue;
     if (minOfDay < openMin || minOfDay >= closeMin) continue;
     const slot = Math.floor((minOfDay - openMin) / tf);
     const t = istMs(day, openMin + slot * tf, cfg);
+    // A short special-session tail never becomes a full higher-timeframe candle. Raw1m stays intact.
+    if (span.special && t + tf * MIN_MS > istMs(day, closeMin, cfg)) continue;
     if (!cur || cur.t !== t) {
       /* gapBefore (docs/199 X7): the previous slot of the SAME day has no minute at all, or
          the day's first bar is not the 09:15 slot. The EMA would step straight across the
@@ -168,6 +176,7 @@ function finalAt(builder, tf, barT, nowMs, opts = {}) {
   if (!builder || typeof builder.build !== 'function') return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: 'no exchange 1-minute builder for this symbol' };
   /* T83: the WebSocket layer first; null = it does not cover this bar → the REST door below decides it */
   if (opts.ws && typeof builder.wsFinal === 'function') { const r = liveFinalAt(builder, tf, barT, nowMs, opts); if (r) return r; }
+  if (!SESSION.validSlot(tf, barT, builder.cfg, builder.segment, builder.calendar)) return { state: 'WAIT', reason: 'OUTSIDE SESSION', detail: 'Not a complete aligned slot of this special session' };
   const end = barT + tf * MIN_MS;
   if (!(nowMs >= end + builder.cfg.candles.finalizeLagSec * 1000)) return { state: 'WAIT', reason: 'CANDLE NOT FINAL', detail: `the bar ends at ${new Date(end).toISOString()} + ${builder.cfg.candles.finalizeLagSec} s finalize lag` };
   const bars = builder.build(tf, nowMs);
@@ -197,7 +206,7 @@ function liveFinalAt(builder, tf, barT, nowMs, opts) {
   const w = builder.wsFinal(tf, barT, nowMs, opts);
   if (w.state === 'UNCOVERED') return null;
   if (w.state === 'WAIT') return { state: 'WAIT', reason: w.reason, detail: w.detail, src: 'ws' };
-  const cfg = builder.cfg, day = istParts(barT, cfg).day, open = istMs(day, cfg._derived.openMin, cfg);
+  const cfg = builder.cfg, day = istParts(barT, cfg).day, open = istMs(day, SESSION.forDay(day, cfg, builder.calendar, builder.segment).openMin, cfg);
   const all = builder.build(tf, nowMs);
   if (!builder._liveHist) builder._liveHist = new Map();
   let H = builder._liveHist.get(tf);
@@ -282,9 +291,11 @@ function archiveTfs(cfg) {
  * bars per timeframe.
  */
 class CandleBuilder {
-  constructor(cfg, symbol = '') {
+  constructor(cfg, symbol = '', segment = 'NSE_FNO', calendar) {
     this.cfg = cfg;
     this.symbol = symbol;
+    this.segment = segment;
+    this.calendar = calendar;
     this._bars = new Map();          // t → bar
     this._cum = null;                // { day, value, minute } last cumulative day volume seen
     this._minuteStartCum = new Map(); // minute t → cumulative volume at its first tick (or null)
@@ -346,7 +357,8 @@ class CandleBuilder {
     W.lastCum = c; W.lastLtp = price; W.lastExch = tx;
     const t = Math.floor(tx / MIN_MS) * MIN_MS;
     const { day, minOfDay } = istParts(t, this.cfg);
-    if (minOfDay < this.cfg._derived.openMin || minOfDay >= this.cfg._derived.closeMin) { W.stats.ignored++; return 'ignored'; }
+    const span = SESSION.forDay(day, this.cfg, this.calendar, this.segment);
+    if (span.unsupported || (span.special && !span.tradingDay) || minOfDay < span.openMin || minOfDay >= span.closeMin) { W.stats.ignored++; return 'ignored'; }
     this._wsDay(istParts(tr, this.cfg).day);
     if (day !== W.day) { W.stats.ignored++; return 'ignored'; }
     const b = W.min.get(t);
@@ -390,6 +402,7 @@ class CandleBuilder {
    * frozen: asked again, the same object comes back, whatever arrived since.
    */
   wsFinal(tf, slotT, nowMs, opts = {}) {
+    if (!SESSION.validSlot(tf, slotT, this.cfg, this.segment, this.calendar)) return { state: 'WAIT', reason: 'OUTSIDE SESSION', detail: 'Not a complete aligned slot of this special session' };
     const W = this._ws, key = `${tf}|${slotT}`;
     const done = W.fin.get(key);
     if (done) return done;
@@ -404,7 +417,7 @@ class CandleBuilder {
       for (let t = slotT; t < end; t += MIN_MS) { const b = W.min.get(t); if (b) mins.push(b); }
       if (!mins.length) rec = { state: 'NO_TRADE', t: slotT, tf, untraded: true, src: 'ws' };
       else {
-        const a = aggregate(mins, tf, this.cfg)[0];
+        const a = aggregate(mins, tf, this.cfg, this.segment, this.calendar)[0];
         const bar = { ...a, gapBefore: false, src: 'ws', untradedMinutes: tf - a.n, ticks: mins.reduce((s, m) => s + m.ticks, 0) };
         rec = { state: 'FINAL', t: slotT, tf, bar: Object.freeze(bar), src: 'ws' };
       }
@@ -418,7 +431,8 @@ class CandleBuilder {
   }
   /** Every `tf` slot of today answered since the last call, in order (the option bars' minute job). */
   wsAdvance(tf, nowMs, opts = {}) {
-    const day = istParts(nowMs, this.cfg).day, open = istMs(day, this.cfg._derived.openMin, this.cfg), close = istMs(day, this.cfg._derived.closeMin, this.cfg);
+    const day = istParts(nowMs, this.cfg).day, span = SESSION.forDay(day, this.cfg, this.calendar, this.segment);
+    const open = istMs(day, span.openMin, this.cfg), close = istMs(day, span.closeMin, this.cfg);
     let p = this._ws.ptr.get(tf);
     if (!p || p.day !== day) { p = { day, next: open }; this._ws.ptr.set(tf, p); }
     const out = [];
@@ -434,7 +448,8 @@ class CandleBuilder {
   wsAnswers(tf, day, nowMs = null) {
     const out = [];
     if (this.wsCache === false) {
-      const open = istMs(day, this.cfg._derived.openMin, this.cfg), close = istMs(day, this.cfg._derived.closeMin, this.cfg), now = nowMs === null ? Date.now() : nowMs;
+      const span = SESSION.forDay(day, this.cfg, this.calendar, this.segment);
+      const open = istMs(day, span.openMin, this.cfg), close = istMs(day, span.closeMin, this.cfg), now = nowMs === null ? Date.now() : nowMs;
       for (let s = open; s + tf * MIN_MS <= close && s + tf * MIN_MS + this._wsGrace() <= now; s += tf * MIN_MS) { const r = this.wsFinal(tf, s, now); if (r.state !== 'WAIT') out.push(r); }
       return out;
     }
@@ -451,7 +466,7 @@ class CandleBuilder {
   wsReconcile(tf, day, rows = null, { tick = 0.05, volPct = 2, lastMin = null, now = null } = {}) {
     const off = rows ? fromDhanRows(rows).bars : this.bars1m().filter((b) => b.src === 'rest');
     const ofDay = off.filter((b) => istParts(b.t, this.cfg).day === day);
-    const offBars = new Map(aggregate(ofDay, tf, this.cfg).map((b) => [b.t, b]));
+    const offBars = new Map(aggregate(ofDay, tf, this.cfg, this.segment, this.calendar).map((b) => [b.t, b]));
     const lastOff = ofDay.length ? ofDay[ofDay.length - 1].t : null;
     const out = [];
     const pick = (b) => (b ? { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v ?? null, n: b.n } : null);
@@ -553,7 +568,8 @@ class CandleBuilder {
     if (t0 === null || !(price > 0)) { this.stats.tickIgnored++; return; }
     const t = Math.floor(t0 / MIN_MS) * MIN_MS;
     const { day, minOfDay } = istParts(t, this.cfg);
-    if (minOfDay < this.cfg._derived.openMin || minOfDay >= this.cfg._derived.closeMin) { this.stats.tickIgnored++; return; }
+    const span = SESSION.forDay(day, this.cfg, this.calendar, this.segment);
+    if (span.unsupported || (span.special && !span.tradingDay) || minOfDay < span.openMin || minOfDay >= span.closeMin) { this.stats.tickIgnored++; return; }
     const cum = num(dayVolume);
     const prev = this._cum && this._cum.day === day ? this._cum : null;
 
@@ -613,7 +629,7 @@ class CandleBuilder {
         const cap = this.cfg.candles.maxBarsPerTf;
         const firstKept = arch.length ? arch[arch.length - 1].t : -Infinity;
         /* only exchange (REST) minutes are folded into EMA history; quote samples never are */
-        for (const b of aggregate(dayBars.filter((x) => x.src !== 'tick'), tf, this.cfg)) if (b.t > firstKept) arch.push(b);
+        for (const b of aggregate(dayBars.filter((x) => x.src !== 'tick'), tf, this.cfg, this.segment, this.calendar)) if (b.t > firstKept) arch.push(b);
         if (arch.length > cap) arch.splice(0, arch.length - cap);
       }
       for (const b of dayBars) { this._bars.delete(b.t); this._minuteStartCum.delete(b.t); }
@@ -639,7 +655,7 @@ class CandleBuilder {
     const ver = this._ver || 0;
     let c = this._memo && this._memo.get(tf);
     if (!c || c.ver !== ver) {
-      const live = aggregate(this.bars1m(), tf, this.cfg);
+      const live = aggregate(this.bars1m(), tf, this.cfg, this.segment, this.calendar);
       const arch = this._archive.get(tf) || [];
       const firstLive = live.length ? live[0].t : Infinity;
       c = { ver, bars: arch.filter((b) => b.t < firstLive).concat(live) };

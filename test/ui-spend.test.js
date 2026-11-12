@@ -113,4 +113,15 @@ const BODY = { ok: true, month: '2026-10', today: '2026-10-12', budgetInr: 4500,
   ok(/UNDER 70%/.test(S.badge(LIVE)) && /\/api\/api-spend · 2026-10 · Estimated prices/.test(S.foot(LIVE)), 'live: pill = backend level (UNDER 70%); footer month + evidence grade');
 }
 
+// ── 2026-11-03 fixed-plan card: capEnabled:false → neutral "FIXED ₹499/mo" pill, no 70/90/100 meter ──
+{
+  const FP = { ...BODY, capEnabled: false };
+  ok(S.badge(FP).includes('FIXED ₹499/mo'), 'capEnabled:false → pill "FIXED ₹499/mo", not a 70/90/100 level');
+  ok(!S.badge({ ...FP, level: '100' }).includes('BLOCKED'), 'even at level 100 the fixed pill does not say BLOCKED');
+  const h = S.html(FP, NOW);
+  ok(h.includes('reference') && h.includes('₹499/mo') && !h.includes('class="meter'), 'fixed card: reference wording + "₹499/mo", no blocking meter');
+  ok(!h.includes('of ₹4,500') && !h.includes('of budget'), 'fixed card never shows "% of ₹4,500"');
+  ok(S.badge(BODY).includes('UNDER 70%'), 'a metered body (no capEnabled) still shows the 70/90/100 state (backward-compat)');
+}
+
 console.log(`\nui-spend: ${pass} passed`);

@@ -1,0 +1,34 @@
+INDIVIDUAL STOCK OPTIONS STEP 16: expose broker Greeks in the existing detail UI
+8 November 2026. Static stock UI only; no backend restart.
+
+Delivered
+The existing /option-chains.html stock detail drawer now has a separate nine-column CALL/PUT Delta, Gamma, Theta and Vega table. The original price/OI/IV table is unchanged. English and Gujarati descriptions show recognized provider, per-field source, local response-processing receipt time, unavailable provider observation time, and provider-native units that have not been normalized or verified. No lot conversion is applied.
+True zero, signed theta/delta and tiny nonzero gamma survive display. Small numbers may use scientific notation; hover exposes the exact supplied number. Missing or malformed values stay unavailable, not zero. Values whose source cannot be verified carry a visible question mark. Explicit modeled/unresolved chain, provenance, leg or per-field markers suppress values instead of masquerading as broker Greeks. No model substitution or new provider request was added.
+The Greek table is independently scrollable horizontally on narrow screens, labelled and keyboard-focusable. Gujarati and English instructions explain reaching the PUT columns. It adds no internal vertical scrolling.
+Older backend responses or archives without Greek fields/provenance display an explicit unavailable/not-recorded explanation. Sweep time is never substituted for receipt time, and receipt time is never called market observation time or proof of freshness.
+
+Related confirmed drawer defect
+The baseline actual inline drawer code allowed a delayed first-stock response to append its chain under a later-selected stock title. A synthetic baseline-source test reproduced two chains under the newer title. A small monotonically increasing request identity now ignores obsolete responses/errors and invalidates a pending response on Close/Escape. This protects the new Greek data from appearing under the wrong selected stock. Existing history fetch and chart teardown behavior otherwise remain unchanged.
+
+Files
+- public/option-chains.html: scoped script inclusion, three local styling rules, Greek section insertion, request identity guard.
+- public/js/stock-option-greeks-view.js: new pure bilingual renderer, no network, storage, timer or model logic.
+- test/stock-greek-ui.test.js: new renderer and actual inline drawer regression suite.
+- docs/155-STOCK-OPTIONS-STRUCTURE-AND-MOMENTS.md: dated contract addendum.
+Two original files backed up; two new files added. All 19 baselines matched before atomic installation; prior dirty work and line endings were retained.
+
+Verification
+Seven focused candidate and installed suites passed, 1,674 checks: new stock Greek UI790; stock Greek preservation592; stock-option-table27; stock-options29; option-chain-timing-news44; testing-rule156; data-path overrides36. Three syntax checks and scoped diff check passed. Independent reviewer reran790 checks and approved after an explicit per-field model-marker guard was added.
+The broad ui-shell suite was attempted, NOT passed. It fails identically on baseline, candidate and installed source because three unrelated existing pages are absent from the navigation list: ami-export-panel.html, dhan-live-options.html, index-diagram.html. That debt was not changed or suppressed. A full repository suite was not run.
+Headless existing Edge/puppeteer fixture QA passed52 assertions for both candidate and installed bytes, with zero page exceptions. It covered1440px/390px English/Gujarati rendering, actual mobile horizontal scrolling, old/missing/modelled/Upstox responses, Close/Escape, repeated opens, delayed response after a new selection or dismissal, failed chain, Back/Forward and retained chart disposal. Twelve repeated opens left one mounted chart, not an accumulating set. Four screenshots per run were saved; desktop and Gujarati mobile screenshots were visually inspected.
+Every fixture page request was intercepted and fulfilled from synthetic data/local static files:141 GET requests per run, no other method or origin. The chart and unrelated shell/vendor scripts were deliberately stubbed. Thus these checks validate the stock page flow/rendering, not full shared-shell integration, actual market feeds, freshness or broker coverage. No synthetic value was published to a production data file.
+All17 protected file hashes remain unchanged, including Step15 backend sources, all five historical stock archives, server, payoff/execution code, navigation/fit and universe/config. All four installed hashes match the tested candidate.
+
+Availability and runtime
+At18:17:53 IST, GET-only checks confirmed /option-chains.html and its new helper return200 with bytes exactly matching the installed files. Static UI is therefore available on the next page load without a restart. Backend Greek preservation from Step15 is still not activated in the running process; old responses can correctly show unavailable fields. This report does not claim newly visible live Greek coverage.
+Health status ok; unchanged boot1794092203123; paper true; execution enabled false; liveOrdersPossible false. No process restart/reload, orders, provider/paid calls, credentials, account/settings, schedules, launcher/software, production data/report rebuild/recovery, payoff model, index or Muhurat changes, commit or push occurred. No edit lock remains.
+
+Report: docs/BOT-STEP16-STOCK-GREEK-UI-2026-11-08.txt
+Backups/compact evidence: backups/codex-step16-stock-greek-ui-20261108/
+Workspace: C:\Users\Admin\Documents\Codex\2026-11-08\task\step16-stock-greek-ui-cycle\
+Key evidence: baseline-proof.log, candidate-tests.json, installed-tests.json, baseline/installed UI-shell logs, installed-browser/summary.json and screenshots, installed.json, final-verification.json, runtime-readonly.json, source.patch.

@@ -1,0 +1,88 @@
+{
+  "version": "stock-weekly-report-v1",
+  "startedAt": "2026-11-08T16:17:22.287Z",
+  "runId": "2026-11-08T16-17-22-287Z-22532",
+  "pid": 22532,
+  "status": "COMPLETE",
+  "days": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06"
+  ],
+  "fingerprint": "e6f66df7d8b822081c5788fcd6cbd1c1ac2111c86e2ba6f71417a408a067a498",
+  "healthChecks": [
+    {
+      "checkedAt": "2026-11-08T16:17:33.707Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 1661
+    },
+    {
+      "checkedAt": "2026-11-08T16:18:36.638Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 1724
+    },
+    {
+      "checkedAt": "2026-11-08T16:19:52.349Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 1800
+    },
+    {
+      "checkedAt": "2026-11-08T16:21:11.256Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 1879
+    },
+    {
+      "checkedAt": "2026-11-08T16:22:15.014Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 1943
+    },
+    {
+      "checkedAt": "2026-11-08T16:23:17.376Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 2005
+    },
+    {
+      "checkedAt": "2026-11-08T16:24:40.707Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 2088
+    },
+    {
+      "checkedAt": "2026-11-08T16:24:40.848Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794152992449,
+      "bootTime": "2026-11-08T15:49:52.449Z",
+      "uptimeSec": 2088
+    }
+  ],
+  "completedSymbols": 218,
+  "totalSymbols": 218,
+  "lastSymbol": "ZYDUSLIFE",
+  "updatedAt": "2026-11-08T16:24:40.705Z",
+  "reportStatus": "PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE",
+  "finishedAt": "2026-11-08T16:24:41.002Z",
+  "report": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\2026-11-08T16-17-22-287Z-22532"
+}

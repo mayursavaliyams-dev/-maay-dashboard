@@ -1,0 +1,404 @@
+{
+  "_readme": [
+    "Categories for the silent catches in server.js. docs/094.",
+    "",
+    "This is a SIDECAR, not source annotation. Adding 79 comments to server.js would",
+    "be a large diff with no behaviour change to a file whose dependency mechanism is",
+    "construction order — churn with a risk attached. Keeping the categories as data",
+    "also enforces the rule the triage was written under: categorising a catch and",
+    "changing it are two different commits, and this file cannot change behaviour.",
+    "",
+    "EXPECTED-OPTIONAL  the failure is a normal state and the fallback IS the design.",
+    "                   A price read that falls back to the cached value is not hiding",
+    "                   anything: the cache is the answer when the feed is quiet.",
+    "LOGGED             it should say something and currently does not. These are the",
+    "                   ones worth changing, and every one of them is a place where a",
+    "                   persisted state silently reverts to a default.",
+    "TODO-TRIAGE        not decided. The default. An unexamined catch has not been",
+    "                   judged safe.",
+    "",
+    "Keyed by FINGERPRINT — the catch line plus its preceding non-empty line, hashed.",
+    "A catch that MOVES keeps its category; one that CHANGES loses it and is reported",
+    "as DRIFT. Line numbers rot: adding code above a catch used to hand it another catch's category, silently."
+  ],
+  "baseCommit": "91a318e (fingerprints; line numbers no longer used as identity)",
+  "categories": {
+    "EXPECTED-OPTIONAL": {
+      "priceReadWithCachedFallback": {
+        "why": "reads a live quote and keeps the previous value when the feed is quiet or refuses. The cached value IS the answer; the comments at 1648, 3267 and 4598 already say so.",
+        "keys": [
+          "ca32f1766efb#0",
+          "015e7f7e598b#0",
+          "002d39d6bf76#0",
+          "0734416e0eec#0",
+          "0ad129c6b125#0",
+          "039dbb3a948a#0"
+        ]
+      },
+      "optionalEngineStatus": {
+        "why": "reads a status field from an engine that may be off, unbuilt, or mid-restart. An engine that is not running has no status, and that is a fact rather than a failure. Added 2026-09-08: _positionsBookAll() is the one place that now answers \"which engines hold positions?\" for the risk state, /api/positions-book and the broker reconciler. It wraps every source in this helper on purpose — an engine that is off, not yet constructed, or throwing contributes null, and positions-book reads null as \"no positions from this engine\" rather than failing the whole book. The book is a READ path; what stops a missing engine becoming permission is the risk layer being fail-closed downstream, not this catch.",
+        "keys": [
+          "ecc568fffc77#0",
+          "338aeab7587e#0",
+          "30d33c3e49f4#0",
+          "1b431205cc69#0",
+          "192390dce322#0",
+          "ebee0c92d876#0",
+          "ca77d9bbed70#0",
+          "36bcdc5e6516#0",
+          "64627f70ff15#0",
+          "8f5d7fdfbbc8#0",
+          "2e657f80dcb4#0",
+          "f5c9831a7216#0",
+          "d61d17b3128a#0",
+          "d796ff904cb3#0",
+          "36bcdc5e6516#1",
+          "3454a011e194#0",
+          "1ebd8fd7b490#0",
+          "bd429c5f8c20#0"
+        ]
+      },
+      "derivedDataWithDocumentedFallback": {
+        "why": "a derivation whose fallback is stated beside it — previous day, default DTE, default step.",
+        "keys": [
+          "c146211b3718#1",
+          "ee1876a3cf5b#0",
+          "bfae92a36049#0",
+          "8b2c18c01559#0",
+          "8b2c18c01559#1",
+          "769f79f2487a#0",
+          "d7d8973996cd#0",
+          "c146211b3718#0"
+        ]
+      },
+      "crashGuardOwnLog": {
+        "why": "server.js:70 writes the crash log from inside the crash handler. A failure here must not throw, or the process loses the original error to a second one about logging it.",
+        "keys": [
+          "9cc81e07e175#0"
+        ]
+      },
+      "monitorLoopGuard": {
+        "why": "the outer guard of the Dhan token-expiry check that runs on a 60-second interval. It only prints a console banner; one bad tick must never throw out of setInterval and stop the check for the rest of the process. The inner Telegram send it once also wrapped was removed on 2026-09-14, which is why this catch has a new fingerprint.",
+        "keys": [
+          "da0048f573db#0"
+        ]
+      },
+      "registryExpiryFailsClosed": {
+        "why": "safeExpiry: an unknown expiry leaves the risk layer's concentration check UNEVALUABLE and the order BLOCKS. The catch is the fail-closed path, not a swallow.",
+        "keys": [
+          "eecbf8f9544f#0",
+          "509981941cc7#0"
+        ]
+      },
+      "featureDetection": {
+        "why": "an optional require or capability probe. Absence is the answer being asked for. Added 2026-09-08: yahoo-finance2.suppressNotices() on the stock-agents run route — the same line, for the same reason, as the one on /api/agents/stock. It silences a vendor console notice. The guard already checks the method exists; this catch covers the library throwing from inside it, which would be a cosmetic failure with no effect on the report being built. If it threw every time, nothing would break except a noisier log.",
+        "keys": [
+          "238f0d5e9c5b#0",
+          "45bb5aa08d6c#0",
+          "494620188de7#0",
+          "759edfb5123f#0",
+          "3e7948602c67#0",
+          "759edfb5123f#1"
+        ]
+      },
+      "fileMissingIsNormal": {
+        "why": "a per-day archive file that does not exist yet. ENOENT is the expected state on the first run of any day.",
+        "keys": [
+          "334e30dc0f94#0",
+          "dd965432d97f#0",
+          "ec68bfdf66aa#0",
+          "cd309641a5d7#0"
+        ]
+      },
+      "numericDerivation": {
+        "why": "an IV solve, a vol calculation or an OI sum that legitimately has no answer for some inputs. Each already yields null rather than a number.",
+        "keys": [
+          "afb787ee76d8#0",
+          "4d321b57389d#0",
+          "bd674fce85be#0",
+          "0c3ae623948d#0",
+          "825502b87a4d#0",
+          "825502b87a4d#1"
+        ]
+      },
+      "bestEffortCacheWrite": {
+        "why": "a redis or market-state write whose only consumer re-derives the value anyway.",
+        "keys": [
+          "47f0f69f0ca5#0",
+          "5f8215f76eef#0"
+        ]
+      },
+      "perEngineIndependence": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: emergency-stop disables each engine in its own try, so one missing engine cannot stop the others being stopped. That independence is the point.",
+        "keys": []
+      },
+      "registryLotUnknownIsNull": {
+        "why": "the EMA scanner's registryLot(): an instrument the registry does not know returns null, and the scanner treats null as \"lot unknown\" beside the NSE lot — never as a lot of 0. Placed 2026-10-10 (PROGRESS-S1).",
+        "keys": [
+          "e22d85a10ab3#0"
+        ]
+      }
+    },
+    "LOGGED": {
+      "persistedStateSilentlyReverts": {
+        "why": "THE GROUP THAT MATTERS. Each of these reads or writes a file that carries state across restarts — engine config, VRP history, paper positions, signal-health calibration. A failure here does not lose a tick; it reverts a setting the operator chose, silently, and the system then runs a configuration nobody selected. This is the same shape as the trade counter resetting on restart (docs/089 s1C).",
+        "keys": [
+          "faa6b966e009#0",
+          "f5b4c22c3794#0",
+          "b67395f3afe9#0",
+          "2059cea37161#0",
+          "fcaeea565733#0",
+          "675e0b0c9b4b#0",
+          "b1ebd55b8fd8#0"
+        ]
+      },
+      "backgroundWorkThatCanStop": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: consolidation, learner credit assignment and outcome logging. If these stop, nothing breaks visibly and the data they produce simply thins out — which is indistinguishable from a quiet market.",
+        "keys": []
+      },
+      "networkFetch": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: a call to yahoo, to the broker, or to this server's own port. A failure is worth a line: repeated failures are the signature of a token, a rate limit or a dead port, and none of those announces itself.",
+        "keys": []
+      },
+      "patternDetection": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: server.js:1325 catches around H/L pattern detection with `catch (err)` and discards err. The variable is bound and then dropped, which reads as an intention that was never finished.",
+        "keys": []
+      },
+      "absentVersusUnreadable": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: server.js:964 wraps the whole opt-candles archive read. The INNER catch at 961 already handles a bad file, so this one only fires on the directory itself — and it cannot tell 'no archive yet, first run of the day' from 'the directory exists and cannot be read'. The first is normal; the second silently reduces the caller to today's live bars, and thinner history looks exactly like a quieter market. One line naming the errno separates them.",
+        "keys": []
+      },
+      "holidayCalendarFailsOpen": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: getMarketSession's holiday lookup (market-calendar.holidayName). If the require or the config read throws, holiday stays null and an NSE holiday that falls on a weekday is reported as a TRADING day — fail-open on the one question the owner raised on 2026-10-02. Worth a line, and arguably worth failing closed. Placed 2026-10-10 (PROGRESS-S1).",
+        "keys": []
+      },
+      "emptyListHidesUnreadableSource": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: the EMA scanner's newsItems() returns [] when _stockNewsItems() throws, so \"the news source broke\" reads exactly like \"no news today\". Same absent-versus-unreadable merge this triage names elsewhere. Placed 2026-10-10 (PROGRESS-S1).",
+        "keys": []
+      },
+      "fallbackMountSilentlyAbsent": {
+        "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: option-system: after config/option-system.json is INVALID (logged), the fallback mount of the settings page is itself wrapped in a silent catch — if it fails too, the page and its API are simply absent with no line saying why. Placed 2026-10-10 (PROGRESS-S1).",
+        "keys": []
+      }
+    },
+    "TODO-TRIAGE": {
+      "_none": {
+        "why": "Empty. Every silent catch in server.js has been read and placed. This group must stay in the file: an empty TODO-TRIAGE is a statement that the work was done, whereas a missing one is silence.",
+        "keys": []
+      }
+    }
+  },
+  "retired": [
+    {
+      "key": "c3a7efc83def#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-11",
+      "reason": "T32 (docs/228 T32): SENSEX GET /api/position `} catch (_) { /* use last known */ }` was NOT a safe cached fallback — the stop was moved against the stored price. It is now a logged catch (_noteCatch 'sensex-position-ltp') and the route returns stale:true / PRICE_STALE without moving the stop. Kept here, not deleted."
+    },
+    {
+      "key": "1c910c7e084e#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source at 06a2220c: `} catch (_) { /* fall through */ }` (line 2008). Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "05bf6a980481#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source at 06a2220c: `} catch (_) { /* use cached */ }` (line 2022). Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "10e8adaaf7b6#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source at 06a2220c: `if (!spot) { try { spot = await meta.priceGetter(); } catch (_) {} }` (line 6921). Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "439a8e14f166#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source at 06a2220c: `} catch (_) { return null; }` (line 4495). Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "9d186fe65906#0",
+      "was": "EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source at 06a2220c: `} catch (_) {}` (line 5997). Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "c9ca8094e4e6#0",
+      "was": "EXPECTED-OPTIONAL/bestEffortCacheWrite",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source at 06a2220c: `} catch (_) {}` (line 12180). Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "efaeb270e00f#0",
+      "was": "EXPECTED-OPTIONAL/perEngineIndependence",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source not found at 06a2220c either; older than that commit. Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "b8b8c802bef2#0",
+      "was": "EXPECTED-OPTIONAL/perEngineIndependence",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source not found at 06a2220c either; older than that commit. Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "0633139c193b#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-10",
+      "reason": "DRIFT re-derived: the fingerprint matches no silent catch in server.js. Source not found at 06a2220c either; older than that commit. Every silent catch that still exists already carries a current key (TODO-TRIAGE = 0 on 2026-10-10), so this key describes code that changed; kept here, not deleted."
+    },
+    {
+      "key": "375a629349f5#0",
+      "was": "LOGGED/backgroundWorkThatCanStop",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: boot _consolidateAmiSignals -> _noteCatch(ami-consolidate)"
+    },
+    {
+      "key": "94004cd675ef#0",
+      "was": "LOGGED/backgroundWorkThatCanStop",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: 10-min _consolidateAmiSignals timer -> _noteCatch(ami-consolidate)"
+    },
+    {
+      "key": "4baea895cc4e#0",
+      "was": "LOGGED/backgroundWorkThatCanStop",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: AI advisor hit-rate 2-min loop -> _noteCatch(ai-advisor-hit-rate)"
+    },
+    {
+      "key": "6ccc390ac53f#0",
+      "was": "LOGGED/backgroundWorkThatCanStop",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: agentsEngine.onLearn -> _noteCatch(confluence-learner)"
+    },
+    {
+      "key": "cdedf3ec626e#0",
+      "was": "LOGGED/backgroundWorkThatCanStop",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: agentsTick VIX read -> _noteCatch(agents-vix)"
+    },
+    {
+      "key": "60df488d0f25#0",
+      "was": "LOGGED/backgroundWorkThatCanStop",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: confirmed-signals record/resolve loop -> _noteCatch(confirmed-signals-loop)"
+    },
+    {
+      "key": "a2e486d37db1#0",
+      "was": "LOGGED/backgroundWorkThatCanStop",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: gb2 stock feed (now on the shared minute tick) -> _noteCatch(gb2-feed-stocks)"
+    },
+    {
+      "key": "6d050badc68a#0",
+      "was": "LOGGED/networkFetch",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: yahoo historical in the impact scorer (still `continue`s) -> _noteCatch(yahoo-historical)"
+    },
+    {
+      "key": "a4d6ac0a1f5d#0",
+      "was": "LOGGED/networkFetch",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: _cfGather self-fetch (still returns null) -> _noteCatch(confirmed-signals-gather)"
+    },
+    {
+      "key": "871188ae71e7#0",
+      "was": "LOGGED/networkFetch",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: stock quote circuit/52W fetch catch(err) -> _noteCatch(stock-quote-circuit-52w)"
+    },
+    {
+      "key": "afce8ff0a1b8#0",
+      "was": "LOGGED/networkFetch",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: pattern-signals broker-history candles -> _noteCatch(pattern-signals-broker-history)"
+    },
+    {
+      "key": "ca92f8fd419a#0",
+      "was": "LOGGED/patternDetection",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: H/L chain-log + _detectPattern catch(err) -> _noteCatch(hl-pattern-detection)"
+    },
+    {
+      "key": "c146211b3718#0",
+      "was": "LOGGED/absentVersusUnreadable",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: _loadOptCandles outer (directory) catch -> _noteCatch(opt-candles-dir-unreadable)"
+    },
+    {
+      "key": "b085bbf51429#0",
+      "was": "LOGGED/holidayCalendarFailsOpen",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: getMarketSession holiday lookup -> _noteCatch(holiday-calendar-fails-open)"
+    },
+    {
+      "key": "9639af85731f#0",
+      "was": "LOGGED/emptyListHidesUnreadableSource",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: orb-scanner newsItems (still returns []) -> _noteCatch(orb-news-items)"
+    },
+    {
+      "key": "a46f75bfe33d#0",
+      "was": "LOGGED/fallbackMountSilentlyAbsent",
+      "retiredOn": "2026-10-10",
+      "reason": "FIXED — no longer silent: option-system fallback mount -> console.error naming the absent route"
+    },
+    {
+      "key": "80ac60410a6c#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): /api/signal/:inst isExpiry read (still false on failure) -> _noteCatch(signal-plan-isExpiry (false used))"
+    },
+    {
+      "key": "a0c0480ac12d#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): payoffDteDays expiry read (still 3 days on failure) -> _noteCatch(payoff-dte (3d used))"
+    },
+    {
+      "key": "761b7ded43f0#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): signal-paper tick per-inst catch (inst still skipped this tick) -> _noteCatch(signal-paper-tick:<inst>)"
+    },
+    {
+      "key": "fa9af32b03f0#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): _computeRegime spot/PCR (pcr still null on failure) -> _noteCatch(regime-spot-pcr (pcr null))"
+    },
+    {
+      "key": "423478b4b3db#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): _computeRegime VIX/IVP (still null on failure) -> _noteCatch(regime-vix-ivp (vix/ivp null))"
+    },
+    {
+      "key": "69c90b313a28#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): _computeRegime eventRiskScore (still 0 on failure) -> _noteCatch(regime-event-risk (0 used))"
+    },
+    {
+      "key": "4fa2e0c7d8c9#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): VRP monitor history load is now safe-write readJsonSync (missing file -> empty monitor, as before; corrupt file -> .bak recovery if one exists, else _noteCatch(vrp-monitor-load (history starts empty)) and an empty monitor, as before)"
+    },
+    {
+      "key": "c146211b3718#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): /api/nifty/position live LTP refresh (still uses the stored price on failure) -> _noteCatch(nifty-position-ltp (stored price used)). ORDINAL SHIFT: the key c146211b3718#0 now names the identical catch that was #1 (the derivedDataWithDocumentedFallback site), so #0 moved into that group; see the #2 entry below."
+    },
+    {
+      "key": "c146211b3718#2",
+      "was": "EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback",
+      "retiredOn": "2026-10-11",
+      "reason": "ORDINAL SHIFT, not a code change: the catch this key named is unchanged and is now c146211b3718#1 (same group), because the #0 sibling (/api/nifty/position) stopped being silent on 2026-10-11."
+    }
+  ],
+  "_retiredReadme": "Keys that no longer match a silent catch. Never deleted: each says what happened to the catch it described (FIXED = now logs; DRIFT = code changed). scripts/catch-triage.js reads only `categories`."
+}

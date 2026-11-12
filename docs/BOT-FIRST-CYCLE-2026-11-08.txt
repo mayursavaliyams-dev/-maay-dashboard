@@ -1,0 +1,54 @@
+F&O BOT — FIRST RESEARCH / ACTION / ERROR / SOLVE / WHAT NEXT
+Observed: 2026-11-07T20:03:22.043235+00:00 UTC (8-Nov-2026, 01:33 IST)
+Project: C:\Users\Admin\Downloads\Expiry-Friday-5x
+
+Research
+- Actual code, project rules, audit, historical research-status log and GET-only running-bot status reviewed.
+- NSE F&O circular NSE/FAOP/76940 (19-Oct-2026) specifies Muhurat continuous trading on Sunday 8-Nov-2026, 14:20–15:40 IST. Pre-open begins 14:05; trade modification ends 15:50. These are distinct windows.
+  Primary source: https://nsearchives.nseindia.com/content/circulars/FAOP76940.pdf
+- Dhan's feed specification permits 5,000 TOTAL instruments per connection, <=100 instruments per subscription message. Stocks and indices consume capacity too.
+  Primary source: https://dhanhq.co/docs/v2/live-market-feed/
+- Running bot: healthy, bootId 1794080407124; subscriptions increased naturally from 534 in the first observation to 881 in the final observation. Final received coverage 879, socket live=true. This is not evidence of current exchange trades or full scanner readiness.
+- Subscription manager remains dryRun=true. Scanner limit is 4,500; estimate is 3,966. Scanner WS route count 223, option routes 0, no armed/covering builders at this closed-session observation.
+- Current /api/claude-status enabled=false. Last five daily-research entries (3-Nov) are KEY_INVALID. No new paid/authentication call was made, so current key validity is UNVERIFIED. Credentials were neither inspected nor modified.
+
+Action
+Installed source changes (not activated):
+1. data-explorer-mount.js: volRatio now null where no volume-ratio source exists; aggregate option OI percent is no longer mislabeled as volume multiples.
+2. data-explorer-mount.js: oiQuadrant now null where a matching futures price/OI pair is absent. The upstream row supplies aggregate CE+PE option OI. Applying a four-way futures build-up formula to that value would still be misleading, so no inferred quadrant is invented.
+3. market-calendar.js: additive exchangeSessionAt(timestamp) + today().exchangeSession expose verified Muhurat hours, provenance, open/closed boundaries and strategySupported=false. Non-special hours in this new view are explicitly marked unverified existing-bot window values.
+4. test/first-cycle-regression.test.js: deterministic offline regressions for both misleading board fields, special-session boundaries, ordinary days, unchanged legacy gates and no strategy promotion.
+All original strategy/config/credential files remain unchanged. Baseline code copies and SHA-256 manifest are preserved here. No bot process was stopped or restarted; no order was placed.
+
+Error investigation
+- Baseline board regression reproduces option OI 126 appearing as volRatio 126.
+- Baseline calendar regression reproduces the absence of a verified session-hours API.
+- Calendar integration is INCOMPLETE: legacy isTradingDay('2026-11-08') still returns false, and server/scanners have independent weekday checks and regular-session candle anchors. The new metadata does not turn those paths on.
+- Simply treating Sunday as a normal day would allow checks before the actual 14:20 open and could misalign 3-minute candles. Existing Stock Paper entry cutoff is 14:00; its allowed entry window does not overlap this special session. No cutoff was extended.
+- The first ordinary local socket read was blocked by the sandbox (WinError 10013); the approved read-only escalation succeeded. No remaining access-approval denial.
+- The repo .git file points to E:/.git; ordinary git status reports 'must be run in a work tree'. No commit/push was attempted; changes.patch and manifest.json provide the review record.
+
+Solve / verification
+- Existing market-calendar suite: 10 assertions PASS before and after.
+- Existing data-explorer suite: 232 assertions PASS before and after.
+- New regression suite: 55 assertions PASS on installed source. Total focused assertions: 297.
+- Tests ran with a preload that blocks network, credential-file reads and file mutation; no denied operation occurred in these suites.
+- Syntax checks for both changed modules and the new test PASS.
+- Synthetic replay through the actual DhanTickFeed subscription serializer and binary decoder: 1, 10, 100, 1,000 and 5,000 instruments PASS. Price, raw volume, raw OI, 5-level bid/ask, <=100/message batching, stale-quote rejection, reconnect provenance and refusal of a 5,001st instrument verified. No sockets/provider requests/orders, no production limit changes.
+- This is parser/subscription replay, NOT a provider load test, measured market-data freshness test, sustained whole-bot performance test or live-readiness proof. Full repository suite was not run.
+- Current process bootId is unchanged; production GET calendar still returns the old regular-session flag without exchangeSession. Source tests do not establish activation.
+
+What next / remaining blockers
+1. Complete read-only special-session integration: audit every active weekday gate, time boundary, WS/REST candle origin and backfill/warehouse session gate. Keep strategy entries/exits unchanged; unsupported special-session signals must remain WAIT. This work is not claimed complete by the metadata patch.
+2. Source activation remains pending the existing at-most-one-restart/hour rule. Current boot was 01:10:07 IST; earliest ordinary restart is 02:10:07 IST on 8-Nov, with fresh ownership/process/market checks. No restart/reminder/automation was scheduled in this turn.
+3. Live ladder validation must run during a real open exchange session, with exchange timestamps and actual contract coverage. Current observation is outside trading hours. Keep the live bot's 4,500-instrument cap; 5,000 OPTION contracts plus underlyings do not fit its existing single-connection budget. A separate test/connection plan is required before that stage; no cap was raised.
+4. After each live stage record planned/subscribed/received counts, exchange-age distribution, missing-contract reasons, reconnect recovery, event-loop delay and CPU/memory. Do not promote from offline replay to 'live ready'.
+5. Claude auth remains deferred and disabled; a successful authorized live auth/generation test would be needed to resolve KEY_INVALID. No credential repair or paid call in this cycle.
+
+Evidence files
+- changes.patch; manifest.json; installed.json
+- installed-checks.json and corresponding *.log
+- reproduced-errors.json and reproduced-*.log
+- feed-ladder-results.json; feed-ladder.test.js
+- runtime-after.json (sanitized GET evidence + source/config hashes)
+- baseline/ and candidate/ code copies

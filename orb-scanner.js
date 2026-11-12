@@ -1192,7 +1192,7 @@ module.exports = function mountOrbScanner(app, deps) {
       /* 2026-10-03: AmiBroker signals into the bot — beside the bot's own EMA state, 1–10 score, CALL/PUT/WAIT,
          page alert at 8+ (Telegram removed by owner). Read only, alert only. Mounted before the Data Panel, which reports its freshness. */
       let AF = null;
-      try { AF = require('./ami-feed')(app, { EX, notify, noTimer: deps.noTimer }); }
+      try { if (require('./ami-integration').enabled) AF = require('./ami-feed')(app, { EX, notify, noTimer: deps.noTimer }); }
       catch (e) { console.error('[orb-scanner] ami-feed mount failed:', e.message); }
       /* 2026-10-03: Blast Watch — the 2940 contracts minute by minute: premium ×2 in 15 min scored 1–10, page alert at 7+ (Telegram removed by owner)
          and at 3x / 5x of the day's first price; every minute recorded to learn the hour of the big moves. Alert only. */

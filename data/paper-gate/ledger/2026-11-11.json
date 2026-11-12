@@ -1,0 +1,40 @@
+{
+  "day": "2026-11-11",
+  "entries": [
+    {
+      "id": "signal-paper#1794368744465#70e33b",
+      "underlying": "NIFTY",
+      "at": 1794368744465,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|CREDIT_SPREAD_CALL"
+      }
+    },
+    {
+      "id": "signal-paper#1794369155444#9dbdfe",
+      "underlying": "SENSEX",
+      "at": 1794369155444,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "id": "signal-paper#1794201350259#c094c1",
+      "underlying": "SENSEX",
+      "pnl": -6663,
+      "at": 1794369045502,
+      "reason": "STOP",
+      "source": "signal-paper"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

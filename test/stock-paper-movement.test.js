@@ -201,4 +201,34 @@ const chaseBars = candles(); Object.assign(chaseBars.at(-1), { o: 106, c: 106, h
 const chaseST = fixture({ bars: chaseBars }).read().supertrendEma;
 check(chaseST.status === 'WAIT' && chaseST.studySide === 'WAIT' && !chaseST.checks.noChase, 'extended price blocks SuperTrend entry regardless of EMA alignment');
 check(indexFixture().read('NIFTY').supertrendEma.direction === 'UP', 'enabled index has the same read-only price signal, no option-order scope');
+{
+  const specialOpen = Date.parse(`${day}T14:20:00+05:30`), specialClock = specialOpen + 10 * TF + 5000;
+  const missingVerification = fixture({time:specialClock,calendar:{yearCovered:()=>true,isTradingDay:()=>true,sessionAt:()=>({yearCovered:true,special:true,openMin:860,closeMin:940,istMins:890,inMarketHours:true})}});
+  const r=missingVerification.read();check(r.status==='WAIT'&&r.supertrendEma===null&&missingVerification.calls.length===0,'special hours without verified calendar timing/source remain WAIT before reading candles');
+  const calendarRequests = [], coverageRequests = [];
+  const verifiedCalendar = {
+    yearCovered: (d, options) => { coverageRequests.push(options?.segment); return options?.segment === 'NSE_CASH'; },
+    sessionAt: (timestamp, options) => {
+      calendarRequests.push(options.segment);
+      if (options.segment !== 'NSE_CASH') return {calendarKnown:false,yearCovered:false,timingsKnown:false,reason:'SEGMENT_NOT_VERIFIED'};
+      const special = new Date(timestamp + 330 * MIN).toISOString().slice(0,10) === day;
+      return {calendarKnown:true,yearCovered:true,timingsKnown:true,tradingDay:true,special,openMin:special?860:555,closeMin:915,source:'https://example.invalid/verified-cash-session'};
+    }
+  };
+  const specialBars = candles().filter(b => b.day !== day || b.t < open + 10 * TF).map(b => b.day === day ? {...b,t:b.t + specialOpen - open} : b);
+  const special = fixture({time:specialClock,bars:specialBars,calendar:verifiedCalendar}), result = special.read();
+  check(result.info==='INFO_ONLY'&&result.lastClosedAt===new Date(specialOpen+10*TF).toISOString()&&result.supertrendEma!==null,'verified special session produces read-only observations from actual session anchor');
+  check(special.calls[0][2]===specialOpen+9*TF&&calendarRequests.every(s=>s==='NSE_CASH')&&coverageRequests.every(s=>s==='NSE_CASH'),'underlying movement uses cash calendar and14:20-aligned finalized slot');
+  check(result.session.special&&result.session.readOnly&&result.session.source==='https://example.invalid/verified-cash-session','observation exposes segment-specific session evidence without implying entry permission');
+  special.setTime(specialOpen-1); special.read(); special.setTime(Date.parse(`${day}T15:15:00+05:30`)); special.read();
+  check(special.calls.length===1,'special observations neither start before exchange open nor extend past cash close');
+  const regularAnchored = fixture({time:specialClock,calendar:verifiedCalendar});
+  check(regularAnchored.read().status==='WAIT'&&regularAnchored.read().supertrendEma===null,'special session rejects regular09:15 anchored candle history');
+  const unknownHistory = fixture({time:specialClock,bars:specialBars,calendar:{...verifiedCalendar,sessionAt:(timestamp,options)=> timestamp < Date.parse(`${day}T00:00:00+05:30`) ? {calendarKnown:false,yearCovered:false,timingsKnown:false,reason:'HISTORY_NOT_VERIFIED'} : verifiedCalendar.sessionAt(timestamp,options)}});
+  check(unknownHistory.read().missing.includes('historyCalendar'),'unverified historical session cannot warm indicators');
+  const bse = indexFixture({time:specialClock,bars:specialBars,calendar:verifiedCalendar});
+  check(bse.read('SENSEX').status==='WAIT'&&bse.calls.length===0&&calendarRequests.includes('BSE_CASH'),'NSE special-session source never establishes BSE index hours');
+  const closed = fixture({time:Date.parse(`${day}T15:20:00+05:30`),calendar:verifiedCalendar});
+  check(closed.read().status==='WAIT'&&closed.calls.length===0,'cash session closure cannot read a signal from cached candles');
+}
 console.log(`stock-paper-movement: ${count} assertions passed`);

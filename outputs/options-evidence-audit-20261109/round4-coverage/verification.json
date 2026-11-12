@@ -1,0 +1,204 @@
+{
+  "status": "PASS",
+  "verifiedAtUTC": "2026-11-09T08:42:58.770Z",
+  "method": "Independent Node built-ins verifier; exact strike/timestamp bitmaps and maximal contiguous-run counts; no Python analysis imports.",
+  "manifestSha256": "54696d00e02e40b0e4b1fd23e35f2a2bf5b36eeaf4000b06bd3ec89f0aaedf6f",
+  "filesChecked": 28,
+  "strikeRowsChecked": 30,
+  "recursiveFieldChecks": 560,
+  "sourceHashes": {
+    "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM_2026-10-07_2026-10-07.json.gz": "503f701185ebd949a2a8c65a4623ec865aa7be22b8c5f34c136f9fdc13ed1349",
+    "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM+1_2026-10-07_2026-10-07.json.gz": "417f5bf72517ff72144dd2654b6df5a887ea68588b3b8c934363ecba0f8ed3c9",
+    "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM+2_2026-10-07_2026-10-07.json.gz": "e4d09997aec441eb84abe2e12f7abb79512f2fc7962f2af4e1245c07436b42fa",
+    "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM+3_2026-10-07_2026-10-07.json.gz": "9cf5650d87b9d7afc5ac23098630dcf43da411ffe5abd5bb182b4e997b9bdbab",
+    "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM-3_2026-10-07_2026-10-07.json.gz": "0b377ca34f57ee6ee177b01e13bdc7d66914ec03dc019e6fb8be76635ad51699",
+    "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM-2_2026-10-07_2026-10-07.json.gz": "c84c024bcb9c8fb7a7adf53bc6a9f0990c9a51bf393fe3f2d59fac905fe5d0df",
+    "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM-1_2026-10-07_2026-10-07.json.gz": "c0967237f6ea90b473f19932025dc49e834115eb509b846028cdb4a1e7d70f53",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM_2026-10-08_2026-10-08.json.gz": "3c4f4b4888dc593f3d433dd586e527ce4d78c7fe18e29e68b4264fa8d4fceffc",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM+1_2026-10-08_2026-10-08.json.gz": "aed46821cec879f6df44b80f2201a6f7adf764f70350e129ea094998caedee87",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM+2_2026-10-08_2026-10-08.json.gz": "0781a33618fb0240f4f745165651395dcb069afb4846ca2415c384a54a748eb1",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM+3_2026-10-08_2026-10-08.json.gz": "62dad79d3593b9779712d3cd74c01a0de78b587fbfad03d811a0337d8170cfe1",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM-3_2026-10-08_2026-10-08.json.gz": "bf21450dca9e6906f308d0abd61de65e233fdfacb37dd1f959d065a9ba394332",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM-2_2026-10-08_2026-10-08.json.gz": "bd1e5cffbf34890d946cde329cc023bcfd15705c2854c3d21f214058fd2ca663",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM-1_2026-10-08_2026-10-08.json.gz": "1b92062cc518cb11159ed997c7d272092cf6b2b383117b30f721a4243dc337fc",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABCAPITAL\\2026\\ABCAPITAL_CE_ATM_2026-10-09_2026-10-09.json.gz": "0a683b753c60cfccb5c715385ac401a4321313b61fd0c5f1f052a3f8247f9ece",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABCAPITAL\\2026\\ABCAPITAL_CE_ATM+1_2026-10-09_2026-10-09.json.gz": "0f5127625e5323b05f4237e97debc68cce4fc1b0afcd00c42cf92f3a0a58bd88",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABCAPITAL\\2026\\ABCAPITAL_CE_ATM+2_2026-10-09_2026-10-09.json.gz": "233030e7af045312a54d63f387d9c1decfc187f4e77377ef19da77ea01c3e924",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABCAPITAL\\2026\\ABCAPITAL_CE_ATM+3_2026-10-09_2026-10-09.json.gz": "d7ba98724a4a513e0151683f3cdcea0cf63988e6ee1c182fb9e2b0534775bb62",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABCAPITAL\\2026\\ABCAPITAL_CE_ATM-3_2026-10-09_2026-10-09.json.gz": "8d09080a1975b07840d2f30a875d9c115a38a90e3989f6edfe6c7dabaec7146d",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABCAPITAL\\2026\\ABCAPITAL_CE_ATM-2_2026-10-09_2026-10-09.json.gz": "28bee0423f860da3608aa03e3edd292daad88364c77bfb1c344bf0815fdb80d0",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ABCAPITAL\\2026\\ABCAPITAL_CE_ATM-1_2026-10-09_2026-10-09.json.gz": "f53693a531986ce4ced64f8c50d4df09d5e4571feeeb173cb5a222e546baf53e",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ADANIENSOL\\2026\\ADANIENSOL_CE_ATM_2026-10-12_2026-10-12.json.gz": "e6892f4448db22c4f616815eeabd311987b8aecc279bd7fc11586ce851dd3efe",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ADANIENSOL\\2026\\ADANIENSOL_CE_ATM+1_2026-10-12_2026-10-12.json.gz": "004186b407b6b1d401d9f6b133d08f8210f180ffdd72836ea5a78d9edd5313c2",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ADANIENSOL\\2026\\ADANIENSOL_CE_ATM+2_2026-10-12_2026-10-12.json.gz": "60d8447edd93ba98745c235e02754dae6140ed115f1f5c4d004307eb2983cb5c",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ADANIENSOL\\2026\\ADANIENSOL_CE_ATM+3_2026-10-12_2026-10-12.json.gz": "3bb6d7489bfff9ef6145488956ddeac5194d8df941ed024beba0923fcea156aa",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ADANIENSOL\\2026\\ADANIENSOL_CE_ATM-3_2026-10-12_2026-10-12.json.gz": "b01d183bcaa248d398ce62b474a4bd9241e9bf20474ae8bb5bdc7d5e6a5d4b35",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ADANIENSOL\\2026\\ADANIENSOL_CE_ATM-2_2026-10-12_2026-10-12.json.gz": "a61e5e8e681945572a684dccd715cd9b7bd6807ae7d55b355ffe811138c3102b",
+    "bt-data\\stock-paper-1m-20261020\\cache\\ADANIENSOL\\2026\\ADANIENSOL_CE_ATM-1_2026-10-12_2026-10-12.json.gz": "b839301948ec83c88301f46de4a2e858eab0c39b969eee97e0775809e608b393"
+  },
+  "emptyFiles": [
+    {
+      "symbol": "360ONE",
+      "date": "2026-10-07",
+      "offset": -2,
+      "path": "bt-data\\stock-paper-1m-20261020\\cache\\360ONE\\2026\\360ONE_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "fetchedAt": "2026-10-29T14:49:36.638Z"
+    },
+    {
+      "symbol": "ABB",
+      "date": "2026-10-08",
+      "offset": -3,
+      "path": "bt-data\\stock-paper-1m-20261020\\cache\\ABB\\2026\\ABB_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "fetchedAt": "2026-10-30T12:42:19.038Z"
+    }
+  ],
+  "duplicateKeys": 0,
+  "duplicateExtraRows": 0,
+  "conflictingKeys": 0,
+  "cases": [
+    {
+      "symbol": "360ONE",
+      "date": "2026-10-07",
+      "aggregate": {
+        "9": {
+          "full": 2097,
+          "allGridStarts": 2196,
+          "allGridCoveragePct": 95.49180327868852,
+          "entryPresentStarts": 2097,
+          "conditionalCoveragePct": 100
+        },
+        "18": {
+          "full": 2043,
+          "allGridStarts": 2142,
+          "allGridCoveragePct": 95.37815126050421,
+          "entryPresentStarts": 2043,
+          "conditionalCoveragePct": 100
+        },
+        "distinctObservedStrikeCases": 6,
+        "presentLabels": 2151,
+        "possibleLabels": 2250,
+        "labelCoveragePct": 95.6
+      },
+      "statusCounts": {
+        "DATA": 6,
+        "EMPTY": 1
+      },
+      "excludedRows": 60
+    },
+    {
+      "symbol": "ABB",
+      "date": "2026-10-08",
+      "aggregate": {
+        "9": {
+          "full": 1678,
+          "allGridStarts": 2562,
+          "allGridCoveragePct": 65.49570647931303,
+          "entryPresentStarts": 1721,
+          "conditionalCoveragePct": 97.50145264381173
+        },
+        "18": {
+          "full": 1615,
+          "allGridStarts": 2499,
+          "allGridCoveragePct": 64.62585034013605,
+          "entryPresentStarts": 1676,
+          "conditionalCoveragePct": 96.36038186157518
+        },
+        "distinctObservedStrikeCases": 7,
+        "presentLabels": 1766,
+        "possibleLabels": 2625,
+        "labelCoveragePct": 67.27619047619048
+      },
+      "statusCounts": {
+        "DATA": 6,
+        "EMPTY": 1
+      },
+      "excludedRows": 50
+    },
+    {
+      "symbol": "ABCAPITAL",
+      "date": "2026-10-09",
+      "aggregate": {
+        "9": {
+          "full": 2353,
+          "allGridStarts": 3294,
+          "allGridCoveragePct": 71.43290831815422,
+          "entryPresentStarts": 2459,
+          "conditionalCoveragePct": 95.68930459536396
+        },
+        "18": {
+          "full": 2234,
+          "allGridStarts": 3213,
+          "allGridCoveragePct": 69.53003423591659,
+          "entryPresentStarts": 2396,
+          "conditionalCoveragePct": 93.23873121869784
+        },
+        "distinctObservedStrikeCases": 9,
+        "presentLabels": 2522,
+        "possibleLabels": 3375,
+        "labelCoveragePct": 74.72592592592594
+      },
+      "statusCounts": {
+        "DATA": 7
+      },
+      "excludedRows": 70
+    },
+    {
+      "symbol": "ADANIENSOL",
+      "date": "2026-10-12",
+      "aggregate": {
+        "9": {
+          "full": 1954,
+          "allGridStarts": 2928,
+          "allGridCoveragePct": 66.73497267759562,
+          "entryPresentStarts": 1999,
+          "conditionalCoveragePct": 97.74887443721862
+        },
+        "18": {
+          "full": 1882,
+          "allGridStarts": 2856,
+          "allGridCoveragePct": 65.89635854341736,
+          "entryPresentStarts": 1945,
+          "conditionalCoveragePct": 96.76092544987146
+        },
+        "distinctObservedStrikeCases": 8,
+        "presentLabels": 2053,
+        "possibleLabels": 3000,
+        "labelCoveragePct": 68.43333333333334
+      },
+      "statusCounts": {
+        "DATA": 7
+      },
+      "excludedRows": 60
+    }
+  ],
+  "pooled": {
+    "9": {
+      "full": 8082,
+      "allGridStarts": 10980,
+      "allGridCoveragePct": 73.60655737704917,
+      "entryPresentStarts": 8276,
+      "conditionalCoveragePct": 97.65587240212663
+    },
+    "18": {
+      "full": 7774,
+      "allGridStarts": 10710,
+      "allGridCoveragePct": 72.58636788048553,
+      "entryPresentStarts": 8060,
+      "conditionalCoveragePct": 96.45161290322581
+    },
+    "distinctObservedStrikeCases": 30,
+    "presentLabels": 8492,
+    "possibleLabels": 11250,
+    "labelCoveragePct": 75.48444444444445
+  },
+  "artifactHashes": {
+    "freeze_selection.py": "ce344a80aa5e65409b14e9fedddccc15bccf1e58532e5aa812fd3e915e257f4c",
+    "analyze.py": "2ae6f88c028684bfa8b8976207386a73528f7bbf5dee6070119662d24cac449a",
+    "verify.js": "cf57bba3fe4d068225e4f8cd89d1dafe398528f54df20861b88b42b53f4b7f52",
+    "result.json": "3c4eecdff088b4e6b9e97cfac2dadaa41d41cb1fe5224b86c1fadabc2aa87725",
+    "REPORT.md": "0361a62d15a41f09502fcb586140a8ba4214abb3fde6ee6a776b9329b2f9e901",
+    "strike-coverage.csv": "bb60a50558b3c89c41571af28fddd2b81570d1adbe03fd2521207a0375558b29",
+    "source-files.csv": "7756f8e8d3f3c500dc5153976ffdca1155289545ba12fb85949a876bb16606f1",
+    "duplicates.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+}

@@ -1,0 +1,44 @@
+GENERAL BOT IMPROVEMENT - STEP3: DATED SWEEP AND NEWS MEMBERSHIP
+2026-11-08T15:42:35.051543+05:30
+
+Result
+Source fix installed and tested. The isolated installed-source comparison now returns exactly 218/218 symbols from the bot's already-held 8-Nov official NSE eligibility snapshot. Running bot remains on old source: 210 sweep symbols, new universe diagnostic absent. No restart was attempted.
+
+Prior work checked
+Read the existing child chat and actual project records before editing. STEP1 refresh failure guard, STEP2 registry expiry-date preflight, and F28 expiry-week correction were already installed. None was duplicated. Registry expiry resolution itself remains a separate unresolved issue. Muhurat work is separate and unchanged.
+
+Confirmed defect
+The server's StockOptionsStore still enumerated f===1 flags in data/stock-universe.json, built 2026-09-01T17:11:27.178Z, rather than its existing dated FoEligibility snapshot. All Stock News used that same sweep list.
+Held data/fo-eligibility/2026-11-08.json: fetchedAt 2026-11-08T02:56:47.772Z (08:26:47.772IST), 218 symbols, NOV-26 lot labels. Source: https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv
+Baseline actual source returned210: missing ANANDRATHI,COROMANDEL,CUB,DATAPATTNS,ENRIN,ICICILIFE,KARURVYSYA,NAVINFLUOR,SYRMA,UJJIVANSFB; stale-cache-only BAJAJHLDNG,ICICIPRULI. This is a held dated membership comparison, not a new exchange download or a verified symbol-rename mapping.
+Live read-only GET at15:38IST independently showed sweep 210 versus held eligibility 218, day 2026-11-08, stale false.
+
+Changes
+- stock-options.js: optional held-snapshot provider; production membership comes from existing FoEligibility. Validate current IST day, nonfuture same-day fetchedAt, official source, symbol/lot/month fields; exclude index identities. Missing/stale/malformed input fails closed with explicit status, never silently falls back to old search flags.
+- Batch limits and chain rate controls remain unchanged. Remove dropped members before requests, add new members on next sweep, reset the full queue at day rollover. Recheck inside asynchronous batches and after the final awaited request. Interrupted sweeps do not count as complete or trigger downstream quote/moment assessment.
+- server.js: wire existing _foElig.snapshot into the sweep; consume explicit completion. Stock-options table returns503 UNIVERSE_UNAVAILABLE rather than misleading empty success when membership is unavailable.
+- all-stock-news.mount.js: use the same snapshot list and expose source/date; missing current membership returns503 before news processing. No UI change required.
+- new test/stock-sweep-universe.test.js.
+The official first listed lot month can roll to the next month after expiry; no calendar-month admission rule was invented. Ban status is independent and does not remove names from news/observation. Trading permission is explicitly false in membership evidence.
+
+Verification
+Installed 8/8 focused suites PASS:63 new + 255 existing = 318 assertions/checks. Four JavaScript syntax checks PASS. Focused diff whitespace checks clean. Full repository suite NOT run.
+New coverage: current/dropped/new names, source/timestamps, malformed/empty input, index exclusions, ban independence, rolled month, legacy compatibility, provider exceptions, bounded batches, mid-batch removals, stale/missing fail-closed, final-request midnight, fresh next-day same-membership queue reset, recovery, actual news/table handlers and actual _soTick downstream suppression in fixture VM.
+Existing suites:stock-options 29; stock-option-table 27; option-chain-timing-news 44; all-stock-news 31; fo-eligibility 31; stock-universe 49; build-stock-universe-failure 44.
+Commands: node --require <workspace>/test-guard.cjs test/<suite>.js, separately. Guard blocks real sockets, external HTTP, credential reads and production writes. Tests use synthetic chain callbacks; no broker calls/orders.
+Actual held-data comparison after installation:218 expected / 218 selected, missing [], unexpected []. This verifies membership selection only, not successful fresh chains for all 218.
+
+Installation and runtime
+3 source + 1 test installed after exact baseline verification and backups. 15 protected file/existence checks unchanged, including actual stock-universe, primary Dhan CSV, instrument map, eligibility snapshot, option-system, calendar, Ami gate, expiry preflight and STEP1 builder. Search cache is still 5,869 rows / 210 F&O flags; it was not rewritten or renamed.
+15:41:09.934 IST GET verification: health ok, bootId 1794092203123 unchanged, uptime 40,467 s, executionEnabled false, paper true, tradeMode paper, liveOrdersPossible false. Current runtime sweep 210 / new diagnostic absent, so the fix is NOT LIVE.
+One read-only CIM process enumeration was unavailable due local CIM access; no elevation/retry or service action followed. Runtime continuity is verified by unchanged health bootId, not a new PID inventory claim.
+No restart/stop/launch/hot-load, production refresh, subscription/pool activation, budget/rate/cutoff change, credential/account setting, commit/push or automation. Earlier restart approval block was not retried. 14:45 cutoff and market calendar untouched.
+
+Boundaries and next step
+Approved activation is still pending. Only a separately explicitly approved, guarded restart can load this source; do not infer activation from tests. After approved load, verify universe basis/day/count and actual per-symbol chain coverage in an appropriate session. Upstox fallback still uses its own static key resolver; selection is not proof of expanded Upstox chain coverage. Direct manual refresh routes and retained historical records are outside this sweep-membership correction and were preserved.
+The next general issue has not been started. Current source selection is 218 for this snapshot, never a hardcoded permanent count. Historical ICICIPRULI/ICICILIFE rows were not renamed or deleted.
+
+Evidence
+Workspace: C:/Users/Admin/Documents/Codex/2026-11-08/task/step3-sweep-cycle/
+Backup: backups/codex-step3-sweep-universe-20261108/
+baseline-regression.json;candidate-dated-comparison.json;installed-dated-comparison.json;candidate-checks.json;candidate-new-test.log;installed-checks.json;syntax-checks.json;installed.json;post-install-hashes.json;runtime-before.json;runtime-before-activation.json;runtime-after.json;changes.patch.

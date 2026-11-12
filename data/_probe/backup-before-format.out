@@ -1,0 +1,6 @@
+bot: exit 1 | files 171425 -> 171425 | GB 28.84 -> 28.84
+worktrees: exit 1 | files 14395 -> 14395 | GB 0.50 -> 0.50
+claude-project: exit 1 | files 4063 -> 4063 | GB 1.31 -> 1.31
+claude-skills: exit 1 | files 220 -> 220 | GB 0.00 -> 0.00
+codex: exit 1 | files 1951 -> 1951 | GB 2.75 -> 2.75
+report: E:\Expiry-Friday-5x-SAFE-20261113\BACKUP-REPORT.json

@@ -167,3 +167,24 @@ test('price check: bot 1-minute candles vs the NSE daily file', () => {
   assert.match(none.reason, /no NSE daily file/);
   assert.strictEqual(C.priceRow('X', { open: 1, high: 1, low: 1, lastClose: 1, vol: 1 }, { open: null, high: 1, low: 1 }).verdict, 'NO_NSE_ROW');
 });
+
+test('strong-start tag: all three conditions on the detector\'s own bars; unknown open -> null, never false', () => {
+  const day = '2026-11-13', at = (hm) => Date.parse(`${day}T${hm}:00+05:30`), elig = { banned: null };
+  const mv = (o) => ({ status: 'DETECTED', direction: 'UP', studySide: 'CALL', lastClosedAt: new Date(at('09:45')).toISOString(), reasons: [], metrics: { movePct: 0.9, efficiency: 0.8 }, ...o });
+  const sc = (o) => ({ inScanner: true, warm: true, ageSec: 1, sessionBars: { day, firstT: at('09:15'), open: 100, lastT: at('09:42'), lastClose: 102.5, ...o } });
+  const yes = C.rowOf('A', elig, sc(), mv());
+  assert.deepStrictEqual([yes.openPx, yes.lastPx, yes.fromOpenPct, yes.minutesFromOpen, yes.strongStart], [100, 102.5, 2.5, 30, true]);
+  assert.strictEqual(C.rowOf('A', elig, sc({ lastClose: 101.5 }), mv()).strongStart, false, 'only 1.5 % from the open');
+  assert.strictEqual(C.rowOf('A', elig, sc(), mv({ metrics: { movePct: 0.5 } })).strongStart, false, 'six-candle move too small');
+  assert.strictEqual(C.rowOf('A', elig, sc({ lastT: at('10:27') }), mv({ lastClosedAt: new Date(at('10:30')).toISOString() })).strongStart, false, 'after the first 69 minutes');
+  const down = C.rowOf('A', elig, sc({ lastClose: 97.5 }), mv({ direction: 'DOWN', metrics: { movePct: -0.9 } }));
+  assert.deepStrictEqual([down.fromOpenPct, down.strongStart], [2.5, true]);
+  assert.strictEqual(C.rowOf('A', elig, sc({ lastClose: 97.5 }), mv()).strongStart, false, 'price below the open on an UP move');
+  for (const bad of [{ inScanner: true, warm: true }, sc({ day: '2026-11-12' }), sc({ firstT: at('09:18') }), sc({ lastT: at('09:39') })]) {
+    const r = C.rowOf('A', elig, bad, mv());
+    assert.strictEqual(r.strongStart, null);
+  }
+  assert.strictEqual(C.rowOf('A', elig, sc(), mv({ status: 'WAIT', direction: null })).strongStart, null, 'no detected move, no tag');
+  const s = C.summarise([yes, down, C.rowOf('B', elig, { inScanner: true, warm: true }, mv())]);
+  assert.deepStrictEqual([s.detected, s.strongStart, s.strongStartUnknown], [3, 2, 1]);
+});

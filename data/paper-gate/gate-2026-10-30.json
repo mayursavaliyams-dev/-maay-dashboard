@@ -1,0 +1,31 @@
+{
+  "day": "2026-10-30",
+  "byEngine": {
+    "signal-paper": {
+      "attempts": 1,
+      "allowed": 1,
+      "refused": 0,
+      "refusedDistinct": 0,
+      "exits": 0,
+      "released": 0,
+      "lastReason": null,
+      "lastRefusedAt": null,
+      "lastAllowedAt": 1793331953726
+    },
+    "ai-agents": {
+      "attempts": 1,
+      "allowed": 1,
+      "refused": 0,
+      "refusedDistinct": 0,
+      "exits": 1,
+      "released": 0,
+      "lastReason": null,
+      "lastRefusedAt": null,
+      "lastAllowedAt": 1793346970167
+    }
+  },
+  "refusals": [],
+  "released": [],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

@@ -1,0 +1,1156 @@
+{
+ "v": 1,
+ "generatedAt": "2026-11-13T10:14:48.022+05:30",
+ "events": "one-side-2026-10-13_2026-11-12-events.csv",
+ "split": "2026-11-02",
+ "features": {
+  "minutesFromOpen": "minutes from 09:15 to the decision",
+  "fromOpenPct": "entry price vs the 09:15 open, signed by the signal direction (%)",
+  "gapPct": "the 09:15 open vs the previous close in the NSE daily file, signed by the signal direction (%)",
+  "relVol": "volume from 09:15 to the decision / average of the same window over the previous sessions held (needs 3+)",
+  "nth": "which one-side signal of the day this is for the stock (1 = first)",
+  "breadth": "how many OTHER stocks already had a one-side signal in the same direction earlier that day",
+  "movePct": "the detector's own six-candle move at the signal, signed by direction (%)",
+  "efficiency": "the detector's own efficiency at the signal (0-1)",
+  "prevDayPct": "previous session's open-to-last move, signed by the signal direction (%)"
+ },
+ "label": "BIG = session finished 4-20 % from its open in the signal direction (bars 09:15..15:14)",
+ "sets": {
+  "all": {
+   "n": 9947,
+   "big": 399,
+   "bigPct": 4.01,
+   "eodMean": 0.09,
+   "eodMedian": 0.05,
+   "eodUpPct": 52.65,
+   "days": 21
+  },
+  "learn": {
+   "n": 6295,
+   "big": 247,
+   "bigPct": 3.92,
+   "eodMean": 0.07,
+   "eodMedian": 0.04,
+   "eodUpPct": 51.85,
+   "days": 13
+  },
+  "test": {
+   "n": 3652,
+   "big": 152,
+   "bigPct": 4.16,
+   "eodMean": 0.11,
+   "eodMedian": 0.06,
+   "eodUpPct": 54.03,
+   "days": 8
+  }
+ },
+ "learnBins": {
+  "minutesFromOpen": {
+   "edges": [
+    69,
+    156,
+    249
+   ],
+   "bins": [
+    {
+     "range": "<= 69",
+     "n": 1661,
+     "big": 116,
+     "bigPct": 6.98,
+     "eodMean": 0.25,
+     "eodMedian": 0.21,
+     "eodUpPct": 56.11,
+     "days": 13
+    },
+    {
+     "range": "69 .. 156",
+     "n": 1515,
+     "big": 69,
+     "bigPct": 4.55,
+     "eodMean": 0.05,
+     "eodMedian": 0.07,
+     "eodUpPct": 52.87,
+     "days": 13
+    },
+    {
+     "range": "156 .. 249",
+     "n": 1584,
+     "big": 32,
+     "bigPct": 2.02,
+     "eodMean": -0.05,
+     "eodMedian": -0.04,
+     "eodUpPct": 47.73,
+     "days": 13
+    },
+    {
+     "range": "> 249",
+     "n": 1535,
+     "big": 30,
+     "bigPct": 1.95,
+     "eodMean": 0.03,
+     "eodMedian": 0.01,
+     "eodUpPct": 50.49,
+     "days": 13
+    }
+   ],
+   "missing": 0
+  },
+  "fromOpenPct": {
+   "edges": [
+    0.22,
+    0.94,
+    1.82
+   ],
+   "bins": [
+    {
+     "range": "<= 0.22",
+     "n": 1579,
+     "big": 4,
+     "bigPct": 0.25,
+     "eodMean": 0.01,
+     "eodMedian": -0.01,
+     "eodUpPct": 48.77,
+     "days": 13
+    },
+    {
+     "range": "0.22 .. 0.94",
+     "n": 1585,
+     "big": 11,
+     "bigPct": 0.69,
+     "eodMean": 0.08,
+     "eodMedian": 0.05,
+     "eodUpPct": 52.81,
+     "days": 13
+    },
+    {
+     "range": "0.94 .. 1.82",
+     "n": 1564,
+     "big": 37,
+     "bigPct": 2.37,
+     "eodMean": 0.13,
+     "eodMedian": 0.06,
+     "eodUpPct": 52.94,
+     "days": 13
+    },
+    {
+     "range": "> 1.82",
+     "n": 1567,
+     "big": 195,
+     "bigPct": 12.44,
+     "eodMean": 0.09,
+     "eodMedian": 0.06,
+     "eodUpPct": 52.9,
+     "days": 13
+    }
+   ],
+   "missing": 0
+  },
+  "gapPct": {
+   "edges": [
+    -0.35,
+    0,
+    0.22
+   ],
+   "bins": [
+    {
+     "range": "<= -0.35",
+     "n": 1583,
+     "big": 84,
+     "bigPct": 5.31,
+     "eodMean": 0.19,
+     "eodMedian": 0.08,
+     "eodUpPct": 55.09,
+     "days": 13
+    },
+    {
+     "range": "-0.35 .. 0",
+     "n": 2294,
+     "big": 86,
+     "bigPct": 3.75,
+     "eodMean": 0.11,
+     "eodMedian": 0.05,
+     "eodUpPct": 52.57,
+     "days": 13
+    },
+    {
+     "range": "0 .. 0.22",
+     "n": 871,
+     "big": 15,
+     "bigPct": 1.72,
+     "eodMean": 0,
+     "eodMedian": 0.01,
+     "eodUpPct": 50.86,
+     "days": 13
+    },
+    {
+     "range": "> 0.22",
+     "n": 1547,
+     "big": 62,
+     "bigPct": 4.01,
+     "eodMean": -0.05,
+     "eodMedian": -0.03,
+     "eodUpPct": 48.03,
+     "days": 13
+    }
+   ],
+   "missing": 0
+  },
+  "relVol": {
+   "edges": [
+    0.62,
+    0.9,
+    1.32
+   ],
+   "bins": [
+    {
+     "range": "<= 0.62",
+     "n": 1586,
+     "big": 34,
+     "bigPct": 2.14,
+     "eodMean": 0.06,
+     "eodMedian": 0.05,
+     "eodUpPct": 52.96,
+     "days": 13
+    },
+    {
+     "range": "0.62 .. 0.9",
+     "n": 1598,
+     "big": 51,
+     "bigPct": 3.19,
+     "eodMean": 0.09,
+     "eodMedian": 0.04,
+     "eodUpPct": 52.5,
+     "days": 13
+    },
+    {
+     "range": "0.9 .. 1.32",
+     "n": 1541,
+     "big": 64,
+     "bigPct": 4.15,
+     "eodMean": 0.06,
+     "eodMedian": 0.03,
+     "eodUpPct": 51.2,
+     "days": 13
+    },
+    {
+     "range": "> 1.32",
+     "n": 1568,
+     "big": 98,
+     "bigPct": 6.25,
+     "eodMean": 0.09,
+     "eodMedian": 0.02,
+     "eodUpPct": 50.7,
+     "days": 13
+    }
+   ],
+   "missing": 2
+  },
+  "nth": {
+   "edges": [
+    1,
+    2,
+    3
+   ],
+   "bins": [
+    {
+     "range": "<= 1",
+     "n": 2454,
+     "big": 110,
+     "bigPct": 4.48,
+     "eodMean": 0.14,
+     "eodMedian": 0.1,
+     "eodUpPct": 54.69,
+     "days": 13
+    },
+    {
+     "range": "1 .. 2",
+     "n": 1815,
+     "big": 73,
+     "bigPct": 4.02,
+     "eodMean": 0.06,
+     "eodMedian": 0.04,
+     "eodUpPct": 51.74,
+     "days": 13
+    },
+    {
+     "range": "2 .. 3",
+     "n": 1100,
+     "big": 35,
+     "bigPct": 3.18,
+     "eodMean": 0,
+     "eodMedian": -0.01,
+     "eodUpPct": 48.73,
+     "days": 13
+    },
+    {
+     "range": "> 3",
+     "n": 926,
+     "big": 29,
+     "bigPct": 3.13,
+     "eodMean": 0,
+     "eodMedian": -0.02,
+     "eodUpPct": 48.27,
+     "days": 13
+    }
+   ],
+   "missing": 0
+  },
+  "breadth": {
+   "edges": [
+    47,
+    87,
+    129
+   ],
+   "bins": [
+    {
+     "range": "<= 47",
+     "n": 1612,
+     "big": 83,
+     "bigPct": 5.15,
+     "eodMean": 0.12,
+     "eodMedian": 0.1,
+     "eodUpPct": 53.97,
+     "days": 13
+    },
+    {
+     "range": "47 .. 87",
+     "n": 1546,
+     "big": 50,
+     "bigPct": 3.23,
+     "eodMean": 0.04,
+     "eodMedian": 0.04,
+     "eodUpPct": 51.1,
+     "days": 13
+    },
+    {
+     "range": "87 .. 129",
+     "n": 1593,
+     "big": 59,
+     "bigPct": 3.7,
+     "eodMean": 0.08,
+     "eodMedian": 0.03,
+     "eodUpPct": 51.41,
+     "days": 13
+    },
+    {
+     "range": "> 129",
+     "n": 1544,
+     "big": 55,
+     "bigPct": 3.56,
+     "eodMean": 0.05,
+     "eodMedian": 0.01,
+     "eodUpPct": 50.84,
+     "days": 11
+    }
+   ],
+   "missing": 0
+  },
+  "movePct": {
+   "edges": [
+    0.37,
+    0.53,
+    0.76
+   ],
+   "bins": [
+    {
+     "range": "<= 0.37",
+     "n": 1577,
+     "big": 17,
+     "bigPct": 1.08,
+     "eodMean": 0.02,
+     "eodMedian": 0.02,
+     "eodUpPct": 51.17,
+     "days": 13
+    },
+    {
+     "range": "0.37 .. 0.53",
+     "n": 1606,
+     "big": 35,
+     "bigPct": 2.18,
+     "eodMean": 0.03,
+     "eodMedian": 0.02,
+     "eodUpPct": 51.12,
+     "days": 13
+    },
+    {
+     "range": "0.53 .. 0.76",
+     "n": 1542,
+     "big": 50,
+     "bigPct": 3.24,
+     "eodMean": 0.04,
+     "eodMedian": 0.02,
+     "eodUpPct": 50.84,
+     "days": 13
+    },
+    {
+     "range": "> 0.76",
+     "n": 1570,
+     "big": 145,
+     "bigPct": 9.24,
+     "eodMean": 0.21,
+     "eodMedian": 0.12,
+     "eodUpPct": 54.27,
+     "days": 13
+    }
+   ],
+   "missing": 0
+  },
+  "efficiency": {
+   "edges": [
+    0.776,
+    0.88,
+    0.984
+   ],
+   "bins": [
+    {
+     "range": "<= 0.776",
+     "n": 1577,
+     "big": 62,
+     "bigPct": 3.93,
+     "eodMean": 0.11,
+     "eodMedian": 0.04,
+     "eodUpPct": 52.69,
+     "days": 13
+    },
+    {
+     "range": "0.776 .. 0.88",
+     "n": 1581,
+     "big": 67,
+     "bigPct": 4.24,
+     "eodMean": 0.07,
+     "eodMedian": 0.07,
+     "eodUpPct": 53.26,
+     "days": 13
+    },
+    {
+     "range": "0.88 .. 0.984",
+     "n": 1568,
+     "big": 70,
+     "bigPct": 4.46,
+     "eodMean": 0.05,
+     "eodMedian": 0.01,
+     "eodUpPct": 50.38,
+     "days": 13
+    },
+    {
+     "range": "> 0.984",
+     "n": 1569,
+     "big": 48,
+     "bigPct": 3.06,
+     "eodMean": 0.06,
+     "eodMedian": 0.02,
+     "eodUpPct": 51.05,
+     "days": 13
+    }
+   ],
+   "missing": 0
+  },
+  "prevDayPct": {
+   "edges": [
+    -1.23,
+    0,
+    1.17
+   ],
+   "bins": [
+    {
+     "range": "<= -1.23",
+     "n": 1584,
+     "big": 72,
+     "bigPct": 4.55,
+     "eodMean": 0.11,
+     "eodMedian": 0.07,
+     "eodUpPct": 54.29,
+     "days": 13
+    },
+    {
+     "range": "-1.23 .. 0",
+     "n": 1582,
+     "big": 53,
+     "bigPct": 3.35,
+     "eodMean": 0.05,
+     "eodMedian": 0.01,
+     "eodUpPct": 50.51,
+     "days": 13
+    },
+    {
+     "range": "0 .. 1.17",
+     "n": 1556,
+     "big": 46,
+     "bigPct": 2.96,
+     "eodMean": 0.06,
+     "eodMedian": 0.05,
+     "eodUpPct": 53.34,
+     "days": 13
+    },
+    {
+     "range": "> 1.17",
+     "n": 1573,
+     "big": 76,
+     "bigPct": 4.83,
+     "eodMean": 0.07,
+     "eodMedian": 0,
+     "eodUpPct": 49.27,
+     "days": 13
+    }
+   ],
+   "missing": 0
+  }
+ },
+ "testBinsSameEdges": {
+  "minutesFromOpen": {
+   "edges": [
+    69,
+    156,
+    249
+   ],
+   "bins": [
+    {
+     "range": "<= 69",
+     "n": 617,
+     "big": 50,
+     "bigPct": 8.1,
+     "eodMean": 0.18,
+     "eodMedian": 0.14,
+     "eodUpPct": 53.97,
+     "days": 8
+    },
+    {
+     "range": "69 .. 156",
+     "n": 1009,
+     "big": 46,
+     "bigPct": 4.56,
+     "eodMean": 0.05,
+     "eodMedian": 0.06,
+     "eodUpPct": 52.73,
+     "days": 8
+    },
+    {
+     "range": "156 .. 249",
+     "n": 921,
+     "big": 32,
+     "bigPct": 3.47,
+     "eodMean": 0.14,
+     "eodMedian": 0.09,
+     "eodUpPct": 54.72,
+     "days": 8
+    },
+    {
+     "range": "> 249",
+     "n": 1105,
+     "big": 24,
+     "bigPct": 2.17,
+     "eodMean": 0.11,
+     "eodMedian": 0.04,
+     "eodUpPct": 54.66,
+     "days": 8
+    }
+   ],
+   "missing": 0
+  },
+  "fromOpenPct": {
+   "edges": [
+    0.22,
+    0.94,
+    1.82
+   ],
+   "bins": [
+    {
+     "range": "<= 0.22",
+     "n": 1082,
+     "big": 6,
+     "bigPct": 0.55,
+     "eodMean": 0.13,
+     "eodMedian": 0.08,
+     "eodUpPct": 54.34,
+     "days": 8
+    },
+    {
+     "range": "0.22 .. 0.94",
+     "n": 879,
+     "big": 8,
+     "bigPct": 0.91,
+     "eodMean": 0.12,
+     "eodMedian": 0.07,
+     "eodUpPct": 54.27,
+     "days": 8
+    },
+    {
+     "range": "0.94 .. 1.82",
+     "n": 867,
+     "big": 18,
+     "bigPct": 2.08,
+     "eodMean": 0.07,
+     "eodMedian": 0.02,
+     "eodUpPct": 51.21,
+     "days": 8
+    },
+    {
+     "range": "> 1.82",
+     "n": 824,
+     "big": 120,
+     "bigPct": 14.56,
+     "eodMean": 0.12,
+     "eodMedian": 0.1,
+     "eodUpPct": 56.31,
+     "days": 8
+    }
+   ],
+   "missing": 0
+  },
+  "gapPct": {
+   "edges": [
+    -0.35,
+    0,
+    0.22
+   ],
+   "bins": [
+    {
+     "range": "<= -0.35",
+     "n": 1174,
+     "big": 46,
+     "bigPct": 3.92,
+     "eodMean": 0.33,
+     "eodMedian": 0.22,
+     "eodUpPct": 65.42,
+     "days": 8
+    },
+    {
+     "range": "-0.35 .. 0",
+     "n": 914,
+     "big": 45,
+     "bigPct": 4.92,
+     "eodMean": 0.09,
+     "eodMedian": 0.04,
+     "eodUpPct": 52.84,
+     "days": 8
+    },
+    {
+     "range": "0 .. 0.22",
+     "n": 335,
+     "big": 22,
+     "bigPct": 6.57,
+     "eodMean": 0.13,
+     "eodMedian": 0.02,
+     "eodUpPct": 50.45,
+     "days": 8
+    },
+    {
+     "range": "> 0.22",
+     "n": 1229,
+     "big": 39,
+     "bigPct": 3.17,
+     "eodMean": -0.08,
+     "eodMedian": -0.09,
+     "eodUpPct": 45,
+     "days": 8
+    }
+   ],
+   "missing": 0
+  },
+  "relVol": {
+   "edges": [
+    0.62,
+    0.9,
+    1.32
+   ],
+   "bins": [
+    {
+     "range": "<= 0.62",
+     "n": 894,
+     "big": 8,
+     "bigPct": 0.89,
+     "eodMean": 0.04,
+     "eodMedian": 0,
+     "eodUpPct": 50,
+     "days": 8
+    },
+    {
+     "range": "0.62 .. 0.9",
+     "n": 836,
+     "big": 27,
+     "bigPct": 3.23,
+     "eodMean": 0.07,
+     "eodMedian": 0.09,
+     "eodUpPct": 56.22,
+     "days": 8
+    },
+    {
+     "range": "0.9 .. 1.32",
+     "n": 907,
+     "big": 45,
+     "bigPct": 4.96,
+     "eodMean": 0.11,
+     "eodMedian": 0.04,
+     "eodUpPct": 52.81,
+     "days": 8
+    },
+    {
+     "range": "> 1.32",
+     "n": 1015,
+     "big": 72,
+     "bigPct": 7.09,
+     "eodMean": 0.21,
+     "eodMedian": 0.13,
+     "eodUpPct": 56.85,
+     "days": 8
+    }
+   ],
+   "missing": 0
+  },
+  "nth": {
+   "edges": [
+    1,
+    2,
+    3
+   ],
+   "bins": [
+    {
+     "range": "<= 1",
+     "n": 1501,
+     "big": 66,
+     "bigPct": 4.4,
+     "eodMean": 0.09,
+     "eodMedian": 0.08,
+     "eodUpPct": 53.83,
+     "days": 8
+    },
+    {
+     "range": "1 .. 2",
+     "n": 1085,
+     "big": 41,
+     "bigPct": 3.78,
+     "eodMean": 0.16,
+     "eodMedian": 0.07,
+     "eodUpPct": 54.38,
+     "days": 8
+    },
+    {
+     "range": "2 .. 3",
+     "n": 623,
+     "big": 23,
+     "bigPct": 3.69,
+     "eodMean": 0.1,
+     "eodMedian": 0.07,
+     "eodUpPct": 55.38,
+     "days": 8
+    },
+    {
+     "range": "> 3",
+     "n": 443,
+     "big": 22,
+     "bigPct": 4.97,
+     "eodMean": 0.09,
+     "eodMedian": 0.02,
+     "eodUpPct": 51.92,
+     "days": 8
+    }
+   ],
+   "missing": 0
+  },
+  "breadth": {
+   "edges": [
+    47,
+    87,
+    129
+   ],
+   "bins": [
+    {
+     "range": "<= 47",
+     "n": 973,
+     "big": 52,
+     "bigPct": 5.34,
+     "eodMean": 0.19,
+     "eodMedian": 0.16,
+     "eodUpPct": 56.42,
+     "days": 8
+    },
+    {
+     "range": "47 .. 87",
+     "n": 1065,
+     "big": 45,
+     "bigPct": 4.23,
+     "eodMean": 0.05,
+     "eodMedian": 0.03,
+     "eodUpPct": 50.8,
+     "days": 8
+    },
+    {
+     "range": "87 .. 129",
+     "n": 1306,
+     "big": 48,
+     "bigPct": 3.68,
+     "eodMean": 0.12,
+     "eodMedian": 0.05,
+     "eodUpPct": 54.29,
+     "days": 8
+    },
+    {
+     "range": "> 129",
+     "n": 308,
+     "big": 7,
+     "bigPct": 2.27,
+     "eodMean": 0.08,
+     "eodMedian": 0.04,
+     "eodUpPct": 56.49,
+     "days": 6
+    }
+   ],
+   "missing": 0
+  },
+  "movePct": {
+   "edges": [
+    0.37,
+    0.53,
+    0.76
+   ],
+   "bins": [
+    {
+     "range": "<= 0.37",
+     "n": 1112,
+     "big": 22,
+     "bigPct": 1.98,
+     "eodMean": 0.11,
+     "eodMedian": 0.07,
+     "eodUpPct": 54.59,
+     "days": 8
+    },
+    {
+     "range": "0.37 .. 0.53",
+     "n": 1009,
+     "big": 21,
+     "bigPct": 2.08,
+     "eodMean": 0.09,
+     "eodMedian": 0.03,
+     "eodUpPct": 52.82,
+     "days": 8
+    },
+    {
+     "range": "0.53 .. 0.76",
+     "n": 839,
+     "big": 36,
+     "bigPct": 4.29,
+     "eodMean": 0.11,
+     "eodMedian": 0.08,
+     "eodUpPct": 53.99,
+     "days": 8
+    },
+    {
+     "range": "> 0.76",
+     "n": 692,
+     "big": 73,
+     "bigPct": 10.55,
+     "eodMean": 0.16,
+     "eodMedian": 0.1,
+     "eodUpPct": 54.91,
+     "days": 8
+    }
+   ],
+   "missing": 0
+  },
+  "efficiency": {
+   "edges": [
+    0.776,
+    0.88,
+    0.984
+   ],
+   "bins": [
+    {
+     "range": "<= 0.776",
+     "n": 897,
+     "big": 36,
+     "bigPct": 4.01,
+     "eodMean": 0.11,
+     "eodMedian": 0.06,
+     "eodUpPct": 53.4,
+     "days": 8
+    },
+    {
+     "range": "0.776 .. 0.88",
+     "n": 911,
+     "big": 31,
+     "bigPct": 3.4,
+     "eodMean": 0.15,
+     "eodMedian": 0.1,
+     "eodUpPct": 55.21,
+     "days": 8
+    },
+    {
+     "range": "0.88 .. 0.984",
+     "n": 937,
+     "big": 51,
+     "bigPct": 5.44,
+     "eodMean": 0.1,
+     "eodMedian": 0.04,
+     "eodUpPct": 53.15,
+     "days": 8
+    },
+    {
+     "range": "> 0.984",
+     "n": 907,
+     "big": 34,
+     "bigPct": 3.75,
+     "eodMean": 0.1,
+     "eodMedian": 0.06,
+     "eodUpPct": 54.36,
+     "days": 8
+    }
+   ],
+   "missing": 0
+  },
+  "prevDayPct": {
+   "edges": [
+    -1.23,
+    0,
+    1.17
+   ],
+   "bins": [
+    {
+     "range": "<= -1.23",
+     "n": 849,
+     "big": 50,
+     "bigPct": 5.89,
+     "eodMean": 0.07,
+     "eodMedian": 0.04,
+     "eodUpPct": 52.65,
+     "days": 7
+    },
+    {
+     "range": "-1.23 .. 0",
+     "n": 808,
+     "big": 18,
+     "bigPct": 2.23,
+     "eodMean": 0.13,
+     "eodMedian": 0.09,
+     "eodUpPct": 56.93,
+     "days": 7
+    },
+    {
+     "range": "0 .. 1.17",
+     "n": 771,
+     "big": 41,
+     "bigPct": 5.32,
+     "eodMean": 0.19,
+     "eodMedian": 0.09,
+     "eodUpPct": 56.16,
+     "days": 7
+    },
+    {
+     "range": "> 1.17",
+     "n": 788,
+     "big": 27,
+     "bigPct": 3.43,
+     "eodMean": 0.1,
+     "eodMedian": 0.08,
+     "eodUpPct": 54.7,
+     "days": 7
+    }
+   ],
+   "missing": 436
+  }
+ },
+ "learnRanking": [
+  {
+   "f": "fromOpenPct",
+   "top": 12.44,
+   "bottom": 0.25,
+   "diff": 12.19,
+   "high": true,
+   "cut": 1.82
+  },
+  {
+   "f": "movePct",
+   "top": 9.24,
+   "bottom": 1.08,
+   "diff": 8.16,
+   "high": true,
+   "cut": 0.76
+  },
+  {
+   "f": "minutesFromOpen",
+   "top": 1.95,
+   "bottom": 6.98,
+   "diff": 5.03,
+   "high": false,
+   "cut": 69
+  },
+  {
+   "f": "relVol",
+   "top": 6.25,
+   "bottom": 2.14,
+   "diff": 4.11,
+   "high": true,
+   "cut": 1.32
+  },
+  {
+   "f": "breadth",
+   "top": 3.56,
+   "bottom": 5.15,
+   "diff": 1.59,
+   "high": false,
+   "cut": 47
+  },
+  {
+   "f": "nth",
+   "top": 3.13,
+   "bottom": 4.48,
+   "diff": 1.35,
+   "high": false,
+   "cut": 1
+  },
+  {
+   "f": "gapPct",
+   "top": 4.01,
+   "bottom": 5.31,
+   "diff": 1.3,
+   "high": false,
+   "cut": -0.35
+  },
+  {
+   "f": "efficiency",
+   "top": 3.06,
+   "bottom": 3.93,
+   "diff": 0.87,
+   "high": false,
+   "cut": 0.776
+  },
+  {
+   "f": "prevDayPct",
+   "top": 4.83,
+   "bottom": 4.55,
+   "diff": 0.28,
+   "high": true,
+   "cut": 1.17
+  }
+ ],
+ "rules": {
+  "top1": {
+   "rule": "fromOpenPct > 1.82",
+   "learn": {
+    "n": 1567,
+    "big": 195,
+    "bigPct": 12.44,
+    "eodMean": 0.09,
+    "eodMedian": 0.06,
+    "eodUpPct": 52.9,
+    "days": 13,
+    "firstPerStockDay": {
+     "n": 809,
+     "big": 108,
+     "bigPct": 13.35,
+     "eodMean": 0.18,
+     "eodMedian": 0.17,
+     "eodUpPct": 56.24,
+     "days": 13
+    },
+    "bigDaysCaught": 109,
+    "bigDaysWithAnySignal": 116
+   },
+   "test": {
+    "n": 824,
+    "big": 120,
+    "bigPct": 14.56,
+    "eodMean": 0.12,
+    "eodMedian": 0.1,
+    "eodUpPct": 56.31,
+    "days": 8,
+    "firstPerStockDay": {
+     "n": 474,
+     "big": 63,
+     "bigPct": 13.29,
+     "eodMean": 0.07,
+     "eodMedian": 0.08,
+     "eodUpPct": 54.43,
+     "days": 8
+    },
+    "bigDaysCaught": 63,
+    "bigDaysWithAnySignal": 68
+   }
+  },
+  "top2": {
+   "rule": "fromOpenPct > 1.82 AND movePct > 0.76",
+   "learn": {
+    "n": 522,
+    "big": 110,
+    "bigPct": 21.07,
+    "eodMean": 0.2,
+    "eodMedian": 0.18,
+    "eodUpPct": 56.51,
+    "days": 13,
+    "firstPerStockDay": {
+     "n": 399,
+     "big": 77,
+     "bigPct": 19.3,
+     "eodMean": 0.23,
+     "eodMedian": 0.25,
+     "eodUpPct": 57.39,
+     "days": 13
+    },
+    "bigDaysCaught": 78,
+    "bigDaysWithAnySignal": 116
+   },
+   "test": {
+    "n": 250,
+    "big": 58,
+    "bigPct": 23.2,
+    "eodMean": 0.09,
+    "eodMedian": 0.13,
+    "eodUpPct": 55.2,
+    "days": 8,
+    "firstPerStockDay": {
+     "n": 218,
+     "big": 45,
+     "bigPct": 20.64,
+     "eodMean": 0.02,
+     "eodMedian": 0.12,
+     "eodUpPct": 54.13,
+     "days": 8
+    },
+    "bigDaysCaught": 45,
+    "bigDaysWithAnySignal": 68
+   }
+  },
+  "top3": {
+   "rule": "fromOpenPct > 1.82 AND movePct > 0.76 AND minutesFromOpen <= 69",
+   "learn": {
+    "n": 293,
+    "big": 70,
+    "bigPct": 23.89,
+    "eodMean": 0.26,
+    "eodMedian": 0.28,
+    "eodUpPct": 57,
+    "days": 13,
+    "firstPerStockDay": {
+     "n": 232,
+     "big": 53,
+     "bigPct": 22.84,
+     "eodMean": 0.31,
+     "eodMedian": 0.3,
+     "eodUpPct": 59.48,
+     "days": 13
+    },
+    "bigDaysCaught": 53,
+    "bigDaysWithAnySignal": 116
+   },
+   "test": {
+    "n": 112,
+    "big": 32,
+    "bigPct": 28.57,
+    "eodMean": 0.31,
+    "eodMedian": 0.41,
+    "eodUpPct": 59.82,
+    "days": 8,
+    "firstPerStockDay": {
+     "n": 102,
+     "big": 27,
+     "bigPct": 26.47,
+     "eodMean": 0.29,
+     "eodMedian": 0.41,
+     "eodUpPct": 59.8,
+     "days": 8
+    },
+    "bigDaysCaught": 27,
+    "bigDaysWithAnySignal": 68
+   }
+  }
+ }
+}

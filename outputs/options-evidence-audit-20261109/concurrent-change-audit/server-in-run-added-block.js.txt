@@ -1,0 +1,9 @@
+/* >>> bot-auditor (2026-11-09) — nightly 18:30 IST AI health/log audit in Gujarati; read-only, advice only >>> */
+try {
+  const _baPort = process.env.PORT || 3000;
+  require('./bot-auditor.js').mount(app, {
+    getJson: async (p) => { const r = await fetch(`http://127.0.0.1:${_baPort}${p}`, { signal: AbortSignal.timeout(8000) }); return r.json(); },
+  });
+  console.log('[bot-audit] mounted — /api/bot-audit/{latest,day/:day,run} · daily ≥ 18:30 IST');
+} catch (e) { console.error('[bot-audit] mount failed:', e.message); }
+/* <<< bot-auditor <<< */

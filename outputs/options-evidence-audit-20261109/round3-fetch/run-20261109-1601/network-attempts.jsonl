@@ -1,0 +1,12 @@
+{"number":1,"sequence":1,"question":"Q7","key":"HDFCBANK_CE_ATM-3_2026-10-06_2026-10-06","endpoint":"/v2/charts/rollingoption","startedAt":"2026-11-09T10:35:01.878Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":2,"sequence":2,"question":"Q7","key":"HDFCBANK_CE_ATM-2_2026-10-06_2026-10-06","endpoint":"/v2/charts/rollingoption","startedAt":"2026-11-09T10:35:04.433Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":3,"sequence":3,"question":"Q7","key":"HDFCBANK_CE_ATM-1_2026-10-06_2026-10-06","endpoint":"/v2/charts/rollingoption","startedAt":"2026-11-09T10:35:06.945Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":4,"sequence":4,"question":"Q7","key":"HDFCBANK_CE_ATM_2026-10-06_2026-10-06","endpoint":"/v2/charts/rollingoption","startedAt":"2026-11-09T10:35:09.456Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":5,"sequence":5,"question":"Q7","key":"HDFCBANK_CE_ATM+1_2026-10-06_2026-10-06","endpoint":"/v2/charts/rollingoption","startedAt":"2026-11-09T10:35:11.966Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":6,"sequence":6,"question":"Q7","key":"HDFCBANK_CE_ATM+2_2026-10-06_2026-10-06","endpoint":"/v2/charts/rollingoption","startedAt":"2026-11-09T10:35:14.471Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":7,"sequence":7,"question":"Q7","key":"HDFCBANK_CE_ATM+3_2026-10-06_2026-10-06","endpoint":"/v2/charts/rollingoption","startedAt":"2026-11-09T10:35:17.017Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":8,"sequence":8,"question":"Q8","key":"ADANIENT:2026-11-02:1793592180000:UP","endpoint":"/v2/charts/intraday","startedAt":"2026-11-09T10:35:19.532Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":9,"sequence":9,"question":"Q8","key":"BAJAJ-AUTO:2026-11-03:1793683620000:UP","endpoint":"/v2/charts/intraday","startedAt":"2026-11-09T10:35:22.046Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":10,"sequence":10,"question":"Q8","key":"HDFCBANK:2026-11-04:1793768580000:DOWN","endpoint":"/v2/charts/intraday","startedAt":"2026-11-09T10:35:24.599Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":11,"sequence":11,"question":"Q8","key":"INFY:2026-11-05:1793852460000:UP","endpoint":"/v2/charts/intraday","startedAt":"2026-11-09T10:35:27.115Z","status":null,"outcome":"TRANSPORT_PENDING"}
+{"number":12,"sequence":12,"question":"Q8","key":"RELIANCE:2026-11-06:1793941020000:UP","endpoint":"/v2/charts/intraday","startedAt":"2026-11-09T10:35:29.636Z","status":null,"outcome":"TRANSPORT_PENDING"}

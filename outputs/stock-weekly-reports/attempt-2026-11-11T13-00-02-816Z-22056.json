@@ -1,0 +1,80 @@
+{
+  "version": "stock-weekly-report-v1",
+  "startedAt": "2026-11-11T13:00:02.816Z",
+  "runId": "2026-11-11T13-00-02-816Z-22056",
+  "pid": 22056,
+  "status": "COMPLETE",
+  "days": [
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-11"
+  ],
+  "fingerprint": "5d5d3e1a549b5dbdbd359586367b1a43cb6e9d66bce8109ccd37f7c16aee81fc",
+  "healthChecks": [
+    {
+      "checkedAt": "2026-11-11T13:00:11.927Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794397749179,
+      "bootTime": "2026-11-11T11:49:09.179Z",
+      "uptimeSec": 4263
+    },
+    {
+      "checkedAt": "2026-11-11T13:01:24.300Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794397749179,
+      "bootTime": "2026-11-11T11:49:09.179Z",
+      "uptimeSec": 4335
+    },
+    {
+      "checkedAt": "2026-11-11T13:02:36.419Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794397749179,
+      "bootTime": "2026-11-11T11:49:09.179Z",
+      "uptimeSec": 4407
+    },
+    {
+      "checkedAt": "2026-11-11T13:03:39.912Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794397749179,
+      "bootTime": "2026-11-11T11:49:09.179Z",
+      "uptimeSec": 4471
+    },
+    {
+      "checkedAt": "2026-11-11T13:05:01.684Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794397749179,
+      "bootTime": "2026-11-11T11:49:09.179Z",
+      "uptimeSec": 4553
+    },
+    {
+      "checkedAt": "2026-11-11T13:06:11.336Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794397749179,
+      "bootTime": "2026-11-11T11:49:09.179Z",
+      "uptimeSec": 4622
+    },
+    {
+      "checkedAt": "2026-11-11T13:07:02.449Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794397749179,
+      "bootTime": "2026-11-11T11:49:09.179Z",
+      "uptimeSec": 4673
+    }
+  ],
+  "completedSymbols": 218,
+  "totalSymbols": 218,
+  "lastSymbol": "ZYDUSLIFE",
+  "updatedAt": "2026-11-11T13:07:02.307Z",
+  "reportStatus": "PARTIAL",
+  "finishedAt": "2026-11-11T13:07:02.582Z",
+  "report": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\2026-11-11T13-00-02-816Z-22056"
+}

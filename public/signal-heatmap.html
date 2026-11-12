@@ -60,6 +60,7 @@ body{background:var(--bg-wash);color:var(--text);
   border:1px solid var(--border);background:transparent;color:var(--muted);transition:.1s;}
 .inst-tab.active{background:rgba(0,230,118,.1);color:var(--green);border-color:rgba(0,230,118,.3);}
 
+html:not([data-ami-enabled="true"]) #amiDot,html:not([data-ami-enabled="true"]) #amiFeedSt,html:not([data-ami-enabled="true"]) #amiSummaryChip,html:not([data-ami-enabled="true"]) #amiCountChip,html:not([data-ami-enabled="true"]) #heroCard,html:not([data-ami-enabled="true"]) #signalTape,html:not([data-ami-enabled="true"]) #btStrip{display:none!important}
 .ami-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;}
 .ami-dot.live{background:var(--green);box-shadow:0 0 6px rgba(0,230,118,.8);animation:pulse 1.4s infinite;}
 .ami-dot.stale{background:var(--yellow);}
@@ -484,7 +485,7 @@ body{background:var(--bg-wash);color:var(--text);
   <span id="shTrust"><span class="feed-st" title="Information only — this page places no order">INFO ONLY</span></span>
   <div class="tb-sep"></div>
   <div class="ami-dot" id="amiDot"></div><span class="feed-st" id="amiFeedSt" title="State of the AmiBroker push feed">AMI …</span>
-  <div class="tb-chip"><div class="tb-lbl">AMI</div><div id="amiPill"><span class="signal-pill sig-wait">WAIT</span></div></div>
+  <div class="tb-chip" id="amiSummaryChip"><div class="tb-lbl">AMI</div><div id="amiPill"><span class="signal-pill sig-wait">WAIT</span></div></div>
   <div class="tb-sep"></div>
   <div class="inst-tabs">
     <button class="inst-tab active" data-inst="NIFTY"     onclick="switchInst(this)">NIFTY</button>
@@ -496,7 +497,7 @@ body{background:var(--bg-wash);color:var(--text);
   <div class="tb-sep"></div>
   <div class="tb-chip"><div class="tb-lbl">ATM</div><div class="tb-val" id="tbAtm" style="color:var(--yellow)">--</div></div>
   <div class="tb-sep"></div>
-  <div class="tb-chip"><div class="tb-lbl">Signals</div><div class="tb-val" id="tbSigCount" style="color:var(--purple)">0</div></div>
+  <div class="tb-chip" id="amiCountChip"><div class="tb-lbl">Signals</div><div class="tb-val" id="tbSigCount" style="color:var(--purple)">0</div></div>
   <div class="tb-sep"></div>
   <div class="tb-chip"><div class="tb-lbl">Next Best</div><div class="tb-val" id="tbNextBest" style="color:var(--teal)">--</div></div>
   <div class="tb-sep"></div>
@@ -580,8 +581,8 @@ body{background:var(--bg-wash);color:var(--text);
   <div class="hm-wrap" id="hmWrap">
     <div class="no-signal">
       <div class="no-signal-icon">📡</div>
-      <div class="no-signal-txt">Waiting for AMI signal...</div>
-      <div class="no-signal-sub">AFL → signal fires → heatmap auto-loads</div>
+      <div class="no-signal-txt">Loading live option chain...</div>
+      <div class="no-signal-sub">Dhan chain and indicators load independently</div>
     </div>
   </div>
   <div class="ind-panel" id="indPanel">
@@ -638,6 +639,7 @@ let chainData   = null;
 let sigData     = null;
 let pcrData     = null;
 let mpData      = null;
+let amiEnabled = false; // Server must explicitly enable AmiBroker before any polling.
 let amiSig      = { signal:'WAIT', instrument:'NIFTY', strike:0, conf:0, price:0, target:0, time:null };
 let amiSignals  = [];
 let amiBacktest = null;
@@ -1007,6 +1009,7 @@ function renderBacktest() {
 }
 
 async function loadBacktest() {
+  if (!amiEnabled) return;
   try {
     const requestedInst = activeInst;
     const r = await fetch(`/api/amibroker/backtest?inst=${requestedInst}&from=09:30&to=15:30`, {cache:'no-store'}).catch(()=>null);
@@ -1016,6 +1019,7 @@ async function loadBacktest() {
 }
 
 async function loadAmi() {
+  if (!amiEnabled) return;
   try {
     const requestedInst = activeInst;
     const [r, h] = await Promise.all([
@@ -1068,6 +1072,7 @@ async function loadAmi() {
 }
 
 function paintAmi() {
+  if (!amiEnabled) return;
   const now = Date.now();
   const age = amiLastMs > 0 ? now - amiLastMs : null;
   const down = amiFetchOk > 0 ? now - amiFetchOk > 15000 : false;
@@ -1236,8 +1241,8 @@ function renderHeatmap() {
     paintNextBest(null);
     el.innerHTML = `<div class="no-signal">
       <div class="no-signal-icon">📡</div>
-      <div class="no-signal-txt">Waiting for AMI signal...</div>
-      <div class="no-signal-sub">AFL → signal fires → heatmap auto-loads</div>
+      <div class="no-signal-txt">Waiting for live option chain...</div>
+      <div class="no-signal-sub">Dhan chain and indicators load independently</div>
     </div>`;
     return;
   }
@@ -1749,16 +1754,23 @@ window.addEventListener('load', paintTrust);
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 loadAll();
-loadAmi();
+const amiReady = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', {cache:'no-store'})
+  .then(r => r.ok ? r.json() : null)
+  .then(s => !!(s && s.ok === true && s.enabled === true))
+  .catch(() => false));
+amiReady.then(enabled => {
+  amiEnabled = enabled === true;
+  document.documentElement.setAttribute('data-ami-enabled', String(amiEnabled));
+  if (!amiEnabled) return;
+  loadAmi(); loadBacktest();
+  setInterval(loadAmi, 1500); setInterval(loadBacktest, 5000);
+});
 loadAlgoTarget();
-loadBacktest();
 loadTradeAlerts();
 loadIndicators();
 loadNotifs();
 setInterval(loadAll,         CHAIN_REFRESH_MS);
-setInterval(loadAmi,         1500);
 setInterval(loadAlgoTarget,  5000);
-setInterval(loadBacktest,    5000);
 setInterval(loadTradeAlerts, 2000);
 setInterval(loadIndicators,  5000);
 setInterval(loadNotifs,      5000);

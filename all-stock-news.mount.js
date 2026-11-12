@@ -15,13 +15,18 @@ function mount(app, deps = {}) {
       const categories = Object.values(News.CATEGORY);
       if (!categories.includes(category)) return res.status(400).json({ ok: false, error: 'Unknown category' });
       if (!['ALL', 'LOW_SPREAD', 'MULTI_SOURCE', 'SINGLE_SOURCE'].includes(spread)) return res.status(400).json({ ok: false, error: 'Unknown spread filter' });
-      const symbols = [...new Set((deps.getSymbols() || []).map((x) => String(x).toUpperCase()))].sort();
+      res.setHeader('Cache-Control', 'no-store');
+      const universe = typeof deps.getUniverse === 'function' ? deps.getUniverse() : null;
+      if (typeof deps.getUniverse === 'function' && (!universe || universe.ok !== true || !Array.isArray(universe.symbols))) {
+        return res.status(503).json({ ok: false, code: 'UNIVERSE_UNAVAILABLE', error: 'Current dated F&O stock membership is unavailable', universe });
+      }
+      const symbols = [...new Set((universe ? universe.symbols : deps.getSymbols() || []).map((x) => String(x).toUpperCase()))].sort();
       if (symbol && !symbols.includes(symbol)) return res.status(400).json({ ok: false, error: 'Symbol is not in the current F&O stock universe' });
       const payload = deps.getItems({ hours, now }) || {};
       const items = Array.isArray(payload) ? payload : payload.items || [];
       const out = News.build(items, { symbols, now, hours, category, spread, symbol });
       res.setHeader('Cache-Control', 'no-store');
-      res.json({ ok: true, at: new Date(now).toISOString(), ...out, symbols, coverage: Array.isArray(payload) ? null : payload.coverage || null,
+      res.json({ ok: true, at: new Date(now).toISOString(), ...out, symbols, universe, coverage: Array.isArray(payload) ? null : payload.coverage || null,
         rules: {
           universe: 'NSE F&O stocks only; indices and index options are excluded.',
           lowSpread: 'LOW_SPREAD means a material item was seen at only one independent source by these collectors. It does not prove suppression, accuracy or price direction.',

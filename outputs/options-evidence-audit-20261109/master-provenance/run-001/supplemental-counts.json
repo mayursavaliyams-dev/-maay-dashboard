@@ -1,0 +1,44 @@
+{
+  "files": 25,
+  "intact": 22,
+  "rows": 11017473,
+  "compressedBytes": 513169227,
+  "candidatesByDay": {
+    "2026-11-02": 2430,
+    "2026-11-04": 102,
+    "2026-11-05": 914
+  },
+  "candidateLaterPlanWitness": 344,
+  "pairedUnique": 105,
+  "pairedEligibleUnique": 69,
+  "pairedSymbols": {
+    "ADANIENT": 13,
+    "LT": 5,
+    "COFORGE": 12,
+    "BAJAJ-AUTO": 22,
+    "MCX": 7,
+    "HDFCBANK": 9,
+    "MARUTI": 19,
+    "BHARTIARTL": 3,
+    "HAL": 17,
+    "ETERNAL": 10,
+    "INDIGO": 17,
+    "AXISBANK": 1,
+    "INFY": 3,
+    "BEL": 7,
+    "ADANIPORTS": 3,
+    "BSE": 5,
+    "SBIN": 3,
+    "DIXON": 9,
+    "M&M": 7,
+    "RELIANCE": 1
+  },
+  "eligiblePairByDayHorizon": {
+    "2026-11-02|9": 46,
+    "2026-11-02|18": 39,
+    "2026-11-05|9": 17,
+    "2026-11-05|18": 10
+  },
+  "fullPathEligibleUnique": 43,
+  "allPairsLaterPlan": 30
+}

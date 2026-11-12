@@ -1,0 +1,223 @@
+{
+  "status": "PASS",
+  "verifiedAt": "2026-11-09T02:23:52.824819+00:00",
+  "checksPassed": 52,
+  "checks": [
+    {
+      "check": "Master bytes match plan hash",
+      "passed": true
+    },
+    {
+      "check": "Five preselected cases, no extras or duplicates",
+      "passed": true
+    },
+    {
+      "check": "No provider, account or order requests represented",
+      "passed": true
+    },
+    {
+      "check": "No bot or credential changes represented",
+      "passed": true
+    },
+    {
+      "check": "Historical as-of identity is not claimed",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: unique exact master tuple",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: correct option Security ID",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: original selected day and contract preserved",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: original decision timestamp preserved",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: lot agrees with both inputs",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: fixed-contract route only",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: expected body without secrets",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: retrieval not claimed",
+      "passed": true
+    },
+    {
+      "check": "ADANIENT: later master not presented as decision-time evidence",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: unique exact master tuple",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: correct option Security ID",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: original selected day and contract preserved",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: original decision timestamp preserved",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: lot agrees with both inputs",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: fixed-contract route only",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: expected body without secrets",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: retrieval not claimed",
+      "passed": true
+    },
+    {
+      "check": "BAJAJ-AUTO: later master not presented as decision-time evidence",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: unique exact master tuple",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: correct option Security ID",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: original selected day and contract preserved",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: original decision timestamp preserved",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: lot agrees with both inputs",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: fixed-contract route only",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: expected body without secrets",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: retrieval not claimed",
+      "passed": true
+    },
+    {
+      "check": "HDFCBANK: later master not presented as decision-time evidence",
+      "passed": true
+    },
+    {
+      "check": "INFY: unique exact master tuple",
+      "passed": true
+    },
+    {
+      "check": "INFY: correct option Security ID",
+      "passed": true
+    },
+    {
+      "check": "INFY: original selected day and contract preserved",
+      "passed": true
+    },
+    {
+      "check": "INFY: original decision timestamp preserved",
+      "passed": true
+    },
+    {
+      "check": "INFY: lot agrees with both inputs",
+      "passed": true
+    },
+    {
+      "check": "INFY: fixed-contract route only",
+      "passed": true
+    },
+    {
+      "check": "INFY: expected body without secrets",
+      "passed": true
+    },
+    {
+      "check": "INFY: retrieval not claimed",
+      "passed": true
+    },
+    {
+      "check": "INFY: later master not presented as decision-time evidence",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: unique exact master tuple",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: correct option Security ID",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: original selected day and contract preserved",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: original decision timestamp preserved",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: lot agrees with both inputs",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: fixed-contract route only",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: expected body without secrets",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: retrieval not claimed",
+      "passed": true
+    },
+    {
+      "check": "RELIANCE: later master not presented as decision-time evidence",
+      "passed": true
+    },
+    {
+      "check": "Preparation script uses only listed standard-library modules",
+      "passed": true
+    },
+    {
+      "check": "Master unchanged during independent verification",
+      "passed": true
+    }
+  ],
+  "scope": "Offline payload/source checks only; not provider access, historical identity, coverage, fills or P&L validation.",
+  "providerRequests": 0,
+  "artifactHashes": {
+    "prepare-plan.py": "ce504da67631f41254c7af1512c83351d2e6e8b9cf4df13a45fda13ea2f056f4",
+    "prepared-requests.json": "7690bca40026f52e0e4b5de6c9b361284603b287d912dfd3fa42ea024380d28b",
+    "ROUTE.md": "9f2550059da729fa4e82ee239a3f80cae6aaf981c38c3f81c4cecad135839aa3",
+    "verify-plan.py": "239dc3e04ad4dbbcd5594635336c4398ac2a351da08445e5818b63e526297bb6"
+  }
+}

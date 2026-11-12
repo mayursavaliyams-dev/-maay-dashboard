@@ -1,0 +1,1326 @@
+{
+ "kind": "EVENTS-EOD",
+ "generatedAt": "2026-11-02T16:00:00.857Z",
+ "day": "2026-11-02",
+ "hhmm": "21:30",
+ "window": {
+  "from": "2026-10-26",
+  "to": "2026-11-02"
+ },
+ "counts": {
+  "FILED": 24,
+  "OUTCOME_FILED": 1,
+  "NOT_YET": 1
+ },
+ "verified": [
+  {
+   "symbol": "ABCAPITAL",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 13:49:01",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 13:49:01",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Aditya Birla Capital Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/ABCAPITAL_30102026134807_BM_Outcome_Financial_results_30102026_Signedd.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "BANKBARODA",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 16:23:59",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 16:23:59",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Bank Of Baroda has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/BANKBARODA_30102026162256_SEFINALRESULTS.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "BEL",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 17:02:28",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 17:02:28",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Bharat Electronics Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/BEL_30102026165447_Lettersigned.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "DELHIVERY",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 16:39:08",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 16:39:08",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Delhivery Limited has submitted to the Exchange, the Unaudited Standalone and Consolidated financial results for the quarter and half year ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/DELHIVERYLTD_30102026163206_OutcomeOfBM.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "DIXON",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 16:07:23",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 16:07:23",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Dixon Technologies (India) Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/DIXON_30102026160547_Outcome30102026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "GAIL",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 14:35:06",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 14:35:06",
+     "subject": "Outcome of Board Meeting",
+     "detail": "GAIL (India) Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/DEVIKA_30102026143000_UFR.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "GVT&D",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 16:39:38",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 16:39:38",
+     "subject": "Outcome of Board Meeting",
+     "detail": "GE Vernova T&D India Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/GETDIL1_30102026163741_GETDOutcomeoftheBoardMeetingOct302026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "IOC",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 15:58:07",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 15:58:07",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Indian Oil Corporation Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/IOC_30102026155653_2026_10_30_Reg_30_Integrated_filing_financial_Q2_26_27_S.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "LICHSGFIN",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 20:43:18",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 20:43:18",
+     "subject": "Outcome of Board Meeting",
+     "detail": "LIC Housing Finance Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/LICHSGFIN_30102026204024_Quick_Financial_Result_September_2026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "LODHA",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 17:50:37",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 17:50:37",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Lodha Developers Limited has submitted to the Exchange, the financial results (consolidated and standalone) for the quarter and half year ended September 30, 2026",
+     "file": "https://nsearchives.nseindia.com/corporate/LODHA_30102026174754_LDL_Outcome_of_the_Board_Meeting_30102026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "MAXHEALTH",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 14:44:42",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 14:44:42",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Max Healthcare Institute Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/MAXHEALTH_30102026144248_Outcome_BM.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "PHOENIXLTD",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 19:19:56",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 19:19:56",
+     "subject": "Outcome of Board Meeting",
+     "detail": "The Phoenix Mills Limited has submitted to the Exchange, the financial results for the quarter and half year ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/PHOENIXLTD_30102026191824_PML_outcome_of_Board_Meeting_sd.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "POLICYBZR",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 17:39:41",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 17:39:41",
+     "subject": "Outcome of Board Meeting",
+     "detail": "PB Fintech Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/POLICYBZR_30102026173744_OutcomeofBoardMeetingPOLICYBZRQ2FY27.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "RELIANCE",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 19:40:11",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 19:40:11",
+     "subject": "Outcome of Board Meeting",
+     "detail": "In continuation of our letter dated October 27, 2026, we wish to inform you that the Board of Directors of the Company, at its meeting held today, has, inter alia:1. approved the unaudited Financial R",
+     "file": "https://nsearchives.nseindia.com/corporate/kavinavora_30102026193952_SE_30102026_Results.pdf"
+    },
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 19:40:11",
+     "subject": "Outcome of Board Meeting",
+     "detail": "In continuation of our letter dated October 27, 2026, we wish to inform you that the Board of Directors of the Company, at its meeting held today, has, inter alia:1. approved the unaudited Financial R",
+     "file": "https://nsearchives.nseindia.com/corporate/kavinavora_30102026193935_SE_30102026_Results.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 14:15:10",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 14:15:10",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Unaudited Financial Results for the quarter and half year ended 30 September 2026",
+     "file": "https://nsearchives.nseindia.com/corporate/SUNSEC_30102026141321_BMOutcomeFinancialoct26signed.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "VBL",
+   "meetingDate": "2026-10-30",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-30 11:50:01",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-30 11:50:01",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Unaudited Financial Results of the Company (Standalone and Consolidated) for the Quarter and Nine Months ended September 30, 2026",
+     "file": "https://nsearchives.nseindia.com/corporate/VBL_30102026114937_Outcome.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "CDSL",
+   "meetingDate": "2026-10-31",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-31 14:16:32",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-31 14:16:32",
+     "subject": "Outcome of Board Meeting",
+     "detail": "CDSL has submitted to the Exchange, the financial results for the quarter and half year ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/CDSL_31102026141138_OutcomeBM31102026_Signed.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "MUTHOOTFIN",
+   "meetingDate": "2026-10-31",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-31 15:19:14",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-31 15:19:14",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Muthoot Finance Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/MUTHOOTFIN_31102026151723_MFIN_BM_Outcome_Cover_Final-sd.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "NTPC",
+   "meetingDate": "2026-10-31",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-10-31 14:50:38",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-10-31 14:50:38",
+     "subject": "Outcome of Board Meeting",
+     "detail": "NTPC Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/9425178051_31102026144738_QFRQ2FY27_Final.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "POWERGRID",
+   "meetingDate": "2026-11-01",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-01 20:11:02",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-01 20:11:02",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Power Grid Corporation of India Limited has submitted to the Exchange, the unaudited financial results for the quarter and half year ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/POWERGRID1_01112026200821_BSENSEReg30FileFinal.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "CONCOR",
+   "meetingDate": "2026-11-02",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-02 17:10:50",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-02 17:10:50",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Container Corporation Of India Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/CONCOR_02112026170759_CONCOR_Results_300926S.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "ITC",
+   "meetingDate": "2026-11-02",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-02 18:20:16",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "OUTCOME",
+     "at": "2026-11-02 18:15:57",
+     "subject": "Outcome of Board Meeting",
+     "detail": "ITC Limited has informed the Exchange regarding  Board meeting held on November 02, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/ITC_02112026181547_SE_Results_.pdf"
+    },
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-02 18:20:16",
+     "subject": "Outcome of Board Meeting",
+     "detail": "ITC Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/ITC_02112026181912_SE_Results_.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "MARICO",
+   "meetingDate": "2026-11-02",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "OUTCOME_FILED",
+   "filedAt": "2026-11-02 15:40:04",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "OUTCOME",
+     "at": "2026-11-02 15:40:04",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Please find enclosed outcome of the Board Meeting held on November 2, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/marico_02112026153942_Outcome.pdf"
+    }
+   ],
+   "note": "an outcome was filed but its summary does not name results; open the PDF"
+  },
+  {
+   "symbol": "NATIONALUM",
+   "meetingDate": "2026-11-02",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": true,
+   "bseOk": false,
+   "state": "NOT_YET",
+   "windowClosesAt": "2026-11-03T03:30:00.000Z",
+   "bseReason": "UNREACHABLE"
+  },
+  {
+   "symbol": "PETRONET",
+   "meetingDate": "2026-11-02",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-02 15:55:04",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-02 15:55:04",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Petronet LNG Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/PETRONET_02112026155446_OutcomeBoardMeeting02112026si.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "UPL",
+   "meetingDate": "2026-11-02",
+   "checkedAt": "2026-11-02T16:00:00.857Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-02 14:48:28",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-02 14:48:28",
+     "subject": "Outcome of Board Meeting",
+     "detail": "UPL Limited has submitted to the Exchange, the Unaudited Consolidated and Standalone financial results for the quarter and half year ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/UPL_02112026144604_Results.pdf"
+    }
+   ]
+  }
+ ],
+ "reactions": [
+  {
+   "key": "GMRAIRPORT|2026-10-28",
+   "symbol": "GMRAIRPORT",
+   "meetingDate": "2026-10-28",
+   "filedAt": "2026-10-28 22:12:18",
+   "filedSource": "NSE",
+   "state": "OUTCOME_FILED",
+   "reactionSession": "2026-10-29",
+   "baseSession": "2026-10-28",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-29 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "HEROMOTOCO|2026-10-28",
+   "symbol": "HEROMOTOCO",
+   "meetingDate": "2026-10-28",
+   "filedAt": "2026-10-28 19:39:24",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-29",
+   "baseSession": "2026-10-28",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-29 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "PIDILITIND|2026-10-28",
+   "symbol": "PIDILITIND",
+   "meetingDate": "2026-10-28",
+   "filedAt": "2026-10-28 18:54:17",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-29",
+   "baseSession": "2026-10-28",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-29 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "GODREJCP|2026-10-29",
+   "symbol": "GODREJCP",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 15:41:32",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "LAURUSLABS|2026-10-29",
+   "symbol": "LAURUSLABS",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 14:55:53",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-29",
+   "baseSession": "2026-10-28",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-29 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "APLAPOLLO|2026-10-26",
+   "symbol": "APLAPOLLO",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 12:31:01",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-26",
+   "baseSession": "2026-10-23",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-26 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "ATHERENERG|2026-10-26",
+   "symbol": "ATHERENERG",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 14:33:40",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-26",
+   "baseSession": "2026-10-23",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-26 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "KFINTECH|2026-10-26",
+   "symbol": "KFINTECH",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 19:49:37",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-27",
+   "baseSession": "2026-10-26",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-27 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "MAHABANK|2026-10-26",
+   "symbol": "MAHABANK",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 15:18:37",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-26",
+   "baseSession": "2026-10-23",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-26 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "MANKIND|2026-10-26",
+   "symbol": "MANKIND",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 15:11:25",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-26",
+   "baseSession": "2026-10-23",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-26 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "RECLTD|2026-10-26",
+   "symbol": "RECLTD",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 16:48:28",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-27",
+   "baseSession": "2026-10-26",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-27 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "SONACOMS|2026-10-26",
+   "symbol": "SONACOMS",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 17:00:35",
+   "filedSource": "BSE",
+   "state": "OUTCOME_FILED",
+   "reactionSession": "2026-10-27",
+   "baseSession": "2026-10-26",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-27 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "SUPREMEIND|2026-10-26",
+   "symbol": "SUPREMEIND",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 13:16:39",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-26",
+   "baseSession": "2026-10-23",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-26 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "TATACONSUM|2026-10-26",
+   "symbol": "TATACONSUM",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 16:40:22",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-27",
+   "baseSession": "2026-10-26",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-27 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "BLUESTARCO|2026-10-29",
+   "symbol": "BLUESTARCO",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 16:16:04",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "CAMS|2026-10-29",
+   "symbol": "CAMS",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 17:21:53",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "COALINDIA|2026-10-29",
+   "symbol": "COALINDIA",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 18:14:43",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "IEX|2026-10-29",
+   "symbol": "IEX",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 16:59:26",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "INDIGO|2026-10-29",
+   "symbol": "INDIGO",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 15:53:45",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "MOTILALOFS|2026-10-29",
+   "symbol": "MOTILALOFS",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 17:20:17",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "SUZLON|2026-10-29",
+   "symbol": "SUZLON",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 15:51:45",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "TRENT|2026-10-29",
+   "symbol": "TRENT",
+   "meetingDate": "2026-10-29",
+   "filedAt": "2026-10-29 16:08:05",
+   "filedSource": "NSE",
+   "state": "OUTCOME_FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "PAYTM|2026-10-26",
+   "symbol": "PAYTM",
+   "meetingDate": "2026-10-26",
+   "filedAt": "2026-10-26 20:48:28",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-27",
+   "baseSession": "2026-10-26",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-27 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "ABCAPITAL|2026-10-30",
+   "symbol": "ABCAPITAL",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 13:49:01",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "GAIL|2026-10-30",
+   "symbol": "GAIL",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 14:35:06",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "MAXHEALTH|2026-10-30",
+   "symbol": "MAXHEALTH",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 14:44:42",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "SUNPHARMA|2026-10-30",
+   "symbol": "SUNPHARMA",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 14:15:10",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "VBL|2026-10-30",
+   "symbol": "VBL",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 11:50:01",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-10-30",
+   "baseSession": "2026-10-29",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-10-30 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "BANKBARODA|2026-10-30",
+   "symbol": "BANKBARODA",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 16:23:59",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "BEL|2026-10-30",
+   "symbol": "BEL",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 17:02:28",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "DELHIVERY|2026-10-30",
+   "symbol": "DELHIVERY",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 16:39:08",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "DIXON|2026-10-30",
+   "symbol": "DIXON",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 16:07:23",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "GVT&D|2026-10-30",
+   "symbol": "GVT&D",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 16:39:38",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "IOC|2026-10-30",
+   "symbol": "IOC",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 15:58:07",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "LODHA|2026-10-30",
+   "symbol": "LODHA",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 17:50:37",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "POLICYBZR|2026-10-30",
+   "symbol": "POLICYBZR",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 17:39:41",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "LICHSGFIN|2026-10-30",
+   "symbol": "LICHSGFIN",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 20:43:18",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "PHOENIXLTD|2026-10-30",
+   "symbol": "PHOENIXLTD",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 19:19:56",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "RELIANCE|2026-10-30",
+   "symbol": "RELIANCE",
+   "meetingDate": "2026-10-30",
+   "filedAt": "2026-10-30 19:40:11",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "CDSL|2026-10-31",
+   "symbol": "CDSL",
+   "meetingDate": "2026-10-31",
+   "filedAt": "2026-10-31 14:16:32",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "MUTHOOTFIN|2026-10-31",
+   "symbol": "MUTHOOTFIN",
+   "meetingDate": "2026-10-31",
+   "filedAt": "2026-10-31 15:19:14",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "NTPC|2026-10-31",
+   "symbol": "NTPC",
+   "meetingDate": "2026-10-31",
+   "filedAt": "2026-10-31 14:50:38",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "POWERGRID|2026-11-01",
+   "symbol": "POWERGRID",
+   "meetingDate": "2026-11-01",
+   "filedAt": "2026-11-01 20:11:02",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "MARICO|2026-11-02",
+   "symbol": "MARICO",
+   "meetingDate": "2026-11-02",
+   "filedAt": "2026-11-02 15:40:04",
+   "filedSource": "NSE",
+   "state": "OUTCOME_FILED",
+   "reactionSession": "2026-11-03",
+   "baseSession": "2026-11-02",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)"
+  },
+  {
+   "key": "UPL|2026-11-02",
+   "symbol": "UPL",
+   "meetingDate": "2026-11-02",
+   "filedAt": "2026-11-02 14:48:28",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-02",
+   "baseSession": "2026-10-30",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-02 yet (node bt-bhav-equity.js after 18:00 adds it)"
+  },
+  {
+   "key": "CONCOR|2026-11-02",
+   "symbol": "CONCOR",
+   "meetingDate": "2026-11-02",
+   "filedAt": "2026-11-02 17:10:50",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-03",
+   "baseSession": "2026-11-02",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)"
+  },
+  {
+   "key": "ITC|2026-11-02",
+   "symbol": "ITC",
+   "meetingDate": "2026-11-02",
+   "filedAt": "2026-11-02 18:20:16",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-03",
+   "baseSession": "2026-11-02",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)"
+  },
+  {
+   "key": "PETRONET|2026-11-02",
+   "symbol": "PETRONET",
+   "meetingDate": "2026-11-02",
+   "filedAt": "2026-11-02 15:55:04",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-03",
+   "baseSession": "2026-11-02",
+   "status": "PENDING",
+   "fill": null,
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)"
+  }
+ ],
+ "filingsLog": {
+  "dir": "data/nse-filings",
+  "daysPresent": [
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-10-31",
+   "2026-11-01",
+   "2026-11-02"
+  ],
+  "daysAbsent": [
+   "2026-10-16",
+   "2026-10-17",
+   "2026-10-18",
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-24",
+   "2026-10-25",
+   "2026-10-26",
+   "2026-10-27"
+  ]
+ },
+ "bse": {
+  "asked": 1,
+  "ok": 0,
+  "failed": 1,
+  "requests": 1,
+  "skipped": null
+ },
+ "quality": {
+  "asked": 8,
+  "settled": 6,
+  "failed": 1,
+  "budgetStop": true,
+  "requests": 20
+ },
+ "measured": {
+  "source": "docs/193 section 6 (S4, bt-board-meetings-history.js + bt-premove*), 2014-09..2026-10, NSE board meetings x F&O bhavcopy",
+  "event": "E1 = |r(t+1) - mkt(t+1)| >= 5%, close to close; mkt = median next-day return across all F&O stocks (docs/191)",
+  "meetingDayLift": 2.91,
+  "meetingDayLiftIvAdjusted": 1.66,
+  "meetingDayLiftByYear": [
+   2.15,
+   4.17
+  ],
+  "nextSessionLift": 11.49,
+  "nextSessionLiftByYear": [
+   8.1,
+   14.1
+  ],
+  "straddleEveningBeforeGrossPct": -2.75,
+  "straddleMeetingDayAfterCostPct": [
+   -2.6,
+   -2.1
+  ],
+  "pooledShortWindowLift": 2.5,
+  "pooledShortWindowSource": "catalyst-calendar.js MEASURED (docs/161, docs/165, docs/167)",
+  "verdict": "CONTEXT, NOT A SIGNAL. The calendar finds the DAY, not the SIZE or the SIDE; buying the ATM straddle into it loses (IV already prices the event). Use it for risk: what not to sell into, which names to watch."
+ },
+ "paperOnly": true,
+ "textGu": "સાંજનો પરિણામ-ચેક — સોમ 02-11-2026 21:30 (NSE/BSE ફાઇલિંગ સામે ચકાસણી)\nપરિણામ ફાઇલ થયા: ABCAPITAL (NSE 13:49), BANKBARODA (NSE 16:23), BEL (NSE 17:02), DELHIVERY (NSE 16:39), DIXON (NSE 16:07), GAIL (NSE 14:35), GVT&D (NSE 16:39), IOC (NSE 15:58), LICHSGFIN (NSE 20:43), LODHA (NSE 17:50), MAXHEALTH (NSE 14:44), PHOENIXLTD (NSE 19:19), POLICYBZR (NSE 17:39), RELIANCE (NSE 19:40), SUNPHARMA (NSE 14:15), VBL (NSE 11:50), CDSL (NSE 14:16), MUTHOOTFIN (NSE 15:19), NTPC (NSE 14:50), POWERGRID (NSE 20:11), CONCOR (NSE 17:10), ITC (NSE 18:20), PETRONET (NSE 15:55), UPL (NSE 14:48)\nમીટિંગ થઈ, પણ સારાંશમાં \"પરિણામ\" શબ્દ નથી (PDF જુઓ): MARICO\nમુલતવી / રદ: કોઈ નહીં\nહજી આવ્યા નથી (સમય બાકી): NATIONALUM\nસમય વીતી ગયો, ફાઇલિંગ દેખાયું નથી: કોઈ નહીં\nચકાસી ન શકાયું (તે દિવસનો ફાઇલિંગ લોગ નથી): કોઈ નહીં\nપ્રતિક્રિયા દિવસ પર નજર (આશરે 11.49 ગણી શક્યતા): MARICO (03-11-2026), CONCOR (03-11-2026), ITC (03-11-2026), PETRONET (03-11-2026)\nફક્ત માહિતી — ટ્રેડ સિગ્નલ નથી."
+}

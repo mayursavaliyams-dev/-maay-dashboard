@@ -1,0 +1,95 @@
+{
+  "verifiedAt": "2026-11-08T20:31:30.284675+00:00",
+  "primaryIndependentChecks": [
+    {
+      "id": "ADANIENT_CE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 385,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    },
+    {
+      "id": "ADANIENT_PE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 385,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    },
+    {
+      "id": "BAJAJ-AUTO_CE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 383,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    },
+    {
+      "id": "BAJAJ-AUTO_PE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 385,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    },
+    {
+      "id": "HDFCBANK_CE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 385,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    },
+    {
+      "id": "HDFCBANK_PE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 385,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    },
+    {
+      "id": "INFY_CE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 385,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    },
+    {
+      "id": "INFY_PE_ATM_2026-10-06_2026-10-06",
+      "independentlyMatchedRows": 385,
+      "rawOtherDayRows": 385,
+      "rawArraysAlignedUniqueSortedMinuteTimestamps": true
+    }
+  ],
+  "networkAttempts": 8,
+  "helperAttempts": 8,
+  "helperSuccesses": 8,
+  "allBranchesRawBars": 6158,
+  "supplementaryNextDayRows": 3078,
+  "supplementaryNextDayRowsExactAllFields": 3078,
+  "supplementaryNote": "Post-hoc offline verification of already returned next-day payloads, not part of frozen primary 8-selector sample; no extra provider requests.",
+  "strikeDistributions": {
+    "ADANIENT_CE_ATM_2026-10-06_2026-10-06": {
+      "2850": 344,
+      "2900": 41
+    },
+    "ADANIENT_PE_ATM_2026-10-06_2026-10-06": {
+      "2850": 344,
+      "2900": 41
+    },
+    "BAJAJ-AUTO_CE_ATM_2026-10-06_2026-10-06": {
+      "10000": 384,
+      "10100": 1
+    },
+    "BAJAJ-AUTO_PE_ATM_2026-10-06_2026-10-06": {
+      "10000": 384,
+      "10100": 1
+    },
+    "HDFCBANK_CE_ATM_2026-10-06_2026-10-06": {
+      "700": 15,
+      "710": 370
+    },
+    "HDFCBANK_PE_ATM_2026-10-06_2026-10-06": {
+      "700": 15,
+      "710": 370
+    },
+    "INFY_CE_ATM_2026-10-06_2026-10-06": {
+      "1000": 296,
+      "1020": 89
+    },
+    "INFY_PE_ATM_2026-10-06_2026-10-06": {
+      "1000": 296,
+      "1020": 89
+    }
+  },
+  "fullCacheMissingGridExplanation": "2686 absent slots relative to 09:15-15:29 IST, 375-minute grid across 560 nonempty daily option streams. This does not prove missing trades or historical session correctness."
+}

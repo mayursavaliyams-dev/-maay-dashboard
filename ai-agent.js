@@ -40,6 +40,11 @@ const TOOLS = Object.freeze([
   { id: 'stock-moments', desc: 'intraday moments (breakouts / rejections / range) log-only', fetch: (h) => h('/api/stock-moments') },
   { id: 'gamma-blast', desc: 'expiry-day buying engine status (paper)', fetch: (h) => h('/api/gamma-blast/status') },
   { id: 'pattern-signals', desc: 'candlestick pattern × OI × momentum confluence (paper/educational)', fetch: (h) => h('/api/pattern-signals') },
+  { id: 'nse-events', desc: 'OFFICIAL NSE data for F&O stocks: upcoming board meetings (date/purpose) + today\'s filings (rumour replies, orders, legal) + SAST promoter deals', fetch: async (h) => ({
+    boardMeetings: await h('/api/nse-official/board-meetings'),
+    filings: await h('/api/nse-official/feed'),
+    sast: await h('/api/nse-official/sast'),
+  }) },
   { id: 'best-of-best', desc: 'S3 frozen-study report excerpts (no-repaint / ticks / ai-agents)', fetch: (h) => h('/api/best-of-best/ai-agents') },
 ]);
 
@@ -56,6 +61,38 @@ const SYSTEM = [
 ].join(' ');
 
 function truncate(s, cap) { s = String(s || ''); return s.length > cap ? s.slice(0, cap) + ' …[truncated]' : s; }
+
+/* Tool evidence → compact JSON text within `cap` chars.
+   Bug fixed 2026-11-09: evidence used truncate(data) = String(object) = "[object Object]", so EVERY tool
+   reached the model as that literal text (the model said "paper-books data incomplete"). Now: real JSON;
+   when too big, shrink step by step (drop file-provenance `sources`, cut long strings and long arrays,
+   each cut visibly marked) before a final hard cut. Numbers are never rounded or invented. */
+function compactEvidence(data, cap) {
+  if (data == null) return null;
+  if (typeof data === 'string') return truncate(data, cap);
+  let s; try { s = JSON.stringify(data); } catch (_) { return truncate(String(data), cap); }
+  if (s.length <= cap) return s;
+  const shrink = (v, strMax, arrMax, depth) => {
+    if (typeof v === 'string') return v.length > strMax ? v.slice(0, strMax) + '…' : v;
+    if (Array.isArray(v)) {
+      const kept = v.slice(0, arrMax).map((x) => shrink(x, strMax, arrMax, depth + 1));
+      if (v.length > arrMax) kept.push(`…[${v.length - arrMax} more items cut]`);
+      return kept;
+    }
+    if (v && typeof v === 'object') {
+      if (depth > 6) return '…[nested object cut]';
+      const o = {};
+      for (const [k, x] of Object.entries(v)) { if (k === 'sources') continue; o[k] = shrink(x, strMax, arrMax, depth + 1); }
+      return o;
+    }
+    return v;
+  };
+  for (const [strMax, arrMax] of [[200, 40], [120, 25], [80, 15], [50, 10], [30, 8], [16, 6], [10, 4]]) {
+    try { s = JSON.stringify(shrink(data, strMax, arrMax, 0)); } catch (_) { break; }
+    if (s.length <= cap) return s;
+  }
+  return truncate(s, cap);
+}
 
 function create(opts = {}) {
   const root = opts.root || process.cwd();
@@ -98,12 +135,24 @@ function create(opts = {}) {
     const key = keyFor(prov);
     if (!key) return Promise.resolve({ ok: false, status: 'NO_KEY', error: `no ${prov} key (save it in the keys panel or set ${P.env})` });
     const body = JSON.stringify(bodyFor(prov, model, prompt));
-    const headers = headersFor(prov, key);
+    let headers = headersFor(prov, key);
     const url = prov === 'gemini'
       ? `/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`
       : prov === 'openai' ? '/v1/chat/completions' : '/v1/messages';
-    return new Promise((resolve, reject) => {
-      const req = https.request({ host: P.host, path: url, method: 'POST', headers: { ...headers, 'Content-Length': Buffer.byteLength(body) }, timeout: AGENT_MAX_MS, signal }, (res) => {
+    /* Optional gateway/reseller base URL for anthropic only (https; unset = api.anthropic.com, unchanged) */
+    let host = P.host, reqPath = url;
+    if (prov === 'anthropic') {
+      try {
+        const b = (process.env.ANTHROPIC_BASE_URL || '').trim();
+        if (b) { const u = new URL(b); if (u.protocol === 'https:') { host = u.host; reqPath = u.pathname.replace(/\/+$/, '') + '/v1/messages'; } }
+      } catch (_) { /* keep default */ }
+      /* gateway answered 401 "invalid x-api-key" (measured 2026-11-08); it accepts Bearer like Claude Code uses */
+      if (host !== P.host) { const { ['x-api-key']: _drop, ...rest } = headers; headers = { ...rest, Authorization: 'Bearer ' + key }; }
+    }
+    /* Bounded retry for transient provider answers (429 / 5xx): measured 2026-11-08 the gateway answered
+       429 "Upstream temporarily unavailable". Two retries (4 s, 12 s), never past the owner's cancel. */
+    const once = () => new Promise((resolve, reject) => {
+      const req = https.request({ host, path: reqPath, method: 'POST', headers: { ...headers, 'Content-Length': Buffer.byteLength(body) }, timeout: AGENT_MAX_MS, signal }, (res) => {
         let bytes = 0; const chunks = [];
         res.on('data', (d) => { bytes += d.length; if (bytes > 2e6) { req.destroy(); reject(new Error('response too large')); return; } chunks.push(d); });
         res.on('end', () => { try { resolve({ status: res.statusCode, json: JSON.parse(Buffer.concat(chunks).toString() || '{}') }); } catch (e) { reject(e); } });
@@ -111,7 +160,25 @@ function create(opts = {}) {
       req.on('timeout', () => { req.destroy(); reject(new Error('provider timeout 90s')); });
       req.on('error', (e) => { if (e && e.name === 'AbortError') reject(e); else reject(new Error(String((e && e.code) || e.message || e).slice(0, 120))); });
       req.end(body);
-    }).then(({ status, json }) => finishFor(prov, status, json))
+    });
+    const transient = (s) => s === 429 || (s >= 500 && s <= 529);
+    const attempt = async () => {
+      const waits = [4000, 12000];
+      let r = await once();
+      for (const w of waits) {
+        if (!transient(r.status) || (signal && signal.aborted)) break;
+        await new Promise((res) => setTimeout(res, w));
+        if (signal && signal.aborted) break;
+        r = await once();
+      }
+      return r;
+    };
+    return attempt().then(({ status, json }) => {
+      const out = finishFor(prov, status, json);
+      /* name the host on failure: a 401 from a gateway and from api.anthropic.com need different fixes */
+      if (out && out.ok === false && out.error) out.error = `${out.error} (host ${host})`;
+      return out;
+    })
       .catch((e) => { if (e && e.name === 'AbortError') return { ok: false, status: 'CANCELLED', error: 'cancelled by owner' }; return { ok: false, status: 'NET_ERROR', error: String((e && e.message) || e).slice(0, 160) }; });
   }
   function bodyFor(prov, model, prompt) {
@@ -147,10 +214,12 @@ function create(opts = {}) {
     const chosen = TOOLS.filter((t) => wanted.includes(t.id)).slice(0, TOOLS_CAP);
     const picked = chosen.length ? chosen : TOOLS.slice(0, 3);
     const out = [];
+    /* share the ~40k-char evidence block fairly: 1-3 tools → 12k each, 6 tools → 6k each (fixed-price plan, no cap) */
+    const perTool = Math.max(5000, Math.min(12000, Math.floor(36000 / picked.length)));
     for (const t of picked) {
       let data = null, failed = null;
       try { data = await t.fetch(http); } catch (e) { failed = String((e && e.message) || e).slice(0, 80); }
-      out.push({ tool: t.id, desc: t.desc, ...(failed ? { unavailable: failed } : { data: truncate(data, 5000) }) });
+      out.push({ tool: t.id, desc: t.desc, ...(failed ? { unavailable: failed } : { data: compactEvidence(data, perTool) }) });
     }
     return out;
   }
@@ -220,7 +289,7 @@ function create(opts = {}) {
     try {
       const evidence = await collectEvidence(req.toolIds);
       gate1 = opts.gate1 ? await safeGate1(opts.gate1) : null;
-      const userBlock = `Research question: ${truncate(prompt, 4000)}\n\nAttached tool evidence (JSON):\n${JSON.stringify({ tools: evidence, gate1 }).slice(0, 20000)}\n\n${gate1 ? `Gate-1 EMA no-repaint is reported as: ${JSON.stringify(gate1)}. Research output is NOT a strategy verdict.` : ''}`;
+      const userBlock = `Research question: ${truncate(prompt, 4000)}\n\nAttached tool evidence (JSON):\n${JSON.stringify({ tools: evidence, gate1 }).slice(0, 40000)}\n\n${gate1 ? `Gate-1 EMA no-repaint is reported as: ${JSON.stringify(gate1)}. Research output is NOT a strategy verdict.` : ''}`;
       providerResult = await doProvider(provider, model, userBlock, ac.signal);
     } finally { running.delete(taskId); }
 
@@ -323,3 +392,4 @@ function mount(app, deps = {}) {
 module.exports = create;
 module.exports.mount = mount;
 module.exports.TOOLS = TOOLS.map((t) => ({ id: t.id, desc: t.desc }));
+module.exports.compactEvidence = compactEvidence;

@@ -1,0 +1,593 @@
+{
+  "status": "VERIFIED_WITH_BOUNDED_DISCOVERY_SCOPE",
+  "capturedAtUtc": "2026-11-09T08:41:29.787486+00:00",
+  "providerRequests": 0,
+  "botChanges": false,
+  "q11": {
+    "signalCount": 10629,
+    "field": "direction",
+    "counts": {
+      "UP": 6053,
+      "DOWN": 4576
+    },
+    "studySideCounts": {
+      "CALL": 6053,
+      "PUT": 4576
+    },
+    "consistentUpCall": 6053,
+    "consistentDownPut": 4576,
+    "missingOrOtherDirection": 0,
+    "snapshotDirectionMismatches": 0,
+    "timing": "These are frozen replay decisions, not independently captured live receipt events."
+  },
+  "q15": {
+    "observedDates": [
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09"
+    ],
+    "observedEarliest": "2026-11-02",
+    "observedLatest": "2026-11-09",
+    "frozenReplays": [
+      {
+        "path": "outputs\\stock-weekly-reports\\2026-11-08T16-12-54-866Z-8612\\replay.json",
+        "days": [
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06"
+        ],
+        "signalCount": 10629,
+        "earliestDecisionAt": "2026-11-02T04:06:05.000Z",
+        "latestDecisionAt": "2026-11-06T09:42:05.000Z"
+      },
+      {
+        "path": "outputs\\stock-weekly-reports\\2026-11-08T16-17-22-287Z-22532\\replay.json",
+        "days": [
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06"
+        ],
+        "signalCount": 10629,
+        "earliestDecisionAt": "2026-11-02T04:06:05.000Z",
+        "latestDecisionAt": "2026-11-06T09:42:05.000Z"
+      }
+    ],
+    "frozenReplaysByteIdentical": true,
+    "liveDefaultPathSnapshots": [
+      {
+        "path": "data\\stock-paper-supertrend-alerts.json",
+        "type": "current-day dedupe ledger",
+        "day": "2026-11-09",
+        "ids": 219,
+        "dates": [
+          "2026-11-09"
+        ],
+        "completeHistory": false
+      },
+      {
+        "path": "data\\stock-paper-supertrend-alerts.json.bak",
+        "type": "current-day dedupe ledger",
+        "day": "2026-11-09",
+        "ids": 219,
+        "dates": [
+          "2026-11-09"
+        ],
+        "completeHistory": false
+      },
+      {
+        "path": "data\\alerts-inbox.json",
+        "type": "retained inbox",
+        "allRows": 500,
+        "matchingRows": 442,
+        "dates": [
+          "2026-11-09"
+        ],
+        "earliestStoredAt": "2026-11-09T07:39:06.874Z",
+        "latestStoredAt": "2026-11-09T08:39:21.338Z",
+        "completeHistory": false
+      },
+      {
+        "path": "data\\alerts-inbox.json.bak",
+        "type": "retained inbox",
+        "allRows": 500,
+        "matchingRows": 443,
+        "dates": [
+          "2026-11-09"
+        ],
+        "earliestStoredAt": "2026-11-09T07:39:06.762Z",
+        "latestStoredAt": "2026-11-09T08:39:21.338Z",
+        "completeHistory": false
+      },
+      {
+        "path": "data\\alerts-inbox.json.pre-fixture-cleanup.bak",
+        "type": "retained inbox",
+        "allRows": 36,
+        "matchingRows": 0,
+        "dates": [],
+        "earliestStoredAt": null,
+        "latestStoredAt": null,
+        "completeHistory": false
+      }
+    ],
+    "additionalIdentifierScan": [
+      {
+        "path": "data\\stock-moments\\2026-10-29.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-moments\\2026-10-30.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-moments\\2026-11-02.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-moments\\2026-11-03.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-moments\\2026-11-04.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-moments\\2026-11-05.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-moments\\2026-11-06.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-moments\\2026-11-09.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-24.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-25.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-26.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-27.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-28.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-29.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-30.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-10-31.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-01.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-02.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-03.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-04.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-05.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-06.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-07.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-08.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\alerts-engine\\alerts-2026-11-09.jsonl",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-reports\\spr_409f4783fb50363e71a938d1e5fe7d4f.json",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-reports\\spr_bf968abe607ed79ecfbe86243fef5325.json",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-reports\\spr_c41295c86f07992b1ef80603cc47d74f.json",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\stock-reports\\spr_e9510d1911056c99f105d1c6739f9098.json",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\signals.json",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      },
+      {
+        "path": "data\\confirmed-signals.json",
+        "identifierMatches": {
+          "stock-paper-supertrend-ema": 0,
+          "SUPERTREND_EMA": 0,
+          "supertrendEma": 0,
+          "supertrend-ema-v1": 0
+        }
+      }
+    ],
+    "earliestEverSignalDate": null,
+    "completeHistoricalCohortBeyondNov2To6": false,
+    "limits": [
+      "Search is limited to named default persistence files, two weekly replays and 31 specified related files.",
+      "Current inbox may include index observations; Nov9 stock events are present, but this is not a reconstructed full stock-only day.",
+      "Inbox retention can drop oldest rows; its at field is local storage/send timing and not raw exchange receipt time.",
+      "The per-symbol ledger resets on a new day and is not a historical event log.",
+      "No searches of credentials, personal session logs, external accounts or all repository archives were performed.",
+      "No absence claim about earlier history outside this bounded scope; no 20-day or three-expiry validated cohort demonstrated."
+    ]
+  },
+  "liquidityFormula": {
+    "relativeSpread": "Number(((ask - bid) / ((ask + bid) / 2)).toFixed(5))",
+    "comparison": "relativeSpread <= min(execution.EXEC_MAX_REL_SPREAD, finite config.gates.max_spread_pct / 100)",
+    "fallback": "If max_spread_pct is unavailable, use execution.EXEC_MAX_REL_SPREAD.",
+    "evidence": [
+      "liquidity-gate.js snapshot() and check()",
+      "stock-paper-engine.js inspect()"
+    ],
+    "distinction": "Midpoint denominator, not ask; a proposed 3% of ask policy is a changed research rule.",
+    "runtimeOverridesAttested": false
+  },
+  "sourceCaptures": {
+    "outputs\\stock-weekly-reports\\2026-11-08T16-12-54-866Z-8612\\replay.json": {
+      "sha256": "cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5",
+      "bytes": 19644201
+    },
+    "outputs\\stock-weekly-reports\\2026-11-08T16-17-22-287Z-22532\\replay.json": {
+      "sha256": "cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5",
+      "bytes": 19644201
+    },
+    "data\\stock-paper-supertrend-alerts.json": {
+      "sha256": "aa58fa4e2700cd45787c77055aa46a5822e3b0d8dbf992b23197295a5dff34e7",
+      "bytes": 16657
+    },
+    "data\\stock-paper-supertrend-alerts.json.bak": {
+      "sha256": "971fe60aa158a772df47bd2cabd8c3cbf728f85b8fceba26d8587f3722e6041d",
+      "bytes": 16659
+    },
+    "data\\alerts-inbox.json": {
+      "sha256": "f60e1fcb53381d7f701f0c9076e9881ac1d7c819fe3892324c2b850270cff0f5",
+      "bytes": 346161
+    },
+    "data\\alerts-inbox.json.bak": {
+      "sha256": "c583c5910450b8f9996fb5ae9d8ce208dbd6846aa18980dc706e95bbf75abac5",
+      "bytes": 346167
+    },
+    "data\\alerts-inbox.json.pre-fixture-cleanup.bak": {
+      "sha256": "44b0fe45c56e431e4afbdc31363d3d23805c8df4adb92c10684bfd03e05d615d",
+      "bytes": 4310
+    },
+    "data\\stock-moments\\2026-10-29.jsonl": {
+      "sha256": "928478632ee5c99fe53ffb74f9cac0453183fc66fff0d38dfc845c274bdebd86",
+      "bytes": 25505
+    },
+    "data\\stock-moments\\2026-10-30.jsonl": {
+      "sha256": "c5faab8630b9ddb0645b25345c78ad936ed4ac3b21e94d2eeb54bf3544f2d5b8",
+      "bytes": 46159
+    },
+    "data\\stock-moments\\2026-11-02.jsonl": {
+      "sha256": "2063d33bbf627e30e23fc3e7afad96d084a6dc1e3a399e69371a06f37c385b70",
+      "bytes": 34252
+    },
+    "data\\stock-moments\\2026-11-03.jsonl": {
+      "sha256": "b9b6ec29ca6fc75b4dac71fe115326eca6ebf1f48243ac9d90b1e9f4007fdd5a",
+      "bytes": 38407
+    },
+    "data\\stock-moments\\2026-11-04.jsonl": {
+      "sha256": "559457f44b28ea7c915b8bf3d865f003e6adbc6bc931af5a2713517c79d029d8",
+      "bytes": 27223
+    },
+    "data\\stock-moments\\2026-11-05.jsonl": {
+      "sha256": "16275cd1484870a62e55338dce44a931826eada2f2a52eccbaf700233130dd6f",
+      "bytes": 97350
+    },
+    "data\\stock-moments\\2026-11-06.jsonl": {
+      "sha256": "4a195c28456f61a778ac77d0593e1f650c9b7948608173efe1b21bda3faf0bec",
+      "bytes": 49472
+    },
+    "data\\stock-moments\\2026-11-09.jsonl": {
+      "sha256": "d5670a9e9117e4629dbe0023d46abe3ec4636f4e8763a508f12616914789b5e1",
+      "bytes": 10746
+    },
+    "data\\alerts-engine\\alerts-2026-10-24.jsonl": {
+      "sha256": "697eff5ec81965ce6ef4cb94bcd37b888cb73f7af702da6f0d36aa027d40b060",
+      "bytes": 18706
+    },
+    "data\\alerts-engine\\alerts-2026-10-25.jsonl": {
+      "sha256": "8086e9e31c1d346fbb25ea2ede8f9b60ada950e0a0c9e4d7ea700596aa3d09d5",
+      "bytes": 6161
+    },
+    "data\\alerts-engine\\alerts-2026-10-26.jsonl": {
+      "sha256": "022cd39b175bebf84fb2e041e2b8a53ae3df1d824f065666cfbf1e3810cd45e8",
+      "bytes": 1259273
+    },
+    "data\\alerts-engine\\alerts-2026-10-27.jsonl": {
+      "sha256": "3bca705fee19110acc40608a9b8c96b9859b929a6f8c9e871d091cf5f355f79c",
+      "bytes": 5296595
+    },
+    "data\\alerts-engine\\alerts-2026-10-28.jsonl": {
+      "sha256": "1756eb1e983ba07996a1e990986e317dd459f235a482e169045db1627b1c47a4",
+      "bytes": 3912942
+    },
+    "data\\alerts-engine\\alerts-2026-10-29.jsonl": {
+      "sha256": "b5aea67fa8f54d9e636ededcbf790e69fea6442f2fc9815185ba7d63ffcfd81d",
+      "bytes": 2817908
+    },
+    "data\\alerts-engine\\alerts-2026-10-30.jsonl": {
+      "sha256": "d1a85f2ceddbe96d11857667342daf0bad56b2d307285fc9b0ee80b2d5fa2c28",
+      "bytes": 4035206
+    },
+    "data\\alerts-engine\\alerts-2026-10-31.jsonl": {
+      "sha256": "bf1cf75c97e8087b19a79506e34033dba8122236052ff5773c1d38ce19679e4d",
+      "bytes": 53153
+    },
+    "data\\alerts-engine\\alerts-2026-11-01.jsonl": {
+      "sha256": "2e7a5d55a7934ce69fe8e38a6e1e0f154ab0e4ceb2dd5d63876e692c1c9dcae8",
+      "bytes": 4052
+    },
+    "data\\alerts-engine\\alerts-2026-11-02.jsonl": {
+      "sha256": "98cdb5b3bcfcc8f3d085794030a6e03869d75a56de2c39e4b5925fcf1ac12f99",
+      "bytes": 4015829
+    },
+    "data\\alerts-engine\\alerts-2026-11-03.jsonl": {
+      "sha256": "681636be247bf629d1d3e9225b1a155a602182d4112aa0ed6b587712d3b3a618",
+      "bytes": 3371835
+    },
+    "data\\alerts-engine\\alerts-2026-11-04.jsonl": {
+      "sha256": "2614e81c9f8ba41c1348486952b5cc84afa4d0ef0d72a35bc79ffbf46729ce71",
+      "bytes": 4502904
+    },
+    "data\\alerts-engine\\alerts-2026-11-05.jsonl": {
+      "sha256": "5525b6007de556f4523242f677ba0b597e16a15b54998c73b6c689d535a888ca",
+      "bytes": 5778156
+    },
+    "data\\alerts-engine\\alerts-2026-11-06.jsonl": {
+      "sha256": "68255771dffeb0fbbfb9ea4ade5e705f9364405217b3ffcf72e631c1959b8a4d",
+      "bytes": 6258777
+    },
+    "data\\alerts-engine\\alerts-2026-11-07.jsonl": {
+      "sha256": "0f508ea1a53b27c4f61cb3bdcbcb10c0a6b4d1a63c9087fd91583fe9b82716ea",
+      "bytes": 23353
+    },
+    "data\\alerts-engine\\alerts-2026-11-08.jsonl": {
+      "sha256": "58c6fbceb7b0d158ad3cae9582aed33dc39cf44ff565bfbd345e5bf9c469af7f",
+      "bytes": 295054
+    },
+    "data\\alerts-engine\\alerts-2026-11-09.jsonl": {
+      "sha256": "371e49fd992246d543070d59ba075bdee0970b3867b4845cb170a83770212ade",
+      "bytes": 4868365
+    },
+    "data\\stock-reports\\spr_409f4783fb50363e71a938d1e5fe7d4f.json": {
+      "sha256": "22721ef3d62d2ad713527d60d6b48ed23378cbec23ca6121f892c5203f7b3703",
+      "bytes": 266161
+    },
+    "data\\stock-reports\\spr_bf968abe607ed79ecfbe86243fef5325.json": {
+      "sha256": "0ea559f0cc21127e56ded900791d84f571ad6e73c1bce1e056f882bc38b37234",
+      "bytes": 66807
+    },
+    "data\\stock-reports\\spr_c41295c86f07992b1ef80603cc47d74f.json": {
+      "sha256": "65fd0d892570269fd18b38a64d363157473d610544f45476c0f637ad01c08772",
+      "bytes": 59689
+    },
+    "data\\stock-reports\\spr_e9510d1911056c99f105d1c6739f9098.json": {
+      "sha256": "ee914a774e37117f9ed7f3715703ebf858b6df2857be921f5586fae87feca590",
+      "bytes": 86706
+    },
+    "data\\signals.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "data\\confirmed-signals.json": {
+      "sha256": "150e4e774722515d07fc2c99945fe8b634bb2bf7c1a199972a1953f663b15561",
+      "bytes": 135983
+    },
+    "stock-paper-alerts.js": {
+      "sha256": "1fd430a4d4aff2814d6e9840d7fb90aee0df957715d086182f6f765f0ab5b4ac",
+      "bytes": 6626
+    },
+    "alerts.js": {
+      "sha256": "7b5c149a5b2292604615ad7cf30b0a00a1818e999c41989b66dccc9b6012057b",
+      "bytes": 10278
+    },
+    "liquidity-gate.js": {
+      "sha256": "b727ace08835001ab96fedf7ab3d05ae53b49aa05e10dd7de48ae529c3b10e13",
+      "bytes": 8807
+    },
+    "stock-paper-engine.js": {
+      "sha256": "8e34f9b6c54d45a31068897be207449ace519549c4556aa0c6bd0be4ff92c222",
+      "bytes": 19902
+    }
+  },
+  "sourceChangesAfterRead": []
+}

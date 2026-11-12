@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checksPassed": 31902,
+  "verifiedAt": "2026-11-09T08:43:33.168Z",
+  "providerRequests": 0,
+  "scope": "Q11 whole-row agreement and Q15 retained snapshot/date boundaries. Runtime files may change naturally after capture.",
+  "artifactHashes": {
+    "inspect.py": "1639946b930db628b818f83a1f16146fcfd5476b5b10dfeaa085904af1a7c687",
+    "result.json": "c14c8c6273a770d3f21be12081df8acbfaa3c64399f8b59d3198d20d482ac66d",
+    "safe-live-identifiers.json": "8f4e18843bc0275e335768e28a5d110fa5f8096b4b965e0f563e077c9cac9072",
+    "REPORT.md": "48b734fad1a3cd35f4eb1da8b3e76b273ed218b137f57ec804ac2ee08af3275e",
+    "verify.js": "b088a65cdd3fa8196145a63fcd4628b32305a76c4a90b0f74f98c1e83a9de4b2"
+  }
+}

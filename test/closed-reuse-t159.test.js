@@ -1,7 +1,7 @@
 'use strict';
 /**
  * T159 L0 (owner data budget 2026-10-13, docs/251 §7) — dhan-connector reuses chain / index-quote / basket-quote answers
- * for DHAN_CLOSED_REUSE_MS (10 min) while the market is closed, and keeps the normal lane gaps 09:00–15:35.
+ * for DHAN_CLOSED_REUSE_MS (10 min) while closed; normal lane gaps cover verified open-15min through close+5min.
  *
  * @test:unit @test:regression
  *
@@ -15,7 +15,8 @@ const at = (s) => Date.parse(s + '+05:30');
 
 console.log('marketClosedAt / reuseFor');
 ok(DhanConnector.marketClosedAt(at('2026-10-13T08:59:59')) && !DhanConnector.marketClosedAt(at('2026-10-13T09:00:00')), '08:59 closed, 09:00 open (pre-open is never served stale)');
-ok(!DhanConnector.marketClosedAt(at('2026-10-13T15:34:59')) && DhanConnector.marketClosedAt(at('2026-10-13T15:35:00')), '15:34 open, 15:35 closed');
+ok(!DhanConnector.marketClosedAt(at('2026-10-13T15:44:59')) && DhanConnector.marketClosedAt(at('2026-10-13T15:45:00')), 'date-versioned F&O close15:40: refresh through15:44, closed reuse from15:45');
+ok(!DhanConnector.marketClosedAt(at('2026-07-31T15:34:59')) && DhanConnector.marketClosedAt(at('2026-07-31T15:35:00')), 'historical pre-Aug3 close15:30 retains15:35 reuse boundary');
 ok(DhanConnector.marketClosedAt(at('2026-10-17T11:00:00')) && DhanConnector.marketClosedAt(at('2026-10-18T11:00:00')), 'Saturday / Sunday closed all day');
 ok(DhanConnector.marketClosedAt(at('2026-10-20T11:00:00')), 'an NSE holiday (2026-10-20, config/market-holidays.json) is closed all day');
 ok(DhanConnector.reuseFor(3100, at('2026-10-13T12:00:00')) === 3100 && DhanConnector.reuseFor(3100, at('2026-10-13T20:00:00')) === 600000, 'open → the lane gap (3.1 s); closed → 10 min');
@@ -32,7 +33,8 @@ async function count(startIso, stepMs, reads) {
 (async () => {
   ok(await count('2026-10-13T12:00:00', 4000, 10) === 10, 'market open: a read every 4 s asks Dhan every time (gap 3.1 s) — unchanged');
   ok(await count('2026-10-13T20:00:00', 60000, 30) === 3, 'closed (20:00): one read a minute for 30 min asks Dhan 3 times (once per 10 min) instead of 30');
-  ok(await count('2026-10-13T15:30:00', 60000, 10) === 5, '15:30-15:39: one call a minute while open (15:30-15:34 = 5); from 15:35 the 15:34 answer is reused (total 5)');
+  ok(await count('2026-10-13T15:30:00', 60000, 10) === 10, '15:30-15:39 remains inside the verified F&O session; closed-cache reuse cannot hide late trades');
+  ok(await count('2026-10-13T15:40:00', 60000, 10) === 5, '15:40-15:44 grace keeps five reads; from15:45 the latest answer is reused');
   /* L2: a SUBSCRIBED id the feed never sent a packet for (= no trade today) reuses its REST quote 60 s, not 5 s */
   {
     const t = at('2026-10-13T12:00:00');

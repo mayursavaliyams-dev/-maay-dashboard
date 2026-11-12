@@ -55,6 +55,7 @@
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "node-fetch": "^2.6.7",
+    "pdfjs-dist": "6.5.438",
     "redis": "^3.1.2",
     "ws": "^8.20.0",
     "yahoo-finance2": "^3.14.0"

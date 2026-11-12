@@ -1,0 +1,14 @@
+{
+  "fingerprint": "e6e51ce32fb2a37379580e33514a6afc6f2653ce27b949fa1aa612a2ee6d7817",
+  "runDir": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\2026-11-12T13-00-02-281Z-40020",
+  "status": "PARTIAL",
+  "finishedAt": "2026-11-12T13:04:21.420Z",
+  "days": [
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-11",
+    "2026-11-12"
+  ],
+  "reportSha256": "5b0b61fa5c970d643b7fb05b440f3705b981b1e082abe3177a03f5914d012a24"
+}

@@ -1,0 +1,67 @@
+GENERAL BOT STEP 10: investigate held census recovery evidence
+Verified 2026-11-08T17:07:41.417861+05:30. Computer DP545.
+
+Outcome
+No complete Nov 2–6 census recovery is verified. Limited alternate stock-option observations exist, but their timestamps and cumulative-volume semantics do not justify automatic merging. No source fix, production rebuild or data rewrite was made. Existing publication safeguards and historical reports remain unchanged.
+
+Per-day findings (IST)
+Date    INDEX gaps  STOCK gaps  Stock-chain candidate buckets  Duplicate stock observations
+Nov 2       2           4              3 of 4                             0
+Nov 3      26          27              1 of 27                            0
+Nov 4       1           2              2 of 2                        20,874
+Nov 5       1           5              4 of 5                        20,731
+Nov 6       2           5              2 of 5                             0
+
+These are source-wide missing clock-minute buckets, not per-contract completeness. Across five days: 32 missing INDEX buckets and 43 STOCK buckets. Candidate timestamp overlaps exist in 12 STOCK buckets; none is certified recovered.
+
+Exact STOCK candidate coverage
+- Nov 2: 13:00 has 140 matching contracts; 14:53 has 14; 14:55 has 14. No candidate at 14:54.
+- Nov 3: 14:10 has 126. No candidate at 09:20–09:45.
+- Nov 4: 12:44 has 112; 14:38 has 98.
+- Nov 5: 11:52 has 84; 13:55 has 84; 14:50 has 56; 15:00 has 56. No candidate at 14:59.
+- Nov 6: 13:22 has 98; 15:26 has 84. No candidate at 09:20–09:22.
+
+Source: data/stock-options/<day>.jsonl. Counts are distinct positive-price contracts matched to primary symbol, CE/PE, strike and recorded expiry. These are small subsets, not whole-market coverage. stock-options.js:283–286 describes volume as cumulative today; positive cumulative volume does not prove a trade within that minute. Lines 365–378 stamp refresh-start time BEFORE awaiting getFull, not exchange/quote time or necessarily response time. Archived broker IDs and per-contract quote freshness are absent. This timing limitation is why candidate bucket overlap is not recovery.
+
+Gaps and duplicate evidence
+All raw stock minute labels correctly floor actual timestamps. Nine isolated missing buckets lie between observations only 60.364–63.149 seconds apart, consistent with timer phase drift across minute boundaries, not two-minute elapsed outages. No snapshot exists inside those skipped buckets; relabeling or interpolation would invent evidence.
+
+Longer gaps correlate with recorded boots:
+- Nov 2: 14:52:50.942 to 14:56:14.373, 203.431 seconds; machine boot 14:54:04 and server boot 14:54:58.
+- Nov 3: first snapshot 09:46:02 after server boot 09:45:23.
+- Nov 5: 14:58:11.198 to 15:01:11.281, 180.083 seconds; server boot 14:59:42.
+- Nov 6: first snapshot 09:23:02 after server boot 09:22:38.
+These are correlations, not proof of per-row writer identity or every missing INDEX minute's cause.
+
+Nov 4 has seven distinct same-minute snapshot pairs at 15:02–15:08, 2.996–7.732 seconds apart: 7 x 2,982 = 20,874 duplicate per-contract observations. Nov 5 has seven aligned pairs at 13:10–13:13 and 13:15–13:17, 36.935–39.149 seconds apart. Each pair differs in price/volume. They are not exact replays.
+
+Nov 5 decompressed line 246, at 13:14:02.639, has p/v/oi arrays of 3,176 entries under header 244 with 3,173 keys. The smaller header omits KAYNES CE3450, RVNL PE197.5 and SWIGGY CE165, all expiry 2026-11-23. Header 247 restores the original 3,176-key order. Gzip members are intact. Alternating sampling phases and interleaved header state strongly support overlapping recorder instances, but no writer ID allows a definitive PID assignment. Automatic remapping by array length is unsafe. A valid later 13:14 snapshot already exists, so remapping would fill no missing bucket and add 2,962 duplicates.
+
+Alternate sources: absent, unsuitable or still unverified
+- All five warehouse index mirrors are byte-identical to primary files: zero extra observations.
+- Raw journal and normalized warehouse index chains intersect zero actual missing INDEX buckets. Their index-chain observations at STOCK gaps cannot replace stock-option data.
+- The local bt-data/official-opt-1min path is absent. No authentication was attempted. The compressed option archive has July/August data only. Existing stock-paper backfill ends October 19; November execution logs do not establish November market data.
+- Tick files exist for affected hours. Of 34 scoped non-depth FNO gzip files, 30 fully decompressed and four are truncated: NSE_FNO-14.jsonl.gz and BSE_FNO-14.jsonl.gz on Nov 2 and Nov 5. Adjacent -p2 files are readable. The error is “Compressed file ended before the end-of-stream marker was reached.” These are present-but-damaged, not absent. No repair, repack or concatenation occurred.
+- Tick integrity is not identity, freshness or coverage verification. Records contain broker security ID, exchange/trade time t and receipt time r; stale earlier-date t is visible. No validated dated ID-to-contract join or missing-window row census was completed. Tick recoverability remains unknown, not zero.
+- Scope is the named local stores. Environment-overridden external stores and all-disk copies were not exhaustively searched. A broad all-tick-row pass was stopped as out of scope; incomplete results are not evidence.
+
+Safe next step
+1. Preserve original bytes and hash receipts. Build only an isolated, provenance-labelled candidate ledger, never overwrite historical census files.
+2. For missing windows only, filter held tick timestamps and join exchange + security ID to a verified historical contract map. Keep partial/truncated flags. Reject stale or cross-day trade timestamps; do not treat receipt time as trade time.
+3. Separately validate stock-chain snapshot timing, cumulative-volume continuity and dated units/lots before deriving volume. Missing or unverified values stay null. Keep sampled LTP, trade ticks and official OHLC methods distinct.
+4. Retain partial diagnostics and current publication refusals. Resolving duplicate-writer ownership and self-identifying headers is a separate collector task requiring isolated tests; no speculative fix was installed. Restart, launcher/scheduler repair and activation remain separate approval boundaries.
+
+Verification and runtime
+- Existing publication regression suites rerun under isolated filesystem/network/credential guards: 230 helper + 1,385 VM wiring = 1,615 checks passed. No new source change or new regression-test claim.
+- Read-only primary INDEX analysis: 20 consistency assertions passed.
+- All 25 baseline source/data/existence checks unchanged; all five Nov 2–6 production output paths remain absent.
+- 104 inspected input files passed repeated SHA256 and before/after-stat stability checks AFTER analysis. This verifies stability during that verification, not that every earlier read was hash-guarded. These overlap primary checks and are not 129 unique files.
+- Full repository suite, six HTTP census checks, real official loader/fetch, production daily CLI and rebuilds were not run.
+- Runtime GET at 2026-11-08 17:03:34 IST: healthy, same boot 1794092203123, paper mode, execution disabled, liveOrdersPossible false. Latest production census remains October 30.
+- No restart, process activation, schedule/launcher/software/settings change, order, credential operation, calendar/Muhurat work, commit or push.
+
+Evidence
+backups/codex-step10-census-recovery-20261108/evidence-final/
+Includes per-day index/stock analysis, exact gap timestamps, gzip member/header provenance, stock candidate contracts, alternate inventory, tick integrity, stable-read hashes, regression logs and runtime receipt.
+Key sources: blast-watch.js:120,139–157,211–216; tools/capture-census.js:147–158,306–334; server.js:1385–1413; data/logs/boot-reasons.jsonl:20–28. Current source inspection does not prove every historical process loaded this exact revision.
+Research complete. Production recovery remains unresolved; no source edit lock held.

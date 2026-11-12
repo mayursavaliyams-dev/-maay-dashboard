@@ -1,0 +1,27 @@
+[
+  {
+    "file": "report.json",
+    "byteIdentical": true,
+    "sha256": "2c26ced8aea3e8a4d6edce191801536adab18c5b0281e2cba707c716686583f0"
+  },
+  {
+    "file": "signals.csv",
+    "byteIdentical": true,
+    "sha256": "020670f464d690db579dc4dcc5c3580fc61e94840e9195cd6eb14279e540cefe"
+  },
+  {
+    "file": "horizons.csv",
+    "byteIdentical": true,
+    "sha256": "e52c204bc2e87e8549a710162db55db494ee5f6e275fc1aac582bf20190eb278"
+  },
+  {
+    "file": "cost-scenarios.csv",
+    "byteIdentical": true,
+    "sha256": "fd4ef2f8be3e85742761cc751b90467581d898ba3fc192358e672470faed39fc"
+  },
+  {
+    "file": "REPORT.md",
+    "byteIdentical": true,
+    "sha256": "4d9abdd289ac1aa3389d76f731fc0beb9bbeb22d3f050c87c691058260e8b327"
+  }
+]

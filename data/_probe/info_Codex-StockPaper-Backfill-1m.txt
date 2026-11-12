@@ -1,0 +1,6 @@
+﻿TaskName   : Codex-StockPaper-Backfill-1m
+TaskPath   : \
+State      : Ready  (Ready=enabled-and-armed, Disabled=off)
+LastRun    : 11/07/2026 19:34:06
+LastResult : 1
+NextRun    : 11/08/2026 16:00:00

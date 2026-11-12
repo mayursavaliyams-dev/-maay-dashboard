@@ -1,0 +1,127 @@
+version: "dp545-research-spec-round1-v1"
+status: "CODE_EXTRACTION_COMPLETE_AUTOMATIC_STRATEGY_NOT_FROZEN"
+scope: "Read-only extraction of on-disk Stock Paper and INFO_ONLY stock signals. Not a live-runtime attestation."
+activation: "NONE"
+production_changes: false
+orders_sent: false
+secrets_included: false
+
+module_boundaries:
+  manual_stock_paper: "Manual long NSE OPTSTK option paper book. Exact contract and order bound supplied by caller."
+  st_ema_signals: "INFO_ONLY research notifications, not automatic option entries."
+  multiplier_system: "Separate day-low premium milestone/candidate classification."
+
+signal_st_ema:
+  timeframe_minutes: 3
+  final_close_grace_ms: 5000
+  supertrend_atr_period: 10
+  supertrend_factor: 2
+  ema_fast: 9
+  ema_slow: 21
+  ema_seed: "sma from current ema-scanner configuration; source supports sma or first"
+  minimum_closed_warmup_bars: 200
+  slope_lookback_bars: 3
+  checks:
+    - "Close on SuperTrend direction side of line"
+    - "EMA9/EMA21 direction order"
+    - "Close beyond EMA9 in direction"
+    - "Both EMA slopes agree over three bars"
+    - "Absolute close-to-EMA9 distance <= 2 ATR10"
+    - "Absolute move from session opening price <= 4 percent"
+  new_signal: "Current alignment passes and previous ready same-day bar was not aligned or direction changed."
+  direction_mapping: "UP => CALL study; DOWN => PUT study"
+  automatic_order: false
+
+manual_paper_entry:
+  side: "BUY long CE or PE only"
+  mode: "LIVE and LIMIT labels both mean PAPER, never broker LIVE"
+  price: "Current qualifying ask, bounded by caller maxAsk or unchanged limitPrice"
+  next_candle_automatically_enforced: false
+  exact_contract: "Caller supplies symbol, exchange segment, OPTSTK, securityId, expiry, strike, type, lot, tick; resolve must match authoritative master."
+  strike_auto_selection: false
+  expiry_picker_default: "Nearest future expiry in master for display; expiry-day new entries blocked"
+  premium_cap_rupees: 25000
+  cap_formula: "min(25000, configured capital_per_trade)"
+  quote_requirements:
+    - "Same-session, current-connection depthAt <= decision time and age <= 5000 ms"
+    - "Master locally dated today and available by now"
+    - "Current dated F&O eligibility and known no-ban status"
+    - "Tick-aligned, positive uncrossed bid/ask"
+    - "Execution liquidity gate and shared risk gate"
+  liquidity_defaults_not_runtime_attested:
+    relative_spread_cap_from_disk_config: 0.025
+    entry_ask_quantity_multiple: 2
+    max_distance_from_atm_steps: 12
+    min_premium_rupees: 1
+    note: "Execution environment overrides can change defaults. No credential/environment dump performed."
+
+manual_paper_exit:
+  initial_stop_percent: 30
+  initial_target_percent: 60
+  stop_formula: "entryAsk * 0.70"
+  target_formula: "entryAsk * 1.60"
+  trigger_reference: "Fresh positive BID, not option candle close/high/low"
+  fill_reference: "Executable BID with sufficient bid quantity and matching current-connection freshness"
+  priority: "Existing exit request, then square-off, then stop, then target"
+  missing_quote: "EXIT_PENDING or UNRESOLVED; no fabricated fill"
+  partial_booking_implemented_here: false
+  trailing_stop_implemented_here: false
+  fixed_9_or_18_minute_hold: false
+  pnl: "Gross executable bid minus entry ask times quantity; broker fees not modeled"
+
+session:
+  timezone: "Asia/Kolkata"
+  regular_open: "09:15"
+  regular_close: "15:30"
+  entry_start_formula: "max(09:30, configured entry_start)"
+  entry_end_formula: "min(14:00, configured no_new_after, configured entry_end)"
+  entry_end_exclusive: true
+  exact_1400_new_entry_allowed: false
+  score_exception_implemented_here: false
+  existing_position_exit_at_1400: false
+  square_off_formula: "min(15:15, configured square_off), requires executable quote"
+  calendar: "Covered trading day and supported regular-session policy required"
+
+five_x:
+  milestone_base: "same option's observed day_low through evaluation time, not final-day low"
+  five_x_formula: "milestone only: option premium / observed same-day low >= 5"
+  history_limit: "Observed sampled series low is not guaranteed to be the complete exchange tick low"
+  other_5x_labels: "Separate 5X candidate/potential projections also exist; not a universal realized milestone or trade rule"
+  not_meaning:
+    - "Not five times entry profit"
+    - "Not 5R"
+    - "Not a 5x target in the manual Stock Paper engine"
+
+configured_but_not_implemented_as_manual_engine_rules:
+  allowed_relative_strikes: ["ATM", "OTM1"]
+  entry_label: "next_candle_ask"
+  slippage_ticks: 2
+  partial_book_profit_percent: 40
+  partial_book_quantity_percent: 50
+  trail_label: "ema21_or_supertrend"
+  note: "These values occur in the shared option-system configuration. Their presence is not proof this manual engine enforces them."
+
+research_protocol_unresolved:
+  g1_status: "NOT FULLY PASSED: source extraction is done, automatic strategy remains undefined"
+  decisions_needed:
+    - "Define whether study is manual Stock Paper reconstruction or an automatic ST/EMA strategy"
+    - "Freeze CE/PE, expiry and exact strike selection before entry"
+    - "Freeze entry timing and decision-to-execution latency"
+    - "Choose actual exit/hold rules; 9/18 minutes are diagnostic horizons only"
+    - "Freeze fees, fill assumptions, missing-data exclusions and held-out evaluation"
+  g2_definition_proposed: "At least 90 percent of preselected observations have complete minute data for the same exact contract/strike throughout the defined hold. Constant strike alone does not prove expiry identity."
+  g2_current_scope: "Five-signal held-cache availability preflight; no provider fetch or actual full-hold G2 result claimed"
+  no_certified_trades: true
+
+evidence_files:
+  - "stock-paper-engine.js"
+  - "stock-paper-market.js"
+  - "stock-paper-movement.js"
+  - "stock-paper-alerts.js"
+  - "config/option-system.json"
+  - "execution-config.js"
+  - "liquidity-gate.js"
+  - "option-config.js"
+  - "alerts-engine.js"
+  - "iv-oi-ema.js"
+  - "outputs/options-evidence-audit-20261109/raw-provenance/REPORT.md"

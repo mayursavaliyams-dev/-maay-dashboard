@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "checks": 867,
+  "yamlParsed": true,
+  "sourceHashesMatched": 863,
+  "scope": "File stability, YAML parse and honest unavailable-result invariants; not a bar-level G2 test."
+}

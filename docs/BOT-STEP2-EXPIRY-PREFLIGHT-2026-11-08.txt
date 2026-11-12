@@ -1,0 +1,46 @@
+GENERAL BOT IMPROVEMENT — STEP2: EXPIRY-DATE PREFLIGHT BLIND SPOT
+2026-11-08T15:15:21.111552+05:30
+
+Previous outcome checked
+Step1 was already completed at13:29IST. Its 1source/1test installed hashes still matched, with44new+49existing tests recorded. Production stock-universe.json SHA256c3ca5badc9c5fefe52f5edb32b1a546f1765df24d04a17073782e621ae702940 remained unchanged. No duplicate refresh or Step1 rewrite performed.
+Personal Context search returned unavailable; local audit, installed hashes, test records, AGENTS/WORKLOCK and PROGRESS were used.
+
+Research
+Selected one still-reproducible issue from docs/FULL-BOT-AUDIT-2026-11-07.md §B3:registry-drift preflight checked lot/tick/strike interval/expiry type but not expiry dates.
+Existing cached Dhan master mtime2026-11-06T15:45:02.897IST lists NIFTY nearest2026-11-09 and BANKNIFTY2026-11-23; unchanged registry weekday calculation returns2026-11-10 and2026-11-24 at8-Nov10:00IST.
+Baseline actual cached rows passed both instruments:4267NIFTY contracts and2428BANKNIFTY contracts. Two metadata-matched synthetic fixtures also passed despite the isolated date mismatch.
+This is a dated cached-file comparison, not a current authenticated/live master verification. No master refresh was run.
+Official NSE contract specification verified8-Nov:holiday expiry moves to the previous trading day. Broker date schema is YYYY-MM-DD.
+Sources:https://www.nseindia.com/static/products-services/equity-derivatives-contract-specifications
+https://upstox.com/developer/api-documentation/get-option-contracts/
+
+Action → Error → Solve
+Added catalogNextExpiry, a diagnostic-only catalog date reader that shares the existing pure calendar implementation. Disabled/unknown trading surfaces stay disabled/null; trading-enabled list unchanged.
+checkDrift now captures/injects one reference Date, validates listed expiry strings, excludes contracts already expired under the existing15:30IST rollover, and compares nearest unexpired listed expiry with the registry date.
+Mismatch is reported as nearestExpiry with both dates. Missing/invalid/no-unexpired dates produce an unverified error, never a pass. Structured report includes asOf; successful text output names the checked expiry.
+Both dated cached instruments now report DRIFT solely on nearestExpiry. The underlying weekday-based expiry resolver still returns the old dates; this step fixes detection, not the resolver or Greeks.
+Files:instrument-registry.js;registry-drift.js;test/registry-drift.test.js;new test/registry-expiry-drift.test.js. Existing fixture dates pinned explicitly so tests remain deterministic.
+
+Tests
+Candidate and installed:3/3 focused suites PASS;40new+25existing drift+88existing registry=153assertions.
+New cases include shifted weekly/monthly dates, matching six-instrument catalog, disabled catalog validation, unknown instruments, IST before/at15:30 rollover, expired rows, missing/impossible/non-ISO dates, fixed reference time, and preflight CLI exit behavior.
+Actual preflight CLI source was executed inside a fixture VM:matching0;expiry-only drift1;missing-date/unverified2. dotenv/master providers were stubbed; no credentials or network were accessed.
+Existing trading-surface characterization:81760 nextExpiry/timeToExpiryYears output matches and228 metadata/list matches against baseline, across365dates,four reference times,seven names,four synthetic environment settings. These are offline checks, not live strategy validation.
+Syntax4/4 files PASS. Tests ran with a guard rejecting credential reads, real sockets and production writes. Full repository suite not run.
+Commands:node --require <workspace>/test-guard.cjs test/instrument-registry.test.js;test/registry-drift.test.js;test/registry-expiry-drift.test.js (separate invocations).
+
+Verified installation / runtime
+4source/test files installed only after exact baseline hashes and backups. 13protected source/config/data hashes unchanged, including server.js, stock universe, primary master, instrument map and strategy configs.
+Backup:backups/codex-step2-registry-expiry-20261108/. No commit/push, config change, data rebuild, broker request, order, pool activation, hot-load or restart.
+Read-only localhost verification at2026-11-08T15:13:41.155240+05:30:PID37276,boot1794092203123,healthok,executionenabledfalse,papertrue,liveOrdersPossiblefalse.
+Fresh standalone preflight invocations load this diagnostic directly; no server restart is needed for those invocations. Running server was not reloaded and is not claimed to contain new exports/diagnostics. Existing pending restart approval block respected;no retry.
+Actual network-enabled npm run preflight:registry was NOT run:it can read dotenv and refresh/replace an old master. Only its fixture VM behavior was exercised.
+Existing15:30 registry expiry-day rollover and14:45 strategy cutoff are preserved;this change does not verify or redefine exchange intraday close times.
+
+What next / આગળનું પગલું
+Expiry-date preflight detection is complete. Registry date resolution is still wrong in this dated holiday-week comparison;correcting it requires a separate listed-contract/holiday-aware resolver review with point-in-time tests and current provenance.
+The210-versus218 stock-universe membership reconciliation remains pending;no automatic rename/deletion,eligibility or ban inference was made.
+Muhurat validation and continuous-session activation remain separate. This step does not establish live freshness,capacity,readiness or profitability.
+
+Evidence
+baseline-regression.json;candidate-dated-master.json;installed-dated-master.json;candidate-checks.json;installed-checks.json;characterization.json;syntax-checks.json;installed.json;post-install-hashes.json;runtime-readonly.json;changes.patch.

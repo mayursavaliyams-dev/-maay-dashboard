@@ -27,6 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const C = require('./candles');
+const SESSION = require('./session');
 
 const MIN = 60e3;
 const LIVE = { current: null };
@@ -68,9 +69,7 @@ class WsBars {
   _dayOf(ms) { return C.istParts(ms, this.cfg).day; }
   _minOf(ms) { return C.istParts(ms, this.cfg).minOfDay; }
   _trading(day) {
-    const wd = new Date(Date.parse(day + 'T00:00:00Z')).getUTCDay();
-    if (wd === 0 || wd === 6) return false;
-    try { return !(this.cal && this.cal.isHoliday && this.cal.isHoliday(day)); } catch (e) { this._err('holiday', e); return true; }
+    try { return SESSION.forDay(day, this.cfg, this.cal).tradingDay; } catch (e) { this._err('holiday', e); return false; }
   }
   graceMs() { return this.cfg.candles.wsCloseGraceMs; }
 
@@ -84,6 +83,7 @@ class WsBars {
   /** A stock / index the scanner already builds: its WebSocket trades go into the SAME builder (its WS layer). */
   registerUnderlying(seg, id, builder, { symbol, kind } = {}) {
     if (!builder || typeof builder.wsTick !== 'function') return null;
+    builder.segment = ['SENSEX', 'BANKEX'].includes(String(symbol).toUpperCase()) ? 'BSE_INDEX' : String(seg).toUpperCase();
     return this._route(seg, id, { builder, key: symbol, kind: kind === 'index' ? 'INDEX' : 'STOCK' });
   }
   /** Option contracts: [{ key, seg, id, sym, type, strike, expiry, src: 'STOCK'|'INDEX' }]. One builder each, kept for the day. */
@@ -97,7 +97,7 @@ class WsBars {
       if (!o || !o.key || !Number.isFinite(Number(o.id)) || !o.seg) continue;
       const have = this.opts.get(o.key);
       if (have && have.id === Number(o.id)) continue;
-      const builder = new C.CandleBuilder(this.cfg, o.key);
+      const builder = new C.CandleBuilder(this.cfg, o.key, o.seg, this.cal);
       builder.wsCache = false;                              // ~3,100 contracts × 450 slots a day: answers rebuilt from sealed minutes, not kept
       builder.onLate = (e) => this.late(o.key, e);
       const meta = { sym: o.sym, type: o.type, strike: o.strike, expiry: o.expiry || null, src: o.src || 'STOCK' };
@@ -166,9 +166,10 @@ class WsBars {
     const bySeg = new Map();
     /* the stocks / indices first (subscribed BEFORE the open, so their first packet — the baseline — comes before 09:15 and the
        09:15 bar is covered), then the stock ladder, then the index options */
-    const under = [...this.routes.values()].filter((r) => r.kind !== 'OPTION').map((r) => ({ seg: r.seg, id: r.id, meta: { src: 'UNDERLYING' } }));
+    const under = [...this.routes.values()].filter((r) => r.kind !== 'OPTION').map((r) => ({ seg: r.seg, sessionSegment:r.builder?.segment || r.seg, id: r.id, meta: { src: 'UNDERLYING' } }));
     const order = under.concat([...this.opts.values()].sort((a, b) => (a.meta.src === 'STOCK' ? 0 : 1) - (b.meta.src === 'STOCK' ? 0 : 1)));
     for (const o of order) {
+      if (!SESSION.forDay(this._dayOf(t), this.cfg, this.cal, o.sessionSegment || o.seg).tradingDay) continue;
       if (o.meta.src === 'INDEX' && !indexOk) { refused++; continue; }
       const k = `${o.seg}:${o.id}`;
       if (!cur.has(k)) { if (n + 1 > limit) { refused++; continue; } n++; }
@@ -188,6 +189,7 @@ class WsBars {
     const n = this.cfg.ws.indexStrikesEachSide, list = [], why = [], expiry = {};
     let prob = null; try { prob = require('../alerts-prob.js'); } catch (e) { this._err('alerts-prob', e); }
     for (const inst of this.cfg.ws.indexOptions) {
+      if (SESSION.forDay(day, this.cfg, this.cal).special && ['SENSEX', 'BANKEX'].includes(inst)) { why.push(`${inst}: BSE special session not verified`); continue; }
       const spot = spotOf ? spotOf(inst) : null;
       if (!isNum(spot)) { why.push(`${inst}: no spot yet`); continue; }
       const listed = (typeof hist.expiries === 'function' ? hist.expiries(inst) : []).filter((e) => e >= day).sort();
@@ -219,7 +221,9 @@ class WsBars {
     const day = this._dayOf(t);
     if (this.day !== day) this._newDay(day);
     const t0 = Date.now();
-    const open = this.cfg._derived.openMin, N = this.cfg._derived.closeMin - open + 1;
+    const span = SESSION.forDay(day, this.cfg, this.cal);
+    if (!span.tradingDay || this._minOf(t) < span.openMin) return;
+    const open = Math.min(this.cfg._derived.openMin, span.openMin), N = Math.max(this.cfg._derived.closeMin, span.closeMin) - open + 1;
     const feedAt = this.feedAt();
     const lines = new Map();                                   // slot t → { bars, untraded, uncovered }
     for (const o of this.opts.values()) {
@@ -265,7 +269,7 @@ class WsBars {
   /** the scanner's loop (every poll): attach, subscribe, stale check, index ladder, the minute job */
   tick(t = this.now(), ctx = {}) {
     if (!this.cfg.ws.enabled) return;
-    const day = this._dayOf(t), m = this._minOf(t), D = this.cfg._derived;
+    const day = this._dayOf(t), m = this._minOf(t), D = SESSION.forDay(day, this.cfg, this.cal);
     if (!this._trading(day)) return;
     this.attach();
     if (m >= D.openMin - 15 && m <= D.closeMin + 1) {
@@ -345,7 +349,7 @@ class WsBars {
   /** index options: one governed REST read each, only after the close (≥ 15:35), one per call */
   async reconcileIndexStep(t, hist) {
     const day = this._dayOf(t), m = this._minOf(t);
-    if (m < this.cfg._derived.closeMin + 5 || this.day !== day || !hist || typeof hist.intraday !== 'function') return false;
+    if (m < SESSION.forDay(day, this.cfg, this.cal).closeMin + 5 || this.day !== day || !hist || typeof hist.intraday !== 'function') return false;
     if (!this.rec.indexQueue || this.rec.indexQueue.day !== day) this.rec.indexQueue = { day, keys: [...this.opts.values()].filter((o) => o.meta.src === 'INDEX').map((o) => o.key) };
     const k = this.rec.indexQueue.keys.shift(); if (!k) return false;
     const o = this.opts.get(k);
@@ -394,4 +398,4 @@ function latencySummary(ms) {
 }
 
 function create(opts) { const w = new WsBars(opts); LIVE.current = w; return w; }
-module.exports = { WsBars, create, peek: () => LIVE.current, latencySummary, _reset: () => { if (LIVE.current) LIVE.current.stop(); LIVE.current = null; } };
+module.exports = { sessionAt: SESSION.at, WsBars, create, peek: () => LIVE.current, latencySummary, _reset: () => { if (LIVE.current) LIVE.current.stop(); LIVE.current = null; } };

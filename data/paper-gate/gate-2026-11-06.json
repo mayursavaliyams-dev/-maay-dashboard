@@ -1,0 +1,20 @@
+{
+  "day": "2026-11-06",
+  "byEngine": {
+    "signal-paper": {
+      "attempts": 0,
+      "allowed": 0,
+      "refused": 0,
+      "refusedDistinct": 0,
+      "exits": 1,
+      "released": 0,
+      "lastReason": null,
+      "lastRefusedAt": null,
+      "lastAllowedAt": null
+    }
+  },
+  "refusals": [],
+  "released": [],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

@@ -97,7 +97,8 @@ class ExecutionEngine {
     this._getTrend        = null;
 
     // Instrument identity
-    this.lotSize         = lotSize         || 20;
+    // Omitted legacy input keeps its default; explicit unknown/invalid lots stay unknown.
+    this.lotSize         = lotSize === undefined ? 20 : lotSize;
     this.strikeInterval  = strikeInterval  || 100;
     this.atmRound        = atmRound        || 100;
     this.exchangeSegment = exchangeSegment || 'BSE_FNO';
@@ -621,6 +622,12 @@ class ExecutionEngine {
   }
 
   async _enter(signal) {
+    // Entry only: never turn a disabled/unknown registry lot into another instrument's lot.
+    // Monitoring and reducing exits continue to use the stored position quantity.
+    if (!Number.isSafeInteger(this.lotSize) || this.lotSize <= 0) {
+      console.warn(`[${this.instrumentName}] SKIP - lot size unavailable or invalid; entry refused`);
+      return;
+    }
     console.log(`[${this.instrumentName}] Signal ${signal} — attempting entry`);
 
     const { strike, type, securityId, ltp } = await this._getOption(signal);

@@ -1,0 +1,38 @@
+{
+  "version": "master-provenance-v1",
+  "frozenAt": "2026-11-08T19:46:46.2963977Z",
+  "frozenSignals": "outputs/options-evidence-audit-20261109/run-001/signals.csv",
+  "days": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06"
+  ],
+  "scenario": "MTIME_GATED_MASTER_ONLY_ID_HYPOTHESIS",
+  "rules": [
+    "Use original frozen logical contract choices, never reselect strikes.",
+    "Read same-day normalized Upstox map only; file day must agree and mtime must precede signal decision. Mtime is a weak local proxy, not certified provider receipt.",
+    "Interpret NSE_FO instrument-key suffix as a candidate exchange ID only. Official namespace descriptions justify diagnostic exploration, not guaranteed equivalence.",
+    "Reject duplicate normalized identities and any whole-day subscription-plan contradiction. No future plan row may establish as-of identity.",
+    "Separate master-only observations from already witnessed as-of local-plan observations.",
+    "Require existing dated official lot evidence. Do not recover historical tick size or adjustment identity from current master.",
+    "Receipt query is latest valid book received by each target within 5 seconds, uncrossed positive best bid/ask and both displayed quantities at least one dated lot.",
+    "Use only complete gzip streams. Truncated prefixes remain excluded.",
+    "Freeze entry at next-minute open after original signal decision, fixed 9/18-minute checkpoints, with actual existing paper-entry gate preserved.",
+    "Book receipt time is not depth-specific time; collector may retain depth from an earlier packet. No execution, fill, cost, P&L or win-rate claim.",
+    "All output only in this new folder. No provider API, bot import, active bot/config/schedule change, orders or restart."
+  ],
+  "officialReferences": [
+    "https://dhanhq.co/docs/v2/statements/",
+    "https://dhanhq.co/docs/v2/instruments/",
+    "https://upstox.com/developer/api-documentation/instruments/"
+  ],
+  "caveats": [
+    "Original raw historical masters, HTTP receipts, exchange_token, lot/tick, adjustment lineage and schema versions were not preserved in normalized files.",
+    "Official current docs describe semantics, not a guarantee for every historical normalized value.",
+    "File mtime can be changed and is not an authoritative timestamp.",
+    "A coverage pair or checkpoint path is not a trade or tick-perfect stop path.",
+    "Partial family coverage and five sessions cannot establish out-of-sample 80% net win rate."
+  ]
+}

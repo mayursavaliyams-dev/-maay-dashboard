@@ -1,0 +1,177 @@
+{
+  "auditedAt": "2026-11-08T19:17:12.452Z",
+  "studyPath": "outputs\\stock-gap-ema-study\\2026-11-08T19-13-12-803Z-38228\\study.json",
+  "studySha256": "973c790f0e50e23e6972f0430d6c9974134f46fc03337752238da1da9f4d11c7",
+  "status": "PASS",
+  "checks": 834039,
+  "failures": [],
+  "method": "Independent raw1m->3m grouping, EMA/RMA/ATR arithmetic, first-passing candidate and jointly-observable baseline selection; all raw9/18-minute outcomes. No study core invocation.",
+  "sourceHashCount": 250,
+  "hashesUnchanged": true,
+  "baselineReplaySha256": "cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5",
+  "cohorts": 1090,
+  "eligibleCohorts": 497,
+  "baselineEligible": 237,
+  "signals": 530,
+  "independentlyRecomputedCandidates": 530,
+  "arms": {
+    "EMA9_21": {
+      "signals": 265,
+      "counts": {
+        "MATCHED": 181,
+        "CANDIDATE_ONLY": 84,
+        "BASELINE_ONLY": 56,
+        "NEITHER": 176,
+        "INELIGIBLE": 593
+      },
+      "lead": {
+        "earlier": 121,
+        "equal": 49,
+        "later": 11,
+        "medianMinutes": 18
+      },
+      "beforePaper0930": 70,
+      "earliestActual": "2026-11-02T03:48:05.000Z",
+      "markouts": {
+        "9": {
+          "observations": 265,
+          "measured": 265,
+          "missing": 0,
+          "meanDirectionalPct": 0.10432189909558094
+        },
+        "18": {
+          "observations": 265,
+          "measured": 265,
+          "missing": 0,
+          "meanDirectionalPct": 0.22623412300961215
+        }
+      },
+      "paired": {
+        "9": {
+          "measured": 181,
+          "unavailable": 0,
+          "meanCandidatePct": 0.10963470852900124,
+          "meanBaselinePct": 0.07088243747534421,
+          "meanDifferencePct": 0.03875227105365704
+        },
+        "18": {
+          "measured": 181,
+          "unavailable": 0,
+          "meanCandidatePct": 0.24333316047434828,
+          "meanBaselinePct": 0.09151278368322438,
+          "meanDifferencePct": 0.15182037679112395
+        }
+      }
+    },
+    "EMA5_13": {
+      "signals": 265,
+      "counts": {
+        "MATCHED": 178,
+        "CANDIDATE_ONLY": 87,
+        "BASELINE_ONLY": 59,
+        "NEITHER": 173,
+        "INELIGIBLE": 593
+      },
+      "lead": {
+        "earlier": 153,
+        "equal": 15,
+        "later": 10,
+        "medianMinutes": 24
+      },
+      "beforePaper0930": 143,
+      "earliestActual": "2026-11-02T03:48:05.000Z",
+      "markouts": {
+        "9": {
+          "observations": 265,
+          "measured": 265,
+          "missing": 0,
+          "meanDirectionalPct": 0.06614535492154072
+        },
+        "18": {
+          "observations": 265,
+          "measured": 265,
+          "missing": 0,
+          "meanDirectionalPct": 0.2159312980757626
+        }
+      },
+      "paired": {
+        "9": {
+          "measured": 178,
+          "unavailable": 0,
+          "meanCandidatePct": 0.09257600917647939,
+          "meanBaselinePct": 0.07097242854351414,
+          "meanDifferencePct": 0.02160358063296525
+        },
+        "18": {
+          "measured": 178,
+          "unavailable": 0,
+          "meanCandidatePct": 0.25176405176609856,
+          "meanBaselinePct": 0.08694120341865254,
+          "meanDifferencePct": 0.16482284834744593
+        }
+      }
+    }
+  },
+  "perDay": {
+    "2026-11-02": {
+      "cohorts": 218,
+      "eligible": 92,
+      "baseline": 52,
+      "EMA9_21": 70,
+      "EMA5_13": 71,
+      "early9": 37,
+      "early5": 54
+    },
+    "2026-11-03": {
+      "cohorts": 218,
+      "eligible": 0,
+      "baseline": 0,
+      "EMA9_21": 0,
+      "EMA5_13": 0,
+      "early9": 0,
+      "early5": 0
+    },
+    "2026-11-04": {
+      "cohorts": 218,
+      "eligible": 56,
+      "baseline": 25,
+      "EMA9_21": 21,
+      "EMA5_13": 22,
+      "early9": 0,
+      "early5": 0
+    },
+    "2026-11-05": {
+      "cohorts": 218,
+      "eligible": 202,
+      "baseline": 138,
+      "EMA9_21": 132,
+      "EMA5_13": 133,
+      "early9": 33,
+      "early5": 89
+    },
+    "2026-11-06": {
+      "cohorts": 218,
+      "eligible": 147,
+      "baseline": 22,
+      "EMA9_21": 42,
+      "EMA5_13": 39,
+      "early9": 0,
+      "early5": 0
+    }
+  },
+  "crossArm": {
+    "sameStockSessionBoth": 260,
+    "only9_21": 5,
+    "only5_13": 5,
+    "EMA5_13Earlier": 142,
+    "sameTime": 110,
+    "EMA5_13Later": 8,
+    "median5_13LeadMinutes": 3,
+    "mean5_13LeadMinutes": 3.8884615384615384,
+    "interpretation": "Descriptive fixed-arm same-stock/session comparison only; not parameter tuning or independent validation."
+  },
+  "limitations": [
+    "Raw gap corporate-action adjustments UNKNOWN; no option execution, costs, portfolio or profit inference.",
+    "Comparative baseline medians use distinct matched cohorts; same-stock/session arm comparison is separate."
+  ]
+}

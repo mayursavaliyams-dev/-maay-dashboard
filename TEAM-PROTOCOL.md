@@ -58,14 +58,16 @@ ALLOWED WITHOUT ASKING (owner-granted 11-Oct-2026):
 - Disable a broken non-P3 alert type with confirm log + reason.
 OWNER DECISIONS (11-Oct-2026):
 - Paid AI APIs: Claude + OpenAI only; owner puts keys in keyring himself; never read/print keys.
-- Paid API budget ₹4,500/month total (Dhan plan separate). Ledger data/api-spend/<YYYY-MM>.jsonl
-  (time, provider, model, tokens, ₹). Guard before each call: 70% → P4 note; 90% → P2 + only P0/P1
-  use AI; 100% → stop paid calls till next month. Cheapest model that passes; cache; batch.
-  DAILY-REPORT shows today / month / % / forecast.
+- Paid AI: Claude + OpenAI only (owner decision, 2026-11-03 updated). The owner is on a FIXED
+  ₹499/month AI plan (flat), NOT pay-per-use, so the metered ₹4,500/month CAP was REMOVED: paid
+  calls are no longer blocked at 70/90/100%. The ledger data/api-spend/<YYYY-MM>.jsonl (time,
+  provider, model, tokens, list-price ₹) is kept as a REFERENCE / transparency log, not a bill.
+  DAILY-REPORT + the /home.html spend card say "fixed ₹499/mo, reference only". To restore the
+  metered cap, run the bot with API_SPEND_FIXED_PLAN=0 (or pass an explicit budgetInr per instance).
 - git push allowed: only existing remote github.com/ajaysavaliya8, repo must be PRIVATE (check every
   push; public → stop + APPROVALS), all tests pass, secret scan (no .env/keys/tokens/data dumps/
   screenshots), once per day after 21:00 (or after P0 fix), own commits only, never force-push.
-NEEDS OWNER APPROVAL: option_trade.capital_per_trade, risk.* ; raising ₹4,500 budget or any other
+NEEDS OWNER APPROVAL: option_trade.capital_per_trade, risk.* ; any other
   paid service/account/credential; making repo public or new remote.
 NEVER: live orders / Phase 9 / static IP / broker order endpoints; reading or printing secrets,
   editing .env or keyring; disabling P3 risk alerts or safety tests; raising test limits to pass;

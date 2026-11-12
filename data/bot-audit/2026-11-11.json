@@ -1,0 +1,473 @@
+{
+ "day": "2026-11-11",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-11",
+   "at": "2026-11-11T13:04:20.564Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-10T13:03:42.434Z",
+     "until": "2026-11-11T13:04:20.541Z",
+     "logBytes": 1351907,
+     "logNote": null
+    },
+    "errorLinesTotal": 54,
+    "signatures": 9,
+    "errors": [
+     {
+      "signature": "[caught] sensex-quote: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"}",
+      "count": 21,
+      "example": "[caught] sensex-quote: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x3425)"
+     },
+     {
+      "signature": "[caught] banknifty-quote: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"faile",
+      "count": 19,
+      "example": "[caught] banknifty-quote: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x282)"
+     },
+     {
+      "signature": "price: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Furt",
+      "count": 5,
+      "example": "price: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Furt"
+     },
+     {
+      "signature": "[caught] oi-snap-tick: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN)",
+      "count": 3,
+      "example": "[caught] oi-snap-tick: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 2,
+      "example": "[iv-snapshot] 2026-11-11: 215 underlyings — saved 211, failed (null) 4; stored +215 new, 0 upgraded, 0 already present"
+     },
+     {
+      "signature": "[paper-gate] REFUSE ai-agents SENSEX — SENSEX already has N open position(s)",
+      "count": 1,
+      "example": "[paper-gate] REFUSE ai-agents SENSEX — SENSEX already has 1 open position(s)"
+     },
+     {
+      "signature": "price: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Furt; chain: probe queued behind the rate limiter; last chain arrived Ns ago",
+      "count": 1,
+      "example": "price: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Furt; chain: probe queued behind the rate limiter; last chain arrived 12s ago"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being bl",
+      "count": 1,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "[subscriptions] positions read: The operation was aborted due to timeout",
+      "count": 1,
+      "example": "[subscriptions] positions read: The operation was aborted due to timeout"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-11T11:49:20.323Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [
+     "2026-11-11 17:14:07  no server.js process (check 1 of 2) - will start it on the next check if still missing",
+     "2026-11-11 17:19:06  no server.js process on 2 checks in a row - running start-bot.bat"
+    ],
+    "health": {
+     "status": "ok",
+     "bootId": 1794397749179,
+     "uptimeSec": 4511
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 509
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-11",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-10",
+      "status": "SKIP_HOLIDAY"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "AI_NO_ANSWER",
+   "ai": null
+  },
+  {
+   "ok": true,
+   "day": "2026-11-11",
+   "at": "2026-11-11T13:34:45.885Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-11T13:04:20.564Z",
+     "until": "2026-11-11T13:34:45.856Z",
+     "logBytes": 42757,
+     "logNote": null
+    },
+    "errorLinesTotal": 1,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-11: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-11T13:29:45.817Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794403781476,
+     "uptimeSec": 304
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 512
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-11",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-10",
+      "status": "SKIP_HOLIDAY"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Health status ok છે",
+      "detail_gu": "System નું current health ok છે. Uptime 304 સેકન્ડ છે. આ મૂળભૂત healthy દરજ્જો બતાવે છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "AI key માં અસર નથી",
+      "detail_gu": "aiKeyNow માં enabled true છે અને hasApiKey true છે. Daily research key પ્રયોગમાં છે અને સિમ્યુલેટ્શન કરી શકે છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "IV snapshot માં 4 failure",
+      "detail_gu": "215 માંથી 211 stock નું IV મળ્યું, 4 નું fail થયું (null). Trading પર અસર નથી, પણ સ્થિર નથી; કાલે ફરી નહીં થાય તો તપાસવું."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Boot plan restart છે",
+      "detail_gu": "start-bot.ps1 વાળે clean:false boot થયો છે. Watchdog crash નથી, એટલે planned restart છે. ક્રેશ નથી. આ કંઈક break નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily research DONE છે",
+      "detail_gu": "2026-11-11 માટે status DONE છે. Verified price table થી cost આવ્યું છે. Research નું કામ પૂર્ણ થયું છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "News AI processing normal છે",
+      "detail_gu": "Last news batch DONE છે, pending 0, tagged 0, failed 0. 512 total tagged છે. News processing ને સમસ્યા નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Log માં only 1 error છે",
+      "detail_gu": "મૂળ log માં errorLinesTotal 1 છે, એટલે 1 failure છે. IV snapshot ની અગર છે. બાકી બધું stable છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": null,
+      "count": null,
+      "title_gu": "4 missing IV stock યાદ રાખો",
+      "detail_gu": "4 stock નું IV data નથી મળ્યું. Trading ને અસર નથી, પણ આ 4 નું ભવિષ્યના research માં ભૂલ થઈ શકે છે. 211 stable છે, એટલે 4 સપ્ષ્વમાં નથી."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "IV snapshot ના 4 fail માં કાઈ specific stock હોય તો એ log માં જોવું. 4 ને અત્યારે fix નથી કરવું, પણ કાલે 215/215 નું ટાર્ગેટ રાખવું. બાકી બધું healthy છે.",
+    "langOk": true
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-11",
+   "at": "2026-11-11T14:17:21.921Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-11T13:34:45.885Z",
+     "until": "2026-11-11T14:17:21.910Z",
+     "logBytes": 120281,
+     "logNote": null
+    },
+    "errorLinesTotal": 1,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-11: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-11T14:12:21.874Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794406337227,
+     "uptimeSec": 305
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 517
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-11",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-10",
+      "status": "SKIP_HOLIDAY"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "IV snapshot માં 4 stock બાકી રહ્યા",
+      "detail_gu": "215 માંથી 211 stock નો IV save થયો, પણ 4 ના માટે fail થયું. Trading પર અસર નથી, પણ બસ માહિતી વડે કામ થાય છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Bot નું restart ગોઠવાયેલું છે",
+      "detail_gu": "start-bot.ps1 માંથી નવી boot થઈ છે. આ planed restart છે, crash નથી. Watchdog માં કોઈ દોષ વડે નહીં."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "AI Key સક્રિય અને કામ કરે છે",
+      "detail_gu": "Key enable છે અને available છે. Daily research આજે 'DONE' થઈ છે, એટલે AI services સાચો ચાલે છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Health check અને Uptime સારું છે",
+      "detail_gu": "Bot 305 સેકન્ડથી ચાલે છે અને health status 'ok' છે. કોઈ major downtime નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "News AI processing પૂર્ણ થયું છે",
+      "detail_gu": "News AI ની પાછલી run 'DONE' છે અને કોઈ pending items બાકી નથી. 517 news items tag થયા છે."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "આજની IV snapshot ની 4 failed stocks ની list તપાસો. જો next boot માં પણ એ જ stocks fail થાય તો log માં reason (null) શા માટે છે તે ટ્રેક કરો, પરંતુ હાલ trading પર કોઈ અસર નથી.",
+    "langOk": true
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-11",
+   "at": "2026-11-11T15:01:52.889Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-11T14:17:21.921Z",
+     "until": "2026-11-11T15:01:52.860Z",
+     "logBytes": 66412,
+     "logNote": null
+    },
+    "errorLinesTotal": 2,
+    "signatures": 2,
+    "errors": [
+     {
+      "signature": "[subscriptions] positions read: The operation was aborted due to timeout",
+      "count": 1,
+      "example": "[subscriptions] positions read: The operation was aborted due to timeout"
+     },
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-11: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-11T14:56:52.819Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794409007103,
+     "uptimeSec": 306
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 520
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-11",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-10",
+      "status": "SKIP_HOLIDAY"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "4 stock ના IV snapshot fail થયો",
+      "detail_gu": "આજે 215 માંથી 211 નો IV ઠીક થયો, 4 ના fail. 100% data હોવાથી બધું ચાલી રહ્યું છે, પરંતુ આ 4 માં trading થોડી અસર પડી શકે છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "IV snapshot મોટાભાગે healthy",
+      "detail_gu": "આજે 215 માંથી 211 ઠીક થયા અને 215 પહેલાથી જ ઠીક હતા, એટલે કોઈ નવું ન જોડાયું."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[subscriptions] positions read: The operation was aborted due to timeout",
+      "count": 1,
+      "title_gu": "Positions read માં timeout",
+      "detail_gu": "1 વાર positions ની info વાંચતી વખતે timeout થયો, અર્થ એ છે કે કનિસની info પછી શું થયું એ તરત સાંભળાયું નહીં."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Bot boot clean થઈ ગયું",
+      "detail_gu": "14:56 UTC એ start-bot.ps1 ની planned restart છે, log માં કોઈ crash ની line નથી, એટલે system healthy છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "News AI અને Daily Research ઠીક ચાલે છે",
+      "detail_gu": "News AI 520 tagged અને last call DONE, Daily Research 11 Nov કોઈ issue વગર DONE, AI key પણ active છે."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "આજના log માં 4 stock કોને fail થયા અને timeout ક્યારે થયો એ જોઈને તેની ટ્રેડિંગ અસર ચકાસો, વાન કોઈ નથી તો બસ નજીકના snapshot ચારતો રાખો.",
+    "langOk": true
+   }
+  }
+ ]
+}

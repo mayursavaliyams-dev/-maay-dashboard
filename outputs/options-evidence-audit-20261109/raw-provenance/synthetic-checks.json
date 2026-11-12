@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "syntheticAssertions": 34,
+  "scope": "Illustrative receipt/packet/connection rules only, not production capture or complete acceptance plan.",
+  "noLiveImportsOrProviderCalls": true
+}

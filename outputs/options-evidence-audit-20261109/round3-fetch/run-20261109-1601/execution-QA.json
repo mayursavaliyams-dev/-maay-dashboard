@@ -1,0 +1,226 @@
+{
+  "checkedAt": "2026-11-09T10:35:59.874Z",
+  "attempted": 12,
+  "httpResponses": 12,
+  "completed": 12,
+  "httpStatusCounts": {
+    "200": 12
+  },
+  "minimumGapMs": 2505,
+  "responseFiles": [
+    {
+      "file": "01-Q7.response.json",
+      "sha256": "80392974c04f40f298b941df5e6f61f35cb7be731b85ab8601f07286812024a7",
+      "keys": [
+        "data"
+      ]
+    },
+    {
+      "file": "02-Q7.response.json",
+      "sha256": "6cda2ca17ca5fc5cfeb11d614133e0c7efccfd55254ce356e64fde03e86c87b1",
+      "keys": [
+        "data"
+      ]
+    },
+    {
+      "file": "03-Q7.response.json",
+      "sha256": "01ae61954b5d6e7beb14ca82fbaec9074ce5b8f96a53c8daa5f398deb08ec870",
+      "keys": [
+        "data"
+      ]
+    },
+    {
+      "file": "04-Q7.response.json",
+      "sha256": "15d1c075d74e242c30358839f663cf77d02f1c54505ad2e578d93fade4c5bb7f",
+      "keys": [
+        "data"
+      ]
+    },
+    {
+      "file": "05-Q7.response.json",
+      "sha256": "3b3e532f7e1c1a145935d20b8617110cb1a6e7171ba6d49c68caeb9d6434a932",
+      "keys": [
+        "data"
+      ]
+    },
+    {
+      "file": "06-Q7.response.json",
+      "sha256": "43b1be24f62357534c6ca52f2b48ecbb5236be8fe14c2232a57b241d942a6840",
+      "keys": [
+        "data"
+      ]
+    },
+    {
+      "file": "07-Q7.response.json",
+      "sha256": "2f93dec8a4ebf6a102aecb82dbd858ff2084d3ac5fd1bb37906473f7954ee056",
+      "keys": [
+        "data"
+      ]
+    },
+    {
+      "file": "08-Q8.response.json",
+      "sha256": "3ab4d25ffccffc654f1772ede7e1354d21e20049d4a0f16c0084a21cec67a10d",
+      "keys": [
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "open_interest"
+      ]
+    },
+    {
+      "file": "09-Q8.response.json",
+      "sha256": "7435d704a9f911c1888444327500d16c0cda6e94b3e243318b40831434792090",
+      "keys": [
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "open_interest"
+      ]
+    },
+    {
+      "file": "10-Q8.response.json",
+      "sha256": "0224669e3fa9082f5b5cecbd0583b313b4fead406fc09f9c7402b098069cd11c",
+      "keys": [
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "open_interest"
+      ]
+    },
+    {
+      "file": "11-Q8.response.json",
+      "sha256": "8780d9c93b8a5f5928dbdc6b2cd2127cf75e772ac93309fac25f6ab145644f09",
+      "keys": [
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "open_interest"
+      ]
+    },
+    {
+      "file": "12-Q8.response.json",
+      "sha256": "e1f070c17b62fe0b104e4098bf5cc662c5bf573902d73881dfe602d92e4e7049",
+      "keys": [
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+        "open_interest"
+      ]
+    }
+  ],
+  "q8": [
+    {
+      "symbol": "ADANIENT",
+      "day": "2026-11-02",
+      "securityId": "67873",
+      "rawBars": 374,
+      "regularBars": 374,
+      "first": "2026-11-02T09:16:00.000+05:30",
+      "last": "2026-11-02T15:29:00.000+05:30"
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "day": "2026-11-03",
+      "securityId": "74838",
+      "rawBars": 374,
+      "regularBars": 374,
+      "first": "2026-11-03T09:16:00.000+05:30",
+      "last": "2026-11-03T15:29:00.000+05:30"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "day": "2026-11-04",
+      "securityId": "116883",
+      "rawBars": 374,
+      "regularBars": 374,
+      "first": "2026-11-04T09:16:00.000+05:30",
+      "last": "2026-11-04T15:29:00.000+05:30"
+    },
+    {
+      "symbol": "INFY",
+      "day": "2026-11-05",
+      "securityId": "129683",
+      "rawBars": 374,
+      "regularBars": 374,
+      "first": "2026-11-05T09:16:00.000+05:30",
+      "last": "2026-11-05T15:29:00.000+05:30"
+    },
+    {
+      "symbol": "RELIANCE",
+      "day": "2026-11-06",
+      "securityId": "144173",
+      "rawBars": 374,
+      "regularBars": 374,
+      "first": "2026-11-06T09:16:00.000+05:30",
+      "last": "2026-11-06T15:29:00.000+05:30"
+    }
+  ],
+  "hashChecks": 860,
+  "unchanged": 858,
+  "changed": [
+    {
+      "file": "server.js",
+      "beforeSha256": "2da251a90d45bd96aaeff1148a899bb8fb12ec617f4be72433c98181da0ca881",
+      "afterSha256": "dbf02c40301b2615df01f101474596b640f4c42f7cf499a1e5ebc247c5889c2f",
+      "unchanged": false,
+      "currentSha256": "dbf02c40301b2615df01f101474596b640f4c42f7cf499a1e5ebc247c5889c2f",
+      "mtime": "2026-11-09T10:35:09.696Z"
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/status.json",
+      "beforeSha256": "8f3cd1ec5c69248fa3fc524cb3bda2faddb6dc7cb17a73c3002cf22f479fd174",
+      "afterSha256": "5302c8a7aedddea5aadc5f33cda1ee7755cc27a353e401d772e185726294e97a",
+      "unchanged": false,
+      "currentSha256": "1a09eff1db5a20e5b7eb77ae1ef1226006dcc1430d0c2ff03a2bbafced01672a",
+      "mtime": "2026-11-09T10:35:51.392Z"
+    }
+  ],
+  "budgetBefore": {
+    "day": "2026-11-09",
+    "total": 48164,
+    "source": "phase4",
+    "tools": {
+      "used": 344,
+      "share": 20000,
+      "remaining": 19656,
+      "pct": 1.7,
+      "over": false,
+      "window": null,
+      "enforced": true
+    },
+    "remainingForTools": 41836
+  },
+  "budgetAfter": {
+    "day": "2026-11-09",
+    "total": 48212,
+    "source": "phase4",
+    "tools": {
+      "used": 367,
+      "share": 20000,
+      "remaining": 19633,
+      "pct": 1.8,
+      "over": false,
+      "window": null,
+      "enforced": true
+    },
+    "remainingForTools": 41788,
+    "processReserved": 12
+  },
+  "immutablePlanSha256": "ae24e222d59068dec88be1e6350ab3b0164dec7085ab131862529f73518bd1c4",
+  "runnerSha256": "ed9490c0becab633eda95733c14ca439b1a66da6b89154944375872c76094b6c"
+}

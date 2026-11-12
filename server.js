@@ -50,6 +50,7 @@ const SimpleDB = require("./database");
 const KotakNeoConnector = require("./kotak-neo-connector");
 const UpstoxConnector = require("./upstox-connector");
 const { getChainAroundATM } = require("./sensibull-fetcher");
+const AMI = require('./ami-integration');
 const AmiBrokerBridge = require("./amibroker-bridge");
 const { consolidate: _consolidateAmiSignals } = require("./consolidate-ami-signals.js");
 const gammaBlastDetect = require("./gamma-blast-detect.js");
@@ -240,6 +241,7 @@ if (auth.ENABLED) {
 const _bootAt = Date.now();
 app.get('/healthz', (req, res) => res.json({ status: 'ok', bootId: _bootAt, uptimeSec: Math.round((Date.now() - _bootAt) / 1000), authEnabled: auth.ENABLED, ts: new Date().toISOString() }));
 
+AMI.mount(app); // before all Ami endpoints and static pages; owner temporary detach
 app.use(express.static("public", {
   index: "dashboard.html",
   // Never cache HTML dashboards — they change often and stale caches cause
@@ -336,7 +338,7 @@ const DATA_SOURCE = live instanceof UpstoxConnector ? 'upstox'
 // Initialize Option Analyzer, Database
 const optionAnalyzer = new OptionAnalyzer();
 const database = new SimpleDB('./data');
-const amiBridge = new AmiBrokerBridge();
+const amiBridge = AMI.enabled ? new AmiBrokerBridge() : { enabled:false, connected:false, autoTrade:false, allowLive:false, minConfidence:70, dedupeMs:30000, signalTtlMs:1800000, stats:{}, signalHistory:[] };
 const liveConnectPromise = live.connect().catch(err => {
   console.error('[live] connect failed:', err.message);
 });
@@ -740,7 +742,7 @@ const INSTRUMENT_META = {
   NIFTY: {
     segment: 'NSE_FNO',
     step: 50,
-    lotSize: 65,
+    lotSize: instrumentRegistry.lotSize('NIFTY'),
     label: 'NIFTY',
     priceGetter: () => getLiveNiftyPrice(),
     chainGetter: (spot) => live.getNiftyOptionChain(spot),
@@ -778,28 +780,10 @@ const MARKET_OPEN_MIN = 9 * 60 + 15;
 const MARKET_CLOSE_MIN = 15 * 60 + 30;
 
 function getMarketSession(now = new Date()) {
-  const ist = new Date(now.getTime() + IST_OFFSET_MIN * 60 * 1000);
-  const day = ist.getUTCDay();
-  const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  /* 2026-10-02 (owner: "the market is closed today, why does it show market open?"): a weekday that is an
-     NSE trading holiday is NOT a trading day — the list is config/market-holidays.json (market-calendar.js) */
-  let holiday = null; try { holiday = require('./market-calendar').holidayName(ist.toISOString().slice(0, 10)); } catch (e) { _noteCatch('holiday-calendar-fails-open', e); }
-  const tradingDay = day >= 1 && day <= 5 && !holiday;
-  return {
-    tradingDay,
-    holiday,
-    inMarketHours: tradingDay && mins >= MARKET_OPEN_MIN && mins < MARKET_CLOSE_MIN,
-    beforeOpen: tradingDay && mins < MARKET_OPEN_MIN,
-    afterClose: tradingDay && mins >= MARKET_CLOSE_MIN,
-    istHour: ist.getUTCHours(),
-    istMinute: ist.getUTCMinutes(),
-    istMins: mins,
-    status: holiday ? 'MARKET_CLOSED_HOLIDAY'
-      : !tradingDay ? 'MARKET_CLOSED_WEEKEND'
-      : mins < MARKET_OPEN_MIN ? 'MARKET_NOT_OPEN'
-      : mins >= MARKET_CLOSE_MIN ? 'MARKET_CLOSED'
-      : 'MARKET_OPEN'
-  };
+  // The exchange calendar is authoritative; special sessions do not silently
+  // activate strategies whose candles and risk windows assume a 09:15 open.
+  const session = require('./market-calendar').sessionAt(now, { segment:'NSE_FNO' });
+  return require('./strategy-session').regularSession(session);
 }
 
 function clearSignalsForClosedMarket(session = getMarketSession()) {
@@ -834,7 +818,7 @@ function publicSignalFor(instrument, session = getMarketSession()) {
 }
 
 // ==================== AMIBROKER BRIDGE ====================
-amiBridge.registerRoutes(app, {
+if (AMI.enabled) amiBridge.registerRoutes(app, {
   getCurrentSignal: () => publicSignalFor('SENSEX').signal,
   getConfidence: () => publicSignalFor('SENSEX').confidence,
   getSuggestedStrike: () => publicSignalFor('SENSEX').suggestedStrike,
@@ -1605,8 +1589,10 @@ function _loadOptCandles(inst, strike, type, days = 7) {
 
 // Auto-consolidate AmiBroker signals into the single data/ami-signals-all.json
 // every 10 min (covers EOD) + once on boot. No-op/empty file when no signals.
-try { _consolidateAmiSignals(); } catch (e) { _noteCatch('ami-consolidate', e); }
-setInterval(() => { try { _consolidateAmiSignals(); } catch (e) { _noteCatch('ami-consolidate', e); } }, 10 * 60 * 1000);
+if (AMI.enabled) {
+  try { _consolidateAmiSignals(); } catch (e) { _noteCatch('ami-consolidate', e); }
+  setInterval(() => { try { _consolidateAmiSignals(); } catch (e) { _noteCatch('ami-consolidate', e); } }, 10 * 60 * 1000);
+}
 
 // ── OI SNAPSHOT RECORDER — per-minute per-strike CE/PE OI, for the OI-change
 //    time-slider (Sensibull-style "Last 5/10/15 min · 1/2/3 Hr · Full Day"). ──
@@ -3507,10 +3493,9 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
        * The vendor supplies delta on 164 of 166 legs but gamma on only 91, so
        * the mix is systematic, not noise.
        *
-       * `null` is the third answer and it is a real one: neither the vendor nor
-       * the model produced a value. The number returned in that case is still 0
-       * — see the note below — so the marker is the only thing that tells a
-       * reader that the 0 is an absence rather than a measurement. */
+       * `null` is the third answer: neither the vendor nor a resolved model
+       * produced a value. Both the number and its source stay null in that case;
+       * an unresolved analyzer's zero placeholders are not modeled Greeks. */
       const gsrc = {};
       const metric = (name) => {
         /* The old test was `Number.isFinite(v) && v !== 0`, which was only
@@ -3520,7 +3505,9 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
            the connector returns null for absent, presence is testable directly. */
         const v = _numOrNull(leg[name]);
         if (v !== null) { gsrc[name] = 'feed'; return v; }
-        const f = _numOrNull(fallback[name]);
+        // calculateGreeks marks unavailable expiry with unresolved:true and zero
+        // placeholders. Honor that failure before interpreting any model number.
+        const f = fallback && fallback.unresolved !== true ? _numOrNull(fallback[name]) : null;
         if (f !== null) { gsrc[name] = 'model'; return f; }
         /* THE KNOWN DEFECT, NOW FIXED. This used to return 0 with the note: "an
            unavailable Greek is reported as 0, which is indistinguishable from a
@@ -4819,7 +4806,7 @@ const niftyEngine = new ExecutionEngine({
   incrementTrades:     () => _incrementTrades('NIFTY'),
   getTradesToday:      () => _tradesToday('NIFTY'),
   getMaxTrades:        () => parseInt(process.env.MAX_TRADES_PER_DAY || 2),
-  lotSize:         65,
+  lotSize:         instrumentRegistry.lotSize('NIFTY'),
   strikeInterval:  50,
   atmRound:        50,
   exchangeSegment: 'NSE_FNO',
@@ -4998,7 +4985,7 @@ const niftyAfternoonEngine = new AfternoonEngine({
       .filter(p => new Date(p.exitAt).toDateString() === todayStr)
       .reduce((s, p) => s + parseFloat(p.finalPnlAbs || 0), 0);
   },
-  lotSize:         65,
+  lotSize:         instrumentRegistry.lotSize('NIFTY'),
   strikeInterval:  50,
   atmRound:        50,
   exchangeSegment: 'NSE_FNO',
@@ -7326,6 +7313,7 @@ app.get('/api/selftest', async (req, res) => {
         const exp = dt.find(x => x.isExpiryToday); const top = exp || dt.slice().sort((a, b) => (b.score || 0) - (a.score || 0))[0];
         return top ? { status: 'PASS', detail: `${top.inst} ${top.score}% ${top.level}${top.isExpiryToday ? ' · 🎯EXPIRY' : ''}` } : { status: 'WARN', detail: 'no detect' }; } },
     { key: 'ami', label: 'AmiBroker signals (stored)', fn: async () => {
+        if (!AMI.enabled) return { status: 'SKIP', detail: 'Owner temporarily removed AmiBroker', count: 0 };
         const d = await _stFetch('/api/amibroker/status'); const c = d.signalHistoryCount || 0; const rcv = d.stats?.signalsReceived || 0;
         return { status: 'PASS', detail: `${c} stored · ${rcv} received today`, count: c }; } },
     { key: 'strangle', label: 'Strangle engine (paper)', fn: async () => {
@@ -9849,7 +9837,7 @@ if (!['dhan', 'upstox'].includes(STOCK_CHAIN_SOURCE)) {
 const _stockChain = STOCK_CHAIN_SOURCE === 'dhan'
   ? new (require('./dhan-chain').DhanChain)()
   : new (require('./stock-chain').StockChain)();
-console.log(`[stock-chain] the 210-stock sweep reads from ${STOCK_CHAIN_SOURCE.toUpperCase()}` +
+console.log(`[stock-chain] the F&O stock sweep reads from ${STOCK_CHAIN_SOURCE.toUpperCase()}` +
   (STOCK_CHAIN_SOURCE === 'dhan' ? ` · one chain request every ${process.env.DHAN_CHAIN_MIN_GAP_MS || 3100} ms (Dhan's limit), expiries from the scrip master` : ''));
 /* THE FULL STOCK-OPTION STRUCTURE (docs/155): one record per F&O stock per
    sweep, every indicator with its source, and the line-by-line "moment". Swept
@@ -9884,7 +9872,10 @@ const _soUniverse = (() => {
   catch (e) { console.warn(`[stock-options] stock universe unreadable: ${e.message} — nothing will be swept`); }
   return m;
 })();
+// Read the same dated NSE membership already used by eligibility/news matching.
+// The search cache remains name/key metadata, never the sweep membership authority.
 const _soStore = new _so.StockOptionsStore({ chain: _stockChain, universe: _soUniverse, master: _soMaster,
+  getUniverseSnapshot: () => _foElig.snapshot,
   perTick: Number(process.env.STOCK_OPTIONS_PER_TICK) || 15 });
 /* TODAY'S RECORDS BACK FROM DISK, before the first sweep (docs/169). Without this
    a restart left the 210-stock table empty for ~14 minutes and redefined "the
@@ -10098,7 +10089,7 @@ async function _soTick() {
   try {
     if (!getMarketSession().inMarketHours) return;
     const r = await _soStore.tick();
-    if (r && r.remaining === 0 && r.processed > 0) {
+    if (r && r.sweepComplete === true && r.remaining === 0 && r.processed > 0) {
       /* Sweep complete: one batched quote call for every symbol, then assess. */
       const syms = _soStore.symbols();
       const q = await foStock.quotes(syms, { cache: _soQuoteCache, ttlMs: 5 * 60e3 });
@@ -10220,9 +10211,12 @@ app.get('/api/stock-moments/ledger', (req, res) => {
 app.get('/api/stock-options/status', (_req, res) => res.json({ ok: true, ...(_soStore.status()), chain: _stockChain.status(), momentsLedger: _momentsLedger.status(),
   moments: { at: _soMoments.at, sweep: _soMoments.sweep, counts: _soMoments.counts, quotes: _soMoments.quotes },
   note: 'one record per F&O stock per sweep; every indicator carries its source (docs/155)' }));
-/* ALL 210 F&O STOCKS, one row each, from what the sweep holds — no broker call on
+/* DATED F&O STOCKS, one row each, from what the sweep holds — no broker call on
    page load. A stock not yet swept is a NOT_SWEPT row, never a missing one. */
 app.get('/api/stock-options/table', (req, res) => {
+  const universe = _soStore.universeStatus();
+  if (!universe.ok) return res.status(503).json({ ok: false, code: 'UNIVERSE_UNAVAILABLE', universe,
+    error: 'Current dated F&O stock membership is unavailable' });
   const meetings = new Map();
   /* A calendar that cannot be read leaves the meeting column empty AND says so in
      `meetingsError` — an empty column must not read as "no meetings scheduled". */
@@ -15227,10 +15221,11 @@ try {
 /* >>> ema-scanner mount (docs/EMA-SCANNER-05-APPROVAL-PACKAGE.md) >>> */
 /* EMA 9/21 CE/PE scanner. PAPER ONLY: no order code, no order route, no order button.
    Reads the existing Dhan token through dhan-history; quotes through the live connector. */
+let _emaReadinessState = null;
 try {
   const _emaSrc = require('./nse-sources');
   const _emaReg = require('./instrument-registry');
-  require('./ema-scanner')(app, {
+  _emaReadinessState = require('./ema-scanner')(app, {
     scannerOnly: true,   // owner 2026-09-26: scanner only, no paper book — the decision is the owner's
     paperGate: require('./paper-gate.js').default(),   // T130 (A17): if the paper book is ever switched on, its entries pass the shared paper risk gate
     dir: require('./data-paths.js').dataPath('ema-scanner', 'EMA_SCANNER_DIR'),
@@ -15350,7 +15345,7 @@ try {
     root: __dirname,
     soDir: _mwDp('stock-options', 'STOCK_OPTIONS_DIR'),
     newsDir: _mwDp('news-panel', 'NEWS_PANEL_DIR'),
-    amiFetch: () => _stFetch('/api/ami-signals', 20000),
+    amiFetch: () => AMI.enabled ? _stFetch('/api/ami-signals', 20000) : Promise.resolve({ rows: [], meta: { disabled:true, reason:'AMIBROKER_TEMPORARILY_DISABLED' } }),
   };
   const _mwMod = require('./move-watch');
   _moveWatch = {
@@ -15478,8 +15473,11 @@ try { require('./reaction-ladder').mount(app); console.log('[reaction-ladder] mo
 try { require('./watchlist-fo.mount.js').mount(app); console.log('[watchlist-fo] mounted — /api/watchlist/fo-live (+ ?since=, /status), WS /ws/watchlist-fo after listen, 0 Dhan calls'); } catch (e) { console.error('[watchlist-fo] mount failed:', e.message); }
 try { require('./subscription-manager.mount.js').mount(app); console.log('[subscriptions] mounted — dynamic WS option set (config/subscriptions.json; dryRun / killSwitch), /api/subscriptions/status|plan|report'); } catch (e) { console.error('[subscriptions] mount failed:', e.message); }
 /* >>> ami-export (owner 2026-10-15, docs/AMIBROKER-FREE-DATA.md) — free delayed data for AmiBroker: read-only, 0 new Dhan calls, no order code >>> */
-try { require('./ami-export.mount.js').mount(app, { fetch: (p, ms) => _stFetch(p, ms), now: () => Date.now() }); console.log('[ami-export] mounted — free AmiBroker feed: intraday closed 1-min (REST stocks/indices, WS options, futures tap) + EOD bhavcopy, /api/ami-export/*'); } catch (e) { console.error('[ami-export] mount failed:', e.message); }
+if (AMI.enabled) try { require('./ami-export.mount.js').mount(app, { fetch: (p, ms) => _stFetch(p, ms), now: () => Date.now() }); console.log('[ami-export] mounted — free AmiBroker feed: intraday closed 1-min (REST stocks/indices, WS options, futures tap) + EOD bhavcopy, /api/ami-export/*'); } catch (e) { console.error('[ami-export] mount failed:', e.message); }
 /* <<< ami-export <<< */
+/* >>> ami-export-panel (read-only view of what AmiBroker's OWN AFL writes into Documents\ami_export — the panel's data source) >>> */
+if (AMI.enabled) try { require('./ami-export-panel.mount.js').mount(app); console.log('[ami-export-panel] mounted — read-only AmiBroker export panel data, /api/ami-export-panel/summary|candle'); } catch (e) { console.error('[ami-export-panel] mount failed:', e.message); }
+/* <<< ami-export-panel <<< */
 /* <<< api-calls mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
@@ -15530,17 +15528,81 @@ catch (e) { console.error('[option-system] config INVALID — modules that read 
 /* <<< option-system mount <<< */
 try { require('./all-stock-news.mount.js').mount(app, {
   getItems: (o) => _allStockNewsItems(o), getSymbols: () => _soStore.symbols(),
+  getUniverse: () => _soStore.universeStatus(),
 }); console.log('[all-stock-news] mounted — GET /api/all-stock-news (F&O stocks, read only)'); }
 catch (e) { console.error('[all-stock-news] mount failed:', e.message); }
+/* >>> news-ai-tagger (2026-11-09, owner: "news connecting · adding stock · next news · autodetect") —
+   AI reads news → F&O symbol + event + next date + importance. INFO_ONLY, validated, no order path. >>> */
+try {
+  const _naFs = require('fs'), _naPath = require('path');
+  let _naCache = { at: 0, val: null };
+  const _naUniverse = () => {
+    if (_naCache.val && Date.now() - _naCache.at < 30 * 60000) return _naCache.val;
+    const dir = require('./data-paths.js').dataPath('fo-eligibility', 'FO_ELIGIBILITY_DIR');
+    const days = _naFs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+    const snap = days.length ? JSON.parse(_naFs.readFileSync(_naPath.join(dir, days[days.length - 1]), 'utf8')) : {};
+    const names = {};
+    try { for (const s of JSON.parse(_naFs.readFileSync(require('./data-paths.js').dataPath('stock-universe.json', 'STOCK_UNIVERSE_FILE'), 'utf8')).stocks || []) if (s.e === 'NSE' && s.s && s.n) names[s.s] = s.n; } catch (_) { /* names optional */ }
+    _naCache = { at: Date.now(), val: { symbols: snap.symbols || {}, names, day: snap.day || null } };
+    return _naCache.val;
+  };
+  require('./news-ai-tagger.js').mount(app, { getItems: () => newsEngine.items || [], getUniverse: _naUniverse });
+  console.log('[news-ai] mounted — /api/news-ai/{status,upcoming,latest,stock/:sym,run} · every 10 min when AI available');
+  /* official NSE feeds (announcements / board meetings / SAST) for the same F&O list — 2026-11-09 */
+  try {
+    require('./nse-official-ai.js').mount(app, { getFo: () => new Set(Object.keys((_naUniverse() || {}).symbols || {})) });
+    console.log('[nse-official] mounted — /api/nse-official/{status,feed,board-meetings,sast,run} · 15 min 08-20 IST');
+  } catch (e) { console.error('[nse-official] mount failed:', e.message); }
+} catch (e) { console.error('[news-ai] mount failed:', e.message); }
+/* <<< news-ai-tagger <<< */
+/* >>> bot-auditor (2026-11-09) — nightly 18:30 IST AI health/log audit in Gujarati; read-only, advice only >>> */
+try {
+  const _baPort = process.env.PORT || 3000;
+  require('./bot-auditor.js').mount(app, {
+    getJson: async (p) => { const r = await fetch(`http://127.0.0.1:${_baPort}${p}`, { signal: AbortSignal.timeout(8000) }); return r.json(); },
+  });
+  console.log('[bot-audit] mounted — /api/bot-audit/{latest,day/:day,run} · daily ≥ 18:30 IST');
+} catch (e) { console.error('[bot-audit] mount failed:', e.message); }
+/* <<< bot-auditor <<< */
+
+/* >>> source-links (2026-11-09) — READ-ONLY status of the owner's source-link research; feature flag, default OFF >>> */
+if (process.env.SOURCE_LINKS_UI === '1') {
+  try { require('./source-links/mount.js')(app); console.log('[source-links] mounted (SOURCE_LINKS_UI=1) — GET /api/source-links/{status,analysed} · read-only'); }
+  catch (e) { console.error('[source-links] mount failed:', e.message); }
+}
+/* <<< source-links <<< */
 // Owner-approved independent Codex Stock Paper + Gujarati news/OI reports.
 let _stockPaper = null;
 try { _stockPaper = require('./stock-paper.mount.js').mount(app, { control, gate: _paperGate }); console.log('[stock-paper] mounted — PAPER ONLY, route prefix /api/stock-paper'); }
 catch (e) { console.error('[stock-paper] mount failed:', e.message); }
+// Passive pool IPC is credential-free and cannot activate market sockets.
+let _readonlyPoolIPC = null;
+try { _readonlyPoolIPC=require('./dhan-pool.mount.js').mount(app); console.log('[dhan-pool] passive read-only IPC mounted; no market-pool activation'); }
+catch (e) { console.error('[dhan-pool] passive mount unavailable:', e.code || 'MOUNT_FAILED'); }
+// Read-only progress/data-quality report: getters use held state or the static mirror.
+try { const continuousQuality=require('./session-feed-quality'); continuousQuality.prime(); require('./bot-readiness').mount(app, {
+  getMarket: () => ({ ...require('./market-calendar').sessionAt(Date.now(), {segment:'NSE_FNO'}),
+    strategySessionSupported:getMarketSession().strategySessionSupported,
+    cashSession:require('./market-calendar').sessionAt(Date.now(), {segment:'NSE_CASH',cashClass:'UNKNOWN'}) }),
+  getFeed: () => { const feed=require('./dhan-tick-feed').peek(); return feed ? {...feed.status(), quality:continuousQuality.summarize(feed)} : null; },
+  getScanner: () => _emaReadinessState?.statusView() || null,
+  getAmi: () => AMI.status(), getClaude: () => claudeAiStatus(),
+  getOpenAI: () => _stockPaper?.reports?.status() || null,
+  getNews: () => newsEngine.status(), factualReportsAvailable:!!_stockPaper?.reports,
+  getPool: () => _readonlyPoolIPC?.held() || null,
+  getBackfill: () => { try { return JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'public','stock-paper-backfill-status.json'),'utf8')); } catch (_) { return null; } },
+}); console.log('[bot-readiness] mounted — held-data status and Gujarati Markdown; no upstream calls'); }
+catch (e) { console.error('[bot-readiness] mount failed:', e.message); }
+
 /* VIX>20 + EMA9/21 daily cross → CE 20d paper forward-test (docs/EMA-ST-12Y-FULL-REPORT) */
 try {
-  if (fs.existsSync(path.join(__dirname, 'ema-vix-forward.js'))) {
+  /* fs/path are not top-level names in this file — the old bare `fs` threw ReferenceError every boot
+     ("fs is not defined", a false RED in the 2026-11-09 audit). The module file itself is not installed. */
+  if (require('fs').existsSync(require('path').join(__dirname, 'ema-vix-forward.js'))) {
     require('./ema-vix-forward')(app);
     console.log('[ema-vix-forward] mounted — /api/ema-vix-forward/status · VIX>20 gate · CE 20d · PAPER');
+  } else {
+    console.log('[ema-vix-forward] not installed (ema-vix-forward.js absent) — PAPER gate stays OFF');
   }
 } catch (e) { console.error('[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON):', e.message); }
 /* >>> master-trades (TASK A, owner 2026-10-27) — ONE read-only view of every PAPER trade across all
@@ -15638,6 +15700,7 @@ let _shuttingDown = false;
 function _gracefulShutdown(sig) {
   if (_shuttingDown) return;
   _shuttingDown = true;
+  try { _readonlyPoolIPC?.stop(); } catch (_) {}
   try { if (_stockPaper) _stockPaper.stop(); } catch (e) { console.warn('[stock-paper] stop failed:', e.message); }
   try {
     console.log(`\n[shutdown] ${sig} received — flushing state before exit…`);

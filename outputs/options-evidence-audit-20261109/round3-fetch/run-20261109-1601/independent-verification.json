@@ -1,0 +1,427 @@
+{
+  "status": "PASS",
+  "checksPassed": 59553,
+  "verifiedAt": "2026-11-09T10:39:07.376116+00:00",
+  "providerRequestsByVerifier": 0,
+  "providerRun": {
+    "sent": 12,
+    "returned": 12,
+    "http200": 12,
+    "retries": 0,
+    "startedAt": "2026-11-09T10:35:01.845Z",
+    "finishedAt": "2026-11-09T10:35:29.680Z",
+    "minimumGapMs": 2505.0
+  },
+  "q7": {
+    "offsets": [
+      {
+        "offset": -3,
+        "httpStatus": 200,
+        "raw": 767,
+        "sameDay": 384,
+        "exactMatches": 384,
+        "regular": 374,
+        "postCutoff": 10,
+        "otherDate": 383
+      },
+      {
+        "offset": -2,
+        "httpStatus": 200,
+        "raw": 769,
+        "sameDay": 385,
+        "exactMatches": 385,
+        "regular": 375,
+        "postCutoff": 10,
+        "otherDate": 384
+      },
+      {
+        "offset": -1,
+        "httpStatus": 200,
+        "raw": 770,
+        "sameDay": 385,
+        "exactMatches": 385,
+        "regular": 375,
+        "postCutoff": 10,
+        "otherDate": 385
+      },
+      {
+        "offset": 0,
+        "httpStatus": 200,
+        "raw": 770,
+        "sameDay": 385,
+        "exactMatches": 385,
+        "regular": 375,
+        "postCutoff": 10,
+        "otherDate": 385
+      },
+      {
+        "offset": 1,
+        "httpStatus": 200,
+        "raw": 770,
+        "sameDay": 385,
+        "exactMatches": 385,
+        "regular": 375,
+        "postCutoff": 10,
+        "otherDate": 385
+      },
+      {
+        "offset": 2,
+        "httpStatus": 200,
+        "raw": 770,
+        "sameDay": 385,
+        "exactMatches": 385,
+        "regular": 375,
+        "postCutoff": 10,
+        "otherDate": 385
+      },
+      {
+        "offset": 3,
+        "httpStatus": 200,
+        "raw": 770,
+        "sameDay": 385,
+        "exactMatches": 385,
+        "regular": 375,
+        "postCutoff": 10,
+        "otherDate": 385
+      }
+    ],
+    "rawRows": 5386,
+    "requestedDayRows": 2694,
+    "regularRows": 2624,
+    "excludedRows": {
+      "atOrAfter1530": 70,
+      "otherDate": 2692
+    },
+    "exactCacheRows": 2694,
+    "exactRegularCacheRows": 2624,
+    "comparedFields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "oi",
+      "iv",
+      "spot",
+      "strike"
+    ],
+    "mismatches": [],
+    "duplicateStrikeMinuteKeys": 0,
+    "strikeCoverage": [
+      {
+        "strike": 670,
+        "minutes": 14,
+        "grid": 375,
+        "full9": 5,
+        "allStarts9": 366,
+        "entryStarts9": 14,
+        "full18": 0,
+        "allStarts18": 357,
+        "entryStarts18": 14
+      },
+      {
+        "strike": 680,
+        "minutes": 375,
+        "grid": 375,
+        "full9": 366,
+        "allStarts9": 366,
+        "entryStarts9": 366,
+        "full18": 357,
+        "allStarts18": 357,
+        "entryStarts18": 357
+      },
+      {
+        "strike": 690,
+        "minutes": 375,
+        "grid": 375,
+        "full9": 366,
+        "allStarts9": 366,
+        "entryStarts9": 366,
+        "full18": 357,
+        "allStarts18": 357,
+        "entryStarts18": 357
+      },
+      {
+        "strike": 700,
+        "minutes": 375,
+        "grid": 375,
+        "full9": 366,
+        "allStarts9": 366,
+        "entryStarts9": 366,
+        "full18": 357,
+        "allStarts18": 357,
+        "entryStarts18": 357
+      },
+      {
+        "strike": 710,
+        "minutes": 375,
+        "grid": 375,
+        "full9": 366,
+        "allStarts9": 366,
+        "entryStarts9": 366,
+        "full18": 357,
+        "allStarts18": 357,
+        "entryStarts18": 357
+      },
+      {
+        "strike": 720,
+        "minutes": 375,
+        "grid": 375,
+        "full9": 366,
+        "allStarts9": 366,
+        "entryStarts9": 366,
+        "full18": 357,
+        "allStarts18": 357,
+        "entryStarts18": 357
+      },
+      {
+        "strike": 730,
+        "minutes": 375,
+        "grid": 375,
+        "full9": 366,
+        "allStarts9": 366,
+        "entryStarts9": 366,
+        "full18": 357,
+        "allStarts18": 357,
+        "entryStarts18": 357
+      },
+      {
+        "strike": 740,
+        "minutes": 360,
+        "grid": 375,
+        "full9": 351,
+        "allStarts9": 366,
+        "entryStarts9": 351,
+        "full18": 342,
+        "allStarts18": 357,
+        "entryStarts18": 342
+      }
+    ],
+    "pooledHolds": {
+      "9": {
+        "full": 2552,
+        "allGridStarts": 2928,
+        "allGridCoveragePct": 87.1584699453552,
+        "entryPresentStarts": 2561,
+        "conditionalCoveragePct": 99.64857477547832
+      },
+      "18": {
+        "full": 2484,
+        "allGridStarts": 2856,
+        "allGridCoveragePct": 86.97478991596638,
+        "entryPresentStarts": 2498,
+        "conditionalCoveragePct": 99.43955164131305
+      }
+    }
+  },
+  "q8": {
+    "cases": [
+      {
+        "symbol": "ADANIENT",
+        "day": "2026-11-02",
+        "logicalKey": "ADANIENT|2026-11-23|2600|ce",
+        "securityId": "67873",
+        "sent": 1,
+        "httpResponses": 1,
+        "httpStatus": 200,
+        "rawBars": 374,
+        "uniqueRegularBars": 374,
+        "declaredGridLabels": 375,
+        "firstIST": "2026-11-02T09:16:00+05:30",
+        "lastIST": "2026-11-02T15:29:00+05:30",
+        "missingGridLabels": [
+          "09:15"
+        ],
+        "interiorMissingLabels": 0,
+        "duplicateTimestamps": 0,
+        "requestFrom": "2026-11-02 09:15:00",
+        "requestTo": "2026-11-02 15:30:00",
+        "invalidOhlcRows": 0,
+        "zeroVolumeBars": 25
+      },
+      {
+        "symbol": "BAJAJ-AUTO",
+        "day": "2026-11-03",
+        "logicalKey": "BAJAJ-AUTO|2026-11-23|10400|ce",
+        "securityId": "74838",
+        "sent": 1,
+        "httpResponses": 1,
+        "httpStatus": 200,
+        "rawBars": 374,
+        "uniqueRegularBars": 374,
+        "declaredGridLabels": 375,
+        "firstIST": "2026-11-03T09:16:00+05:30",
+        "lastIST": "2026-11-03T15:29:00+05:30",
+        "missingGridLabels": [
+          "09:15"
+        ],
+        "interiorMissingLabels": 0,
+        "duplicateTimestamps": 0,
+        "requestFrom": "2026-11-03 09:15:00",
+        "requestTo": "2026-11-03 15:30:00",
+        "invalidOhlcRows": 0,
+        "zeroVolumeBars": 31
+      },
+      {
+        "symbol": "HDFCBANK",
+        "day": "2026-11-04",
+        "logicalKey": "HDFCBANK|2026-11-23|730|pe",
+        "securityId": "116883",
+        "sent": 1,
+        "httpResponses": 1,
+        "httpStatus": 200,
+        "rawBars": 374,
+        "uniqueRegularBars": 374,
+        "declaredGridLabels": 375,
+        "firstIST": "2026-11-04T09:16:00+05:30",
+        "lastIST": "2026-11-04T15:29:00+05:30",
+        "missingGridLabels": [
+          "09:15"
+        ],
+        "interiorMissingLabels": 0,
+        "duplicateTimestamps": 0,
+        "requestFrom": "2026-11-04 09:15:00",
+        "requestTo": "2026-11-04 15:30:00",
+        "invalidOhlcRows": 0,
+        "zeroVolumeBars": 0
+      },
+      {
+        "symbol": "INFY",
+        "day": "2026-11-05",
+        "logicalKey": "INFY|2026-11-23|1154|ce",
+        "securityId": "129683",
+        "sent": 1,
+        "httpResponses": 1,
+        "httpStatus": 200,
+        "rawBars": 374,
+        "uniqueRegularBars": 374,
+        "declaredGridLabels": 375,
+        "firstIST": "2026-11-05T09:16:00+05:30",
+        "lastIST": "2026-11-05T15:29:00+05:30",
+        "missingGridLabels": [
+          "09:15"
+        ],
+        "interiorMissingLabels": 0,
+        "duplicateTimestamps": 0,
+        "requestFrom": "2026-11-05 09:15:00",
+        "requestTo": "2026-11-05 15:30:00",
+        "invalidOhlcRows": 0,
+        "zeroVolumeBars": 18
+      },
+      {
+        "symbol": "RELIANCE",
+        "day": "2026-11-06",
+        "logicalKey": "RELIANCE|2026-11-23|1310|ce",
+        "securityId": "144173",
+        "sent": 1,
+        "httpResponses": 1,
+        "httpStatus": 200,
+        "rawBars": 374,
+        "uniqueRegularBars": 374,
+        "declaredGridLabels": 375,
+        "firstIST": "2026-11-06T09:16:00+05:30",
+        "lastIST": "2026-11-06T15:29:00+05:30",
+        "missingGridLabels": [
+          "09:15"
+        ],
+        "interiorMissingLabels": 0,
+        "duplicateTimestamps": 0,
+        "requestFrom": "2026-11-06 09:15:00",
+        "requestTo": "2026-11-06 15:30:00",
+        "invalidOhlcRows": 0,
+        "zeroVolumeBars": 0
+      }
+    ],
+    "rawBars": 1870,
+    "uniqueRegularBars": 1870
+  },
+  "q9Unchanged": {
+    "rawSignals": 10629,
+    "uniqueSignalIds": 10629,
+    "uniqueSymbols": 217,
+    "before1400": 7894,
+    "atOrAfter1400": 2735,
+    "exactly140000": 0,
+    "uniqueOptionContractsNamedByRawSignals": null,
+    "contractIdentityFieldsInRawSignalSchema": [],
+    "contractCountReason": "Underlying stock signals do not name expiry, strike or exact option identifier. Undefined is not zero.",
+    "candidateMapping": {
+      "method": "Earlier retrospective snapshot-based diagnostic mapping, not a raw signal contract field.",
+      "mappedSignalRows": 10125,
+      "unmappedSignalRows": 504,
+      "distinctLogicalTuples": 2150,
+      "certifiedContractOrTradeCountClaimed": false
+    },
+    "days": [
+      {
+        "day": "2026-11-02",
+        "signals": 2212,
+        "uniqueSymbols": 211,
+        "before1400": 1673,
+        "atOrAfter1400": 539
+      },
+      {
+        "day": "2026-11-03",
+        "signals": 1930,
+        "uniqueSymbols": 214,
+        "before1400": 1371,
+        "atOrAfter1400": 559
+      },
+      {
+        "day": "2026-11-04",
+        "signals": 2156,
+        "uniqueSymbols": 215,
+        "before1400": 1630,
+        "atOrAfter1400": 526
+      },
+      {
+        "day": "2026-11-05",
+        "signals": 2283,
+        "uniqueSymbols": 215,
+        "before1400": 1723,
+        "atOrAfter1400": 560
+      },
+      {
+        "day": "2026-11-06",
+        "signals": 2048,
+        "uniqueSymbols": 213,
+        "before1400": 1497,
+        "atOrAfter1400": 551
+      }
+    ],
+    "oneSideTransitionsExcluded": 2033
+  },
+  "sourceHashes": {
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\01-Q7.response.json": "80392974c04f40f298b941df5e6f61f35cb7be731b85ab8601f07286812024a7",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-3_2026-10-06_2026-10-06.json.gz": "65601802b36fd1a02497cc627e0c9ef4c3160bc7568ada97dce9512e270b9c62",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\02-Q7.response.json": "6cda2ca17ca5fc5cfeb11d614133e0c7efccfd55254ce356e64fde03e86c87b1",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-2_2026-10-06_2026-10-06.json.gz": "485423b8c866f6ba2c6f2233398410ca5cdb0c08bcdcc0749dc66897bb5c155e",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\03-Q7.response.json": "01ae61954b5d6e7beb14ca82fbaec9074ce5b8f96a53c8daa5f398deb08ec870",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM-1_2026-10-06_2026-10-06.json.gz": "e7b7dda55879e2313cd69662b57d3bf47e891df6b6bc285c1b772ed3aa6d4961",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\04-Q7.response.json": "15d1c075d74e242c30358839f663cf77d02f1c54505ad2e578d93fade4c5bb7f",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM_2026-10-06_2026-10-06.json.gz": "5b42784b84fa2d56183ee36d051eaf283d7527b93e0a030bef310f5f4a2b2ba9",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\05-Q7.response.json": "3b3e532f7e1c1a145935d20b8617110cb1a6e7171ba6d49c68caeb9d6434a932",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+1_2026-10-06_2026-10-06.json.gz": "0738f16c087f6fc3f2817c2664b789ba6053e4fac4f2befe952ee929a31b870e",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\06-Q7.response.json": "43b1be24f62357534c6ca52f2b48ecbb5236be8fe14c2232a57b241d942a6840",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+2_2026-10-06_2026-10-06.json.gz": "76ca97e481af06b07e2667f059ef98d32acc06776233571cf0431f644148813d",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\07-Q7.response.json": "2f93dec8a4ebf6a102aecb82dbd858ff2084d3ac5fd1bb37906473f7954ee056",
+    "bt-data\\stock-paper-1m-20261020\\cache\\HDFCBANK\\2026\\HDFCBANK_CE_ATM+3_2026-10-06_2026-10-06.json.gz": "8683336f5d9c4f577e554fadde012c4d56e086f72e02b9e3d5042cd36c9dbeb9",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\08-Q8.response.json": "3ab4d25ffccffc654f1772ede7e1354d21e20049d4a0f16c0084a21cec67a10d",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\09-Q8.response.json": "7435d704a9f911c1888444327500d16c0cda6e94b3e243318b40831434792090",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\10-Q8.response.json": "0224669e3fa9082f5b5cecbd0583b313b4fead406fc09f9c7402b098069cd11c",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\11-Q8.response.json": "8780d9c93b8a5f5928dbdc6b2cd2127cf75e772ac93309fac25f6ab145644f09",
+    "outputs\\options-evidence-audit-20261109\\round3-fetch\\run-20261109-1601\\12-Q8.response.json": "e1f070c17b62fe0b104e4098bf5cc662c5bf573902d73881dfe602d92e4e7049"
+  },
+  "protectedFilesChangedConcurrently": [
+    "server.js",
+    "bt-data/stock-paper-1m-20261020/status.json"
+  ],
+  "limits": [
+    "The Q8 common absent 09:15 label is relative to the declared grid; endpoint boundary and bar-label semantics are not established.",
+    "No extra boundary-probe requests, P&L calculations or trades were made.",
+    "Q7 only joins within the fixed request symbol/side/monthly-nearest series; no per-bar exact expiry or option Security ID.",
+    "Q8 uses exact approved IDs with verified current master mappings, not historical decision-time contract certification.",
+    "Historical candles lack executable bid/ask depth.",
+    "server.js and backfill status changed concurrently; full repository immutability is not claimed. The research task wrote neither."
+  ]
+}

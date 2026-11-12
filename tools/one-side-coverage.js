@@ -68,7 +68,10 @@ function trackState(scanner, movement) {
 function rowOf(sym, elig, scanner, movement) {
   const m = movement && !movement.error ? movement : null, x = m && m.metrics ? m.metrics : {};
   const ts = trackState(scanner, movement);
-  return {
+  /* open / last price only when they are the detector's own bars: same day, first bar at 09:15, last bar = the evaluated one */
+  const sb = scanner && scanner.sessionBars ? scanner.sessionBars : null, closedMs = m && m.lastClosedAt ? Date.parse(m.lastClosedAt) : null;
+  const sameDay = sb && closedMs != null && sb.day === istDay(closedMs) && sb.firstT === Date.parse(sb.day + 'T00:00:00+05:30') + STRONG.openMin * 60000;
+  const row = {
     sym, banned: elig.banned ? elig.banned.includes(sym) : null,
     state: ts.state, why: ts.why, whyGu: m ? first(m.reasonsGu) : null,
     scanner: scanner ? { in: scanner.inScanner, warm: scanner.warm == null ? null : scanner.warm, ageSec: num(scanner.ageSec), error: scanner.error || null } : null,
@@ -76,7 +79,11 @@ function rowOf(sym, elig, scanner, movement) {
     lastClosedAt: m ? m.lastClosedAt || null : null, closedBars: m ? num(m.closedBars) : null, source: m ? m.source || null : null,
     movePct: num(x.movePct), efficiency: num(x.efficiency), directional: num(x.directionalFraction), pullbackPct: num(x.pullbackPct), extensionAtr: num(x.extensionAtr),
     stEma: m && m.supertrendEma ? { status: m.supertrendEma.status || null, direction: m.supertrendEma.direction || null } : null,
+    openPx: sameDay && sb.open > 0 ? sb.open : null, lastPx: sameDay && sb.lastT + 180000 === closedMs && sb.lastClose > 0 ? sb.lastClose : null,
   };
+  const ss = strongStart(row, row.openPx);
+  row.fromOpenPct = ss.fromOpenPct; row.minutesFromOpen = ss.minutes; row.strongStart = ss.tag;
+  return row;
 }
 
 function summarise(rows) {
@@ -88,6 +95,7 @@ function summarise(rows) {
   const detected = rows.filter((r) => r.status === 'DETECTED');
   return { total: rows.length, byState: by, notTrackedReasons: Object.entries(why).sort((a, b) => b[1] - a[1]).map(([reason, n]) => ({ reason, n })),
     detected: detected.length, up: detected.filter((r) => r.direction === 'UP').length, down: detected.filter((r) => r.direction === 'DOWN').length,
+    strongStart: detected.filter((r) => r.strongStart === true).length, strongStartUnknown: detected.filter((r) => r.strongStart == null).length,
     inScanner: rows.filter((r) => r.scanner && r.scanner.in === true).length, notInScanner: rows.filter((r) => r.scanner && r.scanner.in === false).map((r) => r.sym) };
 }
 
@@ -158,6 +166,28 @@ function verifyPrices(symbols, o = {}) {
     summary: { total: rows.length, byVerdict: by, openOk: rows.filter((r) => r.openOk).length, highOk: rows.filter((r) => r.highOk).length, lowOk: rows.filter((r) => r.lowOk).length, lastBarTimes: lastBars }, rows };
 }
 
+/* ---------- "strong start" tag (study 2026-11-13, docs/ONE-SIDE-BACKTEST-2026-10-13_2026-11-12.md) ----------
+ * A detected one-side move is tagged when, at that candle, ALL of these held — the rule fixed on 13-30 Oct and read once
+ * on 2-12 Nov, where 28.6 % of tagged signals sat on a 4-20 % day against 4.2 % of all signals:
+ *   price more than 1.82 % from the 09:15 open in the move's direction, six-candle move above 0.76 %, within 69 minutes
+ *   of the open.  It is a hypothesis being watched live: INFO_ONLY, not a forecast, about 7 in 10 tagged signals did NOT
+ *   end on a big day.  When the day open is unknown the tag is null, never false.
+ * Day open and last price come from the bot's own held 3-minute bars (`sessionBars` in /api/ema-scanner/symbol/:sym) —
+ * the same bars the detector reads. The tick archive and the NSE pre-open file were tested on 2026-11-13 and do NOT
+ * reproduce the official open reliably (39-208 of 218 stocks), so they are not used. A bot build without `sessionBars`
+ * gives open = null and the tag stays null. */
+const STRONG = { fromOpenPct: 1.82, movePct: 0.76, maxMinutes: 69, openMin: 555 };
+
+/** null = cannot be judged (no open / no price); true / false only when every input is known. */
+function strongStart(row, open) {
+  if (row.status !== 'DETECTED' || !row.lastClosedAt || !(row.direction === 'UP' || row.direction === 'DOWN')) return { tag: null, fromOpenPct: null, minutes: null };
+  const sign = row.direction === 'UP' ? 1 : -1, closeMs = Date.parse(row.lastClosedAt);
+  const minutes = Math.round((closeMs + 5000 - (Date.parse(istDay(closeMs) + 'T00:00:00+05:30') + STRONG.openMin * 60000)) / 60000);
+  const fromOpenPct = open && open > 0 && row.lastPx > 0 ? Math.round(sign * (row.lastPx / open - 1) * 10000) / 100 : null;
+  if (fromOpenPct == null || row.movePct == null) return { tag: null, fromOpenPct, minutes };
+  return { tag: fromOpenPct > STRONG.fromOpenPct && sign * row.movePct > STRONG.movePct && minutes <= STRONG.maxMinutes, fromOpenPct, minutes };
+}
+
 async function getJson(fetchFn, url, timeoutMs) {
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeoutMs);
   try {
@@ -182,7 +212,7 @@ async function collect(o = {}) {
   for (const sym of elig.symbols) {
     const q = encodeURIComponent(sym);
     const s = await getJson(fetchFn, `${base}/api/ema-scanner/symbol/${q}`, 6000);
-    const scanner = s.status === 200 && s.body ? { inScanner: true, warm: s.body.warm === true, warmError: s.body.warmError || null, ageSec: s.body.ageSec }
+    const scanner = s.status === 200 && s.body ? { inScanner: true, warm: s.body.warm === true, warmError: s.body.warmError || null, ageSec: s.body.ageSec, sessionBars: s.body.sessionBars || null }
       : s.status === 404 ? { inScanner: false } : { inScanner: null, error: s.error || ('HTTP ' + s.status) };
     const m = await getJson(fetchFn, `${base}/api/stock-paper/movement?symbol=${q}`, 6000);
     const movement = m.body && (m.status === 200 || m.status === 400) ? m.body : { error: m.error || ('HTTP ' + m.status) };
@@ -198,6 +228,7 @@ async function collect(o = {}) {
       botUniverseCount: botUniverse ? botUniverse.length : null,
       missingInBot: botUniverse ? elig.symbols.filter((s) => !botUniverse.includes(s)) : null,
       extraInBot: botUniverse ? botUniverse.filter((s) => !listed.has(s)) : null },
+    strongRule: { ...STRONG, basis: 'fixed on 13-30 Oct 2026, read once on 2-12 Nov 2026: 28.6 % of tagged signals sat on a 4-20 % day vs 4.2 % of all; hypothesis under live watch, not a forecast' },
     summary: summarise(rows), rows,
     prices: o.prices === false ? null : verifyPrices(elig.symbols, o),
   };
@@ -212,7 +243,8 @@ function appendHistory(snapshot, dir) {
   if (fs.existsSync(file)) for (const line of fs.readFileSync(file, 'utf8').split('\n')) { try { const j = JSON.parse(line); seen.add(j.sym + '|' + j.lastClosedAt); } catch (_) { /* a broken line is skipped, never rewritten */ } }
   const fresh = hits.filter((r) => !seen.has(r.sym + '|' + r.lastClosedAt));
   if (fresh.length) fs.appendFileSync(file, fresh.map((r) => JSON.stringify({ seenAt: snapshot.generatedAt, sym: r.sym, direction: r.direction, side: r.side, lastClosedAt: r.lastClosedAt,
-    movePct: r.movePct, efficiency: r.efficiency, directional: r.directional, pullbackPct: r.pullbackPct, extensionAtr: r.extensionAtr, stEma: r.stEma })).join('\n') + '\n');
+    movePct: r.movePct, efficiency: r.efficiency, directional: r.directional, pullbackPct: r.pullbackPct, extensionAtr: r.extensionAtr, stEma: r.stEma,
+    openPx: r.openPx, lastPx: r.lastPx, fromOpenPct: r.fromOpenPct, minutesFromOpen: r.minutesFromOpen, strongStart: r.strongStart })).join('\n') + '\n');
   return fresh.length;
 }
 
@@ -287,4 +319,4 @@ async function main(argv) {
 
 if (require.main === module) main().then((c) => { process.exitCode = c; }).catch((e) => { console.error('[one-side-coverage] FAILED: ' + e.message); process.exitCode = 1; });
 
-module.exports = { nextRunAt, loop, LOOP, verifyPrices, priceRow, dayOfRows, readBhav, collect, trackState, rowOf, summarise, readEligibility, appendHistory, assertLoopback, istDay };
+module.exports = { STRONG, strongStart, nextRunAt, loop, LOOP, verifyPrices, priceRow, dayOfRows, readBhav, collect, trackState, rowOf, summarise, readEligibility, appendHistory, assertLoopback, istDay };

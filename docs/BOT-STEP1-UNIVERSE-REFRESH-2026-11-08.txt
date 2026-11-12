@@ -1,0 +1,37 @@
+General bot સુધારો — STEP1: incomplete stock-universe refresh guard
+2026-11-08T13:29:36.606371+05:30 IST
+
+Research
+એક general issue પસંદ કર્યો: stock universe refresh નિષ્ફળ થાય ત્યારે જૂની સંપૂર્ણ list સાચવવી. Current data/stock-universe.json builtAt2026-09-01T17:11:27.178Z છે:5,869search symbols,210F&O flags. અલગથી અગાઉ મેળવેલા8-Nov04:03IST broker snapshotમાં218active OPTSTK underlying symbols છે;cache-only2 અનેsnapshot-only10. આ dated-file comparison છે, live eligibility/ban/liquidityનો પુરાવો નથી. આ stepમાં membership અથવા names બદલ્યાં નથી.
+Code inspectionમાં scripts/build-stock-universe.js એક exchange download fail થયા પછી continue કરતું હતું. બીજા exchangeના symbols મળ્યા હોય તો process exit0 અને અધૂરી outputથી જૂની file overwrite થતી હતી. હાલની production file ખરેખર આવી રીતે corrupt થઈ છે એવો પુરાવો નથી; failure mode અલગથી reproduce કર્યો.
+
+Action
+Actual builder entrypointને VMમાં synthetic HTTPS/gzip/fs fixtures સાથે ચલાવ્યો. Native provider/network અથવા production file write કર્યા નથી. Baselineમાં12failure casesમાંથી10એ exit0/write1/old bytes lost બતાવ્યાં; non-array JSON અને બંને downloads fail થવાની2cases પહેલેથી safe હતી. Complete-success case પહેલેથી સાચી હતી.
+
+Error → Solve
+Builder હવે દરેક required exchange પાસે ઓછામાં ઓછો એક usable equity symbol છે તે ચકાસે છે. Missing/failed/empty/unusable source હોય તો exit1 અને publication પહેલાં return થાય છે; old fileના bytes યથાવત્ રહે છે. Usable count cross-exchange dedup પહેલાં લેવાય છે, જેથી NSE-preferred duplicate પોતે missing BSE coverage તરીકે ન ગણાય.
+Focused changes: scripts/build-stock-universe.jsમાં internal usable counter + incomplete-source guard; new test/build-stock-universe-failure.test.js. સફળ buildsનાં equity allowlists, NSE priority, search/ranking inputs, cross-exchange F&O marking અને output format યથાવત્ છે. આ guard required-source failures અટકાવે છે; stock membershipની completeness/eligibility અલગ validation છે.
+
+Tests
+Candidate અને installed બન્નેમાં2/2suites PASS:
+- New44assertions /13scenarios: NSE/BSE network failures,HTTP503,corrupt gzip,invalid JSON,empty responses,missing symbols,no admitted equities,non-array JSON,both sources fail અને unchanged successful build.
+- Existing49stock-universe checks:actual cached list પર read-only search/ranking/filters/resolution checks.
+કુલ93checks, જેમાં44નવા છે. Failure fixtures synthetic છે; live test નથી. Production builder refresh ચલાવ્યો નથી; provider requests0, production universe writes0,orders0. Full repository suite ચલાવ્યો નથી.
+Commands actually run (installed):
+node --require <workspace>/test-guard.cjs test/build-stock-universe-failure.test.js
+node --require <workspace>/test-guard.cjs test/stock-universe.test.js
+Guard realTCP/TLS/UDP/externalHTTP/credential reads અને production writesને રોકે છે; VMને માત્ર fake HTTPS/fs આપવામાં આવે છે.
+
+Verified result
+2files installed/backed up;56other source/config/data hashes unchanged. Existing universe SHA256c3ca5badc9c5fefe52f5edb32b1a546f1765df24d04a17073782e621ae702940 unchanged;5,869rows/210F&O flags અચળ. Server GET at2026-11-08T13:27:32.879464+05:30:PID37276,bootId1794092203123,healthok,execution disabled/paper/liveOrdersPossiblefalse.
+Standalone builderનું next invocation નવો guard વાપરશે; આ બદલાવ માટે bot restart જરૂરી નથી. Current scannerનું cached universe rewrite/reload થયું નથી.14:45 strategy cutoff,credentials,account settings અનેtrading settings બદલ્યાં નથી. No service-control/restart attempted; earlier denied restart ફરી અજમાવ્યો નથી. આ stepનું market-session work સાથે integration નથી.
+
+What next / આગળનું પગલું
+આ પહેલો focused fix પૂર્ણ છે; બીજા issue પર કામ શરૂ કર્યું નથી. આગળનો અલગ step:dated authoritative evidence સાથે210-versus218 membershipનો dry-run reconcile plan તૈયાર કરવો, identity/expiry/exchange matching અને existing consumers તપાસીને જ data change કરવો. Comparisonમાં cache-only: BAJAJHLDNG, ICICIPRULI. Snapshot-only10names universe-comparison.jsonમાં છે. Automatic rename/deletion અથવા new live eligibility અનુમાન કર્યું નથી.
+
+Deliverables
+docs/BOT-STEP1-UNIVERSE-REFRESH-2026-11-08.txt
+Workspace C:/Users/Admin/Documents/Codex/2026-11-08/task/step1-universe-cycle/
+baseline-complete-regression.json;candidate-checks.json;installed-checks.json;installed.json;post-install-hashes.json;universe-comparison.json;runtime-readonly.json;changes.patch.
+Backup backups/codex-step1-universe-refresh-20261108/.
+No edit lock held;no commit/push,new automation,subscription or data-feed activation.

@@ -458,7 +458,7 @@
   .poscard .pnl{ font-size:1rem; font-weight:900; font-family:ui-monospace,Menlo,monospace; }
   .poscard .pct{ font-size:.58rem; font-weight:700; margin-top:2px; }
   /* high/low mapping — full strike-wise day High/Low grid */
-  .hlmdate{ background:var(--bg2); border:1px solid var(--line); border-radius:8px; color:var(--fg); padding:4px 8px; font-size:.62rem; font-family:ui-monospace,Menlo,monospace; }
+  .hlmdate{ background:var(--bg2); border:1px solid var(--line); border-radius:8px; color:var(--fg); padding:4px 8px; font-size:.62rem; font-family:ui-monospace,Menlo,monospace; min-width:118px; min-height:26px; }
   .hlmdate:focus{ outline:none; border-color:var(--acc,#4da3ff); }
   .hlmavail{ display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
   .daychip{ background:var(--bg2); border:1px solid var(--line); border-radius:7px; color:var(--dim2); padding:3px 8px; font-size:.58rem; font-weight:800; cursor:pointer; font-family:ui-monospace,Menlo,monospace; }
@@ -992,6 +992,9 @@
   }
 </style>
 <style>
+  /* The temporary detach is fail-closed, including before the status GET completes. */
+  html:not([data-ami-enabled="true"]) #amiChip,
+  html:not([data-ami-enabled="true"]) #amiBridgeSec { display:none !important; }
   /* ── AmiBroker bridge card ── */
   .amichip{ display:inline-flex; align-items:center; gap:6px; font-size:.6rem; font-weight:900; padding:4px 9px; border-radius:8px;
     background:var(--bg2); border:1px solid var(--line); color:var(--dim2); cursor:pointer; white-space:nowrap; }
@@ -1129,8 +1132,10 @@
   </section>
   <section data-tab="hl" class="pane full tall">
   <div class="sec-h" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Strike price timeline <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">CE/PE live price · high &amp; low record timeline</small>
-    <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center;font-size:.58rem;font-weight:600;color:var(--dim2)" title="Confirmation tier: how each recorded high/low was verified before it was saved">
-      confirmed: <span class="cf exch">EXCH</span><span style="color:var(--mut)">candle</span><span class="cf feed">FEED</span><span style="color:var(--mut)">next-poll</span></span></div>
+    <span style="margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:.58rem;font-weight:600;color:var(--dim2);white-space:nowrap" title="Confirmation tier: how each recorded high/low was verified. EXCH = reconciled against the 1-min exchange candle (strongest). FEED = next-poll validated.">
+      <span style="color:var(--mut);font-weight:500">confirmed</span>
+      <span class="cf exch">EXCH</span>·<span class="cf feed">FEED</span>
+    </span></div>
   <div class="card">
     <div class="card-b">
       <div class="stkctl">
@@ -2529,9 +2534,22 @@ async function loadHLMap(){
     const r = await fetch(`${API}/api/opthl-archive${q}`, {cache:'no-store'});
     const j = await r.json();
     if(!r.ok){
-      body.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--dim2)">${j.error||'no archive for this date'}</td></tr>`;
+      const dates = j.availableDates || [];
       avail.innerHTML = '<span style="color:var(--mut);font-size:.58rem;align-self:center">available:</span>' +
-        (j.availableDates||[]).slice(-24).reverse().map(d=>`<button class="daychip" onclick="pickHlmDate('${d}')">${d}</button>`).join('');
+        dates.slice(-24).reverse().map(d=>`<button class="daychip" onclick="pickHlmDate('${d}')">${d}</button>`).join('');
+      const newest = dates.length ? dates[dates.length-1] : null;
+      // availableDates is ascending, so the last entry is the newest real session.
+      // Only auto-fall-back when NO day was chosen yet (the boot case: the picker
+      // is empty and the server defaulted to today, which has no archive yet right
+      // after close / on a weekend). If the user deliberately picked a specific
+      // gap day, keep the "no archive for this date" message + the day chips — do
+      // not override their choice.
+      if(newest && !dateEl.value){
+        dateEl.value = newest;
+        meta.textContent = `no archive for today yet — showing ${newest}`;
+        return loadHLMap();
+      }
+      body.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--dim2)">${j.error||'no archive for this date'}</td></tr>`;
       meta.textContent='—'; return;
     }
     if(!dateEl.value && j.date) dateEl.value = j.date;   // sync picker to the loaded (latest) session
@@ -3399,7 +3417,7 @@ setInterval(loadIndicators, 5000);
   var box = document.getElementById('abBox'); if(!box) return;
   var sub = document.getElementById('abSub');
   var chip = document.getElementById('amiChip');
-  var built = false, lastMsg = null;
+  var built = false, lastMsg = null, amiEnabled = false;
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function ago(sec){ if(sec==null) return '—'; if(sec<60) return sec+'s'; if(sec<3600) return Math.round(sec/60)+'m'; if(sec<86400) return (sec/3600).toFixed(1)+'h'; return (sec/86400).toFixed(1)+'d'; }
   function mktOpen(){ var d=new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000); var w=d.getDay(), m=d.getHours()*60+d.getMinutes(); return w>=1&&w<=5&&!(window.AGMarket && window.AGMarket.isHoliday())&&m>=555&&m<=930; }
@@ -3484,6 +3502,7 @@ setInterval(loadIndicators, 5000);
   }
   function msg(t,cls){ var m=document.getElementById('abMsg'); if(m) m.innerHTML = t? '<div class="abmsg '+(cls||'')+'">'+t+'</div>' : ''; }
   function save(){
+    if(!amiEnabled) return;
     var body={}, bad=[];
     [].forEach.call(document.querySelectorAll('#abPrm input.dirty'),function(i){
       var v=Number(i.value), sp=spec[i.dataset.k];
@@ -3502,12 +3521,14 @@ setInterval(loadIndicators, 5000);
       }).catch(function(e){ msg('સેવ ન થયું: '+esc(e.message),'bad'); document.getElementById('abSave').disabled=false; });
   }
   function reset(){
+    if(!amiEnabled) return;
     fetch('/api/amibroker/params/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
       .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
       .then(function(x){ if(x.j.ok){ [].forEach.call(document.querySelectorAll('#abPrm input'),function(i){i.classList.remove('dirty');}); fillParams(x.j.params); document.getElementById('abSave').disabled=true; msg('.env / default પર પાછું કર્યું.',''); setTimeout(function(){msg('');},4000);} else msg(esc(x.j.error||('HTTP '+x.s)),'bad'); })
       .catch(function(e){ msg(esc(e.message),'bad'); });
   }
   function load(){
+    if(!amiEnabled) return;
     Promise.all([
       fetch('/api/amibroker/bridge-panel').then(function(r){return r.json();}),
       fetch('/api/ami-signals/health').then(function(r){return r.json();}).catch(function(){return null;})
@@ -3518,7 +3539,17 @@ setInterval(loadIndicators, 5000);
     var t=document.querySelector('.dtabs button[data-go="signals"]'); if(t) t.click();
     setTimeout(function(){ var s=document.getElementById('amiBridgeSec'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); },60);
   });
-  load(); setInterval(load,15000);
+  // Share the rail's one read-only status request; no bridge poll while detached.
+  var ready = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(s){ return !!(s && s.ok === true && s.enabled === true); })
+    .catch(function(){ return false; }));
+  ready.then(function(enabled){
+    amiEnabled = enabled === true;
+    document.documentElement.setAttribute('data-ami-enabled', String(amiEnabled));
+    if(!amiEnabled) return;
+    load(); setInterval(load,15000);
+  });
 })();
 </script>
 <script src="/js/gb2-alert.js"></script>

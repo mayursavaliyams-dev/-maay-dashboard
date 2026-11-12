@@ -15,7 +15,8 @@
  *                      untraded print: O = H = L = C AND equal to the previous candle's close is skipped.
  *              STOCK  = data/blast-watch/min/<day>.jsonl.gz minute snapshots (LTP + cumulative day volume).
  *                      A snapshot has one price, so low = high = LTP. Minute volume = day volume now - day
- *                      volume one snapshot earlier. An endpoint needs >= N_LOTS lot(s) traded in its minute
+ *                      volume at the immediately preceding consecutive minute; gaps/missing/reset counters
+ *                      are unknown volume, never bridged with an older value. An endpoint needs >= N_LOTS lot(s) traded in its minute
  *                      (lot from data/writing-flow candle rows; unknown lot -> >= 1 unit, flagged lotKnown:false).
  *   window    bars starting 09:21 .. 15:29 IST ("first candle after 09:20").
  *   start     a valid bar's LOW, premium >= MIN_LOW (Rs 1, the same floor as the milestone rule's minLow).
@@ -48,14 +49,19 @@
  *   95th percentile. Same matching code.
  *
  * Usage: node tools/capture-census.js            all stored days
- *        (EOD, T55: run for the new day at 15:45 IST from S1's schedule — see buildDay)
- *        node tools/capture-census.js 2026-10-09  one day
+ *        (EOD, T55: invoke after the close from a separately configured job — see buildDay)
+ *        node tools/capture-census.js 2026-10-09  one day (or --day 2026-10-09)
+ *        Multiple positional dates are supported; all arguments are validated before any input discovery.
+ *        --bars sampled|official                 default sampled; invalid modes are rejected
  *        --no-write                               print the summary only
- * Paper / research only. No order code. Reads only; writes data/capture-census/<day>.json through safe-write.
+ * Publication requires usable observed price inputs and an absent destination; existing reports are preserved.
+ * --no-write keeps missing/partial-input diagnostics available without publishing.
+ * Paper / research only. No order code. Writes guarded new reports through safe-write.
  */
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const publication = require('./census-publication');
 
 const ROOT = path.join(__dirname, '..');
 const IST = 5.5 * 3600e3;
@@ -137,13 +143,20 @@ function indexBars(day, candles, savedAt) {
   return out;
 }
 
-/** stock snapshots [{t, m, p, v}] -> bars (one price per minute; valid when >= minUnits traded that minute) */
+/** Time-sorted stock snapshots -> bars; endpoints need a measured adjacent-minute delta >= minUnits. */
 function stockBars(snaps, minUnits) {
   const out = [];
-  let prevV = null;
+  let prev = null;
   for (const s of snaps) {
-    const dv = isNum(s.v) && isNum(prevV) ? s.v - prevV : null;
-    if (isNum(s.v)) prevV = s.v;
+    // Consecutive minute observations only. A gap or missing/reset counter cannot
+    // establish one-minute volume; never bridge it with an older cumulative value.
+    // Compare minute buckets rather than exactly 60,000 ms to tolerate timer jitter.
+    const adjacent = prev && isNum(s.t) && isNum(prev.t)
+      && Math.floor(s.t / 60000) === Math.floor(prev.t / 60000) + 1
+      && isNum(s.m) && isNum(prev.m) && s.m === prev.m + 1;
+    const dv = adjacent && isNum(s.v) && s.v >= 0 && isNum(prev.v) && prev.v >= 0 && s.v >= prev.v
+      ? s.v - prev.v : null;
+    prev = s;
     if (s.m < DEF.WINDOW_FROM_MIN || s.m > DEF.WINDOW_TO_MIN) continue;
     const ok = isNum(s.p) && s.p > 0 && isNum(dv) && dv >= minUnits;
     out.push({ t: s.t, o: s.p, h: s.p, l: s.p, c: s.p, vol: dv, valid: ok });
@@ -295,12 +308,20 @@ function loadStockDay(day, dirs) {
   if (!fs.existsSync(f)) return null;
   let text;
   try { text = zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'); } catch (e) { return { error: `blast-watch ${day}: ${e.message}` }; }
-  const series = new Map(); let keys = null, bad = 0;
+  const series = new Map(); let keys = null, bad = 0, schemaIssues = 0;
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     let r; try { r = JSON.parse(line); } catch (e) { bad++; continue; }
-    if (r.keys) { keys = r.keys; continue; }
+    if (!r || typeof r !== 'object' || Array.isArray(r)) { bad++; continue; }
+    if (r.keys) {
+      if (!Array.isArray(r.keys) || r.keys.some((k) => typeof k !== 'string')) {
+        schemaIssues++; keys = null; continue;
+      }
+      if (new Set(r.keys).size !== r.keys.length) schemaIssues++;
+      keys = r.keys; continue;
+    }
     if (!keys || !Array.isArray(r.p) || r.p.length !== keys.length) { bad++; continue; }
+    if (!Array.isArray(r.v) || r.v.length !== keys.length) schemaIssues++;
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i]; if (k.startsWith('S:')) continue;
       let s = series.get(k); if (!s) { s = []; series.set(k, s); }
@@ -308,7 +329,7 @@ function loadStockDay(day, dirs) {
     }
   }
   for (const s of series.values()) s.sort((a, b) => a.t - b.t);
-  return { series, bad };
+  return { series, bad, schemaIssues };
 }
 
 /** lot per symbol from the writing-flow candle rows: the day's own file first, else the nearest other stored day */
@@ -373,13 +394,30 @@ function census(day, dirs = defaultDirs(), opts = {}) {
   const OB = official ? (opts.officialLoader || require(path.join(ROOT, 'tools', 'official-option-bars.js')).loader)(day) : null;
   const offCov = { INDEX: { tracked: 0, official: 0 }, STOCK: { tracked: 0, official: 0 } };
   const notFetched = {};
+  const officialInputs = official ? { ok: OB.ok, INDEX: [], STOCK: [] } : null;
   if (official && !OB.ok) missing.push(OB.why);
 
   /* alerts + signals */
   const alertsFile = path.join(dirs.alerts, `alerts-${day}.jsonl`);
   const AL = readJsonl(alertsFile);
-  const alerts = AL.rows.filter((a) => a && a.day === day && isNum(a.at)).map(normAlert);
-  if (AL.bad) notes.push(`alerts: ${AL.bad} unparsable line(s) skipped`);
+  // A nonempty file is not proof of usable alert evidence. Any rejected envelope
+  // can hide an earlier alert, so never turn a partial log into MISSED/zero recall.
+  const alertDayStart = dayStartUtc(day);
+  const validAlertRows = AL.rows.filter((a) => a && typeof a === 'object' && !Array.isArray(a)
+    && a.day === day && isNum(a.at) && a.at >= alertDayStart && a.at < alertDayStart + 86400e3
+    && typeof a.rule === 'string' && a.rule.trim().length > 0);
+  const invalidAlertRows = AL.rows.length - validAlertRows.length;
+  const hasAlerts = AL.present && validAlertRows.length > 0 && !AL.bad && !invalidAlertRows;
+  const alertInputs = {
+    status: hasAlerts ? 'usable' : AL.bad || invalidAlertRows ? 'partial' : 'unavailable',
+    present: AL.present, parsedRows: AL.rows.length, validRows: validAlertRows.length,
+    invalidRows: invalidAlertRows, unparsableLines: AL.bad,
+    scope: 'Alert envelope and target IST day only; not nested contract validity, collection completeness or delivery proof.',
+  };
+  // Partial logs supply neither capture metrics nor alert-derived sign/expiry claims.
+  const alerts = hasAlerts ? validAlertRows.map(normAlert) : [];
+  if (AL.bad) notes.push(`alerts: ${AL.bad} unparsable line(s); capture unavailable`);
+  if (invalidAlertRows) notes.push(`alerts: ${invalidAlertRows} invalid or wrong-day row(s); capture unavailable`);
   const WF = readJsonl(path.join(dirs.writing, `${day}.jsonl`));
   const CD = readJsonl(path.join(dirs.cards, `cards-${day}.jsonl`));
   const LT = loadLots(day, dirs);
@@ -423,6 +461,7 @@ function census(day, dirs = defaultDirs(), opts = {}) {
         const off = OB.get(sym, side, strike, null);
         if (!off || !off.length) { const w = OB.missingWhy(sym, side, strike, null); notFetched[w] = (notFetched[w] || 0) + 1; continue; }
         offCov.INDEX.official++;
+        officialInputs.INDEX.push(off);
         bars = indexBars(day, off.map((b) => [b.t, b.o, b.h, b.l, b.c]), null);
       } else bars = indexBars(day, candles, idx.savedAt);
       if (!bars.some((b) => b.valid && b.l >= DEF.MIN_LOW)) { if (!bars.length) missing.push(`INDEX ${k}: no closed candle in 09:21-15:29`); continue; }
@@ -451,6 +490,7 @@ function census(day, dirs = defaultDirs(), opts = {}) {
         const off = OB.get(sym, side, strike, exp || null);
         if (!off || !off.length) { const w = OB.missingWhy(sym, side, strike, exp || null); notFetched[w] = (notFetched[w] || 0) + 1; continue; }
         offCov.STOCK.official++;
+        officialInputs.STOCK.push(off);
         bars = officialStockBars(off, DEF.N_LOTS * (lot || 1));
       } else bars = stockBars(snaps, DEF.N_LOTS * (lot || 1));
       if (!bars.some((b) => b.valid && b.l >= DEF.MIN_LOW)) continue;
@@ -461,7 +501,6 @@ function census(day, dirs = defaultDirs(), opts = {}) {
     }
   }
 
-  const hasAlerts = AL.present && AL.rows.length > 0;
   for (const mv of moves) {
     mv.capture = hasAlerts ? captureOf(mv, alerts) : null;
     mv.firstSign = firstSign(mv, signals.concat(mv.burst));
@@ -485,13 +524,13 @@ function census(day, dirs = defaultDirs(), opts = {}) {
     sources: {
       index: idx && !idx.error ? (official ? 'Dhan official 1-min OHLC (bt-data/official-opt-1min) for the data/opt-candles contract keys; flat-print rule unchanged, volume not used (identical method)' : 'data/opt-candles (1-min OHLC, no volume, no expiry in key)') : null,
       stock: stk && !stk.error ? (official ? 'Dhan official 1-min OHLC + minute volume (bt-data/official-opt-1min) for the blast-watch contract keys' : 'data/blast-watch/min (minute LTP + day volume)') : null,
-      alerts: hasAlerts ? `data/alerts-engine/alerts-${day}.jsonl (${AL.rows.length} rows)` : null,
+      alerts: hasAlerts ? `data/alerts-engine/alerts-${day}.jsonl (${validAlertRows.length} rows)` : null,
       writingFlow: WF.present ? `data/writing-flow/${day}.jsonl` : null,
       emaCards: CD.present ? `${path.relative(ROOT, dirs.cards).split(path.sep).join('/')}/cards-${day}.jsonl (config/alerts.json inputs.emaCardsDir)` : null,
     },
     signSourcesMissing: ['move-watch (rows computed live, not stored)', 'iv-oi-ema (no event log; its inputs are the scanner cards used here)', 'oi-mismatch (no mismatch-outcomes file stored; its alerts are in the alerts log)', ...(WF.present ? [] : ['writing-flow (no file this day)']), ...(CD.present ? [] : ['EMA 9/21 cards (no file this day)'])],
-    captureReason: hasAlerts ? null : `no alert log stored for ${day} (alerts-<day>.jsonl ${AL.present ? 'empty' : 'missing'}) — moves counted for the base rate only`,
-    coverage: { tracked, eligible, trackedBy, eligibleBy, missing, notes },
+    captureReason: hasAlerts ? null : `no usable alert log for ${day} (${AL.present ? `${validAlertRows.length} valid, ${invalidAlertRows} invalid, ${AL.bad} unparsable` : 'missing'}) — moves counted for the base rate only`,
+    coverage: { tracked, eligible, trackedBy, eligibleBy, missing, notes, alertInputs, priceInputs: publication.inspectPriceInputs(day, idx, stk, officialInputs) },
     summary: summarise(moves, hasAlerts, rand, { tracked, eligible, trackedBy, eligibleBy }),
     moves: moves.map(({ burst, bars, ...m }) => ({
       ...m, id: `${day}|${m.key}`,
@@ -552,38 +591,86 @@ function allDays(dirs) {
 
 /**
  * buildDay(day) — T55 end-of-day step: build + write data/capture-census/<day>.json for ONE session (0 broker calls).
- * Not on a timer. S1's schedule runs it after the close (15:45 IST, after the alert log is final):
- *   node tools/capture-census.js 2026-10-12        ("--day 2026-10-12" also works: only the date argument is read)
+ * Not on a timer and does not register a scheduled job. An authorized caller can run it after the close:
+ *   node tools/capture-census.js 2026-10-12        ("--day 2026-10-12" also works)
  * GET /api/alerts-engine/capture then serves the newest file.
  */
-function buildDay(day, dirs = defaultDirs()) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) throw new Error('buildDay: day must be YYYY-MM-DD');
+function buildDay(day, dirs) {
+  if (!validDay(day)) throw new Error('buildDay: day must be a real YYYY-MM-DD date');
+  if (dirs === undefined) dirs = defaultDirs();
   const c = census(day, dirs);
-  require(path.join(ROOT, 'safe-write.js')).writeJsonSync(path.join(dirs.out, `${day}.json`), c);
+  publishReport(c, dirs.out);
   return c;
 }
 
-function main(argv) {
-  const dirs = defaultDirs();
-  const write = !argv.includes('--no-write');
-  const days = argv.filter((a) => /^\d{4}-\d{2}-\d{2}$/.test(a));
-  const list = days.length ? days : allDays(dirs);
+/** Publish only validated new evidence. All supported census writers share this lock/path. */
+function publishReport(report, outDir) {
+  if (!report || !validDay(report.day)) throw new Error('publishReport: day must be a real YYYY-MM-DD date');
+  publication.assertPublishable(report);
+  const file = path.join(outDir, `${report.day}.json`);
   const sw = require(path.join(ROOT, 'safe-write.js'));
+  sw.withLock(file, () => {
+    if (fs.existsSync(file)) {
+      const e = new Error(`CENSUS_REPORT_EXISTS: preserving existing report ${report.day}`);
+      e.code = 'CENSUS_REPORT_EXISTS'; throw e;
+    }
+    sw.writeJsonSync(file, report);
+  });
+  return report;
+}
+
+function validDay(day) {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const t = Date.parse(day + 'T00:00:00Z');
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === day;
+}
+
+function parseArgs(argv) {
+  if (!Array.isArray(argv)) throw new Error('capture-census: arguments must be an array');
+  const days = [], seen = new Set();
+  let bars = 'sampled', write = true, explicitDay = false;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--day' || arg === '--bars' || arg === '--no-write') {
+      if (seen.has(arg)) throw new Error(`capture-census: repeated option ${arg}`);
+      seen.add(arg);
+      if (arg === '--no-write') { write = false; continue; }
+      const value = argv[++i];
+      if (arg === '--bars') {
+        if (value !== 'sampled' && value !== 'official') throw new Error('capture-census: --bars must be sampled or official');
+        bars = value;
+      } else {
+        if (days.length) throw new Error('capture-census: --day cannot be combined with positional dates');
+        if (!validDay(value)) throw new Error('capture-census: --day requires a real YYYY-MM-DD date');
+        explicitDay = true; days.push(value);
+      }
+    } else {
+      if (!validDay(arg)) throw new Error('capture-census: expected a real YYYY-MM-DD date or a supported option');
+      if (explicitDay) throw new Error('capture-census: --day cannot be combined with positional dates');
+      days.push(arg);
+    }
+  }
+  return { days, bars, write };
+}
+
+function main(argv) {
+  // Validate the whole request first: a mistyped day must never become an all-days rebuild.
+  const { days, bars, write } = parseArgs(argv);
+  const dirs = defaultDirs();
+  const list = days.length ? days : allDays(dirs);
   /* T132: --bars official → data/capture-census/official/<day>.json (the sampled <day>.json stays what the API serves) */
-  const bi = argv.indexOf('--bars');
-  const bars = bi >= 0 && argv[bi + 1] === 'official' ? 'official' : 'sampled';
   const outDir = bars === 'official' ? path.join(dirs.out, 'official') : dirs.out;
   const rows = [];
   for (const day of list) {
     const c = census(day, dirs, { bars });
-    if (write) sw.writeJsonSync(path.join(outDir, `${day}.json`), c);
+    if (write) publishReport(c, outDir);
     const s = c.summary;
-    rows.push({ day, tracked: s.baseRate.tracked, eligible: s.baseRate.eligible, m2: s.baseRate.moves2x, m5: s.baseRate.moves5x, alerts: !!c.sources.alerts, acc: s.acceptance });
-    console.log(`${day} tracked ${s.baseRate.tracked} eligible ${s.baseRate.eligible} 2X ${s.baseRate.moves2x} 5X ${s.baseRate.moves5x}` + (s.acceptance ? ` | EARLY ${s.x2.all.EARLY} LATE ${s.x2.all.LATE} MISSED ${s.x2.all.MISSED} recall ${s.acceptance.recall} random ${s.acceptance.randomRecall}` : ' | no alert log'));
+    rows.push({ day, tracked: s.baseRate.tracked, eligible: s.baseRate.eligible, m2: s.baseRate.moves2x, m5: s.baseRate.moves5x, alerts: !!c.sources.alerts, acc: s.acceptance, priceInputStatus: c.coverage.priceInputs.status, publicationReasons: c.coverage.priceInputs.reasons });
+    console.log(`${day} tracked ${s.baseRate.tracked} eligible ${s.baseRate.eligible} 2X ${s.baseRate.moves2x} 5X ${s.baseRate.moves5x}` + (s.acceptance ? ` | EARLY ${s.x2.all.EARLY} LATE ${s.x2.all.LATE} MISSED ${s.x2.all.MISSED} recall ${s.acceptance.recall} random ${s.acceptance.randomRecall}` : ' | no usable alert log') + ` | PRICE INPUTS ${c.coverage.priceInputs.status}`);
   }
   return rows;
 }
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { DEF, SIGN_CLASSES, bestMove, indexBars, stockBars, officialStockBars, loadLots, loadStockDay, normAlert, matches, captureOf, xAt, firstSign, burstSignals, randomRecall, census, summarise, ruleKind, stepOf, rng, quantile, buildDay, main };
+module.exports = { DEF, SIGN_CLASSES, bestMove, indexBars, stockBars, officialStockBars, loadLots, loadStockDay, normAlert, matches, captureOf, xAt, firstSign, burstSignals, randomRecall, census, summarise, ruleKind, stepOf, rng, quantile, buildDay, publishReport, main };

@@ -1,0 +1,44 @@
+ROOT / CALENDAR / WAREHOUSE — Research → Action → Error → Solve → What next
+
+Research
+Root server અને shared segment-aware calendar બીજા ચાલુ implementation sessionમાં merge થયાં હતાં. તેમના ફેરફારો જાળવ્યા. Botનો એક નિયંત્રિત restart02:11:31 ISTએ થયો; જૂના01:10 bootથી એક કલાકથી વધુ અંતર હતું.
+હાલનો bot PID24824, bootId1794084091467. Calendarમાં NSE F&O14:20–15:40, cash CAS15:15/non-CAS15:30 અલગ છે. Legacy strategy permission અલગ છે; Sunday specialમાં strategy WAIT રહે છે.
+
+Action
+option-warehouse.js: weekday-only gateને shared calendar.sessionAt(NSE_FNO) સાથે જોડ્યો. Sunday pre-open પહેલાં mirror બંધ, actual continuous session અને close-minute flush દરમિયાન ચાલુ, પછી એક successful close sweep. Missing year/timings માટે fail-closed.
+Failed અથવા partial close sweep હવે daily completion consume કરતો નથી; પછીની cycle retry કરી શકે છે.
+warehouse-capture.js: watchdog actual exchange session અનુસરે છે. Old fixed09:15–15:30 assumption દૂર કર્યું; alert thresholds બદલ્યાં નથી.
+test/warehouse-session-integration.test.js:45 checks, root strategy WAIT, exact Sunday boundaries, historical/current regular hours, unknown calendars, retry and capture watchdog.
+Root server/calendarની concurrent implementation ફરીથી લખી નથી. Strategy/config limits અને credentials બદલ્યાં નથી.
+
+Error → Solve
+Old warehouse worker Sundayને આખો દિવસ weekend ગણતો હતો; હવે14:20નો સાચો gate છે.
+Old close sweep marker mirror સફળ થાય તે પહેલાં set થતો હતો; failed final copies retry ન કરી શકે. Marker હવે zero-error success પછી જ set થાય છે.
+એક pre-existing archive-listing issue મળ્યો: phase0.test.jsમાં45 ઉપલબ્ધ fixture datesમાંથી40 જ મળે છે. opt-candles-archive.js:listDaysનો filename regex archived .json.gz dates ઓળખતો નથી. એ જ failure મૂળ baseline અને નવી warehouse code બંનેમાં છે. આ patch તે module બદલતો નથી; full suite greenનો દાવો નથી.
+
+Tests
+Installed source સામે11 focused suitesમાંથી10 PASS. એક failure ઉપરોક્ત baseline archive listingમાં છે.45 નવા integration checks PASS. Root calendar, strategy guard, readiness, Ami detach, warehouse mirror/capture/derive/APIના focused checks PASS.
+Provider requests, credentials અને production writes માટે guards સાથે tests ચલાવ્યાં. Broker order endpoint વાપર્યો નથી. Full repository suite ચલાવી નથી.
+
+Activation — actual process evidence
+Root bot02:11:31 ISTએ restart થયા પછી healthy છે; PID24824/boot1794084091467 બદલાયા નથી. આ subthreadએ બીજો bot restart કર્યો નથી.
+GET /api/bot-readiness200: bot-readiness-v1, overall WAIT_MARKET, special strategySessionSupported:false.
+GET /api/market-calendar200: exchangeTradingDay:true; strategy-compatible tradingDay:false; special session openMin860/closeMin940, phase BEFORE_OPEN.
+GET /api/integrations/amibroker: enabled:false, TEMPORARILY_DISABLED.
+GET /api/ami-signals અને /api/amibroker/bridge-panel:503, અપેક્ષિત disabled સ્થિતિ.
+જૂના mirror PID6552 અને capture PID20672ને project-specific parent command તથા capture-complete idle interval ચકાસ્યા પછી જ બદલ્યા.
+નવા mirror PID35972 અને capture PID35316, બંને02:20:24 ISTથી hidden standalone processes. બંનેના startup log markers shared-calendar-v2 સાથે actual PID match થાય છે.
+Mirror log: idle - before14:20 IST. નવા captureની પહેલી cycle પૂર્ણ: held snapshots unchanged, opened0/closed0. આ fresh market tickનો પુરાવો નથી.
+warehouse-derive PID21500, warehouse-api PID21480 અને independent backfill PID36480 જાળવ્યાં છે.
+
+What next / remaining limits
+1. Actual exchange-open sessionમાં fresh exchange timestamps, subscribed/received coverage, exact contract identity અને scanner/alert latency ચકાસવાની છે. હાલ WAIT_MARKET યોગ્ય છે; live-ready/5000 live coverageનો દાવો નથી.
+2. Existing4500-total scanner cap યથાવત્ છે;5000 option contracts સાથે underlyings માટે capacity plan બાકી છે.
+3. ઉપરનું archive-listing baseline failure અલગથી સુધારવાનું છે. Current integration changesના relevant tests અને45 નવા checks પાસ છે, છતાં phase0/full-suite green નથી.
+4. Coordinating rootએ backfill raw readiness APIનો નાનો source fix bot restart પછી કર્યો હતો. Panel અને Markdown static checkpointથી યોગ્ય છે; raw API wiring માટે આગળનો માન્ય bot restart બાકી છે. હાલના boot મુજબ earliest03:11:31 IST; આ turnમાં તેને schedule કે bypass કર્યો નથી.
+
+Evidence
+release-evidence.json; activation-verification.json; ami-followup-verification.json;
+helpers-before.json; helper-reload-action.json; helpers-after.json;
+installed-checks.json; baseline-checks.json; installed/baseline/candidate logs;
+manifest.json; changes.patch; baseline/; candidate/.

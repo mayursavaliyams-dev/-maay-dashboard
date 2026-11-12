@@ -1,0 +1,29 @@
+Market-session read-only probe (2026-11-08)
+
+Purpose
+Observe the running bot's existing held feed state during verified NSE FNO continuous trading. No order, broker refresh, subscription change, API key read or strategy setting change. This is a bounded foreground observation, not an automated future task.
+
+Run from the bot directory while the exchange session is open:
+node tools/market-session-readonly-probe.js --samples 3 --interval-ms 15000 --out market-probe-UNIQUE-TIMESTAMP.json
+Use a new report filename each time; the tool refuses to overwrite one. Default localhost port3000. Only GET /api/market-calendar, /healthz and /api/bot-readiness are allowed. HTTP redirects are not followed. Closed market exits immediately after the calendar GET with SKIPPED_MARKET_CLOSED. Unknown/stale calendar, process change or unavailable status is INCONCLUSIVE. Inconclusive CLI exit code2; an observed or explicitly skipped result exits0 (exit0 is not live acceptance).
+
+Verified special session source:
+https://nsearchives.nseindia.com/content/circulars/FAOP76940.pdf
+2026-11-08 NSE FNO continuous14:20-15:40IST. Use the strict segment session, not legacy weekday tradingDay:false. Strategy remains unsupported for the special session; this observer does not grant entry permission. Existing regular strategy cutoffs stay unchanged.
+
+What is measured
+- Planned, subscribed, received and exchange-time-fresh feed IDs, preserving missing vs zero.
+- Independently labelled price receipt, exchange-time+receipt price, OI receipt and depth receipt counts. Server quality threshold is recorded; current configured default5000ms.
+- NSE_FNO and NSE_EQ segment counts, scanner candle age and option warmup/routes.
+- Same boot before/after each sample; same session/day before/after. Snapshot and census timestamps must be current and non-future.
+- Full raw payloads, keys and private provider status are not saved.
+
+Interpretation
+OBSERVED_HELD_COUNTS is descriptive, never LIVE_READY or profitability proof. COMPLETE_FRESH_COUNTS applies only to aggregate feed IDs at that moment. NSE_FNO includes stock and index instruments. The aggregate denominator also includes other configured segments, including BSE; an NSE calendar does not verify BSE trading hours. Exact stock/CE/PE, expiry/strike/lot and liquidity eligibility remain unverified. OI/depth receipt freshness is not exchange update time or directional buildup. Illiquid contracts need not trade every5seconds. Per-contract age percentiles are unmeasured.
+
+Staged acceptance still pending
+Stages1 -> 10 -> 100 -> 1000 require an authoritative stock-option contract manifest and per-ID matching plus separate controlled subscription/load execution. This probe does not select a subset or run these stages. Prior binary-feed replay was synthetic, not live. Record planned manifest, underlying overhead, subscribed IDs, received IDs, missing/stale IDs, connection identity and closed candle boundaries at each real stage. A count equality alone is insufficient. Do not change subscriptions or trading permissions from this probe.
+Stage5000 stock-option contracts is blocked by the present scanner budget: config/ema-scanner.json ws.perConnection5000 * ws.budgetPct90% =4500 TOTAL IDs, including underlyings and other existing consumers. No cap is raised. A separate capacity/identity design and permitted validation are required before claiming this stage.
+
+Runtime activation boundary
+The probe is a fresh Node CLI; installing it does not require a bot restart. The separate raw backfill getter fix in server.js is saved and VM-tested but the02:11:31IST boot has not loaded it. Follow the existing maximum one bot restart/hour, after-close rule. Earliest next ordinary restart03:11:31IST. Recheck actual boot age and calendar at execution, preserve helper/backfill processes, and verify new boot/health, raw checkpoint counts and Ami503 afterward. No restart task was scheduled.

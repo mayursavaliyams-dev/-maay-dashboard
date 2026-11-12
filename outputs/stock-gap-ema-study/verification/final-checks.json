@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-08T19:17:13.826Z",
+  "protectedUnchanged": 16,
+  "evidenceManifestVerified": 245,
+  "studySourceVerified": 5,
+  "served": [
+    {
+      "file": "stock-gap-ema-study.html",
+      "http": 200,
+      "exactBytes": true,
+      "sha256": "9bacb86ff57f04a7a0f227abdbe664907a059654f702e5849ccfcb9dba21264d"
+    },
+    {
+      "file": "stock-gap-ema-study.md",
+      "http": 200,
+      "exactBytes": true,
+      "sha256": "026f1b838058d27e581d8b1253df6240977c89d97da1673417d2680e0bfd98ea"
+    },
+    {
+      "file": "stock-gap-ema-study.json",
+      "http": 200,
+      "exactBytes": true,
+      "sha256": "0cd2f838738e416aa6e7173b990e4b93c5ea211fc4783c046075202fd93a4938"
+    },
+    {
+      "file": "js/rail.js",
+      "http": 200,
+      "exactBytes": true,
+      "sha256": "2b0d8ef9cc5ed349b4c338a812728d36d3ea8c34bf42bdf560d91ad1797d5255"
+    }
+  ],
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "bootId": 1794158942687,
+    "uptimeSec": 6491,
+    "unchanged": true
+  },
+  "studySha256": "973c790f0e50e23e6972f0430d6c9974134f46fc03337752238da1da9f4d11c7"
+}

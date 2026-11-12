@@ -144,6 +144,7 @@ module.exports = function mountEmaCross(app, deps) {
   const quoteBatch = deps.quoteBatch || null;
   const isLoopback = deps.isLoopback || (() => false);
   const hist = () => (deps.hist ? deps.hist : deps.orb.hist());
+  const exchangeSession = t => WSB.sessionAt(t, { _derived: { openMin: OPEN_MIN, closeMin: CLOSE_MIN, equityEndMin: 915, tzOffsetMs: IST } }, MC_);
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'ema-cross-watchlist.json');
   const warmDir = path.join(dir, 'warm');
   const file = (n) => path.join(dir, n);
@@ -646,7 +647,8 @@ module.exports = function mountEmaCross(app, deps) {
     try { return src.finalAt(it.sym, TF, b, T) || { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: 'empty answer' }; }
     catch (e) { return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: e.message }; }
   }
-  function decideFinal(day, T) {
+  function decideFinal(day, T = Date.now()) {
+    if (exchangeSession(atIST(day, 12, 0)).readOnly) return 0;
     const open = atIST(day, 9, 15);
     const lastB = bucketOf(day, Math.min(minIST(T), CLOSE_MIN)) - TF_MS;          // newest bucket whose end has passed
     let n = 0;
@@ -819,6 +821,15 @@ module.exports = function mountEmaCross(app, deps) {
     if (busy || !quoteBatch) return; busy = true;
     try {
       const t = Date.now(), day = ymd(t), m = minIST(t), wd = new Date(t + IST).getUTCDay();
+      const special = exchangeSession(t);
+      S.specialSession = special.special ? special : null;
+      if (special.special) {
+        if (special.tradingDay && m >= special.openMin - 15 && m < special.closeMin + 1) {
+          if (S.day !== day) resetDay(day);
+          wsRegister(day); // data-only stock-option registration; no strategy evaluation or entries
+        }
+        return;
+      }
       if (wd === 0 || wd === 6) return;
       const holiday = isHol_(day);            // NSE holiday: no session, no evening cache of it — the night cache of the previous session still runs
       /* after the close, and through the night until 08:00: fill the disk cache for the next
@@ -877,6 +888,7 @@ module.exports = function mountEmaCross(app, deps) {
   const GRACE_MS = isNum(deps.closeGraceMs) ? deps.closeGraceMs
     : (() => { try { return require('./ema-scanner/config.js').load().candles.wsCloseGraceMs; } catch (e) { console.error('[ema-cross] scanner config:', e.message, '— close grace 1.5 s'); return 1500; } })();
   function onBoundary(t = Date.now()) {
+    if (exchangeSession(t).readOnly) return 0;
     const day = ymd(t), m = minIST(t);
     if (S.day !== day || m < OPEN_MIN || m > CLOSE_MIN + 1) return 0;
     try { const n = decideFinal(day, t); if (n) S.boundary = { at: new Date(t).toISOString(), decided: n }; return n; }

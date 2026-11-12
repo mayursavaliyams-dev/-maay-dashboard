@@ -48,6 +48,7 @@ const fs = require('fs');
 const path = require('path');
 const CFG = require('./config');
 const C = require('./candles');
+const SESSION = require('./session');
 const I = require('./indicators');
 const S = require('./signals');
 const O = require('./options');
@@ -86,6 +87,7 @@ function takeLock(dir) {
 
 module.exports = function mountEmaScanner(app, deps = {}) {
   const cfg = deps.cfg || CFG.load();
+  const sessionCalendar = deps.calendar || MC_;
   const now = deps.now || (() => Date.now());
   const dayOf = (ms) => C.istParts(ms, cfg).day;
   const minOf = (ms) => C.istParts(ms, cfg).minOfDay;
@@ -167,7 +169,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
      indices) and into one builder per option contract — ema-scanner/ws-bars.js routes, candles.js builds. */
   const ws = cfg.ws && cfg.ws.enabled ? require('./ws-bars').create({ cfg, now, dir: dir ? path.join(dir, 'ws-bars') : null, writer,
     /* a test with a fake broker (deps.hist) never reaches the real process feed unless it hands one in (deps.wsFeed) */
-    feed: deps.wsFeed !== undefined ? deps.wsFeed : deps.hist ? () => null : undefined, estimate: deps.wsEstimate, calendar: deps.wsCalendar, timer: !deps.noTimer }) : null;
+    feed: deps.wsFeed !== undefined ? deps.wsFeed : deps.hist ? () => null : undefined, estimate: deps.wsEstimate, calendar: deps.wsCalendar || sessionCalendar, timer: !deps.noTimer }) : null;
   /* IV + OI, point-in-time (fix round 2, docs/199 X10 — ema-scanner/ivoi.js). The store keeps every
      observation with the time the bot knew it; a decision reads only what was known by its bar's
      close. Only the ledger-lock holder writes data/ema-scanner/iv-history/. */
@@ -224,7 +226,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     let x = st.sym.get(s);
     if (!x) {
       const id = hist.resolve(s);
-      x = { symbol: s, id, kind: id ? id.kind : null, builder: new C.CandleBuilder(cfg, s), warm: false, warmError: id ? null : 'no Dhan securityId', warmErrorAt: null, daily: null, lastExactAt: null,
+      x = { symbol: s, id, kind: id ? id.kind : null, builder: new C.CandleBuilder(cfg, s, ['SENSEX', 'BANKEX'].includes(s) ? 'BSE_INDEX' : id && id.segment || 'NSE_EQ', sessionCalendar), warm: false, warmError: id ? null : 'no Dhan securityId', warmErrorAt: null, daily: null, lastExactAt: null,
         done: { ...(st.doneBy[s] || {}) }, wait: {}, lastReadAt: null, lastTryAt: null, retryAt: null };
       /* a WebSocket trade for a sealed minute goes to the light ws-bars log (they can come by the hundred) */
       x.builder.onLate = (e) => (e.kind === 'WS_LATE_TICK' && ws ? ws.late(x.symbol, e) : lateTick(x, e));
@@ -430,6 +432,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   /* LAST SESSION (display): the previous trading day replayed bar by bar through evalBar with
      a fresh engine, AS OF each bar's close — the same finality and 15:15 rules as live. */
   function replayStock(x, day, dRows) {
+    if (!day || !marketOf(C.istMs(day,600,cfg)).strategySessionSupported) return;
     if (!ensureLast(day)) return;
     const t = now();
     const keys = st.last.keys;
@@ -475,6 +478,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   /* option-chart crosses of the last session, from the leg's own 1-min history */
   function replayLeg(l, day, mode = 'last') {
     const today = mode === 'today';
+    if (!day || !marketOf(C.istMs(day,600,cfg)).strategySessionSupported) return;
     if (!day || (!today && !ensureLast(day))) return;
     const list = today ? st.optCrosses : st.last.optCrosses;
     const t = now();
@@ -494,7 +498,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
         const k = `${l.key}:${tf}:${bars[i].t}`;
         if (list.some((o) => o.k === k)) continue;
         const barEnd = C.barEnd(bars[i]);
-        const expected = Math.floor((minOf(barEnd) - cfg._derived.openMin) / tf);
+        const expected = Math.floor((minOf(barEnd) - SESSION.forDay(dayOf(barEnd), cfg, sessionCalendar).openMin) / tf);
         list.push({ k, symbol: l.symbol, kind: l.kind || null, moneyness: l.moneyness || 'ATM', type: l.type, strike: l.strike, expiry: l.expiry, lot: l.lot, tf, cross, barT: bars[i].t, barEnd,
           close: bars[i].c, emaFast: f[i], emaSlow: s[i], todayBars: dayBars, expectedBars: expected,
           thin: expected > 0 && (100 * dayBars) / expected < OC.thinTodayPct,
@@ -548,7 +552,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       if (old && !repick) continue;
       st.legs.set(k, { key: k, symbol: x.symbol, kind: x.kind, type: w.type, moneyness: w.moneyness, strike: w.strike, atmRef: a.strike, expiry: a.expiry, lot: a.lot,
         id: { securityId: c.securityId, segment: c.segment, instrument: c.instrument, kind: 'option' },
-        securityId: c.securityId, builder: new C.CandleBuilder(cfg, k), warm: false, warmError: null, warmErrorAt: null, ltp: null, replaced: old ? old.strike : null,
+        securityId: c.securityId, builder: new C.CandleBuilder(cfg, k, c.segment, sessionCalendar), warm: false, warmError: null, warmErrorAt: null, ltp: null, replaced: old ? old.strike : null,
         day: st.day, pickedAt: now() });
     }
   }
@@ -575,6 +579,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   }
   /* option-chart crosses at a bar close: near-cross legs re-read exactly (budgeted), then checked */
   async function onLegBarClose(barEnd, t, closing) {
+    if (!marketOf(t).strategySessionSupported) return;
     if (!OC.enabled) return;
     const today = dayOf(barEnd);
     const cands = [];
@@ -609,7 +614,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
         const k = `${l.key}:${tf}:${bars[i].t}`;
         if (st.optCrosses.some((o) => o.k === k)) continue;
         const todayBars = bars.filter((b) => b.day === today).length;
-        const expected = Math.floor((minOf(barEnd) - cfg._derived.openMin) / tf);
+        const expected = Math.floor((minOf(barEnd) - SESSION.forDay(dayOf(barEnd), cfg, sessionCalendar).openMin) / tf);
         const ev = { k, symbol: l.symbol, kind: l.kind || null, moneyness: l.moneyness || 'ATM', type: l.type, strike: l.strike, expiry: l.expiry, lot: l.lot, tf, cross, barT: bars[i].t, barEnd,
           close: bars[i].c, emaFast: f[i], emaSlow: s[i], todayBars, expectedBars: expected,
           thin: expected > 0 && (100 * todayBars) / expected < OC.thinTodayPct, source: 'dhan 1-min (exact), option contract' };
@@ -747,15 +752,18 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   /* ── 3. FINAL bars → decide (fix round 1, docs/199 G1 C4 N1 R3 M1 O1 S1 T1 K1) ── */
   /* timeframes whose bar ends at `barEnd` (used by the option-premium charts) */
   function closedTfs(barEnd) {
-    const m = minOf(barEnd) - cfg._derived.openMin;
+    const m = minOf(barEnd) - SESSION.forDay(dayOf(barEnd), cfg, sessionCalendar).openMin;
     return cfg.timeframes.signalMin.filter((tf) => m > 0 && m % tf === 0);
   }
   /* The newest bar end of ANY signal timeframe that is closed by the wall clock (end + lag ≤ t),
      on the ONE-MINUTE grid: 09:18 (3m), 09:20 (5m), 09:21 (3m), 09:24, 09:25, 09:27, 09:30 …
      capMin caps it (decisions stop at 15:15; the option charts run to the close). null = none yet. */
-  function lastBoundary(t, capMin = lastDecMin) {
-    const day = dayOf(t), open = C.istMs(day, cfg._derived.openMin, cfg);
-    let m = Math.min(Math.floor((t - lagMs - open) / MIN), capMin - cfg._derived.openMin);
+  function lastBoundary(t, capMin = null, segment = 'NSE_FNO') {
+    const day = dayOf(t), span = SESSION.forDay(day, cfg, sessionCalendar, segment);
+    if (!span.tradingDay) return null;
+    const open = C.istMs(day, span.openMin, cfg);
+    const cap = capMin === null ? (span.special ? span.closeMin : lastDecMin) : Math.min(capMin, span.closeMin);
+    let m = Math.min(Math.floor((t - lagMs - open) / MIN), cap - span.openMin);
     while (m > 0 && !DEC_TFS.some((tf) => m % tf === 0)) m--;
     return m > 0 ? open + m * MIN : null;
   }
@@ -799,8 +807,10 @@ module.exports = function mountEmaScanner(app, deps = {}) {
    */
   async function decideSymbol(x, t) {
     if (!x.warm || !st.day || x.deciding) return;
+    if (!marketOf(t).strategySessionSupported) return;
     const day = st.day;
-    if (isHol_(day) || [0, 6].includes(new Date(Date.parse(day + 'T00:00:00Z')).getUTCDay())) return;   // no market: nothing is decided
+    const session = SESSION.forDay(day, cfg, sessionCalendar);
+    if (!session.tradingDay || session.readOnly) return; // special-session collection never promotes strategy signals
     x.deciding = true;
     let changed = false;
     try {
@@ -863,7 +873,9 @@ module.exports = function mountEmaScanner(app, deps = {}) {
      or when it is WAITING on a not-final bar and the next minute has come */
   function needsRead(x, t) {
     if (!x.warm || !x.id || x.deciding) return false;
-    const lb = lastBoundary(t);
+    const span = SESSION.forDay(dayOf(t), cfg, sessionCalendar, x.builder.segment);
+    if (!span.tradingDay) return false;
+    const lb = lastBoundary(t, span.special ? span.closeMin : lastDecMin, x.builder.segment);
     if (lb === null) return false;
     if (!(x.lastTryAt >= lb + lagMs)) return true;
     return !!(x.retryAt && t >= x.retryAt);
@@ -952,6 +964,8 @@ module.exports = function mountEmaScanner(app, deps = {}) {
 
   async function onResult(x, r, calcStart, calcEnd) {
     const t = calcEnd;
+    if (!marketOf(t).strategySessionSupported) return;
+    if (SESSION.at(t, cfg, sessionCalendar).readOnly) return;
     const card = { ...r.card, verdict: { status: r.verdict.status, score: r.verdict.score, abstainReason: r.verdict.abstainReason, reliability: r.verdict.reliability },
       source: 'dhan 1-min REST (final)' };
     card.id = idOf(card);
@@ -1225,6 +1239,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     const t = now();
     try {
       const day = dayOf(t), m = minOf(t), wd = new Date(t + cfg._derived.tzOffsetMs).getUTCDay();
+      const session = SESSION.at(t, cfg, sessionCalendar);
       if (st.day !== day) {
         /* the day that just ended becomes the last session, as it was seen live */
         if (st.day && (st.cards.length || st.optCrosses.length)) {
@@ -1254,7 +1269,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
          close the reconcile (stocks from their own REST minutes, index options one governed read per tick) */
       if (ws) {
         try { ws.tick(t, { hist, spotOf: (s) => { const y = st.sym.get(s); if (!y) return null; if (isNum(y.ltp)) return y.ltp; const b = y.builder.bars1m(); return b.length ? b[b.length - 1].c : null; } }); } catch (e) { err(e); }
-        if (m >= cfg._derived.closeMin + 5 && !isHol_(day) && wd > 0 && wd < 6) {
+        if (m >= session.closeMin + 5 && session.tradingDay) {
           try { ws.reconcileUnderlyings(day); } catch (e) { err(e); }
           if (!st.wsRecJob) st.wsRecJob = ws.reconcileIndexStep(t, histWarm).catch(err).finally(() => { st.wsRecJob = null; });
         }
@@ -1264,12 +1279,12 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       /* market closed: the board still shows the last session (refreshed rarely — prices do not move) */
       const mk = marketOf(t);
       if (!mk.open && st.warmup.done && !st.warmup.running && (!st.boardAt || t - st.boardAt >= cfg.live.boardSec * 10 * 1000)) { st.boardAt = t; await refreshBoard(t); }
-      if (wd === 0 || wd === 6 || isHol_(day)) return;
+      if (!session.tradingDay) return;
       if (!quoteBatch) { st.health.lastError = 'no quoteBatch from the host — live scanning is off'; return; }
-      if (m >= cfg._derived.openMin && m < cfg._derived.closeMin) {
+      if (session.inMarketHours && (mk.open || session.readOnly)) {
         await pollQuotes(t);
         try { observeHostIv(); } catch (e) { err(e); }
-        try { await retryPicks(t); } catch (e) { err(e); }
+        if (mk.open && !session.readOnly) { try { await retryPicks(t); } catch (e) { err(e); } }
         st.health.polls++; st.health.lastPollAt = new Date(t).toISOString();
         /* the decision sweep runs BESIDE the 2-s quote poll, never in front of it (measured
            2026-09-28: polls fell to one a minute while re-reads waited in the data lane). One
@@ -1283,7 +1298,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
           })();
         }
         /* the option-premium charts: on the ONE-MINUTE grid, each timeframe at its own bar end */
-        const legEnd = lastBoundary(t, cfg._derived.closeMin);
+        const legEnd = lastBoundary(t, session.closeMin);
         if (legEnd && legEnd !== st.lastBarEnd) {
           st.lastBarEnd = legEnd;
           if (!st.legJob) {
@@ -1295,14 +1310,15 @@ module.exports = function mountEmaScanner(app, deps = {}) {
           } else st.health.legJobsSkipped = (st.health.legJobsSkipped || 0) + 1;
         }
         if (deps.noTimer) { if (st.barJob) await st.barJob; if (st.legJob) await st.legJob; }   // tests: one tick = one step
-        await markBook(t);
+        if (!session.readOnly && mk.strategySessionSupported) await markBook(t);
+        else if (m >= cfg._derived.squareOffMin && book.wanted(t).length && sessionCalendar.sessionAt(t,{segment:'NSE_FNO'}).inMarketHours===true) await markBook(t);
         if (!st.boardAt || t - st.boardAt >= cfg.live.boardSec * 1000) { st.boardAt = t; await refreshBoard(t); }
         /* the poll is 2 s now; the page does not need the full status that often */
         if (!st.pushAt || t - st.pushAt >= 5000) { st.pushAt = t; push('status', statusView(t)); }
-      } else if (m >= cfg._derived.closeMin && book.wanted(t).length) {
-        await markBook(t);                                  // square-off catches anything still open
+      } else if (m >= cfg._derived.squareOffMin && book.wanted(t).length && sessionCalendar.sessionAt(t,{segment:'NSE_FNO'}).inMarketHours===true) {
+        await markBook(t);                                  // square-off needs an actual executable exchange session
       }
-      if (m >= cfg._derived.reportMin && st.reportDone !== day) {
+      if (m >= Math.max(cfg._derived.reportMin, session.special ? session.closeMin + 1 : 0) && st.reportDone !== day) {
         measureCards(t); writeReport(day); st.reportDone = day;
         try { saveTail(day); st.tailSaved = day; } catch (e) { err(e); }
       }
@@ -1362,11 +1378,14 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     return data;
   }
   function marketOf(t) {
-    const wd = new Date(t + cfg._derived.tzOffsetMs).getUTCDay(), m = minOf(t);
-    const open = wd !== 0 && wd !== 6 && !isHol_(dayOf(t)) && m >= cfg._derived.openMin && m < cfg._derived.closeMin;
-    return { open, lastSessionDay: st.last.day, lastSessionSource: st.last.source,
-      holiday: MC_ ? MC_.holidayName(dayOf(t)) : null,
-      note: open ? null : (MC_ && MC_.holidayName(dayOf(t)) ? `Market closed today (NSE holiday: ${MC_.holidayName(dayOf(t))}) — the last session is shown.` : 'Market closed — the last session is shown (like a broker chart after the close).') };
+    const session = SESSION.at(t, cfg, sessionCalendar);
+    const raw = sessionCalendar?.sessionAt ? sessionCalendar.sessionAt(t,{segment:'NSE_CASH',cashClass:'UNKNOWN'}) : null;
+    const policy = require('../strategy-session').regularSession(raw);
+    return {...policy,open:policy.inMarketHours,readOnly:session.readOnly,
+      collectionOpen:session.inMarketHours,collectionSegment:'NSE_FNO',
+      sessionOpenMin:session.openMin,sessionCloseMin:session.closeMin,sessionSource:session.source,
+      lastSessionDay:st.last.day,lastSessionSource:st.last.source,
+      note:session.readOnly && session.inMarketHours ? 'Special exchange session: data collection only; strategy signals and entries remain WAIT.' : policy.inMarketHours ? null : policy.strategyReason || raw?.reason || 'Market closed — the last session is shown.'};
   }
   const countsOf = (cards) => ({ ELIGIBLE: cards.filter((c) => c.state === 'ELIGIBLE').length, WATCH: cards.filter((c) => c.state === 'WATCH').length, BLOCKED: cards.filter((c) => c.state === 'BLOCKED').length });
   function statusView(t = now()) {
@@ -1427,7 +1446,15 @@ module.exports = function mountEmaScanner(app, deps = {}) {
         const ind = I.computeAll(bars, cfg);
         per[tf] = { bars: ind.bars, warm: ind.warm, last: ind.last };
       }
-      res.json({ ok: true, symbol: s, kind: x.kind, warm: x.warm, warmError: x.warmError, ageSec: x.builder.ageSec(t), daily: x.daily, timeframes: per, cards: st.cards.filter((c) => c.symbol === s) });
+      /* 2026-11-13 (one-side tracking, read-only): the newest held day's first and last 3-minute bar, so a reader can
+         measure "how far from today's open" on the SAME bars the one-side detector uses (its no-chase rule reads
+         today[0].o). Held bars only — nothing is fetched. null when no 3-minute bar is held. */
+      let sessionBars = null;
+      try {
+        const b3 = x.builder.build(3, t), lastBar = b3.length ? b3[b3.length - 1] : null, firstBar = lastBar ? b3.find((b) => b.day === lastBar.day) : null;
+        if (firstBar) sessionBars = { day: lastBar.day, firstT: firstBar.t, open: firstBar.o, lastT: lastBar.t, lastClose: lastBar.c };
+      } catch (_) { sessionBars = null; }
+      res.json({ ok: true, symbol: s, kind: x.kind, warm: x.warm, warmError: x.warmError, ageSec: x.builder.ageSec(t), daily: x.daily, timeframes: per, sessionBars, cards: st.cards.filter((c) => c.symbol === s) });
     });
     app.get('/api/ema-scanner/report', (req, res) => {
       const day = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.day || '')) ? String(req.query.day) : dayOf(now());

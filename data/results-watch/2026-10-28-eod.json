@@ -1,0 +1,73 @@
+{
+ "kind": "EVENTS-EOD",
+ "generatedAt": "2026-10-28T16:00:00.549Z",
+ "day": "2026-10-28",
+ "hhmm": "21:30",
+ "window": {
+  "from": "2026-10-21",
+  "to": "2026-10-28"
+ },
+ "counts": {},
+ "verified": [],
+ "reactions": [],
+ "filingsLog": {
+  "dir": "data/nse-filings",
+  "daysPresent": [
+   "2026-10-28"
+  ],
+  "daysAbsent": [
+   "2026-10-11",
+   "2026-10-12",
+   "2026-10-13",
+   "2026-10-14",
+   "2026-10-15",
+   "2026-10-16",
+   "2026-10-17",
+   "2026-10-18",
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22",
+   "2026-10-23",
+   "2026-10-24",
+   "2026-10-25",
+   "2026-10-26",
+   "2026-10-27"
+  ]
+ },
+ "bse": {
+  "asked": 0,
+  "ok": 0,
+  "failed": 0,
+  "requests": 0,
+  "skipped": null
+ },
+ "quality": {
+  "skipped": "no FILED meeting in the window"
+ },
+ "measured": {
+  "source": "docs/193 section 6 (S4, bt-board-meetings-history.js + bt-premove*), 2014-09..2026-10, NSE board meetings x F&O bhavcopy",
+  "event": "E1 = |r(t+1) - mkt(t+1)| >= 5%, close to close; mkt = median next-day return across all F&O stocks (docs/191)",
+  "meetingDayLift": 2.91,
+  "meetingDayLiftIvAdjusted": 1.66,
+  "meetingDayLiftByYear": [
+   2.15,
+   4.17
+  ],
+  "nextSessionLift": 11.49,
+  "nextSessionLiftByYear": [
+   8.1,
+   14.1
+  ],
+  "straddleEveningBeforeGrossPct": -2.75,
+  "straddleMeetingDayAfterCostPct": [
+   -2.6,
+   -2.1
+  ],
+  "pooledShortWindowLift": 2.5,
+  "pooledShortWindowSource": "catalyst-calendar.js MEASURED (docs/161, docs/165, docs/167)",
+  "verdict": "CONTEXT, NOT A SIGNAL. The calendar finds the DAY, not the SIZE or the SIDE; buying the ATM straddle into it loses (IV already prices the event). Use it for risk: what not to sell into, which names to watch."
+ },
+ "paperOnly": true,
+ "textGu": "સાંજનો પરિણામ-ચેક — બુધ 28-10-2026 21:30 (NSE/BSE ફાઇલિંગ સામે ચકાસણી)\nપરિણામ ફાઇલ થયા: કોઈ નહીં\nમીટિંગ થઈ, પણ સારાંશમાં \"પરિણામ\" શબ્દ નથી (PDF જુઓ): કોઈ નહીં\nમુલતવી / રદ: કોઈ નહીં\nહજી આવ્યા નથી (સમય બાકી): કોઈ નહીં\nસમય વીતી ગયો, ફાઇલિંગ દેખાયું નથી: કોઈ નહીં\nચકાસી ન શકાયું (તે દિવસનો ફાઇલિંગ લોગ નથી): કોઈ નહીં\nપ્રતિક્રિયા દિવસ પર નજર (આશરે 11.49 ગણી શક્યતા): કોઈ નહીં\nફક્ત માહિતી — ટ્રેડ સિગ્નલ નથી."
+}

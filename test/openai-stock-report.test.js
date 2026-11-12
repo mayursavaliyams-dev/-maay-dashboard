@@ -11,7 +11,9 @@ const valid=()=>({summary:item(),events:[item()],oiExplanation:[item('ઉપલ�
 const result=(value=valid())=>({status:'completed',usage:{input_tokens:1000,output_tokens:200,input_tokens_details:{cached_tokens:100}},output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]});
 let serial=0,checks=0;
 const check=(value,message)=>{assert(value,message);checks++;};
-function spend(){return spending.createSpend({dir:path.join(temp,String(++serial)),now:()=>at,log:()=>{},keys:()=>({claude:false,openai:true}),rateSeriesFile:path.join(temp,'no-rate')});}
+// These fixtures deliberately test metered reservations. The owner's default
+// runtime is capless; an explicit test budget keeps that separate contract.
+function spend(){return spending.createSpend({budgetInr:4500,dir:path.join(temp,String(++serial)),now:()=>at,log:()=>{},keys:()=>({claude:false,openai:true}),rateSeriesFile:path.join(temp,'no-rate')});}
 function adapter(s,transport){return ai.create({spend:s,transport,key:()=> 'fixture-key',now:()=>at});}
 (async()=>{
   const p=ai.packetOf(evidence);check(p.news[0].details==='વિગતવાર સત્તાવાર માહિતી','structured news detail retained');

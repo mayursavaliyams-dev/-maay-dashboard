@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bot Health Audit (AI) | Antigravity Pro</title><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,"Noto Sans Gujarati",sans-serif}
+    main{max-width:1300px;margin:0 auto;padding:18px 22px 40px}h1{margin:0 0 4px;font-size:22px}.sub,.muted{color:var(--text-2,#777);font-size:13px}
+    .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+    .bar select,.bar button{padding:7px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--bg,#fff);color:inherit;font:inherit}
+    .card{background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 14px;margin:12px 0}
+    .item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#eee)}.item:last-child{border-bottom:0}
+    .dot{font-size:18px;line-height:1.2}.t{font-weight:600}.sig{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--text-2,#888);word-break:break-all}
+    .next{border-left:4px solid #2f7d32;padding:10px 12px}
+    table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:5px 6px;border-bottom:1px solid var(--line,#eee);text-align:left;vertical-align:top}
+  </style>
+</head>
+<body><main>
+  <h1>Bot Health Audit (AI)</h1>
+  <div class="sub">રોજ 18:30 IST પછી AI bot ના log, restart અને health વાંચીને સરળ ગુજરાતીમાં કહે છે: 🔴 ગંભીર · 🟡 ધ્યાન · 🟢 બરાબર. ફક્ત સલાહ — auditor કંઈ બદલતું, restart કે order કરતું નથી. ગણતરી (count) bot ની પોતાની છે, AI ની નહીં.</div>
+  <div class="bar">
+    <select id="day"></select><button id="runNow" type="button">હમણાં audit ચલાવો</button><span id="state" class="muted"></span>
+  </div>
+  <div id="head" class="card muted">Loading…</div>
+  <div id="items" class="card"></div>
+  <div id="next" class="card next" style="display:none"></div>
+  <details class="card"><summary>Evidence (bot ની ગણતરી — ભૂલના પ્રકાર)</summary><table><thead><tr><th>વખત</th><th>Signature</th></tr></thead><tbody id="ev"></tbody></table></details>
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var DOT = { RED: '🔴', AMBER: '🟡', GREEN: '🟢' };
+    function when(iso) { return iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : '—'; }
+    function show(rep) {
+      if (!rep) { $('head').textContent = 'હજુ કોઈ audit નથી — "હમણાં audit ચલાવો" દબાવો અથવા 18:30 ની રાહ જુઓ.'; $('items').innerHTML = ''; $('next').style.display = 'none'; $('ev').innerHTML = ''; return; }
+      var e = rep.evidence || {}, w = e.window || {};
+      $('head').innerHTML = '<b>' + esc(rep.day) + '</b> · ' + when(rep.at) + ' · status <b>' + esc(rep.status) + '</b> · ભૂલની લાઇનો ' + (e.errorLinesTotal || 0)
+        + ' (' + (e.signatures || 0) + ' પ્રકાર) · restarts ' + ((e.boots || {}).count || 0) + ' · health ' + esc((e.health || {}).status)
+        + '<div class="muted">સમયગાળો: ' + when(w.since) + ' → ' + when(w.until) + (w.logNote ? ' · ' + esc(w.logNote) : '') + '</div>';
+      var ai = rep.ai;
+      if (!ai) { $('items').innerHTML = '<div class="muted">AI નો જવાબ નથી (' + esc(rep.status) + ') — નીચે bot ની પોતાની ગણતરી જુઓ.</div>'; $('next').style.display = 'none'; }
+      else {
+        $('items').innerHTML = (ai.items || []).map(function (it) {
+          return '<div class="item"><div class="dot">' + (DOT[it.level] || '•') + '</div><div><div class="t">' + esc(it.title_gu) + (it.count != null ? ' <span class="muted">(' + it.count + ' વખત)</span>' : '') + '</div><div>' + esc(it.detail_gu) + '</div>'
+            + (it.signature ? '<div class="sig">' + esc(it.signature) + '</div>' : '') + '</div></div>';
+        }).join('') + (ai.dropped ? '<div class="muted">' + ai.dropped + ' AI મુદ્દા રદ (evidence માં નહોતા)</div>' : '');
+        if (ai.nextStep_gu) { $('next').style.display = ''; $('next').innerHTML = '<b>આગળનું પગલું:</b> ' + esc(ai.nextStep_gu); } else $('next').style.display = 'none';
+      }
+      $('ev').innerHTML = (e.errors || []).map(function (x) { return '<tr><td>' + x.count + '</td><td class="sig">' + esc(x.signature) + '</td></tr>'; }).join('') || '<tr><td colspan="2" class="muted">ભૂલ મળી નથી</td></tr>';
+    }
+    function load(day) {
+      var u = day ? '/api/bot-audit/day/' + day : '/api/bot-audit/latest';
+      fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!day && j.days) { $('day').innerHTML = j.days.slice().reverse().map(function (d) { return '<option>' + d + '</option>'; }).join(''); }
+        show(day ? (j.runs || [])[(j.runs || []).length - 1] : j.report);
+      }).catch(function (e) { $('state').textContent = 'Error: ' + e.message; });
+    }
+    $('day').addEventListener('change', function () { load($('day').value); });
+    $('runNow').addEventListener('click', function () {
+      $('runNow').disabled = true; $('state').textContent = 'Audit ચાલે છે… (1–2 મિનિટ)';
+      fetch('/api/bot-audit/run', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (rep) { $('state').textContent = 'Done: ' + (rep.status || ''); $('runNow').disabled = false; show(rep); })
+        .catch(function (e) { $('state').textContent = 'Error: ' + e.message; $('runNow').disabled = false; });
+    });
+    load();
+  })();
+  </script>
+  <script src="/js/rail.js"></script>
+</main><script src="/js/ui-kit.js?v=20261013f"></script>
+</body></html>

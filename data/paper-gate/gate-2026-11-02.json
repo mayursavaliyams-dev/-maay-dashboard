@@ -1,0 +1,33 @@
+{
+  "day": "2026-11-02",
+  "byEngine": {
+    "ai-agents": {
+      "attempts": 87,
+      "allowed": 0,
+      "refused": 87,
+      "refusedDistinct": 1,
+      "exits": 0,
+      "released": 0,
+      "lastReason": "NIFTY already has 1 open position(s)",
+      "lastRefusedAt": 1793603695094,
+      "lastAllowedAt": null
+    }
+  },
+  "refusals": [
+    {
+      "k": "ai-agents|NIFTY|DIR|CE|NIFTY already has # open position(s)",
+      "at": 1793593959396,
+      "engine": "ai-agents",
+      "symbol": "NIFTY",
+      "key": "NIFTY|DIR|CE",
+      "reasons": [
+        "NIFTY already has 1 open position(s)"
+      ],
+      "repeats": 86,
+      "lastAt": 1793603695094
+    }
+  ],
+  "released": [],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

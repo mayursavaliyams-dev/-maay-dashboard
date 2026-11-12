@@ -1,0 +1,39 @@
+APPROVED SINGLE RESTART COMPLETED - 8 November 2026
+
+Outcome
+The approved one-time controlled restart completed at 20:50 IST. Old PID 37276 / boot 1794092203123 was stopped once, and the guarded launcher ran once. New PID 44460 / boot 1794151252758 (20:50:52.758 IST) is healthy. At the final check, 20:54:16 IST, uptime was 203 seconds and all 14 runtime checks passed. The recorded one-time approval is consumed. No additional restart was scheduled or authorized.
+
+How the earlier safety blocker was resolved
+The earlier guard correctly refused because .env metadata was newer than the last verified paper-mode boot. That refusal and the original script are preserved. No timestamp was reset, no safety override was injected, no credentials were copied, hashed or exposed, and no trading setting changed.
+
+A reviewed, fail-closed preflight verifies actual next-start controls instead of assuming safety from file age. It selects only ten non-secret safety keys; rejects duplicate, case, multiline and selector ambiguities; checks actual dotenv precedence and execution-config resolution; rejects malformed, BOM and backup-recovery ambiguity; and checks the cutoff, subscription dry-run and AmiBroker configuration. A hidden, short-lived WMI diagnostic verifies the default launcher environment and command resolution. The inherited and fallback paths are checked separately. The diagnostic does not start the bot or contact a provider.
+
+The preflight binds exact validator hashes, configuration bytes or explicit absence, root, boot, PID, environment metadata and fresh diagnostic identity. It re-proves safety before the sole stop and rechecks all configuration bindings before stop and launch. Existing source, session, identity, hourly, helper, test-age and one-attempt controls remain. Independent review approved final guard SHA256 bc9e87e9d72b2c05aefb5143a56d669953a36ba1cb1cf25e984357814607dd46.
+
+One read-only preflight caught a diagnostic receipt still open by its writer, before any latch, stop or launch. The corrected and re-reviewed verifier waits for the known diagnostic command to exit before reading the receipt. No failed safety check was bypassed.
+
+Tests and verification
+- All 22 focused integrated-source suites passed immediately before restart.
+- All 296 startup-validator checks passed: 260 contract/control-flow checks, 26 synthetic-filesystem adapter checks and 10 isolated checks of the actual PowerShell binding function. Negative cases include unsafe flags, stale or wrong diagnostic identity, malformed/BOM primary files, missing overrides later created, changed bindings and changed metadata.
+- All 14 post-start runtime checks passed: one unique healthy new root, stability over 120 seconds, one approved stop and launch, paper mode and execution off, dry-run subscriptions, AmiBroker disabled, passive pool preserved, warehouse helpers unchanged, prior backfill absence preserved, 218-stock universe loaded, no closed-market stock sweep, new session diagnostics loaded, 439 source/evidence hashes unchanged and cutoff preserved.
+- No production application source was changed during the restart work. Only the isolated preflight, tests and audit documentation changed.
+
+What is visibly loaded
+The runtime now exposes continuous-session-quality-v1 diagnostics with freshnessBasis CONTINUOUS_SESSION_EXCHANGE_TIME. The dated stock universe, status and table contain 218 symbols rather than 210. Feed receipt traffic is not treated as proof of fresh underlying trades.
+
+At the final 20:54:16 IST snapshot, the feed wanted 564 IDs, classified 562 and left 2 unknown. All 218 NSE equity IDs were classified. There were zero continuous-session fresh trades in the closed market. Rule-derived CAS membership matches 218 dated eligible IDs. This is rule evidence, not a direct per-security exchange CAS flag.
+
+All 218 stock rows remain NOT_SWEPT after the closed-market boot. No provider sweep was forced. Fresh stock-chain/Greek rows and live-session coverage are therefore NOT verified. The Greek preservation and UI source are loaded for future normal responses; historical gaps were not filled or rewritten. Standalone census/build fixes were not invoked and no reports were rebuilt.
+
+Preserved runtime
+Execution remains paper=true, enabled=false, tradeMode=paper and liveOrdersPossible=false. The 14:45 strategy cutoff is unchanged. Subscriptions remain dryRun=true. AmiBroker remains disabled. Passive pool worker PID 34560 remains PASSIVE_NO_NETWORK, network-blocked, without credential environment, not activated and with account inventory UNVERIFIED. No live 5,000-contract capacity is claimed.
+
+Warehouse helper PIDs 35972, 35316, 21500 and 21480 are unchanged. Backfill was already absent before this restart and remains absent. It was neither launched nor stopped by this action; its prior download/disk issue remains separate. No orders, account or credential changes, configuration changes, disk cleanup, schedule changes, provider probes, commits or pushes were performed. Normal existing feed reconnection occurred as part of the approved restart.
+
+Remaining verification
+Fresh stock data and Greeks, dated eligibility and classification still need checking during an applicable market session. Closed-market health and synthetic tests do not establish profitability, full stock coverage, account-wide capacity or next-day readiness. No automatic repeat restart or monitor was created.
+
+Report: docs/BOT-APPROVED-RESTART-COMPLETED-2026-11-08.txt
+Workspace: C:\Users\Admin\Documents\Codex\2026-11-08\task\approved-restart-cycle
+Evidence: restart-attempt.json, restart-result.json, restart-final-verification.json, final-processes.json, final-guard-review.json, safe-preflight-v2.log, startup proof/diagnostic receipts, fresh-checks-204818 and validator test logs.
+Backups: backups/codex-approved-restart-20261108, including preserved preflight/configuration state and compact evidence. Earlier refusal evidence remains preserved.

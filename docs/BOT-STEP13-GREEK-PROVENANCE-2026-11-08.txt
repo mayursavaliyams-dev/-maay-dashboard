@@ -1,0 +1,33 @@
+GENERAL BOT STEP 13: unresolved Greek provenance
+8 November 2026. Conditional failure-path hardening, not observed live stock-option Greek repair.
+
+Finding
+option-analyzer.calculateGreeks returns four zero placeholders with unresolved:true when registry time-to-expiry is unavailable. The snapshot normalizer in server.js ignored that flag and marked each placeholder as model. Earlier null-preserving/provenance repairs did not cover this case. The analyzer's old comment still described obsolete server normalization.
+An isolated baseline reproduction used the actual analyzer with a registry-only stub and actual server normalization. It confirmed four false modeled zeros. The comprehensive new regression fails on the baseline with 522 failed assertions (repeated scenario checks, not 522 independent defects). Null/undefined whole fallbacks also threw before the fix.
+
+Narrow installed change
+server.js now accepts fallback numbers only when a fallback exists and is not marked unresolved:true. Feed values still take precedence, including a genuine zero. Without a usable feed or resolved model value, both the Greek and its source marker stay null. One stale provenance comment is corrected. New test/snapshot-unresolved-greeks.test.js executes the actual normalizer and analyzer inside isolated VMs.
+Only these two files were installed, with exact baseline checks, original server backup, atomic replacement, and original CRLF retained. Existing dirty work was preserved. The analyzer API, registry, expiry resolution, model mathematics, assumed volatility and order/risk paths were not edited.
+
+Scope and limits
+The shared snapshot API currently supports NIFTY, BANKNIFTY and SENSEX only. FINNIFTY/unknown-expiry fixtures demonstrate the analyzer contract; they do not prove an accessible public stock-option path or observed production incidence. This step is a general defensive correction. Future steps prioritize individual stock-option scanner issues.
+The original audit's expiry-date drift remains unresolved; Step 2 added diagnostics only. The legacy fixed 15% fallback volatility, primary BSM time assumptions and per-contract historical evidence are unchanged. Other analyzer callers still receive its existing unresolved placeholders and must honor that flag. No broad Greek validity, live freshness or financial accuracy claim follows from these tests.
+
+Installed verification
+2,497 checks passed: nine full focused suites plus the 13-check offline portion of Greek provenance.
+- New snapshot unresolved-Greeks suite: 1,976.
+- Option analyzer: 40; Greek provenance offline subset: 13.
+- Warehouse capture: 51; Greek UI logic/source tests: 66.
+- Instrument registry: 88; registry expiry diagnostic: 40; contract expiry: 31.
+- Testing-rule ratchet: 156; data-path overrides: 36.
+The matrix covers CE/PE, unavailable time, every subset of feed Greeks, true feed/model zeros, mixed values, invalid fields, null/undefined fallback, valid legacy fallback, absent legs, unchanged independent fields and actual primary BSM solving. Independent review reran 1,976 checks successfully and approved the two source hunks.
+Two syntax checks and scoped git diff --check passed. Eighteen protected source/data hashes remained unchanged; both installed hashes match the candidate. Tests used isolated write and credential/network/socket guards. The live Greek endpoint checks, browser visual QA and full repository suite were not run. No provider endpoint was requested.
+
+Runtime
+GET-only health/execution checks at 17:40:45 IST: healthy, unchanged boot1794092203123, paper mode, execution disabled, liveOrdersPossible false. This server source change is NOT activated. Explicit restart approval is still required; no restart was attempted.
+No orders, credentials, account/settings changes, schedule, launcher, software installation, production recovery/rebuild, historical-data changes, calendar/Muhurat work, commit or push.
+
+Report: docs/BOT-STEP13-GREEK-PROVENANCE-2026-11-08.txt
+Backup/evidence: backups/codex-step13-greek-provenance-20261108/
+Workspace: C:\Users\Admin\Documents\Codex\2026-11-08\task\step13-greek-provenance-cycle\
+Key receipts: source.patch, baseline-new-test.log, installed-tests.json, installed.json, final-verification.json, runtime-readonly.json.

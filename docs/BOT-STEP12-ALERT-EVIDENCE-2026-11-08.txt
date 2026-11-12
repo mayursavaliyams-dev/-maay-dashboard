@@ -1,0 +1,39 @@
+GENERAL BOT STEP 12: alert-evidence reporting gate
+Date: 8 November 2026. Source-only repair; no production report rebuild or runtime activation.
+
+Confirmed defect and narrow correction
+Previously, any nonempty parsed alert file enabled capture statistics, even when all rows belonged to a different day or had unusable envelopes. Partial/corrupt logs could therefore produce MISSED/zero recall or a spurious hit. An isolated baseline run reproduced 34 false-capture scenarios. The baseline new suite had 756 failed assertions, many diagnostic expectations; those are not 756 independent defects.
+
+tools/capture-census.js now requires every parsed row to be a non-array object with the exact target day, a finite numeric timestamp inside that IST day and a nonblank rule. At least one usable row and no unparsable lines are required. A missing, empty, corrupt, wrong-day or mixed-invalid file leaves capture, recall, random comparison and acceptance unknown, with explicit coverage.alertInputs diagnostics. Partial logs also supply no alert-derived first sign or inferred index expiry. Independent price moves, writing-flow/burst signs and the price publication safeguard remain separate.
+
+Valid ops-only, fact-only, unknown nonempty rule names and nonmatching alerts remain usable; a valid file may legitimately produce MISSED. Valid same-day out-of-market-hour alerts are not rejected. This is deliberately an envelope/day check, not nested contract validity, collection completeness, historical identity/lot verification or delivery proof. A clean file can still be incomplete in ways not represented by its contents.
+
+Installed source/test/contract files
+- tools/capture-census.js: four localized diff hunks.
+- test/capture-census-alert-evidence.test.js: full-source isolated regression.
+- test/capture-census.test.js: separate clean characterization and corrupt-log assertions.
+- docs/249-HYPOTHESES-LOG.md: reporting contract and limits.
+Exact prior-file hashes checked, three originals backed up; new test absence verified. All four installed hashes match reviewed candidates. Independent review approved the four source hunks and reran the new suite successfully.
+
+Installed verification: 3,468 assertions passed
+- Alert evidence: 1,044.
+- Existing census non-socket subset: 59, including three added corrupt-log checks.
+- Census CLI: 168; sampled-volume gaps: 77.
+- Census publication helper: 230; publication wiring: 1,385.
+- Daily failure status: 144; hypotheses: 96; miss-study: 47; bars labels: 26.
+- Testing rule: 156; data-path overrides: 36.
+This is 11 full focused suites plus the 59-check subset. Six real HTTP-route listener checks remain unrun. All three syntax checks and scoped git diff --check passed. Tests used isolated writes with credential, external network and real socket guards. Full repository/performance-budget and real broker loader checks were not run.
+
+Held-data parity, read-only
+Baseline and installed calculations were compared for Nov 2, 3, 4, 5 and 6, 2026. Results match exactly after excluding generatedAt and the new alertInputs diagnostics. All 13,017 held alert rows pass the minimal gate: 2,182 / 1,752 / 2,489 / 3,241 / 3,353 respectively. These counts are not delivered-alert or complete-collection claims. All five price inputs remain PARTIAL and publication is still refused. No report was published. Forty-four protected source/data hashes remain unchanged; all five Nov 2-6 production census paths remain absent. Latest production census remains October 30.
+
+Runtime and limitations
+GET-only checks at 17:32:26 IST: health OK, same boot1794092203123, paper mode, execution disabled, liveOrdersPossible false. No restart, reload, process activation, launcher/schedule/software/settings change, orders, credentials, calendar/Muhurat work, commit or push. The standalone census code applies on its next authorized invocation; no production invocation occurred. Earlier backend source changes remain pending explicit restart approval.
+
+This repair does not fix the stale census producer, recover missing historical data, resolve duplicate recorders, verify historical contract/lot mappings or authorize production recovery. Those limitations from Steps 9-11 remain. Preserve the partial observations and require authoritative historical identities and lots before recovery.
+
+Evidence
+Report: docs/BOT-STEP12-ALERT-EVIDENCE-2026-11-08.txt
+Original backups and compact evidence: backups/codex-step12-alert-evidence-20261108/
+Detailed isolated workspace: C:\Users\Admin\Documents\Codex\2026-11-08\task\step12-alert-evidence-cycle\
+Useful receipts: installed.json, installed-tests.json, installed-held-parity.json, final-verification.json, runtime-readonly.json, baseline-proof-summary.json and source.patch.

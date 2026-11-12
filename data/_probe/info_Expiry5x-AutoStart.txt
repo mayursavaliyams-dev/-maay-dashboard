@@ -1,0 +1,6 @@
+﻿TaskName   : Expiry5x-AutoStart
+TaskPath   : \
+State      : Disabled  (Ready=enabled-and-armed, Disabled=off)
+LastRun    : 07/05/2026 12:39:49
+LastResult : 4294967295
+NextRun    : 

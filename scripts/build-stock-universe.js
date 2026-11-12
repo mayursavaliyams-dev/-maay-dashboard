@@ -120,6 +120,7 @@ const clean = (s) => String(s || '').trim().replace(/\s+/g, ' ');
   const seen = new Map();          // symbol → record; NSE wins a tie
   const fno = new Set();           // underlyings with listed derivatives — the liquidity proxy
   const counts = {};
+  const usable = {};              // valid symbol rows, before cross-exchange deduplication
 
   for (const src of SOURCES) {
     let arr;
@@ -164,6 +165,7 @@ const clean = (s) => String(s || '').trim().replace(/\s+/g, ' ');
       const symbol = clean(x.trading_symbol || x.tradingsymbol).toUpperCase();
       const name = clean(x.name);
       if (!symbol) continue;
+      usable[src.exch] = (usable[src.exch] || 0) + 1;
       // NSE first in SOURCES, so an existing entry is already the NSE one.
       if (seen.has(symbol)) continue;
       // The board is kept because search RANKING needs it. Without it a substring
@@ -176,6 +178,15 @@ const clean = (s) => String(s || '').trim().replace(/\s+/g, ' ');
         k: x.instrument_key || null,
       });
     }
+  }
+
+  // A successful second exchange must not turn a failed/empty first exchange
+  // into a successful partial build that replaces the complete saved universe.
+  const incomplete = SOURCES.map(src => src.exch).filter(exch => !Number.isSafeInteger(usable[exch]) || usable[exch] <= 0);
+  if (incomplete.length) {
+    console.error(`\nFAIL: incomplete exchange coverage (${incomplete.join(', ')}) — leaving the existing universe untouched.`);
+    process.exit(1);
+    return;
   }
 
   // Marked only after BOTH masters are read, so a stock whose derivatives live

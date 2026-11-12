@@ -1,0 +1,32 @@
+{
+  "observations": 69,
+  "horizonPairs": 112,
+  "ticksFiles": 20,
+  "ticksRecords": 43555334,
+  "intactTickFiles": 17,
+  "candidateTickRows": 49539,
+  "candidateTickSchemas": {
+    "ask|bid|id|ltp|ltq|oi|r|t|vol": 49539
+  },
+  "journalFiles": 40,
+  "journalRecords": 2860,
+  "journalKinds": {
+    "observation": 1406,
+    "repeat": 1404,
+    "error": 10
+  },
+  "journalBase64Bodies": 0,
+  "journalDecodedJsonBodies": 1406,
+  "journalDecodeFailures": 0,
+  "journalInvalidLines": 0,
+  "journalUnterminatedLines": 0,
+  "unresolvedRepeatReferences": 0,
+  "journalTargetIds": {},
+  "derivedFiles": 50,
+  "derivedRecords": 538,
+  "derivedParseFailures": 0,
+  "derivedTargetIds": {},
+  "depthFiles": 6,
+  "depthUniqueSourceRows": 167,
+  "hashesMatched": 131
+}

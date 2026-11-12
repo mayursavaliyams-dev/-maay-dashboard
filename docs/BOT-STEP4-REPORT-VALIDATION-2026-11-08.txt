@@ -1,0 +1,42 @@
+GENERAL BOT STEP4: read-only Data Explorer report validation
+Date: 2026-11-08. Completed 2026-11-08T16:00:59.514728+05:30 on DP545.
+Status: narrow source fix installed and tested. Runtime activation is PENDING explicit restart approval.
+
+Confirmed unresolved issue
+The 7-Nov full audit identified the unvalidated JSON-read debt (75 versus baseline 73). The actual data-explorer-mount.js still parsed both S3 reports without structural validation. Seven isolated baseline probes reproduced unsafe success for empty/failed lake reports, truthy D1 failure and invalid rows/statistics, or exceptions for null/non-array lake datasets. The new regression suite fails against the saved baseline, then passes with the fix.
+This step does not repeat Step1 universe refresh protection, Step2 expiry preflight, Step3 sweep membership or the earlier F28 evidence correction.
+
+Scoped changes
+- data-explorer-mount.js: use the existing readJsonSync helper and validate the parsed lake/D1 object, required collections and identifiers, optional nullable fields, numeric types/finiteness, confidence-interval shape and per-year entries. A CONFIRMED D1 row requires a finite numeric liftConfirm.
+- Malformed structure returns ok:false, error:BAD_REPORT_SHAPE, field and source. Explicit producer ok:false returns S3_REPORT_SAYS_FAIL. Corrupt JSON returns BAD_JSON. This prevents downstream .map/.find/.filter failures and prevents coercible statistics entering read-only scoring.
+- Refuse silent .bak recovery for a corrupt latest research report: an older backup cannot be labelled as the current source. Neither primary nor backup is rewritten.
+- Existing success response construction and scoring are unchanged. Legitimate zero/null evidence, omitted optional metadata and unknown extension fields remain compatible. D1-only metadata does not constrain unrelated lake extensions.
+- test/big-move-facts.test.js: adapt only its injected dependency fixture for the shared reader.
+- New test/data-explorer-report-validation.test.js: 214 assertions using isolated temporary reports and the real shared reader.
+
+Verification
+Candidate and installed source each passed four focused suites, 565 assertions total:
+  data-explorer-report-validation: 214 new
+  data-explorer-mount: 232 existing
+  big-move-facts: 70 existing
+  safe-write: 49 existing
+Three changed/new JavaScript syntax checks passed. All 18 protected file hashes stayed unchanged, including server, sweep/news source, five investigated UI pages, shared reader, scoring facts, configuration, universe, current reports and debt baseline. Scoped patch review is against exact pre-step files, preserving pre-existing dirty work.
+Full held-report response parity, excluding request-time asOf, passed for reports/s3/data-lake-quality-2026-10-26.json (10 datasets) and reports/s3/d1-discovery-2026-10-21.json (972 rows). This establishes compatibility with those held files, not that old research is newly current or statistically predictive.
+Tests ran with the session guard blocking real sockets, external HTTP, credential reads and production writes. No server boot, broker calls, order or production report rewrite was used for testing. safe-write's crash/concurrency checks operated on isolated test fixtures/children.
+
+Known remaining failures and boundaries
+Unvalidated-read count improved 75 -> 73, matching the existing baseline of 73. Writes remain 59 and silent catches remain 256. perf-budget.test.js STILL FAILS on the pre-existing catches count 256 > baseline 247. The baseline and hard targets were not changed, and full repository suite was not run.
+Validation is structural/type validation, not full statistical or research-quality validation. Semantic constraints such as nonnegative counts, ordered CI bounds, status vocabulary and gap-field values remain separate work. Directory enumeration error handling is unchanged.
+An earlier five-page UI-kit candidate was rejected BEFORE installation because it also affected layout, polling and the shared market badge. No UI file was changed; that unrelated UI QA failure remains open. No Muhurat/session/calendar change is included.
+
+Runtime and activation
+GET-only verification at 2026-11-08T15:59:36.2400586+05:30: health ok, bootId 1794092203123 unchanged, uptime 41573 seconds, execution enabled False, paper True, trade mode paper, live orders possible False.
+The already-running server retains its old loaded module. Source installation is NOT runtime activation. No stop, restart, launch, hot reload, scheduler action or new PID inventory was attempted. The prior restart approval block was not retried. A separately approved guarded restart and post-load verification remain required.
+No credentials, account settings, orders, trading rules, broker rate/budget limits, cutoff, historical data, producer reports or source calendars were changed. No commit or push.
+
+Recovery and evidence
+Original files: backups/codex-step4-report-validation-20261108/ (new test absence recorded).
+Exact before/after hashes and scoped patch, baseline probes, candidate/installed logs, syntax, held-report parity and runtime receipts: evidence-final/ under that backup.
+Working evidence: C:/Users/Admin/Documents/Codex/2026-11-08/task/step4-report-validation-cycle/.
+If rollback is requested, compare current hashes with the installation receipt before restoring scoped originals; preserve any later edits. Do not use a blanket git checkout/reset or remove user data.
+No edit lock remains. Next general issue not started.

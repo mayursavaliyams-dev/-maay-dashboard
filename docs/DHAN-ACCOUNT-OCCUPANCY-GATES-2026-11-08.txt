@@ -1,0 +1,114 @@
+Expiry-Friday-5x — account socket evidence and dormant admission gates
+8 November2026. Research/offline hardening only; no market-pool activation.
+
+Research boundary
+Reviewed official v2 Live Market Feed, Authentication/User Profile, Releases,
+official Python README, Dhan support capacity FAQ, and separate depth/order-update
+documentation. No documented account-wide active market-feed-session enumeration
+or atomic provider slot-reservation endpoint was found in those reviewed sources.
+This is a scoped finding, not proof that no private/provider interface exists.
+No authenticated profile/data/session request, exploratory provider endpoint,
+credential operation, extra live socket or account-setting change was performed.
+https://dhanhq.co/docs/v2/live-market-feed/
+https://dhanhq.co/docs/v2/authentication/#user-profile
+https://dhanhq.co/docs/v2/releases/
+https://github.com/dhan-oss/DhanHQ-py#market-feed-usage
+https://dhan.co/support/platforms/dhanhq-api/how-many-instruments-can-i-track-using-dhan-s-live-market-feed/
+
+What can establish occupancy
+A trusted, non-disruptive provider-originated current inventory/attestation must
+cover the entire relevant account/quota domain, every host/app/token that can
+consume those slots, unique session identities/count, observation time, and an
+account binding checked inside the trusted adapter. The provider must define
+which connection types share this quota. Do not assume that local443 connections,
+native UI sessions, 20/200-depth or order-update streams all have identical quotas.
+Alternatively, a verified exclusive gateway could maintain complete accounting
+ONLY if every opener in that quota domain is already governed by it, unmanaged
+openers are ruled out, and existing sessions are reconciled. No such gateway or
+provider inventory adapter is currently configured/proven here.
+A point-in-time snapshot alone cannot prevent another app opening a socket after
+it was observed. Opening/reserving/renewing/releasing must remain coordinated
+across every participant, or use an actual provider atomic allocation facility
+whose semantics are verified. This cooperative file mutex cannot enforce unknown
+remote applications. Setting verified:true/coordinated:true in JSON proves none
+of this; the internal callback is a trusted configuration boundary, never a UI/IPC
+payload. Receipt references/account hashes may be audited without storing tokens,
+credential-bearing URLs or client identity in public diagnostics.
+
+Evidence that does not establish free slots
+- Public5-socket/5000-ID limits: ceilings, not current allocation.
+- Profile dataPlan/tokenValidity: entitlement/authentication, no socket census.
+- Local PIDs/TCP count/one feed.live flag: local observations, not entire account.
+- Our lease journal alone: cooperative reservations, not all provider sessions.
+- Successful handshake or absence of805: no enumeration or reservation guarantee.
+- A stale/manual screenshot or an assertion that no other app is open: cannot
+  establish ongoing exclusive coordination without independently verified scope.
+Never probe spare capacity by opening trial sockets: above5 the oldest market-feed
+connection can be evicted with805, potentially disrupting the protected primary.
+Do not log out other clients, rotate/revoke credentials or change account settings.
+
+Fixed dormant-source behavior
+AccountSlotCoordinator now rechecks inventory freshness after acquiring the lock
+and reading the journal. Freshness must be strictly<30s, with finite clock values.
+Lease expiresAt is bounded by min(localTTL, observation+30s). Expired leases never
+renew, including a provider response that arrives after expiry. Renewal rechecks
+conservative provider count plus ALL active journal reservations, including self;
+above5 invalidates the local lease. Possible double counting can refuse a safe
+allocation; it must not undercount and evict primary. Deadline/lease fields and
+inventoryBefore are immutable to callers; only a successful internal renew updates
+the private deadline. Auto-renew interval is at most10s; delayed/hung evidence never
+extends an old lease. Expiry, dead PID or failed renew retains journal reservations
+until explicit socket-closure proof. A failed close retains slots for retry/review.
+Policy diagnostics keep totalAccountSockets:null for stale/future/local-only,
+uncoordinated, invalid or missing account evidence. A numeric total is prospective
+admission arithmetic from trusted evidence, not an acknowledgment of new sockets.
+The existing gate requires a protected primary reservation; a genuine zero count
+must never be changed to a fictional one merely to satisfy its schema.
+
+Capacity arithmetic; no policy change
+5000 distinct options+218underlyings=5218pool IDs, balanced2609/2609 on2pool sockets.
+Primary remains reserved1socket/full5000raw IDs. This design needs3bot sockets.
+Project soft budget=floor(rawGlobalBudget*0.9);10218combined reserved/planned IDs
+require at least11354raw IDs under THIS policy formula.11353fails/11354passes only
+the arithmetic test with fake verified evidence. These are illustrative software
+thresholds, not configured settings, available provider slots or a recommendation
+to raise limits. Current policy remains1bot socket/raw5000/soft4500, so it blocks.
+For2new sockets, verified prior accounted occupancy must be<=3 and all openings
+remain coordinated.100IDs/message and the existing global pool1message/s pacer
+are unchanged. The standard Full Packet includes5-level depth; this plan does not
+claim20/200-level depth capacity or validation.
+
+Live-controller boundary
+The existing DhanReadonlyPool class remains default-disabled and absent from the
+passive server/worker. Its live path requires explicit credentials/transport,
+current immutable listing plan, known eligible session, policy and an exclusive
+trusted account lease. Offline tests verify that authority loss stops ONLY new
+observer transports and keeps unclosed reservations; the primary is untouched.
+There is still no live worker/controller registration, account adapter/directory,
+eligible liquidity selector, accepted resource/primary-health baseline gate, or
+actual per-ID quote/OI/depth/candle/load evidence. Do not activate from passing
+unit tests or configuration booleans. Passive IPC has no activation command and
+must remain credential-free/network-denied.
+
+Runtime loading
+These dormant module corrections are installed on disk and tested offline.
+No ROOT/passive-child restart is performed by this batch. Existing root37276 /
+boot1794092203123 and passivechild27480 keep their previous loaded module cache;
+do not label the changed planner logic hot-loaded. Coordinator has no active
+production instance. New processes/tests load corrected source. A later permitted
+restart may load planner diagnostics, but cannot create account evidence or make
+the dormant market pool ready. Existing hourly/session restart rule remains.
+
+Market validation
+The8-Nov special NSE_FNO session remains14:20-15:40IST for data observation;
+strategy unsupported/WAIT, no-new14:00 and squareoff15:15 unchanged.
+https://nsearchives.nseindia.com/content/circulars/FAOP76940.pdf
+Current safe commands are localhost GET status/plan/manifest/census and the existing
+tools/market-session-readonly-probe.js. Its aggregate output includes other IDs and
+cannot certify5000stock options. No stage is scheduled by this batch.
+After all missing authority/controller/policy/resource gates are actually verified,
+stage1/10/100/1000/5000 with exact identity manifests, sent/received/fresh per-ID and
+per-shard counts, exchange/receipt ages, reconnect epochs, OI/depth provenance,
+finalized session-aligned candles, CPU/RSS/heap/event-loop and unchanged primary
+coverage. Stop only the new observer on805, stale authority, failed closure or
+primary/resource regression. Never advance partial evidence as live5000 proof.

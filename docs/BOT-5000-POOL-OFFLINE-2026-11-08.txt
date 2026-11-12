@@ -1,0 +1,62 @@
+Expiry-Friday-5x — 5,000 stock-option pool: Research → Action → Error → Solve → What next
+ચકાસણી: 2026-11-08T03:55:03.863505+05:30
+Outcome: IMPLEMENTED / INSTALLED DORMANT / OFFLINE VERIFIED. LIVE ACTIVATION BLOCKED.
+
+Research
+Dhan official docs user દીઠ5 sockets, socket દીઠ5000 instruments અને JSON message દીઠ100 IDs જણાવે છે.5થી વધુ થાય તો oldest socket805થી disconnect થઈ શકે છે. તેથી અજાણ્યા account connectionsને0 ગણ્યા નથી.
+Source: https://dhanhq.co/docs/v2/live-market-feed/
+User Profileના documented fields account/data-plan validity બતાવે છે; તે account-wide socket allocationનો પુરાવો નથી. કોઈ authenticated profile/token API call કર્યો નથી.
+Source: https://dhanhq.co/docs/v2/authentication/
+
+Action / implementation
+10 નવી additive files install કરી:5 modules (immutable plan, controller, guarded transport/pacer, cached CSV identity loader, cooperative filesystem slot coordinator),1 offline CLI,3 tests અને1 guide. server.js, live config, primary subscriptions અથવા warehouse/candle writers બદલ્યાં નથી. No new npm dependency. Existing19 source/config hashes unchanged; all10 installed hashes match. Sources backupમાં સાચવ્યાં.
+Primary shared feedને rehome/trim/unsubscribe કરતા નથી. Independent observerના2 વધારાના sockets; દરેકમાં4500 soft-ID ceiling.5000 distinct stock options +218 underlying IDs =5218, balanced2609+2609. Existing primary સહિત3 bot sockets જરૂરી થાય છે. Primary માટે full5000 raw-ID capacity reserve થાય છે, એટલે combined10218 reservationને conservative global project gate પણ ચકાસે છે. Simulationમાં botMax3/rawBudget15000 fixture વપરાયો; હાલની live settings botMax1/rawBudget5000 જ છે.
+Pool default enabledfalse છે. It is not imported/wired by server.js. Real start માટે current verified same-day master, known exchange session, permitted project capacity અને fresh exclusive ENTIRE_DHAN_ACCOUNT lease જરૂરી છે. Missing/unknown gatesમાં connection થતું નથી. Token supplier explicitly inject કરવો પડે; code.env વાંચતું કે token renew/create કરતું નથી. No order or REST fallback.
+
+Data and account safety
+- Stable immutable per-ID ownership અને master-linked NSE OPTSTK CE/PE/expiry/strike/lot; exact NSE_EQ underlying mapping. BSE/index options, duplicate IDs, expired/mismatched contracts reject થાય છે.
+- દરેક shardનું પોતાનું connectionId અને price/OI/depth provenance છે. Reconnect પર જૂના queued jobs/cache data fresh નથી ગણાતા.
+- Shared observer queue<=100 IDs/message,1 message/second. The5000 stage uses54 messages over54 simulated seconds. Existing primary/global manager untouched.
+- Packet path O(1) ownership અને short<=1500ms guard વાપરે છે; calendar/config reads controller/pre-connect પર થાય છે. Consumer callback failure બીજા listener અથવા binary frameને અટકાવતું નથી.
+- Cooperative account coordinator atomic create-new lock અને fsynced append-only lease journal વાપરે છે. Real two-process raceમાં એક જ grant મળ્યો. All unreleased slots count થાય છે, expired/dead owner હોવા છતાં; close proof પહેલાં release નથી. Timeout/uncertain release/corrupt state/dead mutexમાં fail closed. Lock metadata checked archive pathsમાં rename થાય છે; automatic deletion/takeover નથી. Production account evidence/shared directory હજી configured નથી; local file coordinator એકલો બીજા uncoordinated appsને શોધી શકતો નથી.
+
+Error / Solve / tests
+9/9 installed focused suites PASS. નવી suites: pool169, CLI19, slot-coordinator30 checks. Existing fake Dhan feed22, manager27, config118, calendar48, readiness13 અને field-quality regressions પણ pass. આ full repository npm test નથી.
+Runtime activation નથી: testsમાં fake inventory/lease, EventEmitter sockets અને simulated binary price/OI/depth/LTT છે. Native TCP attempts CLI testમાં forbidden હતા. Existing legacy feed regression localhost fake server વાપરે છે; કોઈ real Dhan market socket/new provider request/order નથી.
+Reviewમાં packet hot-pathના repeated calendar/config reads અને unsafe stale-lock takeoverની શક્યતા દૂર કરી. Test counters packet processing વખતે policy/calendar reads વધતા નથી તે સાબિત કરે છે. Cancellation, token-wait stop, provider805, partial construction, foreign shard, one-shard reconnect, close timeout, release retry અને concurrent authority claims ચકાસ્યાં.
+Installed CLIનો પ્રથમ report-write જૂના test guardના folder restrictionથી block થયો; permitted workspace directory માટે guard copy સુધારી actual CLI ફરી pass કર્યો. Production writes/credentials/external HTTP guard ચાલુ જ રહ્યો; original failure log preserved. કોઈ bot setting બદલાઈ નથી.
+
+Actual cached identities, OFFLINE simulated replay
+Master6-Nov15:45IST, SHA256 6f19feb4abd513843eaf2f139a27f17ccb660233f95ad385d11aa92c322a010d.
+Current listing freshness UNVERIFIED. Descriptor IDs/expiry/strike/lot cached master સાથે match થયા; prices/OI/depth/trade times generated છે.
+    1 options + 218 underlying = 219 IDs; shards [219]; messages 4
+   10 options + 218 underlying = 228 IDs; shards [228]; messages 4
+  100 options + 218 underlying = 318 IDs; shards [318]; messages 4
+ 1000 options + 218 underlying = 1218 IDs; shards [1218]; messages 13
+ 5000 options + 218 underlying = 5218 IDs; shards [2609, 2609]; messages 54
+All5218 generated current-connection packets decode/route/census થયા; simulated fresh totals5218, OI/depth5000. આ live reception, liquidity, throughput, candle completeness કે live5000 capacityનો પુરાવો નથી. Deterministic fixture selector ATM/liquidity/trading selection નથી.
+Standalone CSV parsing/RSS timings JSONમાં છે; તે primaryના incremental load અથવા market-open performance benchmark નથી.
+
+Verified existing runtime
+PID32068, bootId1794087720131 (03:12:00.131IST), uptime2584sec, healthok. આ taskએ restart કર્યો નથી અને running processએ pool activate કર્યો નથી. Sourceમાં server wiring absent છે.
+TRADE_MODEpaper, execution disabled/papertrue/liveOrdersPossiblefalse. Subscription dryRuntrue. Ami disabled; actual signals/panel503. Helpers35972/35316/21500/21480 અને backfill36480 preserved.
+Raw getter still active: DOWNLOADING, cursor1663/428370, bars5,585,285, failed0. Download/coverage હજી અધૂરી છે.
+Ordinary restart restriction unchanged: earliest next04:12:00.131IST; no restart task scheduled.
+
+What next / concrete blockers
+1. Current project admission: PROJECT_SOCKET_BUDGET + PROJECT_GLOBAL_ID_BUDGET. Config1 socket/raw5000ને વધારવાનો નિર્ણય આ taskએ લીધો નથી. Old90% rule preserved; existing primaryને capacity ગુમાવવી ન પડે તે માટે full reservation છે.
+2. ACCOUNT_INVENTORY_UNVERIFIED: provider/account-wide other socket occupancy અને all-client coordinationનો trusted current proof ઉપલબ્ધ નથી. Cooperative coordinator implemented છે, પરંતુ actual trusted inventory-provider/shared account authority configured નથી. Uncoordinated app સામે optimistic connection ખોલવું primaryને805થી કાઢી શકે છે.
+3. CURRENT_MASTER_UNVERIFIED: today's eligible authoritative listing/feed identity/live census જરૂરી છે. Cached fixtureને live universe તરીકે વાપરવું નહીં.
+4. Server/IPC/readiness integration, supervised separate process/resource limits અને actual staged market acceptance બાકી છે. Default dormant હોવાથી આજના data pathને અસર નથી. Interface .status(), .snapshot(key), .census({includeIds:true}) તૈયાર છે; existing scanner/warehouse/strategy આપમેળે તેને consume કરતા નથી.
+5. live-readonly-plan.json તૈયાર છે, executed/scheduled નથી. Current calendar ચકાસ્યા પછી future1→10→100→1000→5000 stagesમાં exact IDs, received/fresh/quiet missing IDs, own-shard connection, primary health/resource baseline અને confirmed-close/lease release માપવા. Special-session strategy WAIT અને regular cutoffs unchanged. Present8-Nov FNO14:20–15:40ISTમાં actual live test હજી થયો નથી.
+
+Reproduce OFFLINE only from bot root, with new output file:
+node tools/dhan-pool-offline.js --day 2026-11-08 --out pool-offline-UNIQUE.json
+
+Evidence / deliverables
+docs/DHAN-READONLY-POOL-2026-11-08.txt (API/design guide)
+backups/codex-dhan-pool-offline-20261108/installed-sources/ (exact installed code)
+installed-checks.json, installed-*.log, installed-cached-replay-final.json
+runtime-verification.json, existing-source-baseline.json, manifest.json
+live-readonly-plan.json, release-evidence.json
+No order, credential change, live pool activation, live budget change or scheduled future task.

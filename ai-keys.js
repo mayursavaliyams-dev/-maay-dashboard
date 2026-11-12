@@ -207,7 +207,18 @@ function keyCheck(prov, key) {
     req.on('error', (e) => resolve({ status: 'FAIL', detail: String((e && e.code) || e).slice(0, 40) }));
     req.end();
   });
-  if (prov === 'anthropic') return t('api.anthropic.com', '/v1/models', { 'x-api-key': key, 'anthropic-version': '2023-06-01' });
+  if (prov === 'anthropic') {
+    let h = 'api.anthropic.com', p = '/v1/models';
+    try { const b = (process.env.ANTHROPIC_BASE_URL || '').trim(); if (b) { const u = new URL(b); if (u.protocol === 'https:') { h = u.host; p = u.pathname.replace(/\/+$/, '') + '/v1/models'; } } } catch (_) { /* default */ }
+    /* A gateway's /v1/models is public (Opus Code docs: "No key required"), so a 200 there proves
+       nothing about the key. Say so instead of reporting a false OK. */
+    if (h !== 'api.anthropic.com') {
+      return t(h, p, {}).then((r) => (r.status === 'OK'
+        ? { status: 'UNVERIFIED', detail: `gateway ${h} reachable; its model list needs no key, so the key itself is not verified here` }
+        : r));
+    }
+    return t(h, p, { 'x-api-key': key, 'anthropic-version': '2023-06-01' });
+  }
   if (prov === 'openai') return t('api.openai.com', '/v1/models', { Authorization: `Bearer ${key}` });
   if (prov === 'gemini') return t('generativelanguage.googleapis.com', `/v1beta/models?key=${encodeURIComponent(key)}`, {});
   return Promise.resolve({ status: 'UNVERIFIED', detail: 'unknown provider' });

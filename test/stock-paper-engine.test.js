@@ -117,5 +117,16 @@ try {
     const dir=path.join(TMP,'bad-shape');fs.mkdirSync(dir);const raw=JSON.stringify({version:1,orders:[],positions:[{id:'fake',contract:contract()}],closed:[],requests:{}});fs.writeFileSync(path.join(dir,'state.json'),raw);const w=world({dir});
     check(w.order().code==='PERSISTENCE_BLOCKED'&&fs.readFileSync(path.join(dir,'state.json'),'utf8')===raw,'parseable but malformed persisted position fails closed');
   }
+  {
+    const raw={yearCovered:true,special:false,openMin:555,closeMin:940,inMarketHours:true,status:'MARKET_OPEN',istMins:600};
+    for(const change of [{special:true},{inMarketHours:false},{yearCovered:false}]) {
+      const w=world({calendar:{yearCovered:()=>true,isTradingDay:()=>true,sessionAt:()=>({...raw,...change})}});
+      check(w.order().code==='ENTRY_SESSION','unvalidated special/closed/unknown exchange session cannot fill during configured entry hours');
+      check(w.E.state().positions.length===0&&w.gate.status().openGated.length===0,'session refusal does not reserve shared risk');
+    }
+    const w=world({calendar:{yearCovered:()=>true,isTradingDay:()=>true,sessionAt:()=>({...raw,istMins:935})}});
+    w.set({time:at('15:35')});const s=w.E.state().session;
+    check(s.exchangeOpen===true&&s.open===false&&s.close===930,'extended FNO hours do not extend paper strategy close');
+  }
   console.log(`stock-paper-engine: ${n} assertions passed`);
 }finally{const root=path.resolve(os.tmpdir())+path.sep;if(!path.resolve(TMP).startsWith(root))throw Error('unsafe temp cleanup');fs.rmSync(TMP,{recursive:true,force:true});}

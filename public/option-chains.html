@@ -85,6 +85,9 @@
     .chain td.k{text-align:center;font-weight:900;background:var(--panel2)}
     .chain tr.atm td{background:color-mix(in srgb, var(--blue) 12%, transparent)}
     .chain th{cursor:default}
+    .stock-greeks .kv{overflow-wrap:anywhere}
+    .stock-greeks .greek-table{min-width:740px}
+    .stock-greeks .greek-table th.k{position:static;text-align:center;font-size:inherit;color:var(--text)}
     /* table + news side by side. Owner rule 2026-10-12 (docs/233 "full-page scroll"): neither pane scrolls inside
        itself any more — both show at full length, the page scrolls, and the table header and the news heading stick
        under the fixed top bar. */
@@ -225,6 +228,7 @@
   </div>
 
 <script src="/js/links.js"></script>
+<script src="/js/stock-option-greeks-view.js?v=20261108a"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -565,7 +569,7 @@
       /* The stock name is a way out of this page, not just a label. Until
          2026-09-18 this table linked to nothing at all: you could see that
          ITC's chain had moved and had no route to the signals on it. */
-      case 'symbol': return `<td class="l sym"><a class="xlink" href="/ami-signals.html?underlying=${encodeURIComponent(r.symbol)}" title="AmiBroker signals on ${esc(r.symbol)}">${esc(r.symbol)}</a>${r.ban ? '<span class="tag ban">BAN</span>' : ''}${r.meeting ? `<span class="tag mt" title="${esc(r.meeting.kind || '')}">BM ${esc(String(r.meeting.date).slice(5))}</span>` : ''}</td>`;
+      case 'symbol': return `<td class="l sym"><a class="xlink" href="${document.documentElement.getAttribute('data-ami-enabled') === 'true' ? '/ami-signals.html?underlying=' : '/stock.html?q='}${encodeURIComponent(r.symbol)}" title="${document.documentElement.getAttribute('data-ami-enabled') === 'true' ? 'AmiBroker signals on ' : 'Stock view: '}${esc(r.symbol)}">${esc(r.symbol)}</a>${r.ban ? '<span class="tag ban">BAN</span>' : ''}${r.meeting ? `<span class="tag mt" title="${esc(r.meeting.kind || '')}">BM ${esc(String(r.meeting.date).slice(5))}</span>` : ''}</td>`;
       case 'spot': case 'atmStrike': case 'ce': case 'pe': case 'straddlePct': case 'atmIv': case 'pcrOi': case 'ceSpreadPct': return `<td>${dash(r[k])}</td>`;
       case 'dte': return `<td>${dash(r.dte, 0)}</td>`;
       case 'openCe': return `<td class="${isBig(so.ce) ? 'big' : ''}"${why}>${sgn(so.ce)}${mark}</td>`;
@@ -759,7 +763,9 @@
     if (sec > 0) TIMER = setInterval(() => { if (!document.hidden) load(); }, sec * 1000);
   }
 
+  let chainRequest = 0;
   async function openChain(sym) {
+    const request = ++chainRequest;
     const w = W();
     $('dtitle').textContent = w.chainTitle(sym);
     $('dwho').textContent = w.loading;
@@ -778,6 +784,7 @@
     if (window.AGChart) window.__agc = AGChart.mount($('agcBox'), sym, { height: 360 });
     try {
       const c = await (await fetch(`/api/stock-options/chain?s=${encodeURIComponent(sym)}`, { cache: 'no-store' })).json();
+      if (request !== chainRequest) return;
       const newsHtml = chainNews(sym, c);
       if (!c.ok) {
         $('dwho').textContent = c.reason === 'NOT_SWEPT' ? w.chainNotSwept : w.chainFailed;
@@ -805,10 +812,11 @@
           + `<td>${hlv(s.hl && s.hl.pe, false)}</td><td>${hlv(s.hl && s.hl.pe, true)}</td>`
           + `<td>${dash(s.pe.ltp)}${s.pe.cost ? `<div class="mu" style="font-size:.66rem">${rs(s.pe.cost)}</div>` : ''}</td><td>${dash(s.pe.iv)}</td><td>${q(s.pe)}${tag(s.pe)}</td><td>${big(s.pe.vol)}</td><td>${big(s.pe.oiChg)}</td><td>${big(s.pe.oi)}</td></tr>`).join('')
         + `</tbody></table><div class="legend">${esc(w.chainLegend)} ${esc(c.hlNote || '')} ${esc(c.xNote || '')}</div>`
+        + (window.agStockGreeks ? window.agStockGreeks.render(c, OPT.lang) : '')
         + newsHtml
         + `<div class="dsec" id="hist"><div class="ni mu">${esc(w.histLoad)}</div></div>`);
       loadHistory(sym);
-    } catch (e) { $('dwho').textContent = e.message; }
+    } catch (e) { if (request === chainRequest) $('dwho').textContent = e.message; }
   }
   function timingHtml(c) {
     const w = W(), t = c.timing || {}, reads = c.reads || [], p = c.sincePrevRead || {};
@@ -884,7 +892,7 @@
       box.innerHTML = `<div class="ni" style="color:var(--loss)">${esc(W().histFail(e.message))}</div>`;
     }
   }
-  function closeChain() { $('scrim').hidden = true; $('detail').hidden = true; }
+  function closeChain() { chainRequest++; $('scrim').hidden = true; $('detail').hidden = true; }
 
   function applySetting() {
     OPT = { lang: $('optLang').value, cols: $('optCols').value, refresh: Number($('optRefresh').value),

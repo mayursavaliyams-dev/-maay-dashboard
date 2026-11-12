@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dhan Live Options | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  /* Page-local layout only; colours come from tokens.css. */
+  body { background: var(--bg); color: var(--text); margin: 0; }
+  .dlp-top {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 16px; border-bottom: 1px solid var(--panel2);
+    background: var(--panel); position: sticky; top: 0; z-index: 2;
+  }
+  .dlp-top .logo { font-weight: 800; color: var(--amber); letter-spacing: 2px; }
+  .dlp-top h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .dlp-top .grow { flex: 1; }
+  .dlp-badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    padding: 3px 9px; border-radius: 4px;
+    color: #04110f; background: var(--green);
+  }
+  .dlp-badge.off { color: var(--text); background: var(--panel2); }
+  .dlp-state { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.err { background: var(--red); }
+  .dot.warn { background: var(--amber); }
+
+  .dlp-quote {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    padding: 8px 16px; background: var(--panel2); border-bottom: 1px solid var(--panel);
+  }
+  .dlp-quote .label { font-size: 12px; color: var(--muted); margin-right: 8px; }
+  .dlp-quote .spot { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dlp-quote .mkt { font-size: 12px; color: var(--amber); font-weight: 600; }
+  .dlp-quote select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--panel2);
+    padding: 4px 8px; border-radius: 4px; font-size: 13px;
+  }
+  .dlp-quote .ctl { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+
+  .dlp-grid {
+    display: grid; gap: 1px; background: var(--panel);
+    grid-template-columns: 1.5fr 1fr;
+    /* 4 rows: 1 chart+ladder (fr) · 2 metrics (auto) · 3 trace (auto, capped) · 4 chain (fr).
+       The chart row has a pixel floor so the canvas never collapses to height 0. */
+    grid-template-rows: minmax(240px, 1.2fr) auto auto minmax(0, 1fr);
+    height: calc(100vh - 130px);
+  }
+  .dlp-panel { background: var(--panel); padding: 12px 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .dlp-panel h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  .dlp-panel h2 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  #dlpChart { flex: 1; min-height: 0; width: 100%; }
+  #dlpChartPanel   { grid-column: 1; grid-row: 1; }
+  #dlpLadderPanel  { grid-column: 2; grid-row: 1; overflow: auto; }
+  #dlpMetricsPanel { grid-column: 1 / 3; grid-row: 2; }
+  #dlpTracePanel   { grid-column: 1 / 3; grid-row: 3; }
+  #dlpChainPanel   { grid-column: 1 / 3; grid-row: 4; }
+
+  .dlp-ema-readout {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    padding: 6px 2px; font-size: 12px; font-variant-numeric: tabular-nums;
+  }
+  .dlp-ema-readout .ev { color: var(--text); }
+  .dlp-ema-readout .ev b { font-weight: 700; margin-right: 4px; }
+  .dlp-ema-readout .ev.muted { color: var(--muted); }
+  .dlp-ema-readout .trend { color: var(--amber); font-weight: 600; }
+
+  .dlp-tracepanel { max-height: 220px; }
+  table.dlp-trace { border-collapse: collapse; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
+  table.dlp-trace th, table.dlp-trace td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--panel2); white-space: nowrap; }
+  table.dlp-trace th { color: var(--muted); position: sticky; top: 0; background: var(--panel2); }
+  table.dlp-trace td.muted { color: var(--muted); }
+  table.dlp-trace .l { display: inline-block; width: 70px; }
+
+  .dlp-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--panel2); }
+  .dlp-metric { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; background: var(--panel); }
+  .dlp-metric .k { font-size: 11px; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+  .dlp-metric .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .dlp-chain-wrap { overflow: auto; min-height: 0; flex: 1; }
+  table.dlp-chain { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.dlp-chain th, table.dlp-chain td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--panel2); }
+  table.dlp-chain thead th { color: var(--muted); position: sticky; top: 0; background: var(--panel2); }
+  table.dlp-chain td.strike, table.dlp-chain th.strike { text-align: center; font-weight: 700; color: var(--text); }
+  table.dlp-chain tr.atm td { background: var(--amber-dim); }
+  table.dlp-chain tr.atm td.strike { color: var(--amber); }
+  td.up { color: var(--green); } td.down { color: var(--red); }
+
+  .dlp-ladder { overflow: auto; }
+  .dlp-ladder svg { display: block; width: 100%; height: auto; }
+  /* Intraday 15m underlying strip drawn behind/above the OI ladder rows. */
+  .dlp-ladder-intra { overflow: hidden; position: relative; }
+  .dlp-ladder-intra svg { display: block; width: 100%; height: auto; }
+  .intra-up { fill: var(--green); opacity: .85; }
+  .intra-dn { fill: var(--red); opacity: .85; }
+  .intra-line { stroke: var(--amber); stroke-width: 1; }
+  .intra-axis { stroke: var(--panel-3); }
+  .intra-lbl { fill: var(--muted); font-size: 9px; font-family: monospace; }
+  .intra-cap { fill: var(--muted); font-size: 9px; }
+  .dlp-ladder-intra-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  /* OI bars coloured by position vs spot: above spot = green (resistance),
+     below spot = red (support). — "UNGAR HARYA NICHU RED" */
+  .oi-above { fill: var(--green); opacity: .9; }
+  .oi-below { fill: var(--red); opacity: .9; }
+  .oi-above.atm, .oi-below.atm { stroke: var(--amber); stroke-width: 1.5; }
+  .oi-val { font-size: 10px; fill: var(--muted); font-family: monospace; }
+  .oi-val.above { fill: var(--green); } .oi-val.below { fill: var(--red); }
+  .oi-val.ltp { font-weight: 700; }
+  .oi-spotline { stroke: var(--amber); stroke-width: 1; stroke-dasharray: 4 3; opacity: .9; }
+  .oi-spotlbl { fill: var(--amber); font-size: 10px; font-weight: 700; }
+  .oi-strike { font-size: 11px; font-weight: 700; fill: var(--text); font-family: monospace; }
+  .oi-strike.atm { fill: var(--amber); }
+  .oi-head { font-size: 10px; fill: var(--muted); letter-spacing: 1px; }
+  .oi-head.strike { fill: var(--amber); }
+  .oi-axis { stroke: var(--panel2); }
+  .oi-cap { font-size: 10px; fill: var(--muted); }
+
+  .dlp-foot {
+    padding: 6px 16px; font-size: 11px; color: var(--muted);
+    border-top: 1px solid var(--panel); background: var(--panel);
+  }
+  .dlp-foot code { color: var(--amber); }
+</style>
+</head>
+<body>
+  <header class="dlp-top">
+    <span class="logo">Dhan</span>
+    <h1><span id="dlpInst">NIFTY</span> · Live Options — OI Ladder + intraday</h1>
+    <div class="grow"></div>
+    <span id="dlpBadge" class="dlp-badge off">LIVE · DHAN</span>
+    <span id="dlpState" class="dlp-state"><span class="dot warn"></span>waiting…</span>
+  </header>
+
+  <section class="dlp-quote">
+    <div>
+      <span class="label">LTP</span><span id="dlpSpot" class="spot">—</span>
+      <span id="dlpMkt" class="mkt"></span>
+    </div>
+    <label class="ctl">Instrument
+      <select id="dlpInstSel">
+        <option value="NIFTY">NIFTY</option>
+        <option value="BANKNIFTY">BANKNIFTY</option>
+      </select>
+    </label>
+    <label class="ctl">Intraday TF
+      <select id="dlpTf">
+        <option value="1">1m</option>
+        <option value="5">5m</option>
+        <option value="15" selected>15m</option>
+        <option value="30">30m</option>
+        <option value="60">60m</option>
+      </select>
+    </label>
+    <label class="ctl">View
+      <select id="dlpView">
+        <option value="candles" selected>candles + EMAs</option>
+        <option value="overlay">N-day intraday</option>
+      </select>
+    </label>
+    <label class="ctl">Overlay days
+      <select id="dlpODays" disabled>
+        <option value="4">4-day</option>
+        <option value="5" selected>5-day</option>
+        <option value="10">10-day</option>
+      </select>
+    </label>
+    <label class="ctl">Chain refresh
+      <select id="dlpRefresh">
+        <option value="5000">5s</option>
+        <option value="15000" selected>15s</option>
+        <option value="60000">60s</option>
+      </select>
+    </label>
+  </section>
+
+  <main class="dlp-grid">
+    <section class="dlp-panel" id="dlpChartPanel">
+      <h2 id="dlpChartTitle">Intraday candles <small>Dhan + EMA 9/21/50/200/500</small></h2>
+      <div id="dlpChart"></div>
+      <div id="dlpEmaVals" class="dlp-ema-readout"></div>
+    </section>
+
+    <section class="dlp-panel" id="dlpLadderPanel">
+      <h2>OI Ladder <small>live · 15m underlying behind put/call OI</small></h2>
+      <div id="dlpLadderIntra" class="dlp-ladder-intra"></div>
+      <div id="dlpLadder" class="dlp-ladder"></div>
+      <div id="dlpLadderIntraMeta" class="dlp-ladder-intra-meta"></div>
+    </section>
+
+    <section class="dlp-panel dlp-tracepanel" id="dlpTracePanel">
+      <h2>Trace <small id="dlpTraceMeta">EMA 9/21/50/200/500 + N-day overlay · latest polls</small></h2>
+      <table class="dlp-trace">
+        <thead><tr><th>time</th><th>inst·tf</th><th>bars</th><th>EMA / day detail</th><th>200 trend</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="dlp-panel" id="dlpMetricsPanel">
+      <div class="dlp-metrics">
+        <div class="dlp-metric"><span class="k">PCR (OI)</span><span id="dlpPcr" class="v">—</span></div>
+        <div class="dlp-metric"><span class="k">Max Pain</span><span id="dlpMaxpain" class="v">—</span></div>
+        <div class="dlp-metric"><span class="k">Put OI</span><span id="dlpPutoi" class="v">—</span></div>
+        <div class="dlp-metric"><span class="k">Call OI</span><span id="dlpCalloi" class="v">—</span></div>
+      </div>
+    </section>
+
+    <section class="dlp-panel" id="dlpChainPanel">
+      <h2>Option Chain <small id="dlpChainMeta">loading…</small></h2>
+      <div id="dlpChain" class="dlp-chain-wrap"></div>
+    </section>
+  </main>
+
+  <footer class="dlp-foot">
+    Source: Dhan API, served by this server (same origin) · chain age <span id="dlpChainAge">—</span> ·
+    read-only — this page places no orders and writes nothing.
+  </footer>
+
+  <script src="/js/lightweight-charts.js"></script>
+  <script src="/js/dhan-live-options.js"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

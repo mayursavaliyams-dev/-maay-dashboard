@@ -1,0 +1,4414 @@
+{
+  "startedAt": "2026-11-08T20:29:36.699Z",
+  "planned": 8,
+  "sent": 8,
+  "completed": 8,
+  "results": [
+    {
+      "symbol": "ADANIENT",
+      "type": "CE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "25",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "CALL",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 727,
+      "rawBranchBars": 770,
+      "droppedOutsideWindow": 385,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    },
+    {
+      "symbol": "ADANIENT",
+      "type": "PE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "25",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "PUT",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 2362,
+      "rawBranchBars": 770,
+      "droppedOutsideWindow": 385,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "type": "CE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "16669",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "CALL",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 2468,
+      "rawBranchBars": 768,
+      "droppedOutsideWindow": 383,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "type": "PE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "16669",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "PUT",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 2481,
+      "rawBranchBars": 770,
+      "droppedOutsideWindow": 385,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    },
+    {
+      "symbol": "HDFCBANK",
+      "type": "CE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "1333",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "CALL",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 2373,
+      "rawBranchBars": 770,
+      "droppedOutsideWindow": 385,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    },
+    {
+      "symbol": "HDFCBANK",
+      "type": "PE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "1333",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "PUT",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 2550,
+      "rawBranchBars": 770,
+      "droppedOutsideWindow": 385,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    },
+    {
+      "symbol": "INFY",
+      "type": "CE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "1594",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "CALL",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 2477,
+      "rawBranchBars": 770,
+      "droppedOutsideWindow": 385,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    },
+    {
+      "symbol": "INFY",
+      "type": "PE",
+      "date": "2026-10-06",
+      "offset": 0,
+      "body": {
+        "securityId": "1594",
+        "interval": "1",
+        "fromDate": "2026-10-06",
+        "toDate": "2026-10-07",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiryFlag": "MONTH",
+        "expiryCode": 1,
+        "strike": "ATM",
+        "drvOptionType": "PUT",
+        "requiredData": [
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "oi",
+          "iv",
+          "spot",
+          "strike"
+        ]
+      },
+      "httpStatus": 200,
+      "ms": 2462,
+      "rawBranchBars": 770,
+      "droppedOutsideWindow": 385,
+      "cacheQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "freshQA": {
+        "bars": 385,
+        "misalignedFields": 0,
+        "duplicateTimestamps": 0,
+        "unorderedTimestamps": 0,
+        "nonMinute": 0,
+        "outsideDay": 0,
+        "outsideRegular0915to1529": 10,
+        "internalMissingMinutes": 0,
+        "missingRegularMinutes": 0,
+        "invalidOHLC": 0,
+        "invalidStrike": 0,
+        "first": "09:15",
+        "last": "15:39"
+      },
+      "comparison": {
+        "cacheBars": 385,
+        "freshBars": 385,
+        "commonTimestamps": 385,
+        "missingFresh": 0,
+        "extraFresh": 0,
+        "exactOHLC": 385,
+        "tolerantOHLC": 385,
+        "exactAllNine": 385,
+        "exactStrike": 385,
+        "exactFields": {
+          "o": 385,
+          "h": 385,
+          "l": 385,
+          "c": 385,
+          "v": 385,
+          "oi": 385,
+          "iv": 385,
+          "spot": 385,
+          "strike": 385
+        },
+        "maxAbsDifference": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "nullMismatch": {
+          "o": 0,
+          "h": 0,
+          "l": 0,
+          "c": 0,
+          "v": 0,
+          "oi": 0,
+          "iv": 0,
+          "spot": 0,
+          "strike": 0
+        },
+        "firstMismatchExamples": [],
+        "pctOHLCOfCommon": 100,
+        "pctOHLCOfCache": 100,
+        "pctAllNineOfCommon": 100
+      }
+    }
+  ],
+  "stopped": null,
+  "budgetBefore": {
+    "day": "2026-11-09",
+    "total": 2087,
+    "tools": {
+      "used": 0,
+      "share": 20000,
+      "remaining": 20000,
+      "pct": 0,
+      "over": false,
+      "window": null,
+      "enforced": true
+    }
+  },
+  "authPolicy": "Existing stored credential route only; no mint/refresh/account probes; process network fence; no credentials exposed",
+  "rawPayloadPolicy": "Only numerical market arrays and null values preserved, no headers or arbitrary strings",
+  "finishedAt": "2026-11-08T20:29:54.692Z",
+  "networkLog": [
+    {
+      "number": 1,
+      "at": "2026-11-08T20:29:36.719Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    },
+    {
+      "number": 2,
+      "at": "2026-11-08T20:29:39.247Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    },
+    {
+      "number": 3,
+      "at": "2026-11-08T20:29:41.757Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    },
+    {
+      "number": 4,
+      "at": "2026-11-08T20:29:44.303Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    },
+    {
+      "number": 5,
+      "at": "2026-11-08T20:29:46.870Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    },
+    {
+      "number": 6,
+      "at": "2026-11-08T20:29:49.421Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    },
+    {
+      "number": 7,
+      "at": "2026-11-08T20:29:51.941Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    },
+    {
+      "number": 8,
+      "at": "2026-11-08T20:29:54.499Z",
+      "endpoint": "/v2/charts/rollingoption",
+      "status": 200
+    }
+  ],
+  "sourceAndCacheUnchanged": [
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_EQ_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_EQ_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_EQ_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_EQ_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-06_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "unchanged": true
+    },
+    {
+      "file": "tools/phase4-dhan.js",
+      "unchanged": true
+    },
+    {
+      "file": "tools/stock-paper-backfill.js",
+      "unchanged": true
+    },
+    {
+      "file": "dhan-auth.js",
+      "unchanged": true
+    },
+    {
+      "file": "dhan-history.js",
+      "unchanged": true
+    },
+    {
+      "file": "dhan-rate.js",
+      "unchanged": true
+    },
+    {
+      "file": "api-calls.js",
+      "unchanged": true
+    },
+    {
+      "file": "config/api-calls.json",
+      "unchanged": true
+    },
+    {
+      "file": "server.js",
+      "unchanged": true
+    },
+    {
+      "file": "config/ami-integration.json",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/manifest.json",
+      "unchanged": true
+    },
+    {
+      "file": "bt-data/stock-paper-1m-20261020/status.json",
+      "unchanged": true
+    }
+  ],
+  "budgetAfter": {
+    "day": "2026-11-09",
+    "total": 2096,
+    "tools": {
+      "used": 8,
+      "share": 20000,
+      "remaining": 19992,
+      "pct": 0,
+      "over": false,
+      "window": null,
+      "enforced": true
+    }
+  },
+  "aggregate": {
+    "cacheBars": 3080,
+    "freshBars": 3080,
+    "rawBranchBars": 6158,
+    "droppedOutsideWindow": 3078,
+    "commonTimestamps": 3080,
+    "missingFresh": 0,
+    "extraFresh": 0,
+    "exactOHLC": 3080,
+    "tolerantOHLC": 3080,
+    "exactAllNine": 3080,
+    "exactStrike": 3080,
+    "pctExactOHLCCommon": 100,
+    "pctExactOHLCCache": 100,
+    "pctExactAllNineCommon": 100
+  }
+}

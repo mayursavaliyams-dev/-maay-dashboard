@@ -1,0 +1,37 @@
+Expiry-Friday-5x — Current master + passive pool IPC
+ચકાસણી: 2026-11-08T04:34:25.562443+05:30 (IST)
+
+Research
+Dhanના official public instrument masterને 8-Nov 04:03:02 ISTએ એક વાર download કર્યો. Publication Last-Modified 7-Nov 08:20:07 IST છે; આજે પ્રકાશિત થયો એવો દાવો નથી. 37,398,199 bytesનું SHA256/schema ચકાસ્યું: 75,520 NSE stock-option contracts અને 218 underlying links. જૂના snapshot સામે +1,109 / -288; common IDsની identityમાં ફેરફાર 0. આ listing snapshotની ચકાસણી છે; live price, liquidity અથવા orderabilityની સાબિતી નથી.
+Source: https://dhanhq.co/docs/v2/instruments/
+CSV: https://images.dhan.co/api-data/api-scrip-master-detailed.csv
+New SHA256: 8f57811a7f39aef8c7fdb8bbc45b7d750605f77939875f7a24fe1d7498df8a66
+Primary SHA256: 6f19feb4abd513843eaf2f139a27f17ccb660233f95ad385d11aa92c322a010d
+જૂનો primary CSV અને ચાલુ subscriptions બદલ્યાં નથી. કાઢાયેલા288 IDs હાલ primaryમાં subscribed છે કે નહીં તે અલગથી ચકાસવાનું બાકી છે; automatic trimming કર્યું નથી.
+
+Action
+server.js અને bot-readiness.jsમાં મર્યાદિત integration; નવા catalog/protocol/IPC/worker/routes/tests/doc ઉમેર્યાં. અલગ public snapshot અને receipt data/dhan-pool/catalogમાં છે. GET-only status/plan/manifest/census APIs ચાલુ છે. Worker પાસે credentials નથી, application-level network denial છે અને live pool/transport construct થતું નથી. Account inventory UNVERIFIED છે; subscribed/received/fresh counts null છે.
+5,000 options +218 underlyings =5,218 IDsનો deterministic plan, shards2,609/2,609. આ identity plan છે; ATM/liquidity/trading selection નથી. Primary overall readiness/coverageને pool status બદલતું નથી.
+API: /api/dhan-pool/status | /api/dhan-pool/plan?stage=5000 | /api/dhan-pool/manifest?stage=5000&offset=0&limit=100 | /api/dhan-pool/census
+
+Error investigation / Solve
+Corrupt/stale receipt, SHA/size mismatch, forbidden command, timeout, child exit, bad handshake અને backpressure માટે failure tests પાસ. Invalid plan પર503; invalid stage400; start endpoint404. Worker failureમાં held pool status clear થાય છે અને primary ચાલુ રહે છે; GET દ્વારા auto-restart/activation થતું નથી. Unknown live countsને zero બનાવી બતાવતાં નથી.
+Candidate અને installed9/9 focused suites PASS; નવા IPC67 checks, dormant pool169, Dhan feed22, calendar48, warehouse45, readiness13 તથા wiring/UI/quality checks. Syntax8/8 PASS. Testsમાં real provider sockets/orders0; fake packet replayને live test ગણ્યું નથી.
+Full37.4MB catalog credential-free childમાં parse થયું;5,218-ID plan+manifest verify, child cleanly exited. એક cold run741ms/RSS239,484,928bytes; આ live-load benchmark નથી. V8 old-space384MiB છે, absolute OS memory cap નથી.
+
+Verified runtime
+Hourly/session rule પછી એક controlled root restart:04:26:43.123 IST, PID37276, bootId1794092203123. Passive child PID27480નું parent37276 અને fixed worker script verified.04:31:57 આસપાસ uptime314sec; same root/worker healthy, worker TCP/UDP endpoints0, credentials absent. Post-restart20/20 અને stability12/12 checks PASS.39 source/config/catalog hashes match; primary/config/cutoffs preserved.
+Helpers mirror35972/capture35316/derive21500/API21480/backfill36480 preserved. Raw/static backfill getter matched; બાદમાં cursor1728/428370, bars5,745,441, failed3. Backfill હજી અધૂરું છે; recorded3 failures આ IPC કામમાં resolve કર્યાં નથી.
+Execution disabled, paper mode, liveOrdersPossible:false, subscription dryRun:true, Ami disabled/actual APIs503. New live market pool activated:false. આ કામથી orders0, authenticated broker requests0; existing independent backfill worker તેના અગાઉના કામમાં ચાલુ રહ્યો.
+Next ordinary ROOT restart earliest05:26:43.123 IST. હવે બીજો restart અથવા future task scheduled નથી.
+
+What next / આગળનું પગલું
+8-Nov NSE F&O continuous14:20–15:40 ISTમાં existing GET-only probeથી actual held feed/candle freshness observe કરવાની યોજના તૈયાર છે. હાલ probe SKIPPED_MARKET_CLOSED, live samples0. Special session strategy unsupported/WAIT;14:00 no-new અને15:15 square-off cutoffs unchanged. Calendar source: https://nsearchives.nseindia.com/content/circulars/FAOP76940.pdf
+5,000 live test પહેલાં actual account-wide socket occupancy + coordinated lease authority, reviewed data capacity, eligible manifest/live controller અને resource/primary non-degradation gates જોઈએ. Current policy1bot socket/raw5,000 IDs (soft4,500) યથાવત હોવાથી plan PROJECT_SOCKET_BUDGET, PROJECT_GLOBAL_ID_BUDGET અને ACCOUNT_INVENTORY_UNVERIFIEDથી blocked છે. Dhanની documented5 connections/user,5,000 IDs/connection,100/message મર્યાદા free slotsનો પુરાવો નથી: https://dhanhq.co/docs/v2/live-market-feed/
+Passive worker પાસે activation command જ નથી. મંજૂર gates પછી જ અલગ reviewed live read-only controller દ્વારા1→10→100→1,000→5,000 per-ID tests શક્ય. Live identity/freshness/OI/depth/candle/CPU-RSS/event-loop coverage અને primaryની current held-ID catalog match બાકી છે. આ runમાં live5,000 capacity ચકાસાઈ નથી.
+
+Evidence
+Local workspace: C:/Users/Admin/Documents/Codex/2026-11-08/task/ipc-cycle/
+Root backups: backups/codex-pool-ipc-20261108/ and backups/codex-pool-ipc-activation-20261108/
+post-restart-verification.json; stability-verification.json; installed-checks.json; master-comparison.json; download-receipt.json; full-catalog-worker-test.json; market-session-preflight.json; market-session-validation.json.
+Earlier docs saying current master/server integration pending are superseded ONLY for this verified published catalog and passive IPC. Actual market pool, account authority and live coverage remain unverified/inactive. No commit/push.

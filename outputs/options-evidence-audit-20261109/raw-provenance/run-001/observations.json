@@ -1,0 +1,1218 @@
+[
+  {
+    "signalId": "ADANIENT:2026-11-02:1793592180000:UP",
+    "day": "2026-11-02",
+    "symbol": "ADANIENT",
+    "logicalKey": "ADANIENT|2026-11-23|2600|ce",
+    "id": 67873,
+    "entryTarget": 1793592420000,
+    "lastTarget": 1793592960000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 485,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "LT:2026-11-02:1793594160000:UP",
+    "day": "2026-11-02",
+    "symbol": "LT",
+    "logicalKey": "LT|2026-11-23|3900|ce",
+    "id": 113289,
+    "entryTarget": 1793594400000,
+    "lastTarget": 1793595480000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 812,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ADANIENT:2026-11-02:1793594700000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "ADANIENT",
+    "logicalKey": "ADANIENT|2026-11-23|2600|pe",
+    "id": 67874,
+    "entryTarget": 1793594940000,
+    "lastTarget": 1793595480000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 358,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793594700000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793594940000,
+    "lastTarget": 1793596020000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1525,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793595060000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793595300000,
+    "lastTarget": 1793595840000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 748,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793595420000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793595660000,
+    "lastTarget": 1793596200000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 734,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HDFCBANK:2026-11-02:1793595600000:UP",
+    "day": "2026-11-02",
+    "symbol": "HDFCBANK",
+    "logicalKey": "HDFCBANK|2026-11-23|690|ce",
+    "id": 116843,
+    "entryTarget": 1793595840000,
+    "lastTarget": 1793596920000,
+    "horizons": [
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 103,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793595600000:UP",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|ce",
+    "id": 137047,
+    "entryTarget": 1793595840000,
+    "lastTarget": 1793596920000,
+    "horizons": [
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 846,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BHARTIARTL:2026-11-02:1793595960000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "BHARTIARTL",
+    "logicalKey": "BHARTIARTL|2026-11-23|1980|pe",
+    "id": 89667,
+    "entryTarget": 1793596200000,
+    "lastTarget": 1793597280000,
+    "horizons": [
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 109,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INDIGO:2026-11-02:1793596680000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "INDIGO",
+    "logicalKey": "INDIGO|2026-11-23|4950|pe",
+    "id": 127907,
+    "entryTarget": 1793596920000,
+    "lastTarget": 1793598000000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1673,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793596680000:UP",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|ce",
+    "id": 137047,
+    "entryTarget": 1793596920000,
+    "lastTarget": 1793598000000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1372,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "AXISBANK:2026-11-02:1793598120000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "AXISBANK",
+    "logicalKey": "AXISBANK|2026-11-23|1210|pe",
+    "id": 83596,
+    "entryTarget": 1793598360000,
+    "lastTarget": 1793598900000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 37,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793598120000:UP",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|ce",
+    "id": 84598,
+    "entryTarget": 1793598360000,
+    "lastTarget": 1793599440000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1319,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-02:1793598120000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|4850|pe",
+    "id": 113696,
+    "entryTarget": 1793598360000,
+    "lastTarget": 1793599440000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 826,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HDFCBANK:2026-11-02:1793598120000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "HDFCBANK",
+    "logicalKey": "HDFCBANK|2026-11-23|690|pe",
+    "id": 116875,
+    "entryTarget": 1793598360000,
+    "lastTarget": 1793598900000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 61,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ETERNAL:2026-11-02:1793598480000:UP",
+    "day": "2026-11-02",
+    "symbol": "ETERNAL",
+    "logicalKey": "ETERNAL|2026-11-23|345|ce",
+    "id": 106724,
+    "entryTarget": 1793598720000,
+    "lastTarget": 1793599800000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 164,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793598480000:UP",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|ce",
+    "id": 137047,
+    "entryTarget": 1793598720000,
+    "lastTarget": 1793599800000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1417,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INDIGO:2026-11-02:1793598660000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "INDIGO",
+    "logicalKey": "INDIGO|2026-11-23|4900|pe",
+    "id": 127905,
+    "entryTarget": 1793598900000,
+    "lastTarget": 1793599440000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 712,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INFY:2026-11-02:1793599560000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "INFY",
+    "logicalKey": "INFY|2026-11-23|1180|pe",
+    "id": 129684,
+    "entryTarget": 1793599800000,
+    "lastTarget": 1793600340000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 26,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ADANIENT:2026-11-02:1793600280000:UP",
+    "day": "2026-11-02",
+    "symbol": "ADANIENT",
+    "logicalKey": "ADANIENT|2026-11-23|2600|ce",
+    "id": 67873,
+    "entryTarget": 1793600520000,
+    "lastTarget": 1793601600000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 858,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-02:1793600460000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|4850|pe",
+    "id": 113696,
+    "entryTarget": 1793600700000,
+    "lastTarget": 1793601780000,
+    "horizons": [
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 659,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BHARTIARTL:2026-11-02:1793600820000:UP",
+    "day": "2026-11-02",
+    "symbol": "BHARTIARTL",
+    "logicalKey": "BHARTIARTL|2026-11-23|1980|ce",
+    "id": 89666,
+    "entryTarget": 1793601060000,
+    "lastTarget": 1793602140000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 291,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793601000000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793601240000,
+    "lastTarget": 1793602320000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1332,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BEL:2026-11-02:1793601000000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "BEL",
+    "logicalKey": "BEL|2026-11-23|375|pe",
+    "id": 88342,
+    "entryTarget": 1793601240000,
+    "lastTarget": 1793602320000,
+    "horizons": [
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 52,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INDIGO:2026-11-02:1793601360000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "INDIGO",
+    "logicalKey": "INDIGO|2026-11-23|4850|pe",
+    "id": 127901,
+    "entryTarget": 1793601600000,
+    "lastTarget": 1793602680000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1518,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ADANIPORTS:2026-11-02:1793601540000:UP",
+    "day": "2026-11-02",
+    "symbol": "ADANIPORTS",
+    "logicalKey": "ADANIPORTS|2026-11-23|1840|ce",
+    "id": 68572,
+    "entryTarget": 1793601780000,
+    "lastTarget": 1793602320000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 84,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793601540000:UP",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|ce",
+    "id": 137047,
+    "entryTarget": 1793601780000,
+    "lastTarget": 1793602860000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1415,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ETERNAL:2026-11-02:1793601720000:UP",
+    "day": "2026-11-02",
+    "symbol": "ETERNAL",
+    "logicalKey": "ETERNAL|2026-11-23|345|ce",
+    "id": 106724,
+    "entryTarget": 1793601960000,
+    "lastTarget": 1793603040000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 159,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "LT:2026-11-02:1793601720000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "LT",
+    "logicalKey": "LT|2026-11-23|3900|pe",
+    "id": 113290,
+    "entryTarget": 1793601960000,
+    "lastTarget": 1793603040000,
+    "horizons": [
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 66,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-02:1793602080000:UP",
+    "day": "2026-11-02",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|4850|ce",
+    "id": 113695,
+    "entryTarget": 1793602320000,
+    "lastTarget": 1793603400000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 776,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INDIGO:2026-11-02:1793602260000:UP",
+    "day": "2026-11-02",
+    "symbol": "INDIGO",
+    "logicalKey": "INDIGO|2026-11-23|4900|ce",
+    "id": 127904,
+    "entryTarget": 1793602500000,
+    "lastTarget": 1793603580000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1351,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793602800000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793603040000,
+    "lastTarget": 1793604120000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1310,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-02:1793602800000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|4850|pe",
+    "id": 113696,
+    "entryTarget": 1793603040000,
+    "lastTarget": 1793603580000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 522,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793602800000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|pe",
+    "id": 137048,
+    "entryTarget": 1793603040000,
+    "lastTarget": 1793604120000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1408,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ETERNAL:2026-11-02:1793602980000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "ETERNAL",
+    "logicalKey": "ETERNAL|2026-11-23|345|pe",
+    "id": 106725,
+    "entryTarget": 1793603220000,
+    "lastTarget": 1793604300000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 41,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INDIGO:2026-11-02:1793604420000:UP",
+    "day": "2026-11-02",
+    "symbol": "INDIGO",
+    "logicalKey": "INDIGO|2026-11-23|4900|ce",
+    "id": 127904,
+    "entryTarget": 1793604660000,
+    "lastTarget": 1793605740000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1491,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HDFCBANK:2026-11-02:1793604780000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "HDFCBANK",
+    "logicalKey": "HDFCBANK|2026-11-23|690|pe",
+    "id": 116875,
+    "entryTarget": 1793605020000,
+    "lastTarget": 1793605560000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 216,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-02:1793605500000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|4850|pe",
+    "id": 113696,
+    "entryTarget": 1793605740000,
+    "lastTarget": 1793606820000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1318,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793605500000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11600|pe",
+    "id": 117244,
+    "entryTarget": 1793605740000,
+    "lastTarget": 1793606820000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1161,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INDIGO:2026-11-02:1793605680000:UP",
+    "day": "2026-11-02",
+    "symbol": "INDIGO",
+    "logicalKey": "INDIGO|2026-11-23|4900|ce",
+    "id": 127904,
+    "entryTarget": 1793605920000,
+    "lastTarget": 1793607000000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1574,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-02:1793606040000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|4850|pe",
+    "id": 113696,
+    "entryTarget": 1793606280000,
+    "lastTarget": 1793607360000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1191,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "SBIN:2026-11-02:1793606400000:DOWN",
+    "day": "2026-11-02",
+    "symbol": "SBIN",
+    "logicalKey": "SBIN|2026-11-23|970|pe",
+    "id": 145074,
+    "entryTarget": 1793606640000,
+    "lastTarget": 1793607180000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 44,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-05:1793864880000:UP",
+    "day": "2026-11-05",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10700|ce",
+    "id": 84602,
+    "entryTarget": 1793865120000,
+    "lastTarget": 1793866200000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1396,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-05:1793864880000:DOWN",
+    "day": "2026-11-05",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|5050|pe",
+    "id": 113748,
+    "entryTarget": 1793865120000,
+    "lastTarget": 1793866200000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1465,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MCX:2026-11-05:1793864880000:UP",
+    "day": "2026-11-05",
+    "symbol": "MCX",
+    "logicalKey": "MCX|2026-11-23|3400|ce",
+    "id": 118793,
+    "entryTarget": 1793865120000,
+    "lastTarget": 1793866200000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1049,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "DIXON:2026-11-05:1793865060000:UP",
+    "day": "2026-11-05",
+    "symbol": "DIXON",
+    "logicalKey": "DIXON|2026-11-23|12500|ce",
+    "id": 88176,
+    "entryTarget": 1793865300000,
+    "lastTarget": 1793866380000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1419,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-05:1793865600000:UP",
+    "day": "2026-11-05",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10700|ce",
+    "id": 84602,
+    "entryTarget": 1793865840000,
+    "lastTarget": 1793866920000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1301,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "M&M:2026-11-05:1793865600000:UP",
+    "day": "2026-11-05",
+    "symbol": "M&M",
+    "logicalKey": "M&M|2026-11-23|3100|ce",
+    "id": 114706,
+    "entryTarget": 1793865840000,
+    "lastTarget": 1793866920000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1514,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "DIXON:2026-11-05:1793865780000:UP",
+    "day": "2026-11-05",
+    "symbol": "DIXON",
+    "logicalKey": "DIXON|2026-11-23|12500|ce",
+    "id": 88176,
+    "entryTarget": 1793866020000,
+    "lastTarget": 1793867100000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1354,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HDFCBANK:2026-11-05:1793865960000:UP",
+    "day": "2026-11-05",
+    "symbol": "HDFCBANK",
+    "logicalKey": "HDFCBANK|2026-11-23|750|ce",
+    "id": 116974,
+    "entryTarget": 1793866200000,
+    "lastTarget": 1793867280000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1055,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BEL:2026-11-05:1793866140000:DOWN",
+    "day": "2026-11-05",
+    "symbol": "BEL",
+    "logicalKey": "BEL|2026-11-23|395|pe",
+    "id": 88346,
+    "entryTarget": 1793866380000,
+    "lastTarget": 1793866920000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 25,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "M&M:2026-11-05:1793866140000:UP",
+    "day": "2026-11-05",
+    "symbol": "M&M",
+    "logicalKey": "M&M|2026-11-23|3100|ce",
+    "id": 114706,
+    "entryTarget": 1793866380000,
+    "lastTarget": 1793866920000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 666,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "DIXON:2026-11-05:1793866320000:UP",
+    "day": "2026-11-05",
+    "symbol": "DIXON",
+    "logicalKey": "DIXON|2026-11-23|12500|ce",
+    "id": 88176,
+    "entryTarget": 1793866560000,
+    "lastTarget": 1793867100000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 678,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "SBIN:2026-11-05:1793866320000:UP",
+    "day": "2026-11-05",
+    "symbol": "SBIN",
+    "logicalKey": "SBIN|2026-11-23|1000|ce",
+    "id": 127154,
+    "entryTarget": 1793866560000,
+    "lastTarget": 1793867100000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 440,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ADANIENT:2026-11-05:1793866500000:UP",
+    "day": "2026-11-05",
+    "symbol": "ADANIENT",
+    "logicalKey": "ADANIENT|2026-11-23|2750|ce",
+    "id": 71317,
+    "entryTarget": 1793866740000,
+    "lastTarget": 1793867280000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 429,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "ADANIENT:2026-11-02:1793605320000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "ADANIENT",
+    "logicalKey": "ADANIENT|2026-11-23|2600|pe",
+    "id": 67874,
+    "entryTarget": 1793605560000,
+    "lastTarget": 1793606100000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 285,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793601000000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793601240000,
+    "lastTarget": 1793602320000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1332,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793603340000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793603580000,
+    "lastTarget": 1793604660000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1178,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "BAJAJ-AUTO:2026-11-02:1793605140000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "BAJAJ-AUTO",
+    "logicalKey": "BAJAJ-AUTO|2026-11-23|10300|pe",
+    "id": 84599,
+    "entryTarget": 1793605380000,
+    "lastTarget": 1793606460000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1413,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "DIXON:2026-11-05:1793864520000:UP:ONE_SIDE",
+    "day": "2026-11-05",
+    "symbol": "DIXON",
+    "logicalKey": "DIXON|2026-11-23|12500|ce",
+    "id": 88176,
+    "entryTarget": 1793864760000,
+    "lastTarget": 1793865840000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1501,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "HAL:2026-11-02:1793603700000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "HAL",
+    "logicalKey": "HAL|2026-11-23|4850|pe",
+    "id": 113696,
+    "entryTarget": 1793603940000,
+    "lastTarget": 1793605020000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 625,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "INDIGO:2026-11-02:1793597400000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "INDIGO",
+    "logicalKey": "INDIGO|2026-11-23|4900|pe",
+    "id": 127905,
+    "entryTarget": 1793597640000,
+    "lastTarget": 1793598720000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1617,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "LT:2026-11-02:1793593800000:UP:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "LT",
+    "logicalKey": "LT|2026-11-23|3900|ce",
+    "id": 113289,
+    "entryTarget": 1793594040000,
+    "lastTarget": 1793595120000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 924,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "M&M:2026-11-05:1793865420000:UP:ONE_SIDE",
+    "day": "2026-11-05",
+    "symbol": "M&M",
+    "logicalKey": "M&M|2026-11-23|3100|ce",
+    "id": 114706,
+    "entryTarget": 1793865660000,
+    "lastTarget": 1793866740000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1511,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793602980000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|pe",
+    "id": 137048,
+    "entryTarget": 1793603220000,
+    "lastTarget": 1793604300000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1344,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793604240000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|pe",
+    "id": 137048,
+    "entryTarget": 1793604480000,
+    "lastTarget": 1793605560000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1499,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "MARUTI:2026-11-02:1793604600000:DOWN:ONE_SIDE",
+    "day": "2026-11-02",
+    "symbol": "MARUTI",
+    "logicalKey": "MARUTI|2026-11-23|11700|pe",
+    "id": 137048,
+    "entryTarget": 1793604840000,
+    "lastTarget": 1793605920000,
+    "horizons": [
+      9,
+      18
+    ],
+    "matchingIntactNormalizedTickRows": 1542,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "RELIANCE:2026-11-05:1793866320000:UP:ONE_SIDE",
+    "day": "2026-11-05",
+    "symbol": "RELIANCE",
+    "logicalKey": "RELIANCE|2026-11-23|1310|ce",
+    "id": 144173,
+    "entryTarget": 1793866560000,
+    "lastTarget": 1793867100000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 345,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  },
+  {
+    "signalId": "SBIN:2026-11-05:1793866500000:UP:ONE_SIDE",
+    "day": "2026-11-05",
+    "symbol": "SBIN",
+    "logicalKey": "SBIN|2026-11-23|1000|ce",
+    "id": 127154,
+    "entryTarget": 1793866740000,
+    "lastTarget": 1793867280000,
+    "horizons": [
+      9
+    ],
+    "matchingIntactNormalizedTickRows": 429,
+    "matchingExcludedTickRows": 0,
+    "rawPacketRecovered": false,
+    "depthTimeRecovered": false,
+    "connectionIdentityRecovered": false
+  }
+]

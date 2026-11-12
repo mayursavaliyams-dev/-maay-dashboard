@@ -79,6 +79,20 @@ async function fresh(overrides = {}) { const engine = create({ ...base, ...overr
   check(!!e.status().error && delivered === 2, 'corrupt persisted state fails closed');
   e = await fresh({ calendar: { yearCovered: () => true, isTradingDay: () => false } });
   check(e.status().lastScanAt === null, 'holiday does not scan');
+  {
+    const savedClock = clock, specialOpen = Date.parse(day + 'T14:20:00+05:30');
+    clock = specialOpen + 21 * 60000 + 5000;
+    let observed = 0;
+    const movement = {indices:()=>[],read:()=>{observed++;return null;}};
+    e = await fresh({movement,calendar:{yearCovered:()=>true,sessionAt:()=>({yearCovered:true,special:true,openMin:860,closeMin:915})}});
+    check(observed===0&&!e.status().marketOpen,'missing verified special timing/source cannot scan match alerts');
+    const calendar = {yearCovered:(_,options)=>options?.segment==='NSE_CASH',sessionAt:(_,options)=>({calendarKnown:options.segment==='NSE_CASH',yearCovered:true,timingsKnown:true,tradingDay:true,special:true,openMin:860,closeMin:915,source:'https://example.invalid/verified-cash-session'})};
+    clock--;
+    e=await fresh({movement,calendar});check(observed===0,'special match alerts wait for seven completed candles plus grace');
+    clock++;await e.tick();check(observed===1&&e.status().marketOpen,'verified cash session allows INFO_ONLY checking at14:41:05');
+    clock=Date.parse(day+'T15:15:00+05:30');await e.tick();check(observed===1&&!e.status().marketOpen,'special match alerts preserve cash15:15 close');
+    clock=savedClock;
+  }
   const current = clock; clock = Date.parse(day + 'T15:30:00+05:30');
   e = await fresh(); check(e.status().lastScanAt === null, 'closed session does not scan'); clock = current;
   const beforeStop = reads;

@@ -1,0 +1,38 @@
+GENERAL BOT STEP7: census scheduling investigation and daily CLI failure status
+Verified 2026-11-08T16:30:54.944343+05:30. Computer DP545. Repo C:\Users\Admin\Downloads\Expiry-Friday-5x.
+
+Outcome
+The daily hypotheses CLI now exits 1 when any contained step fails. Independent later steps still run. Successful skips remain successful; imported run() does not alter the host exit code. This is a narrow failure-reporting correction, not a restored census job.
+
+Census staleness evidence
+- Latest held census is 2026-10-30. The five files for Oct 26-30 were all generated Oct 30 15:41:28-35 UTC (21:11:28-35 IST), indicating a batch rather than evidence of five separate daily scheduled successes. Producer provenance is not established.
+- Raw blast-watch minute snapshots for Nov 2-6 are present. Census files for those days and hypotheses eval-latest/eval-history/miss-study-forward outputs are absent in the inspected directories.
+- Read-only Task Scheduler inventory inspected 254 tasks; 27 matched this repo or EF5X. No action directly invoking capture-census or hypotheses-daily was found. Current scripts/schedule.psd1, prompts and wrappers also contain no dedicated census invocation. Historical notes refer to a session cron / S1 after-close job; those notes do not prove a persistent current trigger.
+- All 61 available S1 session logs on Nov 2-6 failed immediately with the configured C:\Program Files\nodejs\claude.cmd command not recognized. The current S1 loop also reports LastTaskResult 1. Logs show the same launch error before Oct 30, so it cannot alone explain why a successful batch was produced on Oct 30 and nothing afterward.
+- scripts/run-session.ps1 searches claude.cmd, otherwise uses that absent hardcoded path. Both that path and the usual npm claude.cmd are absent. C:\Users\Admin\.local\bin\claude.exe exists, but was not executed and its usability/authentication was not tested.
+- Confirmed operational gap: the inspected unattended S1 path does not start successfully, and a persistent census producer is not established. Exact historical cause of the Oct 30 last batch remains unproven. No job, launcher, schedule or executable was changed or run.
+
+Independent source defect and fix
+Original tools/hypotheses-daily.js catches errors in each step, logs ERR and returns normally. Its CLI ignored returned failures. Docs explicitly described this old exit-0 behavior, which could hide failures from a scheduler. Isolated fixtures reproduced 17 failure paths as exit 0.
+Changed files:
+1. tools/hypotheses-daily.js: CLI checks returned steps and sets process.exitCode = 1 if any failed. No research calculations, thresholds, file destinations or step ordering changed.
+2. test/hypotheses-daily-status.test.js: full-source VM contract tests with denied unknown imports and in-memory dependency mocks.
+3. docs/249-HYPOTHESES-LOG.md: updated exit-status contract; no scheduling/recovery claim.
+
+Verification
+- Baseline new test: 140 checks, 17 expected failures, all at missing nonzero CLI status.
+- Installed focused suites: new status 140, existing hypotheses 96, miss-study 47, prior stock-volume continuity 77 = 360 checks.
+- Existing ratchets: testing-rule 156 and data-path-overrides 36 = 192 checks. Total 552 passing checks across 6 suites.
+- Syntax 2/2; scoped git diff --check passed; 25 protected file/existence checks unchanged.
+- Candidate and installed focused checks passed. Independent review approved source, documentation and test safety.
+- No actual daily CLI, real child fetch, scheduler integration, census rebuild, official loader or full repository suite was run. Tests do not establish production recovery. Persisted ev.steps completion coverage and broader pre-existing perf debt remain outside this patch.
+
+Runtime and next boundary
+Health ok at 2026-11-08T16:30:54.7675839+05:30; same bootId 1794092203123, paper mode, execution disabled, liveOrdersPossible false. No restart, stop, launch, hot reload, order, credential, config, market-session or Muhurat operation.
+Standalone fix applies on the next authorized hypotheses-daily invocation; a bot restart is not needed for this tool. Earlier backend activation still awaits explicit approval.
+Latest census remains Oct 30. Recovery needs a separately scoped choice: validate/restore the existing unattended worker, or establish a dedicated controlled census build, then verify outputs. Do not silently enable all automated workers as part of a census repair.
+
+Artifacts
+Backup: backups/codex-step7-census-runner-20261108
+Evidence: backups/codex-step7-census-runner-20261108/evidence-final
+No commit or push. Scoped source edit lock released after checks.

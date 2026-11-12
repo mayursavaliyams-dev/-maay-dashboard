@@ -1,0 +1,70 @@
+GENERAL BOT STEP 11: bounded tick recovery and historical ID verification
+Verified 2026-11-08T17:18:21.932812+05:30. Computer DP545.
+
+Result
+Held ticks add useful diagnostic evidence, but no complete day is certified recoverable. No production reconstruction or source change was made. Historical lot sizes remain unknown, six conflicting identities are quarantined, and original data/publication safeguards are preserved.
+
+Candidate coverage, not recovered census
+Only intact-source observations meeting all diagnostic conditions below are counted.
+Date   STOCK stored-time windows / requested   INDEX stored-time windows / requested
+Nov 2                  3 / 4                                  1 / 2
+Nov 3                  1 / 27                                 1 / 26
+Nov 4                  2 / 2                                  1 / 1
+Nov 5                  4 / 5                                  1 / 1
+Nov 6                  2 / 5                                  0 / 2
+Total                 12 / 43                                 4 / 32
+
+STOCK: 20,412 qualifying observations across those 12 windows. INDEX: 10,716 across four windows. These are observed records, NOT unique trades, full per-contract coverage, official candles or measured minute volume.
+
+The separate receipt-time view finds candidates in only 10/43 STOCK windows (18,190 observations) and 2/32 INDEX windows (11,004). Do not add the two time axes: they overlap. Some stored-time observations arrived after their minute and cannot show information the bot possessed during that minute.
+
+Exact intact STOCK candidates (window: observations / distinct IDs)
+- Nov 2: 13:00 1,644/113; 14:54 316/72; 14:55 2,945/219.
+- Nov 3: 14:10 980/48.
+- Nov 4: 12:44 525/53; 14:38 1,544/69.
+- Nov 5: 11:52 1,966/118; 13:55 2,588/177; 14:59 273/76; 15:00 2,860/211.
+- Nov 6: 13:22 2,270/72; 15:26 2,501/123.
+Intact INDEX candidates: Nov 2 14:54 has four observations/one ID; Nov 3 13:33 has 8,840/141; Nov 4 10:41 has 1,871/30; Nov 5 14:59 has one/one. A single observation does not establish a minute's range.
+
+Qualification and limits
+Each counted observation has a finite positive price, positive integer ID, both stored t and receipt r on the target IST day, and 0 <= r-t < 60 seconds. Its day + exchange + ID has a dated local mapping without a known same-day conflict; both timestamps are at or after the mapping's first observed timestamp. Source gzip must fully decompress. The 60-second limit is an analysis filter, not a production trading rule.
+
+Stored t is collector-normalized LTT, not untouched exchange data. tick-archive.js:108–115 may shift original LTT by +/-5.5 hours based on receipt lag; the original LTT is not retained. No second correction was applied. Clock normalization itself therefore remains unverified. Old-day, future-relative, delayed, pre-mapping, unknown and conflicted observations are excluded or separately counted, never silently treated as contemporaneous evidence.
+
+Historical identity findings
+Dated subscription-plan archives contain 6,445 day/segment/ID identities: Nov 2 1,601; Nov 3 1,000; Nov 4 1,257; Nov 5 1,291; Nov 6 1,296. They record dry-plan intent and truncate each emitted rows array to 400; they do not prove actual subscription, market activity or complete contract coverage.
+- 4,137 identities agree with same-day normalized Upstox maps. This is local corroboration, not universal proof that numeric broker namespaces are equivalent.
+- 2,296 lack a same-day comparison snapshot; six Nov 5 IDs are absent from the snapshot, which is distinct from a conflicting identity.
+- Six Nov 4 COALINDIA mappings disagree: plan strikes 380/385/390 versus normalized snapshot 369.75/374.75/379.75. They remain quarantined.
+- Ten IDs change strike identity between days, involving COALINDIA and INFY. The cause is not independently established; current-master back-projection is unsafe.
+- All historical lots remain null. The available current Dhan master and official snapshot postdate, or lack established effective dates for, the target sessions. Neither supplies certified historical lots or adjustment history.
+
+Source integrity and availability
+Exact scope: the 34 previously identified affected-hour, non-depth FNO gzip files, approximately 1.178 GB compressed. Each of two passes scanned 51,705,308 newline-terminated records and selected 1,191,367 union-window lines for JSON analysis. No selected JSON parse errors occurred. Outside-window payloads were not fully schema-validated. Possible delayed arrivals in later receipt-hour files outside this scope remain uninspected; zero scoped candidates is not proof of global absence.
+
+Thirty streams fully decompress. Four remain truncated: Nov 2 and Nov 5 NSE_FNO-14.jsonl.gz and BSE_FNO-14.jsonl.gz. Partial prefixes are kept separate, without repair or rewriting. Nov 2 truncated sources additionally contain 198 qualifying STOCK and 409 INDEX stored-time observations; these are excluded from intact-source totals. Receipt-axis partial counts differ and must not be combined with those totals.
+
+Inventory clarification to Step 10: same-hour -14-p2 siblings exist on Nov 2 ONLY. Nov 5 has no -14-p2 files; its later data is in the 15:00-hour files already included in this analysis. No missing p2 file was invented or created.
+
+The Nov 5 tick manifest carries dropsBefore=dropsTotal=2,063,000 from an earlier writer; current-writer reason counters are zero. The count does not identify exact times, instruments or causes. All four truncated originals have closed:false and manifest byte counts below actual bytes. Neither zero current counters nor a readable prefix establishes complete recording.
+
+Safe next step
+Keep this as a partial, provenance-labelled diagnostic dataset. Before reconstructing bars, obtain or locate authoritative historical contract/lot/adjustment evidence, resolve the six quarantined identities, and independently validate timestamp and volume semantics. A bounded extraction of exact qualifying rows with source line provenance could then support a separate preview. Do not join with today's master, fill lots from current values, sum quote volumes as trades, infer zero for missing windows or publish a complete census. The duplicate stock recorder/header issue remains separate. No restart or scheduler action is needed for this research.
+
+Verification
+- 24 synthetic analysis assertions passed: 16 gzip/timestamp/boundary checks and eight joint qualification cases.
+- Both passes agree on all 87 raw window groups. All 150 requested segment/minute/time-axis rows, including zeros, are recorded.
+- All 34 tick inputs passed pre/post SHA256 and stat checks. Fifteen identity-source hashes remained unchanged.
+- Independent source-reference validation checked 12,890 first/last references for all 6,445 mappings; dates, option identities and unknown-lot/refusal flags are consistent. This validates references, not historical official truth.
+- All 22 baseline source/data hashes unchanged; all five Nov 2–6 production census outputs remain absent.
+- No production regression suite, real broker loader, external/paid calls, credentials, actual daily runner or rebuild was executed.
+
+Runtime and deliverables
+GET at 2026-11-08 17:16:52 IST: healthy, unchanged boot1794092203123, paper mode, execution disabled, liveOrdersPossible false. Latest production census remains October 30.
+No restart, process activation, schedule/launcher/software/settings changes, orders, calendar/Muhurat work, commit or push. Research complete; production recovery unresolved.
+
+Report: docs/BOT-STEP11-TICK-RECOVERY-2026-11-08.txt
+Compact evidence and hash manifest: backups/codex-step11-tick-recovery-20261108/evidence-final/
+Detailed ledgers/maps remain in the isolated workspace (not copied again):
+C:\Users\Admin\Documents\Codex\2026-11-08\task\step11-tick-recovery-cycle\
+Important files: tick-analysis/joined-window-summary.json, joined-day-totals.json, joined-id-details.json, per-day ledgers, file-provenance.json, validation.json; identity-analysis/dated-plan-candidate-mappings.json, cross-day-identity-changes.json, IDENTITY-FINDINGS.txt; manifest-context.json and identity-reference-verification.json.

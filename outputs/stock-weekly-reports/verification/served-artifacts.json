@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-11-08T16:26:23.033Z",
+  "all200AndByteMatch": true,
+  "checked": [
+    "stock-weekly-backtest.html",
+    "stock-weekly-report.md",
+    "stock-weekly-report.json",
+    "stock-weekly-report-status.json",
+    "js/rail.js"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "created": {
+    "operation": "create_library_file",
+    "status": "succeeded",
+    "path": "/FNO-held-depth-followup-2026-11-09.zip",
+    "file_id": "file_00000000a90c8212af641eb9f5fab8d6",
+    "library_file_id": "libfile_fde3_f-f9518df3cd8481918065ae20880a7657_f9adc66b11d4819184533e7bf2e90dfb",
+    "file_name": "FNO-held-depth-followup-2026-11-09.zip",
+    "current_version_number": 0,
+    "restored_from_version_number": null,
+    "xattrs": [
+      {
+        "name": "user.library-file-version",
+        "value": "0"
+      }
+    ],
+    "directory_id": "personal-root:v1",
+    "mime_type": "application/zip",
+    "library_artifact_type": "report",
+    "file_size_bytes": 567986,
+    "external_connectors_accessed": false
+  },
+  "localFile": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\alternative-evidence\\FNO-held-depth-followup-2026-11-09.zip",
+  "localXattrsApplied": false,
+  "metadataFailure": "Windows Python os.setxattr unavailable; identity preserved here."
+}

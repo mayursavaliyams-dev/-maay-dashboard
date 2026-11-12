@@ -1,0 +1,2103 @@
+{
+ "lists": {
+  "BAJAJ-AUTO": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PAYTM": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "COFORGE": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HDFCAMC": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MCX": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MANKIND": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "IDEA": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "GLENMARK": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SAIL": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DIVISLAB": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LUPIN": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ICICIGI": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MARUTI": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PAGEIND": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DMART": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "POLICYBZR": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "KOTAKBANK": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HINDZINC": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NMDC": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HINDPETRO": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "COCHINSHIP": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MOTILALOFS": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "KAYNES": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HYUNDAI": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "VBL": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MARICO": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NESTLEIND": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ICICILIFE": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DABUR": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TATAPOWER": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ONGC": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BHARATFORG": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BOSCHLTD": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "APLAPOLLO": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "JINDALSTEL": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ASHOKLEY": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "COLPAL": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CIPLA": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BHARTIARTL": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LAURUSLABS": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CROMPTON": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ADANIENT": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HCLTECH": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TIINDIA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HAL": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BPCL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DELHIVERY": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "FORCEMOT": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "FOCIT": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PGEL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SENSEX50": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TRENT": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HINDUNILVR": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PIDILITIND": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "360ONE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SUNPHARMA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HDFCLIFE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BANKEX": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CONCOR": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "VOLTAS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SENSEX": {
+   "2026-11-26": "dhan-master",
+   "2027-03-25": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2027-06-24": "dhan-master",
+   "2029-06-28": "dhan-master",
+   "2029-12-27": "dhan-master",
+   "2030-12-26": "dhan-master",
+   "2031-06-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-12-30": "dhan-master",
+   "2028-06-29": "dhan-master",
+   "2028-12-28": "dhan-master",
+   "2030-06-27": "dhan-master",
+   "2026-11-05": "dhan-master",
+   "2026-11-12": "dhan-master",
+   "2027-09-30": "dhan-master",
+   "2026-11-19": "dhan-master",
+   "2026-12-03": "dhan-master",
+   "2026-12-10": "dhan-master",
+   "2026-12-17": "dhan-expirylist",
+   "2027-01-28": "dhan-expirylist",
+   "2026-12-24": "dhan-expirylist"
+  },
+  "BLUESTARCO": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SUZLON": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BRITANNIA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "WAAREEENER": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ADANIPORTS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "RVNL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "IEX": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master"
+  },
+  "UPL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "AXISBANK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BANKBARODA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CAMS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HINDALCO": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "RECLTD": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "INDIANB": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SOLARINDS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HDFCBANK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LICHSGFIN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LTM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BANDHANBNK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "GODFRYPHLP": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BIOCON": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ITC": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LODHA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "GODREJPROP": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PATANJALI": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TORNTPHARM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "INDUSINDBK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ULTRACEMCO": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TATAELXSI": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NBCC": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "IDFCFIRSTB": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SWIGGY": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ADANIPOWER": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LT": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BANKINDIA": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "FEDERALBNK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SBILIFE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SIEMENS": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MAHABANK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MPHASIS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LTF": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HEROMOTOCO": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BEL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BHEL": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "UNIONBANK": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SBIN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TATACONSUM": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MANAPPURAM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SHRIRAMFIN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "VEDL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "JSWSTEEL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NAUKRI": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "RADICO": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "OIL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "INDIGO": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ASTRAL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "RBLBANK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "POWERINDIA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "INOXWIND": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2026-11-23": "dhan-master"
+  },
+  "JSWENERGY": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ZYDUSLIFE": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "AMBUJACEM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "WIPRO": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "INDUSTOWER": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "UNOMINDA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "AUBANK": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "FORTIS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MOTHERSON": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BDL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NTPC": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ADANIENSOL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "COALINDIA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "IOC": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "GRASIM": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "OFSS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "POLYCAB": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-28": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "ABCAPITAL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "JIOFIN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PHOENIXLTD": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "AUROPHARMA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PFC": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ABB": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NATIONALUM": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SAGILITY": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TMPV": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ADANIGREEN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "KEI": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "M&M": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PREMIERENE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ETERNAL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "GVT&D": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PIIND": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ANGELONE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DLF": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ATHERENERG": {
+   "2026-10-29": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MAZDOCK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SHREECEM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "EICHERMOT": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SBICARD": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "INDHOTEL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CGPOWER": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MAXHEALTH": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DIXON": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BAJAJFINSV": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "AMBER": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "GODREJCP": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TCS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "LICI": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "RELIANCE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TVSMOTOR": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SUPREMEIND": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MUTHOOTFIN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ASIANPAINT": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CUMMINSIND": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ICICIBANK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CHOLAFIN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "CANBK": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SRF": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TITAN": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TECHM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "INFY": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "HAVELLS": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "GMRAIRPORT": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "SONACOMS": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "MFSL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "POWERGRID": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PETRONET": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "IRFC": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NHPC": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PRESTIGE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "KPITTECH": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "KFINTECH": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "UNITDSPR": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "YESBANK": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "IREDA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master"
+  },
+  "GAIL": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "APOLLOHOSP": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PNBHOUSING": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "TATASTEEL": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PERSISTENT": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ALKEM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "JUBLFOOD": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "PNB": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "OBEROIRLTY": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NYKAA": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "KALYANKJIL": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "NAM-INDIA": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BAJFINANCE": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DRREDDY": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "VMM": {
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ENRIN": {
+   "2026-12-31": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "ANANDRATHI": {
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "UJJIVANSFB": {
+   "2026-12-31": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-10-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BAJAJHLDNG": {
+   "2026-10-29": "dhan-master"
+  },
+  "MCXBULLDEX": {
+   "2026-10-28": "dhan-master",
+   "2026-11-27": "dhan-master",
+   "2026-12-30": "dhan-master",
+   "2027-01-29": "dhan-master"
+  },
+  "MCXMETLDEX": {
+   "2026-11-23": "dhan-master",
+   "2026-12-23": "dhan-master",
+   "2027-01-21": "dhan-master"
+  },
+  "KARURVYSYA": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-01-28": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2026-11-26": "dhan-master"
+  },
+  "NAVINFLUOR": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-01-28": "dhan-master",
+   "2026-11-26": "dhan-master"
+  },
+  "SYRMA": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "BANKNIFTY": {
+   "2026-12-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-03-30": "dhan-master",
+   "2027-06-29": "dhan-master",
+   "2027-09-28": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "MIDCPNIFTY": {
+   "2026-12-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "NIFTY": {
+   "2026-11-09": "dhan-master",
+   "2026-11-17": "dhan-master",
+   "2026-12-01": "dhan-master",
+   "2026-11-03": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-06-29": "dhan-master",
+   "2027-12-28": "dhan-master",
+   "2028-06-27": "dhan-master",
+   "2028-12-26": "dhan-master",
+   "2029-06-26": "dhan-master",
+   "2029-12-24": "dhan-master",
+   "2030-06-25": "dhan-master",
+   "2027-03-30": "dhan-master",
+   "2030-12-31": "dhan-master",
+   "2031-06-24": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2027-09-28": "dhan-master",
+   "2026-12-08": "dhan-expirylist",
+   "2026-12-15": "dhan-master"
+  },
+  "FINNIFTY": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "NIFTYFPI": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "NIFTYNXT50": {
+   "2026-12-29": "dhan-master",
+   "2026-11-23": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "CDSL": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "BSE": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master"
+  },
+  "011NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "021NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "031NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "041NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "051NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "061NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "071NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "081NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "091NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "101NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "111NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "121NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "131NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "141NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "151NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "161NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "171NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "181NSETEST": {
+   "2036-11-27": "dhan-master"
+  },
+  "COROMANDEL": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2027-01-28": "dhan-master",
+   "2026-12-31": "dhan-master"
+  },
+  "CUB": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-11-26": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-01-28": "dhan-master"
+  },
+  "DATAPATTNS": {
+   "2026-11-23": "dhan-master",
+   "2026-12-29": "dhan-master",
+   "2027-01-25": "dhan-master",
+   "2026-12-31": "dhan-master",
+   "2027-01-28": "dhan-master",
+   "2026-11-26": "dhan-master"
+  }
+ },
+ "updatedAt": "2026-11-10T10:15:50.372Z"
+}

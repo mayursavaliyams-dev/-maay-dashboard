@@ -1,0 +1,50 @@
+SUNDAY SCANNER — Research → Action → Error → Solve → What next
+
+Research
+NSE F&O Muhurat session: 8-Nov-2026,14:20–15:40 IST.
+NSE/FAOP/76940: https://nsearchives.nseindia.com/content/circulars/FAOP76940.pdf
+Cash CAS continuous session15:15એ બંધ થાય છે; non-CAS15:30.
+NSE/CMTR/76941: https://nsearchives.nseindia.com/content/circulars/CMTR76941.pdf
+આથી underlying માટે હાલનો15:15 cutoff જ રાખ્યો છે. Cash CAS membership ચકાસ્યા વગર વધારાનો સમય માન્યો નથી.
+
+Action — sourceમાં લાગુ, running processમાં હજી લોડ નથી
+• ema-scanner/session.js: તારીખ અને segment પ્રમાણે shared session bounds; verified Sunday માટે14:20 anchor અને READ_ONLY.
+• ema-scanner/candles.js: REST, WS અને sampled quotes માટે એ જ anchor. Mixed Friday/Sunday history દરેક દિવસનો સાચો anchor વાપરે છે. Special sessionના અધૂરા closing buckets higher-timeframe historyમાં જતા નથી; raw1m data રહે છે.
+• ema-scanner/ws-bars.js: Sunday pre-openમાં existing router subscriptions, સાચા minute slots અને close/grace. Minute arraysના અગાઉના absolute indices જાળવ્યા છે. BSEનો સમય NSE circular પરથી માન્યો નથી.
+• ema-cross.js: stock-option ladder Sunday પર shared routerમાં data માટે register થાય છે. Legacy strategy evaluation અને boundary decision બંધ રહે છે.
+• ema-scanner/index.js: read-only Sunday quote/FINAL-history scanning અને session status; paper-book actions બંધ. Underlying REST reads15:15 પછી આગળ વધતા નથી. Option data window15:40 સુધી છે.
+• stock-paper-movement.js અને stock-paper-alerts.js: FINAL3m slot, warm-up, current-session continuity અને historical candle validation14:20થી ગોઠવ્યાં છે. પરિણામ INFO_ONLY રહે છે.
+• stock-paper-engine.js: verified exchange window સાથે entry windowનો intersection. Sunday પર નવી paper entries બંધ છે.14:00 no-new cutoff અને15:15 square-off બદલ્યાં નથી.
+• dhan-connector.js: Sunday open દરમિયાન10-minute closed-market cache તરીકે જૂના quotes ફરી આપતો gate સુધાર્યો છે; pre-open/close grace પછી જૂનું reuse ચાલુ રહે છે.
+• test/ema-scanner.test.js: ચોક્કસ નવા read-only dependencies register કર્યા; rollback guard ચાલુ છે. પહેલાના Ami-detachment testમાં scanner routeનો read-only reference પણ નોંધ્યો છે.
+• test/ema-scanner-special-session.test.js:127 નવા checks.
+
+Error → Solve
+• જૂના codeમાં Sunday return થતો અને candles09:15થી ગોઠવાતાં; baseline testમાં14:20ને બદલે14:18 slot મળ્યો. હવે યોગ્ય14:20 anchor મળે છે.
+• Incomplete final candle આગળની indicator historyમાં જઈ શકે તેમ હતું; હવે closing partial bucket higher timeframeમાં દાખલ થતો નથી. Missing વચ્ચેની minutes અને reconnect અલગથી WAIT/UNCOVERED રહે છે.
+• Stock-option ladder પણ Sunday પહેલાં જ અટકતો હતો; હવે data-only registration થાય છે, strategy entry નહીં.
+• પહેલો test harness localhost fetch પણ રોકતો હતો; તેને માત્ર loopback test services માટે સુધાર્યો છે. Provider requests અને production writes માટેનો block જાળવ્યો છે.
+
+Tests
+Installed source સામે19/19 focused suites PASS:978 checks, જેમાં127 નવા checks છે.
+11/11 source filesના syntax અને candidate SHA-256 match PASS.
+નવા checks actual scanner mount, fake broker/WS feed, REST/WS finality, pre-open, wrong slot, reconnect, late-session tail, movement/alerts, stock ladder અને paper-action spies વાપરે છે.
+કોઈ live order કે paid AI call નથી. Credentials વાંચ્યાં/બદલ્યાં નથી. Configના ત્રણ hashes અગાઉ જેવા જ છે. Full repository suite ચલાવી નથી.
+આ અગાઉના synthetic1→10→100→1000→5000 parser replayથી અલગ candle/scanner તપાસ છે; whole-bot5000 live testનો દાવો નથી.
+
+Running process — 8-Nov02:00 ISTએ ચકાસ્યું
+GET health: ok. bootId1794080407124, boot01:10:07 IST.
+નવા scanner session fields અને calendar metadata processમાં હજી દેખાતા નથી.
+અર્થાત source સુધારા લાગુ છે, activation થયું નથી. આ turnમાં restart કર્યો નથી.
+હાલનો scanner cap4500 અને estimate3966 યથાવત્ છે.
+
+What next / બાકી કામ
+1. Coordinating parentની shared activation સાથે એક જ restart કરવો. હાલના1/hour નિયમ મુજબ વહેલું02:10:07 IST પછી. પછી નવો bootId, health, market.special/readOnly/sessionOpenMin860/sessionCloseMin940, અને Ami disabled સ્થિતિ ચકાસવી. કોઈ restart schedule બનાવ્યો નથી.
+2. Root server getMarketSession, legacy global calendar flags અને warehouse gates આ scanner patchમાં બદલ્યાં નથી; તે parentની integration scope છે. Global strategy authorization અને read-only exchange observation અલગ રહેવું જોઈએ.
+3. Actual exchange-open sessionમાં real received coverage, exchange freshness, reconnect અને load ચકાસવાના છે. Offline testsથી live-ready માનવું નહીં.
+4.4500-total instrument cap બદલ્યો નથી.5000 option contracts સાથે underlying stocks એક હાલના scanner connectionમાં સમાઈ શકતા નથી; તે stage માટે અલગ capacity plan બાકી છે.
+5. BSE session timings અને per-security cash CAS membership આ કામમાં ચકાસ્યાં નથી; ત્યાં ખોટો સમય માનવાને બદલે સાવચેત cutoff/WAIT છે.
+
+Evidence: installed-checks.json, installed-*.log, manifest.json, changes.patch,
+installed-source-verification.json, runtime-verification.json, release-evidence.json,
+baseline/ અને candidate/.

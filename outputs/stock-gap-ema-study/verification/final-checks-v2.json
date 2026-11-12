@@ -1,0 +1,52 @@
+{
+  "checkedAt": "2026-11-08T19:20:44.951Z",
+  "originalStudy": "outputs/stock-gap-ema-study/2026-11-08T19-13-12-803Z-38228/study.json",
+  "currentRun": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-gap-ema-study\\2026-11-08T19-19-46-222Z-12656",
+  "numericResultSha256": "6fa2a58ecd3f0363dd5685f86a0c4e4f8b3f03c1d1924bb6870838f3ca388ce5",
+  "identicalToIndependentlyAuditedResult": true,
+  "crossArm": {
+    "samples": 260,
+    "earlier": 142,
+    "equal": 110,
+    "later": 8,
+    "medianMinutes": 3
+  },
+  "protectedFiles": 16,
+  "railExactlyOneAddition": true,
+  "inputManifest": 245,
+  "sourceHashes": 5,
+  "studySha256": "63962b7f3ec593afa2a67d4a3b75aba334259b707115b95af20378e149c6e8be",
+  "served": [
+    {
+      "file": "stock-gap-ema-study.html",
+      "http": 200,
+      "byteMatch": true,
+      "sha256": "0302f3681e40fb1373be5097385753102851c746bdb1c200dcbdc22c9253df50"
+    },
+    {
+      "file": "stock-gap-ema-study.md",
+      "http": 200,
+      "byteMatch": true,
+      "sha256": "62c53db50b266b9164f7b21f1b315c2fbfd7e413804117018ef1304f1c0f6c11"
+    },
+    {
+      "file": "stock-gap-ema-study.json",
+      "http": 200,
+      "byteMatch": true,
+      "sha256": "52916e36aa81b9a90b41b4338ae584fd863467ae5bf03232309d2e185eb0f5ab"
+    },
+    {
+      "file": "js/rail.js",
+      "http": 200,
+      "byteMatch": true,
+      "sha256": "2b0d8ef9cc5ed349b4c338a812728d36d3ea8c34bf42bdf560d91ad1797d5255"
+    }
+  ],
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "bootId": 1794158942687,
+    "uptimeSec": 6702,
+    "unchanged": true
+  }
+}

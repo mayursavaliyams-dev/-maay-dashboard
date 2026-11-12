@@ -353,3 +353,4 @@ ai-agent.html, js/ai-keys.js, both tests, rail.js). No push (owner rule), no res
 **Note for S1:** backend files ai-agent.js / ai-keys.js / master-trades.js + their
 server.js mounts are still UNTRACKED — S1 lane owns committing them (or S1's 21:00
 push-gate). data/ai-keys/ is git-ignored (encrypted key store + KEK, never committed).
+2026-11-05 07:4x | owner order | DONE | public/js/big-move-watch.js (sideCounts/withSide/sideFilterHtml/noSideNote), public/big-move-watch.html (All/UP/DOWN filter + empty note + localStorage), test/ui-big-move-watch.test.js | 49 pass; headless 1366 live: All 200 / CALL n=0 / PUT n=0, click+persist+0 POST, sideways 0 | ae809e02f local, no push | pre-existing red: ui-qa (backfill-board / dhan-live-options / index-diagram load ui-kit.js without ?v=) + perf-budget 75>73 (S1 files ema-cross/orb-scanner/oi-panel/option-strategy/reversal-engine) — not this task's files

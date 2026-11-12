@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "sourceHashChecks": 793,
+  "signalDayCountRows": 5,
+  "totalsReconcile": true,
+  "noInventedDifferenceOrInterval": true,
+  "providerRequests": 0,
+  "limit": "Availability verification, not a performance test or bootstrap result"
+}

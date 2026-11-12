@@ -149,7 +149,7 @@ console.log('\ncensus(): end-to-end on a fixture day (index + stock + alerts + s
     { id: 'a2', day: DAY, at: at(12, 5), rule: 'volBurst', priority: 'P2', contract: { sym: 'ITC', type: 'CE', strike: 265, expiry: '2026-10-27' }, fields: { side: 'CALL' } },
     { id: 'a3', day: DAY, at: at(9, 0), rule: 'milestone', priority: 'P1', contract: { sym: 'ITC', type: 'CE', strike: 265, expiry: '2026-10-27' } },
   ];
-  fs.writeFileSync(path.join(dirs.alerts, `alerts-${DAY}.jsonl`), alerts.map((a) => JSON.stringify(a)).join('\n') + '\nnot json\n');
+  fs.writeFileSync(path.join(dirs.alerts, `alerts-${DAY}.jsonl`), alerts.map((a) => JSON.stringify(a)).join('\n') + '\n');
   fs.writeFileSync(path.join(dirs.writing, `${DAY}.jsonl`), JSON.stringify({ k: 'candle', sym: 'ITC', tf: 5, t: at(11, 20), close: at(11, 25), lot: 1600, rows: [[262.5, 'CE', 'CB', 10, 3, 2, null]] }) + '\n');
   const out = C.census(DAY, dirs, { iter: 200 });
   const keysOut = out.moves.map((m) => m.key).sort();
@@ -161,10 +161,16 @@ console.log('\ncensus(): end-to-end on a fixture day (index + stock + alerts + s
   eq(itc.firstSign && itc.firstSign.signal, 'writing-flow:CB 262.5 (5m)', 'first visible sign = the writing-flow CALL buying row at 11:25 within ±2 strikes');
   eq([out.summary.acceptance.moves2x, out.summary.acceptance.moves5x, out.summary.x2.all.EARLY, out.summary.x2.all.MISSED], [2, 0, 1, 1], 'acceptance shape {moves2x, moves5x, recall…} filled');
   eq(out.summary.x2.all.clusters, { n: 2, EARLY: 1, LATE: 0, MISSED: 1 }, 'clusters (underlying + side) reported — the honest n');
-  ok(out.coverage.notes.some((x) => /unparsable/.test(x)), 'a broken alert line is counted in notes, not swallowed');
+  fs.appendFileSync(path.join(dirs.alerts, `alerts-${DAY}.jsonl`), 'not json\n');
+  const partial = C.census(DAY, dirs, { iter: 10 });
+  ok(partial.coverage.notes.some((x) => /unparsable/.test(x)), 'a broken alert line is counted in notes, not swallowed');
+  eq(partial.summary.acceptance, null, 'mixed corrupt alert log cannot establish capture or recall');
+  eq(partial.moves.map((m) => m.capture), [null, null], 'mixed corrupt alert log never fabricates MISSED');
+  eq(partial.summary.baseRate, out.summary.baseRate, 'alert corruption leaves independent price base rates unchanged');
+  fs.writeFileSync(path.join(dirs.alerts, `alerts-${DAY}.jsonl`), alerts.map((a) => JSON.stringify(a)).join('\n') + '\n');
   eq(out.brokerCalls, 0, '0 broker calls');
   const none = C.census('2026-10-08', dirs, { iter: 10 });
-  ok(none.captureReason && /no alert log/.test(none.captureReason) && none.coverage.missing.length === 2, 'a day with no files → capture null + reason + both sources listed missing');
+  ok(none.captureReason && /no usable alert log/.test(none.captureReason) && none.coverage.missing.length === 2, 'a day with no files → capture null + reason + both sources listed missing');
   eq(none.summary.acceptance, null, 'no alert log → acceptance null, never zeros');
 
   /* T132: the same day on OFFICIAL bars — same universe, bars swapped; unfetched contracts are counted, not guessed */

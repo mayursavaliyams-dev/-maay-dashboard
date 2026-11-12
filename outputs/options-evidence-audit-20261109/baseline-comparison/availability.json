@@ -1,0 +1,3258 @@
+{
+  "status": "NOT_ESTIMABLE_NO_COMPARABLE_MATCHED_TRADE_OUTCOMES",
+  "baselineClaimStatus": "CLAUDE_REPORTED_NOT_INDEPENDENTLY_REPRODUCED",
+  "baselineReportedCalendarRange": [
+    "2026-08-04",
+    "2026-11-06"
+  ],
+  "baselineReportedTradingDays": 66,
+  "baselineReportedContractDays": 25334,
+  "baselineReported2pctSpread": {
+    "winPctBounds": [
+      37.2,
+      38.5
+    ],
+    "meanNetPremiumPctBounds": [
+      -3.45,
+      -2.27
+    ]
+  },
+  "signalFamily": "SUPERTREND_EMA_INFO_ONLY",
+  "signalDays": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06"
+  ],
+  "signalObservations": 10629,
+  "distinctSymbolDays": 1068,
+  "diagnosticEntryWindowObservations": 7894,
+  "separateOneSideTransitions": 2033,
+  "calendarDaysWithinBaselineRange": 5,
+  "availableComparableSignalNetOutcomes": 0,
+  "candidate69CertifiedFills": 0,
+  "inspectedDailyOptionFiles": 784,
+  "actualCachedOptionBars": 212874,
+  "actualCachedOptionDays": {
+    "2026-10-06": 21312,
+    "2026-10-07": 21143,
+    "2026-10-08": 20913,
+    "2026-10-09": 21306,
+    "2026-10-12": 21508,
+    "2026-10-13": 21478,
+    "2026-10-14": 21524,
+    "2026-10-15": 20952,
+    "2026-10-16": 21300,
+    "2026-10-19": 21438
+  },
+  "cachedOptionBarsOnSignalDays": 0,
+  "localNovemberBhavcopyScope": [
+    {
+      "day": "2026-11-02",
+      "rows": 1852,
+      "symbols": {
+        "NIFTY": 1852
+      }
+    },
+    {
+      "day": "2026-11-03",
+      "rows": 1962,
+      "symbols": {
+        "NIFTY": 1962
+      }
+    },
+    {
+      "day": "2026-11-04",
+      "rows": 1858,
+      "symbols": {
+        "NIFTY": 1858
+      }
+    },
+    {
+      "day": "2026-11-05",
+      "rows": 2050,
+      "symbols": {
+        "NIFTY": 2050
+      }
+    },
+    {
+      "day": "2026-11-06",
+      "rows": 2216,
+      "symbols": {
+        "NIFTY": 2216
+      }
+    }
+  ],
+  "matchedOutcomePairs": 0,
+  "meanNetReturnDifferencePct": null,
+  "netWinRateDifferencePercentagePoints": null,
+  "dayClusteredBootstrap": {
+    "status": "NOT_RUN_MISSING_VALID_COMPARISON_INPUTS",
+    "confidenceInterval": null,
+    "reason": "Neither matched baseline row-level results nor complete comparable signal-option outcomes are available. No synthetic outcome pairs created."
+  },
+  "requiredInputs": [
+    "original base_rate.py and baseline contract-day results",
+    "fixed-contract post-decision minute paths on matching dates",
+    "frozen comparable entry/exit, cost, size, missing-data and control-selection policy"
+  ],
+  "scopeLimits": [
+    "No alpha inferred from daily-open returns selected by a later signal",
+    "No NIFTY substitute for stock options",
+    "No underlying markout substituted for option net P&L",
+    "Five day clusters would remain exploratory even after outcomes become available"
+  ],
+  "sources": {
+    "outputs\\options-evidence-audit-20261109\\run-001\\signals.csv": "020670f464d690db579dc4dcc5c3580fc61e94840e9195cd6eb14279e540cefe",
+    "outputs\\options-evidence-audit-20261109\\round2-gates\\report.json": "441efb8bc7153970e119e3b22bb9c4d5e31979b9ce96f1f4c808ea11a2eea949",
+    "outputs\\dhan-october-cache-audit-20261109\\plan.json": "5ae63b016cf0c3946ab5a73e92bdf79a7ce87462d14e3a14eb8cc9f1c197ff43",
+    "outputs\\options-evidence-audit-20261109\\baseline-comparison\\source-work-log-2.json": "74e0402108aeb473a8ca43241ddbd74906aa7f468c0972175154064cd26c20e6",
+    "bt-data\\bhav\\nifty-20261102.csv": "46ee8c4e3713d38181654c1de1da77d7d90ffd2b74ffd059f457451ae6d1e0ed",
+    "bt-data\\bhav\\nifty-20261103.csv": "69e29d37f776cd556c9776244eaf3bc80759a8ff809ce4b7003e43616ec4bbbd",
+    "bt-data\\bhav\\nifty-20261104.csv": "a5681940ad457b34f9542293cb83d3af1dbd6121f0b7f01518705d86b8115d68",
+    "bt-data\\bhav\\nifty-20261105.csv": "e1d68cc805f8059e16b7e03da3270435b798e67f58583510421bc966ced59993",
+    "bt-data\\bhav\\nifty-20261106.csv": "7133c0e9d80336cc70492d6a6ed99b26b1fa780f8c71cb221eb5b96c915e1008"
+  },
+  "cacheSourceHashes": [
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "365d41117ee557b7e576890fc0b8f971cf1f179748a8f32a00d540014ae0f5f2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "e49859411930d59be62ff7d68d0f4e01f6d39fcc430973cf599468c895dea8ba"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "493eae575422ba764538bee699c8f4a8c79660c28e27b02a840f40c7f6af3cf4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "9b5d419a25e392cd2e097fabbc17df02d50679529b7d4d42e7c001b2d10d66c8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "992c7566a41a9542f2df0fdeef815ddedf93b80db587aaadc0f1e53bf95f44f8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "d7c81769b22cef597027c88627f7c002d8529f1ca5e78be8b03904c3cd40af0f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "0ceddf06251fb32dd028c3ee5e309e94706d3b2bacfe18d7e22b79d6aab4fdf5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "6867c758791724bdea29f033725df5e77ddd77271bd4c1968ce2d5a5db9a7bcf"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "49aa39b614a2e13c8db2653ca9cfd194d9d17df11a532f399e2b40dcd853e5ad"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "67c6a6fe9e54929b721a635d29a0e3f1645a76b937b56d5759f13340f5c99f45"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "bb07acc2711c641428ef20b95078c68c1a5f9dd31a958287e37e663f1f007ae7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "c86648105c43168542e3b146b5b1e81d6fd4654178050fa8eff3cb27b4b58b66"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "deeb7b3641add85dbd728cc0d27604bc3ad1932450619081659bf9b5b1a5b4f0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "3090db550f76ad7fb02620e2a4ae9663b37383ad48549fe030e5c02fbb67cf38"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "30639b5ee75abd56c880a730abe8cbe8c8c57482f1dfc8e16e0e162d87598eac"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "ccd5a7c7d160e271e4cd466323fe88e0017a9d17b5ca0949fe4529d81773f9cb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "d72338e821bfa14104fa66c53287e4df1e91f138ddca854f0b475d8cfb88aeed"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "81d05907398d5358710538ba090cdba0a32d5a4976d641ebc112ff1d69558a14"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "d7da56cc048867e33d83b0f84b4497e4ee25d7204597d4cf36dfa205a85ee310"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "9f9aaf01fde4b3025a105c4d75864ad34263ea80581edb0969c7b41ff4cfe9d5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "96ac45405ca6b7fe9c96c44dba464a922dcbbeeac9fd33d522eb6f4512a498f8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "f6ba77629364686f9db7efc6b2d9bff6606ec0d4de491d8cedcf603ec909924e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "d6208c3cabdc84f0cc3112a258722a4226cca3320bc54022fb467c4120b5236e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "ecc9a38e2d6fdf4fd207f99701a15febf194764fe4e713f6f6d53d242d5fe58e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "9e825941d13701e0ed52a4adb47ca13210e9f3e61d7e7594912288865f21611c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "6e1111b511551991021bed6f3c3bda75174099094641a864151d4eba0f8e22d3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "8a763179334243241bbf5e716515a1ab70bbb76fc9a8880b2a855b5f2bdee3e1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "c43d86cdbb209c0b12a9581a108e32b8ff6495e92b920dc8bdc5bb55ed22f9c4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "6b12fea5f43b78690a2e566305b468dd6095cfa595823cb8851b9ab55c6290d4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "37e53d583576a020b7429b048f807ef09861d6f3e9aa47e1641feb64785b7c0a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "5a1f2a622a42dc23b2f50a311310cc218aa264fc60d606cef793bd380aaf2771"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "00b654a9f5ead3c01d130cc966d99a658824c09203576ee5b43caeed5ebdf7d9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "06ecf6162a68c62ca16726c3db3d20ab5e6589afdeda25824d69cdb5abe1d183"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "106e0048fe880c6c84c122dd7b12f36f38e0b21baacb248d8f958b25f8c1fa92"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "9a1c57a5c4b480817d3d3457bced261d23fa07420df3100c3d798be8920c528a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "f2271393fc6f704d5825a1433f7a272bc786d420bfd3cc9cb456ee6f9129082c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "04498074f13a3e3e089e3a815057bcb891f358152471c6dade13b2ad292cdba7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "b490fe97c3f86bcf5a8840373b9fe976c9fc73dd016d6c2ed97349016e8aed31"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "f48fe20c3099000556959f6cd72f60f570866a191267fb56b90700e00e3a2ea7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "5285474d47414c1c297db322096a4a133fced7f886d072a5a52addef0e9f0da1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "1ced45bf9ce5432d71d5c00006e78d0dec2b427dfd56b5b3fc495f991005978a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "d8c9406579db560a3bc99971e8b75e06cc865cf7678b287821725256bf9a2eb0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "b3f86163303bf154bc71773283589b8687e89645b8eb36af2890d42132414cfd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "bff2745e3d510be7cad1e28447ae9d78cb84500e1acf7b03ea39c95fc4c26b3b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "30fcf089455f70514665d72316829a6120c33880b4dae429e86915235cfbf5f0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "587c823e630e3f0c5a508a47c8a0d0bfbbf535385c7e50a12a1d94386ffd7471"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "00258c7c7c4ccea1c8f6ec455e5531217821d564c90bd0d165d0b0a70de1f0c6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "ac0d896c8049fd1d3192a98d854e05cc3668758dd2778646aaa7ebffc2a0c41e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "296cc098c835de7e1b7dad603930ccef89b4198c1504793f92f81e69f4586648"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "00df6e785c17dfa6dc75381bfb1b419ce78de6f97dee39d1f0b3121c633406c2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "ce0e00a8ce2592f827e15f05d8d9c9ca4d53d9769c987dfc35172f7e98a3a203"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "2d8c67557a04de25ecb92d124a1893faf343136a4cef888139c19589679e2442"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "12f302e74c486191f74a8b37e1abce00510dac43df1120f194a14a259a16a490"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "ac638c1e2baaa009856e197ee8e666415129f7e8ec6f509e88bc39cd952be2e8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "506c27f86e82aeab94b657cbac55875348aba3458e62fa1765040eab3784ee58"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "d34c4f338fff1dce2ef44dfb286af7472ab2d1587bb937ed590122fde0072b11"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "1cb5a4dcd7d40d5344f3d7972738ccf0a8b26101c41dc944545d7408ccea68bd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "793295317bfa8e3d2d9c2b722b97631e84aca210502e649fe24f88ed5e52eddb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "eabb4e800acaacc34c1b6dfa768efd1bff9a633f44d62e66fcf79e10cbeb331f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "7a1b5eb3e3490992127738780acecc4525f7a7970426fa45595ee378129cd61e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "46a244a0a4d1d1c5f124e2ddd84ab324d83e5914a6e435a6fc07e4581a539b54"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "ace203b63f6844efa24168fd5b4b3cac6e304f801461ec8ff8913a1849ef25de"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "d531e96c77dc769577a9a245354b9b6f0d41a6c6f0d5ee4e81de4da5b90427f9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "a06f062ac1405b30bbcb664556b7f242790e24462d54f4bc88bb34a3cdf5ebec"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "9da9cf002ee039f164c891cceddca1c570deadea3351aebd3f2c221a7ab4fe02"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "cf39bef0690bdca7363bf7ef511c7aeb96d9caf80686a7fca12b9b0d67eed63f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "961c857101f91097b922420170507da6e993265b17239e3a58a906e48ecb3e6c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "f87bccd26b14f42d95b89cd6f0153bfa6671d58677133437d58081528abcf352"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "566c704a980f7199f0d76b276b969a6f6a9dd730e4c416b5c8fc30732a171ab8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "128d046735d4bbe8c043bbe8955bdf2511f236a7950129e102944e6ebb1dd1d1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "b4abcdd90e65688a682a1044e4c0828611f4175ba6665862468d6c7609b96579"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "43fd3233fec5a810c54b3b7cbd77c7e6925b545db37e284a2170135973a9e00b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "8f03b3357399218a61b46da853cebf4fd93dad3d5a4403d7e6905e3b1da55de5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "dbea6021a5fd22a5695514f7dcdb3e2478e5818f26a16d367851375a4bd8a4c9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "338ca59c4ee05c4117cc8ff78fc24da493157605ddf33ef1ca8120a97c340bce"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "3cb0495bd4b4c1b7be052ddd9d2cc831e98100fd4644896ddbb6b50e36cbc7bf"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "f3684cda02d9c84e85da25520d8776f94710238611e73cdcf759979c4a5ed23c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "5debb583b971dfde9959c4e9c815733e0041b688e8d7a6accb3b74c474f8a07c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "1e8cd53f5abcc9bdb381460f4d78e8d68765a82315c4a6061508b764a3bdd1f8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "d64b14944eab66db90d419d51372e0b6bf0564ae4a9bbe65066ea38bb47713f0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "06191ef9662b60cf2ea036db9cc3ccf6cdbd52156a0e792f358c539e2ffce7cf"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "4dd0cecc248a640e30b48ffe1777971eea95f32cdd8d8f9abd858fb103cd57a8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a18f5041db378917708e816e47a6b23314bb8395ed51c125f6461050f9a8c6f6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "7d4416b2ee9dad778f8176259a19dadf87b0267190936f74cd7642de62506b7c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "bf37a6e6e457608a5afb22e7354d6367748c61961ebf84f78e0aa38f2b983f03"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "472e6ec5e007bdb883d9063f0c961c2dca6adcdb11b3684cf522c5483e74d5dd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "c1ffb70aad029fcd63173567bf417c2e6c4aadab3a7eab5d78400cb87e5adc68"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "2f167997b633c3545935c0570cc3e887b26bb38b61d92c844e0b52314f4e5005"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "6cd9922ca0db68c410bfcae2cd6cfef75dd2691006b00bc8bf22debb2ad6e721"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "39f5c2a9a52e3a99d473e051977994580f2da6a6535f52b2af5e5dd20adee930"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "445d0be38a12c4cc19e5b9731e5e44e690e5cd034adb5e73c3a26c0d5dce4f7f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "affccea9e910eba6403746d230fe6d4b78eaedc5ddb447b4d1b87ed2dd26675a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "4bbe4d9e25bb956c1900a05b698f1d61d4fda99fa5b5723ce7c241937e61dd12"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "730df0f78b1dd72ff30bbe2ba3dc354e23a5343a5fea6951f1f20bc8a2545957"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "3b1472f801cbfc0f36b67836a36bd0c775640b71fc4b5494ea2a64b44e90bb10"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "547ef3f6b31a0af46a001f5d6b513ed2491140175d81c2e4a34700778f82103d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "de4798255de50b837878a17ba855795090ba28753813a72666358120670362d5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "63e7fbd6eb30d5666e451cc35c6cb34fceaba6766476432bb0452bf7996d313e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "58ef3d364a03c3a982070067b4c27d9331cfdf24075f287226ec2aa1f8e0457b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "b73befcd156c916b9dcbc1b20082729d84c53a295b2c1756a6f2961e7d6bb6bc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "f97a999d8d03a76ee3e4be963c5eec8b0a45b5d2f5719c4608a701f8bcee8605"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "291522806454d0e5fd542c4e4ad2d8243907ba2858c115054359943913e48729"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "584504ce6fb9c6e25ac0661a53bef9bbae2c839a5fd7f72cfbbbbb359419ccf4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "de7ff83361cccf6144a0dc1dc03080577ebaa78dc855d2655a085ef798d2b1b0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "ac16784cc946e503a8ddab055466f3e96c56a97ff5c2f3d432f080d4080ef5c0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "9b86b56e63a6448f6af7113c44d8519a994acf456939c75efadee2652e95358d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "364e98b0d9c1b885e522b640a4db2398ff60a64f069fe0fa5301ed10c49efd43"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "53c340819c79d2699a350d8cbf489c27b7b4d4a240898a8a07303c92dc204fb0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "f9df7041f4b14223cbcfaedd125ed47da2c675dc142355c88aba8b0be7677c61"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "dc2894dad8adf9064997eec9cf17d85c340cd1d49f2508cec68d8bc992f363f7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a5d2d428d810ee0089aac8094da43e83ef5862b8b954809592b3e4078e8ab58a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "0dccfbaf2d4c879add7244b6a5cb24e43ba15edb15246ca6dc88bfbcc4b745b9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "35ac341630009c451b49af1014c9e8fdd1889134ece4d4705663e8581754adee"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "a8ec9d782d611f50db48eda4091e2a683afd93c63e4caadb76dab6f29e53a323"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "0b353b24212f1c2ca617918b1069f162270d41d7e0b571473ed2526020deb8a7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "180c16c721510405ab5f1d619c3487a3982d40baf5a9689430005cae347c95e6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "1b8db74a3bf62ca808300f3939f903129418c1884de740da5083c85c2df182de"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "d83fbc4edc739ac2754aca0e8ace6589855e61f97554b9cf42a6eaa182fac163"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "b61d8a8132f09ab0ec212047949d3429c6a7a545fbea99622585ff9d2d3856a0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "3add94d8528edf9e79b94b1d11ec8b6921ede3d5c5a0ac644cdb69faa9d2153b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "7a7bd1eefe6642058c983a053a099c56d8e2347b9f2934534e57c7b028d026d9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "a6360e158a6cfc1e8dc99e806ba663ed7da4c691ff270426600ca40177b224de"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "69d4a99c58b2cc3af331d8be15b6072fbad6534f6afb0e636ee5adb03f840a66"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "f75ff7844ae5ce397e973fe9b22dfff88dae3847b416e8d2d30b25f7400443dc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "8579b35c3230f5e943b7acd1dce0586957a4aefcbf164f4e34f40c72b2c8946d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "0b6e1b3c44691bcd777076c7d9fe4d0f9ba163a5365ea5a0c1c9142f9400b006"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "228d92c0184ed37dd3aa724e19e345dcbaa35ff3e31aae15bd025d63ea6f3a71"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "42621e89da3fa54906091e45f634bea310d42190d88b3afe06c0a2db2a92fae8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "2f9d8e2ae124c709b392132631a21bed781a23e2c6cc1886bda7587bbb07e784"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "d1390ea0fb31f9f13624525842a5c7df2b311b18707b44b4832cb80b53ea7fa6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "c50b29b9a441911386533d79e89c240233e9ad51c48b03ae25586c3417e49ee7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "d317b6c4f2941ab998f45f6b9e4dcf7ece0b3e37ed2b1d3a3910d2930ac03890"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "eb8f9ad54860c3a083b289ae321bef6d274d5d12f1681ccd71bc7c22b93c903e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "22d5f125de964cce353ce9b7c60c414b9a3fb6d30b3ed1597d67ba9eca563d95"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "cec47ed265690f07e8458c39c7b8d8a9cc564abef04d09a0d64f21b8ada041e1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "475d3bea99ed3a2729b03ae70480a4f7f2f30227215b9684cc4a7a1b70386849"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "5e940d4061687e3a571ef0e7c528ac0202292a4adc4580591780ba05ac7722d9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "cdfc544b8b62bb39bdfc88e7b0671198e182af2699b2861877f05b61dae2768d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "780d92ff237faad29a456843ad9c8c77ae61dc7b26ca1b58e661d8d7efcbdb8b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "67e6119d45ddff3bce92fd442609e3846c1ff4bf20a5c280764109ea166349dc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "98aefbaa3e872a18bf45ce7079f7f69a272a972827266d43946d5e8a489b237a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "9b9d2b90bd915b96dc52c589501fbe482e11d17833aba052424b6f9392bf4bc0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "2e2bf4df0107bd677198b4905541315deba0808f4b1828e444da328bcbaeeca2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "0eacc0017e10bfe87b8f1751291c5596eb322df73062ec7bf486925ae10da22b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "e528d1edbedb16088143e00230c119d7c43e381fbdb33705833cc33b7eb1c770"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "f48021a05b2be02552ae4a064bb43ef7ac183e235d3dfbbdacab3ed9ec6cae5e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "070a9b6de68f2bc41addd2a4c3dd3a95d8e7300c18f3e7a7c8207da3efa5bfe4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "29e5cdecba52a15ea68cc95d72ba0dd6b19059be220b369d37f03e9db78f521d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "8c508f317c521fdba67cf9c95ff8eb91e79b4a63834338cbecc43eef0c0a1fcf"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "0c4ca5f5f5607c4fdf16540cc9f8659a64dbdf17deee2a765991022daf61c0b3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "17780954ecc91165c1d2845ac163d9f770dd4aaf5870a9fc914ed91d39c3764d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "0a915e07637c4f672a941e78be20caa184f6d105c1caf69fdd8302b1daa5ad0a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "1e1e3463edf6005235f7a8ca4441a2798252f0126e8ec65eb906c36d210266d4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "e4a6b72d5ffa6dc865eed48e2464def7e685edf98212ef7491998c3ed7feec1e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "f010f565f4a034900c57b3855ee018ccef022e939859a0450d831f6b1fe0ad81"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "0ad009f56d296c87abd8766582da9ed0852ef989af270b74608a3d289715bbdd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "6fdb4547769fbefa574f802a290461ae61c6d98bfab68d1611733abce3d79825"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "4c1bf9c7a5875ecd6fe2492c1eb79022a793d29fe6fd0c4845defc7f21b5ba61"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "95a824978a42fcf193b71e0e1b4a3c78a72ea5f0ecb7a988ea2095ba897758b5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "bd02037894dabb6e317047b5ff43e31007f5afd533981699fc70234b851127e9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "ccb03f9dd096addcdf9424d76e8724ac9d86229a7a0a797b73d923cf0265fd35"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "f612ce98246c79d90acc8af6deb97283223f3831404303ad109a667e8914d80a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "c4d51d4f895e5c7b1eaff61882b82eebce0a54af08df3a1bf8e4fbaf3887836f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "26313f08628c4f75d5002fb96cec5c33f711f382240871f601d447d867a9da52"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "e6809a3b3f97ac9ee5900608b3a6955417143d99ad3cfb1a93a24aaeddee1522"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "61e201a0c353b531bd9226a21fdc1bdcc9dd308813af7d46a81279f22ef309ef"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "ec85e47d1e68a44c18b9d6062b7c59fad423e36369113b356a210df88660ae99"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "812c7aadf4252af2cf6b85a8906788fbe8d70aa8ead69974d6b1513d22a3f7c7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "b0fbd84f063470c79b67989282df5a4ade4055c48c306dd48b52b9d56d72cc60"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "cec64241bef1eea8d8251e2d8998d0374b21c3671d73fd391ff21c28d7bfb5a5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "7cbdd202ab8da436cc6b752b7a79b8903b2366337ee3c5026cfc9f3ad06f6d4c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "14da3be793e5985105e69bfa8a85a0f151100bbb5352ab0731f3b7ea09cb474d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "dea1465559eef8a7c428ab518e947874e74e48693d0b0cf3a51e98843797f94e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "cdba6143bff500a2b6dd829d59dc13b381101c8dd4e9c936c15b1271cae89128"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "14c9df32a158efe6fbd7b20cd8e4bf4a45ceeb9dee3dab419c193a186115df99"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "aa5549919eef70f57f7e687c1c1dbc45035f639227b322fb95b5e33e263facc9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "acaa4ec0a563abd04d0275a75f6e9e31f6c143ce97a14a996d03545ac0aa582a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "53e812e3f2c630dd8891989f34dde7ec98608d0dde3fe5052f91d5c6309c43d3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "99ec8b266c5abb65da6663f05aa7f27a5b9107e3a48ced17f3efc8df3588db0a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "1daa4d695d7dc6677a6cc76bc1a85d936cc9a3b67f5b0cb9bea583d8e7d367ad"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "79e04748f7be65c0ec7fc7d4c2b666a19112b498c88477b27a99b8bcd3590eb7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "c8962b402affb697abf8c572eb146a2b6a740fbf20fab82d2181d2d4aaccaf3c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "d68599c640c7cb1d8c1c2252ed64cf238d728c5c552b3c279f5ae5b0ec87321d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "e0477a8873b9c276a83acf8551d070b7d8d22ede74407a83acc5c3d488964858"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "5102c7899acd1f6b8a26f6df8fc2307376354c5ee6c2721786c596f94196fa44"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "e803eacd78a13b3f12be2f14fdeefc1cf030d49af48145388da179b9ef3901aa"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "0d7b26e980e46bc1bf8627a8c5f0ca01fb564fab07cc99a2d7fe8113db8146a3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "2641fd6c07983acffee216592b9d348e85a8e8f6637c5f121c09f4cb10e12d36"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "68f8f8b5ecbc1f34e370f2311019f6ecbbfca8e2983c3c34c9763aa793e18455"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "740243e325aa4b3a5994c839d123b6c91c32ea3eb8e9d14d23a6934147daf44e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "be84600f0f3d2cf37c329c72a6a853b228ae319db34743b6d2c77b5d5f79a876"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "4b5f4c06ebcf259dace1333c18f2e69a432fae618d4260ccdfc57203a378a063"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "6de8cdd41d0afd01a5d696ac65553eed9b9c07fb8a6498e577859902b8e24808"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "15b0317d5aa4193a10006cc7b11cf9531d3f2b3aa5326f0afa2ac8cb6895fc06"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "abf9598d5dde08b725f053f42ea9dda51ed8a422895beb45c9fa5ffe95d0e061"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/ADANIENT/2026/ADANIENT_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "556c9d1aa9a7b4d8d5067afec403b060451db001083f8fc75b6e6cbd25ea412d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "2cace8feabb047af747cafeb7d8b45a5a8d9e343cc2ba74f0ae42e28b6d3d5da"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "1602bbcd05575d2b082d2cccaa35078ae4b5f50fc31a28ad8c4f5eb310629541"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "e5ac1c73d734a716c42bef1c99bbc69512d31357571f8ed890b7a2ec6d669d80"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "49d345c6a6a71887cb972aeeeecb9023731b4ca4c429fae0b4778d51fab76a25"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "c25c70450fa7c5fe0597b72fa470e8719d1a6d0aa3236310e76269b3a0aa1667"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "ae12d01df5ece2458cc3f42153d26245342330cacb0b6cfad2c208324a2d6a87"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "e6f66fcacf8e0a88a79cafc7f9dc23a05c2f7779b1017c16c9efe181691d1ef1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "b02a1d45746fb36e75496920c8961c45e6bb29de7183cab737f07956ac87628b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "a2daca2ddf5d2c93037b2d2060d040eaafc87aec3fb7bdb14e3ccba5bdcf5908"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "52f2c16a54656abfb3b8f8287c6480f07f4e87c0b8f8719416ab25da4e3a9b97"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "acfefd7527a10b96669548889f5f2651c3feeaccd1d2a6323ff9a581b40de8f6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "b9c481221a66f501d139cc1468e36186c12608d882948d077c489687e2d80c70"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "04d0e3d6103fdb73420cafe36763256f819503ce7aeb732e1edbbfb3c50591e9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "24dd52846ce52e32f3b8fdd0c6467d88c49daf0c3d7db949b0c16614c3c3f656"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "a72b8e7cf155d1fee146d6500cdefe8ddc0f6af435ff97f9a05f954e47b605b1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "d93effac763dbb82f042e14ce1c38e97933dace4ad20040cf106bca1ab04b4d8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "6cd24e44e8c7ad00d33d51f12616d6c5e8091b641249f719b85611ac8b21e562"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "f3f44146d33ff21613752f0f4e4a0281d5ec4c7ef83d5d05d7c88620323ff98b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "bbed35145b167904835e67293b82b16dc578a733727462fa7be76f1063cc4aca"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "ce96a7fd84314813c78c516e05c4f533dc09b08633f3b7ee8e5afff07011b5cd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "d7718d3726362cbc960121d736a04353e26e6627ba58289fb9d23d02d81f38b0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "7b4aa90aac333c5dbb4634511cf4f8c5e0932e0cc36328215ece3dfb7951f70c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "e8138c69cb5efddac35e7129c924b521c0335e8cc0e5c23a152f88b0dafa90f7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "374f352889382d003d73bc84821e6fc0ef098ba97c082f8a6a0260079ac057d4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "135ea0e586fe4c6ce3ae3da50b3ecf61f7f34bb193036be36699891a9a32eaf1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "1e3e58556b9c4b3f0655ec78e1716731e84000c9770075626099e137de5183d7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "2f73bd3504dbbda49225f46bfcead86a570cd96f89b121670d10aba8eee2d526"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "e9eca1aafae6d289c6d542d4f9dfb3648b923d9bfef7510a6e79409b3c5588ca"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "abe68b6ed1bfac22e20a49eff205ebb4da7ed920999850b05f683ac8f6478a37"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "06d2907ec80965b0b7c9355021509b1da1f28d9ec56a443074839727376336a6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "55d6ebe8485eede8b6c5e5902292df6fbf24bb28e1fb3e55cbe0a358d5025d4d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "fd44d3026bf51617275eeb5ab9a1421d0d2e5cc14b6bb4adefaa8560a419bd30"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "cafceed904e24fd0f10a0004f8a980faac17e6f74d935cf11c96505cf44b57f9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "4f3d507d6f149f64599f7bc95fe71fef607045cb281f5985896b55506e028b9f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "e172c7a18c469cdb7b6f20be874f5ab852b711f0e8f5463905caaa5f1733f591"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "6c8e711a3cdc377938e1245b93390de3645f9177bfe60acfa02a262730f092b8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "395acbe7000b25292ac484c2fbb53c6621cfb525fce55cafae1c1bcb27a77595"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "a189e253642f85549973c97ac17dfc7761b8c4ff0fdf9130031ac8f30ea7550b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "366b327adef91268d8bb1c22934403f24d42c3c8ad529e565c91a3b319d9de6f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "d12b5cc615ab3f52b36dae3d9713e9638b4f943b2ad24a3f12402bd051b84ab3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a528a2ffcc4a505023900ce951a6ec5210647a3a507a899a8e74f7ffbecb511a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "881f4ec6142de0c1281c189fcf6a5e6879f7376445dbeaeead89a719c061e143"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "684b85dcd46cb898097570e02120cc90f597e0c44b4b0146f713535a90a4f174"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "cf2e7eb202462eb0743651b3944f4513097e9eb8de66ab9c99fb246a8ebe0c0e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "c3287038a91eff9a10b5f1082536726e178e50da718c68ca2ae86496c4fb671d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "0a3ed54b6f9706242ab7cc8709fe751000d8baaaff9daab556528bd851bd25d3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "4e140a35aa267060fa82d19ed7687a1bdd8047c4f142fe37064a385bc2ee0edc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "662454f18b0e74760e0f87c4e17b68a840eb66947bd0c1731159f6378d0acf51"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "2ca173f66698f6bc854a79bc0e8fd54980fc74bddb125df475b1122c7c4f794d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "837c29e3d39b1e7ab432297c07d779e06245cd7d37f923fbbd2c32b851a79f08"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "675334891fbd4d913b16e57039effd9141d0cfb091223b7b16e8954243de6280"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "65f8b64343d2295b2897b2a1d1a6c8ef7394e42416c00f859ff46fd29ac4ab9b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "c122604ee7cb5896fbaa495da9a75ebc47dc4f42c3a50999e7eb23198c0934d2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "4b0d0fd64b3ef6b9fcfe87018d47207273bd76d6f0b55f7c6a34aae46abd6aa1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "9a4b80aa2ddc0db159f8764b973ae08eea37a398505c6302fb1053cc22ca4476"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "4b094371231ffcd67ecb806513a4cd67997390d3b339b50d9ad5fc43291f83c0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "4057a929d43905483c078328acfb699eeef2af0c2b78a8b3959705b528d533ab"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "f8e0dec572715cc575dcee23a026c21f244609a8992f37badba358aa6a388b92"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "2cf82fa45fd08150590d68c03f49cd32108f03d370ca746ccce18d03276493f7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "b3292a5f6d24408cc3c1a8cde5c1a2fd9758887da87bd343634425d50fce3e85"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "f5b26f9c0f5c2aa94f4f1f13c7b2bfc1cbf83f39d4231f4e01c10e2975f9c1f5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "39d3183616d2cc2f7afea6ac9150b9a9b3ec69b26b7ec68e0de8de6abd2f3fd2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "1d7aacb376ccb3a0fb47a3b1051e16551827b0986ea44b5f6ea720231633a007"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "1d855ac15f5793b3c2e93a7387e9c350efdf07de7ea55474d42a8778bb17ee1c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "f67b7b331ab9f9fc6471de96b1a2689ba4f3d49e83208d10bffe5cc88b7b9613"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "d64937319022a372493acca48267520aaaf8b7c7c444b8e124d26669be395d9c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "98daff5918fef6123f03c5e87aca7731c56dc92426adce1a1de0de932b515607"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "da3d3d4f432f95b15565da3711a790e8cbbc919590493176fa8c960f02927a12"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "ed091e46190cd7385cc257abfaa0a62d1cf3a147ce094f771489c4d6317b0d40"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "841e9a9e825cc0a2896ac6cffb185b72b34312c5c9b3c3318c1baf171fa1cc64"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "61b90632b8b8dbc06522889d3d3e272a2f08a52ae825ee5f53537a561836c5eb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "5187ed44365ac4e2ea77c115bb83ae6437694ff826e7871803e02ee5ea316c5e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "740d05a7af3822897f64ec904c65b75eaa39348ec2c5623ed7ae49c9effffd68"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "ccfaa3cf76c5757951e4161c56db8e59cb29bc2dd81d8f1ad65a809ad798ca77"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "d43cf79d2e0d02ed78b90c4c034e1a483075c98815ae8beeb6d7709e6bde142f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "65f825a9ff258babaabea11d03d4a8ea26193ec2aa35770fac211289dc479c03"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "341d8f31cf8a83660749be847ae149ef30550013e866020fbb88e4f29e7c3eb6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "6fb06344f2242069f4d6026c788b401220ae1c75aaa3b4254e6321e9abfbca20"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "fd041ff1bb16d95aa4f5a70d907af4b8f9a6053841b5f2cac4b3c4c31002dcf8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "8c80828479adf6187937022799182b335bf55f3b0105b090d4dbac7370d9ec65"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "50f25ed778e509d3490dc677d41abf447bb2de2cae90be7c84d451023eeb7ef9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "71e78a273e809a07677e3624a2658ef7993f225b35861c29a280b6dd816f9687"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "3efd5cd1749499b3722fec68e5df935da2a0ce4f13db3cff9f278c4051f43be4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "c98e80cba48ecafc32fbfe7800fc0da69d641bf1a2c9bcca4829f463745a1de7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "d07aeaa71b9eeb6ab2212ad158f49b35f0e05cb5a5957f5b6200bb4c7764d5b8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "ce850691bd077814bc214b7fe630e1d2f960ba5cb4c184cb92306bacb95becaa"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "a60a4d0f8ab6fb42c5bfc1df096f0af238bac64658194f4afa95c0bd345e6041"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "2a241321c55088ee658c2210a65c0ae4bdfec5612a390f0b69a16847c612a48c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "83631f02c4f337d941e598b1fdf2909bfb012fcd938550cce091ce89ed474674"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "075f3d5814f8e330ee782199f27b26d06ede87407f89db0e2509de69bb421420"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "c875d6d120391397b8cf11556f2e783ed54bcbab67fea36109910aba741c21be"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "1267b993057457dc290980fbc8663565fd84e6ac689a1910b8c17ae8c26e59f9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "3dcceae1576b4f530241f55a455ff5fc5d5e447be3e81f6f79d18432d0d1de35"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "fbaa83e47eba9b2a1b02d8d205b24439a2621d7ec34f049cd20dc035d708fa59"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "454a8004f02a8f9fbd295339e8039d4d213b1972be0c8e5dcb297214099d10de"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "d1c001a13d12408d86cbba4b45dfb08e8cfe136aeeac57bd2aac11c2249d7643"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "f216b08327a1f3d711616e0562d58e45a2d2b09ea1327f83adc061a29ae8e348"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "f9ce877a09087f4e4b9a2f45ca005567ad8a3439893e982ed11bc3bf9143e121"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "11eb3958887578b6a6f5ce528ad2e8d91a97cad948046d927f188ee4a0039d26"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "349d756221e8e59fb8119a5a167f4d4bdd5765472d4cfe3cca47cadbb0d32a43"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "e0ee7d559e431d1b77a1872553c17adb44f6ba07b350f2e5ee18c1a68c1f8573"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "d8020ffa96e7bb3023dcfb99b5c680efb00de37bed574502f40249bd39e4bb90"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "71a79ccbab2edd154cefb58a3bf7dbee744c037f4c2d29fc4b40120282ee2e31"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "1d9ef28d4e507c7083f7ea4fdcac9859711c0f30b30e039b424046b219ffa2ca"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "bd4b95aeeefb52dccb56861122895b11d3cfe3832999c3e5342c63d919abf13b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "940ecbfea7800f23cac11e1733cb7af05f1de057a532ac8072ad9133cc5d6ce8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "675539a0a142059db2b2f3822ba1c4f1baee66a37eb718db08492ec2d21b7d29"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "3c5798a43fd01040e7c22ddd55419cec4fb5c7cc94cb108a8e365ac1f9243841"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "108727cbd900b6099aeaedf127af6170531bd9658f764a6cbe709c5195f8d712"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "c7416f5b2cd5a6fd700da473aa5ec22ef2916dea2aa0858786d2fbe36a7a04da"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "9653023469283de2c6ef0322a9adeb486198b2061324c4fa318540e47d387e65"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "1ea77485e1f252bd4d4e859ed11f1659b15b025e099240a699dbcaa91f067238"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "126749d48ad3329bf5936a01d341c5103e18bee6b72599a8b2ceade424b09758"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "9190e853b19574bea0fa45f076bc801c17818c7eb09ad7411f3c70de42c2889f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "064460a0f8f65fddcb434ce60296d8bc58215779dd412d0dba89e8e6de87db00"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "6142e9c621b9e64e144f54e5ed715f2ddc53e70858c887b9a8ae0e446dd5e37b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "7282e5a67c3c96ab7d4a78a0f55fef9a66bfacf93f22fa6fe629a6c63e9c1b73"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "c5b480e9cb543c035063e453d6f7b2debce7a8817ad70be1a22451bd19ae3df5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "755ed550ba6ee150f325fa02513c93251617458afe673186cc5df63bc0214511"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "074c8136994ca0ce377fb24eece31bff9a0acb50b34b4e486e1342ae11b612b2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "d8269c2a3f1a06a10f110560b908f0358145ff3b2baa6ec8217f158d4e263363"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "2fac9be8900068405bf7b7d342c1a2d6c05943794c3aa374731a9f570d83f45e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "9d544b2c70e3ac7587ef263e3739d8762a590abc7bbe477be8bba13c95598332"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "f28366fa32cabcbe3f6d18a8f57d4c7dc26adb6e0ad158a03229c2ff2493fa1e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "8149d4663f502a2f51364dd4b04f6ef0de953c13910d789555e89070df6e4357"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "47d5ac2059ffbe2d6a1e7af34d685dade4080108d46d29cf4f51a19bba980816"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "5508bebd288977c00a6160328eb34045c815a80b70c3b86ac2a18acf82112942"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "35db2a42e3360e3c168d03ffe180bee3b806e793743757ec8a2fa0bdff626313"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "f176e8dfcf44d3edc9c6931374fb67c91559eca8ad8e91169f8a61dbd5af22a2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "67b3824439b6cac5c65ccf56046cd8d4420e5c46df8b236d30a11e86b27ab724"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "9fc5b137985fe04547cd54590f9ece976f9ccc0f9ce70ac5f0e02b0b905cc885"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "d3301ad72e63496606c51e681556c26911228dc08017583c8e99185e370e76ab"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "ff997302081f54b52c0ef2ca7df5912a5b897b15f9fdc1f9c5b05025fa47f373"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "ef518c550ea2c67c5b0920a8c4c1babbe8c58028b7b7d587c999899394003916"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "3bd804b6cfe24ea80e82d369d01e45820b26e6b53917415f5a1fd2594bff88bd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "3ffe9fb263a72ade56e3c3bc19c2d9c52e76c5716340ad3a45022f6ea27a9218"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "8a2be7b634d72c15ca0d941e99f40f11241183a13dbcaafd2e7991c06e2a2add"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "470fb0719acc3c5ffe5d6355ab1af975bd8ad2289bce77e597703b339b646862"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "d87213708ce1344f8b0f3afba22af09c8ed48530b5531150a4025c4ee5675019"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "1c6d9d616dde87fc4c4fe38e5e2088d8b1e580a780c8b02d1e5ea656bd966c36"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "4b4f83e8105c687f4e6468e764142e2912fcbabdcc19495fb0e8a331b33c1fd5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "4e10c856846aae5573188e90ae397c9b21f7b4b4dba4e199d503a20dd8e730df"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "29781fae88db09822b4b2d88eb300912a17eb35c676b37dd1da5f1e76f329008"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "cbaa19f763f2696edb07c9312d719eb73b04ef95aad8e06f8abc968c35cd3fc4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "e5f86d13b0bbec3d7a8808abba5a32efaa4f6f73e27e7a90394a31015bb69019"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "93bb70e28dd4f181ad3d739e606035aa722622ae3a9d43b5c071573d8967f369"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "cbc127b66a9b4214c1fda7e1076081fa18552d780e518ec3a9bb8c484eb9a981"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "edadeaec118818eb7cefc910be693402cd0d8422220dceb1869399d219a6632b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "e57a3cd01a55504e40ce2275807aadecda5bde0d1a96f69cf8b804cd101532b4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "6d742b11b5f1fdf2fbade2a494e4ce2dcd3cc11d399ca7ca4247c45a65ad7b77"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "efbc4c82e11d027e53305758cad0f9b77a17d553d4e5a41336891bc07021b85d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "87a5880179084b250ee79e2006219db13deb740dad3463b6c512f0509f25134f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a22fea980054776b16027a0c8725b42f947a4029ec985f486101444a75de0c18"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "86ffa550f28513135efd1792c3143e0d794640412876ba1a4c0957fac46e50da"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "d0193978ba4f3ea7b5c2a096a275940a3f85bcddb3307ed1db883a6842118097"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "d3f2d9240a3f541ce2bf071d166582378a4f83cf3db759f46a22c92ff05eb2f0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "c3a688e98991d339bbdc0fac917e22787c574cdeb2a78ec3e660932544b74fc3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "a2b3242b4360c38d6330d31c51c22d7b11780c9ab010d19b793c664166aabe1f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "dc8762a26a13d7373c26bc9dc7119ceb8f761d338cffe83f67cdf1185cf031e3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "80fbc34ef15905b890d1378049d6340f4709ba95433154cde31ae7c597147b8d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "c9ea04ae7a2eb4ec9bace2f5635b6b69b9b4757eba31ae3b850a3ab5f7f936d4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "9f196d4a1a738f592aea9facd1e23d76b2d53839e6188e686c70013c6a24150a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "0024f64312404c855da38682036a013e0d15501284cd333b986db3dcfc5246ea"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "23a38e94d4fa3c6f2794b754186c86a78e2cce7471f6658be6cbb38280b781b0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "00e02ecc9f0754167b2573f26f1ffe5ba90213f3acddafc4f93efa2b04b5aec4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "30f668c6de75edd406f7b66d77df05ecb9c7f502b514a953e8523acb7852b000"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "448b623b91c3f9284cb5cb3c0434e40f6d57a94c8841d1aa12f8ba59d5b1d674"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "31f07fb21e02e249197eef7e343e68bb8a7581c967be38d1d79394d37ebf1661"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "eb36f5edb87479dcb9f0e4a41517c54e1c540c95adb24ac46f3f1d1bdded25e9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "1b9fe6c9cb0e523476f7d301be6b8c310a849adee0b8b74017aca40637500e83"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "2f320615fa62b64f3b5f5a43806b9f285a053fb3f1905bea7ea3cb8e4b90b82b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "8938e6e09a362ef35f0b80935c299aacacc200ce160c53596c4018dc2ba89ef3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "04296cc7224161fe9089b13151a5596ba092e6b485d2c72000344fb8879938c1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "0cb9dda16ce8b2d8a77214137c948eeb0afc66756dabc0286e8a39cbe4b1ee8e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "b1789da362f3ac986a6553cc51ceeea1e974d88a120a68fdb477748676cd3c15"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "e7da45ab13c39bccabd3d485bf8b022974698aa13cf025325be004a1c631dfde"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "20901a11e25abc820c62e1cef1aa2569dc25355f9970bef837eb9d3ad91d62bc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "b4cb3323dea39376d1aeea24e22c8e107005efb82f89a81db6ffe023684f76d3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "e6943609bfcd77d6ec7f2c6191a71f55e28f88851f915332a145f834ce7dd491"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "aecc3797d83d29891e4977a0bc9f1cbea356595a74ff6ff85eceb916887efb27"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "1d69e4d241edf9376a809186d0ddcdd7904da91e0762fdad62e71099e4082007"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "238fad24f2ff47590c1887ce5861fd83ba6b5ac4de7280cd5a79afe9d01a1ad0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "91c3a404802ece2017b0769c25b82deb97690dd5adff9e9aa8eae1a4f45cd5ca"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "77084fe24ead9559b7726dc7b2f82e7904d9d2d6323e3f88c265bc2607b1531c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "9a3dec426a96ca48de51cc8f50ae0dc6a4dddb92bb7af6cfa5704b816f32ccf0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "d10574f1846f5dda4b50325fcee75d84a14d545735d78c798c89376af741e580"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "219a723a800fd56c4065d9af5e095a8e60beb3556a1d06c47004a97b9bba908c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "4252f0bce756e4193f1f01f1a29812156762eea5bd5264e9bb80e8ebc4dcddef"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "9569224ed7ff36bbcd5657a25b9ada28a05d65a4150b00eed45203d9e28929d9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "1c88b65e2652c757b031f1605e7af7adc4351b205acabc373a4552fc4d183ce6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "b38e2b5e7988af9ec140e4c66908c5f6ae821f5b2a192d1cc5f211e297e7affb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "12dc2ebc1241c00fefcbbc0d6e178c0f5af78f8a85f55d91133d098f10ba61ba"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "e90e5c50bf3d9ed9474f6f6ee09200e36957c566f9fc3c374a8d0314b7ae9651"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "f5971fa1c43ed8cb34c2928a2fd7604b55872ef7a2e24c225cc54516cb0eed7c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "32a60ed8f41d6d2d8d5069267c0b023a6f13ccd7c047bd1648a7dff4e5656b2b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/BAJAJ-AUTO/2026/BAJAJ-AUTO_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "303c9ecc72a2cf50d5ea4c8169303695cc6f0a39556b1279c410d8b97b9c2c47"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "0738f16c087f6fc3f2817c2664b789ba6053e4fac4f2befe952ee929a31b870e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "baa1448016c2f0ff6244bf30c753eb032d027b1c48fdc9d98db8b90e9aab2504"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "3a81613ccf6170fcc0ba68317e3bddde80205f62fea527409f043501effbb151"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "ade34b24ebcc76ee6a304372e7dd7cce3d4c5b993673a14e8cee16e7ad7f73b6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "56fa35e1a63c680d5378ff94658ce43c1572162f0029b1cddefdd8178f88aa22"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "2d06aa44c20d9541effa8425f6940c2e618859c1121afe339707922e51520d4c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "8fafb7a0eb1fdbbe75591709ef7a1b201315bbce63531e965d9ad01a255a8840"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "8e0b4eb00aca39ef950ec74d045122f9b0405855a9f3779840fabaa204ac4724"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "a6ab15db77548baf6b303d3bcb6f9ed78844183368597f705093cb0194b33299"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "2bc5ec986aacac034c685c5b3546f712871dd5dbb86ddedd7b071cde8214b10a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "461925a9a8991a9e64e7a73933cb959429da2a1aa6bf5fef24ff67bd4f3bf27f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "84e076b9a9e46d5f6b682d371c37861710d86f5e415ba386aee904d61d2a8d4c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "b02d828f8aa324142deddd9d8f92e6c6727e8f90ff3c8e31a0040e8d27d57880"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "fbb45a8a9e617a7a57b3ec222636bb8fa1aa482e53bf297be82a1e8177fec403"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "76ca97e481af06b07e2667f059ef98d32acc06776233571cf0431f644148813d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "0371a5e494917ec4ec5790e8c13f6fa32c9515ad948257eccc1a01981481aed5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "9396fb0c84a5fd4fc2c79793a19587f298e4e50115d60ae041dd5da977ffc531"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "1d394ddf01399136c0884768000aa62063f8af0b71dbacd6daa8723a51016283"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "83c55b3cc7c01f01f42c3c95a24bb5604d3c8bf84213d51862bc288221907220"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "340c36d428807eca890328f8bbde5da56750a50089178acc11cf858c549b031e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "a422fbd95eff11663badfabaffe7f320d2199411366e5f6ebb9b49ea2ab2e69c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "f69420e8e35f664420ba34ce94fb58e8958f79f8320a367a9d89065620e6d73c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "b522e6c5be74cc9d0e3cb18126ab682fdcf9db78f43ea773239b6f6c09321310"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "0b4a05c2b4dbc45d468c5a7886124d4048f24bb45984bde4233217f6ae628226"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "b3faed82942bcc463cdb0186e1faa9ef9b2b3de5a0be14e8de08dd3218cfab08"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "c326a0b4bee730d1bf19b8a978552cd8c8ab52a58a0a088d09a5202893dd2fd2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "75fe7660a107328f789cf680e1a0a88389817c523989d6062bc74381e9a949b0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "59eb774013c7be52ce30e88a50ddbb11606513cb3da595bdf26571a66da31b3c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "8683336f5d9c4f577e554fadde012c4d56e086f72e02b9e3d5042cd36c9dbeb9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "dd455f89debf6419645e94d86e1df9fcbc651709aa8d07f5368c9733c0f14dfe"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "6b2b5db59e1f31ebe1fda17c343ff4159c4900242160915f6b4cf748f0a4feee"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "9ddac34e76affe0e18e37b9f22b23708c9baaf0f649d49f9b70140c26899fd1b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "15c3ca3b87b3864badea158599aa17138ab2dba4e5930d200a299930f2f6fd28"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "f1eaed03c2f94e4e7a96144c2cd89bd3e2861c3503030e68cfb8ed05ace08d16"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "f90b042a3991d8353e534f5543c6478fc2f52e12781c89e990d111101efe0645"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "35a90f4628a2e00491cb33a2d70316dc07c3ebce1d6079744ff2a8b8007f9b4b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "53d032b628025ceb66c513f9a60ff5ef3d6d71ca6f6a73432d6bac86d6651cce"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "af5c6ee7d26f0c0fc0da6aa7ca1f854093f6c0f336ce8b374c8592f2b00216df"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "dce3b63a534dc65f6113f48f5af7874cda6abe430c09aa846a9769de97ed528b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "72e197a68bbcb3a9a0d8f7d370ec43288ce0e8018f5564feee3f09198e3b9c89"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "2867f862927fd13d96046fccef4168972ee8dfe110b4a600e1a7b902633cea60"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "48aa455594b1c3b84c2e95e24a9f2115c1f54205547d1d6f558655956456d4c4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "e7b7dda55879e2313cd69662b57d3bf47e891df6b6bc285c1b772ed3aa6d4961"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "a8b53a55c08f5ecbcf4c0cc12de9a8ed7c99034964902d5575f71522d89ec021"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "93a722d6087fa5d76dfecf13a5126367a2068fb42729a040bf2f09a08adfcfab"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "2ed92408f147727e6f43628bce119a563649f12566c43ae2ca4dd6768e40d006"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "75d550e9d57fe6867432b2a4e5601e5bf42612759aae533a31999190248a4e6f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "8a80d91899ee651bea69164c0ecfda1526cc1cc80e0eeecee344677da10dec9c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "9738babfd4f071048f739f72b57ed8343652fcf828d33f77d014f2818e9ff95c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "4d1a470645968366a928f586932f6f8fc7acb46a29628db3af4d13b72b9104c5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "50572c4f54e53635ea06998fc87e6bc24b025c9f15ff4997a1649c29f9f73898"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "b309030d230ca2884a7f488a5c61e7040807b8d46ad9b101e3e67bd364da377a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "935f933e3be9e3885cc0d6b938d8910fad39010ef43eb6a1f677c2d11b5e2262"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "aef387784255e30ba9e49b458ec18af0c5a6fe26923eaa950db72ad4d08a8b03"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "d8f789356b3d882610199f8d31c7beded3a3a8e53eb0e8ff6d37b8a3618f215a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "22718498e1111bf87337ad988f1515881fd40a0455c75c94e7318ebe36cd96b3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "485423b8c866f6ba2c6f2233398410ca5cdb0c08bcdcc0749dc66897bb5c155e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "7774abb57d11e3b5d96e32139640d54193bc23723c5aad5c4ebdbcbda3307c91"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "8a73070c9a1eb2850b68dec7c94b439b06aefc31cb5e75376b92fb4337818f3d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "b4d13caa7ce5315bdac4b6cc4bf457f1d58fb303fad751c4f569736577657855"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "7720a035c98addb80beba3e32ab896d05efc51d1b25780a6d265b1a0ff5b1d09"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "8d47edad45de4bf1b133c5060e9d73fa71fb3fb31ad6dcb0822dc570adb6d699"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "3529bb73f4827e7cfb51993141666efa40197f08f02ea15f4cdfe2b652c0f9b3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "a47278548c9f740708b6bd1d51a0a5c577e6dc1d033f137f760a4ceb28d8ac47"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "19522e8c50c028a2ffac1f207cfc5a64349519c1dff5e1ba532da36ea513e787"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "266811656a0e93c2fe17cc650f68f26581c10f1867326e43299313e8398682ed"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "37e6455096ef216185d3b6af1686728ead163729bdbec312972ea7676cd4ab8f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "b0d90ae92fd832de5c50553bf18ff2e7a54179c973d8caa3e4387e09d2dfe905"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "f34bdf0a30a2177f82ffb55447c3521f1b1449d20a5fe77f1cff3abf8d8dc57a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "989c5e071823f16c1e6e2d1bfa4955a98833ce172b8c00fae8f7d98adce6567e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "65601802b36fd1a02497cc627e0c9ef4c3160bc7568ada97dce9512e270b9c62"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "40d88ca7c0b7375c19da1935e54fb2e42cf81877ec21637d02071c7436f5ba15"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "0750f22b0562b8507bb1a13184f5c0898f00a5b32ff3cacdd464cd96cf2c77cc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "f874028e22410d2835d986a22b037583ab4acec4f6fcc9ede07d81c8ad552142"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "7444e99f47a3593336d9cf5846f47a464a7cff1ca3c3c7ed9d7eb5b4c0252cf6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "55e6e6b1d2dc440672989fa2bbb29ffbaf575cd966990955da24719bb1c47529"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "5df375cc8ee9f1b512fe90d6e597b4df1cf88819fb635586c9c370573ddc9495"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "54c0d038a2d64b7a0fc4783a1e70f66cd928a5193c801a2a34b76b0e696c7117"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "db543dfe2ca00e69bdbf90c1ab7d9550cb7da1955a0eabd40ac19bab177027e7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "5e9676358d7e53387bcd2ae4bea9432eb00e2a4e8f1328ee062744fb05e301db"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "f3153b1f57634bc28a2020ab9becffe2be8ec1849e8d83002376c745027aedc2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "6c0077a884b7b23e31b079635d89e83565fb4295a30759338313c7c7c8d27ab2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "fe133e37c5b3bd30bedc68a1e6748f30ead03be1657f3119426b0669154b6258"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "e28aa856fc8ba35f017bc0de4cb0239c794b3c066b45f6c27c2aeca1063c4c94"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "5b42784b84fa2d56183ee36d051eaf283d7527b93e0a030bef310f5f4a2b2ba9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "cd668439988c4c19e445c686a9e5e178c554436deb091d3784740b01ee085ee0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "1c7da77a5e814bef2b306e46b1761b3b8e8c3b948f93fb89ab0215c269c05ebf"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "53624bdf4312e58a2af4a33058b98e1b2b7d34389cf1367402c6e2724e82c1a9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "2237ae019005f84d9408fe12d93cd1347e3d50f131f1db6276f55ca0aaf53142"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "ec745acf11d8a94d3851e8823659bf871e987c289a6739fe7186c280293d9383"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "cb42cc05f248e1e733871a62e56594ba1e4b6c55b682b099fe2694d6749279c7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "70a7ee3d4fd4bd88aa82ed9a0056429a4aa4fc53113a56b7e732e88ef0e63d0a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "4b3b8ec3e9886572c6f575ff89ce612110a6ea67deb4eb87d7ec75fc33d870ca"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "ee044230102ee44a5325631df03800c4b37c4a44a79897a7d47fd3e89ffbacc3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "b26a7073b05375b2836f34695aedcfb336f6149dc68489831470d8b9131a271d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "13126e31011dc3def629a849affcb15d4dac48d3d3baebd25af160eea9d796fb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "5d915c8e2998c74ce590af87417487e7d7d6640cfa5e08119736bfe8e103f4e1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "35f9f29266bca168802bc4ee34a29d168eb83a503c23ba2e6d17e19bf2968092"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "7a03342114241e54a8728372092acdfc62c1879055a6e8a63a2d140a7b128a73"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "e9fba384c7717ca12c2f5cf9b4bf78956df20a5625fee30316b980d3c0fc48ef"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "4bf1f14519061d78455d0f41f14208b2757c8a98d393413daa3f0b72eebe7c7e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "71098121e9ccf5de3084d42c301db3829661feb4c4dcf01ae2e37ed2508c183c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "cb2f35e6868be48e60d370362a5a0fd23d9ca3b5a7446ab2cafede14e14d4bfe"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "106d3068724cf7a1fe755683cce3d6151ee91b1da5d4831debfbce91d0dd38fe"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "b2a0dbd49f1e2c4b8d4c16e9b1594e18fd130b667d983f53e1f1cf28200bee76"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "9e013296027c2fc93bb6b54e4f2fa71af136b9f4276e9310b9ffe464a1700cd6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "eaea284c8fa2482be53b07a1008c65e77812407a302d0d25b0bf004260b71d33"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "0fe2abcb5a454f5b0a877778dced73f923cb00b160c031fe0e5de30c9567bebd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "67e848104ecf966a2b3cdafaf63f5657a0e62cd7bdd3878bde9b75aa75de350b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "27376422a5d1d3497899ba21bfe58de11e4e2bb6e458a722e0b763e73f103355"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "584acf3f6d10ab87a46147288f3e66430181ab81a2ecbcc6d289fcb218b588df"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "8142f16a8842a13e7a189d54c7c4d9061b63c667b3782f78e1dd6cf5d4bfd78e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "3903e26abbe0f8ebf669ef004fda5345ac5d282fb030bbb930e0d757a5664792"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "26a072382e5a1b55ddbc431967ebf95b43d137fcf7ee953611260537b6233157"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "c69eb5a369a5ed783cbb1c6cc484b95734f198d4adc501471f651d2ee6554c79"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "386b16c79ffecb8f6162f3c1a5a7d5cf0545cfdd92855a791eabe6cf48ca13bb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "e94482a778c9922670213e9c4e0a846fdb2bcbb6ece4be638649e8e12c664830"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "19048bee9392cafae21a63daec93bcfc9bb155a8a369a873110c15dfdfc2e011"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "1f7d2a85d227985cbcc900bb304523558a0e2745ed1e8bec965a495e39c0b536"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "71f8ac56d1c1d3e63b17a0edf847b3101817dcdd7fec4ac092ed051d9048c0b4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "07ffa3acd0602f03d6ae410237718e4f6176e479ddb9b774134fc97b8d524434"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "25e2d54a442f4bf2a0c3954baa96f0344c7bbda74242392b947e19b8760e2724"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "c0f4f8e63ca5500b06012d2824122b9e32672a4d48c960dcc5fbf4d75c08e052"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "f45af79024c8c79a07e47410381d7d4eb55c5806cde5d83339896c6562bc377a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "585ba93d9eb9d32d98c54818eb0593ec2c7e5ea4dfdd4742a07a277e273fe628"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "967cc074459b9f3eab69497be6b7be353a5338a863a81ff7365b740f30b2a706"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "c1cd21ac26d7c29dfde0b66544ac50b97465ddec9aba83dbfac8eb8e3de72c2f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "ea857422c2ad9837a983dfe70d48a0c6b8de6ee392639f520d2923f78f3d293f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "4739629357af39f3c20eec7f2a574c942298bfd797339a2538a1e0f39a8e377e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "ed70c3c7c0e911018d900a8c1b6ab5fb93905ad2ca1ffa09d15bcce109f69ae0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "784818d7191fc670f8a2be73ed6b6f9e6d7d1f6dbef36b92c11af12eebbc88c2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "b64b19250ca77c67163650face02f054af13b3cecb53440e9323c1d717258fd5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "fa11848a290574f4c9634015e9ae82e40099f44895e13367426593f9a74504dc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "f0c43b190593d281d44f604ad1c03a14fa56c1e5371241dd81d6a75f39e1c985"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "2cdee60880276f510eda9fe70dc7c2e3b2d7d90cf23f58a89ab5530a2bf4d50f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "ff15dda18e5f9ed97fc19c615c218c2a17c35d17ca36abec8fccff0f2f4afbe2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "e7f5e3168c6839562238bd1dd78b2563af610fd52f3850f5ae06859e857f38f0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "7d19f198fa6e4f4a0dab597aad5df044a9ca114f85269535d2fff00f1d93587a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "2ac5e8afea569e7d20dedd59184457111dc708cc11a19ed2908a5383ea40207f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "5ace1819298a94a047b9b0812a5e324b14ab5bea8484b862d5ccdeffbdcaa4aa"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "6957967bd9844a6abe7dd0daf10ffd5adfdc52b0e7124dd235ba1d2f670e1b0b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "5fd9cce9c544e1245342d7e315a9160e70be3d486e0ba1ef40c3e7b439a662b0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "d361f7b964e8777c4d8583b5e0cb37201ef15d20b8341b92810501b68ddeb645"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "23838d7c00b8df1c4a924db8dbd7be398f7fbe7781993177f3296455ac8ddd51"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "1f43115429a19300043d708c0116615c6d507f8611149587de508ff70ef1ef0b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "3b5805fcabd0ee2f206420ae32fc0b31b9a63ae51705fcfb9fb6f94cf48478ab"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "6f2ebc83309393e5d2a37cf4627c4a952a6a4b355cf5395e620006183c1e3011"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "87f514eb476595775dd1a9fc067eb4d3da3ec36d88e4646122080b0f6c1b85f1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "d26f8344ced33c8c4d0024baa75abda1b1ea234191cae9160d5daea13588d063"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "ee1d738f6d87af12555089a7c003819a114746c2c39445463d98b228ffd3ec41"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "d00bea9d0685c8605b5ad128990ff8edcadc092fc6d642134e3e406006ad3574"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "9d31406d79f7c2fdac89c5bcf84099a433650b245210f636b45ce275a82479ac"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "60e35a4bf90b2fdaec26c818289a0260e70c5c52603b1f4abb67691476735c84"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "c556c5e54ab9a57821effbf45b39f7546df310565699c248f3885af44ee6ec9a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "f7a6ddb202d0a094979db136d4ed06a59f184b7c935748ab8f4365b551015deb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "16d498c2514e347b208daec3382662849e1c6a064a17527e37dc08703df2a7b5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "9fc64dba96c6116e0e48f74d1adc8f61885bf745492239771f885687a7ba7e4b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "e5372669a4e1fd196c23f0b8241b37dbec5be7da831839c2f390c8b6cc2a1310"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "93929a5dfbddce44da186a4bbca9d1d99fa8853d162b7ede2c026efa6dce4af0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "1fcebdc7da42a7ad972f29aa717394d421abd0337fb319291c238915ab1bdfcf"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "142f7f0ac262b2bedb325ca8a7612e1f8b03b1c90785b11885d131f45571c1cb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "b06927eda786d1cc1e82356782e68570ebf5826e591f4694c22e28a6f9b19021"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "bda0136328e395ba657b74ee333b0f57a95648084fb6243cd4d33266d36aff23"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "dab373311c8ccb19b2c6562b2b79c7ba784f7072835479067d3e6d074a2eeca1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "cd294775170d54b5686cfe84f79f0b3577b0aab659349221d503719f735fcb01"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "7c2ee4d6691558121be92e4ba1058f8f0fdf56ef87a6d94ba754caa3bdf85260"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "b7b35ea84e6dff70dce212917dae56e55fded75fcc4c2135e9d8986434638a43"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "34d7a748224ba3ae551234409b5e367b4c89b1e2552f28659a99c53689110928"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "c31d98ce8c18c7beb35cfacda56dca3c95485f0d67dee926b5a9cfb1391a3502"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "b015306514434a648f05cfb6d469f642ae43e465387947106f9faff014dbd5d7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "914f923d857c79c6b348d9fe73f903be51a03830bda420c08665f6f5f8301268"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "1a403ee566cb09e34c89a8e52d10e3972fc9f033c303ff6f2bb6260dfd68460b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "64bf103f45ab9cc851d27dba03ddaa7e58217fe0a6691aa5a86c365d2cb0bf95"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "6f84e810ccaf58cca647e66fd4af91a3d544a031f31df6840e169318c9d238df"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "0139e492007df517e99062e13bce92bb53648daef5f1d7a07c4b1a642e4c1348"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "4854289d2dc62416baf2815632f6642cb9b25709ea224f3dc5570dc7f64f317a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "804b93822dababea9acc5ddbd97cd664fb1048c00dee9f350ff25b427ecd01cc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "11c6e1b9e0b5de86fff009f7a88a3364948bb31537be58b61d489479ad6e0287"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "e9cc41cc87b1ab2c771fe98d745084bf002efb78f52b410c7ef1ddfe00d88d98"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "48c06815aa2583b310632b7ead900a191b02569415506714de86be7ef4bb5ed3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "5057833a3057ccd4d3e4c0c6ad39d122a1155140539bc2ca7bad47cee71b33d1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "53b4697936a1d47ff31d168b63da43ce74eae6fa61845682872e6f408df16960"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "fee56c3f166ee9e64bd2d998404a9472d72976a771a317d4647d0d281d0d1db9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "5b0cf8e2068440953e493a1aa6a9df42861ef20c83286f16e1826cdf06ca609e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "26973360f9242d90816b20abf8906680998b708b789befa225a3ada41f316076"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "c283fdd170d45f23cea6086eafcc9cc77595e2efdf542ddce3cbb3f53f5e9acd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "d609ef51083a4f293b291d7b6d86a07b42cbb33d54a7fce882c52cb19931fe30"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "5eef6d67341d1384eaa97192251a2ebe4f2822422840c614633e205db2179266"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "d9da04b3c988adff52974c1840110a80803b0b7e39840f840f4db0b10b2af1ab"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "89c1cca1984a1361c3504ff6453acca2d1dd9eccb326eeaf0d070f9f1db6613c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "2d3e3227d14ab40eb4a55186bc3da9dd957bd69a0cac299cf65e9ef43d9a438d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "e01996352ef1efcacc8b3c3b8870016381e01ad09f8c2576be968bb82d69272d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "394305f9aad1f04f3f8bec201ca88bcea0c62cbd096d9fb803bf7c04c008c4ba"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "711033beda1b927254e08ee90a2395db2a392f6f1fb10d801034b925ba577dd7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "aa4423851a06210adc73e1fac0b8f0efc3cc94779909b07a62635dd63343a5e5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/HDFCBANK/2026/HDFCBANK_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "41d1df2b88dba9526f88c88d1c5b30b4fe9f1bbcf0e38125f25e3b3538df4b0a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "626a9328a4354bac0ea827c54a4ce3fc0e51ef29a4fe995a20ac7dc54c203e8f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "a8fe87217118361d4dfcb165c30080c35d11f7ed9b3f5ebbee3151eb9e745bec"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "4e7307fceed09be85af4d20286791d6defdd2ea82757e8d9303cf44654e2c257"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "fa9b4a831f9161b5b1ed0bb6c643754321cc42d4d25f9ac83ba0d56660fd3c27"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "2738059a601edd6cf5eec4ee60d3433c4e2b67c8013a5dbfdbacdbf4f79ac242"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "8cf73f3f483f63bd1cb032d292535dc7a3d3444c76d45939b0d7b3e34515868f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "c7df263096f4ca64c45175f012410499edc73d301b6200d78c67dfcf74af3d2c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "8a3feca5a2191fe2471276a1a5277a93494cdf1a6f946ac1cd00c0144be9ebc0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "118120be7bdd2da9f3a233527e0451deab1386081710baf5571093f845e5c661"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "343c8a549c94370565188bd351e472ba144284ac656b25a548b7ad2cc89dafec"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "dcebbbf4b0e788bea0b1d794bffe7e7a16e32bf867cc571538c58c7121317bbe"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "73d9b7d1ff67ef953c93349f7463dd4dd673a5c8b4397470baa51ca2dde4a155"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "196cd6fd45aa973b980d3adcda48d87139f964ce6e5a6b0bfc6a6459065a63ef"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "16604db4ca62e45329a5ac07da289e6a0fc979c58896d269ee365e7f369e755b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "82c58cededed464b947534e92dd7ccd7f68d0119ecc6dbfc35bb5ef5b5c5b068"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "6e1fb48dfcf9344bab38d154f121b04900ad446a0dbd4d5731174bac8e1e33f6"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "eb9aac7774b0068db22966a9aedbe537df4ac0a0c7f04580c4e465274fe9c580"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "0b592461331f323f7a2159c88c136176d4502113a2edd3bf68e17144542f1b8f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "aff8c4ffc709c003297573e6f99e5d11b88f2ce3bf227a04983649b42b9f5e85"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "e7bb985f7f51aa0cda463c88f81614a75f80cf57a9c92d7c23a66a6c8edb2754"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "8e2cb9aec63ccb657a263db41ccb6af03a5e337ba8b98e03ca1951472ea670dc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "7cbbb79fd642155ef81cd76d0fc4710403c57c740e0b3e573f8559ae57deacbb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "d4e72bc28b66b9c9c55f8c3ab3698d8e90ccf2389914aa8cae0212d102bb3bb7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "306916031f26c6b23675605c733025ee2118cdb1fcf12c3942183bcbe9219c69"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "2e147d7c23fd7b9605d498c5ebc91188fff5d5e6505dbe8e03cd80de3f3ec589"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "32672dc7e673104301804997bfaeca428d7a7dc90277bc6681a80e5cec2ec604"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "9968151ffbb3218cde0841fc7d90972679f440aed0d8c800c0aa5bb3f9d9f707"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "830a3ca6929711afab30e5a0af2a79999dea73d4c7aa99f02e6e810bd686eff1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "53e08e79105693091a3c9c7d9b777af9d749ce1b358dd04debf35768f60fb84d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "81a3503c30df0b2ae866df2b175115b25630894289a648a646cdb4b2d18829b9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "f8171b02bd284962113d41474746cfc199c983be1e5e66543d7798319d8536d9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "75f33ee014d2ffe25993b5764dca90e73d9b9c037b8e3f6594a395faca2452c9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "50a429fc89fe0ce7f79430d2c3f3c7b5e9b699e9ba19b9aff0bb1f1fd1408982"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "9a05546f50132f10a80021c0625ad7c64799efc8cd5a5f35a98aad1a0defca22"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "d2a26ff27c2f5deeb291900b6a0dcdc026c4b8a2754583e4d9ffec29aa4967fd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "02da6d0bc0d8b77920b1dd80e295aaad8ebf6ca36b145e3c7b947dd9ab157b51"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "e8e3dffbb6fea6f465a5a548a4b5810788679fd378e1ea61dfade629e735ff5a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "99531e48fdcefe3d1a1d3509d4a872a2b7d6331c9d0c85686ea04ce7e1fc8f94"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "44fa455c4af45556b55c4e431b91c997613f7f8e9a8c05ea0edbc97a5169ff87"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "5dded2f1c3fcc582b3506b3ccb1d8c207ef13c6024fb17954e87ce3d780f748f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "97e61aa1920dad2cc9f865fc6517a6fd3cf07cf493a8ffef7a76a5d6ce82850d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "61ca64e60342209148c18f595981bb0e94b3f2c2b6265d553ba731ba0ab88f20"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "b06574923c1e41fb9523d3e440658e1ca12249747dbe46f5b96343bf9a58d058"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "342ff312d3cd161a48b722a326c1db4a65a094592a8d513db49c231057f4c1ac"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "253ff97325ef8856082d60aa537aa7a0b93bbff2cf6ba045882ed7fad94bd542"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "2b203e5a999ea8d7dc3126c4ca43f8f5d477124845cc85186866fbb6fbf623d8"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "19271abfdb92f88466440345a9655a9b8c07e22a36e0826d1e477941998265a5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "5d53270282161bd9eebe9c957d295b5b79f4e27ed27650e24ec457707eef2ee4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "d6209686c5e1147fe0ad461f995f7d29b1c92482d8a751ac650f8a412f95a55e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "12fe8693ad5a94eef807c8ed731a74dafc6734fb5b5fa0d6193748d01a47c1e2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "28b9df0ab6aa0da2692746a9ba9a5b0c470c0907fcb1252f6fd5a96ada524b2b"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "8f0f2d6cf864534852b1c6408f2f3527bc2f668f9efcdddd2f06b01d4d0cae5f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "026aba7a8ee6071b5112c2cea12070784f8bca0c64ed5391063a8a549132cd73"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "6f75738df0e1bfc9e9915438af93652844f078d04a85d1f49fde84630a6bdcbd"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "72c04b65e881fa31b40bf9c81471e51d3fd230a272f7ee693eb3813ad91d5a7d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "75d3531d013a3a95a0ff02294bf2c368e4b78a72766a89d4ed41e7c5125a0b91"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "b005b11e2e98833c5a9a29925d32e5ed58dad8b51a96e774045408919fa0facc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "247d29f4bb73818b884fe7586aa0038f95de314192074af5d7bb67e68d2e8604"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "ac116e81748da7301d769e56a65f6a432319d30951dde0e51b4c065e8a750d8e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "c446fec8a69499a32471d20f2cb1423720fcb6cb1100e7c71093c11b5eb1e042"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "86d780170b25218b68f50e6b75a343e351ab71ea7194000ff3aef88c3da61639"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "0052a9858d99db64678f06756cc9cfe9db3e7ca3643b70d7dec53af96df39690"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "296bafdc36ed010045cb200363afe0b87fc56aca834ed474c1faaca60e022371"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "8787261454d7ba9a692324de6c242fcddf99fc48f01b11640d9441f381b609b5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "198b2b51f180d8848d53cd9bf41fa64343bdbb4a28c0c8512cc0485653d4afce"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "7a3c3af30e302ab9b496f0c905780677fdf748879d3c3c76e7afd104a8efe023"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "bfd616b80c1e4f8b65200807833ce105502363656acac6c9814eed2fb983db12"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "989048f5a535e83e0355b8617ea99c6aad1576ca1f1402898b276dfdb8677814"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a2d92374a19ae3c48c6fa89fe44b543a6a7eb9b98cdc55b4168870778f702322"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "77f1f608511e553fd631d73d68950b88bf523e5fee63ad46faff4623526e3259"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "1a8d3cc6ca5280c0bc7af3ff916da1e8f29562603ab6c4f9a67f83b1cd28167f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "aee51b43ef809a4e64e3026939cd58e9cebe4c3c0747dd9e9c7a084cabf1777d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "e111bdad8867ec9094fa71817b325b1272842cdfb623ce61dc7c04d523d0abb4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "a37459ec294c55003bcf78294e6e1fbc163d9da59779c16b32343672a724d9ae"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "2967e6b80d23d88562bc299fafabb5188f66acba59e113d7d3ec8158e993a473"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "255cec75f906ba1c4dbcbb97e05209ee88afd9ae82273f545fa98f609c1a5c98"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "bb40a54573ac66cda816bff744f2eb42211ea84eb6665cd4b0c59f3bbbb3c2a3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "d6b7ef0bc0b63617892724d57960f50a8c25912d194e893054f0fb057527114e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "0ff353af83bd905eb56d13001a473f10edae08ced10f8aa5eee55d9aa40a6cba"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "ca44f90a76314c5725529502175228b6691cf733538c3dd2209f3925056e7db5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "e9f3f063aa69796630932bcb923898fb0042f2245762c4301b489d07b09fde7d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "b5fa6c4e6c0450b23b9fe2eeba6b7bd2f52f772004de6595f3c90ee896988b7d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a020dc8b845080eb413aeab8f333f83fa0347a7d1c3c6e08290e54659b42aa03"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "a6e6a1266c443e42e7caf28a881361210c218687d32a4a44248168c0aeb3b163"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "4a34f69d549beb74870cbf4cabff7fe97fcf36724f355165f7a0df81c61db50f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "a6fe2d59c13b71c50be0f01520959adad78de5b3f80c7dad2d1aba44785168dc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "525265956441112800d322ab2f26137f092ab337ca2ee4c7ebda8c3dcc677438"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "dc6002873d62de9d8250d65b56be0528de29967be83b0276003dadb71f577172"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "7866cce92b57a5ffc0194cf07ac2c058256dd0fd9fad9ceabf077eca54362fcc"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "fa105324384157d024a72414476ff8ee975510947062ec080f89e8124f9d1e02"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "91131e1788a7bdd6d188850fc5c41bd3a0dee74506257fea7457788a54358d83"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "4aa4d9b7b5e441110ba6e667dd99e01a8eda7c54ae7135597f63df689e74a659"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "b0d69fad057425effae928d9c86d6358292ae5e7ee49123bd3652fa30d2d689c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "8cb11cd305df7f32a9f4af3d303669306dc36fbaa744e9dae9006645e94efb5d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "60e9774d744958f7245f1eb765a7a9ab6b412db10459dffd50b7967a609a8722"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "c39bccebc4649924a582418799e1f254259b53b5523d3064bf23477489fb287a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a8598d12c9fdccaa9a2447313cb72bdc651512e4d7d346cb5a2fc7a1af998f80"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_CE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "c8babfbf579dcacc03ba48431cf5e504eefaee1d9d2b636db5fa5263e13c91c4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "c2c178f6a49f9d95b4984dd83625cbe817e519a115e06c243e6fd62fa924e874"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "c69f6f4bb3aa3a77c22081d74991f61f9623030f18582f8293e62f7b8236df35"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "df360b4e2c06c87985881fbc514a81d2f5283fd787ff58f883aac0adceed3237"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "f7613ab4725b70f5cd94c18a2792f00ac3f89997deaae62c8301cdeff7005873"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "34519cb1515080a20f8fa21e849a915aa88b7d61a7360566add24d06edfafe21"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "5e93c3c687a21ad1be2768c069f8bf95ccc84c7b9dafab49ff870050fa8d2e5e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "54bdf07b30e6d04867590deb27a7cf331ab5c2bda122ae6590398b6261c1cfed"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "1f11a527e122387bc3ccd2554f83caf10512dcd75bd1abd66c9770b5e50bb259"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "846a1a8840c4d1f022aa32e40e6c5066cbe02103fc4daa5acec6df5ed7f0fad9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "5f512790b0238204ca431dc9f9a51896cf283753f67a78bdc43d18dc8fe64dee"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "bace867993711b210686027724608c30062652f72d27bfe065847f98952fc1c1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "a681d329cc7457f4ce88b26d11858c2fd22eeddc6d27e8f38e54ef37f3aafc88"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "bed3d784f6bb50cec88ac2c23be4070ba6a74a2bcd1581ba09a9c27fe6fecc8f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "b3af07e650974ae58fb72a3c8de4036c5025c305d0e78a7a45a08cdfd96e7d82"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "6342145e17faa650a82f5faae689b59ff107f3957fc156bd4ebf8dace2068e54"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "204e666aa427dff39031edfe61caa778d06da8236367a6d0bb02134bfb54f698"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "38f40cd8e0b9c619bea6f84cae6bd09a1c62490727ec21334aa7f3327a56e2f4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "4ebbba18857500560419dc9b52746d1d95f010befe26a366fc7b52e7516a0bd9"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "5a1c42885251552666ab6a9a70753067cf23b1de7cebe2776469a3748de0f601"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "ebefb05395d018c2410b664bb6e1f306cd4613c15c5984e3fbdfc37da1f3d6e2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "3dd05f087ff4ac8cc62cf51e295ff8e253d7c446cfcb85d92fc73d855a138983"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "561f3f8f0bb5d61460c25aba011ddce2eff57d670435782db5d62bdf6bf76faa"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "db00c77bfa52372211613ec6b36133fde03735c6fefaea3ce9088da647ab8a4f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "5cb671b3bfe85488c96fa5bbba5f5ef02415c4acfa852fb6466cbffa3e77d549"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "5e49ae0469cbab9de8c97c3ab8049633399ca05aa66905832c640b96d403dcf7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "0392c07107b8aafd59d98d680f90099c8138b11f0f31bfac039e5513afffd262"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "4c48957420ed41374283672c07d3c476132b272ffa777d3a59937d74878b6cc5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "fa5dd464d4305428adb3a498b981b224408ab4680703c29d29110200798ff060"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "dc9bac8c74fe6417537f5db137ec50c1de65bfdc2dc298df3565866eba3449b3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "e534970ad11079f00176729951b5a55440a573be8d048a8c0497f1a99a65c810"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "4cc5b6ff8bd8bfbb8fc72107df33d694986c85ffd444842acb5b4b3cfb58848a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "7ccb0e08cc0e5363d51726982387774f5b3372a904a8c0cb0a05dd7c312a03d0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "736403c456b407abae292c77026571407d777d54068da679dbf6af30fcd05860"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "1fda3c032013c8a1129fd59b759012d63b41673c6b628b7829a926eb3ec2581a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "0d25487d71b8ea0df0e36f19b0d69a386ee4e8f314e1d1bf0ab4d6e56ffcc8c4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "8329f86208db5da3729d9723534c99d75d26800e4b5551a131b2d877f4526716"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "b603ec9c890c5a8fee1467deb7601e5984a5110cb4b2268d3756f6232acf92d7"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "76b8fe2c627425c7e0779a3c741478315a133155159dd09f443ed510a991086c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "72b2f96c934c42db271736be7e72ebb44ad4a314dfdfce7cd1c0e4f21ff2866e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "d03e847b6d69b348d1fa01d750007cb2276f3a8e31258045610d1963a9acec53"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "eb7d81ac29ace9d3fc4dc0437faf5dd26fcfa12fcb792cdf315efe0d9296f052"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM+3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "fc31794fd212f54f80a2469a5cd9006bfc03f79f72bb25d73b64254be7db1117"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-06_2026-10-06.json.gz",
+      "sha256": "00e5a6392566fa573e2b330738c6133be8a9a14fa0342c046dc198d67e96c80a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-07_2026-10-07.json.gz",
+      "sha256": "383a18322f130949b4bc0a05d1830f49137924038a5981e7668d76378c21a33f"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-08_2026-10-08.json.gz",
+      "sha256": "679518ecf2fb5c6bdb91b4c53f4ad8a28f955612f1ba57dd7b1f96249e77d7e1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-09_2026-10-09.json.gz",
+      "sha256": "1023a30fccc86c890bb74752623cd9e588d1050399cc6371fbf6e8482f50e76d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-10_2026-10-10.json.gz",
+      "sha256": "72e21dcfc2f6f66f424c59a2b6a74784108fd203ce02f54931b1180198f8b310"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-11_2026-10-11.json.gz",
+      "sha256": "5ba2d192937d454398e937ca4797ad66d3222c7c91d2c36dc8866291fb9e741a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-12_2026-10-12.json.gz",
+      "sha256": "636e4adcf41defc2cfec3fa66ce0b954e7f4809b39cd912d7575ec96e348c4f2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-13_2026-10-13.json.gz",
+      "sha256": "3df5459149d5fa78d86272c9be8313d1b1908f43ec29b762fc749cf86829537a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-14_2026-10-14.json.gz",
+      "sha256": "298c664fe733dd409e502ed602754b4f87845400a5e07e5e494dbf4b5a0c8883"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-15_2026-10-15.json.gz",
+      "sha256": "cf2eab87034866348cbf5afc5562cc9a5f05b3262c67717638fe58ba65913661"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-16_2026-10-16.json.gz",
+      "sha256": "d3ceaf7b968a142a6c6bce1028a327c0992fef886438855246eb872365c2f223"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-17_2026-10-17.json.gz",
+      "sha256": "05c1b400a61fedcbcfbeacadc20222eab3339749e7928d5d45c6b502bdcdbf97"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-18_2026-10-18.json.gz",
+      "sha256": "d3dff03c358b76eadf6f583eb92f5fbe51c80a5e47ece47a5b5d0ecdc4700a1a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-1_2026-10-19_2026-10-19.json.gz",
+      "sha256": "15e9a6667b055387d2ed80d564481fca1bbf3dfe9fcfa4b34524aa41f8d91cd2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-06_2026-10-06.json.gz",
+      "sha256": "8d216d3e86971f92cbf549a8165c86581409a7c6e250ada8fc99d6e2df7e98c4"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-07_2026-10-07.json.gz",
+      "sha256": "1f3b5ade2f3b8314e5c58fd33ae18acb38cde204db24bea2d5bb18befd52e8e0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-08_2026-10-08.json.gz",
+      "sha256": "4cf75fa5d0f682e040ae8881c6e75984afdd2c6a99ce195f81e312e01821532a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-09_2026-10-09.json.gz",
+      "sha256": "c81b90dd103e759d627f20f543fa3a8b6d7ef767f1f6f3cd0c65305efa8be447"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-10_2026-10-10.json.gz",
+      "sha256": "7bda65ddcd64262dd260a23bacd4d24d3a8f87c393cb5fcd904ad74ebb1dca9e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-11_2026-10-11.json.gz",
+      "sha256": "31426471c6f0d838ca0fdd5148e020861ed171d26211470ad5a4b0ffc3a7cd74"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-12_2026-10-12.json.gz",
+      "sha256": "a668478f50f640d3d8f7ed4b05ad75c46f5720d5894cdf03cdab86690aabb059"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-13_2026-10-13.json.gz",
+      "sha256": "8088989cd7ca37d0b4f3730b4a8dac9c6bcb3f88626ce392d7bae67d250b063e"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-14_2026-10-14.json.gz",
+      "sha256": "9bdb22b72df15bc6d37807e5432627c66c8bff097d63627897bcd8ef913d1455"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-15_2026-10-15.json.gz",
+      "sha256": "7a1d3ac5d2457ddb32e57cf45d42f2927a400c767c17065e10233a8f8c3ff39a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-16_2026-10-16.json.gz",
+      "sha256": "09d7f45a6cf69f9eaa03b790bedd14c0f374712d27d6176f470b96a8d02117ff"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-17_2026-10-17.json.gz",
+      "sha256": "3e337a7290f0d1f70872923d804c536590fac60377a217a4ebdddc13b9e6cb69"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-18_2026-10-18.json.gz",
+      "sha256": "7a15ffb206ba8c910a3b15d16537284eebf4e2a1144dd7ecf1e1c34c81096a51"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-2_2026-10-19_2026-10-19.json.gz",
+      "sha256": "815413cadaa767298e7ebde97cea1953604463b17521e6ebcdd72230e2b97e81"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-06_2026-10-06.json.gz",
+      "sha256": "6094da1541f4aa7666c087aeb4c687e2302d03b08fc710f061139afc3d11e05c"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-07_2026-10-07.json.gz",
+      "sha256": "e46fda13fc270e548de7b04a5c2aff3339a6c78a57f3efdb6aa3d635c57fc330"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-08_2026-10-08.json.gz",
+      "sha256": "1e370d561b31b7d53844b7fb61e4f51a895651b14d82f558bdf3ef81a15d6dbb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-09_2026-10-09.json.gz",
+      "sha256": "52c5e86aea3ba4f49530f34eafbd9e05347874bddf029ed49eb21d4e5e88ea6d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-10_2026-10-10.json.gz",
+      "sha256": "8d2c79fb3d7d135cfe05df899316437fc24358daefdcc6bae8865f3e873e8bb1"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-11_2026-10-11.json.gz",
+      "sha256": "62e22d69346d67dd61ce2448de211b1a1990ebe8d85f31b028ec84917b649140"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-12_2026-10-12.json.gz",
+      "sha256": "583e1e7278b10b8ea3e6d4dd96fc7b5d0adb947e21ad0fc266a13160aba17e28"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-13_2026-10-13.json.gz",
+      "sha256": "26c87f5cb4f4ecd40bb8a01419f7782ae4fc07a2addfff1f2355cdcf11ea8c22"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-14_2026-10-14.json.gz",
+      "sha256": "49686141bbaf5a1529b16174967c5c71e84415f7db246faa3df1354e677d73d0"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-15_2026-10-15.json.gz",
+      "sha256": "9439d6c16e9fb05a879fa68e0afb4b004ce4e74d27dea0859df08b89a44468bb"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-16_2026-10-16.json.gz",
+      "sha256": "2dc586ed9906a50d1ff4dbcc933007a19fa6e24da907e29c26d1b14d951579f5"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-17_2026-10-17.json.gz",
+      "sha256": "6b612508655c46ba6c25bed35437270122f4a3bf21e6e89d67aaeaad87273910"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-18_2026-10-18.json.gz",
+      "sha256": "a74acaaaf0d4c73e32a1b1f3cd94eb7525a97255683b8d27ff03a633cce7382a"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM-3_2026-10-19_2026-10-19.json.gz",
+      "sha256": "c0775449ce5436724a95bb6bb830d3ec37b5a25cfa3c2f25013ff41d0f1819d2"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-06_2026-10-06.json.gz",
+      "sha256": "06aa094e75020dbd86d871f1d0d0f22295d51ef86c6d5eb1e55a430dd4853038"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-07_2026-10-07.json.gz",
+      "sha256": "a2cd22d8b804f236c8c449fc1c67fb03681aea135a3f667eb6478bbd1cacd52d"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-08_2026-10-08.json.gz",
+      "sha256": "ed3b5c6e1c6d4511a63fe86f365c70ab186b25efe56947c946b18ce421b29ba3"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-09_2026-10-09.json.gz",
+      "sha256": "1377002a0db711e110cc0715e82594e611da8eb53968de7dcfaaf41404124335"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-10_2026-10-10.json.gz",
+      "sha256": "b5824ff5ead289838779e825a41c3dd160689600af02f6ad1c79cad8e8796aef"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-11_2026-10-11.json.gz",
+      "sha256": "5b09f84473216ad54a922200925b69879922a727993e7b269ce5ae91436f4051"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-12_2026-10-12.json.gz",
+      "sha256": "858ee5dd1181003a7d8d8fd0469d8a97ebc9f2ccd3a87d3c4c9fb36e02b0cf08"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-13_2026-10-13.json.gz",
+      "sha256": "75eb78e1ae7c4a92dec438b58b8db67cfa50513d97121d69bd3a7427bb1b16fa"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-14_2026-10-14.json.gz",
+      "sha256": "040580cec709c3c2d36b500b4334bce27a366569f89491a827416b6139d1cd08"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-15_2026-10-15.json.gz",
+      "sha256": "cc08626ac794fa39134465bdd76edfdcd19bd09bb585f719223e0617d17d6b41"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-16_2026-10-16.json.gz",
+      "sha256": "4decabdc2775ca240d331068742b64ec92dadb14e7b60f84ab340488b9bd40ef"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-17_2026-10-17.json.gz",
+      "sha256": "8f41365decaa1d64d489545b6ee599fa4bc3f0bcdd17f706405c57430e16e143"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-18_2026-10-18.json.gz",
+      "sha256": "fe9907c0422e1740202e8e85eb620ac2e750796f354762bc02e69af8893e9671"
+    },
+    {
+      "path": "bt-data/stock-paper-1m-20261020/cache/INFY/2026/INFY_PE_ATM_2026-10-19_2026-10-19.json.gz",
+      "sha256": "7b9c6ebbbd95d6274863e659680fa0a3c65b54d810c6bebc4f76fd6f9c2b23b2"
+    }
+  ],
+  "providerRequests": 0,
+  "orders": 0,
+  "botChanges": false
+}

@@ -1,0 +1,40 @@
+{
+  "day": "2026-11-13",
+  "entries": [
+    {
+      "id": "ai-agents#1794541561341#21e389",
+      "underlying": "SENSEX",
+      "at": 1794541561341,
+      "source": "ai-agents",
+      "meta": {
+        "key": "SENSEX|DIR|CE"
+      }
+    },
+    {
+      "id": "signal-paper#1794558377849#6f2ce1",
+      "underlying": "SENSEX",
+      "at": 1794558377849,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "id": "ai-agents#1794541561341#21e389",
+      "underlying": "SENSEX",
+      "pnl": -3476.22,
+      "at": 1794558325287,
+      "reason": "STOP_LOSS",
+      "source": "ai-agents"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

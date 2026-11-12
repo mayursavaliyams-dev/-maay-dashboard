@@ -27,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { dataPath } = require('./data-paths.js');
+const stockGreeks = require('./stock-option-greeks');
 
 const num = (v) => {
   if (v === null || v === undefined || v === '') return null;
@@ -36,6 +37,39 @@ const num = (v) => {
 const sumOrNull = (xs) => { let a = null; for (const x of xs) if (x !== null) a = (a ?? 0) + x; return a; };
 const r2 = (v) => (v === null ? null : Math.round(v * 100) / 100);
 const istDate = (ms) => new Date(ms + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+
+// Membership for the observational sweep comes from the already-held, dated
+// NSE eligibility snapshot. This is not a ban clearance or an order permission.
+const NSE_LOTS_SOURCE = 'https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv';
+const INDEX_SYMBOLS = new Set(['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'NIFTYNXT50', 'NIFTYFPI', 'SENSEX', 'BANKEX']);
+function resolveUniverseSnapshot(snapshot, now) {
+  const base = { source: NSE_LOTS_SOURCE, day: snapshot && typeof snapshot.day === 'string' ? snapshot.day : null,
+    fetchedAt: snapshot && typeof snapshot.fetchedAt === 'string' ? snapshot.fetchedAt : null,
+    basis: 'HELD_NSE_ELIGIBILITY_SNAPSHOT', tradingPermission: false };
+  const fail = (reason) => ({ ...base, ok: false, reason, count: 0, symbols: [] });
+  if (!Number.isFinite(now)) return fail('INVALID_CLOCK');
+  if (!snapshot || typeof snapshot !== 'object') return fail('NO_ELIGIBILITY_SNAPSHOT');
+  if (base.day !== istDate(now)) return fail('STALE_ELIGIBILITY_SNAPSHOT');
+  const at = Date.parse(base.fetchedAt);
+  if (!Number.isFinite(at) || at > now || istDate(at) !== base.day) return fail('INVALID_SNAPSHOT_TIME');
+  if (!snapshot.source || snapshot.source.lots !== NSE_LOTS_SOURCE) return fail('UNVERIFIED_ELIGIBILITY_SOURCE');
+  const rows = snapshot.symbols;
+  if (!rows || typeof rows !== 'object' || Array.isArray(rows) || ![Object.prototype, null].includes(Object.getPrototypeOf(rows))) return fail('INVALID_ELIGIBILITY_SYMBOLS');
+  const symbols = [], excludedIndices = [];
+  for (const [symbol, row] of Object.entries(rows)) {
+    if (INDEX_SYMBOLS.has(symbol)) { excludedIndices.push(symbol); continue; }
+    if (!/^[A-Z0-9][A-Z0-9&-]*$/.test(symbol) || !row || typeof row !== 'object' || Array.isArray(row)
+      || !Number.isSafeInteger(row.lot) || row.lot <= 0
+      || typeof row.lotMonth !== 'string' || !/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-\d{2}$/.test(row.lotMonth)) return fail('INVALID_ELIGIBILITY_ROW');
+    // The official first listed lot month can roll forward after expiry. Keep
+    // that identity; do not invent a calendar-month admission or rename rule.
+    symbols.push(symbol);
+  }
+  if (!symbols.length) return fail('EMPTY_ELIGIBILITY_SNAPSHOT');
+  symbols.sort();
+  return { ...base, ok: true, reason: null, count: symbols.length, symbols, excludedIndices };
+}
 
 /* ── one chain → one record ─────────────────────────────────────────────────── */
 
@@ -50,6 +84,12 @@ const istDate = (ms) => new Date(ms + 5.5 * 3600e3).toISOString().slice(0, 10);
 function buildRecord(symbol, chain, prev, ctx = {}) {
   const now = ctx.now || Date.now();
   const rows = Array.isArray(chain && chain.rows) ? chain.rows : [];
+  // Legacy StockChain responses omit source; Dhan names itself explicitly.
+  // The supplied expiry may have been requested, so do not claim it is nearest.
+  const chainSource = chain && chain.source;
+  const expirySource = chainSource === 'dhan' ? 'dhan-chain.expiry'
+    : chainSource == null || chainSource === '' || chainSource === 'upstox' ? 'upstox-contract (nearest)'
+      : 'chain.expiry (source unverified)';
   const strikes = rows.map((x) => {
     const c = (x.call_options || {}).market_data || {}, p = (x.put_options || {}).market_data || {};
     const cg = (x.call_options || {}).option_greeks || {}, pg = (x.put_options || {}).option_greeks || {};
@@ -60,8 +100,8 @@ function buildRecord(symbol, chain, prev, ctx = {}) {
       /* `key`: the broker's instrument id for THIS contract, so an IV quote can name
          exactly which option it read (fo-watch quotes, docs/172). Kept in memory and in
          each IV quote; not in the daily sweep archive — a restored record reads null. */
-      ce: { key: (x.call_options && x.call_options.instrument_key) || null, ltp: num(c.ltp), oi: num(c.oi), prevOi: num(c.prev_oi), vol: num(c.volume), bid: num(c.bid_price), ask: num(c.ask_price), bidQty: num(c.bid_qty), askQty: num(c.ask_qty), iv: num(cg.iv), delta: num(cg.delta) },
-      pe: { key: (x.put_options && x.put_options.instrument_key) || null, ltp: num(p.ltp), oi: num(p.oi), prevOi: num(p.prev_oi), vol: num(p.volume), bid: num(p.bid_price), ask: num(p.ask_price), bidQty: num(p.bid_qty), askQty: num(p.ask_qty), iv: num(pg.iv), delta: num(pg.delta) },
+      ce: { key: (x.call_options && x.call_options.instrument_key) || null, ltp: num(c.ltp), oi: num(c.oi), prevOi: num(c.prev_oi), vol: num(c.volume), bid: num(c.bid_price), ask: num(c.ask_price), bidQty: num(c.bid_qty), askQty: num(c.ask_qty), iv: num(cg.iv), ...stockGreeks.values(cg, chain) },
+      pe: { key: (x.put_options && x.put_options.instrument_key) || null, ltp: num(p.ltp), oi: num(p.oi), prevOi: num(p.prev_oi), vol: num(p.volume), bid: num(p.bid_price), ask: num(p.ask_price), bidQty: num(p.bid_qty), askQty: num(p.ask_qty), iv: num(pg.iv), ...stockGreeks.values(pg, chain) },
     };
   }).filter((s) => s.k !== null).sort((a, b) => a.k - b.k);
 
@@ -97,7 +137,7 @@ function buildRecord(symbol, chain, prev, ctx = {}) {
   const ind = {
     /* the broker that actually answered, not a name frozen into the code */
     spot: { v: spot, src: `${chain && chain.source ? chain.source : 'upstox'}-chain.underlying_spot_price` },
-    expiry: { v: chain && chain.expiry || null, src: 'upstox-contract (nearest)' },
+    expiry: { v: chain && chain.expiry || null, src: expirySource },
     strikes: { v: strikes.length, src: `${chain && chain.source ? chain.source : 'upstox'}-chain rows` },
     ceOi: { v: ceOi, src: 'sum(ce.oi) over strikes with oi' }, peOi: { v: peOi, src: 'sum(pe.oi)' },
     ceVol: { v: ceVol, src: 'sum(ce.volume)' }, peVol: { v: peVol, src: 'sum(pe.volume)' },
@@ -157,7 +197,7 @@ function buildRecord(symbol, chain, prev, ctx = {}) {
     v: 1, symbol, at: now, day: istDate(now),
     ok: strikes.length > 0,
     reason: strikes.length ? null : 'chain carried no strikes',
-    ind, delta, strikes,
+    ind, delta, strikes, greeksEvidence: stockGreeks.evidence(chain, now),
     /* Who is active on each side since the previous read (option-flow.js). */
     flow: require('./option-flow').assess({ strikes, ind, day: istDate(now), at: now }, prev),
     master: ctx.master ? {
@@ -177,19 +217,22 @@ const flowBrief = (f) => (f ? { state: f.state, why: f.why, buyPressure: f.buyPr
 
 /* Appended, never reordered: every archived line carries its own `strikeCols`, so lines
    written before the quote columns existed still decode (those read null). */
-const STRIKE_COLS = ['k', 'ceLtp', 'ceOi', 'cePrevOi', 'ceVol', 'ceIv', 'peLtp', 'peOi', 'pePrevOi', 'peVol', 'peIv',
+const LEGACY_STRIKE_COLS = ['k', 'ceLtp', 'ceOi', 'cePrevOi', 'ceVol', 'ceIv', 'peLtp', 'peOi', 'pePrevOi', 'peVol', 'peIv',
   'ceBid', 'ceAsk', 'ceBidQty', 'ceAskQty', 'peBid', 'peAsk', 'peBidQty', 'peAskQty'];
+const STRIKE_COLS = [...LEGACY_STRIKE_COLS, 'ceDelta', 'ceGamma', 'ceTheta', 'ceVega', 'peDelta', 'peGamma', 'peTheta', 'peVega'];
 
 class StockOptionsStore {
   /**
    * @param {object} opts
    * @param {object} opts.chain      an object with `getFull(symbol)` → { ok, expiry, rows, reason }
    * @param {Map}    opts.universe   symbol → row (f===1 are swept)
+   * @param {Function} [opts.getUniverseSnapshot] held dated NSE membership; no fetch
    * @param {Map}    [opts.master]   symbol → india_stock_master row
    */
   constructor(opts = {}) {
     this.chain = opts.chain;
     this.universe = opts.universe || new Map();
+    this.getUniverseSnapshot = typeof opts.getUniverseSnapshot === 'function' ? opts.getUniverseSnapshot : null;
     this.master = opts.master || new Map();
     this.dir = opts.dir || dataPath('stock-options', 'STOCK_OPTIONS_DIR');
     this.perTick = Number(opts.perTick) || 15;          // symbols per 60s tick → 210 in 14 ticks
@@ -209,10 +252,22 @@ class StockOptionsStore {
     this._queue = [];
     this._stats = { sweeps: 0, records: 0, failed: 0, lastSweepStartedAt: null, lastSweepDoneAt: null, lastSweepMs: null, writeErrors: 0, lastError: null };
     this._sweepStartedAt = null;
+    this._sweepMembership = null;
+    this._sweepDay = null;
     this._inflight = false;
   }
 
-  symbols() { return [...this.universe.values()].filter((r) => r && r.f === 1).map((r) => String(r.s).toUpperCase()); }
+  universeStatus(at = this.now()) {
+    if (this.getUniverseSnapshot) {
+      try { return resolveUniverseSnapshot(this.getUniverseSnapshot(), at); }
+      catch (_) { return { ...resolveUniverseSnapshot(null, at), reason: 'ELIGIBILITY_PROVIDER_FAILED' }; }
+    }
+    // Legacy explicitly supplied universes remain unchanged for other callers.
+    const symbols = [...this.universe.values()].filter((r) => r && r.f === 1).map((r) => String(r.s).toUpperCase());
+    return { ok: true, symbols, count: symbols.length, basis: 'LEGACY_SUPPLIED_UNIVERSE', source: null, day: null, fetchedAt: null, reason: null, tradingPermission: false };
+  }
+
+  symbols() { return this.universeStatus().symbols; }
 
   /** Add one good record to its symbol's day series and per-strike high/low. */
   _track(rec) {
@@ -251,10 +306,11 @@ class StockOptionsStore {
   seriesOf(symbol) { return this.daySeries.get(String(symbol || '').toUpperCase()) || null; }
 
   status() {
+    const { symbols, ...universe } = this.universeStatus();
     return {
-      symbols: this.symbols().length, perTick: this.perTick, queued: this._queue.length,
+      symbols: symbols.length, universe, perTick: this.perTick, queued: this._queue.length,
       have: this.latest.size, ...this._stats,
-      cadenceNote: `a full sweep takes ~${Math.ceil(this.symbols().length / this.perTick)} ticks of 60s`,
+      cadenceNote: `a full sweep takes ~${Math.ceil(symbols.length / this.perTick)} ticks of 60s`,
     };
   }
 
@@ -263,18 +319,53 @@ class StockOptionsStore {
     if (this._inflight) return { skipped: 'inflight' };
     this._inflight = true;
     try {
+      const membership = this.universeStatus();
+      if (!membership.ok) {
+        this._queue = []; this._sweepStartedAt = null;
+        return { skipped: 'universe_unavailable', reason: membership.reason, processed: 0, remaining: 0, done: [], sweepComplete: false };
+      }
+      if (this.getUniverseSnapshot) {
+        if (this._sweepDay !== membership.day) { this._queue = []; this._sweepStartedAt = null; }
+        if (this._queue.length && [membership.day, ...membership.symbols].join('\n') !== this._sweepMembership) this._sweepStartedAt = null;
+        const allowed = new Set(membership.symbols);
+        const filtered = this._queue.filter((s) => allowed.has(s));
+        if (filtered.length !== this._queue.length) this._sweepStartedAt = null; // interrupted, not completed
+        this._queue = filtered;
+      }
       if (!this._queue.length) {
         if (this._sweepStartedAt) { this._stats.lastSweepDoneAt = this.now(); this._stats.lastSweepMs = this._stats.lastSweepDoneAt - this._sweepStartedAt; this._stats.sweeps++; }
-        this._queue = this.symbols();
+        this._queue = membership.symbols.slice();
+        this._sweepMembership = [membership.day, ...membership.symbols].join('\n');
+        this._sweepDay = membership.day;
         this._sweepStartedAt = this.now(); this._stats.lastSweepStartedAt = this._sweepStartedAt;
       }
       const batch = this._queue.splice(0, this.perTick);
       const done = [];
       for (const sym of batch) {
+        if (this.getUniverseSnapshot) {
+          const current = this.universeStatus();
+          if (!current.ok || current.day !== this._sweepDay) {
+            this._queue = []; this._sweepStartedAt = null;
+            return { skipped: 'universe_unavailable', reason: current.ok ? 'ELIGIBILITY_DAY_CHANGED' : current.reason, processed: done.length, remaining: 0, done, sweepComplete: false };
+          }
+          if ([current.day, ...current.symbols].join('\n') !== this._sweepMembership) this._sweepStartedAt = null;
+          if (!current.symbols.includes(sym)) continue;
+        }
         const rec = await this.refresh(sym);
         done.push({ symbol: sym, ok: rec.ok, reason: rec.reason || null });
       }
-      return { processed: done.length, remaining: this._queue.length, done };
+      // The final awaited request can cross midnight too. Never tell the caller
+      // to run quote/moment assessment for an interrupted membership sweep.
+      if (this.getUniverseSnapshot) {
+        const current = this.universeStatus();
+        if (!current.ok || current.day !== this._sweepDay) {
+          this._queue = []; this._sweepStartedAt = null;
+          return { skipped: 'universe_unavailable', reason: current.ok ? 'ELIGIBILITY_DAY_CHANGED' : current.reason, processed: done.length, remaining: 0, done, sweepComplete: false };
+        }
+        if ([current.day, ...current.symbols].join('\n') !== this._sweepMembership) this._sweepStartedAt = null;
+      }
+      return { processed: done.length, remaining: this._queue.length, done,
+        sweepComplete: this._queue.length === 0 && this._sweepStartedAt !== null };
     } finally { this._inflight = false; }
   }
 
@@ -312,8 +403,8 @@ class StockOptionsStore {
    * not the 09:15 one. A restart silently redefined "open".
    *
    * The disk line is compact (strikes as arrays in STRIKE_COLS order, no master,
-   * no bid/ask/delta per strike), so a restored record carries every `ind` value
-   * exactly as swept, strikes with bid/ask/delta null — never guessed — and
+   * Greek columns appended after the legacy quote columns), so a restored record carries every `ind` value
+   * exactly as swept; absent named columns stay null, never guessed, and
    * `restored: true`. Only ok records are restored; a bad line is counted.
    */
   restoreToday() {
@@ -321,7 +412,7 @@ class StockOptionsStore {
     const file = path.join(this.dir, `${istDate(now)}.jsonl`);
     const out = { file, lines: 0, restored: 0, symbols: 0, badLines: 0, skippedNotOk: 0 };
     if (!fs.existsSync(file)) return { ...out, note: 'no archive for today yet' };
-    const cols = STRIKE_COLS;
+    const cols = LEGACY_STRIKE_COLS;
 
     for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
       if (!line) continue;
@@ -330,12 +421,13 @@ class StockOptionsStore {
       if (!r || !r.symbol || !r.ok) { out.skippedNotOk++; continue; }
       const sc = Array.isArray(r.strikeCols) ? r.strikeCols : cols;
       const at = (arr, name) => { const i = sc.indexOf(name); return i < 0 ? null : num(arr[i]); };
+      const greekAt = (arr, side) => Object.fromEntries(stockGreeks.FIELDS.map(k => { const i = sc.indexOf(side + k[0].toUpperCase() + k.slice(1)); return [k, i < 0 ? null : stockGreeks.number(arr[i])]; }));
       const rec = {
         ...r, strikeCols: undefined, restored: true,
         strikes: (r.strikes || []).map((a) => Array.isArray(a) ? {
           k: at(a, 'k'),
-          ce: { key: null, ltp: at(a, 'ceLtp'), oi: at(a, 'ceOi'), prevOi: at(a, 'cePrevOi'), vol: at(a, 'ceVol'), bid: at(a, 'ceBid'), ask: at(a, 'ceAsk'), bidQty: at(a, 'ceBidQty'), askQty: at(a, 'ceAskQty'), iv: at(a, 'ceIv'), delta: null },
-          pe: { key: null, ltp: at(a, 'peLtp'), oi: at(a, 'peOi'), prevOi: at(a, 'pePrevOi'), vol: at(a, 'peVol'), bid: at(a, 'peBid'), ask: at(a, 'peAsk'), bidQty: at(a, 'peBidQty'), askQty: at(a, 'peAskQty'), iv: at(a, 'peIv'), delta: null },
+          ce: { key: null, ltp: at(a, 'ceLtp'), oi: at(a, 'ceOi'), prevOi: at(a, 'cePrevOi'), vol: at(a, 'ceVol'), bid: at(a, 'ceBid'), ask: at(a, 'ceAsk'), bidQty: at(a, 'ceBidQty'), askQty: at(a, 'ceAskQty'), iv: at(a, 'ceIv'), ...greekAt(a, 'ce') },
+          pe: { key: null, ltp: at(a, 'peLtp'), oi: at(a, 'peOi'), prevOi: at(a, 'pePrevOi'), vol: at(a, 'peVol'), bid: at(a, 'peBid'), ask: at(a, 'peAsk'), bidQty: at(a, 'peBidQty'), askQty: at(a, 'peAskQty'), iv: at(a, 'peIv'), ...greekAt(a, 'pe') },
         } : a),
         master: this.master.get(r.symbol) ? buildRecord(r.symbol, { rows: [] }, null, { now, master: this.master.get(r.symbol) }).master : null,
       };
@@ -362,10 +454,11 @@ class StockOptionsStore {
         /* the flow's per-strike detail is derivable from the strikes; only its verdicts are kept */
         flow: rec.flow ? { sinceMin: rec.flow.sinceMin, ce: flowBrief(rec.flow.ce), pe: flowBrief(rec.flow.pe) } : undefined,
         strikes: rec.strikes.map((s) => [s.k, s.ce.ltp, s.ce.oi, s.ce.prevOi, s.ce.vol, s.ce.iv, s.pe.ltp, s.pe.oi, s.pe.prevOi, s.pe.vol, s.pe.iv,
-          s.ce.bid, s.ce.ask, s.ce.bidQty ?? null, s.ce.askQty ?? null, s.pe.bid, s.pe.ask, s.pe.bidQty ?? null, s.pe.askQty ?? null]) });
+          s.ce.bid, s.ce.ask, s.ce.bidQty ?? null, s.ce.askQty ?? null, s.pe.bid, s.pe.ask, s.pe.bidQty ?? null, s.pe.askQty ?? null,
+          s.ce.delta ?? null, s.ce.gamma ?? null, s.ce.theta ?? null, s.ce.vega ?? null, s.pe.delta ?? null, s.pe.gamma ?? null, s.pe.theta ?? null, s.pe.vega ?? null]) });
       fs.appendFileSync(path.join(this.dir, `${rec.day}.jsonl`), line + '\n');
     } catch (e) { this._stats.writeErrors++; this._stats.lastError = e.message; }
   }
 }
 
-module.exports = { buildRecord, StockOptionsStore, STRIKE_COLS, num, sumOrNull, istDate };
+module.exports = { buildRecord, StockOptionsStore, STRIKE_COLS, num, sumOrNull, istDate, resolveUniverseSnapshot };

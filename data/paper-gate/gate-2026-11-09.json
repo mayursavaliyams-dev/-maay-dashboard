@@ -1,0 +1,33 @@
+{
+  "day": "2026-11-09",
+  "byEngine": {
+    "signal-paper": {
+      "attempts": 24,
+      "allowed": 6,
+      "refused": 18,
+      "refusedDistinct": 1,
+      "exits": 5,
+      "released": 0,
+      "lastReason": "6 trades today ≥ max 6",
+      "lastRefusedAt": 1794218323706,
+      "lastAllowedAt": 1794214166903
+    }
+  },
+  "refusals": [
+    {
+      "k": "signal-paper|NIFTY|IRON_CONDOR|# trades today ≥ max #",
+      "at": 1794216638370,
+      "engine": "signal-paper",
+      "symbol": "NIFTY",
+      "key": "NIFTY|IRON_CONDOR",
+      "reasons": [
+        "6 trades today ≥ max 6"
+      ],
+      "repeats": 17,
+      "lastAt": 1794218323706
+    }
+  ],
+  "released": [],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

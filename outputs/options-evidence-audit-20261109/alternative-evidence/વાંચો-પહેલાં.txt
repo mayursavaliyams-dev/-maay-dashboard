@@ -1,0 +1,20 @@
+Held tick / contract evidence: આગળની તપાસ | 9 નવેમ્બર 2026
+
+પુરાણા chain snapshots સિવાયના dataની પણ તપાસ કરી. Live bot, strategy, settings, orders કે restartમાં કોઈ ફેરફાર કર્યો નથી.
+
+- 2–6 નવેમ્બરની 41 depth files, લગભગ 887 MB, કુલ 18,934,289 records તપાસ્યાં.
+- 38 files સંપૂર્ણ વાંચાઈ; 3 truncated filesના અધૂરા records અલગ રાખ્યાં.
+- 12,662 observationsમાંથી માત્ર 264 માટે signal પહેલાં નોંધાયેલો same-contract local ID મળ્યો. આ dry subscription-plan evidence છે, official certification નહીં.
+- 9-minute માટે 3 અને 18-minute માટે 3 endpoint pairs મળ્યા. આ 4 જુદા ST/EMA signals છે, 6 trades નહીં.
+- ચારેય entries 2 નવેમ્બરે 14:58, 15:04, 15:07 અને 15:13 ISTની છે. Stock Paperનો cutoff 14:00 હોવાથી એકપણ entry યોગ્ય trading windowમાં નથી.
+- એટલે હજુ certified option trades 0 છે. Net win rate અજ્ઞાત છે; 0% જીત એવું નથી.
+
+બીજા master filesમાં વધુ સંભાવિત contract matches છે, ખાસ કરીને 2 નવેમ્બરના. પરંતુ Upstox અને Dhanના numeric IDsનો અર્થ, સાચો effective time અને dated tick/adjustment evidence ચકાસ્યા વગર તેમને valid trades ગણ્યાં નથી.
+
+Depth filesમાં receipt time અને quantity છે, પણ depth-specific time, packet type અને connection ID નથી. તેથી માત્ર નવી receipt timeથી book ખરેખર નવું હતું એવું સાબિત થતું નથી.
+
+આગળનું યોગ્ય કામ: historical masterની મૂળ source/receipt evidence અને ID mapping ચકાસવી; પછી આ વધારાના candidatesની અલગ offline coverage તપાસ. Missing evidenceને ભરીને profit કે 80% win rate બનાવવો નહીં.
+
+REPORT.mdમાં વિગતો, run-001માં દરેક observationના exclusions અને source-line witnesses, તથા code/protocol સામેલ છે. Independent source checks પાસ; 66 input/source hashes unchanged.
+
+માહિતી માટે.

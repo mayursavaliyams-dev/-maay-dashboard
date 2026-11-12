@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Index Diagram — NIFTY + SENSEX | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  /* Page-local layout only; colours come from tokens.css. */
+  body { background: var(--bg); color: var(--text); margin: 0; }
+  .idg-top {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 16px; border-bottom: 1px solid var(--panel2);
+    background: var(--panel); position: sticky; top: 0; z-index: 2;
+  }
+  .idg-top .logo { font-weight: 800; color: var(--amber); letter-spacing: 2px; }
+  .idg-top h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .idg-top .grow { flex: 1; }
+  .idg-badge {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    padding: 3px 9px; border-radius: 4px;
+    color: #04110f; background: var(--green);
+  }
+  .idg-badge.off { color: var(--text); background: var(--panel2); }
+  .idg-state { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.err { background: var(--red); }
+  .dot.warn { background: var(--amber); }
+
+  .idg-quote {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    padding: 8px 16px; background: var(--panel2); border-bottom: 1px solid var(--panel);
+  }
+  .idg-quote .qlbl { font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+  .idg-quote .qspot { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .idg-quote .qchg { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .qchg.up { color: var(--green); } .qchg.dn { color: var(--red); } .qchg.mu { color: var(--muted); }
+  .idg-quote .mkt { font-size: 12px; color: var(--amber); font-weight: 600; }
+  .idg-quote select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--panel2);
+    padding: 4px 8px; border-radius: 4px; font-size: 13px;
+  }
+  .idg-quote .ctl { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+
+  .idg-grid {
+    display: grid; gap: 1px; background: var(--panel);
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(280px, 1.4fr) auto auto;
+    height: calc(100vh - 130px);
+  }
+  .idg-panel { background: var(--panel); padding: 12px 14px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .idg-panel h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  .idg-panel h2 small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  #idgChart { flex: 1; min-height: 0; width: 100%; }
+  #idgChartPanel { grid-row: 1; }
+  #idgStatsPanel { grid-row: 2; }
+  #idgTracePanel { grid-row: 3; max-height: 220px; }
+
+  .idg-legend { display: flex; gap: 14px; font-size: 12px; margin: 4px 2px; flex-wrap: wrap; }
+  .idg-legend .sw { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+
+  table.idg-stats { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.idg-stats th, table.idg-stats td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--panel2); white-space: nowrap; }
+  table.idg-stats th { color: var(--muted); font-weight: 600; }
+  table.idg-stats td.lbl, table.idg-stats th.lbl { text-align: left; color: var(--muted); }
+  table.idg-stats .nifty-h { color: var(--amber); } table.idg-stats .sensex-h { color: var(--blue); }
+  .up { color: var(--green); } .dn { color: var(--red); } .mu { color: var(--muted); }
+
+  table.idg-trace { border-collapse: collapse; width: 100%; font-size: 11px; font-variant-numeric: tabular-nums; }
+  table.idg-trace th, table.idg-trace td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--panel2); white-space: nowrap; }
+  table.idg-trace th { color: var(--muted); position: sticky; top: 0; background: var(--panel2); }
+  table.idg-trace td.muted { color: var(--muted); }
+
+  .idg-foot {
+    padding: 6px 16px; font-size: 11px; color: var(--muted);
+    border-top: 1px solid var(--panel); background: var(--panel);
+  }
+  .idg-foot code { color: var(--amber); }
+</style>
+</head>
+<body>
+  <header class="idg-top">
+    <span class="logo">IDX</span>
+    <h1>NIFTY + SENSEX · Index Diagram — live intraday + multi-day</h1>
+    <div class="grow"></div>
+    <span id="idgBadge" class="idg-badge off">LIVE · DHAN</span>
+    <span id="idgState" class="idg-state"><span class="dot warn"></span>waiting…</span>
+  </header>
+
+  <section class="idg-quote">
+    <div>
+      <span class="qlbl" style="color:var(--amber)">NIFTY</span>
+      <span id="idgNiftySpot" class="qspot">—</span>
+      <span id="idgNiftyChg" class="qchg mu">—</span>
+    </div>
+    <div>
+      <span class="qlbl" style="color:var(--blue)">SENSEX</span>
+      <span id="idgSensexSpot" class="qspot">—</span>
+      <span id="idgSensexChg" class="qchg mu">—</span>
+    </div>
+    <span id="idgMkt" class="mkt"></span>
+    <div class="grow"></div>
+    <label class="ctl">TF
+      <select id="idgTf">
+        <option value="5">5m</option>
+        <option value="15" selected>15m</option>
+        <option value="30">30m</option>
+        <option value="60">60m</option>
+      </select>
+    </label>
+    <label class="ctl">Range
+      <select id="idgDays">
+        <option value="2">2d</option>
+        <option value="5">5d</option>
+        <option value="20" selected>20d</option>
+      </select>
+    </label>
+    <label class="ctl">Mode
+      <select id="idgMode">
+        <option value="pct" selected>% change</option>
+        <option value="levels">levels (dual scale)</option>
+      </select>
+    </label>
+  </section>
+
+  <main class="idg-grid">
+    <section class="idg-panel" id="idgChartPanel">
+      <h2>Index diagram <small id="idgChartMeta">loading…</small></h2>
+      <div class="idg-legend">
+        <span><span class="sw" style="background:var(--amber)"></span>NIFTY</span>
+        <span><span class="sw" style="background:var(--blue)"></span>SENSEX</span>
+        <span id="idgModeNote" style="color:var(--muted)"></span>
+      </div>
+      <div id="idgChart"></div>
+    </section>
+
+    <section class="idg-panel" id="idgStatsPanel">
+      <h2>Session stats <small>computed from the Dhan candles shown on the chart</small></h2>
+      <div style="overflow:auto">
+      <table class="idg-stats">
+        <thead>
+          <tr>
+            <th class="lbl">measure</th>
+            <th class="nifty-h">NIFTY open</th><th class="nifty-h">NIFTY high</th><th class="nifty-h">NIFTY low</th><th class="nifty-h">NIFTY last</th>
+            <th class="sensex-h">SENSEX open</th><th class="sensex-h">SENSEX high</th><th class="sensex-h">SENSEX low</th><th class="sensex-h">SENSEX last</th>
+          </tr>
+        </thead>
+        <tbody id="idgStatsBody"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <section class="idg-panel" id="idgTracePanel">
+      <h2>Trace <small>each poll · NIFTY/SENSEX last close + day-Δ% · stale rows flagged</small></h2>
+      <table class="idg-trace">
+        <thead><tr><th>time</th><th>tf</th><th>range</th><th>nifty last</th><th>nifty day Δ</th><th>sensex last</th><th>sensex day Δ</th><th>bars</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="idg-foot">
+    Source: Dhan API via this server (same origin) · <code>/api/chart/candles</code> + <code>/api/indices</code> ·
+    read-only — this page places no orders and writes nothing.
+  </footer>
+
+  <script src="/js/lightweight-charts.js"></script>
+  <script src="/js/index-diagram.js"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

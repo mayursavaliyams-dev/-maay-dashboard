@@ -1,0 +1,104 @@
+Stock weekly report protocol v1 — frozen before retained-data replay, 2026-11-08
+
+Owner requested last-week backtest and recurring automatic reports. Codex owns
+tools/stock-weekly-*, their tests, scripts/*stock-weekly-report*, the generated
+public/stock-weekly-backtest.html and a scoped rail link. No bot restart.
+
+Scope: dated NSE F&O stock members, completed regular sessions only. Initial
+window 2026-11-02 through 2026-11-06. Daily 18:30 IST: last five completed regular
+sessions; special/unknown calendars excluded explicitly. Retained Dhan v2 1m
+warm caches, 09:15–15:15 current conservative stock observation window; sampled
+tails excluded. No downloads, broker/AI calls, credential reads or orders.
+
+Current installed Stock Paper movement logic: finalized session-anchored 3m,
+EMA9/21, SuperTrend10/2, five-second REST grace, minimum200 completed warm bars.
+All available valid prior history retained, bounded by observer's own10000 bar
+limit. No parameter optimization or new trading permission. Unknown/late dated
+eligibility waits until fetchedAt; dated bans block. No filling missing bars.
+History can be revised; this is a current-logic retrospective signal study,
+not reconstruction of original live arrivals, alerts delivered, or portfolio.
+
+New ST/EMA match and one-side transitions reported separately. For each event,
+reference entry = first minute OPEN strictly after decision (e.g.09:36:05→09:37).
+Measure signed underlying return to close9/18 minutes later, requiring every
+minute and same verified session. Overlapping observations are not independent
+trades. Score is rule evidence, not probability. No option P&L, fills, costs,
+capital, sizing, win rate or risk-limit simulation: exact dated option identity
+and executable quotes are not certified. Observations outside entry cutoffs
+are still INFO_ONLY, never counted as authorized trades.
+
+Read source/config and input hashes before run, recheck before publication;
+changed inputs refuse latest publication. Report immutable JSON/Markdown/HTML
+per run, plus owned latest/static mirrors. Missing data yields PARTIAL/NO_DATA,
+never zero profit. Current runtime health checked via GET /api/health only,
+no process changes. Runtime boot does not establish matching source version.
+Single worker lock; stale locks archived, never silently removed. Same dates
+and unchanged evidence reuse prior report; each attempt records status/health.
+
+Windows current-user task daily18:30 local India Standard Time, IgnoreNew,
+StartWhenAvailable,45min execution limit, logged-in user, hidden launcher.
+Machine must be on and user logged in. Calendar unknown => explicit failure;
+no cloud availability claim. No dependency on Claude CLI or AI API key.
+
+VERIFIED IMPLEMENTATION — 2026-11-08 21:56 IST
+
+Installed ten additive source/test/document files, plus exactly one preserved-
+context Stock rail link. No bot restart. Main shared changes remain intact.
+Report: http://localhost:3000/stock-weekly-backtest.html
+Menu: Stock -> Stock Backtest Report; Markdown download and Print/PDF controls.
+
+Task: Codex-Stock-Weekly-Backtest, daily18:30IST, current-user Interactive,
+IgnoreNew, StartWhenAvailable,45minute limit. Requires PC awake/user logged in.
+Actual demand test: start21:47:22.287, finish21:54:41.002IST;218/218; task Ready,
+LastTaskResult0; next trigger2026-11-09 18:30IST. A holiday/weekend can reuse the
+same report; missing files give PARTIAL/NO_DATA, unknown calendar fails visibly.
+Initial task readback falsely rejected Windows normalized Admin username; fixed
+by actual SID comparison. UTC/local trigger normalization tested. No other task
+was altered. No scheduler dependence on Claude, Codex being open, or AI API keys.
+
+Manual run: outputs/stock-weekly-reports/2026-11-08T16-12-54-866Z-8612
+Scheduled run: outputs/stock-weekly-reports/2026-11-08T16-17-22-287Z-22532
+Final status: PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE.
+Window: Nov2-6,218datedF&Ostocks,3924001mrows09:15-15:14IST; warmed from784980
+retained rows. This is360minutes perday, not a15:30fullcashsession guarantee.
+10629ST/EMA matches;2033one-side transitions. ST directional underlying mean:
+9m +0.004647350454618455%, measured10269/10629;
+18m +0.008244188248246848%, measured9946/10629.
+One-side:9m +0.001033578669998344%,1968/2033;
+18m +0.007122966190746304%,1922/2033.
+24105 measured horizons;1219 explicit missing (no substituted zero).
+Overlapping observations, not independent trades. No option profit, win-rate,
+cost/portfolio/risk implementation claim. No live recommendation or strategy change.
+
+Validation:4suites PASS (42replay checks,158report checks,62scheduler checks,
+8input fixture tests), JS3+PowerShell2syntax and rail syntax. Input/source drift
+refuses publication; prior outputs retained; missing membership remains PARTIAL;
+identical evidence is cached; stale worker locks archived, acquisition failclosed.
+Independent original-data audit:286608 comparisons,0failures (all12662outcomes,
+asOf/ban gates,raw reference prices,continuous horizons/means/identity uniqueness).
+Final parity252checks: whole19644201-byte replay.json exactly matches original.
+SHA256 cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5
+Final235input/source +3tool hashes matched; final report checksum verified.
+8scheduled health checks200, same boot1794152992449 (21:19:52.449IST), uptime
+increased. No bot restart, provider/paid calls, credentials, orders, frozen S3,
+old census/source archives, risk/capital/settings/subscription changes.
+
+Desktop1440/mobile390 headless fresh-profile checks: no page overflow even with
+expanded diagnostics, Gujarati readable, status COMPLETE218/218, no page JS errors.
+Only intentionally blocked favicon caused console noise. No PDF file generated;
+Print/PDF browser control and print CSS verified. Five live static assets200 and
+byte-identical to disk. No live quote freshness or full bot profitability claim.
+
+Evidence under outputs/stock-weekly-reports/verification/:
+  scheduled-task-receipt.json, scheduled-task.xml, served-artifacts.json
+UI evidence under outputs/stock-weekly-reports/ui-verification/:
+  ui-check-final.json, desktop-final.png, mobile-final.png
+Rail baseline: backups/codex-weekly-report-20261108/rail.js
+
+Manual reuse: node tools/stock-weekly-report.js --latest 5
+Explicit window: node tools/stock-weekly-report.js --from 2026-11-02 --to 2026-11-06
+
+Task readback/plan: powershell.exe -NoProfile -File scripts/install-stock-weekly-report-task.ps1
+Launcher log: outputs/stock-weekly-reports/worker.log
+No remaining edit lock, commit or push. Further option-execution testing needs
+certified dated contracts and executable quotes; it is not silently automated.

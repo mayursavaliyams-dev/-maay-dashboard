@@ -22,10 +22,75 @@
  */
 const fs = require('fs');
 const path = require('path');
+const facts = require('./big-move-facts');
+const { readJsonSync } = require('./safe-write');
 
 const ROOT = path.join(__dirname);
 const REPORTS_S3 = path.join(ROOT, 'reports', 's3');
 const DATA_S3_LAKE = path.join(ROOT, 'data-s3', 'lake');
+
+// A parsed JSON value is not necessarily a report. Keep valid optional/null
+// evidence unchanged; reject malformed collections and coercible statistics.
+const objectRow = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const finiteOrNull = (x) => x === null || (typeof x === 'number' && Number.isFinite(x));
+const textOrNull = (x) => x === null || typeof x === 'string';
+const identifier = (x) => typeof x === 'string' && x.trim().length > 0;
+const optional = (row, key, check) => !Object.prototype.hasOwnProperty.call(row, key) || check(row[key]);
+const ciOrNull = (x) => x === null || (Array.isArray(x) && x.length === 2 && x.every(finiteOrNull));
+function reportShapeError(report, kind) {
+  if (!objectRow(report)) return 'report';
+  if (typeof report.ok !== 'boolean') return 'ok';
+  if (report.ok === false) return null; // producer failure is handled separately
+  if (!optional(report, 'stale', x => typeof x === 'boolean')) return 'stale';
+  if (!optional(report, 'staleWhy', textOrNull)) return 'staleWhy';
+  if (kind === 'lake') {
+    if (!Array.isArray(report.years) || !report.years.every(Number.isSafeInteger)) return 'years';
+    if (!Array.isArray(report.datasets)) return 'datasets';
+    for (let i = 0; i < report.datasets.length; i++) {
+      const row = report.datasets[i], at = `datasets[${i}]`;
+      if (!objectRow(row)) return at;
+      for (const key of ['id', 'label', 'layer']) if (!identifier(row[key])) return `${at}.${key}`;
+      if (!optional(row, 'rows', finiteOrNull)) return `${at}.rows`;
+      if (!optional(row, 'lastUpdate', textOrNull)) return `${at}.lastUpdate`;
+      if (!optional(row, 'gaps', x => x === null || (Array.isArray(x) && x.every(objectRow)))) return `${at}.gaps`;
+      if (!optional(row, 'coverage', x => x === null || objectRow(x))) return `${at}.coverage`;
+      for (const [year, cell] of Object.entries(row.coverage || {})) {
+        if (cell === null) continue;
+        if (!objectRow(cell)) return `${at}.coverage.${year}`;
+        for (const key of ['days', 'expected', 'pct']) if (!optional(cell, key, finiteOrNull)) return `${at}.coverage.${year}.${key}`;
+      }
+    }
+  } else {
+    for (const key of ['protocol', 'runDate', 'discovery', 'confirm', 'ciMethod', 'specSha1']) {
+      if (!optional(report, key, textOrNull)) return key;
+    }
+    if (!Array.isArray(report.rows)) return 'rows';
+    for (let i = 0; i < report.rows.length; i++) {
+      const row = report.rows[i], at = `rows[${i}]`;
+      if (!objectRow(row)) return at;
+      for (const key of ['feature', 'bucket', 'label']) if (!identifier(row[key])) return `${at}.${key}`;
+      for (const key of ['featureNo', 'direction', 'status', 'use']) if (!optional(row, key, textOrNull)) return `${at}.${key}`;
+      for (const key of ['n', 'baseRate', 'liftDiscovery', 'liftConfirm', 'nConfirm']) if (!optional(row, key, finiteOrNull)) return `${at}.${key}`;
+      for (const key of ['liftDiscoveryCi', 'liftConfirmCi']) if (!optional(row, key, ciOrNull)) return `${at}.${key}`;
+      for (const key of ['bhSignificant', 'inConfirmList']) if (!optional(row, key, x => x === null || typeof x === 'boolean')) return `${at}.${key}`;
+      if (row.status === 'CONFIRMED' && !(typeof row.liftConfirm === 'number' && Number.isFinite(row.liftConfirm))) return `${at}.liftConfirm`;
+      if (!optional(row, 'years', x => x === null || Array.isArray(x))) return `${at}.years`;
+      for (let n = 0; n < (row.years || []).length; n++) {
+        const year = row.years[n], y = `${at}.years[${n}]`;
+        if (!objectRow(year) || !Number.isSafeInteger(year.year)) return y;
+        for (const key of ['n', 'hits', 'lift']) if (!optional(year, key, finiteOrNull)) return `${y}.${key}`;
+        if (!optional(year, 'ci', ciOrNull)) return `${y}.ci`;
+      }
+    }
+  }
+  return null;
+}
+
+function readCurrentReport(file) {
+  // A corrupt latest research report must not be replaced with older backup
+  // evidence while retaining the latest filename/source. No disk write occurs.
+  return readJsonSync(file, { onRecover() { throw new Error('Report backup recovery is not accepted'); } });
+}
 
 function asOf() {
   return new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false })
@@ -65,8 +130,11 @@ async function lakeCoverage() {
     return { ok: false, error: 'NO_LAKE_REPORT', hint: 'S3 T252 report not found' };
   }
   let j;
-  try { j = JSON.parse(fs.readFileSync(file, 'utf8')); }
+  try { j = readCurrentReport(file); }
   catch { return { ok: false, error: 'BAD_JSON', file }; }
+  const field = reportShapeError(j, 'lake');
+  if (field) return { ok: false, error: 'BAD_REPORT_SHAPE', field, source: path.relative(ROOT, file) };
+  if (j.ok === false) return { ok: false, error: 'S3_REPORT_SAYS_FAIL', source: path.relative(ROOT, file) };
   return {
     ok: true,
     asOf: asOf(),
@@ -101,9 +169,11 @@ async function discoveryD1() {
     return { ok: false, error: 'NO_D1_REPORT', hint: 'S3 T253 report not found' };
   }
   let j;
-  try { j = JSON.parse(fs.readFileSync(file, 'utf8')); }
+  try { j = readCurrentReport(file); }
   catch { return { ok: false, error: 'BAD_JSON', file }; }
-  if (!j.ok) return { ok: false, error: 'S3_REPORT_SAYS_FAIL', source: path.relative(ROOT, file) };
+  const field = reportShapeError(j, 'd1');
+  if (field) return { ok: false, error: 'BAD_REPORT_SHAPE', field, source: path.relative(ROOT, file) };
+  if (j.ok === false) return { ok: false, error: 'S3_REPORT_SAYS_FAIL', source: path.relative(ROOT, file) };
   return {
     ok: true,
     asOf: asOf(),
@@ -184,7 +254,7 @@ async function bigMoveWatch(opts = {}) {
     try {
       const e = await mw.build({ limit: 200 });
       board = e;
-    } catch (_) { /* T138 10-25: move-watch down -> we still answer, without the live IV/OI rows */ /* eslint-disable-next-line no-self-assign */ ivoi = ivoi; }
+    } catch (_) { /* Missing move-watch evidence remains unavailable; never invent option facts. */ }
   }
   const session = (board && board.session) || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const moveRows = new Map();
@@ -252,18 +322,13 @@ async function bigMoveWatch(opts = {}) {
         if (sym) banSet.add(String(sym).toUpperCase());
       }
     }
-  } catch (e) { /* T138 10-25: a missing / bad ban file -> the rule is NULL when the ban file is absent */ /* eslint-disable-next-line no-self-assign */ ban = ban; }
+  } catch (_) { /* Missing/unreadable ban evidence cannot fire a confirmed ban cell. */ }
 
-  /* F28: the stock's nearest listed monthly expiry (contract-name.js expiriesOf), in session's ISO week? */
-  const cnExpiries = (() => {
-    try { return (sym) => { const CN = require('./contract-name.js'); return CN.expiriesOf(sym); }; }
-    catch { return () => []; }
-  })();
-  function inThisWeek(exp) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(exp)) return false;
-    const iso = session;
-    return exp >= iso && exp < iso; // week boundary check: exp < next Monday
-  }
+  /* F28 uses exact master-listed monthly futures dates and the frozen ISO-week rule. */
+  const expiryOf = (sym) => {
+    try { return facts.expiryWeek(session, facts.monthlyFromMaster(require('./contract-name.js'), sym)); }
+    catch (_) { return { value:null, expiry:null, reason:'MASTER_UNAVAILABLE', source:null }; }
+  };
 
   /* F11: the option snapshot's ATM straddle premium % — the (d-1) value is the last snapshot's
      (ce+pe)/close. The D1 spec froze the quintile edges in 2026-08; we reuse the frozen values if present.
@@ -285,6 +350,7 @@ async function bigMoveWatch(opts = {}) {
   /* The confirmed D1 cells that actually evaluate to something today */
   const score = new Map();
   for (const sym of optstK) {
+    const expiryWeek = expiryOf(sym);
     let s = 0;
     const fired = [];
     for (const c of confirmed) {
@@ -294,8 +360,7 @@ async function bigMoveWatch(opts = {}) {
       else if (c.featureNo === 'F28' && c.bucket === 'yes') {
         /* D1 rule F28: the stock's next MONTHLY expiry is in the session's ISO week — the expiry_week cell.
            A weekly (mon) expiry this week does NOT fire the cell (S3's spec: monthly only). */
-        const exps = cnExpiries(sym).filter((e) => e >= session);
-        hit = exps.some((e) => e === session) ? true : null;
+        hit = expiryWeek.value;
       } else if (c.featureNo === 'F11' && c.bucket === 'Q5') {
         const p = straddlePctOf(moveRows.get(sym));
         hit = p === null ? null : (p >= F11_Q5_EDGE ? true : false);
@@ -314,6 +379,9 @@ async function bigMoveWatch(opts = {}) {
     const topReasons = fired.slice(0, 3).map((f) =>
       `${f.feature} [${f.label}]${f.sign ? (f.sign > 0 ? ' (+)' : ' (−)') : ''} (confirm lift ${(f.lift ?? 0).toFixed(2)})`);
     const base = moveRows.get(sym) || {};
+    const snapshotFacts = facts.snapshotFacts(base);
+    if (expiryWeek.value === null) snapshotFacts.missing.push({ field:'expiryWeek', reason:expiryWeek.reason,
+      messageGu:'ચકાસેલી monthly expiryનો ડેટા મળ્યો નથી' });
     /* contract name per docs/252 (the Dhan master): the live contract-name resolver, missing → '—' never 0 */
     const cnOf = (type) => {
       try {
@@ -328,9 +396,10 @@ async function bigMoveWatch(opts = {}) {
       side,
       sideIs: 'INFO_ONLY',
       reasons: topReasons.length ? topReasons : (base.why || []),
-      volRatio: base.oiChgPct ?? null,
+      ...snapshotFacts,
+      expiryWeek:expiryWeek.value,
+      expiryWeekEvidence:expiryWeek,
       delivPct: base.delivPct ?? null,
-      oiQuadrant: base.oiChgPct != null ? (base.chgPct >= 0 ? 'LONG_BUILD' : 'LONG_UNWIND') : null,
       nr7: (base.tags && base.tags.some((t) => t.k === 'nr7')) || null,
       inBan: banSet.has(sym),
       resultsFlag: !!meetingsOf[sym],
@@ -348,7 +417,9 @@ async function bigMoveWatch(opts = {}) {
     ok: true,
     asOf: asOf(),
     session,
-    basis: `bhav ${session}`,
+    basis: 'D1 confirmed cells + latest move-watch option snapshot + listed Dhan master expiries; partial evidence',
+    coverage: { volume:'MISSING_BASELINE', futuresOi:'MISSING_SAME_CONTRACT_PAIR', optionOi:'ATM_CE_PE_AGGREGATE_NOT_FUTURES',
+      expiryWeek:'Next verified monthly expiry in the same ISO week; missing/ambiguous master evidence stays null' },
     scoreIs: 'INFO_ONLY: sum of CONFIRMED D1 cells that fire today, signed by D1 direction, clamped −10…+10; reasons carry their confirmation lift',
     limit,
     rows: rows.slice(0, limit),

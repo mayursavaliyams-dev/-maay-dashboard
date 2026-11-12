@@ -1,26 +1,252 @@
 {
-  "about": "NSE equity + F&O trading holidays (weekdays the exchange is shut). One list for the whole bot: server market status, scanners, pages. Add next year's list when NSE publishes it (usually in December).",
-  "source": "NSE holiday calendar 2026 (checked 02-10-2026 against Upstox and Kotak Neo copies of the NSE list)",
+  "about": "NSE cash and equity F&O calendar; confirmed special sessions and segment-specific continuous trading windows. Does not authorize strategy entry or cover BSE. Explicit year coverage; one listed holiday is not complete coverage.",
+  "source": "Official NSE cash and F&O annual calendars, election amendments, Budget session and Muhurat circulars checked separately on 2026-11-08.",
   "holidays": [
-    { "date": "2026-01-15", "name": "Municipal Election Maharashtra" },
-    { "date": "2026-01-26", "name": "Republic Day" },
-    { "date": "2026-03-03", "name": "Holi" },
-    { "date": "2026-03-26", "name": "Shri Ram Navami" },
-    { "date": "2026-03-31", "name": "Shri Mahavir Jayanti" },
-    { "date": "2026-04-03", "name": "Good Friday" },
-    { "date": "2026-04-14", "name": "Dr. Baba Saheb Ambedkar Jayanti" },
-    { "date": "2026-05-01", "name": "Maharashtra Day" },
-    { "date": "2026-05-28", "name": "Bakri Id" },
-    { "date": "2026-06-26", "name": "Muharram" },
-    { "date": "2026-09-14", "name": "Ganesh Chaturthi" },
-    { "date": "2026-10-02", "name": "Mahatma Gandhi Jayanti" },
-    { "date": "2026-10-20", "name": "Dussehra" },
-    { "date": "2026-11-10", "name": "Diwali Balipratipada" },
-    { "date": "2026-11-24", "name": "Prakash Gurpurb Sri Guru Nanak Dev" },
-    { "date": "2026-12-25", "name": "Christmas" },
-    { "date": "2027-01-26", "name": "Republic Day" }
+    {
+      "date": "2026-01-15",
+      "name": "Municipal Election Maharashtra"
+    },
+    {
+      "date": "2026-01-26",
+      "name": "Republic Day"
+    },
+    {
+      "date": "2026-03-03",
+      "name": "Holi"
+    },
+    {
+      "date": "2026-03-26",
+      "name": "Shri Ram Navami"
+    },
+    {
+      "date": "2026-03-31",
+      "name": "Shri Mahavir Jayanti"
+    },
+    {
+      "date": "2026-04-03",
+      "name": "Good Friday"
+    },
+    {
+      "date": "2026-04-14",
+      "name": "Dr. Baba Saheb Ambedkar Jayanti"
+    },
+    {
+      "date": "2026-05-01",
+      "name": "Maharashtra Day"
+    },
+    {
+      "date": "2026-05-28",
+      "name": "Bakri Id"
+    },
+    {
+      "date": "2026-06-26",
+      "name": "Muharram"
+    },
+    {
+      "date": "2026-09-14",
+      "name": "Ganesh Chaturthi"
+    },
+    {
+      "date": "2026-10-02",
+      "name": "Mahatma Gandhi Jayanti"
+    },
+    {
+      "date": "2026-10-20",
+      "name": "Dussehra"
+    },
+    {
+      "date": "2026-11-10",
+      "name": "Diwali Balipratipada"
+    },
+    {
+      "date": "2026-11-24",
+      "name": "Prakash Gurpurb Sri Guru Nanak Dev"
+    },
+    {
+      "date": "2026-12-25",
+      "name": "Christmas"
+    },
+    {
+      "date": "2027-01-26",
+      "name": "Republic Day"
+    }
   ],
   "special": [
-    { "date": "2026-11-08", "name": "Diwali Laxmi Pujan — Muhurat trading (Sunday evening; timings by NSE circular)" }
-  ]
+    {
+      "date": "2026-02-01",
+      "name": "Union Budget - special Sunday session",
+      "tradingDay": true,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "sessions": {
+        "NSE_CASH": {
+          "open": "09:15",
+          "close": "15:30",
+          "preOpen": "09:00",
+          "verified": true,
+          "verifiedAt": "2026-11-08",
+          "source": "https://nsearchives.nseindia.com/content/circulars/CMTR72349.pdf"
+        },
+        "NSE_FNO": {
+          "open": "09:15",
+          "close": "15:30",
+          "preOpen": "09:00",
+          "verified": true,
+          "verifiedAt": "2026-11-08",
+          "source": "https://nsearchives.nseindia.com/content/circulars/FAOP72352.pdf"
+        }
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "name": "Diwali Laxmi Pujan - Muhurat trading",
+      "tradingDay": true,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "sessions": {
+        "NSE_CASH": {
+          "open": "14:20",
+          "closeByClass": {
+            "CAS": "15:15",
+            "NON_CAS": "15:30"
+          },
+          "preOpen": "14:05",
+          "otherPhases": [
+            {
+              "name": "CAS_TRANSITION",
+              "open": "15:15",
+              "close": "15:20"
+            },
+            {
+              "name": "CAS_ORDER_ENTRY",
+              "open": "15:20",
+              "close": "15:30"
+            },
+            {
+              "name": "CAS_MATCHING",
+              "open": "15:30",
+              "close": "15:35"
+            },
+            {
+              "name": "CAS_BUFFER",
+              "open": "15:35",
+              "close": "15:50"
+            },
+            {
+              "name": "POSTCLOSE",
+              "open": "15:50",
+              "close": "16:00"
+            }
+          ],
+          "verified": true,
+          "verifiedAt": "2026-11-08",
+          "source": "https://nsearchives.nseindia.com/content/circulars/CMTR76941.pdf"
+        },
+        "NSE_FNO": {
+          "open": "14:20",
+          "close": "15:40",
+          "preOpen": "14:05",
+          "verified": true,
+          "verifiedAt": "2026-11-08",
+          "source": "https://nsearchives.nseindia.com/content/circulars/FAOP76940.pdf"
+        }
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "year": 2026,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": true,
+      "verifiedAt": "2026-11-08",
+      "sources": [
+        "https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf",
+        "https://nsearchives.nseindia.com/content/circulars/FAOP71777.pdf",
+        "https://nsearchives.nseindia.com/content/circulars/CMTR72260.pdf",
+        "https://nsearchives.nseindia.com/content/circulars/FAOP72262.pdf"
+      ]
+    }
+  ],
+  "regular": {
+    "NSE_FNO": [
+      {
+        "from": "2026-01-01",
+        "to": "2026-08-02",
+        "open": "09:15",
+        "close": "15:30",
+        "preOpen": "09:00",
+        "verified": true,
+        "verifiedAt": "2026-11-08",
+        "source": "https://nsearchives.nseindia.com/content/circulars/FAOP72352.pdf"
+      },
+      {
+        "from": "2026-08-03",
+        "open": "09:15",
+        "close": "15:40",
+        "preOpen": "09:00",
+        "verified": true,
+        "verifiedAt": "2026-11-08",
+        "source": "https://nsearchives.nseindia.com/content/circulars/FAOP74467.zip",
+        "effectiveSource": "https://nsearchives.nseindia.com/content/circulars/FAOP75472.pdf"
+      }
+    ],
+    "NSE_CASH": [
+      {
+        "from": "2026-01-01",
+        "to": "2026-08-02",
+        "open": "09:15",
+        "close": "15:30",
+        "preOpen": "09:00",
+        "verified": true,
+        "verifiedAt": "2026-11-08",
+        "source": "https://nsearchives.nseindia.com/content/circulars/CMTR72349.pdf"
+      },
+      {
+        "from": "2026-08-03",
+        "open": "09:15",
+        "closeByClass": {
+          "CAS": "15:15",
+          "NON_CAS": "15:30"
+        },
+        "preOpen": "09:00",
+        "otherPhases": [
+          {
+            "name": "CAS_TRANSITION",
+            "open": "15:15",
+            "close": "15:20"
+          },
+          {
+            "name": "CAS_ORDER_ENTRY",
+            "open": "15:20",
+            "close": "15:30"
+          },
+          {
+            "name": "CAS_MATCHING",
+            "open": "15:30",
+            "close": "15:35"
+          },
+          {
+            "name": "CAS_BUFFER",
+            "open": "15:35",
+            "close": "15:50"
+          },
+          {
+            "name": "POSTCLOSE",
+            "open": "15:50",
+            "close": "16:00"
+          }
+        ],
+        "verified": true,
+        "verifiedAt": "2026-11-08",
+        "source": "https://nsearchives.nseindia.com/content/circulars/CMTR74466.zip"
+      }
+    ]
+  }
 }

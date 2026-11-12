@@ -157,7 +157,7 @@ function listDays({ dir = srcDir(), to = archiveDir() } = {}) {
   let miss = null;
   try { for (const f of fs.readdirSync(dir)) if (DATED.test(f)) s.add(f.slice(0, 10)); }
   catch (e) { miss = 'live dir: ' + (e.code || e.message); }
-  try { for (const m of fs.readdirSync(to)) { if (!/^\d{4}-\d{2}$/.test(m)) continue; for (const f of fs.readdirSync(path.join(to, m))) if (/^\d{4}-\d{2}-\d{2}\\.json\\.gz$/.test(f)) s.add(f.slice(0, 10)); } }
+  try { for (const m of fs.readdirSync(to)) { if (!/^\d{4}-\d{2}$/.test(m)) continue; for (const f of fs.readdirSync(path.join(to, m))) if (/^\d{4}-\d{2}-\d{2}\.json\.gz$/.test(f)) s.add(f.slice(0, 10)); } }
   catch (e) { miss = (miss ? miss + '; ' : '') + 'archive: ' + (e.code || e.message); }
   if (miss) console.warn('[opt-candles-archive] listDays partial — ' + miss + '; a missing dir means no days, not an empty dir');
   return [...s].sort();

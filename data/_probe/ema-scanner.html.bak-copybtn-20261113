@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMA 9/21 Scanner | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<script src="/js/contract-name.js?v=20261013f"></script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,"Segoe UI",sans-serif}
+  main{padding:16px}
+  h1{margin:0;font-size:1.3rem}
+  .sub{color:var(--muted);font-size:.85rem;margin-top:4px;line-height:1.5}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:110px}
+  .k{font-size:.68rem;color:var(--muted);text-transform:uppercase;font-weight:800}
+  .v{font-size:1.05rem;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+  select,button,label.chk{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-weight:700;font-size:.85rem}
+  .tw{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{font-size:.68rem;color:var(--muted);text-transform:uppercase}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .CE{color:var(--green);font-weight:900}.PE{color:var(--red);font-weight:900}
+  .st{border:1px solid var(--border);border-radius:6px;padding:1px 7px;font-weight:900;font-size:.75rem}
+  .ELIGIBLE{color:var(--green);border-color:var(--green)}.WATCH{color:var(--amber);border-color:var(--amber)}.BLOCKED{color:var(--muted)}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .seg button{border:0;border-radius:0;background:var(--panel2);color:var(--muted);cursor:pointer}
+  .seg button.on{background:var(--panel);color:var(--text)}.seg button.up.on{color:var(--green)}.seg button.dn.on{color:var(--red)}
+  .side{cursor:pointer;border-bottom:1px dashed currentColor}
+  .tab{cursor:pointer}.tab.on{border-color:var(--blue);color:var(--blue)}
+  .side small{opacity:.7;font-weight:600;margin-left:3px}
+  .pick{cursor:pointer;font-size:.9rem;margin-left:6px;border-bottom:1px dashed currentColor}
+  .muted{color:var(--muted)}.warn{color:var(--amber)}.bad{color:var(--red);font-weight:900}
+  tr.new{animation:flash 2s ease-out}
+  @keyframes flash{from{background:color-mix(in srgb, var(--green) 25%, transparent)}to{background:transparent}}
+  .note{color:var(--muted);font-size:.78rem;line-height:1.6;margin-top:10px}
+  .sess{border:1px solid var(--amber);border-radius:8px;padding:8px 12px;color:var(--text);margin:0 0 10px}
+  .sess b{color:var(--amber)}
+  .sess a{color:var(--info-text)}
+  .alertbar{border:1px solid var(--border);background:var(--panel);border-radius:10px;padding:8px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:8px}
+  .alertbar .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .alertbar .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #alertFeed{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
+  #alertFeed .al{font-size:.76rem;border:1px solid var(--border);border-radius:6px;padding:2px 8px;background:var(--panel2)}
+  #alertFeed .al.fresh{border-color:var(--amber)}
+  a.lk{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}
+  a.lk:hover{color:var(--blue);border-bottom-color:var(--blue)}
+  a.ic{text-decoration:none;opacity:.7;margin-left:4px;font-size:.85em;color:var(--info-text)}
+  #toToday{color:var(--info-text)}
+  a.ic:hover{opacity:1}
+  .chwrap{display:flex;gap:12px;align-items:flex-start}
+  .chlist{width:230px;flex-shrink:0;background:var(--panel);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column}
+  .chlist input{margin:8px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
+  .chlist .items{padding:0 6px 8px}   /* 2026-10-12 full-page rule: the whole list shows, the page scrolls (was max-height 78vh + inner scroll) */
+  .chlist button{display:flex;justify-content:space-between;width:100%;background:transparent;border:0;color:var(--text);padding:7px 8px;border-radius:6px;font:inherit;font-size:.82rem;cursor:pointer;text-align:left}
+  .chlist button:hover{background:var(--panel2)} .chlist button.on{background:var(--panel2);outline:1px solid var(--blue)}
+  .chmain{flex-grow:1;min-width:0}
+  table.chain td,table.chain th{text-align:right;padding:5px 8px} table.chain td.k,table.chain th.k{text-align:center;font-weight:700;background:var(--panel2)}
+  table.chain tr.atm td{background:color-mix(in srgb, var(--amber) 10%, transparent)} table.chain tr.atm td.k{color:var(--amber)}
+  table.chain td.itm{background:color-mix(in srgb, var(--blue) 6%, transparent)}
+  .wl td.star{cursor:pointer;font-size:1rem;color:var(--muted)} .wl td.star.on{color:var(--amber)}
+  .wl .gap{font-size:.72rem;color:var(--muted);margin-left:4px}
+  .wl .near{color:var(--amber);font-weight:900}
+  .al3{font-weight:900;letter-spacing:1px}
+  .oibar{display:inline-block;height:4px;border-radius:2px;vertical-align:middle;margin-left:6px}
+</style>
+</head>
+<body >
+<main data-fit-phone>
+  <h1>EMA crossover scanner</h1>
+  <div class="sub">EMA9 crosses EMA21 on a <b>closed</b> 3 / 5 / 15-min candle: cross <b>up</b> = <b class="CE">CE</b>, cross <b>down</b> = <b class="PE">PE</b>, with the ATM stock option (strike, expiry, bid/ask). <b>Scanner only — no orders, the decision is yours.</b> "—" = data not available.</div>
+
+  <div class="row" id="sum"></div>
+  <div class="sess" id="sessNote" style="display:none"></div>
+  <div class="alertbar" id="alertBar">
+    <div class="ctl">
+      <span class="lbl">EMA 9 / 21 cross alerts</span>
+      <span class="seg" id="aStk" title="Crosses on the STOCK chart that ring"><button data-v="off">Stock: off</button><button data-v="eligible">Stock: ELIGIBLE</button><button data-v="ew">Stock: ELIGIBLE + WATCH</button><button data-v="all">Stock: all crosses</button></span>
+      <span class="seg" id="aOpt" title="Crosses on the OPTION premium chart (CE / PE) that ring"><button data-v="off">Option: off</button><button data-v="index">Option: index only</button><button data-v="all">Option: index + stock options</button></span>
+      <span class="seg" id="aSide"><button data-v="">▲ Up + ▼ Down</button><button data-v="UP" class="up">▲ Up only</button><button data-v="DOWN" class="dn">▼ Down only</button></span>
+      <span class="seg" id="aTf" title="Timeframes that ring (click to toggle)"><button data-v="3">3m</button><button data-v="5">5m</button><button data-v="15">15m</button></span>
+      <label class="chk"><input type="checkbox" id="aSnd" checked> Sound (▲ high tone, ▼ low tone)</label>
+      <button id="notif">Enable pop-up alerts</button>
+    </div>
+    <div id="alertFeed"><span class="muted">No alert yet — new crosses on closed candles appear here as they happen.</span></div>
+  </div>
+
+  <div class="row tabs">
+    <button class="tab on" data-tab="cross">EMA crosses</button>
+    <button class="tab" data-tab="board">All stocks + stock options (<span id="bn">—</span>)</button>
+    <button class="tab" data-tab="chain">Option chains (<span id="cn">—</span>)</button>
+    <button class="tab" data-tab="watch">F&amp;O EMA watch list (<span id="wn">—</span>)</button>
+    <button class="tab" data-tab="atl" title="Stock and index ATM options trading at or near TODAY's low — and, one click away, their all-time low since listing">Option at low · stock + index (<span id="atlN">—</span>)</button>
+  </div>
+
+  <div id="tabCross">
+  <div class="row">
+    <span class="seg" id="xChart"><button data-v="stock" class="on">Stock chart crosses</button><button data-v="option">Option chart crosses (CE / PE)</button></span>
+    <span class="seg" id="xDay" title="Which session's crosses to show"><button data-v="today">Today</button><button data-v="last">Last session</button></span>
+  </div>
+  <div id="xOption" style="display:none">
+    <div class="row" id="oSum"></div>
+    <div class="row">
+      <span class="seg" id="oKind" title="Index options (NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY, SENSEX: ATM + 1 OTM) or stock options (ATM)"><button data-v="" class="on">All</button><button data-v="index">Index options</button><button data-v="equity">Stock options</button></span>
+      <select id="oTf"><option value="">All TF</option><option>3</option><option>5</option><option>15</option></select>
+      <span class="seg" id="oType"><button data-v="" class="on">CE + PE</button><button data-v="CE" class="up">CE</button><button data-v="PE" class="dn">PE</button></span>
+      <span class="seg" id="oSide"><button data-v="" class="on">All</button><button data-v="UP" class="up">▲ Premium EMA Up</button><button data-v="DOWN" class="dn">▼ Premium EMA Down</button></span>
+      <label class="chk"><input type="checkbox" id="oThin"> Hide thin contracts</label>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Time</th><th>Stock / index</th><th>Option</th><th>Expiry</th><th>TF</th><th>Premium EMA 9 × 21</th><th>Premium close</th><th>EMA9 / EMA21</th><th>Lot</th><th>1 lot ₹</th><th>Note</th></tr></thead>
+      <tbody id="orows"></tbody>
+    </table></div>
+    <div class="note">These crosses are on the option contract's OWN premium chart (ATM CE / PE of the current expiry, closed candles, Dhan 1-min). ▲ = the premium's EMA9 crossed above its EMA21 (premium turning up), ▼ = below. "thin" = the contract traded in less than half of today's candles so far — its EMA is less reliable. Legs are fixed for the day and re-picked only after a 2-strike move.</div>
+  </div>
+  <div id="xStock">
+  <div class="row">
+    <select id="fState"><option value="ELIGIBLE">ELIGIBLE only</option><option value="">All crosses</option><option value="WATCH">WATCH</option><option value="BLOCKED">BLOCKED</option></select>
+    <select id="fTf"><option value="">All TF</option><option>3</option><option>5</option><option>15</option></select>
+    <span class="seg" id="fSide"><button data-v="" class="on">All</button><button data-v="UP" class="up">▲ EMA Up (CE)</button><button data-v="DOWN" class="dn">▼ EMA Down (PE)</button></span>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>Time</th><th>Stock</th><th>TF</th><th>EMA side</th><th>Status</th><th>Score</th><th>Close</th><th>Strike</th><th>Expiry</th><th>Bid / Ask</th><th>LTP</th><th>Lot</th><th>1 lot ₹</th><th>Spread %</th><th>Option</th><th>Reason / gates</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  </div>
+  </div>
+
+  <div id="tabChain" style="display:none">
+    <div class="chwrap">
+      <div class="chlist">
+        <input id="cq" placeholder="Search stock…" aria-label="Search option stock">
+        <div class="items" id="citems"></div>
+      </div>
+      <div class="chmain">
+        <div class="row">
+          <span class="seg" id="cRange"><button data-v="10" class="on">ATM ± 10</button><button data-v="20">ATM ± 20</button><button data-v="all">All strikes</button></span>
+          <span class="muted" id="cWho"></span>
+        </div>
+        <div class="row" id="cSum"></div>
+        <div class="tw"><table class="chain">
+          <thead><tr><th>CE OI</th><th>OI chg</th><th>Volume</th><th>IV</th><th>CE LTP</th><th class="k">Strike</th><th>PE LTP</th><th>IV</th><th>Volume</th><th>OI chg</th><th>PE OI</th></tr></thead>
+          <tbody id="crows"><tr><td colspan="11" class="muted">Pick a stock on the left.</td></tr></tbody>
+        </table></div>
+        <div class="note">Option chain of every F&amp;O stock from the bot's own chain sweep (/api/stock-options/chain) — the same data as the Option Chains 210 page. Click a CE / PE price for that contract's chart. ATM row is highlighted; in-the-money cells are shaded. PCR = total PE OI ÷ total CE OI of the strikes the sweep read. "—" = not in the sweep.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tabWatch" style="display:none">
+    <div class="row">
+      <span class="seg" id="wView" title="Which rows to show"><button data-v="all" class="on">All F&amp;O</button><button data-v="mine">★ My list</button><button data-v="near">Near cross</button><button data-v="fresh">Fresh cross</button><button data-v="alUp" class="up">▲▲▲ Aligned up</button><button data-v="alDn" class="dn">▼▼▼ Aligned down</button></span>
+      <span class="seg" id="wKind"><button data-v="" class="on">Stocks + index</button><button data-v="equity">Stocks</button><button data-v="index">Index</button></span>
+      <input id="wq" placeholder="Search stock…" style="background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;min-width:160px">
+    </div>
+    <div class="row">
+      <span class="seg" id="wTf" title="Timeframe used for 'Near cross', 'Fresh cross' and sorting"><button data-v="3">3m</button><button data-v="5" class="on">5m</button><button data-v="15">15m</button></span>
+      <select id="wNear" title="'Near cross' = EMA9 and EMA21 closer than this"><option value="0.05">Near: gap ≤ 0.05%</option><option value="0.1" selected>Near: gap ≤ 0.10%</option><option value="0.2">Near: gap ≤ 0.20%</option><option value="0.5">Near: gap ≤ 0.50%</option></select>
+      <select id="wFresh" title="'Fresh cross' = crossed within this many candles"><option value="1">Fresh: ≤ 1 candle</option><option value="3" selected>Fresh: ≤ 3 candles</option><option value="6">Fresh: ≤ 6 candles</option></select>
+      <select id="wSort"><option value="near">Sort: Nearest to cross</option><option value="fresh">Sort: Newest cross first</option><option value="chg">Sort: Change % (high → low)</option><option value="chgAsc">Sort: Change % (low → high)</option><option value="symbol">Sort: Stock A–Z</option></select>
+      <button id="wCsv" title="Download the rows shown as a CSV file">⬇ Download CSV (for Upstox / Excel)</button>
+      <button id="wCopy" title="Copy the symbols shown, one per line">Copy symbols</button>
+      <span class="muted" id="wAt"></span>
+    </div>
+    <div class="row" id="wSum"></div>
+    <div class="tw"><table class="wl">
+      <thead><tr><th title="Add to / remove from My list">★</th><th>Stock</th><th>LTP</th><th>Chg %</th><th>Stock 3m · 9×21</th><th>Stock 5m · 9×21</th><th>Stock 15m · 9×21</th><th>Trend 3·5·15</th><th id="wLastH">Last cross</th><th id="wCeH">ATM CE chart · 9×21</th><th id="wPeH">ATM PE chart · 9×21</th><th>ATM strike</th><th>Expiry</th></tr></thead> <!-- contract-ok: column headers, not a contract -->
+      <tbody id="wrows"></tbody>
+    </table></div>
+    <div class="note"><b>F&amp;O EMA watch list</b> — every F&amp;O stock and index the scanner reads, with EMA 9 against EMA 21 on closed 3 / 5 / 15-min candles. ▲ Up = EMA9 above EMA21, ▼ Down = below; the grey % is the gap between them (small gap = a cross may be near); the small number = candles since the last cross. <b>Near cross</b> = gap at or below the chosen %, <b>Fresh cross</b> = crossed within the chosen candles, <b>Aligned</b> = 3m, 5m and 15m all on the same side. CE / PE columns read the ATM option's own premium chart. ★ keeps a stock in <b>My list</b> (saved in this browser). The CSV has the symbols and EMA state of the rows shown; Upstox has no bulk watch-list import that the bot can use, so add the symbols there yourself. Scanner only — no orders.</div>
+  </div>
+
+  <div id="tabAtl" style="display:none">
+    <div class="row">
+      <span class="seg" id="atlMode" title="What 'low' means in this table"><button data-v="day" class="on">Near TODAY's low</button><button data-v="life">All-time low (since listing)</button></span>
+      <span class="seg" id="atlSide" title="Which leg"><button data-v="" class="on">CE + PE</button><button data-v="CE" class="up">CE</button><button data-v="PE" class="dn">PE</button></span>
+      <span class="seg" id="atlKind"><button data-v="" class="on">Stocks + index</button><button data-v="equity">Stocks</button><button data-v="index">Index</button></span>
+      <input id="atlQ" placeholder="Search stock…" style="background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;min-width:160px">
+    </div>
+    <div class="row" id="atlDayBar">
+      <span class="seg" id="atlDView" title="Which rows to show"><button data-v="all">All</button><button data-v="at" class="dn">At low now</button><button data-v="near" class="on">Near low</button><button data-v="none">No trade today</button></span>
+      <select id="atlGate" title="'Near low' = where the price sits in today's range AND how far above the low it is"><option value="5,3">Near: in bottom 5% of range · ≤ 3% above low</option><option value="12,8" selected>Near: in bottom 12% of range · ≤ 8% above low (index rule)</option><option value="25,15">Near: in bottom 25% of range · ≤ 15% above low</option></select>
+      <select id="atlFloor" title="Options priced below this are left out: at ₹1 a single 0.05 tick is already 5%"><option value="1">Price ≥ ₹1</option><option value="2" selected>Price ≥ ₹2</option><option value="5">Price ≥ ₹5</option><option value="10">Price ≥ ₹10 (index default)</option></select>
+      <select id="atlRange" title="Ignore contracts whose whole day moved less than this — a leg that sat still is not 'at a low'"><option value="0" selected>Any day range</option><option value="5">Day range ≥ 5%</option><option value="10">Day range ≥ 10%</option><option value="20">Day range ≥ 20%</option></select>
+      <select id="atlDSort"><option value="pos">Sort: Closest to today's low</option><option value="from">Sort: Least % above low</option><option value="range">Sort: Biggest day range</option><option value="seen">Sort: Newest low first</option><option value="symbol">Sort: Stock A–Z</option></select>
+    </div>
+    <div class="row" id="atlLifeBar" style="display:none">
+      <span class="seg" id="atlView" title="Which rows to show"><button data-v="all" class="on">All</button><button data-v="new" class="dn">New low today</button><button data-v="near">Near its low</button><button data-v="thin">Thin / no trade</button></span>
+      <select id="atlNear" title="'Near its low' = LTP no more than this far above the all-time low"><option value="5">Near: ≤ 5% above low</option><option value="10" selected>Near: ≤ 10% above low</option><option value="25">Near: ≤ 25% above low</option><option value="50">Near: ≤ 50% above low</option></select>
+      <select id="atlSort"><option value="dist">Sort: Closest to all-time low</option><option value="x">Sort: Furthest above low (×)</option><option value="day">Sort: Newest low first</option><option value="symbol">Sort: Stock A–Z</option></select>
+    </div>
+    <div class="row">
+      <button id="atlCsv" title="Download the rows shown as a CSV file">⬇ Download CSV</button>
+      <span class="muted" id="atlAt"></span>
+    </div>
+    <div class="row" id="atlSum"></div>
+    <div class="tw"><table class="wl">
+      <thead id="atlHead"></thead>
+      <tbody id="atlRows"></tbody>
+    </table></div>
+    <div class="note" id="atlNote"></div>
+  </div>
+
+  <div id="tabBoard" style="display:none">
+    <div class="row">
+      <span class="seg" id="bChart" title="Whose chart the EMA columns read"><button data-v="stock" class="on">Stock chart</button><button data-v="ce" class="up">CE option chart</button><button data-v="pe" class="dn">PE option chart</button></span>
+      <span class="seg" id="bCat" title="EMA category (saved in this browser)"><button data-v="e9">EMA 9</button><button data-v="e21">EMA 21</button><button data-v="e50">EMA 50</button><button data-v="e200">EMA 200</button><button data-v="9x21" class="on">9 × 21</button><button data-v="21x50">21 × 50</button><button data-v="50x200">50 × 200</button></span>
+      <input id="bq" placeholder="Search stock…" style="background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;min-width:180px">
+      <span class="seg" id="bTf"><button data-v="3">3m</button><button data-v="5">5m</button><button data-v="15" class="on">15m</button></span>
+      <span class="seg" id="bSide"><button data-v="" class="on">All</button><button data-v="UP" class="up">▲ Up / Above</button><button data-v="DOWN" class="dn">▼ Down / Below</button></span>
+      <select id="bSort"><option value="symbol">Sort: Stock A–Z</option><option value="chg">Sort: Change % (high → low)</option><option value="chgAsc">Sort: Change % (low → high)</option><option value="fresh">Sort: Newest cross first</option></select>
+      <span class="muted" id="bAt"></span>
+    </div>
+    <div class="row" id="bSum"></div>
+    <div class="tw"><table>
+      <thead><tr><th>Stock</th><th>LTP</th><th>Chg %</th><th id="h3">3m</th><th id="h5">5m</th><th id="h15">15m</th><th id="hLast">Last cross</th><th>Expiry</th><th>ATM strike</th><th>CE LTP</th><th>CE bid / ask</th><th>PE LTP</th><th>PE bid / ask</th><th>Lot</th><th>CE 1 lot ₹</th><th>PE 1 lot ₹</th></tr></thead>
+      <tbody id="brows"></tbody>
+    </table></div>
+    <div class="note"><b>EMA category</b> (first buttons — your choice is remembered in this browser): <b>EMA 9 / 21 / 50 / 200</b> = the last closed candle against that EMA — ▲ Above / ▼ Below with the distance %; <b>9 × 21, 21 × 50, 50 × 200</b> = the faster EMA against the slower one — ▲ Up / ▼ Down, the small number = candles since that cross. Click any ▲ / ▼ to filter by that timeframe and side. Option = ATM strike nearest the LTP, current expiry (next one when ≤ 2 days left).</div>
+  </div>
+
+  <div class="note" id="live"></div>
+  <div class="note" style="margin-top:6px"><b>WebSocket bars — health</b> (read-only, from /api/ema-scanner health.ws): subscription, coverage, late ticks, index option ladder, reconcile vs the official bars after 15:35.</div>
+  <div id="wsHealth"></div>
+  <div class="note">Score = 0–100 checklist (15-min trend, daily EMA50, ADX, Supertrend, VWAP, RSI, volume, CHOP) — not a probability. "?" = the F&amp;O ban list could not be read. Click ▲ / ▼ in the EMA side column to show only that side. Click a stock name for Stock View, 📈 for its chart, ⛓ for its option chain, and a CE / PE strike or premium for that contract's own chart (opens in a new tab). In the 12-year backtest, buying options on EMA 9/21 crosses did not make money — see docs/EMA-SCANNER-08.</div>
+</main>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/ema-latency.js?v=20261012t124"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const f = (v, d = 2) => (v === null || v === undefined || !isFinite(v) ? '—' : Number(v).toFixed(d));
+  const hm = (ms) => (ms ? new Date(ms + 5.5 * 3600e3).toISOString().slice(11, 16) : '—');
+  /* LINKS into the bot's own pages (owner, 2026-09-26: "stock call put option … link kari do atle open thay").
+     Each opens in a new tab so the scanner keeps running:
+       stock name → Stock View · 📈 → the stock's chart · ⛓ → its option chain
+       CE / PE strike or premium → that exact contract's chart (Any Chart, EMA 9/21/50/200)
+     On the standalone scanner (port 3100) the links point at the bot on port 3000. */
+  const BOT = (location.port === '3000' || location.port === '') ? '' : `${location.protocol}//${location.hostname}:3000`;
+  const enc = encodeURIComponent;
+  const isIdx = (sym, kind) => kind === 'index' || ['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'SENSEX'].includes(sym);
+  const LK = {
+    stock: (sym) => `${BOT}/stock.html?q=${enc(sym)}`,
+    chart: (sym) => `${BOT}/chart-any.html?q=${enc(sym)}`,
+    /* the stored cross candle (docs/199 B1/E2): timeframe + the candle's open time; chart-any.html marks it */
+    cross: (c) => `${BOT}/chart-any.html?q=${enc(c.symbol)}&tf=${c.tf}&at=${Math.floor(c.barT / 1000)}`,
+    chain: (sym) => `${BOT}/option-chains.html?q=${enc(sym)}`,
+    opt: (sym, type, expiry, strike) => `${BOT}/chart-any.html?q=${enc(sym)}&type=${type}${expiry ? '&expiry=' + enc(expiry) : ''}${strike !== null && strike !== undefined && isFinite(strike) ? '&strike=' + strike : ''}`,
+  };
+  const ln = (href, html, title, cls = 'lk') => `<a class="${cls}" href="${href}" target="_blank" rel="noopener" title="${esc(title)}">${html}</a>`;
+  function symCell(sym, kind) {
+    const idx = isIdx(sym, kind);
+    return (idx ? ln(LK.chart(sym), `<b>${esc(sym)}</b>`, `Open the ${sym} chart`) : ln(LK.stock(sym), `<b>${esc(sym)}</b>`, `Open ${sym} in Stock View`))
+      + (idx ? '' : ln(LK.chart(sym), '📈', `${sym} chart`, 'ic')) + ln(LK.chain(sym), '⛓', `${sym} option chain`, 'ic');
+  }
+  /* a contract link: text shown, the contract's chart behind it */
+  const optLink = (sym, type, expiry, strike, html) => (strike === null || strike === undefined || !isFinite(strike)) ? html
+    : ln(LK.opt(sym, type, expiry, strike), html, `Open the ${ctrT(sym, type, expiry, strike)} chart`);
+  /* T173: one option contract = Dhan's chart-search name ("AMBUJACEM 27 OCT 2026 CE 280.00", /js/contract-name.js).
+     ctrH(..., false) = no Copy button (the name sits inside a link); a missing expiry prints "(expiry unknown)". */
+  const ctrT = (sym, type, expiry, strike) => agContract.text({ symbol: sym, expiry, type, strike });
+  const ctrH = (sym, type, expiry, strike, copy, tag) => agContract.html({ symbol: sym, expiry, type, strike }, { copy: copy !== false, tag: tag || undefined });
+  const rs = (v) => (v === null || v === undefined || !isFinite(v) ? '—' : '₹' + Math.round(v).toLocaleString('en-IN'));
+  let data = null, seen = null, side = '';
+  function setSide(v) { side = v; document.querySelectorAll('#fSide button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); render(); }
+
+  /* ── EMA 9/21 CROSS ALERTS (owner, 2026-09-28: "upside / downside ema 9-21 cross kare e alert
+     joie che — stock ma and stock options ma") ──
+     One alert bar for both charts. Only a NEW cross on a CLOSED candle of TODAY rings: never
+     the first load of the page, the last session, or a cross caught up after a restart.
+     Settings are kept in this browser. It rings while this page is open (a background tab is
+     fine); a phone alert needs a push channel the bot does not have (Telegram was removed). */
+  const AS = { get: (k, d) => { try { const v = localStorage.getItem('emaScan.alert.' + k); return v === null ? d : v; } catch (_) { return d; } },
+               set: (k, v) => { try { localStorage.setItem('emaScan.alert.' + k, v); } catch (_) { /* private window */ } } };
+  let aStk = AS.get('stk', 'all'), aOpt = AS.get('opt', 'all'), aSide = AS.get('side', ''), aTf = new Set(AS.get('tf', '5,15').split(',').filter(Boolean));
+  const feed = [];
+  function tone(up) {
+    try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(); o.frequency.value = up ? 880 : 440; o.connect(a.destination); o.start(); setTimeout(() => { o.stop(); a.close(); }, 250); } catch (_) { /* no audio */ }
+  }
+  const beep = () => tone(true);
+  const passSide = (x) => !aSide || x.cross === aSide;
+  const passTf = (x) => aTf.has(String(x.tf));
+  function ring(items) {           // items: [{ text, up, href }]
+    if (!items.length) return;
+    if ($('aSnd').checked) { tone(items[items.length - 1].up); }
+    for (const it of items) feed.unshift({ ...it, at: Date.now() });
+    feed.length = Math.min(feed.length, 30);
+    renderFeed();
+    if (window.Notification && Notification.permission === 'granted') {
+      const it = items[items.length - 1];
+      try { new Notification(it.text, { body: items.length > 1 ? `+${items.length - 1} more EMA 9/21 cross${items.length > 2 ? 'es' : ''}` : 'EMA 9/21 cross on a closed candle', tag: 'ema-cross' }); } catch (_) { /* blocked */ }
+    }
+  }
+  function renderFeed() {
+    if (!feed.length) return;
+    $('alertFeed').innerHTML = feed.slice(0, 14).map((it, i) => `<span class="al ${Date.now() - it.at < 60000 ? 'fresh' : ''}"><span class="muted">${hm(it.at)}</span> ${it.href ? ln(it.href, esc(it.text), 'open the chart') : esc(it.text)}</span>`).join('');
+  }
+  function alertNew(cards) {
+    const want = (c) => !c.catchUp && passSide(c) && passTf(c)
+      && (aStk === 'all' || (aStk === 'ew' && (c.state === 'ELIGIBLE' || c.state === 'WATCH')) || (aStk === 'eligible' && c.state === 'ELIGIBLE'));
+    const keyOf = (c) => c.symbol + ':' + c.tf + ':' + c.barT;
+    if (seen === null) { seen = new Set(cards.map(keyOf)); return new Set(); }
+    const fresh = cards.filter((c) => !seen.has(keyOf(c)));
+    fresh.forEach((c) => seen.add(keyOf(c)));
+    if (aStk !== 'off') ring(fresh.filter(want).map((c) => ({ up: c.cross === 'UP',
+      text: `${c.symbol} ${c.tf}m EMA 9/21 ${c.cross === 'UP' ? '▲ Up' : '▼ Down'} · ${c.state}${c.pick && c.pick.strike ? ' · ' + ctrT(c.symbol, c.leg, c.pick.expiry, c.pick.strike) : ''}`,
+      href: LK.cross(c) })));
+    return new Set(fresh.map((c) => c.symbol + c.tf + c.barT));
+  }
+  const segSet = (id, v) => document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  function paintAlertCtl() {
+    segSet('aStk', aStk); segSet('aOpt', aOpt); segSet('aSide', aSide);
+    document.querySelectorAll('#aTf button').forEach((b) => b.classList.toggle('on', aTf.has(b.dataset.v)));
+  }
+  paintAlertCtl();
+  $('aStk').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { aStk = b.dataset.v; AS.set('stk', aStk); paintAlertCtl(); } });
+  $('aOpt').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { aOpt = b.dataset.v; AS.set('opt', aOpt); paintAlertCtl(); } });
+  $('aSide').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { aSide = b.dataset.v; AS.set('side', aSide); paintAlertCtl(); } });
+  $('aTf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (aTf.has(b.dataset.v)) aTf.delete(b.dataset.v); else aTf.add(b.dataset.v); AS.set('tf', [...aTf].join(',')); paintAlertCtl(); });
+  $('aSnd').checked = AS.get('snd', '1') === '1';
+  $('aSnd').addEventListener('change', () => AS.set('snd', $('aSnd').checked ? '1' : '0'));
+  /* Today or the last session (owner: "kal no hoy old data show thavo joie, jem broker ma").
+     Automatic: the last session while the market is closed and today has no cross yet. */
+  let dayView = null;
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const fmtDay = (d) => { if (!d) return '—'; const x = new Date(d + 'T00:00:00Z'); return `${DOW[x.getUTCDay()]} ${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}`; };
+  function showLast() {
+    const s = data;
+    if (!s || !s.lastSession) return false;
+    if (dayView) return dayView === 'last';
+    return !!(s.market && !s.market.open && !(s.cards || []).length);
+  }
+  function renderDay() {
+    const s = data, L = showLast(), ls = s && s.lastSession;
+    document.querySelectorAll('#xDay button').forEach((b) => {
+      b.classList.toggle('on', (b.dataset.v === 'last') === L);
+      if (b.dataset.v === 'last') { b.textContent = ls ? `Last session (${fmtDay(ls.day)})` : 'Last session (—)'; b.disabled = !ls; }
+    });
+    const n = $('sessNote');
+    if (L && ls) {
+      n.style.display = '';
+      n.innerHTML = `<b>${s.market && !s.market.open ? 'Market closed' : 'Last session view'}</b> — showing the crosses of <b>${esc(fmtDay(ls.day))}</b>, the last trading session, like a broker chart after the close. `
+        + (ls.source === 'live' ? 'These are the crosses the scanner found live that day.' : 'They are replayed from Dhan 1-min history through the same engine' + (ls.source === 'live + replay' ? ' (crosses found live that day keep their option prices)' : '') + '; the ban list used is the one readable now, and a replayed cross shows the ATM strike but no option price.')
+        + ` Live crosses start at 09:15 on the next trading day. <a href="#" id="toToday">Show today</a>`;
+    } else if (ls && s.market && !s.market.open) {
+      n.style.display = ''; n.innerHTML = `<b>Market closed</b> — ${(s.cards || []).length ? 'today\'s crosses are shown.' : 'today has no crosses.'} <a href="#" id="toLast">Show the last session (${esc(fmtDay(ls.day))})</a>`;
+    } else n.style.display = 'none';
+  }
+  function render() {
+    if (!data) return;
+    const s = data;
+    const L = showLast();
+    const CARDS = L ? s.lastSession.cards : (s.cards || []);
+    const closed = s.market && !s.market.open;
+    const stale = !closed && s.stale && s.stale.isStale;
+    renderDay();
+    $('sum').innerHTML = [
+      ['Day', L ? `${s.lastSession.day} (last session)` : (s.day || '—')],
+      ['Warm-up', `${s.warmup.warm}/${s.warmup.total || '—'}${s.warmup.running ? ' …' : ''}`],
+      ['Data age', closed ? 'MARKET CLOSED' : s.stale.maxAgeSec === null ? '—' : `${Math.round(s.stale.maxAgeSec)} s${stale ? ' STALE' : ''}`],
+    ].map(([k, v]) => `<div class="card"><div class="k">${esc(k)}</div><div class="v ${k === 'Data age' && stale ? 'bad' : ''}">${esc(v)}</div></div>`).join('')
+      /* every count panel split into ▲ Up / ▼ Down — click a number to filter */
+      + ['ALL', 'ELIGIBLE', 'WATCH', 'BLOCKED'].map((st) => {
+        const list = CARDS.filter((c) => st === 'ALL' || c.state === st);
+        const up = list.filter((c) => c.cross === 'UP').length, dn = list.filter((c) => c.cross === 'DOWN').length;
+        return `<div class="card"><div class="k">${st === 'ALL' ? 'All crosses' : st}</div><div class="v">${list.length}<div class="count-sides">
+          <span class="pick CE" data-pst="${st}" data-pside="UP" title="show ${st} EMA Up (CE)">▲ Up ${up}</span>
+          <span class="pick PE" data-pst="${st}" data-pside="DOWN" title="show ${st} EMA Down (PE)">▼ Down ${dn}</span></div></div></div>`;
+      }).join('');
+    $('wsHealth').innerHTML = EmaLatency.wsHealthHtml(s.health && s.health.ws);   // T121
+    $('live').textContent = `Last poll ${s.health.lastPollAt ? hm(Date.parse(s.health.lastPollAt)) : '—'} · Dhan 1-min re-reads ${s.health.exactReads} · errors ${s.health.errors}${s.health.lastError ? ' — ' + s.health.lastError : ''}`;
+    const fresh = alertNew(s.cards || []);
+    const list = CARDS.filter((c) => (!$('fState').value || c.state === $('fState').value) && (!$('fTf').value || String(c.tf) === $('fTf').value) && (!side || c.cross === side)).slice().reverse();
+    $('rows').innerHTML = list.map((c) => {
+      const p = c.pick || {}, z = p.sizing || {};
+      const gates = (c.gates || []).filter((g) => g.blocks || g.pass === null).map((g) => `<span class="${g.blocks ? 'bad' : 'warn'}" title="${esc(g.note)}">${esc(g.id)}${g.pass === null ? '?' : ''}</span>`).join(' ');
+      const why = p.why && p.why.length ? ` <span class="muted">${esc(p.why.join('; '))}</span>` : '';
+      return `<tr class="${!L && fresh.has(c.symbol + c.tf + c.barT) ? 'new' : ''}"><td>${ln(LK.cross(c), hm(c.barEnd), `Open the ${c.tf}m chart at this cross candle${c.id ? ' — ' + c.id : ''}`)}${c.late ? ` <small class="warn" title="decided ${c.barsSinceCross} closed bar(s) after the cross bar${c.catchUp ? ', after a restart' : ''}">late</small>` : ''}</td><td>${symCell(c.symbol, c.kind)}</td><td>${c.tf}m</td><td><span class="side ${c.leg}" data-side="${c.cross}" title="Click: show only EMA ${c.cross === 'UP' ? 'Up' : 'Down'}">${c.cross === 'UP' ? '▲ Up' : '▼ Down'} · ${c.leg}</span></td>
+        <td><span class="st ${c.state}">${c.state}</span></td><td class="n">${f(c.score, 0)}</td><td class="n">${f(c.close)}</td>
+        <td class="n ${c.leg}">${(isFinite(p.strike) && p.strike !== null ? optLink(c.symbol, c.leg, p.expiry, p.strike, ctrH(c.symbol, c.leg, p.expiry, p.strike, false)) : '—')}</td><td>${esc(p.expiry || '—')}</td><td class="n">${f(p.bid)} / ${f(p.ask)}</td><td class="n">${optLink(c.symbol, c.leg, p.expiry, p.strike, f(p.ltp))}</td>
+        <td class="n">${f(p.lot, 0)}</td><td class="n">${rs(z.oneLot)}</td><td class="n">${f(p.liquidity && p.liquidity.spreadPct)}</td>
+        <td>${esc(p.status || (c.state === 'ELIGIBLE' ? '…' : '—'))}${why}</td><td>${gates || '<span class="muted">—</span>'}</td></tr>`;
+    }).join('') || `<tr><td colspan="16" class="muted">${L ? `No cross matches in the last session${s.warmup.running ? ' (history still loading — warm-up running)' : ''}.` : `No cross yet${s.warmup.running ? ' (warm-up running)' : ''}.`}</td></tr>`;
+    if (ojson) renderOpt();
+  }
+  /* ── all-stocks board ── */
+  let board = null, bTf = '15', bSide = '', tab = 'cross', bCat = '9x21', bChart = 'stock';
+  const store = { get: (k, d) => { try { const v = localStorage.getItem('emaScan.' + k); return v === null ? d : v; } catch (_) { return d; } },
+                  set: (k, v) => { try { localStorage.setItem('emaScan.' + k, v); } catch (_) { /* private window */ } } };
+  bCat = store.get('cat', '9x21'); bTf = store.get('tf', '15'); bSide = store.get('side', ''); bChart = store.get('chart', 'stock');
+  /* the EMA state of the chosen chart: the stock itself, or its ATM CE / PE premium chart */
+  const tfOf = (r) => (bChart === 'stock' ? r.tf : (r.optionChart && r.optionChart[bChart] ? r.optionChart[bChart].tf : null));
+  const chartName = () => (bChart === 'stock' ? 'stock' : bChart.toUpperCase() + ' chart');
+  const isPair = () => bCat.includes('x');
+  /* the category's view of one timeframe cell: { side, label, small, title } or null */
+  function catOf(x) {
+    if (!x) return null;
+    if (isPair()) {
+      const p = x.pairs ? x.pairs[bCat] : (bCat === '9x21' ? x : null);
+      if (!p || !p.side) return null;
+      const [a, b] = bCat.split('x');
+      return { side: p.side, label: p.side === 'UP' ? '▲ Up' : '▼ Down', small: p.barsSince, cross: p, title: `EMA${a} vs EMA${b}: gap ${f(p.gapPct, 2)}%` };
+    }
+    const n = bCat.slice(1), v = x.vs && x.vs[n];
+    if (!v || !v.side) return null;
+    return { side: v.side, label: (v.side === 'UP' ? '▲ Above ' : '▼ Below ') + (v.distPct >= 0 ? '+' : '') + f(v.distPct, 2) + '%', small: null, ema: x.ema[n], title: `close ${f(x.close)} vs EMA${n} ${f(x.ema[n])}` };
+  }
+  const segOn = (id, v) => document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  function chip(x, tf) {
+    const c = catOf(x);
+    if (!c) return '<span class="muted">—</span>';
+    return `<span class="side ${c.side === 'UP' ? 'CE' : 'PE'}" data-btf="${tf}" data-bside="${c.side}" title="${esc(c.title)} — click to filter">${c.label}${c.small !== null && c.small !== undefined ? `<small>${c.small}</small>` : ''}</span>`;
+  }
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  /* today → "14:30"; an earlier session → "24 Sep 14:30", so an old cross never reads as today's */
+  function whenOf(ms) {
+    const d = new Date(ms + 5.5 * 3600e3), day = d.toISOString().slice(0, 10);
+    const today = (board && board.at) ? new Date(Date.parse(board.at) + 5.5 * 3600e3).toISOString().slice(0, 10) : day;
+    return day === today ? hm(ms) : `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${hm(ms)}`;
+  }
+  function renderBoard() {
+    if (!board) return;
+    $('bn').textContent = board.rows.length;
+    $('bAt').textContent = board.at ? 'updated ' + hm(Date.parse(board.at)) : '';
+    {
+      const cat = board.rows.map((r) => { const t = tfOf(r); return catOf(t && t[bTf]); }).filter(Boolean);
+      const up = cat.filter((c) => c.side === 'UP').length, dn = cat.filter((c) => c.side === 'DOWN').length;
+      const adv = board.rows.filter((r) => r.chgPct > 0).length, dec = board.rows.filter((r) => r.chgPct < 0).length;
+      const priceK = board.market && !board.market.open ? `Price change (last session${board.market.lastSessionDay ? ' ' + board.market.lastSessionDay : ''})` : 'Price today';
+      $('bSum').innerHTML = `<div class="card"><div class="k">${chartName()} · ${bTf}m · ${isPair() ? bCat.replace('x', ' × ') : 'EMA ' + bCat.slice(1)}</div><div class="v"><span class="pick CE" data-bpick="UP">▲ ${up}</span> <span class="pick PE" data-bpick="DOWN">▼ ${dn}</span></div></div>
+        <div class="card"><div class="k">${esc(priceK)}</div><div class="v"><span class="CE">▲ ${adv}</span> <span class="PE">▼ ${dec}</span></div></div>`;
+    }
+    const q = $('bq').value.trim().toUpperCase();
+    const catName = isPair() ? bCat.replace('x', ' × ') : 'price vs EMA ' + bCat.slice(1);
+    ['3', '5', '15'].forEach((m) => { $('h' + m).textContent = `${m}m · ${chartName()} · ${catName}`; });
+    $('hLast').textContent = isPair() ? `Last ${bCat.replace('x', '×')} cross (${bTf}m)` : `EMA ${bCat.slice(1)} (${bTf}m)`;
+    let rows = board.rows.filter((r) => { if (q && !r.symbol.includes(q)) return false; if (!bSide) return true; const t = tfOf(r); const c = catOf(t && t[bTf]); return !!c && c.side === bSide; });
+    const srt = $('bSort').value;
+    const num = (v, d) => (v === null || v === undefined || !isFinite(v) ? d : v);
+    if (srt === 'chg') rows.sort((a, b) => num(b.chgPct, -1e9) - num(a.chgPct, -1e9));
+    else if (srt === 'chgAsc') rows.sort((a, b) => num(a.chgPct, 1e9) - num(b.chgPct, 1e9));
+    else if (srt === 'fresh') { const lc = (r) => { const t = tfOf(r); const c = catOf(t && t[bTf]); return c && c.cross ? c.cross.lastCrossEnd : 0; }; rows.sort((a, b) => num(lc(b), 0) - num(lc(a), 0)); }
+    else rows.sort((a, b) => (a.symbol < b.symbol ? -1 : 1));
+    $('brows').innerHTML = rows.map((r) => {
+      const o = r.option || {}, ce = o.ce || {}, pe = o.pe || {}, T = tfOf(r), cc = catOf(T && T[bTf]), lc = cc && cc.cross;
+      const chg = r.chgPct === null || r.chgPct === undefined ? '—' : `<span class="${r.chgPct >= 0 ? 'CE' : 'PE'}">${r.chgPct >= 0 ? '▲ +' : '▼ '}${f(r.chgPct)}%</span>`;
+      return `<tr><td>${symCell(r.symbol, r.kind)}${r.warm ? '' : ' <span class="muted">(warming)</span>'}</td><td class="n">${f(r.ltp)}${r.ltpSrc === 'last close' ? ' <small class="muted" title="last traded price of the last session — no live quote now">close</small>' : ''}</td><td class="n">${chg}</td>
+        <td>${chip(T && T[3], 3)}</td><td>${chip(T && T[5], 5)}</td><td>${chip(T && T[15], 15)}</td>
+        <td>${isPair() ? (lc && lc.lastCrossEnd ? whenOf(lc.lastCrossEnd) + ' ' + (lc.lastCross === 'UP' ? '▲' : '▼') : '—') : (cc ? f(cc.ema) : '—')}</td>
+        <td>${esc(o.expiry || (o.error ? '—' : '—'))}${o.rolled ? ' <span class="warn">next</span>' : ''}</td><td class="n">${o.strike !== undefined && o.strike !== null ? `<a class="lk" href="#" data-chain="${esc(r.symbol)}" title="Show the ${esc(r.symbol)} option chain here">${f(o.strike, o.strike % 1 ? 1 : 0)}</a>` : '—'}</td>
+        <td class="n CE">${optLink(r.symbol, 'CE', o.expiry, o.strike, f(ce.ltp))}</td><td class="n">${f(ce.bid)} / ${f(ce.ask)}</td><td class="n PE">${optLink(r.symbol, 'PE', o.expiry, o.strike, f(pe.ltp))}</td><td class="n">${f(pe.bid)} / ${f(pe.ask)}</td>
+        <td class="n">${f(o.lot, 0)}</td><td class="n">${rs(ce.oneLot)}</td><td class="n">${rs(pe.oneLot)}</td></tr>`;
+    }).join('') || '<tr><td colspan="16" class="muted">No stock matches (or the board is still warming up).</td></tr>';
+  }
+  async function loadBoard() {
+    try { const j = await (await fetch('/api/ema-scanner/board')).json(); if (j.ok) { board = j; renderBoard(); renderWatch(); if (tab === 'chain') renderChainList(); else $('cn').textContent = j.rows.length; } }
+    catch (e) { $('bAt').textContent = 'board not reachable: ' + e.message; }
+  }
+  document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+    tab = b.dataset.tab;
+    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
+    $('tabCross').style.display = tab === 'cross' ? '' : 'none';
+    $('tabBoard').style.display = tab === 'board' ? '' : 'none';
+    $('tabChain').style.display = tab === 'chain' ? '' : 'none';
+    $('tabWatch').style.display = tab === 'watch' ? '' : 'none';
+    $('tabAtl').style.display = tab === 'atl' ? '' : 'none';
+    try { localStorage.setItem('emaScan.tab', tab); } catch (_) { /* private window */ }
+    if (tab === 'board' || tab === 'watch') loadBoard();
+    if (tab === 'atl') loadAtl();
+    if (tab === 'chain') { if (!board) loadBoard().then(renderChainList); else renderChainList(); if (cSym) loadChain(cSym); }
+  }));
+  $('bq').addEventListener('input', renderBoard);
+  $('bSort').addEventListener('change', renderBoard);
+  const saveB = () => { store.set('cat', bCat); store.set('tf', bTf); store.set('side', bSide); };
+  segOn('bCat', bCat); segOn('bTf', bTf); segOn('bSide', bSide);
+  segOn('bChart', bChart);
+  $('bChart').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { bChart = b.dataset.v; segOn('bChart', bChart); store.set('chart', bChart); renderBoard(); } });
+  $('bCat').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { bCat = b.dataset.v; segOn('bCat', bCat); saveB(); renderBoard(); } });
+  $('bTf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { bTf = b.dataset.v; segOn('bTf', bTf); saveB(); renderBoard(); } });
+  $('bSide').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { bSide = b.dataset.v; segOn('bSide', bSide); saveB(); renderBoard(); } });
+  $('brows').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-bside]'); if (!t) return;
+    const same = bTf === t.dataset.btf && bSide === t.dataset.bside;
+    bTf = t.dataset.btf; bSide = same ? '' : t.dataset.bside; segOn('bTf', bTf); segOn('bSide', bSide); saveB(); renderBoard();
+  });
+
+  /* ── option-chart crosses ── */
+  let ocross = [], ojson = null, oType = '', oSide = '', oKind = store.get('oKind', ''), oSeen = null;
+  const kindOf = (e) => e.kind || (isIdx(e.symbol) ? 'index' : 'equity');
+  /* ALERT on a new option-chart cross (owner, 2026-09-27: "call put index option ema cross alert"):
+     index options on by default, stock options off (210 stocks would ring all day). Only
+     today's live crosses ring — never the last session or the first load of the page. */
+  function alertOpt(rows) {
+    const keyOf = (e) => e.k || `${e.symbol}:${e.type}:${e.strike}:${e.tf}:${e.barT}`;
+    if (oSeen === null) { oSeen = new Set(rows.map(keyOf)); return new Set(); }
+    const fresh = rows.filter((e) => !oSeen.has(keyOf(e)) && !e.catchUp);
+    fresh.forEach((e) => oSeen.add(keyOf(e)));
+    const want = (e) => aOpt !== 'off' && (aOpt === 'all' || kindOf(e) === 'index') && passSide(e) && passTf(e);
+    ring(fresh.filter(want).map((e) => ({ up: e.cross === 'UP',
+      text: `${ctrT(e.symbol, e.type, e.expiry, e.strike)}${e.moneyness && e.moneyness !== 'ATM' ? ' ' + e.moneyness : ''} ${e.tf}m premium EMA 9/21 ${e.cross === 'UP' ? '▲ Up' : '▼ Down'} · ${f(e.close)}`,
+      href: LK.opt(e.symbol, e.type, e.expiry, e.strike) })));
+    return new Set(fresh.map(keyOf));
+  }
+  function renderOpt(freshKeys) {
+    const last = showLast();
+    const L0 = ojson ? (last ? (ojson.lastSession ? ojson.lastSession.rows : []) : (ojson.rows || [])) : ocross;
+    const L = L0.filter((e) => !oKind || kindOf(e) === oKind);
+    const cnt = (list, t, sd) => list.filter((e) => e.type === t && e.cross === sd).length;
+    const idxL = L0.filter((e) => kindOf(e) === 'index');
+    $('oSum').innerHTML = ['CE', 'PE'].map((t) => `<div class="card"><div class="k">Index ${t}</div><div class="v">${idxL.filter((e) => e.type === t).length}
+      <span class="pick CE" data-ok="index" data-ot="${t}" data-os="UP">▲ ${cnt(idxL, t, 'UP')}</span> <span class="pick PE" data-ok="index" data-ot="${t}" data-os="DOWN">▼ ${cnt(idxL, t, 'DOWN')}</span></div></div>`).join('')
+      + ['CE', 'PE'].map((t) => `<div class="card"><div class="k">${oKind === 'index' ? 'Index' : oKind === 'equity' ? 'Stock' : 'All'} ${t} premium chart</div><div class="v">${L.filter((e) => e.type === t).length}
+      <span class="pick CE" data-ok="${oKind}" data-ot="${t}" data-os="UP">▲ ${cnt(L, t, 'UP')}</span> <span class="pick PE" data-ok="${oKind}" data-ot="${t}" data-os="DOWN">▼ ${cnt(L, t, 'DOWN')}</span></div></div>`).join('');
+    const isNew = (e) => freshKeys instanceof Set && freshKeys.has(e.k || `${e.symbol}:${e.type}:${e.strike}:${e.tf}:${e.barT}`);
+    const list = L.filter((e) => (!$('oTf').value || String(e.tf) === $('oTf').value) && (!oType || e.type === oType) && (!oSide || e.cross === oSide) && (!$('oThin').checked || !e.thin)).slice().reverse();
+    $('orows').innerHTML = list.map((e) => `<tr class="${isNew(e) ? 'new' : ''}"><td>${hm(e.barEnd)}</td><td>${symCell(e.symbol, e.kind)}${kindOf(e) === 'index' ? ' <small class="muted">index</small>' : ''}</td><td class="${e.type}">${optLink(e.symbol, e.type, e.expiry, e.strike, ctrH(e.symbol, e.type, e.expiry, e.strike, false))}${e.moneyness && e.moneyness !== 'ATM' ? ` <small class="warn">${esc(e.moneyness)}</small>` : ' <small class="muted">ATM</small>'}</td><td>${esc(e.expiry)}</td><td>${e.tf}m</td>
+      <td><span class="side ${e.cross === 'UP' ? 'CE' : 'PE'}" data-oside="${e.cross}">${e.cross === 'UP' ? '▲ Up' : '▼ Down'}</span></td><td class="n">${f(e.close)}</td><td class="n">${f(e.emaFast)} / ${f(e.emaSlow)}</td>
+      <td class="n">${f(e.lot, 0)}</td><td class="n">${rs(e.lot ? e.close * e.lot : null)}</td><td>${e.thin ? `<span class="warn">thin (${e.todayBars}/${e.expectedBars} bars)</span>` : ''}</td></tr>`).join('')
+      || `<tr><td colspan="11" class="muted">${last ? 'No option-chart cross in the last session (or the CE/PE legs are still warming up after the stocks).' : 'No option-chart cross yet (the CE/PE legs warm up after the stocks).'}</td></tr>`;
+  }
+  async function loadOpt() {
+    try { const j = await (await fetch('/api/ema-scanner/option-crosses')).json(); if (j.ok) { ojson = j; ocross = j.rows || []; renderOpt(alertOpt(ocross)); } } catch (_) { /* shown as empty */ }
+  }
+  $('xChart').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#xChart button').forEach((x) => x.classList.toggle('on', x === b));
+    $('xStock').style.display = b.dataset.v === 'stock' ? '' : 'none';
+    $('xOption').style.display = b.dataset.v === 'option' ? '' : 'none';
+    if (b.dataset.v === 'option') loadOpt();
+  });
+  $('oTf').addEventListener('change', renderOpt); $('oThin').addEventListener('change', renderOpt);
+  $('oType').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { oType = b.dataset.v; segOn('oType', oType); renderOpt(); } });
+  $('oSide').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { oSide = b.dataset.v; segOn('oSide', oSide); renderOpt(); } });
+  $('oSum').addEventListener('click', (e) => { const t = e.target.closest('[data-os]'); if (!t) return; oType = t.dataset.ot; oSide = t.dataset.os; oKind = t.dataset.ok || ''; segOn('oType', oType); segOn('oSide', oSide); segOn('oKind', oKind); store.set('oKind', oKind); renderOpt(); });
+  segOn('oKind', oKind);
+  $('oKind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { oKind = b.dataset.v; segOn('oKind', oKind); store.set('oKind', oKind); renderOpt(); } });
+  $('orows').addEventListener('click', (e) => { const t = e.target.closest('[data-oside]'); if (!t) return; oSide = oSide === t.dataset.oside ? '' : t.dataset.oside; segOn('oSide', oSide); renderOpt(); });
+
+  /* ── option chains of all F&O stocks (owner, 2026-09-26: "add option chains all option stocks") ── */
+  let cSym = store.get('chainSym', ''), cRange = store.get('chainRange', '10'), chainData = null, chainTimer = null;
+  const big = (v) => (v === null || v === undefined || !isFinite(v) ? '—' : Math.abs(v) >= 1e7 ? (v / 1e7).toFixed(2) + ' Cr' : Math.abs(v) >= 1e5 ? (v / 1e5).toFixed(2) + ' L' : Math.round(v).toLocaleString('en-IN'));
+  const sgnBig = (v) => (v === null || v === undefined || !isFinite(v) ? '—' : `<span class="${v >= 0 ? 'CE' : 'PE'}">${v > 0 ? '+' : ''}${big(v)}</span>`);
+  function chainSyms() { return board ? board.rows.map((r) => r) .sort((a, b) => (a.symbol < b.symbol ? -1 : 1)) : []; }
+  function renderChainList() {
+    const rows = chainSyms();
+    $('cn').textContent = rows.length || '—';
+    const q = $('cq').value.trim().toUpperCase();
+    $('citems').innerHTML = rows.filter((r) => !q || r.symbol.includes(q)).map((r) => {
+      const t = r.tf && r.tf[15], sd = t && t.pairs && t.pairs['9x21'] ? t.pairs['9x21'].side : null;
+      const chg = r.chgPct === null || r.chgPct === undefined ? '' : `<span class="${r.chgPct >= 0 ? 'CE' : 'PE'}">${r.chgPct >= 0 ? '+' : ''}${f(r.chgPct)}%</span>`;
+      return `<button data-csym="${esc(r.symbol)}" class="${r.symbol === cSym ? 'on' : ''}" title="15m EMA 9×21 ${sd || '—'}"><span><b>${esc(r.symbol)}</b> ${sd ? `<span class="${sd === 'UP' ? 'CE' : 'PE'}">${sd === 'UP' ? '▲' : '▼'}</span>` : ''}</span><span>${chg}</span></button>`;
+    }).join('') || '<div class="muted" style="padding:8px">No stock matches (or the list is still loading).</div>';
+  }
+  function renderChain() {
+    const c = chainData;
+    if (!c) return;
+    if (!c.ok) {
+      $('cWho').textContent = '';
+      $('cSum').innerHTML = '';
+      const dx = c.direct ? ` Dhan direct read: ${esc(c.direct.reason || '')}${c.direct.error ? ' — ' + esc(c.direct.error) : ''}.` : '';
+      $('crows').innerHTML = `<tr><td colspan="11" class="muted">${esc(cSym)}: ${c.reason === 'NOT_SWEPT' ? 'the bot has not read this chain yet.' : c.reason === 'LAST_SWEEP_FAILED' ? 'the last chain read failed — the next sweep retries.' : esc(c.reason || '') + ' ' + esc(c.error || 'chain not available')}${dx} ${ln(LK.chain(cSym), 'Open Option Chains page', 'Option Chains 210')}</td></tr>`;
+      return;
+    }
+    const all = c.strikes || [];
+    const ai = all.findIndex((s) => s.k === c.atmStrike);
+    const n = cRange === 'all' ? Infinity : Number(cRange);
+    const list = ai < 0 || n === Infinity ? all : all.slice(Math.max(0, ai - n), ai + n + 1);
+    const sum = (side, key) => all.reduce((t, s) => (s[side] && isFinite(s[side][key]) && s[side][key] !== null ? t + s[side][key] : t), 0);
+    const ceOi = sum('ce', 'oi'), peOi = sum('pe', 'oi');
+    const maxOi = Math.max(1, ...list.map((s) => Math.max(s.ce.oi || 0, s.pe.oi || 0)));
+    const t = c.at ? new Date(c.at + 5.5 * 3600e3).toISOString().slice(11, 16) : '—';
+    const d0 = c.at ? new Date(c.at + 5.5 * 3600e3).toISOString().slice(0, 10) : null;
+    $('cWho').innerHTML = `${ln(LK.stock(cSym), `<b>${esc(cSym)}</b>`, 'Stock View')} · chain read ${d0 ? fmtDay(d0) + ' ' : ''}${t}${c.restored ? ' (restored from disk)' : ''} · source: ${esc(c.source || 'bot chain sweep')}${c.note ? ' · ' + esc(c.note) : ''} · ${ln(LK.chain(cSym), 'full chain page ↗', 'Option Chains 210 — news, high/low, reads')}`;
+    const kv = (k, v) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
+    $('cSum').innerHTML = kv('Spot', f(c.spot)) + kv('Expiry', esc(c.expiry || '—')) + kv('ATM', f(c.atmStrike, c.atmStrike % 1 ? 1 : 0)) + kv('Max pain', f(c.maxPain, c.maxPain % 1 ? 1 : 0))
+      + kv('PCR (OI)', ceOi > 0 ? f(peOi / ceOi) : '—') + kv('CE OI / PE OI', `<span class="CE">${big(ceOi)}</span> / <span class="PE">${big(peOi)}</span>`)
+      + (c.cost ? kv('ATM 1 lot', `<span class="CE">${rs(c.cost.ce)}</span> / <span class="PE">${rs(c.cost.pe)}</span>`) : '');
+    const kf = (k) => f(k, k % 1 ? 1 : 0);
+    $('crows').innerHTML = list.map((s) => {
+      const itmC = isFinite(c.spot) && s.k < c.spot, itmP = isFinite(c.spot) && s.k > c.spot;
+      const bar = (oi, cls) => (oi > 0 ? `<span class="oibar" style="width:${Math.round(40 * oi / maxOi)}px;background:var(${cls})"></span>` : '');
+      return `<tr class="${s.k === c.atmStrike ? 'atm' : ''}">`
+        + `<td class="${itmC ? 'itm' : ''}">${big(s.ce.oi)}${bar(s.ce.oi, '--green')}</td><td class="${itmC ? 'itm' : ''}">${sgnBig(s.ce.oiChg)}</td><td class="${itmC ? 'itm' : ''}">${big(s.ce.vol)}</td><td class="${itmC ? 'itm' : ''}">${f(s.ce.iv)}</td>`
+        + `<td class="${itmC ? 'itm' : ''} CE"><b>${optLink(cSym, 'CE', c.expiry, s.k, f(s.ce.ltp))}</b>${s.ce.cost ? `<div class="muted" style="font-size:.68rem">${rs(s.ce.cost)}</div>` : ''}</td>`
+        + `<td class="k">${kf(s.k)}</td>`
+        + `<td class="${itmP ? 'itm' : ''} PE"><b>${optLink(cSym, 'PE', c.expiry, s.k, f(s.pe.ltp))}</b>${s.pe.cost ? `<div class="muted" style="font-size:.68rem">${rs(s.pe.cost)}</div>` : ''}</td>`
+        + `<td class="${itmP ? 'itm' : ''}">${f(s.pe.iv)}</td><td class="${itmP ? 'itm' : ''}">${big(s.pe.vol)}</td><td class="${itmP ? 'itm' : ''}">${sgnBig(s.pe.oiChg)}</td><td class="${itmP ? 'itm' : ''}">${bar(s.pe.oi, '--red')}${big(s.pe.oi)}</td></tr>`;
+    }).join('') || '<tr><td colspan="11" class="muted">The chain has no strikes.</td></tr>';
+  }
+  async function loadChain(sym) {
+    cSym = sym; store.set('chainSym', sym);
+    renderChainList();
+    $('cWho').textContent = `loading ${sym}…`;
+    try {
+      /* 1. the bot's own chain sweep (same data as Option Chains 210) */
+      const r = await fetch(`/api/stock-options/chain?s=${enc(sym)}`, { cache: 'no-store' });
+      chainData = r.ok ? await r.json() : null;
+      /* 2. not read by the sweep (weekend restart, standalone scanner): ask Dhan directly */
+      if (!chainData || !chainData.ok) {
+        const d = await fetch(`/api/ema-scanner/chain?s=${enc(sym)}`, { cache: 'no-store' });
+        const j = d.ok ? await d.json() : null;
+        if (j && j.ok) chainData = j;
+        else if (!chainData) chainData = j || { ok: false, error: 'no option-chain data on this server' };
+        else if (j) chainData.direct = j;
+      }
+    } catch (e) { chainData = { ok: false, error: 'bot not reachable: ' + e.message }; }
+    if (cSym === sym) renderChain();
+    clearTimeout(chainTimer);
+    chainTimer = setTimeout(() => { if (tab === 'chain' && cSym === sym) loadChain(sym); }, 60000);
+  }
+  function openChainTab(sym) { document.querySelector('.tab[data-tab="chain"]').click(); loadChain(sym); }
+  $('cq').addEventListener('input', renderChainList);
+  $('citems').addEventListener('click', (e) => { const b = e.target.closest('[data-csym]'); if (b) loadChain(b.dataset.csym); });
+  segOn('cRange', cRange);
+  $('cRange').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { cRange = b.dataset.v; segOn('cRange', cRange); store.set('chainRange', cRange); renderChain(); } });
+  document.addEventListener('click', (e) => { const a = e.target.closest('[data-chain]'); if (a) { e.preventDefault(); openChainTab(a.dataset.chain); } });
+
+  async function load() {
+    try { data = await (await fetch('/api/ema-scanner?limit=500')).json(); render(); }
+    catch (e) { $('live').textContent = 'Cannot reach the scanner: ' + e.message; }
+  }
+  ['fState', 'fTf'].forEach((id) => $(id).addEventListener('change', render));
+  $('xDay').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { dayView = b.dataset.v; render(); } });
+  $('sessNote').addEventListener('click', (e) => {
+    if (e.target.id === 'toToday') { e.preventDefault(); dayView = 'today'; render(); }
+    if (e.target.id === 'toLast') { e.preventDefault(); dayView = 'last'; render(); }
+  });
+  $('fSide').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSide(b.dataset.v); });
+  $('rows').addEventListener('click', (e) => { const t = e.target.closest('[data-side]'); if (t) setSide(side === t.dataset.side ? '' : t.dataset.side); });
+  $('sum').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-pside]'); if (!t) return;
+    $('fState').value = t.dataset.pst === 'ALL' ? '' : t.dataset.pst; setSide(t.dataset.pside);
+  });
+  $('bSum').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-bpick]'); if (!t) return;
+    bSide = bSide === t.dataset.bpick ? '' : t.dataset.bpick; segOn('bSide', bSide); saveB(); renderBoard();
+  });
+  /* ── F&O EMA WATCH LIST (owner, 2026-09-28: "ema watch list banavo F&O ni" — all F&O stocks) ──
+     Built from the same /board rows as the other tabs: nothing new is asked of the broker. */
+  let wView = store.get('wView', 'all'), wKind = store.get('wKind', ''), wTf = store.get('wTf', '5');
+  let mine = new Set(store.get('wMine', '').split(',').filter(Boolean));
+  const p921 = (x) => (x ? (x.pairs && x.pairs['9x21']) || (x.side ? x : null) : null);
+  const optTf = (r, leg) => (r.optionChart && r.optionChart[leg] ? r.optionChart[leg].tf : null);
+  function wCell(x, cls = '') {
+    const p = p921(x);
+    if (!p || !p.side) return '<span class="muted">—</span>';
+    const near = isFinite(p.gapPct) && Math.abs(p.gapPct) <= Number($('wNear').value);
+    return `<span class="${p.side === 'UP' ? 'CE' : 'PE'} ${cls}" title="EMA9 vs EMA21 gap ${f(p.gapPct, 3)}%${p.lastCrossEnd ? ' · last cross ' + whenOf(p.lastCrossEnd) : ''}">${p.side === 'UP' ? '▲ Up' : '▼ Down'}${p.barsSince !== null && p.barsSince !== undefined ? `<small>${p.barsSince}</small>` : ''}</span><span class="gap ${near ? 'near' : ''}">${f(p.gapPct, 2)}%</span>`;
+  }
+  const alignOf = (r) => { const s = ['3', '5', '15'].map((m) => { const p = p921(r.tf && r.tf[m]); return p ? p.side : null; }); return s.every((v) => v === 'UP') ? 'UP' : s.every((v) => v === 'DOWN') ? 'DOWN' : null; };
+  function watchRows() {
+    if (!board) return [];
+    const q = $('wq').value.trim().toUpperCase();
+    const near = Number($('wNear').value), fresh = Number($('wFresh').value);
+    const pOf = (r) => p921(r.tf && r.tf[wTf]);
+    let rows = board.rows.filter((r) => {
+      if (q && !r.symbol.includes(q)) return false;
+      if (wKind && (wKind === 'index') !== isIdx(r.symbol, r.kind)) return false;
+      const p = pOf(r);
+      if (wView === 'mine') return mine.has(r.symbol);
+      if (wView === 'near') return !!p && isFinite(p.gapPct) && Math.abs(p.gapPct) <= near;
+      if (wView === 'fresh') return !!p && p.barsSince !== null && p.barsSince !== undefined && p.barsSince <= fresh;
+      if (wView === 'alUp') return alignOf(r) === 'UP';
+      if (wView === 'alDn') return alignOf(r) === 'DOWN';
+      return true;
+    });
+    const num = (v, d) => (v === null || v === undefined || !isFinite(v) ? d : v);
+    const srt = $('wSort').value;
+    if (srt === 'near') rows.sort((a, b) => num(Math.abs((pOf(a) || {}).gapPct), 1e9) - num(Math.abs((pOf(b) || {}).gapPct), 1e9));
+    else if (srt === 'fresh') rows.sort((a, b) => num((pOf(b) || {}).lastCrossEnd, 0) - num((pOf(a) || {}).lastCrossEnd, 0));
+    else if (srt === 'chg') rows.sort((a, b) => num(b.chgPct, -1e9) - num(a.chgPct, -1e9));
+    else if (srt === 'chgAsc') rows.sort((a, b) => num(a.chgPct, 1e9) - num(b.chgPct, 1e9));
+    else rows.sort((a, b) => (a.symbol < b.symbol ? -1 : 1));
+    return rows;
+  }
+  function renderWatch() {
+    if (!board) return;
+    $('wn').textContent = board.rows.length;
+    $('wAt').textContent = board.at ? 'updated ' + hm(Date.parse(board.at)) : '';
+    $('wLastH').textContent = `Last cross (${wTf}m)`;
+    $('wCeH').textContent = `ATM CE chart · ${wTf}m 9×21`; $('wPeH').textContent = `ATM PE chart · ${wTf}m 9×21`;   /* contract-ok: column headers, not a contract */
+    const all = board.rows, near = Number($('wNear').value), fresh = Number($('wFresh').value);
+    const cnt = (fn) => all.filter(fn).length;
+    const pOf = (r) => p921(r.tf && r.tf[wTf]);
+    $('wSum').innerHTML = [
+      ['All F&O', all.length, 'all'], ['★ My list', mine.size, 'mine'],
+      [`Near cross (${wTf}m ≤ ${near}%)`, cnt((r) => { const p = pOf(r); return p && isFinite(p.gapPct) && Math.abs(p.gapPct) <= near; }), 'near'],
+      [`Fresh cross (${wTf}m ≤ ${fresh})`, cnt((r) => { const p = pOf(r); return p && p.barsSince !== null && p.barsSince !== undefined && p.barsSince <= fresh; }), 'fresh'],
+      ['▲▲▲ Aligned up', cnt((r) => alignOf(r) === 'UP'), 'alUp'], ['▼▼▼ Aligned down', cnt((r) => alignOf(r) === 'DOWN'), 'alDn'],
+    ].map(([k, v, view]) => `<div class="card pick" data-wview="${view}" style="margin:0"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('');
+    const rows = watchRows();
+    $('wrows').innerHTML = rows.map((r) => {
+      const o = r.option || {}, p = pOf(r), al = alignOf(r);
+      const chg = r.chgPct === null || r.chgPct === undefined ? '—' : `<span class="${r.chgPct >= 0 ? 'CE' : 'PE'}">${r.chgPct >= 0 ? '▲ +' : '▼ '}${f(r.chgPct)}%</span>`;
+      const trend = ['3', '5', '15'].map((m) => { const q = p921(r.tf && r.tf[m]); return q ? `<span class="${q.side === 'UP' ? 'CE' : 'PE'}">${q.side === 'UP' ? '▲' : '▼'}</span>` : '<span class="muted">·</span>'; }).join('');
+      const ceT = optTf(r, 'ce'), peT = optTf(r, 'pe'), oc = r.optionChart || {};
+      return `<tr><td class="star ${mine.has(r.symbol) ? 'on' : ''}" data-star="${esc(r.symbol)}" title="Add to / remove from My list">${mine.has(r.symbol) ? '★' : '☆'}</td>
+        <td>${symCell(r.symbol, r.kind)}${r.warm ? '' : ' <span class="muted">(warming)</span>'}</td><td class="n">${f(r.ltp)}</td><td class="n">${chg}</td>
+        <td>${wCell(r.tf && r.tf[3])}</td><td>${wCell(r.tf && r.tf[5])}</td><td>${wCell(r.tf && r.tf[15])}</td>
+        <td class="al3" title="${al ? '3m, 5m and 15m all ' + (al === 'UP' ? 'up' : 'down') : 'timeframes disagree'}">${trend}</td>
+        <td>${p && p.lastCrossEnd ? whenOf(p.lastCrossEnd) + ' ' + (p.lastCross === 'UP' ? '<span class="CE">▲</span>' : '<span class="PE">▼</span>') : '—'}</td>
+        <td>${oc.ce ? optLink(r.symbol, 'CE', oc.ce.expiry, oc.ce.strike, `<small>${ctrH(r.symbol, 'CE', oc.ce.expiry, oc.ce.strike, false)}</small>`) + ' ' + wCell(ceT && ceT[wTf]) : '<span class="muted">—</span>'}</td>
+        <td>${oc.pe ? optLink(r.symbol, 'PE', oc.pe.expiry, oc.pe.strike, `<small>${ctrH(r.symbol, 'PE', oc.pe.expiry, oc.pe.strike, false)}</small>`) + ' ' + wCell(peT && peT[wTf]) : '<span class="muted">—</span>'}</td>
+        <td class="n">${o.strike !== undefined && o.strike !== null ? f(o.strike, o.strike % 1 ? 1 : 0) : '—'}</td><td>${esc(o.expiry || '—')}${o.rolled ? ' <span class="warn">next</span>' : ''}</td></tr>`;
+    }).join('') || `<tr><td colspan="13" class="muted">${wView === 'mine' ? 'My list is empty — click ☆ next to a stock to add it.' : 'No stock matches (or the board is still warming up).'}</td></tr>`;
+  }
+  const saveW = () => { store.set('wView', wView); store.set('wKind', wKind); store.set('wTf', wTf); };
+  segOn('wView', wView); segOn('wKind', wKind); segOn('wTf', wTf);
+  $('wView').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; wView = b.dataset.v; segOn('wView', wView); saveW(); renderWatch(); });
+  $('wKind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; wKind = b.dataset.v; segOn('wKind', wKind); saveW(); renderWatch(); });
+  $('wTf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; wTf = b.dataset.v; segOn('wTf', wTf); saveW(); renderWatch(); });
+  $('wSum').addEventListener('click', (e) => { const t = e.target.closest('[data-wview]'); if (!t) return; wView = t.dataset.wview; segOn('wView', wView); saveW(); renderWatch(); });
+  ['wq', 'wNear', 'wFresh', 'wSort'].forEach((id) => $(id).addEventListener(id === 'wq' ? 'input' : 'change', renderWatch));
+  $('wrows').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-star]'); if (!t) return;
+    const s = t.dataset.star; if (mine.has(s)) mine.delete(s); else mine.add(s);
+    store.set('wMine', [...mine].join(',')); renderWatch();
+  });
+  $('wCsv').addEventListener('click', () => {
+    const rows = watchRows();
+    const cell = (x) => { const p = p921(x); return p && p.side ? [p.side, f(p.gapPct, 3), p.barsSince ?? ''] : ['', '', '']; };
+    const head = ['Symbol', 'Exchange', 'Type', 'LTP', 'Chg%', '3m 9x21', '3m gap%', '3m bars since cross', '5m 9x21', '5m gap%', '5m bars since cross', '15m 9x21', '15m gap%', '15m bars since cross', 'Aligned', 'ATM strike', 'Expiry', 'My list'];
+    const lines = [head.join(',')].concat(rows.map((r) => [r.symbol, r.symbol === 'SENSEX' ? 'BSE' : 'NSE', isIdx(r.symbol, r.kind) ? 'INDEX' : 'EQ', f(r.ltp), f(r.chgPct),
+      ...cell(r.tf && r.tf[3]), ...cell(r.tf && r.tf[5]), ...cell(r.tf && r.tf[15]), alignOf(r) || '', (r.option && r.option.strike) ?? '', (r.option && r.option.expiry) || '', mine.has(r.symbol) ? 'yes' : ''].map((v) => (v === '—' ? '' : String(v))).join(',')));
+    const day = board && board.at ? new Date(Date.parse(board.at) + 5.5 * 3600e3).toISOString().slice(0, 16).replace('T', '_').replace(':', '') : 'now';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/csv' }));
+    a.download = `fno-ema-watchlist_${wView}_${day}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('wCopy').addEventListener('click', async () => {
+    const txt = watchRows().map((r) => r.symbol).join('\n');
+    try { await navigator.clipboard.writeText(txt); $('wAt').textContent = `copied ${txt.split('\n').filter(Boolean).length} symbols`; } catch (_) { $('wAt').textContent = 'copy blocked by the browser'; }
+  });
+  /* ── OPTION AT LOW · STOCK + INDEX ──────────────────────────────────────────
+     Owner, 2026-10-06: "ALL TIME LOW - STOCK OPTION PAN ADD KARO" — then, the same day:
+     "ALL TIME LOW MINS TODAY LOW NI NAZIK PRICE HOY TYARE E PANAL ADD KARVANU CHE"
+     (by 'all time low' I mean: when the price is near TODAY's low). So the default
+     view is NEAR TODAY'S LOW, using the very definitions /api/opt-at-low uses for the
+     index options on capture.html; the lifetime low stays one click away.
+     Rows come from /api/option-atl (option-atl.js). Every rule about what a "low" is
+     lives on the server; this only filters, sorts and draws. */
+  let atl = null;
+  let atlMode = store.get('atlMode', 'day'), atlSide = store.get('atlSide', ''), atlKind = store.get('atlKind', '');
+  let atlView = store.get('atlView', 'all'), atlDView = store.get('atlDView', 'near');
+  const saveA = () => { store.set('atlMode', atlMode); store.set('atlSide', atlSide); store.set('atlKind', atlKind); store.set('atlView', atlView); store.set('atlDView', atlDView); };
+  async function loadAtl() {
+    try {
+      const q = new URLSearchParams({ floor: $('atlFloor').value, minRangePct: $('atlRange').value });
+      const j = await (await fetch('/api/option-atl?' + q, { cache: 'no-store' })).json();
+      if (!j.ok) { $('atlAt').textContent = 'option lows not available: ' + (j.error || 'unknown'); return; }
+      atl = j; renderAtl();
+    } catch (e) { $('atlAt').textContent = 'option lows not reachable: ' + e.message; }
+  }
+  const atlGate = () => { const [p, x] = $('atlGate').value.split(',').map(Number); return { pos: p, from: x }; };
+  const isNear = (r) => { const g = atlGate(); return r.dayState === 'OK' && !r.belowFloor && !r.thinRange && r.dayPos <= g.pos && r.dayFromLowPct <= g.from; };
+  const dayUsable = (r) => r.dayState === 'OK' && !r.belowFloor && !r.thinRange;
+  const lifeUsable = (r) => r.state === 'OK' || r.state === 'THIN';
+  /* rows with no number sort LAST under every numeric sort — never as if they were 0 */
+  const by = (fn, desc) => (a, b) => { const x = fn(a), y = fn(b); if (x === null && y === null) return a.symbol.localeCompare(b.symbol); if (x === null) return 1; if (y === null) return -1; return desc ? y - x : x - y; };
+  function atlRowsShown() {
+    if (!atl) return [];
+    const q = $('atlQ').value.trim().toUpperCase();
+    let rows = atl.rows.filter((r) => (!atlSide || r.type === atlSide) && (!atlKind || r.kind === atlKind) && (!q || r.symbol.includes(q)));
+    if (atlMode === 'day') {
+      if (atlDView === 'at') rows = rows.filter((r) => dayUsable(r) && r.atDayLow);
+      else if (atlDView === 'near') rows = rows.filter(isNear);
+      else if (atlDView === 'none') rows = rows.filter((r) => r.dayState === 'NO_TRADE_TODAY' || r.dayState === 'NO_QUOTE');
+      const s = $('atlDSort').value;
+      if (s === 'pos') rows.sort(by((r) => (dayUsable(r) ? r.dayPos * 1000 + r.dayFromLowPct : null), false));
+      else if (s === 'from') rows.sort(by((r) => (dayUsable(r) ? r.dayFromLowPct : null), false));
+      else if (s === 'range') rows.sort(by((r) => (dayUsable(r) ? r.dayRangePct : null), true));
+      else if (s === 'seen') rows.sort(by((r) => (r.lowSeenAt ? Date.parse(r.lowSeenAt) : null), true));
+      else rows.sort((a, b) => a.symbol.localeCompare(b.symbol) || a.type.localeCompare(b.type));
+      return rows;
+    }
+    const near = Number($('atlNear').value) || 10;
+    if (atlView === 'new') rows = rows.filter((r) => r.newLowToday);
+    if (atlView === 'near') rows = rows.filter((r) => r.state === 'OK' && r.fromAtlPct !== null && r.fromAtlPct <= near);
+    if (atlView === 'thin') rows = rows.filter((r) => r.state === 'THIN' || r.state === 'NO_TRADE');
+    const s = $('atlSort').value;
+    if (s === 'dist') rows.sort(by((r) => (lifeUsable(r) ? r.fromAtlPct : null), false));
+    else if (s === 'x') rows.sort(by((r) => (lifeUsable(r) ? r.xFromAtl : null), true));
+    else if (s === 'day') rows.sort((a, b) => String(b.atlDay || '').localeCompare(String(a.atlDay || '')) || a.symbol.localeCompare(b.symbol));
+    else rows.sort((a, b) => a.symbol.localeCompare(b.symbol) || a.type.localeCompare(b.type));
+    return rows;
+  }
+  const optCell = (r) => (r.strike === null || r.strike === undefined || !isFinite(r.strike)) ? ctrH(r.symbol, r.type, r.expiry, r.strike)
+    : optLink(r.symbol, r.type, r.expiry, r.strike, ctrH(r.symbol, r.type, r.expiry, r.strike, false));
+  /* a small 0..100 bar: where the price sits inside today's range */
+  const posBar = (p) => (p === null || p === undefined) ? '—'
+    : `<span title="${f(p, 1)}% of the way from today's low to today's high" style="display:inline-flex;align-items:center;gap:6px"><span style="position:relative;display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--panel2);border:1px solid var(--border)"><span style="position:absolute;left:calc(${Math.min(100, Math.max(0, p))}% - 3px);top:-2px;width:6px;height:8px;border-radius:2px;background:${p <= 12 ? 'var(--red)' : p >= 88 ? 'var(--green)' : 'var(--muted)'}"></span></span>${f(p, 0)}%</span>`;
+  const dayStatus = (r) => {
+    if (r.dayState === 'NO_QUOTE') return '<span class="muted">no quote</span>';
+    if (r.dayState === 'NO_TRADE_TODAY') return '<span class="muted">no trade today</span>';
+    if (r.dayState === 'NO_RANGE') return '<span class="muted">no range yet</span>';
+    const bits = [];
+    if (r.atDayLow) bits.push('<span class="bad">▼ AT LOW NOW</span>');
+    else if (isNear(r)) bits.push('<span class="PE">near low</span>');
+    if (r.belowFloor) bits.push(`<span class="muted" title="Price under ₹${esc(atl.floor)}: one 0.05 tick is too large a share of it">under ₹${esc(atl.floor)}</span>`);
+    if (r.thinRange) bits.push(`<span class="muted" title="The whole day moved less than ${esc(atl.minRangePct)}%">thin range</span>`);
+    return bits.join(' ') || '<span class="muted">·</span>';
+  };
+  const lifeStatus = (r) => {
+    if (r.state === 'LOADING') return '<span class="muted">loading history…</span>';
+    if (r.state === 'UNLISTED') return '<span class="muted">not in the contract master</span>';
+    if (r.state === 'NO_TRADE') return '<span class="warn">never traded — no low</span>';
+    const bits = [];
+    if (r.newLowToday) bits.push('<span class="bad">▼ NEW ALL-TIME LOW TODAY</span>');
+    if (r.state === 'THIN') bits.push(`<span class="warn" title="Traded on only ${r.tradedDays} day(s) since it was listed">THIN</span>`);
+    if (r.lowFromSettlementAvoided) bits.push('<span class="muted" title="A settlement price (zero volume) was lower than any trade and was left out">settl. print skipped</span>');
+    return bits.join(' ') || '<span class="muted">·</span>';
+  };
+  const NOTE_DAY = '<b>Option at low · today</b> — for every F&amp;O stock and index, today\'s <b>ATM CE and ATM PE</b> (the same strike and expiry as the watch list). <b>Position</b> = where the price sits inside today\'s range: 0% is today\'s low, 100% is today\'s high. <b>At low now</b> = the last price is at or below today\'s low. <b>Near low</b> uses the same rule as the index options on Capture (bottom 12% of the range and within 8% of the low), and the other choices are there to loosen or tighten it. Only traded prices count — a contract with zero volume today has no low. <b>Low seen at</b> is the poll (~15 s) that first showed that low, known only since the server started watching; earlier lows show "—". <b>Read this with care:</b> an option is at its low because it has been falling, and this platform\'s own 1,200-trade backtest found buying options on direction lost money (profit factor 0.94). This says where the price is — it is not a buy signal. Scanner only — no orders.';   /* contract-ok: help prose ("ATM CE and ATM PE"), not a contract */
+  const NOTE_LIFE = '<b>All-time low · since listing</b> — the lowest price each ATM contract has <b>ever traded at since the exchange listed it</b>. Days with zero volume are settlement prices, not trades, and are left out (see <i>Traded days</i>). <b>THIN</b> = fewer than 5 traded days, so the low means little. An option loses value every day it is not in the money (theta): late in its life an out-of-the-money option is usually near its all-time low. A description, not a buy signal.';
+  function renderAtl() {
+    if (!atl) return;
+    const st = atl.status || {}, all = atl.rows;
+    $('atlDayBar').style.display = atlMode === 'day' ? '' : 'none';
+    $('atlLifeBar').style.display = atlMode === 'life' ? '' : 'none';
+    $('atlNote').innerHTML = atlMode === 'day' ? NOTE_DAY : NOTE_LIFE;
+    const cnt = (fn) => all.filter(fn).length;
+    if (atlMode === 'day') {
+      $('atlN').textContent = cnt((r) => dayUsable(r) && r.atDayLow);
+      $('atlAt').textContent = `updated ${hm(Date.parse(atl.at))} · ${st.live ? st.live.quotes : 0} contracts quoted live`
+        + (st.live && st.live.error ? ` · live quotes: ${st.live.error}` : '')
+        + (st.contracts && st.contracts.error ? ` · contracts: ${st.contracts.error}` : '');
+      $('atlSum').innerHTML = [
+        ['Contracts', all.length, 'all'],
+        ['▼ At low now', cnt((r) => dayUsable(r) && r.atDayLow), 'at'],
+        ['Near low', cnt(isNear), 'near'],
+        ['No trade today', cnt((r) => r.dayState === 'NO_TRADE_TODAY' || r.dayState === 'NO_QUOTE'), 'none'],
+      ].map(([k, v, view]) => `<div class="card pick" data-atlview="${view}" style="margin:0"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('');
+      $('atlHead').innerHTML = '<tr><th>Stock</th><th title="Today\'s ATM strike — the same contract as the watch list">ATM option</th><th>Expiry</th><th>LTP</th><th>Today low</th><th>Today high</th><th title="(high − low) ÷ low">Day range</th><th title="Where the LTP sits in today\'s range: 0% = at the low">Position</th><th title="How far the LTP is above today\'s low">Above low</th><th title="The poll that first showed this low">Low seen at</th><th>Status</th></tr>';
+      const rows = atlRowsShown();
+      $('atlRows').innerHTML = rows.map((r) => `<tr>
+        <td>${symCell(r.symbol, r.kind)}</td><td>${optCell(r)}</td><td>${esc(r.expiry || '—')}</td>
+        <td class="n"><b>${f(r.ltp)}</b></td><td class="n">${f(r.todayLow)}</td><td class="n">${f(r.todayHigh)}</td>
+        <td class="n">${r.dayRangePct === undefined || r.dayRangePct === null ? '—' : f(r.dayRangePct, 1) + '%'}</td>
+        <td>${posBar(r.dayPos)}</td>
+        <td class="n">${r.dayFromLowPct === undefined || r.dayFromLowPct === null ? '—' : `<span class="${isNear(r) ? 'PE' : ''}">+${f(r.dayFromLowPct)}%</span>`}</td>
+        <td>${r.lowSeenAt ? hm(Date.parse(r.lowSeenAt)) : '<span class="muted" title="Made before the server started watching, or not moved since">—</span>'}</td>
+        <td>${dayStatus(r)}</td></tr>`).join('')
+        || `<tr><td colspan="11" class="muted">${all.length ? 'No contract matches these filters right now.' : 'Waiting for the EMA scanner board — the ATM strikes appear once it is warm (about 1–2 minutes after a restart).'}</td></tr>`;
+      return;
+    }
+    const near = Number($('atlNear').value) || 10;
+    $('atlN').textContent = cnt((r) => r.newLowToday);
+    $('atlAt').textContent = `updated ${hm(Date.parse(atl.at))} · history ${st.ready || 0} / ${st.total || 0} contracts`
+      + (st.pending ? ` · ${st.pending} still loading (one every ~1.5 s)` : '');
+    $('atlSum').innerHTML = [
+      ['Contracts', `${st.ready || 0}/${st.total || 0}`, 'all'],
+      ['▼ New all-time low today', cnt((r) => r.newLowToday), 'new'],
+      [`Near low (≤ ${near}%)`, cnt((r) => r.state === 'OK' && r.fromAtlPct !== null && r.fromAtlPct <= near), 'near'],
+      ['Thin / no trade', cnt((r) => r.state === 'THIN' || r.state === 'NO_TRADE'), 'thin'],
+    ].map(([k, v, view]) => `<div class="card pick" data-atlview="${view}" style="margin:0"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('');
+    $('atlHead').innerHTML = '<tr><th>Stock</th><th>ATM option</th><th>Expiry</th><th>LTP</th><th>Today low</th><th title="Lowest TRADED price since this contract was listed">All-time low</th><th>Low made on</th><th>Above low</th><th>× low</th><th>Listed</th><th title="Days the contract actually traded / days it existed">Traded days</th><th>Status</th></tr>';
+    const rows = atlRowsShown();
+    $('atlRows').innerHTML = rows.map((r) => `<tr>
+        <td>${symCell(r.symbol, r.kind)}</td><td>${optCell(r)}</td><td>${esc(r.expiry || '—')}</td>
+        <td class="n">${f(r.ltp)}</td><td class="n">${f(r.todayLow)}</td>
+        <td class="n"><b>${f(r.atl)}</b></td><td>${esc(r.atlDay || '—')}</td>
+        <td class="n">${r.fromAtlPct === null || r.fromAtlPct === undefined ? '—' : `<span class="${r.fromAtlPct <= near ? 'PE' : ''}">+${f(r.fromAtlPct)}%</span>`}</td>
+        <td class="n">${r.xFromAtl === null || r.xFromAtl === undefined ? '—' : f(r.xFromAtl) + '×'}</td>
+        <td>${esc(r.listedDay || '—')}</td>
+        <td class="n" title="${r.settlementOnlyDays ? r.settlementOnlyDays + ' day(s) with a settlement price only were left out' : 'every day traded'}">${r.tradedDays === undefined ? '—' : `${r.tradedDays} / ${r.lifeDays}`}</td>
+        <td>${lifeStatus(r)}</td></tr>`).join('')
+      || `<tr><td colspan="12" class="muted">${st.total ? 'No contract matches these filters.' : 'Waiting for the EMA scanner board.'}</td></tr>`;
+  }
+  segOn('atlMode', atlMode); segOn('atlSide', atlSide); segOn('atlKind', atlKind); segOn('atlView', atlView); segOn('atlDView', atlDView);
+  const segClick = (id, set) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v); segOn(id, b.dataset.v); saveA(); renderAtl(); });
+  segClick('atlMode', (v) => { atlMode = v; });
+  segClick('atlSide', (v) => { atlSide = v; });
+  segClick('atlKind', (v) => { atlKind = v; });
+  segClick('atlView', (v) => { atlView = v; });
+  segClick('atlDView', (v) => { atlDView = v; });
+  $('atlSum').addEventListener('click', (e) => {
+    const t = e.target.closest('[data-atlview]'); if (!t) return;
+    if (atlMode === 'day') { atlDView = t.dataset.atlview; segOn('atlDView', atlDView); } else { atlView = t.dataset.atlview; segOn('atlView', atlView); }
+    saveA(); renderAtl();
+  });
+  ['atlQ', 'atlNear', 'atlSort', 'atlGate', 'atlDSort'].forEach((id) => $(id).addEventListener(id === 'atlQ' ? 'input' : 'change', renderAtl));
+  /* floor and range are applied on the server (they decide belowFloor / thinRange), so changing them re-asks */
+  ['atlFloor', 'atlRange'].forEach((id) => $(id).addEventListener('change', loadAtl));
+  $('atlCsv').addEventListener('click', () => {
+    const rows = atlRowsShown();
+    const cell = (v) => (v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v));
+    const head = atlMode === 'day'
+      ? ['symbol', 'kind', 'type', 'strike', 'expiry', 'ltp', 'today_low', 'today_high', 'day_range_pct', 'position_pct', 'above_low_pct', 'low_seen_at', 'status']
+      : ['symbol', 'kind', 'type', 'strike', 'expiry', 'ltp', 'today_low', 'all_time_low', 'low_made_on', 'above_low_pct', 'x_low', 'listed', 'traded_days', 'life_days', 'status'];
+    const line = (r) => (atlMode === 'day'
+      ? [r.symbol, r.kind, r.type, r.strike, r.expiry, r.ltp, r.todayLow, r.todayHigh, r.dayRangePct, r.dayPos, r.dayFromLowPct, r.lowSeenAt, r.atDayLow ? 'AT_LOW' : isNear(r) ? 'NEAR_LOW' : r.dayState]
+      : [r.symbol, r.kind, r.type, r.strike, r.expiry, r.ltp, r.todayLow, r.atl, r.atlDay, r.fromAtlPct, r.xFromAtl, r.listedDay, r.tradedDays, r.lifeDays, r.newLowToday ? 'NEW_LOW_TODAY' : r.state]);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([[head.join(',')].concat(rows.map((r) => line(r).map(cell).join(','))).join('\n')], { type: 'text/csv' }));
+    a.download = `option-${atlMode === 'day' ? 'at-today-low' : 'all-time-low'}-${(atl && atl.at || '').slice(0, 10)}.csv`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+  /* while the tab is open, refresh — prices move; the history part is cached server-side */
+  setInterval(() => { if (tab === 'atl' && !document.hidden) loadAtl(); }, 15000);
+
+  { let t0 = null; try { t0 = localStorage.getItem('emaScan.tab'); } catch (_) { /* private window */ } const tb = t0 && document.querySelector('.tab[data-tab="' + t0 + '"]'); if (tb && t0 !== 'cross') setTimeout(() => tb.click(), 0); }
+  $('notif').addEventListener('click', () => { if (window.Notification) Notification.requestPermission(); });
+  load(); loadBoard(); loadOpt();
+  let poll = null;
+  /* 05-10: when the live stream drops, say so on the page (red badge) and poll every 5 s instead of 15 s */
+  const liveBadge = (on) => { let b = document.getElementById('liveBadge'); if (!b) { b = document.createElement('div'); b.id = 'liveBadge'; b.style.cssText = 'position:fixed;right:12px;bottom:12px;padding:6px 10px;border-radius:6px;font:600 12px sans-serif;z-index:9999'; document.body.appendChild(b); }
+    b.textContent = on ? 'LIVE' : 'LIVE OFF — polling every 5 s'; b.style.background = on ? 'var(--scan-positive)' : 'var(--scan-negative)'; b.style.color = on ? 'var(--green)' : 'var(--red)'; };
+  const startPoll = () => { liveBadge(false); if (!poll) poll = setInterval(() => { load(); loadOpt(); if (tab === 'board' || tab === 'watch') loadBoard(); }, 5000); };
+  if (window.EventSource) {
+    const es = new EventSource('/api/ema-scanner/stream');
+    let t = null; const soon = () => { if (!t) t = setTimeout(() => { t = null; load(); }, 800); };
+    ['card', 'warmup', 'status'].forEach((ev) => es.addEventListener(ev, soon));
+    es.addEventListener('board', () => { if (tab === 'board' || tab === 'watch') loadBoard(); });
+    es.addEventListener('optcross', () => loadOpt());
+    es.onerror = startPoll;
+    es.onopen = () => { liveBadge(true); if (poll) { clearInterval(poll); poll = null; } };
+  } else startPoll();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

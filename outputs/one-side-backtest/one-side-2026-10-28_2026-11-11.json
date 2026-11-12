@@ -1,0 +1,1858 @@
+{
+ "v": 1,
+ "generatedAt": "2026-11-12T22:10:03.770+05:30",
+ "range": {
+  "from": "2026-10-28",
+  "to": "2026-11-11"
+ },
+ "days": [
+  "2026-10-28",
+  "2026-10-29",
+  "2026-10-30",
+  "2026-11-02",
+  "2026-11-03",
+  "2026-11-04",
+  "2026-11-05",
+  "2026-11-06",
+  "2026-11-09",
+  "2026-11-11"
+ ],
+ "skipped": [
+  {
+   "day": "2026-11-08",
+   "why": "special session"
+  }
+ ],
+ "noListDays": [],
+ "label": "INFO_ONLY · retrospective replay of the current one-side detector on stock prices · no costs · not option P&L · not a forecast",
+ "engine": "stock-paper-movement.js via tools/stock-weekly-replay.js (FINAL 3-minute bars from Dhan 1-minute rows, decision 5 s after close)",
+ "entryRule": "open of the first 1-minute bar strictly after the decision; return signed by the detected direction; bars end 15:14 IST",
+ "assumptions": [
+  "F&O ban list is not held for 1 day(s) (2026-10-28..2026-10-28); those days are replayed as \"not banned\".",
+  "Membership is treated as known from 09:00 IST of each day (the dated list is published before the session); the live bot waits until its own fetch time.",
+  "For days without a dated F&O list, membership = stocks present in that day's NSE daily file (it carries F&O stocks only)."
+ ],
+ "symbols": 218,
+ "decisions": 259420,
+ "events": 23131,
+ "summary": {
+  "ONE_SIDE_TRANSITION": {
+   "all": {
+    "events": 3765,
+    "m9": {
+     "n": 3624,
+     "mean": 0.009,
+     "median": 0,
+     "positivePct": 48
+    },
+    "m18": {
+     "n": 3506,
+     "mean": 0.016,
+     "median": -0.008,
+     "positivePct": 48
+    },
+    "m30": {
+     "n": 3392,
+     "mean": 0.03,
+     "median": 0,
+     "positivePct": 49.8
+    },
+    "m60": {
+     "n": 3094,
+     "mean": 0.045,
+     "median": 0.024,
+     "positivePct": 51.8
+    },
+    "eod": {
+     "n": 3765,
+     "mean": 0.109,
+     "median": 0.068,
+     "positivePct": 54.4
+    },
+    "mfe": {
+     "n": 3765,
+     "mean": 0.784,
+     "median": 0.521,
+     "positivePct": 98.6
+    },
+    "mae": {
+     "n": 3765,
+     "mean": -0.646,
+     "median": -0.422,
+     "positivePct": 0
+    }
+   },
+   "UP": {
+    "events": 2020,
+    "m9": {
+     "n": 1962,
+     "mean": 0.021,
+     "median": 0,
+     "positivePct": 48.9
+    },
+    "m18": {
+     "n": 1928,
+     "mean": 0.033,
+     "median": -0.004,
+     "positivePct": 48.7
+    },
+    "m30": {
+     "n": 1876,
+     "mean": 0.061,
+     "median": 0.023,
+     "positivePct": 52.2
+    },
+    "m60": {
+     "n": 1691,
+     "mean": 0.101,
+     "median": 0.061,
+     "positivePct": 54.8
+    },
+    "eod": {
+     "n": 2020,
+     "mean": 0.251,
+     "median": 0.143,
+     "positivePct": 58.7
+    },
+    "mfe": {
+     "n": 2020,
+     "mean": 0.907,
+     "median": 0.599,
+     "positivePct": 98.5
+    },
+    "mae": {
+     "n": 2020,
+     "mean": -0.609,
+     "median": -0.404,
+     "positivePct": 0
+    }
+   },
+   "DOWN": {
+    "events": 1745,
+    "m9": {
+     "n": 1662,
+     "mean": -0.005,
+     "median": -0.007,
+     "positivePct": 46.9
+    },
+    "m18": {
+     "n": 1578,
+     "mean": -0.004,
+     "median": -0.015,
+     "positivePct": 47.1
+    },
+    "m30": {
+     "n": 1516,
+     "mean": -0.007,
+     "median": -0.021,
+     "positivePct": 46.9
+    },
+    "m60": {
+     "n": 1403,
+     "mean": -0.023,
+     "median": -0.02,
+     "positivePct": 48.3
+    },
+    "eod": {
+     "n": 1745,
+     "mean": -0.056,
+     "median": 0,
+     "positivePct": 49.5
+    },
+    "mfe": {
+     "n": 1745,
+     "mean": 0.641,
+     "median": 0.441,
+     "positivePct": 98.8
+    },
+    "mae": {
+     "n": 1745,
+     "mean": -0.69,
+     "median": -0.443,
+     "positivePct": 0
+    }
+   },
+   "byDay": [
+    {
+     "day": "2026-10-29",
+     "events": 126,
+     "m9": {
+      "n": 115,
+      "mean": 0.057,
+      "median": 0.021,
+      "positivePct": 55.7
+     },
+     "m18": {
+      "n": 109,
+      "mean": 0.069,
+      "median": 0,
+      "positivePct": 49.5
+     },
+     "m30": {
+      "n": 104,
+      "mean": 0.131,
+      "median": 0.091,
+      "positivePct": 59.6
+     },
+     "m60": {
+      "n": 58,
+      "mean": 0.229,
+      "median": 0.224,
+      "positivePct": 69
+     },
+     "eod": {
+      "n": 126,
+      "mean": 0.211,
+      "median": 0.116,
+      "positivePct": 63.5
+     },
+     "mfe": {
+      "n": 126,
+      "mean": 0.612,
+      "median": 0.417,
+      "positivePct": 100
+     },
+     "mae": {
+      "n": 126,
+      "mean": -0.35,
+      "median": -0.237,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-10-30",
+     "events": 421,
+     "m9": {
+      "n": 408,
+      "mean": -0.009,
+      "median": 0,
+      "positivePct": 46.1
+     },
+     "m18": {
+      "n": 387,
+      "mean": 0.001,
+      "median": 0,
+      "positivePct": 48.8
+     },
+     "m30": {
+      "n": 375,
+      "mean": -0.015,
+      "median": -0.041,
+      "positivePct": 45.6
+     },
+     "m60": {
+      "n": 353,
+      "mean": -0.026,
+      "median": -0.051,
+      "positivePct": 45.9
+     },
+     "eod": {
+      "n": 421,
+      "mean": 0.036,
+      "median": 0.045,
+      "positivePct": 53.2
+     },
+     "mfe": {
+      "n": 421,
+      "mean": 0.75,
+      "median": 0.543,
+      "positivePct": 97.6
+     },
+     "mae": {
+      "n": 421,
+      "mean": -0.757,
+      "median": -0.589,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-02",
+     "events": 436,
+     "m9": {
+      "n": 426,
+      "mean": -0.001,
+      "median": -0.016,
+      "positivePct": 45.5
+     },
+     "m18": {
+      "n": 419,
+      "mean": 0.006,
+      "median": -0.012,
+      "positivePct": 47.5
+     },
+     "m30": {
+      "n": 406,
+      "mean": 0.033,
+      "median": 0.01,
+      "positivePct": 51.5
+     },
+     "m60": {
+      "n": 378,
+      "mean": 0.029,
+      "median": -0.056,
+      "positivePct": 45.5
+     },
+     "eod": {
+      "n": 436,
+      "mean": 0.083,
+      "median": 0.002,
+      "positivePct": 50
+     },
+     "mfe": {
+      "n": 436,
+      "mean": 0.687,
+      "median": 0.45,
+      "positivePct": 98.4
+     },
+     "mae": {
+      "n": 436,
+      "mean": -0.608,
+      "median": -0.449,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-03",
+     "events": 430,
+     "m9": {
+      "n": 422,
+      "mean": 0.02,
+      "median": 0,
+      "positivePct": 48.8
+     },
+     "m18": {
+      "n": 405,
+      "mean": 0.042,
+      "median": 0.02,
+      "positivePct": 52.6
+     },
+     "m30": {
+      "n": 392,
+      "mean": 0.069,
+      "median": 0.034,
+      "positivePct": 54.6
+     },
+     "m60": {
+      "n": 344,
+      "mean": 0.085,
+      "median": 0.067,
+      "positivePct": 56.7
+     },
+     "eod": {
+      "n": 430,
+      "mean": 0.116,
+      "median": 0.113,
+      "positivePct": 56
+     },
+     "mfe": {
+      "n": 430,
+      "mean": 0.775,
+      "median": 0.537,
+      "positivePct": 98.8
+     },
+     "mae": {
+      "n": 430,
+      "mean": -0.582,
+      "median": -0.385,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-04",
+     "events": 522,
+     "m9": {
+      "n": 512,
+      "mean": 0.009,
+      "median": 0,
+      "positivePct": 48.6
+     },
+     "m18": {
+      "n": 501,
+      "mean": 0.028,
+      "median": -0.004,
+      "positivePct": 48.5
+     },
+     "m30": {
+      "n": 489,
+      "mean": 0.071,
+      "median": 0.015,
+      "positivePct": 51.1
+     },
+     "m60": {
+      "n": 456,
+      "mean": 0.107,
+      "median": 0.06,
+      "positivePct": 56.1
+     },
+     "eod": {
+      "n": 522,
+      "mean": 0.294,
+      "median": 0.176,
+      "positivePct": 60.2
+     },
+     "mfe": {
+      "n": 522,
+      "mean": 0.952,
+      "median": 0.615,
+      "positivePct": 99.2
+     },
+     "mae": {
+      "n": 522,
+      "mean": -0.61,
+      "median": -0.377,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-05",
+     "events": 372,
+     "m9": {
+      "n": 359,
+      "mean": -0.009,
+      "median": -0.01,
+      "positivePct": 47.1
+     },
+     "m18": {
+      "n": 356,
+      "mean": -0.019,
+      "median": -0.031,
+      "positivePct": 43
+     },
+     "m30": {
+      "n": 345,
+      "mean": 0.001,
+      "median": -0.01,
+      "positivePct": 47.2
+     },
+     "m60": {
+      "n": 320,
+      "mean": 0.014,
+      "median": 0.017,
+      "positivePct": 50.9
+     },
+     "eod": {
+      "n": 372,
+      "mean": 0.048,
+      "median": 0.018,
+      "positivePct": 50.5
+     },
+     "mfe": {
+      "n": 372,
+      "mean": 0.759,
+      "median": 0.488,
+      "positivePct": 99.2
+     },
+     "mae": {
+      "n": 372,
+      "mean": -0.687,
+      "median": -0.475,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-06",
+     "events": 467,
+     "m9": {
+      "n": 443,
+      "mean": 0.004,
+      "median": 0,
+      "positivePct": 49.9
+     },
+     "m18": {
+      "n": 435,
+      "mean": 0.013,
+      "median": 0,
+      "positivePct": 49.2
+     },
+     "m30": {
+      "n": 428,
+      "mean": 0.053,
+      "median": 0.03,
+      "positivePct": 54
+     },
+     "m60": {
+      "n": 387,
+      "mean": 0.081,
+      "median": 0.089,
+      "positivePct": 57.6
+     },
+     "eod": {
+      "n": 467,
+      "mean": 0.191,
+      "median": 0.238,
+      "positivePct": 63.2
+     },
+     "mfe": {
+      "n": 467,
+      "mean": 0.901,
+      "median": 0.569,
+      "positivePct": 98.9
+     },
+     "mae": {
+      "n": 467,
+      "mean": -0.713,
+      "median": -0.37,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-09",
+     "events": 436,
+     "m9": {
+      "n": 425,
+      "mean": 0.011,
+      "median": -0.023,
+      "positivePct": 42.8
+     },
+     "m18": {
+      "n": 420,
+      "mean": 0.008,
+      "median": -0.037,
+      "positivePct": 43.6
+     },
+     "m30": {
+      "n": 408,
+      "mean": -0.029,
+      "median": -0.057,
+      "positivePct": 42.2
+     },
+     "m60": {
+      "n": 385,
+      "mean": -0.043,
+      "median": -0.074,
+      "positivePct": 44.7
+     },
+     "eod": {
+      "n": 436,
+      "mean": 0.049,
+      "median": -0.032,
+      "positivePct": 46.3
+     },
+     "mfe": {
+      "n": 436,
+      "mean": 0.688,
+      "median": 0.442,
+      "positivePct": 97.7
+     },
+     "mae": {
+      "n": 436,
+      "mean": -0.694,
+      "median": -0.542,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-11",
+     "events": 555,
+     "m9": {
+      "n": 514,
+      "mean": 0.029,
+      "median": 0.016,
+      "positivePct": 51.9
+     },
+     "m18": {
+      "n": 474,
+      "mean": 0.029,
+      "median": 0,
+      "positivePct": 49.4
+     },
+     "m30": {
+      "n": 445,
+      "mean": 0.021,
+      "median": -0.005,
+      "positivePct": 49
+     },
+     "m60": {
+      "n": 413,
+      "mean": 0.066,
+      "median": 0.038,
+      "positivePct": 53.3
+     },
+     "eod": {
+      "n": 555,
+      "mean": 0.002,
+      "median": 0.019,
+      "positivePct": 51.9
+     },
+     "mfe": {
+      "n": 555,
+      "mean": 0.766,
+      "median": 0.548,
+      "positivePct": 98.6
+     },
+     "mae": {
+      "n": 555,
+      "mean": -0.623,
+      "median": -0.368,
+      "positivePct": 0
+     }
+    }
+   ],
+   "byHour": [
+    {
+     "hour": "09",
+     "events": 338,
+     "m9": {
+      "n": 338,
+      "mean": 0.035,
+      "median": -0.013,
+      "positivePct": 47
+     },
+     "m18": {
+      "n": 338,
+      "mean": 0.05,
+      "median": 0,
+      "positivePct": 48.2
+     },
+     "m30": {
+      "n": 338,
+      "mean": 0.062,
+      "median": -0.002,
+      "positivePct": 49.7
+     },
+     "m60": {
+      "n": 338,
+      "mean": 0.077,
+      "median": -0.026,
+      "positivePct": 48.2
+     },
+     "eod": {
+      "n": 338,
+      "mean": 0.262,
+      "median": 0.261,
+      "positivePct": 56.8
+     },
+     "mfe": {
+      "n": 338,
+      "mean": 1.275,
+      "median": 1.011,
+      "positivePct": 98.5
+     },
+     "mae": {
+      "n": 338,
+      "mean": -0.96,
+      "median": -0.745,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "10",
+     "events": 689,
+     "m9": {
+      "n": 689,
+      "mean": -0.023,
+      "median": -0.018,
+      "positivePct": 46.2
+     },
+     "m18": {
+      "n": 689,
+      "mean": -0.021,
+      "median": -0.036,
+      "positivePct": 44.3
+     },
+     "m30": {
+      "n": 689,
+      "mean": 0.001,
+      "median": -0.023,
+      "positivePct": 47
+     },
+     "m60": {
+      "n": 689,
+      "mean": 0.03,
+      "median": 0.018,
+      "positivePct": 51.1
+     },
+     "eod": {
+      "n": 689,
+      "mean": 0.074,
+      "median": 0.073,
+      "positivePct": 52.5
+     },
+     "mfe": {
+      "n": 689,
+      "mean": 1.055,
+      "median": 0.823,
+      "positivePct": 98.3
+     },
+     "mae": {
+      "n": 689,
+      "mean": -0.966,
+      "median": -0.697,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "11",
+     "events": 646,
+     "m9": {
+      "n": 646,
+      "mean": 0.012,
+      "median": 0,
+      "positivePct": 48.6
+     },
+     "m18": {
+      "n": 646,
+      "mean": 0.018,
+      "median": -0.009,
+      "positivePct": 48.1
+     },
+     "m30": {
+      "n": 646,
+      "mean": 0.011,
+      "median": -0.026,
+      "positivePct": 47.7
+     },
+     "m60": {
+      "n": 646,
+      "mean": -0.014,
+      "median": -0.027,
+      "positivePct": 47.1
+     },
+     "eod": {
+      "n": 646,
+      "mean": -0.039,
+      "median": -0.02,
+      "positivePct": 48.9
+     },
+     "mfe": {
+      "n": 646,
+      "mean": 0.842,
+      "median": 0.63,
+      "positivePct": 98.3
+     },
+     "mae": {
+      "n": 646,
+      "mean": -0.854,
+      "median": -0.601,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "12",
+     "events": 565,
+     "m9": {
+      "n": 565,
+      "mean": 0.011,
+      "median": -0.01,
+      "positivePct": 47.1
+     },
+     "m18": {
+      "n": 565,
+      "mean": 0.015,
+      "median": -0.007,
+      "positivePct": 48.1
+     },
+     "m30": {
+      "n": 565,
+      "mean": 0.032,
+      "median": 0.006,
+      "positivePct": 50.6
+     },
+     "m60": {
+      "n": 565,
+      "mean": 0.101,
+      "median": 0.08,
+      "positivePct": 58.6
+     },
+     "eod": {
+      "n": 565,
+      "mean": 0.222,
+      "median": 0.159,
+      "positivePct": 57.7
+     },
+     "mfe": {
+      "n": 565,
+      "mean": 0.827,
+      "median": 0.641,
+      "positivePct": 98.9
+     },
+     "mae": {
+      "n": 565,
+      "mean": -0.559,
+      "median": -0.411,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "13",
+     "events": 697,
+     "m9": {
+      "n": 697,
+      "mean": 0.013,
+      "median": 0,
+      "positivePct": 48.5
+     },
+     "m18": {
+      "n": 697,
+      "mean": 0.023,
+      "median": 0,
+      "positivePct": 49.6
+     },
+     "m30": {
+      "n": 697,
+      "mean": 0.045,
+      "median": 0.026,
+      "positivePct": 52.9
+     },
+     "m60": {
+      "n": 697,
+      "mean": 0.041,
+      "median": 0.03,
+      "positivePct": 52.2
+     },
+     "eod": {
+      "n": 697,
+      "mean": 0.163,
+      "median": 0.127,
+      "positivePct": 59
+     },
+     "mfe": {
+      "n": 697,
+      "mean": 0.637,
+      "median": 0.45,
+      "positivePct": 99.1
+     },
+     "mae": {
+      "n": 697,
+      "mean": -0.46,
+      "median": -0.356,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "14",
+     "events": 597,
+     "m9": {
+      "n": 597,
+      "mean": 0.012,
+      "median": 0,
+      "positivePct": 48.6
+     },
+     "m18": {
+      "n": 571,
+      "mean": 0.033,
+      "median": 0,
+      "positivePct": 49.9
+     },
+     "m30": {
+      "n": 457,
+      "mean": 0.054,
+      "median": 0.011,
+      "positivePct": 51.4
+     },
+     "m60": {
+      "n": 159,
+      "mean": 0.097,
+      "median": 0.048,
+      "positivePct": 56
+     },
+     "eod": {
+      "n": 597,
+      "mean": 0.099,
+      "median": 0.065,
+      "positivePct": 56.3
+     },
+     "mfe": {
+      "n": 597,
+      "mean": 0.47,
+      "median": 0.336,
+      "positivePct": 99
+     },
+     "mae": {
+      "n": 597,
+      "mean": -0.353,
+      "median": -0.265,
+      "positivePct": 0
+     }
+    }
+   ]
+  },
+  "SUPERTREND_EMA": {
+   "all": {
+    "events": 19366,
+    "m9": {
+     "n": 18722,
+     "mean": 0.006,
+     "median": 0,
+     "positivePct": 48.4
+    },
+    "m18": {
+     "n": 18126,
+     "mean": 0.012,
+     "median": 0,
+     "positivePct": 49.4
+    },
+    "m30": {
+     "n": 17345,
+     "mean": 0.018,
+     "median": 0,
+     "positivePct": 49.7
+    },
+    "m60": {
+     "n": 15365,
+     "mean": 0.032,
+     "median": 0.009,
+     "positivePct": 50.5
+    },
+    "eod": {
+     "n": 19366,
+     "mean": 0.041,
+     "median": 0.023,
+     "positivePct": 51.4
+    },
+    "mfe": {
+     "n": 19366,
+     "mean": 0.694,
+     "median": 0.464,
+     "positivePct": 98.4
+    },
+    "mae": {
+     "n": 19366,
+     "mean": -0.634,
+     "median": -0.414,
+     "positivePct": 0
+    }
+   },
+   "UP": {
+    "events": 10711,
+    "m9": {
+     "n": 10366,
+     "mean": 0.014,
+     "median": 0,
+     "positivePct": 48.8
+    },
+    "m18": {
+     "n": 10085,
+     "mean": 0.026,
+     "median": 0.008,
+     "positivePct": 50.7
+    },
+    "m30": {
+     "n": 9657,
+     "mean": 0.041,
+     "median": 0.014,
+     "positivePct": 51.2
+    },
+    "m60": {
+     "n": 8442,
+     "mean": 0.075,
+     "median": 0.035,
+     "positivePct": 52.8
+    },
+    "eod": {
+     "n": 10711,
+     "mean": 0.16,
+     "median": 0.085,
+     "positivePct": 56.1
+    },
+    "mfe": {
+     "n": 10711,
+     "mean": 0.778,
+     "median": 0.514,
+     "positivePct": 98.6
+    },
+    "mae": {
+     "n": 10711,
+     "mean": -0.586,
+     "median": -0.39,
+     "positivePct": 0
+    }
+   },
+   "DOWN": {
+    "events": 8655,
+    "m9": {
+     "n": 8356,
+     "mean": -0.004,
+     "median": 0,
+     "positivePct": 47.8
+    },
+    "m18": {
+     "n": 8041,
+     "mean": -0.007,
+     "median": -0.006,
+     "positivePct": 47.8
+    },
+    "m30": {
+     "n": 7688,
+     "mean": -0.011,
+     "median": -0.011,
+     "positivePct": 47.9
+    },
+    "m60": {
+     "n": 6923,
+     "mean": -0.019,
+     "median": -0.019,
+     "positivePct": 47.6
+    },
+    "eod": {
+     "n": 8655,
+     "mean": -0.107,
+     "median": -0.053,
+     "positivePct": 45.6
+    },
+    "mfe": {
+     "n": 8655,
+     "mean": 0.591,
+     "median": 0.409,
+     "positivePct": 98
+    },
+    "mae": {
+     "n": 8655,
+     "mean": -0.693,
+     "median": -0.449,
+     "positivePct": 0
+    }
+   },
+   "byDay": [
+    {
+     "day": "2026-10-29",
+     "events": 890,
+     "m9": {
+      "n": 814,
+      "mean": 0.01,
+      "median": 0,
+      "positivePct": 49
+     },
+     "m18": {
+      "n": 759,
+      "mean": 0.031,
+      "median": 0,
+      "positivePct": 49.4
+     },
+     "m30": {
+      "n": 677,
+      "mean": 0.074,
+      "median": 0.036,
+      "positivePct": 54.2
+     },
+     "m60": {
+      "n": 447,
+      "mean": 0.148,
+      "median": 0.129,
+      "positivePct": 60.9
+     },
+     "eod": {
+      "n": 890,
+      "mean": 0.143,
+      "median": 0.092,
+      "positivePct": 57.3
+     },
+     "mfe": {
+      "n": 890,
+      "mean": 0.549,
+      "median": 0.38,
+      "positivePct": 98.7
+     },
+     "mae": {
+      "n": 890,
+      "mean": -0.387,
+      "median": -0.259,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-10-30",
+     "events": 2368,
+     "m9": {
+      "n": 2305,
+      "mean": -0.003,
+      "median": -0.006,
+      "positivePct": 47.3
+     },
+     "m18": {
+      "n": 2224,
+      "mean": -0.003,
+      "median": -0.01,
+      "positivePct": 47
+     },
+     "m30": {
+      "n": 2135,
+      "mean": 0.002,
+      "median": -0.014,
+      "positivePct": 48
+     },
+     "m60": {
+      "n": 1938,
+      "mean": -0.002,
+      "median": -0.017,
+      "positivePct": 47.8
+     },
+     "eod": {
+      "n": 2368,
+      "mean": 0.004,
+      "median": 0.012,
+      "positivePct": 50.5
+     },
+     "mfe": {
+      "n": 2368,
+      "mean": 0.69,
+      "median": 0.498,
+      "positivePct": 98.4
+     },
+     "mae": {
+      "n": 2368,
+      "mean": -0.69,
+      "median": -0.508,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-02",
+     "events": 2212,
+     "m9": {
+      "n": 2145,
+      "mean": -0.004,
+      "median": -0.007,
+      "positivePct": 46.7
+     },
+     "m18": {
+      "n": 2085,
+      "mean": -0.007,
+      "median": -0.005,
+      "positivePct": 48.2
+     },
+     "m30": {
+      "n": 1998,
+      "mean": 0,
+      "median": -0.005,
+      "positivePct": 48.6
+     },
+     "m60": {
+      "n": 1772,
+      "mean": 0.001,
+      "median": -0.019,
+      "positivePct": 47.6
+     },
+     "eod": {
+      "n": 2212,
+      "mean": -0.003,
+      "median": -0.018,
+      "positivePct": 47.5
+     },
+     "mfe": {
+      "n": 2212,
+      "mean": 0.587,
+      "median": 0.401,
+      "positivePct": 98
+     },
+     "mae": {
+      "n": 2212,
+      "mean": -0.599,
+      "median": -0.456,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-03",
+     "events": 2339,
+     "m9": {
+      "n": 2267,
+      "mean": 0.006,
+      "median": 0,
+      "positivePct": 47.9
+     },
+     "m18": {
+      "n": 2197,
+      "mean": 0.012,
+      "median": 0,
+      "positivePct": 49.5
+     },
+     "m30": {
+      "n": 2097,
+      "mean": 0.008,
+      "median": 0,
+      "positivePct": 49.4
+     },
+     "m60": {
+      "n": 1879,
+      "mean": 0.007,
+      "median": -0.01,
+      "positivePct": 48.2
+     },
+     "eod": {
+      "n": 2339,
+      "mean": -0.018,
+      "median": 0.008,
+      "positivePct": 50.2
+     },
+     "mfe": {
+      "n": 2339,
+      "mean": 0.64,
+      "median": 0.452,
+      "positivePct": 98.4
+     },
+     "mae": {
+      "n": 2339,
+      "mean": -0.633,
+      "median": -0.409,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-04",
+     "events": 2259,
+     "m9": {
+      "n": 2189,
+      "mean": 0.016,
+      "median": 0.008,
+      "positivePct": 50.9
+     },
+     "m18": {
+      "n": 2123,
+      "mean": 0.021,
+      "median": 0,
+      "positivePct": 49.6
+     },
+     "m30": {
+      "n": 2039,
+      "mean": 0.036,
+      "median": 0,
+      "positivePct": 49.7
+     },
+     "m60": {
+      "n": 1828,
+      "mean": 0.064,
+      "median": 0.025,
+      "positivePct": 52.1
+     },
+     "eod": {
+      "n": 2259,
+      "mean": 0.152,
+      "median": 0.099,
+      "positivePct": 56.8
+     },
+     "mfe": {
+      "n": 2259,
+      "mean": 0.762,
+      "median": 0.515,
+      "positivePct": 98.5
+     },
+     "mae": {
+      "n": 2259,
+      "mean": -0.585,
+      "median": -0.343,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-05",
+     "events": 2283,
+     "m9": {
+      "n": 2201,
+      "mean": -0.002,
+      "median": -0.007,
+      "positivePct": 47
+     },
+     "m18": {
+      "n": 2140,
+      "mean": -0.005,
+      "median": -0.003,
+      "positivePct": 48.5
+     },
+     "m30": {
+      "n": 2054,
+      "mean": -0.002,
+      "median": -0.003,
+      "positivePct": 48.8
+     },
+     "m60": {
+      "n": 1820,
+      "mean": 0.023,
+      "median": 0,
+      "positivePct": 49.6
+     },
+     "eod": {
+      "n": 2283,
+      "mean": 0.091,
+      "median": 0.018,
+      "positivePct": 51.8
+     },
+     "mfe": {
+      "n": 2283,
+      "mean": 0.703,
+      "median": 0.441,
+      "positivePct": 98.8
+     },
+     "mae": {
+      "n": 2283,
+      "mean": -0.599,
+      "median": -0.411,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-06",
+     "events": 2301,
+     "m9": {
+      "n": 2232,
+      "mean": 0.015,
+      "median": 0.004,
+      "positivePct": 50
+     },
+     "m18": {
+      "n": 2166,
+      "mean": 0.032,
+      "median": 0.026,
+      "positivePct": 53
+     },
+     "m30": {
+      "n": 2082,
+      "mean": 0.045,
+      "median": 0.03,
+      "positivePct": 53
+     },
+     "m60": {
+      "n": 1861,
+      "mean": 0.083,
+      "median": 0.074,
+      "positivePct": 56
+     },
+     "eod": {
+      "n": 2301,
+      "mean": 0.049,
+      "median": 0.117,
+      "positivePct": 55
+     },
+     "mfe": {
+      "n": 2301,
+      "mean": 0.854,
+      "median": 0.567,
+      "positivePct": 98.3
+     },
+     "mae": {
+      "n": 2301,
+      "mean": -0.779,
+      "median": -0.41,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-09",
+     "events": 2408,
+     "m9": {
+      "n": 2333,
+      "mean": 0,
+      "median": -0.009,
+      "positivePct": 46.2
+     },
+     "m18": {
+      "n": 2261,
+      "mean": 0.011,
+      "median": 0,
+      "positivePct": 48.7
+     },
+     "m30": {
+      "n": 2186,
+      "mean": 0,
+      "median": -0.012,
+      "positivePct": 47.5
+     },
+     "m60": {
+      "n": 1962,
+      "mean": -0.028,
+      "median": -0.042,
+      "positivePct": 45.5
+     },
+     "eod": {
+      "n": 2408,
+      "mean": 0.013,
+      "median": -0.032,
+      "positivePct": 47.1
+     },
+     "mfe": {
+      "n": 2408,
+      "mean": 0.623,
+      "median": 0.401,
+      "positivePct": 98.3
+     },
+     "mae": {
+      "n": 2408,
+      "mean": -0.624,
+      "median": -0.46,
+      "positivePct": 0
+     }
+    },
+    {
+     "day": "2026-11-11",
+     "events": 2306,
+     "m9": {
+      "n": 2236,
+      "mean": 0.019,
+      "median": 0.007,
+      "positivePct": 50.9
+     },
+     "m18": {
+      "n": 2171,
+      "mean": 0.026,
+      "median": 0.009,
+      "positivePct": 50.9
+     },
+     "m30": {
+      "n": 2077,
+      "mean": 0.039,
+      "median": 0.014,
+      "positivePct": 51.2
+     },
+     "m60": {
+      "n": 1858,
+      "mean": 0.087,
+      "median": 0.061,
+      "positivePct": 54.6
+     },
+     "eod": {
+      "n": 2306,
+      "mean": 0.002,
+      "median": 0,
+      "positivePct": 49.9
+     },
+     "mfe": {
+      "n": 2306,
+      "mean": 0.754,
+      "median": 0.528,
+      "positivePct": 98.3
+     },
+     "mae": {
+      "n": 2306,
+      "mean": -0.654,
+      "median": -0.395,
+      "positivePct": 0
+     }
+    }
+   ],
+   "byHour": [
+    {
+     "hour": "09",
+     "events": 1028,
+     "m9": {
+      "n": 1028,
+      "mean": 0.034,
+      "median": 0.011,
+      "positivePct": 51.3
+     },
+     "m18": {
+      "n": 1028,
+      "mean": 0.04,
+      "median": 0.013,
+      "positivePct": 51
+     },
+     "m30": {
+      "n": 1028,
+      "mean": 0.063,
+      "median": 0.016,
+      "positivePct": 51.2
+     },
+     "m60": {
+      "n": 1028,
+      "mean": 0.071,
+      "median": 0.013,
+      "positivePct": 50.5
+     },
+     "eod": {
+      "n": 1028,
+      "mean": 0.075,
+      "median": 0.011,
+      "positivePct": 50.2
+     },
+     "mfe": {
+      "n": 1028,
+      "mean": 1.165,
+      "median": 0.85,
+      "positivePct": 99.2
+     },
+     "mae": {
+      "n": 1028,
+      "mean": -1.012,
+      "median": -0.818,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "10",
+     "events": 2905,
+     "m9": {
+      "n": 2905,
+      "mean": 0,
+      "median": -0.011,
+      "positivePct": 47
+     },
+     "m18": {
+      "n": 2905,
+      "mean": 0.011,
+      "median": 0,
+      "positivePct": 49.6
+     },
+     "m30": {
+      "n": 2905,
+      "mean": 0.01,
+      "median": 0,
+      "positivePct": 49.2
+     },
+     "m60": {
+      "n": 2905,
+      "mean": 0.018,
+      "median": 0,
+      "positivePct": 49.2
+     },
+     "eod": {
+      "n": 2905,
+      "mean": 0.01,
+      "median": 0.016,
+      "positivePct": 50.5
+     },
+     "mfe": {
+      "n": 2905,
+      "mean": 0.984,
+      "median": 0.739,
+      "positivePct": 98.6
+     },
+     "mae": {
+      "n": 2905,
+      "mean": -0.942,
+      "median": -0.723,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "11",
+     "events": 3292,
+     "m9": {
+      "n": 3292,
+      "mean": 0.003,
+      "median": -0.002,
+      "positivePct": 48
+     },
+     "m18": {
+      "n": 3292,
+      "mean": 0.008,
+      "median": -0.01,
+      "positivePct": 47.5
+     },
+     "m30": {
+      "n": 3292,
+      "mean": 0.004,
+      "median": -0.006,
+      "positivePct": 48.3
+     },
+     "m60": {
+      "n": 3292,
+      "mean": -0.012,
+      "median": -0.02,
+      "positivePct": 47.4
+     },
+     "eod": {
+      "n": 3292,
+      "mean": -0.054,
+      "median": -0.05,
+      "positivePct": 47.6
+     },
+     "mfe": {
+      "n": 3292,
+      "mean": 0.821,
+      "median": 0.615,
+      "positivePct": 98.7
+     },
+     "mae": {
+      "n": 3292,
+      "mean": -0.862,
+      "median": -0.632,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "12",
+     "events": 3460,
+     "m9": {
+      "n": 3460,
+      "mean": 0.005,
+      "median": 0,
+      "positivePct": 48.1
+     },
+     "m18": {
+      "n": 3460,
+      "mean": 0.007,
+      "median": 0,
+      "positivePct": 49.6
+     },
+     "m30": {
+      "n": 3460,
+      "mean": 0.014,
+      "median": 0,
+      "positivePct": 49
+     },
+     "m60": {
+      "n": 3460,
+      "mean": 0.054,
+      "median": 0.032,
+      "positivePct": 53
+     },
+     "eod": {
+      "n": 3460,
+      "mean": 0.103,
+      "median": 0.068,
+      "positivePct": 53.3
+     },
+     "mfe": {
+      "n": 3460,
+      "mean": 0.759,
+      "median": 0.543,
+      "positivePct": 98.4
+     },
+     "mae": {
+      "n": 3460,
+      "mean": -0.628,
+      "median": -0.446,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "13",
+     "events": 3781,
+     "m9": {
+      "n": 3781,
+      "mean": 0.009,
+      "median": 0,
+      "positivePct": 49.6
+     },
+     "m18": {
+      "n": 3781,
+      "mean": 0.016,
+      "median": 0.005,
+      "positivePct": 50.3
+     },
+     "m30": {
+      "n": 3781,
+      "mean": 0.03,
+      "median": 0.015,
+      "positivePct": 51.7
+     },
+     "m60": {
+      "n": 3781,
+      "mean": 0.05,
+      "median": 0.023,
+      "positivePct": 51.9
+     },
+     "eod": {
+      "n": 3781,
+      "mean": 0.1,
+      "median": 0.082,
+      "positivePct": 55.7
+     },
+     "mfe": {
+      "n": 3781,
+      "mean": 0.609,
+      "median": 0.45,
+      "positivePct": 98.5
+     },
+     "mae": {
+      "n": 3781,
+      "mean": -0.496,
+      "median": -0.354,
+      "positivePct": 0
+     }
+    },
+    {
+     "hour": "14",
+     "events": 3828,
+     "m9": {
+      "n": 3828,
+      "mean": 0.002,
+      "median": 0,
+      "positivePct": 47.6
+     },
+     "m18": {
+      "n": 3660,
+      "mean": 0.009,
+      "median": 0,
+      "positivePct": 49.4
+     },
+     "m30": {
+      "n": 2879,
+      "mean": 0.016,
+      "median": 0,
+      "positivePct": 49.6
+     },
+     "m60": {
+      "n": 899,
+      "mean": 0.039,
+      "median": 0,
+      "positivePct": 49.8
+     },
+     "eod": {
+      "n": 3828,
+      "mean": 0.035,
+      "median": 0.012,
+      "positivePct": 50.8
+     },
+     "mfe": {
+      "n": 3828,
+      "mean": 0.398,
+      "median": 0.279,
+      "positivePct": 98.2
+     },
+     "mae": {
+      "n": 3828,
+      "mean": -0.362,
+      "median": -0.265,
+      "positivePct": 0
+     }
+    }
+   ]
+  }
+ },
+ "coverageByDay": [
+  {
+   "day": "2026-10-28",
+   "basis": "NSE_DAILY_FILE",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 0,
+   "oneSide": 0,
+   "st": 0
+  },
+  {
+   "day": "2026-10-29",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 216,
+   "oneSide": 126,
+   "st": 890
+  },
+  {
+   "day": "2026-10-30",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 216,
+   "oneSide": 421,
+   "st": 2368
+  },
+  {
+   "day": "2026-11-02",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 216,
+   "oneSide": 436,
+   "st": 2212
+  },
+  {
+   "day": "2026-11-03",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 216,
+   "oneSide": 430,
+   "st": 2339
+  },
+  {
+   "day": "2026-11-04",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 216,
+   "oneSide": 522,
+   "st": 2259
+  },
+  {
+   "day": "2026-11-05",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 216,
+   "oneSide": 372,
+   "st": 2283
+  },
+  {
+   "day": "2026-11-06",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 217,
+   "oneSide": 467,
+   "st": 2301
+  },
+  {
+   "day": "2026-11-09",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 217,
+   "oneSide": 436,
+   "st": 2408
+  },
+  {
+   "day": "2026-11-11",
+   "basis": "NSE_FO_LIST",
+   "members": 218,
+   "stocksWithFullDay": 218,
+   "stocksWithAnyData": 218,
+   "stocksEvaluated": 217,
+   "oneSide": 555,
+   "st": 2306
+  }
+ ],
+ "waitReasons": [
+  {
+   "reason": "Fewer than five of six closes move in the direction",
+   "n": 173102
+  },
+  {
+   "reason": "Fewer than four of six candles have directional highs and lows",
+   "n": 162579
+  },
+  {
+   "reason": "Movement efficiency is below 0.65",
+   "n": 160675
+  },
+  {
+   "reason": "Last three closes are not on the directional side of VWAP",
+   "n": 87701
+  },
+  {
+   "reason": "EMA9/21 alignment and slopes do not confirm the direction",
+   "n": 78821
+  },
+  {
+   "reason": "Pullback exceeds 35% of the seven-candle range",
+   "n": 70330
+  },
+  {
+   "reason": "Six-step net movement is smaller than 0.5 ATR",
+   "n": 60877
+  },
+  {
+   "reason": "Indicator warm-up is incomplete",
+   "n": 43006
+  },
+  {
+   "reason": "Seven completed session candles are required",
+   "n": 10386
+  },
+  {
+   "reason": "NO_CHASE: price has moved more than 4% from the session open",
+   "n": 8404
+  },
+  {
+   "reason": "NO_CHASE: price is more than 2 ATR from EMA9",
+   "n": 4384
+  },
+  {
+   "reason": "No net directional movement",
+   "n": 3291
+  },
+  {
+   "reason": "Stock is in the current F&O ban list",
+   "n": 1785
+  }
+ ]
+}

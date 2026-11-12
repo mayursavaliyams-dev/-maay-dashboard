@@ -1,0 +1,6 @@
+﻿TaskName   : Antigravity-Bot-Auto-Start
+TaskPath   : \
+State      : Ready  (Ready=enabled-and-armed, Disabled=off)
+LastRun    : 11/06/2026 09:27:41
+LastResult : 2147946720
+NextRun    : 11/09/2026 08:50:00

@@ -1,0 +1,107 @@
+{
+  "day": "2026-11-12",
+  "entries": [
+    {
+      "id": "signal-paper#1794455741219#875704",
+      "underlying": "SENSEX",
+      "at": 1794455741219,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794465687129#57ee7d",
+      "underlying": "NIFTY",
+      "at": 1794465687129,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794467950699#9dfedb",
+      "underlying": "SENSEX",
+      "at": 1794467950699,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794474336719#5c4812",
+      "underlying": "SENSEX",
+      "at": 1794474336719,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794477284268#440bbc",
+      "underlying": "SENSEX",
+      "at": 1794477284268,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "id": "signal-paper#1794369155444#9dbdfe",
+      "underlying": "SENSEX",
+      "pnl": 2435,
+      "at": 1794455659794,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794368744465#70e33b",
+      "underlying": "NIFTY",
+      "pnl": 2297.75,
+      "at": 1794465633910,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794455741219#875704",
+      "underlying": "SENSEX",
+      "pnl": 1608,
+      "at": 1794467872354,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794467950699#9dfedb",
+      "underlying": "SENSEX",
+      "pnl": 1830,
+      "at": 1794474244553,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794474336719#5c4812",
+      "underlying": "SENSEX",
+      "pnl": 2187,
+      "at": 1794477204945,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794477284268#440bbc",
+      "underlying": "SENSEX",
+      "pnl": 4200,
+      "at": 1794477556734,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}
