@@ -22,10 +22,28 @@
 #   file used em dashes in its comments and every one of them became mojibake that
 #   broke the parser, so the launcher failed before it started anything. Keep this
 #   file to plain ASCII.
+#
+# WHY A REASON
+#   Owner 2026-11-23: every restart must say why. The caller passes -Reason (the logon task,
+#   the 08:50 task, the watchdog, a manual start); it goes into the LAUNCH banner, which
+#   boot-reasons.js copies into data\logs\boot-reasons.jsonl.
 
+param([string] $Reason = 'manual start (start-bot.bat / start-bot.ps1)')
 $ErrorActionPreference = 'Stop'
-$Root = 'C:\Users\Admin\Downloads\Expiry-Friday-5x'
+# Root = the folder this launcher lives in (2026-11-22: bot moved to F:\01 after the
+# PC format; a hardcoded C:\Users\Admin path stopped the launcher on the new machine).
+$Root = $PSScriptRoot
 Set-Location $Root
+# Node may be a per-user install that WMI-started children do not see on PATH.
+# Resolve it here and hand cmd.exe the folder explicitly; the node command line
+# itself stays 'node <script>' so the running-process guard below still matches.
+$nodeExe = Get-Command node -ErrorAction SilentlyContinue
+if (-not $nodeExe) {
+    $guess = Join-Path $env:LOCALAPPDATA 'Programs\node-v24.14.1-win-x64\node.exe'
+    if (Test-Path $guess) { $nodeExe = Get-Item $guess }
+}
+if (-not $nodeExe) { throw 'node.exe not found - install Node.js v24.14.1 first' }
+$NodeDir = Split-Path -Parent $(if ($nodeExe.Source) { $nodeExe.Source } else { $nodeExe.FullName })
 $LogDir = Join-Path $Root 'data\logs'
 if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir | Out-Null }
 
@@ -72,7 +90,7 @@ function Start-IfMissing {
     # interactive session, same working directory, PATH and node verified the same way.
     # ShowWindow 0 = hidden. Pass the existing OpenAI key in memory only to the
     # server child: WMI does not inherit this shell's process environment.
-    $line = 'cmd.exe /c {0} >> "{1}" 2>&1' -f $Command, $logPath
+    $line = 'cmd.exe /c set "PATH={2};%PATH%" && {0} >> "{1}" 2>&1' -f $Command, $logPath, $NodeDir
     $how = 'detached'
     try {
         $startupProperties = @{ ShowWindow = [uint16]0 }
@@ -107,7 +125,7 @@ function Start-IfMissing {
 # server.log open for append, so writing to it from here fails with a sharing
 # violation and, under $ErrorActionPreference = 'Stop', kills the launcher before it
 # starts anything. The banner is about this script; it belongs in this script's log.
-$banner = "`r`n" + ('=' * 60) + "`r`nLAUNCH " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "`r`n" + ('=' * 60)
+$banner = "`r`n" + ('=' * 60) + "`r`nLAUNCH " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " reason=" + ($Reason -replace '[\r\n]', ' ') + "`r`n" + ('=' * 60)
 Add-Content -Path (Join-Path $LogDir 'launcher.log') -Value $banner
 
 Start-IfMissing -Match 'server.js'            -Title 'antigravity-server' `

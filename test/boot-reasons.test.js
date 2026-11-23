@@ -68,6 +68,13 @@ t('launcher.log LAUNCH banner within 3 min is reported (IST wall clock)', () => 
   const b = BR._launcherBanner(d, now);
   eq(b.recent, true); eq(b.ageMs, 40000); eq(b.at, '2026-10-11 21:05:20 IST');
   eq(BR._launcherBanner(d, now + 3600e3).recent, false);
+  eq(b.reason, null, 'an old banner without a reason stays null');
+});
+t('launcher.log LAUNCH banner carries the restart reason (owner 2026-11-23)', () => {
+  const d = tmp();
+  fs.writeFileSync(path.join(d, 'launcher.log'), '\r\n====\r\nLAUNCH 2026-11-23 23:40:00 reason=watchdog: /api/health failed 2x in 60 s\r\n====\r\n');
+  const b = BR._launcherBanner(d, Date.parse('2026-11-23T23:40:30+05:30'));
+  eq(b.at, '2026-11-23 23:40:00 IST'); eq(b.reason, 'watchdog: /api/health failed 2x in 60 s');
 });
 t('readBoots: newest first, limit clamped, a torn line is counted not thrown', quiet(async () => {
   const d = tmp();
