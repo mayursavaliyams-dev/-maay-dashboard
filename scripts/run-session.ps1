@@ -147,6 +147,19 @@ function Invoke-LocalSummary([string]$why) {
   return $false
 }
 
+# ---- market guard (owner 2026-11-24 "run all night"): no LOOP run 09:00-15:40 IST on an NSE trading day ----
+# Fixed jobs are not affected. A weekday NSE holiday (config/market-holidays.json via market-calendar.js) runs all day.
+if (-not $isFixed -and -not $isSim) {
+  $nowG = Get-SimNow
+  $hmG = $nowG.Hour * 100 + $nowG.Minute
+  $wdG = [int]$nowG.DayOfWeek
+  if ($wdG -ge 1 -and $wdG -le 5 -and $hmG -ge 900 -and $hmG -lt 1540) {
+    $holG = $false
+    try { & node -e "process.exit(require('./market-calendar').isHoliday(process.argv[1]) ? 0 : 3)" $nowG.ToString('yyyy-MM-dd') | Out-Null; $holG = ($LASTEXITCODE -eq 0) } catch { $holG = $false }
+    if (-not $holG) { Exit-Skip 'market-guard' ('skip: market guard 09:00-15:40 on an NSE trading day ({0})' -f $nowG.ToString('yyyy-MM-dd HH:mm')) }
+  }
+}
+
 # ---- 0. usage limit ----
 $shortNote = ''
 $policy = $(if ([string]$sched.UsageLimitPolicy -ieq 'skip') { 'skip' } else { 'retry' })
@@ -294,15 +307,30 @@ try {
     $inner += '"'
     $shown = $inner
   } else {
+    # claude: EF5X_CLAUDE (full path) -> claude.cmd / claude.exe on PATH -> the newest VS Code extension's own
+    # native binary (2026-11-24 new PC: Claude Code is installed + logged in only as the VS Code extension)
     $claude = $null
-    $gc = Get-Command 'claude.cmd' -ErrorAction SilentlyContinue
-    if ($gc) { $claude = $gc.Source } else { $claude = 'C:\Program Files\nodejs\claude.cmd' }
-    # dontAsk: not-allowed tools are refused; --permission-prompts none: anything that would still
-    # prompt is denied at once (in -p mode the default "host" has nobody to answer = a possible hang);
-    # AskUserQuestion / CronCreate off: an unattended run can neither wait for an answer nor leave a timer
-    $args2 = @('-p', ('"{0}"' -f $promptText), '--permission-mode', 'dontAsk', '--permission-prompts', 'none')
-    $deny = @('"AskUserQuestion"', '"CronCreate"')
-    if (-not $isPushGate) { $deny = @('"Bash(git push:*)"') + $deny }
+    if ($env:EF5X_CLAUDE -and (Test-Path -LiteralPath $env:EF5X_CLAUDE)) { $claude = $env:EF5X_CLAUDE }
+    if (-not $claude) { $gc = Get-Command 'claude.cmd' -ErrorAction SilentlyContinue; if ($gc) { $claude = $gc.Source } }
+    if (-not $claude) { $gc = Get-Command 'claude.exe' -ErrorAction SilentlyContinue; if ($gc) { $claude = $gc.Source } }
+    if (-not $claude) {
+      $extRoot = Join-Path $env:USERPROFILE '.vscode\extensions'
+      $claude = @(Get-ChildItem -LiteralPath $extRoot -Directory -Filter 'anthropic.claude-code-*' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | ForEach-Object { Join-Path $_.FullName 'resources\native-binary\claude.exe' } |
+        Where-Object { Test-Path -LiteralPath $_ }) | Select-Object -First 1
+    }
+    if (-not $claude) { $claude = 'C:\Program Files\nodejs\claude.cmd' }
+    # acceptEdits (owner 2026-11-24): file edits are accepted; any other tool must be on the allow list
+    # (.claude/settings.json); --permission-prompts none: anything that would still prompt is denied at once
+    # (in -p mode nobody can answer). HARD DENY (also in .claude/settings.json): .env, the Dhan token store and
+    # token minting, recursive deletes, broker order endpoints, git push (except the 21:00 push gate).
+    # AskUserQuestion / CronCreate off: an unattended run can neither wait for an answer nor leave a timer.
+    $args2 = @('-p', ('"{0}"' -f $promptText), '--permission-mode', 'acceptEdits', '--permission-prompts', 'none')
+    $deny = @('"AskUserQuestion"', '"CronCreate"', '"Read(**/.env)"', '"Read(**/.env.*)"', '"Edit(**/.env)"', '"Write(**/.env)"',
+      '"Read(**/dhan-token.json)"', '"Edit(**/dhan-token.json)"', '"Write(**/dhan-token.json)"',
+      '"Bash(rm -rf:*)"', '"Bash(rm -r:*)"', '"Bash(rm -fr:*)"', '"Bash(git clean:*)"', '"Bash(git reset --hard:*)"',
+      '"PowerShell(Remove-Item:*)"', '"WebFetch(domain:auth.dhan.co)"')
+    if (-not $isPushGate) { $deny = @('"Bash(git push:*)"', '"PowerShell(git push:*)"') + $deny }
     $args2 += @('--disallowedTools') + $deny
     $args2 += @('--output-format', 'text')
     $inner = '"{0}" {1}' -f $claude, ($args2 -join ' ')
