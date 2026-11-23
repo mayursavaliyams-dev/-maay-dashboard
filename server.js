@@ -15380,6 +15380,31 @@ app.get('/api/move-watch/:sym', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
 });
 /* <<< ema-scanner mount <<< */
+/* >>> early915 mount (S1 2026-11-23: EARLY MOMENTUM 09:15–09:30, "ScanX replica") — INFO_ONLY, paper only,
+   no order code, no AI call. Final 1-min bars come from the EMA scanner's read-only door; option chain
+   through the shared Dhan chain lane; futures OI from dhan-history. See early915/mount.js. */
+try {
+  const _e9Src = require('./nse-sources');
+  const _e9Cal = require('./market-calendar');
+  require('./early915/mount')(app, {
+    dir: require('./data-paths.js').dataPath('early915', 'EARLY915_DIR'),
+    scripCsv: require('path').join(__dirname, 'data', 'dhan', 'api-scrip-master-detailed.csv'),
+    universe: () => { const l = _e9Src.foSymbols(); return l.length ? l : _soStore.symbols(); },
+    banList: () => _e9Src.banList(),
+    hist: new (require('./dhan-history'))({}),
+    chain: _stockChain,
+    inbox: alerter,
+    fetchLocal: (p) => _stFetch(p, 15000),
+    isHoliday: (d) => _e9Cal.isHoliday(d),
+    optionSnap: (s) => {
+      const rec = _soStore.latest && _soStore.latest.get(s);
+      if (!rec || !rec.ok || !rec.ind) return null;
+      return { at: Number(rec.at), atmIv: rec.ind.atmIv ? rec.ind.atmIv.v : null };
+    },
+  });
+  console.log('[early915] mounted — /api/early915/{status,board} (INFO_ONLY)');
+} catch (e) { console.error('[early915] mount failed:', e.message); }
+/* <<< early915 mount <<< */
 /* >>> alerts-engine mount (docs/200-ALERTS-ENGINE.md) — alert only, no order code >>> */
 try { require('./alerts-engine.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000), inbox: alerter }); console.log('[alerts-engine] mounted — /alerts.html, /api/alerts-engine/*'); }
 catch (e) { console.error('[alerts-engine] mount failed:', e.message); }
