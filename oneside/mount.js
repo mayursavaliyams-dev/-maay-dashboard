@@ -41,7 +41,7 @@ module.exports = function mountOneSide(app, deps = {}) {
   if (!deps.peek) deps.peek = () => require('../ema-scanner').peek();
 
   const S0 = () => ({ day: null, ctxBy: null, scanner: null, bars: new Map(), syms: [], lastWrite: 0, lastNews: 0, newsSeen: new Set(),
-    sent: new Set(), eventKeys: new Set(), alerts: [], report: null, reportTries: 0, lastReportTry: 0, error: null, lastTick: null, delays: [] });
+    sent: new Set(), capSummary: new Set(), eventKeys: new Set(), alerts: [], report: null, reportTries: 0, lastReportTry: 0, error: null, lastTick: null, delays: [] });
   let S = S0();
   const tradingDay = (d) => { const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return wd !== 0 && wd !== 6 && !isHoliday(d); };
   const evFile = (d) => path.join(contDir, `${d}.jsonl`);
@@ -52,7 +52,7 @@ module.exports = function mountOneSide(app, deps = {}) {
   function resetDay(day) {
     S = S0(); S.day = day;
     for (const e of readJsonl(evFile(day))) S.eventKeys.add(`${e.symbol}|${e.state}|${e.confirmedAtTime}`);
-    for (const a of readJsonl(alFile(day))) { if (a.type === 'alert' && a.sent) S.sent.add(a.key); if (a.type === 'alert') S.alerts.push(a); }
+    for (const a of readJsonl(alFile(day))) { if (a.type === 'alert' && a.sent) S.sent.add(a.key); if (a.type === 'alert' && !S.alerts.some((x) => x.key === a.key)) S.alerts.push(a); if (a.type === 'cap-summary') S.capSummary.add(a.lane); }
     for (const n of store.readNews(day)) S.newsSeen.add(`${n.key || n.title}|${n.sym}`);
   }
 
@@ -108,32 +108,56 @@ module.exports = function mountOneSide(app, deps = {}) {
     return { name: K.contractName(sym, exp, type, k), securityId: String(row.securityId), ltp };
   }
 
+  /* PHONE CAP (owner decision 24-11 "C", delivery only — signals, logs and the board are unchanged):
+     per lane window (ONE-SIDE 09:30–10:00, LATE ONE-SIDE 10:00–15:00) at most PHONE_CAP phone alerts; alerts of the
+     same tick are ranked by score, then relVolume; once the cap is hit ONE summary alert per window says how many
+     stocks are moving. Counts come from the day's alert ledger, so a restart keeps them. */
+  const PHONE_CAP = deps.phoneCap || 10;
   async function handleEvents(events, t) {
     const prevDay = (() => { let x = Date.parse(S.day + 'T00:00:00Z'); for (let i = 0; i < 10; i++) { x -= 86400e3; const d = new Date(x).toISOString().slice(0, 10); if (tradingDay(d)) return d; } return S.day; })();
     const news = [...store.readNews(prevDay), ...store.readNews(S.day)];
+    const fresh = [];
     for (const e of events) {
       const key = `${e.symbol}|${e.state}|${e.confirmedAtTime}`;
       if (!S.eventKeys.has(key)) { S.eventKeys.add(key); append(evFile(S.day), { type: 'event', ...e, seenAt: t, delayMs: t - e.closeT }); }
       if (!(e.state === 'STARTING' || e.state === 'RUNNING')) continue;
+      if (S.alerts.some((a) => a.key === key)) continue;
       const tag = SC.newsTag(news, e.symbol, e.closeT, istMs(prevDay, 15 * 60 + 30));
-      const rec = { type: 'alert', key, symbol: e.symbol, state: e.state, dir: e.dir, score: e.score, relVolume: e.relVolume, lane: e.lane, suppressed: e.suppressed || null,
-        closeT: e.closeT, closeHHMM: K.istHHMM(e.closeT), seenAt: t, delayMs: t - e.closeT, news: tag.tag, sent: false, option: null };
-      if (e.lane && !S.sent.has(key)) {
-        const spot = (S.bars.get(e.symbol) || []).slice(-1)[0];
-        rec.option = await atmOption(e.symbol, e.dir, spot ? spot.c : null);
-        if (e.lane === 'LATE ONE-SIDE') rec.optionSide = 'WAIT (late — options not tested)';
-        if (deps.inbox && typeof deps.inbox.send === 'function') {
-          try {
-            const o = rec.option || {};
-            await deps.inbox.send({ id: `oneside:${key}`, kind: 'oneside',
-              title: `${e.symbol} · ${e.lane} · ${e.state} ${e.dir > 0 ? '+' : '−'}`,
-              body: `${hm(istMinute(e.closeT))} bar close · score ${e.score ?? '—'}/10 · RVOL ${isNum(e.relVolume) ? e.relVolume.toFixed(2) : '—'} · ATM ${o.name || '—'} ₹${o.ltp ?? '—'}${rec.optionSide ? ' (' + rec.optionSide + ')' : ''} · ${tag.tag}. INFO_ONLY — not an order; do not chase.` });
-            rec.sent = true; S.sent.add(key);
-          } catch (err) { rec.sendError = String(err.message).slice(0, 120); }
-        }
-        S.delays.push(rec.delayMs);
+      fresh.push({ e, rec: { type: 'alert', key, symbol: e.symbol, state: e.state, dir: e.dir, score: e.score, relVolume: e.relVolume, lane: e.lane, suppressed: e.suppressed || null,
+        closeT: e.closeT, closeHHMM: K.istHHMM(e.closeT), seenAt: t, delayMs: t - e.closeT, news: tag.tag, sent: false, capped: false, option: null } });
+    }
+    const rank = (a, b) => ((b.e.score ?? -1) - (a.e.score ?? -1)) || ((b.e.relVolume ?? -1) - (a.e.relVolume ?? -1)) || (a.e.symbol < b.e.symbol ? -1 : 1);
+    for (const x of fresh.filter((y) => y.e.lane).sort(rank)) {
+      const { e, rec } = x;
+      const usedInLane = S.alerts.filter((a) => a.lane === e.lane && a.sent).length;
+      if (usedInLane >= PHONE_CAP) { rec.capped = true; continue; }
+      const spot = (S.bars.get(e.symbol) || []).slice(-1)[0];
+      rec.option = await atmOption(e.symbol, e.dir, spot ? spot.c : null);
+      if (e.lane === 'LATE ONE-SIDE') rec.optionSide = 'WAIT (late — options not tested)';
+      if (deps.inbox && typeof deps.inbox.send === 'function') {
+        try {
+          const o = rec.option || {};
+          await deps.inbox.send({ id: `oneside:${rec.key}`, kind: 'oneside',
+            title: `${e.symbol} · ${e.lane} · ${e.state} ${e.dir > 0 ? '+' : '−'}`,
+            body: `${hm(istMinute(e.closeT))} bar close · score ${e.score ?? '—'}/10 · RVOL ${isNum(e.relVolume) ? e.relVolume.toFixed(2) : '—'} · ATM ${o.name || '—'} ₹${o.ltp ?? '—'}${rec.optionSide ? ' (' + rec.optionSide + ')' : ''} · ${rec.news}. INFO_ONLY — not an order; do not chase.` });
+          rec.sent = true; S.sent.add(rec.key);
+        } catch (err) { rec.sendError = String(err.message).slice(0, 120); }
       }
-      if (!S.alerts.some((a) => a.key === key)) { S.alerts.push(rec); append(alFile(S.day), rec); }
+      S.delays.push(rec.delayMs);
+      S.alerts.push(rec);   // counted at once, so the next one in this batch sees the cap
+    }
+    for (const { rec } of fresh) if (!S.alerts.includes(rec)) S.alerts.push(rec);
+    for (const { rec } of fresh) append(alFile(S.day), rec);
+    for (const lane of ['ONE-SIDE', 'LATE ONE-SIDE']) {
+      const capped = S.alerts.filter((a) => a.lane === lane && a.capped);
+      if (!capped.length || S.capSummary.has(lane) || !deps.inbox || typeof deps.inbox.send !== 'function') continue;
+      const moving = new Set(S.alerts.filter((a) => a.lane === lane).map((a) => a.symbol)).size;
+      try {
+        await deps.inbox.send({ id: `oneside-cap:${S.day}:${lane}`, kind: 'oneside',
+          title: `${moving} stocks moving — broad move (${lane})`,
+          body: `${PHONE_CAP} phone alerts sent for this window (best score first); ${capped.length} more signals are on screen only (LIVE EDGE → ONE-SIDE). INFO_ONLY.` });
+        S.capSummary.add(lane); append(alFile(S.day), { type: 'cap-summary', lane, moving, capped: capped.length, at: t });
+      } catch (err) { S.error = `cap summary: ${err.message}`; }
     }
   }
 
@@ -193,10 +217,20 @@ module.exports = function mountOneSide(app, deps = {}) {
     const haveBhav = fs.existsSync(bhavDir) && fs.readdirSync(bhavDir).some((f) => f.includes(ymd));
     if (!haveBhav && m < 21 * 60) { S.report = { done: false, tries: S.reportTries, waiting: 'bhavcopy not out yet' }; return; }
     writeBars(true);
+    /* opt1m from the bot's tick archive (needs the day's bhavcopy for the contract names) → "option at alert → high" */
+    if (haveBhav) {
+      try { const o = await require('./opt1m').build(day, { storeRoot: root, tickDir: deps.tickDir }); append(evFile(day), { type: 'opt1m', ...o }); }
+      catch (e) { append(evFile(day), { type: 'opt1m', ok: false, error: String(e.message).slice(0, 200) }); }
+    }
     const out = path.join(__dirname, '..', 'reports', 'oneside');
     const r = await runKit('run.js', ['--data', root, '--from', day, '--out', out]);
     const md = path.join(out, `${day}.md`);
     if (!r.ok || !fs.existsSync(md)) { S.report = { done: false, tries: S.reportTries, error: r.err || r.errOut || 'no report file' }; return; }
+    {
+      const lane = S.alerts.filter((a) => a.lane), sentN = S.alerts.filter((a) => a.sent).length;
+      const by = (l) => `${S.alerts.filter((a) => a.sent && a.lane === l).length}/${lane.filter((a) => a.lane === l).length}`;
+      fs.appendFileSync(md, `\n## E. Phone alerts (live bot)\nSent ${sentN} of ${lane.length} lane alerts (cap ${PHONE_CAP} per lane window); ${S.alerts.length} STARTING/RUNNING signals logged. ONE-SIDE sent ${by('ONE-SIDE')} · LATE ONE-SIDE sent ${by('LATE ONE-SIDE')}.\n`);
+    }
     if (!haveBhav) fs.appendFileSync(md, '\n**BHAV MISSING** — NSE F&O bhavcopy was not available by 21:00; futures/option columns are empty.\n');
     S.report = { done: true, file: path.relative(path.join(__dirname, '..'), md).replace(/\\/g, '/'), bhav: haveBhav, at: new Date(t).toISOString() };
     append(evFile(day), { type: 'daily-report', ...S.report });
@@ -255,7 +289,7 @@ module.exports = function mountOneSide(app, deps = {}) {
     app.get('/api/continuous/status', (_req, res) => res.json({ ok: true, infoOnly: true, kitVersion: K.VERSION, day: S.day, lastTick: S.lastTick,
       ctx: S.ctxBy ? { stocks: S.syms.length, dataGap: S.syms.filter((s) => S.ctxBy[s].atr == null || S.ctxBy[s].sigma == null).length } : null,
       recording: { symbols: [...S.bars.values()].filter((b) => b.length).length, lastWrite: S.lastWrite ? new Date(S.lastWrite).toISOString() : null },
-      alerts: { total: S.alerts.length, sent: S.alerts.filter((a) => a.sent).length, withNews: S.alerts.filter((a) => a.sent && a.news !== 'NO NEWS').length, delayMs: p(S.delays) },
+      alerts: { total: S.alerts.length, sent: S.alerts.filter((a) => a.sent).length, capped: S.alerts.filter((a) => a.capped).length, phoneCap: PHONE_CAP, withNews: S.alerts.filter((a) => a.sent && a.news !== 'NO NEWS').length, delayMs: p(S.delays) },
       report: S.report, error: S.error }));
     app.get('/api/continuous/alerts', (req, res) => {
       const d = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : S.day;

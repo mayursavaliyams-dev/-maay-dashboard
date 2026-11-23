@@ -123,3 +123,53 @@ test('mount: live path → events, ONE-SIDE alert only in its lane, news recorde
   clock = Date.parse(`${day}T11:00:00+05:30`); await m2.tick();
   assert.strictEqual(sent.length, before, 'no alert is sent twice after a restart');
 });
+
+test('phone cap: 15 same-minute ONE-SIDE alerts → 10 sent (best score, then RVOL) + 1 summary; restart keeps the count', async () => {
+  const mountF = require('../oneside/mount');
+  const day = '2026-11-10';
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'oscap-'));
+  const root = path.join(tmp, 'store'), contDir = path.join(tmp, 'cont'), levelsDir = path.join(tmp, 'lv');
+  const syms = Array.from({ length: 15 }, (_, i) => 'S' + String(i).padStart(2, '0'));
+  const st = new Store(root);
+  fs.mkdirSync(levelsDir, { recursive: true });
+  const daily15 = F.dailyFromSessions(prior).slice(-15).map((x, i) => ({ day: 'd' + i, ...x }));
+  const rows = {};
+  for (const s of syms) { prior.forEach((b, i) => st.writeDay(s, new Date(Date.parse('2026-10-01T00:00:00Z') + i * 86400e3).toISOString().slice(0, 10), b)); rows[s] = { daily15 }; }
+  fs.writeFileSync(path.join(levelsDir, `levels-${day}.json`), JSON.stringify({ v: 2, rows }));
+  const bars = F.makeSession(day, 'trendUp', { seed: 1 });   // every stock moves the same way at the same minute
+  const door = { finalAt: (sym, tf, t) => { const b = bars.find((x) => x.t === t); return b ? { state: 'FINAL', bar: b } : { state: 'WAIT', reason: 'x' }; } };
+  const sent = [];
+  let clock = 0;
+  const mk = () => mountF(null, { root, contDir, levelsDir, noTimer: true, now: () => clock, peek: () => door, universe: async () => syms,
+    inbox: { send: async (x) => { sent.push(x); return { delivered: true }; } } });
+  const m = mk();
+  for (let mm = 9 * 60; mm <= 10 * 60 + 5; mm++) { clock = Date.parse(`${day}T00:00:00Z`) + mm * 60e3 - 330 * 60e3 + 20e3; await m.tick(); }
+  const S1 = m.state();
+  const lane = S1.alerts.filter((a) => a.lane === 'ONE-SIDE');
+  assert.ok(lane.length >= 15, 'every stock produced a ONE-SIDE signal: ' + lane.length);
+  assert.strictEqual(lane.filter((a) => a.sent).length, 10);
+  assert.strictEqual(lane.filter((a) => a.capped).length, lane.length - 10, 'the rest are logged, not sent');
+  const summary = sent.filter((x) => /broad move/.test(x.title));
+  assert.strictEqual(summary.length, 1); assert.match(summary[0].title, /^15 stocks moving/);
+  assert.strictEqual(sent.length, 11);
+  const m2 = mk();
+  clock = Date.parse(`${day}T10:10:00+05:30`); await m2.tick();
+  assert.strictEqual(sent.length, 11, 'restart: no new phone alert, no second summary');
+});
+
+test('opt1m: ticks → minute bars (OHLC, v from cumulative volume, last OI); gaps v:0; no bars before the stream started', () => {
+  const O = require('../oneside/opt1m');
+  const day = '2026-11-25', m = (hh, mm, s = 0) => Date.parse(`${day}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(s).padStart(2, '0')}+05:30`);
+  const r0 = m(9, 20, 1);
+  const ticks = [
+    { t: m(9, 16, 5), r: r0, ltp: 9, vol: 100, oi: 10 },          // trade time before the bot listened → dropped
+    { t: m(9, 20, 2), r: r0, ltp: 10, vol: 500, oi: 50 },
+    { t: m(9, 20, 40), r: r0 + 38e3, ltp: 12, vol: 700, oi: 55 },
+    { t: m(9, 23, 1), r: m(9, 23, 2), ltp: 11, vol: 900, oi: 60 },
+  ];
+  const b = O.barsFromTicks(ticks, day);
+  assert.strictEqual(b.length, 4, '09:20, 09:21 (v0), 09:22 (v0), 09:23');
+  assert.deepStrictEqual(b[0], { t: m(9, 20), o: 10, h: 12, l: 10, c: 12, v: 700, oi: 55, firstFromCum: true });
+  assert.deepStrictEqual(b[1], { t: m(9, 21), o: 12, h: 12, l: 12, c: 12, v: 0, oi: 55 });
+  assert.deepStrictEqual(b[3], { t: m(9, 23), o: 11, h: 11, l: 11, c: 11, v: 200, oi: 60 });
+});
