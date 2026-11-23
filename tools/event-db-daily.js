@@ -104,7 +104,13 @@ function main() {
         const rt = bak.restoreTest(db, b.file);
         if (!rt.ok) throw new Error('restore test failed: ' + rt.reason);
         const out = { file: b.file, size: b.size, restoreOk: true, drive: 'not due (Fridays only)' };
-        if (new Date(today + 'T00:00:00Z').getUTCDay() === 5) {
+        /* 2026-11-23 (new PC): Google Drive for Desktop is not installed, F: is a plain HDD partition.
+           The Drive copy runs only when the Drive ROOT folder (e.g. 'F:\My Drive') already exists — it is never
+           created here, so a local folder can not pass for a cloud copy. Missing root → SKIPPED, said in the log. */
+        const driveRoot = DRIVE_DIR.split(/[\\/]/).slice(0, 2).join('\\');
+        if (new Date(today + 'T00:00:00Z').getUTCDay() === 5 && !fs.existsSync(driveRoot)) {
+          out.drive = `SKIPPED: Google Drive root ${driveRoot} not present (Drive for Desktop not running) - only the E: copy was made`;
+        } else if (new Date(today + 'T00:00:00Z').getUTCDay() === 5) {
           try { out.drive = secondCopy(db, b.file, DRIVE_DIR); } catch (e) { out.drive = 'FAILED: ' + e.message; throw Object.assign(new Error('E: backup ok, Google Drive copy failed: ' + e.message), {}); }
         }
         return out;
