@@ -87,6 +87,8 @@ function stockLevels({ symbol, forDay, daily, m1, banned, ivPrev, expiries, futu
     pivots: piv, atr14, prevChgPct, priorMove, banned: !!banned, ivPrev: isNum(ivPrev) ? ivPrev : null,
     expiry: ex.expiry, expiryRolled: ex.rolled, expiryDaysLeft: ex.daysLeft, expiryNote: ex.why,
     futures: fut, rvol, prior5mCloses, missing,
+    /* the last 15 prior sessions {h,l,c} (same corrected previous session) — the One-Side kit's K.atrWilder input */
+    daily15: d.slice(-15).map((x) => ({ day: x.day, h: x.high, l: x.low, c: x.close })),
   };
 }
 

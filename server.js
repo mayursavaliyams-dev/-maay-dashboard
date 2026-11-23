@@ -15405,6 +15405,27 @@ try {
   console.log('[early915] mounted — /api/early915/{status,board} (INFO_ONLY)');
 } catch (e) { console.error('[early915] mount failed:', e.message); }
 /* <<< early915 mount <<< */
+/* >>> oneside mount (S1 2026-11-24, kit MASTER STEP 3 + 3c) — ONE-SIDE continuous scanner, RECORD store, right-time
+   alerts (ONE-SIDE 09:30–10:00, LATE ONE-SIDE RVOL ≥ 3 10:00–15:00), daily report 18:45. INFO_ONLY, no order code,
+   no AI call. Kit code read-only from vendor/oneside-kit. See oneside/mount.js. */
+try {
+  const _osSrc = require('./nse-sources');
+  const _osDp = require('./data-paths.js');
+  const _osCal = require('./market-calendar');
+  require('./oneside/mount')(app, {
+    root: _osDp.dataPath('oneside-store', 'ONESIDE_STORE_DIR'),
+    contDir: _osDp.dataPath('continuous', 'CONTINUOUS_DIR'),
+    levelsDir: _osDp.dataPath('early915', 'EARLY915_DIR'),
+    universe: () => { const l = _osSrc.foSymbols(); return l.length ? l : _soStore.symbols(); },
+    sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
+    quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
+    inbox: alerter,
+    fetchLocal: (p) => _stFetch(p, 15000),
+    isHoliday: (d) => _osCal.isHoliday(d),
+  });
+  console.log('[oneside] mounted — /api/continuous/{board,sectors,status,alerts,:symbol} (INFO_ONLY)');
+} catch (e) { console.error('[oneside] mount failed:', e.message); }
+/* <<< oneside mount <<< */
 /* >>> alerts-engine mount (docs/200-ALERTS-ENGINE.md) — alert only, no order code >>> */
 try { require('./alerts-engine.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000), inbox: alerter }); console.log('[alerts-engine] mounted — /alerts.html, /api/alerts-engine/*'); }
 catch (e) { console.error('[alerts-engine] mount failed:', e.message); }
