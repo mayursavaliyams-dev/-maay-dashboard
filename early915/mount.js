@@ -169,22 +169,45 @@ module.exports = function mountEarly915(app, deps = {}) {
     } finally { S.confirmBusy = false; }
   }
 
-  async function finalize() {
-    if (!S.engine || S.engine.finalized) return;
-    S.finalAt = new Date(now()).toISOString();
+  /* RESULT at 09:30:20 — but never on stale inputs (deviation fixes 23-11):
+     DATA_LATE  a candidate whose 09:29 1-min bar is not FINAL yet → retried every tick until 09:31:30,
+                then WAIT "DATA_LATE" (it is NOT judged on an older bar).
+     C1_LATE    the futures 09:25 5-min bar (closes 09:30) not served by Dhan yet → retried until 09:31:30,
+                then WAIT "C1_LATE". A C1 read that completed is cached and not repeated.
+     force = the 09:31:30 deadline. Returns true when the session was finalized. */
+  const DEADLINE_MIN = 9 * 60 + 31, DEADLINE_SEC = 30;
+  async function finalize(force = false) {
+    if (!S.engine || S.engine.finalized) return true;
     await runConfirmC2();
-    for (const st of S.engine.candidates()) {
+    const cands = S.engine.candidates();
+    const dataLate = cands.filter((st) => st.ev.minute !== '09:30');
+    if (dataLate.length && !force) return false;
+    if (!S.c1) S.c1 = new Map();
+    let c1Pending = false;
+    for (const st of cands) {
       const lv = S.levels.rows[st.symbol], dir = st.side.side;
-      let C1 = { pass: false, intervals: [], why: 'C1 futures contract unknown' };
+      if (S.c1.has(st.symbol) && S.c1.get(st.symbol).dir === dir) continue;
+      let C1 = { pass: false, intervals: [], why: 'C1 futures contract unknown' }, complete = true;
       if (lv.futures && lv.futures.securityId) {
         try {
           const rows = await deps.hist.intraday({ symbol: st.symbol, securityId: String(lv.futures.securityId), segment: 'NSE_FNO', instrument: 'FUTSTK', kind: 'future' }, { interval: '5', from: S.day, to: S.day, oi: true });
           const slots = [0, 5, 10].map((k) => R.istMs(S.day, R.OPEN_MIN + k));
-          const bars5 = (rows || []).filter((b) => slots.includes(b.ts) && b.ts + 5 * MIN <= now()).map((b) => ({ t: b.ts, c: b.close, oi: b.oi }));
-          C1 = R.futuresCheck(bars5, dir);
-          C1.contract = lv.futures.name;
-        } catch (e) { C1 = { pass: false, intervals: [], why: `C1 futures read failed: ${e.message}` }; }
+          const bars5 = (rows || []).filter((b) => slots.includes(b.ts) && b.ts + 5 * MIN <= now() && isNum(b.oi)).map((b) => ({ t: b.ts, c: b.close, oi: b.oi }));
+          if (bars5.length < 3) { complete = false; C1 = { pass: false, intervals: [], late: true, why: `futures 5-min bars served ${bars5.length} of 3 (09:15/09:20/09:25)` }; }
+          else { C1 = R.futuresCheck(bars5, dir); C1.contract = lv.futures.name; }
+        } catch (e) { complete = false; C1 = { pass: false, intervals: [], late: true, why: `futures read failed: ${e.message}` }; }
       }
+      if (complete) S.c1.set(st.symbol, { dir, C1 });
+      else if (!force) { c1Pending = true; continue; }
+      else S.c1.set(st.symbol, { dir, C1 });
+    }
+    if (c1Pending) return false;
+    S.finalAt = new Date(now()).toISOString();
+    for (const st of dataLate) S.engine.flag(st.symbol, 'DATA_LATE', `last FINAL 1-min bar ends ${st.ev.minute || '-'}, the 09:29 bar was not final by 09:31:30`);
+    for (const st of cands) {
+      const lv = S.levels.rows[st.symbol], dir = st.side.side;
+      const C1 = S.c1.get(st.symbol).C1;
+      if (C1.late) S.engine.flag(st.symbol, 'C1_LATE', C1.why);
       const c2 = S.c2.get(st.symbol) || { C2: { pass: false, why: 'C2 not checked' }, ivNow: null, option: null };
       const gapPct = isNum(st.ev.open) && isNum(lv.prevClose) ? ((st.ev.open - lv.prevClose) / lv.prevClose) * 100 : null;
       const C3 = R.riskCheck({ gapPct, ivNow: c2.ivNow, ivPrev: lv.ivPrev, priorMove: lv.priorMove, dir, banned: lv.banned });
@@ -271,7 +294,11 @@ module.exports = function mountEarly915(app, deps = {}) {
           saveBoard();
         }
         if (m >= 9 * 60 + 25) runConfirmC2().catch((e) => { S.error = `c2: ${e.message}`; });
-        if ((m === 9 * 60 + 30 && sec >= 20) || m > 9 * 60 + 30) await finalize();
+        if ((m === 9 * 60 + 30 && sec >= 20) || m > 9 * 60 + 30) {
+          const force = m > DEADLINE_MIN || (m === DEADLINE_MIN && sec >= DEADLINE_SEC);
+          const done = await finalize(force);
+          if (!done) append(day, { type: 'finalize-wait', minute: R.hhmm(m), sec, reason: 'DATA_LATE / C1_LATE retry until 09:31:30' });
+        }
       }
       if (S.engine && S.engine.finalized && m >= 9 * 60 + 33 && m < 15 * 60 + 30 && t - S.oneSideAt >= 3 * MIN) { S.oneSideAt = t; await checkOneSide(); }
     } catch (e) { S.error = e.message; append(S.day || 'unknown', { type: 'error', error: e.message }); }

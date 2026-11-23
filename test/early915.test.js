@@ -226,3 +226,49 @@ test('previous session: a stale Dhan daily is replaced by NSE bhavcopy, else 1-m
   assert.ok(R.evaluate(upMorning(5), none).up.why[0].includes('levels missing'));
   assert.strictEqual(L.prevTradingDay('2026-11-25', (d) => d === '2026-11-24'), '2026-11-23');
 });
+
+/* ---- mount: finalize waits for late inputs until 09:31:30, then labels them (no stale judgement) ---- */
+async function mountScenario({ lastBarMin, futBars }) {
+  const os = require('os'), fs = require('fs'), path = require('path');
+  const mountF = require('../early915/mount');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'e915m-'));
+  const lv = { ...levelsFor('AAA'), prevSource: 'nse-bhavcopy', ivPrev: 30 };
+  L.save(dir, { v: 2, forDay: DAY, built: 1, universe: 1, rows: { AAA: lv } });
+  const bars = upMorning(15);                               // 09:15..09:29
+  let clock = Date.parse(DAY + 'T09:30:25+05:30');
+  const door = { finalAt: (sym, tf, t) => { const b = bars.find((x) => x.t === t); return b && R.istMinute(b.t) <= lastBarMin ? { state: 'FINAL', bar: b } : { state: 'WAIT', reason: 'CANDLE NOT FINAL' }; } };
+  const side = (ltp, id) => ({ instrument_key: `NSE_FNO|${id}`, market_data: { ltp, bid_price: ltp - 0.05, ask_price: ltp + 0.05, oi: 200, prev_oi: 100, close_price: ltp - 2 }, option_greeks: { iv: 25 } });
+  const chain = { getFull: async () => ({ ok: true, symbol: 'AAA', expiry: '2026-12-29', rows: [{ strike_price: 102, underlying_spot_price: 101.7, call_options: side(20, 1), put_options: side(18, 2) }] }) };
+  const sent = [];
+  const hist = { intraday: async () => futBars.map((b) => ({ ts: R.istMs(DAY, R.OPEN_MIN + b[0]), close: b[1], oi: b[2] })) };
+  const st = mountF(null, { dir, noTimer: true, now: () => clock, peek: () => door, hist, chain, scripCsv: '/none.csv', inbox: { send: async (x) => { sent.push(x); return { delivered: true }; } }, noBhavFetch: true });
+  await st.tick();                                            // 09:30:25
+  const before = st.state.engine.finalized;
+  clock = Date.parse(DAY + 'T09:31:35+05:30');
+  await st.tick();
+  const row = st.state.engine.rows().find((r) => r.symbol === 'AAA');
+  return { before, after: st.state.engine.finalized, row, sent, log: fs.readFileSync(path.join(dir, `${DAY}.jsonl`), 'utf8') };
+}
+
+test('mount: all inputs on time → WATCH CALL + one INFO_ONLY alert', async () => {
+  const r = await mountScenario({ lastBarMin: 9 * 60 + 29, futBars: [[0, 100, 10], [5, 101, 12], [10, 102, 15]] });
+  assert.strictEqual(r.before, true, 'finalized at 09:30:25 when nothing is late');
+  assert.strictEqual(r.row.result, 'WATCH CALL', JSON.stringify(r.row.reasons));
+  assert.strictEqual(r.sent.length, 1); assert.match(r.sent[0].body, /INFO_ONLY/);
+});
+
+test('mount: DATA_LATE — the 09:29 bar not final → waits, then WAIT "DATA_LATE" at 09:31:30', async () => {
+  const r = await mountScenario({ lastBarMin: 9 * 60 + 28, futBars: [[0, 100, 10], [5, 101, 12], [10, 102, 15]] });
+  assert.strictEqual(r.before, false, 'not finalized while the 09:29 bar is late');
+  assert.strictEqual(r.after, true);
+  assert.strictEqual(r.row.result, 'WAIT'); assert.ok(r.row.flags.includes('DATA_LATE'));
+  assert.match(r.row.reasons[0], /^DATA_LATE/); assert.strictEqual(r.sent.length, 0);
+  assert.match(r.log, /finalize-wait/);
+});
+
+test('mount: C1_LATE — futures 09:25 bar not served → waits, then WAIT "C1_LATE"', async () => {
+  const r = await mountScenario({ lastBarMin: 9 * 60 + 29, futBars: [[0, 100, 10], [5, 101, 12]] });
+  assert.strictEqual(r.before, false);
+  assert.strictEqual(r.row.result, 'WAIT'); assert.ok(r.row.flags.includes('C1_LATE'));
+  assert.match(r.row.reasons[0], /^C1_LATE: futures 5-min bars served 2 of 3/);
+});

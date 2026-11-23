@@ -52,11 +52,16 @@ class Early915 {
 
   setConfirm(symbol, C) { const st = this.state.get(String(symbol).toUpperCase()); if (st) st.confirm = C; return st; }
 
+  /** DATA_LATE / C1_LATE: a candidate whose 09:29 bar or futures 09:25 bar was not served in time is WAIT, never judged on older data. */
+  flag(symbol, f, why) { const st = this.state.get(String(symbol).toUpperCase()); if (st) { st.flags = st.flags || []; if (!st.flags.some((x) => x.flag === f)) st.flags.push({ flag: f, why }); } return st; }
+
   finalize() {
     const queue = new Set(this.candidates().map((s) => s.symbol));
     for (const st of this.state.values()) {
       if (st.excluded) { st.result = { result: 'EXCLUDED', failed: [st.excluded] }; continue; }
       if (st.side && st.side.candidate && !queue.has(st.symbol)) { st.result = { result: 'WAIT', failed: [`not in top ${R.TH.maxConfirm} confirm queue`] }; continue; }
+      const late = (st.flags || []).filter((x) => x.flag === 'DATA_LATE' || x.flag === 'C1_LATE');
+      if (late.length && st.side && st.side.candidate) { st.result = { result: 'WAIT', failed: late.map((x) => `${x.flag}: ${x.why}`) }; continue; }
       st.result = R.decide(st.side, st.confirm);
     }
     this.finalized = true;
@@ -88,6 +93,7 @@ class Early915 {
         confirm: { C1: C.C1 ? C.C1.pass : null, C2: C.C2 ? C.C2.pass : null, C3: C.C3 ? C.C3.pass : null },
         reasons: st.result ? st.result.failed : (s ? s.why : ['not evaluated']),
         excluded: st.excluded || null,
+        flags: (st.flags || []).map((x) => x.flag),
         oneSide: st.oneSide || null,
       });
     }
