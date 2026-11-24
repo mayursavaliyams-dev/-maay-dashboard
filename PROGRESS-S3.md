@@ -392,3 +392,7 @@ TESTS: pass 0 fail 0 (no files changed)
 ## 2026-11-25 00:58 S3 runner pass (monitor only)
 Night job alive: log STATUS 00:53:58 step=E16 days 91/247 (37%), E12b 247/247, E15 0/6, no DONE. Nothing started by S3 (night-job rule); all open orders already reported earlier. 0 Dhan, no code changed.
 TESTS: pass 0 fail 0 (no files changed)
+
+## 2026-11-25 01:08 S3 runner pass (monitor only)
+Night job alive: e16 checkpoint written 01:07:39 (log STATUS 01:03:59 step=E16 109/247 = 44%, E12b 247/247, E15 0/6, no DONE). Launcher pid 1114 gone but the node worker is still writing. Nothing started by S3 (night-job rule); no open order has an unreported S3 section beyond earlier outbox reports. 0 Dhan, no code changed.
+TESTS: pass 0 fail 0 (no files changed)
