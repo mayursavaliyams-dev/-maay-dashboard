@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 19:4x IST - S1 runner: no new orders after ORDER-1905 (answered in REPORT-S1-1915). Health OK 19:41 (paper, token valid to 25-11 18:00 IST). Restart (f81b747eb, c19fe7594, 16e8d6089, 4c3494803) still NOT done: runner has no approval surface, Stop-Process/start-bot was denied in earlier runs; not retried. NEED OWNER CLICK. B (phase4 re-run) needs a background job: not allowed in this run. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-24 19:3x IST - S1 runner: no new orders after ORDER-1905 (already answered in REPORT-S1-1915). Health OK 19:30 (paper, token valid to 25-11 18:00). Restart for f81b747eb + c19fe7594 + 16e8d6089 + 4c3494803 still NOT done: the runner denied the restart earlier (no approval surface), not retried. NEED OWNER CLICK. No code change this run.
 > TESTS: pass 0 fail 0 (no code touched; last: pass 21 fail 0 C files, pass 1 fail 0 news-ai-tagger)
 
@@ -1614,4 +1617,7 @@ TESTS: pass 31 fail 0 (ema-fast, ema-fast-alert, paper-books, ui-paper-books, ne
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 19:2x IST S1 runner: rechecked ORDER-1905, health OK. Restart (item 1) still NEED OWNER CLICK (earlier auto-deny, not retried); C awaits it; B needs a background job (not allowed in this run); perf-budget catches accepted as known red. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 19:3x IST S1 runner: rechecked all ORDER-*. Health OK (paper, token valid 22.5 h). Only open item = ORDER-1905 restart (NEED OWNER CLICK; earlier auto-deny, not retried); C ships with it, B needs background job (not allowed). No code touched.
 TESTS: pass 0 fail 0 (no code touched)
