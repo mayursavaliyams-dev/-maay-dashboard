@@ -239,7 +239,7 @@ module.exports = function mountOrbScanner(app, deps) {
       S.prevDay = j.prevDay; let n = 0;
       for (const [s, arr] of Object.entries(j.candles || {})) { sym(s).prev = arr; n++; }
       S.prevLoaded = n; if (n >= (universe() || []).length - 2) return;
-    } catch (_) {}
+    } catch (e) { lastIoError = { at: Date.now(), where: 'prev-cache-load', msg: e.message }; }
     const list = universe() || [];
     for (const pk of [keyOf('RELIANCE'), keyOf(list[0]), keyOf(list[1])].filter(Boolean)) { if (S.prevDay) break; S.prevDay = await findPrevDay(day, pk); }
     if (!S.prevDay) { S.notes.push('previous trading day not found — spike averages start empty'); return; }
@@ -410,7 +410,7 @@ module.exports = function mountOrbScanner(app, deps) {
         if (!r || !r.ok || !Array.isArray(r.strikes)) continue;
         if (!by.has(r.symbol)) by.set(r.symbol, []); by.get(r.symbol).push(r);
       }
-    } catch (_) {}
+    } catch (e) { lastIoError = { at: Date.now(), where: 'archive-load', msg: e.message }; }
     archCache.set(day, by); while (archCache.size > 8) archCache.delete(archCache.keys().next().value); return by;
   }
   function optionArchive(s, side, spot, day, atMs) {
@@ -557,7 +557,7 @@ module.exports = function mountOrbScanner(app, deps) {
       if (!_tg) _tg = deps.notifyOrb || ((t) => require('./telegram-notify').shared().send(t, {}));
       const r = _tg(`ORB ${sig.side === 'CE' ? 'CALL BUY ▲' : 'PUT BUY ▼'} — ${sig.symbol} ${sig.time}\nspot ${sig.spot} · ORB ${sig.orbHigh}/${sig.orbLow} · SL ${sig.sl} · target ${sig.target} · vol ×${sig.volRatio}\nlag ${sig.lagSec ?? '—'} s after the candle close · option & news follow on the page\nAlert only — no order.`);
       if (!(r && r.queued === false)) sig.sentAt = Date.now();
-    } catch (_) {}
+    } catch (e) { lastIoError = { at: Date.now(), where: 'alert-send', msg: e.message }; }
   }
   /* paper outcome of each signal on later candles: SL / target / 15:15 */
   function outcomes(day) {
@@ -971,7 +971,7 @@ module.exports = function mountOrbScanner(app, deps) {
     if (d) {
       /* a saved day: the live file when it holds anything, else the replay of that day */
       let best = null;
-      for (const f of [`${d}.json`, `${d}.replay.json`]) { try { const j = JSON.parse(fs.readFileSync(file(f), 'utf8')); if (!best || ((j.spikes || []).length && !(best.j.spikes || []).length)) best = { f, j }; } catch (_) {} }
+      for (const f of [`${d}.json`, `${d}.replay.json`]) { try { const j = JSON.parse(fs.readFileSync(file(f), 'utf8')); if (!best || ((j.spikes || []).length && !(best.j.spikes || []).length)) best = { f, j }; } catch (e) { lastIoError = { at: Date.now(), where: 'spike-cache-read', msg: e.message }; } }
       if (best) return res.json({ ok: true, day: d, from: best.f, prevDay: best.j.prevDay, ...view(best.j) });
       return res.json({ ok: false, error: `no saved scan for ${d}` });
     }
@@ -1011,11 +1011,11 @@ module.exports = function mountOrbScanner(app, deps) {
   const ST = { running: false, progress: null, result: null, error: null };
   async function dayCandles(day) {
     const f = file(`candles-${day}.json`);
-    try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (Object.keys(j).length >= (universe() || []).length - 3) return j; } catch (_) {}
+    try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (Object.keys(j).length >= (universe() || []).length - 3) return j; } catch (e) { lastIoError = { at: Date.now(), where: 'day-cache-read', msg: e.message }; }
     const out = {};
     for (const s of universe() || []) {
       const k = keyOf(s); if (!k) continue;
-      try { out[s] = to3m(await candles1m(k, day)).map((c) => [c.t, c.o, c.h, c.l, c.c, c.v]); } catch (_) {}
+      try { out[s] = to3m(await candles1m(k, day)).map((c) => [c.t, c.o, c.h, c.l, c.c, c.v]); } catch (e) { lastIoError = { at: Date.now(), where: 'day-candles', msg: e.message }; }
       if (ST.progress) ST.progress.calls++;
     }
     try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); } catch (e) { lastIoError = { at: Date.now(), where: 'day-cache', msg: e.message }; }
@@ -1141,7 +1141,7 @@ module.exports = function mountOrbScanner(app, deps) {
   });
   app.get('/api/orb-scanner/study', (_req, res) => {
     if (!ST.result && !ST.running) {
-      try { const f = fs.readdirSync(dir).filter((x) => /^study-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().pop(); if (f) ST.result = JSON.parse(fs.readFileSync(file(f), 'utf8')); } catch (_) {}
+      try { const f = fs.readdirSync(dir).filter((x) => /^study-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().pop(); if (f) ST.result = JSON.parse(fs.readFileSync(file(f), 'utf8')); } catch (e) { lastIoError = { at: Date.now(), where: 'study-load', msg: e.message }; }
     }
     res.json({ ok: true, running: ST.running, progress: ST.progress, error: ST.error, result: ST.result });
   });
