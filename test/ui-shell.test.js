@@ -55,7 +55,7 @@ const APP = pages.filter(f => f !== 'login.html');
 
   // A page the rail does not list is only acceptable if it is deliberately
   // superseded. Anything else is unreachable — the defect this file was written for.
-  const SUPERSEDED = ['command.html', 'command-pro.html', 'login.html'];
+  const SUPERSEDED = ['command.html', 'command-pro.html', 'login.html', 'ami-export-panel.html' /* AmiBroker temporarily detached 2026-11-08: hidden on purpose */];
   const orphans = APP.filter(f => !entries.includes('/' + f) && !SUPERSEDED.includes(f));
   ok(orphans.length === 0,
     `no page is unreachable${orphans.length ? ': ' + orphans.join(', ') : ''}`);

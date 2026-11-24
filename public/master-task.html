@@ -48,6 +48,9 @@
   const ist = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const hm = (iso) => iso ? new Date(Date.parse(iso) + 5.5 * 3600e3).toISOString().slice(11, 16) : '—';
   const get = async (u) => { const r = await fetch(u, { cache: 'no-store' }); return r.json(); };
+  let amiEnabled = false;
+  const amiReady = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', {cache:'no-store'})
+    .then(r => r.ok ? r.json() : null).then(s => !!(s && s.ok === true && s.enabled === true)).catch(() => false));
   /* each check → { s: 'OK' | 'NO' | 'WAIT', t: text } — WAIT = not due yet / market shut */
   const CHECKS = {
     async newsReport() {
@@ -91,6 +94,7 @@
       return { s: j.expiry && j.expiry > '2026-10-27' ? 'OK' : 'WAIT', t: `list expiry ${esc(j.expiry || '—')} · ${j.sessionsLeft == null ? '?' : j.sessionsLeft} session(s) left${j.lastError ? ' · ' + esc(j.lastError) : ''}` };
     },
     async amiV4() {
+      if (!amiEnabled) return { s: 'SKIP', t: 'AmiBroker temporarily excluded by owner' };
       const s = await get('/api/ami-feed/status');
       if (!s.writtenAt) return { s: 'NO', t: 'signals.json not found' };
       return { s: s.v4 && s.writing ? 'OK' : s.v4 ? 'WAIT' : 'NO', t: `last write ${s.ageMin} min ago · build ${esc(String(s.build || '?').slice(0, 24))}${s.v4 ? '' : ' (old v3)'}` };
@@ -103,10 +107,10 @@
   const GONE = /tele\s?gram/i;
   const scrub = (x) => x == null ? x : String(x).replace(/,?\s*tele\s?gram[^,;)]*[;,]?\s*/ig, '').trim();
   const keepTask = (t) => !(t.check && !CHECKS[t.check]) && !(!t.done && GONE.test(String(t.title || '')));
-  const cleanTasks = (list) => (list || []).filter(keepTask).map((t) => ({ ...t, title: scrub(t.title), how: scrub(t.how), note: scrub(t.note) }));
+  const cleanTasks = (list) => (list || []).filter(keepTask).map((t) => ({ ...t, title: scrub(t.title), how: !amiEnabled && t.check === 'amiV4' ? 'AmiBroker temporarily excluded by owner; no action needed.' : scrub(t.how), note: scrub(t.note), excluded: !amiEnabled && t.check === 'amiV4', page: !amiEnabled && t.check === 'amiV4' ? null : t.page }));
   const dueCls = (t) => { if (!t.due || t.done) return ''; const d = ist(); return t.due < d ? 'late' : t.due === d ? 'soon' : ''; };
   function draw() {
-    const open = V.tasks.filter((t) => !t.done), d = ist();
+    const open = V.tasks.filter((t) => !t.done && !t.excluded), d = ist();
     const dueNow = open.filter((t) => t.due && t.due <= d).length, yours = open.filter((t) => t.by === 'owner').length;
     $('cards').innerHTML = [
       ['Open', open.length, 'jobs left', open.length ? 'hot' : 'good'],
@@ -117,9 +121,9 @@
     ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
     $('groups').innerHTML = V.groups.map(([g, name]) => {
       const rows = V.tasks.filter((t) => t.group === g); if (!rows.length) return '';
-      return `<h2>${esc(name)} <span class="cnt">${rows.filter((t) => !t.done).length} open · ${rows.length} total</span></h2>
+      return `<h2>${esc(name)} <span class="cnt">${rows.filter((t) => !t.done && !t.excluded).length} open · ${rows.length} total</span></h2>
       <div class="tw"><table class="sortable" id="g-${g}"><thead><tr><th>Done</th><th>Task</th><th>Who</th><th>Due</th><th>Live check</th><th>Page</th><th>How to check</th></tr></thead><tbody>${rows.map((t) => `<tr class="${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
-        <td><input type="checkbox" ${t.done ? 'checked' : ''} data-id="${esc(t.id)}" title="tick when done"></td>
+        <td><input type="checkbox" ${t.excluded ? 'disabled' : ''} ${t.done ? 'checked' : ''} data-id="${esc(t.id)}" title="tick when done"></td>
         <td class="t">${esc(t.title)}${t.note ? `<div class="ck">note: ${esc(t.note)}</div>` : ''}</td>
         <td class="nw by-${esc(t.by)}">${t.by === 'bot' ? 'Bot' : t.by === 'owner' ? 'You' : 'Claude'}</td>
         <td class="nw ${dueCls(t)}">${esc(t.done ? (t.doneAt || '✔') : (t.due || '—'))}</td>
@@ -128,11 +132,12 @@
         <td class="how">${esc(t.how || '')}</td></tr>`).join('')}</tbody></table></div>`;
     }).join('');
     for (const t of V.tasks) if (t.check && !t.done && CHECKS[t.check]) {
-      CHECKS[t.check]().then((r) => { const el = $('ck-' + t.id); if (el) el.innerHTML = `<span class="b ${r.s}">${r.s === 'OK' ? 'OK' : r.s === 'NO' ? 'NOT YET' : 'WAIT'}</span> <span class="ck">${r.t}</span>`; })
+      CHECKS[t.check]().then((r) => { const el = $('ck-' + t.id); if (el) el.innerHTML = `<span class="b ${r.s}">${r.s === 'OK' ? 'OK' : r.s === 'NO' ? 'NOT YET' : r.s === 'SKIP' ? 'EXCLUDED' : 'WAIT'}</span> <span class="ck">${r.t}</span>`; })
         .catch(() => { const el = $('ck-' + t.id); if (el) el.innerHTML = '<span class="b WAIT">?</span> <span class="ck">could not read the page\'s data</span>'; });
     }
   }
   async function load() {
+    amiEnabled = (await amiReady) === true;
     try { V = await get('/api/master-task'); } catch (_) { $('cards').innerHTML = '<div class="card hot"><span>bot not reachable</span></div>'; return; }
     if (!V.ok) { $('cards').innerHTML = `<div class="card hot"><span>${esc(V.error)}</span></div>`; return; }
     V.tasks = cleanTasks(V.tasks);

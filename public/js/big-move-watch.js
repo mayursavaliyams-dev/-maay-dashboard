@@ -55,6 +55,18 @@
     return '<span class="sd ' + (side === 'CALL' ? 'up' : 'dn') + '">' + side + '</span> <span class="tag dim" title="Information only — not a trade signal">INFO_ONLY</span>';
   }
   function quadHtml(q) { var d = QUAD[q]; return d ? '<span class="' + d[1] + '">' + d[0] + '</span>' : '<span class="muted">—</span>'; }
+  function missingHtml(reason) { return '<span class="muted sm" title="' + esc(reason) + '">ડેટા મળ્યો નથી</span>'; }
+  function volumeHtml(r) { return isNum(r.volRatio) ? f1(r.volRatio) : (r.volRatioWhy ? missingHtml('વોલ્યુમ સરખાવવા માટેનો આધાર નથી · ' + r.volRatioWhy) : '—'); }
+  function oiHtml(r) {
+    var out = r.oiQuadrant == null && r.oiQuadrantWhy
+      ? missingHtml('એક જ futures contractના ભાવ અને OI જોઈએ · ' + r.oiQuadrantWhy) : quadHtml(r.oiQuadrant);
+    if (Object.prototype.hasOwnProperty.call(r, 'optionOiChgPct')) {
+      out += '<div class="muted sm" title="ATM CE+PE aggregate; contract/baseline identity unverified here. This is not futures buildup or evidence of option buying/writing.">Options ΔOI: ' // contract-ok: aggregate label, not a contract name
+        + (isNum(r.optionOiChgPct) ? esc(f1(r.optionOiChgPct)) + '%' : 'ડેટા મળ્યો નથી') + ' · ATM CE+PE'
+        + '<br>coverage ચકાસવાનું બાકી</div>';
+    }
+    return out;
+  }
   function flag(v) { return v === true ? 'yes' : v === false ? 'no' : '—'; }
   function reasonsHtml(list) {
     var a = Array.isArray(list) ? list.slice(0, 3) : [];
@@ -87,14 +99,14 @@
     if (!list.length) return '<div class="note">No stock in the answer.</div>';
     var h = '<table class="bt"><caption class="sr-only">Big Move Watch, ' + esc(sortNote(body)) + '</caption><thead><tr>'
       + '<th scope="col">#</th><th scope="col">Stock</th><th scope="col" class="num">Score ±</th><th scope="col">Side</th><th scope="col">Top reasons</th>'
-      + '<th scope="col" class="num">Vol ×</th><th scope="col" class="num">Deliv %</th><th scope="col">OI</th><th scope="col">NR7</th><th scope="col">Results</th>'
+      + '<th scope="col" class="num">Vol ×</th><th scope="col" class="num">Deliv %</th><th scope="col">Futures OI / Options ΔOI</th><th scope="col">NR7</th><th scope="col">Results</th>'
       + '<th scope="col">ATM contracts</th></tr></thead><tbody>';
     list.forEach(function (x, k) {
       var r = x.r;
       h += '<tr data-sym="' + esc(r.symbol) + '"><td class="num">' + (k + 1) + '</td><td><b>' + esc(dash(r.symbol)) + '</b>'
         + (r.atm && isNum(r.atm.strike) ? '<div class="muted sm nw">ATM ' + esc(r.atm.strike) + ' · ' + esc(dash(r.atm.expiry)) + '</div>' : '') + '</td>'
         + '<td class="num">' + scoreHtml(r.score) + '</td><td>' + sideHtml(r.side) + '</td><td>' + reasonsHtml(r.reasons) + '</td>'
-        + '<td class="num">' + f1(r.volRatio) + '</td><td class="num">' + f1(r.delivPct) + '</td><td>' + quadHtml(r.oiQuadrant) + '</td>'
+        + '<td class="num">' + volumeHtml(r) + '</td><td class="num">' + f1(r.delivPct) + '</td><td>' + oiHtml(r) + '</td>'
         + '<td>' + flag(r.nr7) + '</td><td>' + flag(r.resultsFlag) + '</td><td class="atm">' + atmHtml(r.atm, contract) + '</td></tr>';
     });
     return h + '</tbody></table>';
@@ -103,7 +115,7 @@
     return ranked(body).map(function (x, k) {
       var r = x.r;
       return '<article class="bc" data-sym="' + esc(r.symbol) + '"><div class="bh"><b class="num">' + (k + 1) + '.</b> <b>' + esc(dash(r.symbol)) + '</b> ' + scoreHtml(r.score) + ' ' + sideHtml(r.side) + '</div>'
-        + '<div class="kv"><span>Vol × <b class="num">' + f1(r.volRatio) + '</b></span><span>Deliv % <b class="num">' + f1(r.delivPct) + '</b></span><span>OI ' + quadHtml(r.oiQuadrant) + '</span>'
+        + '<div class="kv"><span>Vol × <b class="num">' + volumeHtml(r) + '</b></span><span>Deliv % <b class="num">' + f1(r.delivPct) + '</b></span><span>Futures OI ' + oiHtml(r) + '</span>'
         + '<span>NR7 <b>' + flag(r.nr7) + '</b></span><span>Results <b>' + flag(r.resultsFlag) + '</b></span></div>'
         + reasonsHtml(r.reasons) + '<div class="atm">' + atmHtml(r.atm, contract) + '</div></article>';
     }).join('');
@@ -155,7 +167,7 @@
 
   return {
     API: API, FIXTURE: FIXTURE, WAIT_TEXT: WAIT_TEXT, esc: esc, useFixture: useFixture, anyScore: anyScore, ranked: ranked,
-    scoreHtml: scoreHtml, sideHtml: sideHtml, quadHtml: quadHtml, reasonsHtml: reasonsHtml, legHtml: legHtml,
+    scoreHtml: scoreHtml, sideHtml: sideHtml, quadHtml: quadHtml, volumeHtml: volumeHtml, oiHtml: oiHtml, reasonsHtml: reasonsHtml, legHtml: legHtml,
     badges: badges, sortNote: sortNote, tableHtml: tableHtml, cardsHtml: cardsHtml, metaText: metaText,
     SIDE_FILTERS: SIDE_FILTERS, sideCounts: sideCounts, withSide: withSide, sideFilterHtml: sideFilterHtml, noSideNote: noSideNote
   };

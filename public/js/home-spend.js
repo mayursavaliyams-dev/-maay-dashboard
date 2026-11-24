@@ -21,9 +21,12 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var UNAVAILABLE = 'spend data unavailable';
-  var BUDGET = 4500;   // owner decision 11-Oct-2026; the backend's budgetInr wins when present
+  var BUDGET = 4500;   // reference denominator only; the owner is on a flat ₹499/mo AI plan (no per-use cap since 2026-11-03). The backend's budgetInr wins when present.
+  var FIXED_PLAN_NOTE = 'Fixed ₹499/mo AI plan — the ₹ shown is a reference (list-price estimate), not a bill or a cap. No per-use blocking.';
 
-  /* the backend level → pill class + wording (TEAM-PROTOCOL §5 / docs/241 guard table) */
+  /* the backend level → pill class + wording (TEAM-PROTOCOL §5 / docs/241 guard table).
+     Only rendered when the backend sent capEnabled:true (a metered instance); on the default
+     fixed-plan instance the card shows a neutral "no cap" state instead. */
   var LEVELS = {
     ok:  { cls: 'ok',   label: 'UNDER 70%', text: 'under 70% of the budget — all paid calls allowed' },
     '70': { cls: 'warn', label: '70% AMBER', text: '≥ 70% of the budget — calls allowed, P4 note written' },
@@ -69,9 +72,11 @@
   /** the backend state; unknown / null level → null (shown "—", never guessed from %) */
   function state(j) { var l = j && j.level != null ? String(j.level) : null; return l && LEVELS[l] ? { level: l, cls: LEVELS[l].cls, label: LEVELS[l].label, text: LEVELS[l].text } : null; }
 
-  /** pill HTML for the card header */
+  /** pill HTML for the card header. On the default fixed-plan instance (capEnabled:false) the pill is
+      neutral "FIXED ₹499/mo"; only a metered instance (capEnabled:true / absent) shows the 70/90/100 level. */
   function badge(j) {
     if (!j || j.ok === false) return '<span class="pill">UNAVAILABLE</span>';
+    if (j.capEnabled === false) return '<span class="pill ok" title="' + esc(FIXED_PLAN_NOTE) + '">FIXED ₹499/mo</span>';
     var s = state(j);
     return s ? '<span class="pill ' + s.cls + '" title="' + esc(s.text) + '">' + esc(s.label) + '</span>' : '<span class="pill" title="backend sent no level">—</span>';
   }
@@ -81,6 +86,21 @@
     if (!j || j.ok === false) {
       var why = j && j.error ? String(j.error) : 'GET /api/api-spend did not answer';
       return '<div class="mu" title="' + esc(why) + '">' + esc(UNAVAILABLE) + '</div>';
+    }
+    /* Fixed-plan card (default): show today / month-to-date / call counts as a REFERENCE, with a clear
+       "no per-use cap" note — NOT the 70/90/100 blocking meter that a metered instance would show. */
+    if (j.capEnabled === false) {
+      var calls2 = function (v) { return num(v) == null ? '—' : String(Number(v)); };
+      var f2 = forecast(j, now);
+      var ref = '<div class="kv sp-kv">'
+        + '<span class="l">Today</span><span class="v big">' + esc(rs(j.todayInr)) + '</span>'
+        + '<span class="l">Month to date</span><span class="v"><b>' + esc(rs(j.monthInr)) + '</b></span>'
+        + '<span class="l">Month-end forecast</span><span class="v">' + esc(rs(f2.inr)) + '</span>'
+        + '</div>'
+        + '<div class="mu sp-s" title="list-price estimate × USDINR of the call day; the owner pays a flat ₹499/month, so this is reference, not a bill">'
+        + '₹ shown is a reference (list-price estimate) · calls today ' + esc(calls2(j.todayCalls)) + ', month ' + esc(calls2(j.monthCalls)) + '</div>'
+        + '<div class="mu sp-s">' + esc(FIXED_PLAN_NOTE) + '</div>';
+      return ref;
     }
     var b = num(j.budgetInr) || BUDGET, p = pctOf(j), f = forecast(j, now), s = state(j);
     var fp = f.inr == null ? null : (f.inr / b) * 100;

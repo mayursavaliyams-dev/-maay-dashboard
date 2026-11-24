@@ -136,14 +136,7 @@
     out.push(card('Index ladder', il ? (il.built ? n0(il.legs) + ' legs' : 'not built') : '—',
       esc(il ? (il.day || 'no day yet') + (!il.built && !il.reason ? ' · the server sent no reason' : '') + (il.expiry && Object.keys(il.expiry).length ? ' · expiry ' + Object.keys(il.expiry).map(function (k) { return k + ' ' + il.expiry[k]; }).join(', ') : '') + (il.reason ? ' · ' + il.reason : '') + (sb.indexRefused ? ' · ' + sb.indexRefused : '') : 'not reported'),
       il && !il.built ? 'warn' : ''));
-    var rc = ws.reconcile || null, u = rc && rc.underlyings, o = rc && rc.options;
-    var mm = (u && u.mismatch || 0) + (o && o.mismatch || 0), bars = (u && u.bars || 0) + (o && o.bars || 0);
-    /* T124: a reconcile that checked 0 bars says "nothing checked", not "no mismatch" */
-    out.push(card('Reconcile', rc && (u || (o && o.bars)) ? (mm ? mm + ' mismatch' : bars ? 'no mismatch' : 'nothing checked' + (u && ist(u.at) ? ' (ran ' + ist(u.at) + ')' : '')) : 'not run yet',
-      esc(rc ? 'underlyings ' + (u ? n0(u.bars) + ' bars: ' + n0(u.match) + ' match / ' + n0(u.mismatch) + ' mismatch / ' + n0(u.unverifiable) + ' unverifiable' : '—')
-        + ' · options ' + (o ? n0(o.contracts) + ' contracts, ' + n0(o.bars) + ' bars: ' + n0(o.match) + ' / ' + n0(o.mismatch) + ' / ' + n0(o.unverifiable) : '—')
-        + ' · index ' + n0(rc.indexDone) + ' done, ' + n0(rc.indexFailed) + ' failed' : 'after 15:35'),
-      mm ? 'bad' : ''));
+    /* 2026-11-12: owner removed the Reconcile field (1146955 mismatch display was alarming, not informative). */
     return '<div class="eml-panel">' + out.join('') + '</div>';
   }
 

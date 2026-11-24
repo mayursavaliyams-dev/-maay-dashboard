@@ -16,8 +16,8 @@ label{color:var(--mute);font-size:12px}
 select,input[type=text],input:not([type]){height:28px}
 select,input{background:var(--nr-bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 #health{margin-left:auto;color:var(--mute);font-size:12px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0}
-@media(max-width:1000px){main{grid-template-columns:1fr}#detail{border-left:none;border-top:1px solid var(--line)}}
+main{display:block;padding:10px 14px}
+@media(max-width:1000px){main{padding:8px 10px}}
 .wrap{overflow:auto}
 table{width:100%;border-collapse:collapse}
 th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -40,6 +40,7 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 <body>
 <header>
   <h1>NEWS RADAR</h1><span class="badge">INFO_ONLY – estimate</span>
+  <button id="srBtn" style="background:var(--hi);color:#000;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:700;font-size:12px">Stock Report</button>
   <label>Min score <select id="minScore"><option>1</option><option>4</option><option selected>6</option><option>8</option></select></label>
   <label>Side <select id="side"><option value="">All</option><option>CALL</option><option>PUT</option><option>WAIT</option></select></label>
   <label>Window <select id="since"><option value="1">1h</option><option value="6" selected>6h</option><option value="24">24h</option></select></label>
@@ -47,12 +48,15 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
   <label><input type="checkbox" id="mkt"> Show market (no symbol)</label>
   <span id="health">loading…</span>
 </header>
-<main>
+  <main>
+  <div id="srPanel" style="display:none;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--nr-panel)"><h2 id="srT" style="margin:0 0 6px;font-size:15px">Stock Report</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="mute" id="srMeta" style="font-size:11px"></span><button id="srPrint" style="background:var(--hi);color:#000;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:700;font-size:11px">Print / PDF</button><button id="srClose" style="background:transparent;color:var(--mute);border:1px solid var(--line);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px">Close</button></div><div id="srKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:10px 0"></div><div id="srBody"></div></div>
   <div class="wrap"><table>
     <thead><tr><th>Published (IST)</th><th>Fresh</th><th>Symbol</th><th>Score</th><th>+/−</th><th>Side</th><th>Headline</th><th>Sources</th><th>Keywords</th></tr></thead>
     <tbody id="rows"><tr><td colspan="9" class="mute">loading…</td></tr></tbody>
   </table></div>
-  <aside id="detail"><h2>Symbol detail</h2><div class="mute">Click a row to see all news for that symbol (last 48h).</div></aside>
+  <aside id="detail" style="display:none"><h2 id="detT">Symbol detail</h2><div class="mute" id="detMeta"></div><div id="detBody"></div></aside>
+  <style>@media print{body{background:#fff!important;color:#111!important;font-family:Arial,sans-serif}header,.badge,#srBtn,#minScore,#side,#since,#q,#mkt,#health{display:none!important}#srPanel{border:none!important;padding:0!important;background:#fff!important}main{padding:0!important}#srKpis{grid-template-columns:repeat(3,1fr)!important;gap:3px!important;margin:6px 0!important}#srKpis>div{border:1px solid #aaa!important;border-radius:3px!important;background:#fff!important;padding:5px!important}#srKpis b{font-size:11pt!important}#srKpis div div{font-size:6.5pt!important;color:#333!important}#srBody{max-height:none!important}#srBody>div{border-bottom:1px solid #ccc!important;padding:6px 0!important;break-inside:avoid}#srBody a{color:#111!important;text-decoration:none!important}.sc{font-size:9pt!important}.kw{font-size:6.5pt!important;color:#333!important}}@page{size:A4;margin:12mm}}</style>
+  <aside id="srPanel" style="display:none;border-left:1px solid var(--line);padding:12px 14px;min-height:60vh;align-self:start"><h2 id="srT">Stock Report</h2><div style="display:flex;gap:8px;margin:8px 0"><button id="srPrint" style="background:var(--hi);color:#000;border:none;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:700">Print / PDF</button><button id="srClose" style="background:transparent;color:var(--mute);border:1px solid var(--line);padding:6px 10px;border-radius:6px;cursor:pointer">Close</button></div><div class="mute" id="srMeta"></div><div id="srKpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0"></div><div id="srBody"></div></aside>
 </main>
 <script>
 window.NEWS_API='/api/fno-news';
@@ -85,13 +89,61 @@ async function load(){
 $('rows').addEventListener('click',async e=>{
   const tr=e.target.closest('tr[data-s]');if(!tr||e.target.closest('a'))return;
   const s=tr.dataset.s;if(s==='MARKET')return;
-  const j=await (await fetch(NEWS_API+'?sinceH=48&symbol='+encodeURIComponent(s))).json();
-  $('detail').innerHTML=`<h2>${esc(s)} <span class="mute">(${j.items.length} in 48h)</span></h2>`+
-    (window.openBroker?`<div><a href="#" onclick="openBroker('${esc(s)}');return false">↗ Broker</a></div>`:'')+
-    j.items.map(x=>`<div class="n"><span class="sc ${scCls(x.score)}">${x.score}</span> ${dir(x.direction)} <span class="${x.side}">${x.side}</span> <span class="mute">${istD(x.publishedAt||x.firstSeenAt)}</span><br>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</div>`).join('');
+  try{
+    const j=await (await fetch(NEWS_API+'?sinceH=48&symbol='+encodeURIComponent(s))).json();
+    const items=j.items||[];
+    if(!items.length){alert(s+' માટે news મળ્યો નથી');return}
+    const cats={},scores=[],bySide={CALL:0,PUT:0,WAIT:0};
+    items.forEach(x=>{(x.matchedKeywords||[]).forEach(k=>cats[k]=(cats[k]||0)+1);if(isFinite(x.score))scores.push(x.score);if(x.side)bySide[x.side]=(bySide[x.side]||0)+1});
+    const max=scores.length?Math.max(...scores):'—',avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10:'—';
+    const latest=items[0]?.publishedAt?istD(items[0].publishedAt):'—',oldest=items[items.length-1]?.publishedAt?istD(items[items.length-1].publishedAt):'—';
+    const sideBreak=Object.entries(bySide).filter(([,v])=>v>0).map(([k,v])=>k+': '+v).join(' · ')||'—';
+    $('srT').textContent=s+' News Report';$('srMeta').textContent='બનાવ્યું: '+istD(Date.now())+' IST · 48h · '+items.length+' stories · Side: '+sideBreak;
+    $('srKpis').innerHTML=['<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Total</div><b>'+items.length+'</b></div>',
+      '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Side</div><b style="font-size:10px">'+sideBreak+'</b></div>',
+      '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Max score</div><b>'+max+'</b></div>',
+      '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Avg score</div><b>'+avg+'</b></div>',
+      '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Latest</div><b style="font-size:10px">'+latest+'</b></div>',
+      '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Oldest</div><b style="font-size:10px">'+oldest+'</b></div>',
+      '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Top keywords</div><b style="font-size:9px">'+(Object.keys(cats).slice(0,6).map(k=>k+'('+cats[k]+')').join(', ')||'—')+'</b></div>'
+    ].join('');
+    $('srBody').innerHTML=items.map(x=>'<div style="border-bottom:1px solid var(--line);padding:10px 0"><div style="display:flex;gap:6px;align-items:center;margin-bottom:4px;flex-wrap:wrap"><span class="sc '+scCls(x.score)+'">'+x.score+'</span> '+dir(x.direction)+' <span class="'+x.side+'" style="font-weight:700">'+x.side+'</span> <span class="mute" style="font-size:11px">'+istD(x.publishedAt||x.firstSeenAt)+'</span>'+(x.sources?.length?' <span class="mute">· '+x.sources.length+' src</span>':'')+'</div><div style="font-size:13px;font-weight:600;line-height:1.4;margin-bottom:4px">'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener" style="color:var(--link)">'+esc(x.title)+'</a>':esc(x.title))+'</div><div class="kw">'+(x.matchedKeywords||[]).map(esc).join(', ')||'—'+(x.description?' · <span style="color:var(--mute)">'+esc(x.description.slice(0,120))+'</span>':'')+'</div></div>').join('');
+    $('srPanel').style.display='';$('srPanel').scrollIntoView({behavior:'smooth',block:'start'});document.title=s+' News Report';
+  }catch(e){alert('ડેટા મળ્યો નથી: '+e.message)}
 });
+$('srBtn').addEventListener('click',function(){
+  const q=$('q').value.trim().toUpperCase();
+  if(!q){alert('Symbol લખો');return}
+  (async()=>{
+    try{
+      const j=await (await fetch(NEWS_API+'?sinceH=48&symbol='+encodeURIComponent(q))).json();
+      const items=j.items||[];
+      if(!items.length){alert(q+' માટે news મળ્યો નથી');return}
+      const cats={},scores=[],bySide={CALL:0,PUT:0,WAIT:0};
+      items.forEach(x=>{(x.matchedKeywords||[]).forEach(k=>cats[k]=(cats[k]||0)+1);if(isFinite(x.score))scores.push(x.score);if(x.side)bySide[x.side]=(bySide[x.side]||0)+1});
+      const max=scores.length?Math.max(...scores):'—',avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10:'—';
+      const latest=items[0]?.publishedAt?istD(items[0].publishedAt):'—',oldest=items[items.length-1]?.publishedAt?istD(items[items.length-1].publishedAt):'—';
+      const sideBreak=Object.entries(bySide).filter(([,v])=>v>0).map(([k,v])=>k+': '+v).join(' · ')||'—';
+      $('srT').textContent=q+' News Report';$('srMeta').textContent='બનાવ્યું: '+istD(Date.now())+' IST · 48h · '+items.length+' stories';
+      $('srKpis').innerHTML=['<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Total stories</div><b>'+items.length+'</b></div>',
+        '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Side</div><b style="font-size:10px">'+sideBreak+'</b></div>',
+        '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Max score</div><b>'+max+'</b></div>',
+        '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Avg score</div><b>'+avg+'</b></div>',
+        '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Latest</div><b style="font-size:10px">'+latest+'</b></div>',
+        '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Oldest</div><b style="font-size:10px">'+oldest+'</b></div>',
+        '<div style="background:var(--nr-panel);border:1px solid var(--line);border-radius:6px;padding:8px"><div style="color:var(--mute);font-size:10px">Top keywords</div><b style="font-size:9px">'+(Object.keys(cats).slice(0,6).map(k=>k+'('+cats[k]+')').join(', ')||'—')+'</b></div>'
+      ].join('');
+      $('srBody').innerHTML=items.map(x=>'<div style="border-bottom:1px solid var(--line);padding:8px 0"><div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><span class="sc '+scCls(x.score)+'">'+x.score+'</span> '+dir(x.direction)+' <span class="'+x.side+'" style="font-weight:700">'+x.side+'</span> <span class="mute" style="font-size:11px">'+istD(x.publishedAt||x.firstSeenAt)+'</span></div><div style="font-weight:600;margin-bottom:3px">'+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>':esc(x.title))+'</div><div class="kw">'+(x.matchedKeywords||[]).map(esc).join(', ')||'—'+(x.sources?.length?' · '+x.sources.length+' src':'')+'</div></div>').join('');
+      $('srPanel').style.display='';$('srPanel').scrollIntoView({behavior:'smooth',block:'start'});document.title=q+' News Report';
+    }catch(e){alert('ડેટા મળ્યો નથી: '+e.message)}
+  })();
+});
+$('srPrint').addEventListener('click',function(){var sym=($('q').value||'STOCK').toUpperCase();document.title=sym+'_News_Report_'+new Date().toISOString().slice(0,10);window.print();setTimeout(function(){document.title='News Radar'},1000)});
+$('srClose').addEventListener('click',function(){$('srPanel').style.display='none';document.title='News Radar'});
+function isFinite(n){return typeof n==='number'&&Number.isFinite(n)}
 ['minScore','side','since','mkt'].forEach(id=>$(id).addEventListener('change',load));$('q').addEventListener('input',load);
 load();setInterval(load,60000);
 </script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

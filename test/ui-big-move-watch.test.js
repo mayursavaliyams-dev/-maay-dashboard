@@ -79,6 +79,18 @@ console.log('ui-big-move-watch (T255 part 3: no invented score, sort rules, null
 
 // ── side filter (owner 2026-11-05): All / UP side (CALL) / DOWN side (PUT) ──
 {
+  const partial = clone(F); Object.assign(partial.rows[0], { volRatio:null, volRatioWhy:'NO_COMPARABLE_VOLUME_BASELINE', oiQuadrant:null, oiQuadrantWhy:'NO_SAME_CONTRACT_FUTURES_PRICE_OI', optionOiChgPct:0 });
+  const h = B.tableHtml(partial, null), c = B.cardsHtml(partial, null);
+  ok(/ડેટા મળ્યો નથી/.test(h) && /ડેટા મળ્યો નથી/.test(c), 'table and mobile card explain missing volume/futures data in Gujarati');
+  ok(/Options ΔOI: 0\.0% · ATM CE\+PE/.test(h) && /coverage ચકાસવાનું બાકી/.test(h), 'genuine zero option change stays zero; aggregate and incomplete coverage are explicit');
+  ok(!/Long build|Long unwind|Short build|Short cover/.test(h), 'options aggregate receives no futures quadrant');
+  ok(B.volumeHtml({volRatio:2.4,volRatioWhy:'old missing reason'}) === '2.4', 'known volume remains visible even if old missing metadata exists');
+  ok((h.match(/<th scope=/g) || []).length === 11 && (h.match(/<td[ >]/g) || []).length === 11, 'new inline option metric preserves column alignment');
+  ok(!B.volumeHtml({volRatio:null,volRatioWhy:'<img src=x>'}).includes('<img'), 'missing reasons are escaped');
+}
+
+// ── side filter (owner 2026-11-05): All / UP side (CALL) / DOWN side (PUT) ──
+{
   const body = clone(F);
   body.rows = [mk({ symbol: 'A', side: 'CALL' }), mk({ symbol: 'B', side: 'PUT' }), mk({ symbol: 'C', side: 'CALL' }), mk({ symbol: 'D', side: null })];
   ok(JSON.stringify(B.sideCounts(body)) === JSON.stringify({ total: 4, call: 2, put: 1 }), 'sideCounts from the rows as sent; a null side counts under "All" only');

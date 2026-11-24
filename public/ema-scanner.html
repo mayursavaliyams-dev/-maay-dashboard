@@ -257,8 +257,10 @@
   function symCell(sym, kind) {
     const idx = isIdx(sym, kind);
     return (idx ? ln(LK.chart(sym), `<b>${esc(sym)}</b>`, `Open the ${sym} chart`) : ln(LK.stock(sym), `<b>${esc(sym)}</b>`, `Open ${sym} in Stock View`))
-      + (idx ? '' : ln(LK.chart(sym), '📈', `${sym} chart`, 'ic')) + ln(LK.chain(sym), '⛓', `${sym} option chain`, 'ic');
+      + (idx ? '' : ln(LK.chart(sym), '📈', `${sym} chart`, 'ic')) + ln(LK.chain(sym), '⛓', `${sym} option chain`, 'ic') + cpBtn(sym, 'stock name');
   }
+  /* owner 2026-11-13: Copy buttons for the stock and the option, outside the links (contract-name.js copies + toasts) */
+  const cpBtn = (text, what) => (text ? `<button type="button" class="ag-ctr-copy" aria-label="Copy ${esc(what)}" title="Copy: ${esc(text)}" data-copy="${esc(text)}"></button>` : '');
   /* a contract link: text shown, the contract's chart behind it */
   const optLink = (sym, type, expiry, strike, html) => (strike === null || strike === undefined || !isFinite(strike)) ? html
     : ln(LK.opt(sym, type, expiry, strike), html, `Open the ${ctrT(sym, type, expiry, strike)} chart`);
@@ -383,7 +385,7 @@
       const why = p.why && p.why.length ? ` <span class="muted">${esc(p.why.join('; '))}</span>` : '';
       return `<tr class="${!L && fresh.has(c.symbol + c.tf + c.barT) ? 'new' : ''}"><td>${ln(LK.cross(c), hm(c.barEnd), `Open the ${c.tf}m chart at this cross candle${c.id ? ' — ' + c.id : ''}`)}${c.late ? ` <small class="warn" title="decided ${c.barsSinceCross} closed bar(s) after the cross bar${c.catchUp ? ', after a restart' : ''}">late</small>` : ''}</td><td>${symCell(c.symbol, c.kind)}</td><td>${c.tf}m</td><td><span class="side ${c.leg}" data-side="${c.cross}" title="Click: show only EMA ${c.cross === 'UP' ? 'Up' : 'Down'}">${c.cross === 'UP' ? '▲ Up' : '▼ Down'} · ${c.leg}</span></td>
         <td><span class="st ${c.state}">${c.state}</span></td><td class="n">${f(c.score, 0)}</td><td class="n">${f(c.close)}</td>
-        <td class="n ${c.leg}">${(isFinite(p.strike) && p.strike !== null ? optLink(c.symbol, c.leg, p.expiry, p.strike, ctrH(c.symbol, c.leg, p.expiry, p.strike, false)) : '—')}</td><td>${esc(p.expiry || '—')}</td><td class="n">${f(p.bid)} / ${f(p.ask)}</td><td class="n">${optLink(c.symbol, c.leg, p.expiry, p.strike, f(p.ltp))}</td>
+        <td class="n ${c.leg}">${(isFinite(p.strike) && p.strike !== null ? optLink(c.symbol, c.leg, p.expiry, p.strike, ctrH(c.symbol, c.leg, p.expiry, p.strike, false)) + cpBtn(ctrT(c.symbol, c.leg, p.expiry, p.strike), 'option name') : '—')}</td><td>${esc(p.expiry || '—')}</td><td class="n">${f(p.bid)} / ${f(p.ask)}</td><td class="n">${optLink(c.symbol, c.leg, p.expiry, p.strike, f(p.ltp))}</td>
         <td class="n">${f(p.lot, 0)}</td><td class="n">${rs(z.oneLot)}</td><td class="n">${f(p.liquidity && p.liquidity.spreadPct)}</td>
         <td>${esc(p.status || (c.state === 'ELIGIBLE' ? '…' : '—'))}${why}</td><td>${gates || '<span class="muted">—</span>'}</td></tr>`;
     }).join('') || `<tr><td colspan="16" class="muted">${L ? `No cross matches in the last session${s.warmup.running ? ' (history still loading — warm-up running)' : ''}.` : `No cross yet${s.warmup.running ? ' (warm-up running)' : ''}.`}</td></tr>`;
@@ -519,7 +521,7 @@
       <span class="pick CE" data-ok="${oKind}" data-ot="${t}" data-os="UP">▲ ${cnt(L, t, 'UP')}</span> <span class="pick PE" data-ok="${oKind}" data-ot="${t}" data-os="DOWN">▼ ${cnt(L, t, 'DOWN')}</span></div></div>`).join('');
     const isNew = (e) => freshKeys instanceof Set && freshKeys.has(e.k || `${e.symbol}:${e.type}:${e.strike}:${e.tf}:${e.barT}`);
     const list = L.filter((e) => (!$('oTf').value || String(e.tf) === $('oTf').value) && (!oType || e.type === oType) && (!oSide || e.cross === oSide) && (!$('oThin').checked || !e.thin)).slice().reverse();
-    $('orows').innerHTML = list.map((e) => `<tr class="${isNew(e) ? 'new' : ''}"><td>${hm(e.barEnd)}</td><td>${symCell(e.symbol, e.kind)}${kindOf(e) === 'index' ? ' <small class="muted">index</small>' : ''}</td><td class="${e.type}">${optLink(e.symbol, e.type, e.expiry, e.strike, ctrH(e.symbol, e.type, e.expiry, e.strike, false))}${e.moneyness && e.moneyness !== 'ATM' ? ` <small class="warn">${esc(e.moneyness)}</small>` : ' <small class="muted">ATM</small>'}</td><td>${esc(e.expiry)}</td><td>${e.tf}m</td>
+    $('orows').innerHTML = list.map((e) => `<tr class="${isNew(e) ? 'new' : ''}"><td>${hm(e.barEnd)}</td><td>${symCell(e.symbol, e.kind)}${kindOf(e) === 'index' ? ' <small class="muted">index</small>' : ''}</td><td class="${e.type}">${optLink(e.symbol, e.type, e.expiry, e.strike, ctrH(e.symbol, e.type, e.expiry, e.strike, false))}${isFinite(e.strike) && e.strike !== null ? cpBtn(ctrT(e.symbol, e.type, e.expiry, e.strike), 'option name') : ''}${e.moneyness && e.moneyness !== 'ATM' ? ` <small class="warn">${esc(e.moneyness)}</small>` : ' <small class="muted">ATM</small>'}</td><td>${esc(e.expiry)}</td><td>${e.tf}m</td>
       <td><span class="side ${e.cross === 'UP' ? 'CE' : 'PE'}" data-oside="${e.cross}">${e.cross === 'UP' ? '▲ Up' : '▼ Down'}</span></td><td class="n">${f(e.close)}</td><td class="n">${f(e.emaFast)} / ${f(e.emaSlow)}</td>
       <td class="n">${f(e.lot, 0)}</td><td class="n">${rs(e.lot ? e.close * e.lot : null)}</td><td>${e.thin ? `<span class="warn">thin (${e.todayBars}/${e.expectedBars} bars)</span>` : ''}</td></tr>`).join('')
       || `<tr><td colspan="11" class="muted">${last ? 'No option-chart cross in the last session (or the CE/PE legs are still warming up after the stocks).' : 'No option-chart cross yet (the CE/PE legs warm up after the stocks).'}</td></tr>`;

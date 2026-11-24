@@ -14,7 +14,7 @@
 </head>
 <body><main>
   <div class="report-head"><h1 id="reportTitle">All Stock News Report</h1><p id="reportMeta">રિપોર્ટ તૈયાર થાય છે…</p><p>માત્ર NSE F&amp;O stocks · જાહેર official અને media sources · આ report trading signal નથી.</p></div>
-  <header class="page-head"><div><h1>All Stock News</h1><div class="sub">Screener-style stock summary · Court, Fraud, CEO/Management, Employee/Labour અને ઓછી coverageવાળી મોટી news</div></div><div class="page-actions"><button id="printPdf" class="primary" type="button">PDF બનાવો / Print</button></div></header>
+  <header class="page-head"><div><h1>All Stock News</h1><div class="sub">Screener-style stock summary · Court, Fraud, CEO/Management, Employee/Labour અને ઓછી coverageવાળી મોટી news</div></div><div class="page-actions"><button id="stockReportBtn" class="primary" type="button">Stock Report</button><button id="printPdf" type="button">Print / PDF</button></div></header>
   <div class="notice"><b>LOW SPREAD</b> = botના collectorsને material news માત્ર 1 independent sourceમાં મળી. તેનો અર્થ news છુપાવવામાં આવી છે, સાચી છે, અથવા ભાવ કઈ દિશામાં જશે એવો નથી.</div>
   <div id="coverage" class="sub">Source coverage લોડ થઈ રહ્યું છે…</div>
   <section class="kpis">
@@ -30,8 +30,9 @@
     <input id="search" placeholder="Headlineમાં શોધો"><button id="refresh" type="button">Refresh</button><span id="state">Loading…</span>
   </section>
   <section class="panel"><div class="panel-head"><h2>Stock-wise summary</h2><span>Stock પર click કરો એટલે તેની વિગત ખુલશે</span></div><div class="table-wrap"><table class="summary-table" id="summaryTable"><thead><tr><th>Stock</th><th>News</th><th>Official</th><th>Low spread</th><th>Court</th><th>Fraud</th><th>CEO</th><th>Employee</th><th>Max score</th><th>છેલ્લી news</th></tr></thead><tbody id="summaryRows"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody></table></div></section>
-  <section class="panel print-break"><div class="panel-head"><h2>વિગતવાર સમાચાર</h2><span>સ્થિતિ, coverage અને source link સાથે</span></div><div class="table-wrap detail-wrap"><table class="detail-table" id="newsTable"><thead><tr><th>સમય (IST)</th><th>Stock</th><th>વિભાગ</th><th>સમાચાર + સ્થિતિ</th><th>Coverage + Sources</th><th>Material score</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></section>
-  <p class="sub">Material score માત્ર prioritisation માટે છે; prediction probability કે CALL/PUT signal નથી. “ડેટા મળ્યો નથી” હોય તો source coverage અધૂરી માનવી.</p>
+  <section class=”panel print-break”><div class=”panel-head”><h2>વિગતવાર સમાચાર</h2><span>સ્થિતિ, coverage અને source link સાથે</span></div><div class=”table-wrap detail-wrap”><table class=”detail-table” id=”newsTable”><thead><tr><th>સમય (IST)</th><th>Stock</th><th>વિભાગ</th><th>સમાચાર + સ્થિતિ</th><th>Coverage + Sources</th><th>Material score</th></tr></thead><tbody id=”rows”><tr><td colspan=”6” class=”empty”>Loading…</td></tr></tbody></table></div></section>
+  <section class=”panel print-break” id=”stockReportPanel” style=”display:none”><div class=”panel-head”><h2 id=”srTitle”>Stock Report</h2><span id=”srMeta”></span><button id=”srPrintBtn” class=”primary” type=”button” style=”float:right”>Print / PDF</button></div><div class=”kpis” id=”srKpis”></div><div class=”table-wrap detail-wrap”><table class=”detail-table” id=”srTable”><thead><tr><th>સમય (IST)</th><th>વિભાગ</th><th>સમાચાર</th><th>સ્થિતિ</th><th>Coverage</th><th>Score</th></tr></thead><tbody id=”srRows”><tr><td colspan=”6” class=”empty”>Select a stock and click Stock Report</td></tr></tbody></table></div></section>
+  <p class=”sub”>Material score માત્ર prioritisation માટે છે; prediction probability કે CALL/PUT signal નથી. “ડેટા મળ્યો નથી” હોય તો source coverage અધૂરી માનવી.</p>
   <script src="/js/ui-kit.js?v=20261013f"></script><script src="/js/all-stock-news.js?v=20261019b"></script><script src="/js/rail.js"></script>
   <script>
   (function(){'use strict';var $=function(id){return document.getElementById(id)},last=null,baseTitle=document.title;
@@ -43,7 +44,50 @@
     async function load(){var b=$('refresh');b.disabled=true;$('state').className='';$('state').textContent='Loading…';try{var r=await fetch('/api/all-stock-news?'+q(),{cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));last=d;$('symbols').innerHTML=(d.symbols||[]).map(function(x){return '<option value="'+AllStockNewsUI.esc(x)+'">'}).join('');filter();$('state').textContent=AllStockNewsUI.fmtTime(d.at)+' · '+d.hours+'h coverage'}catch(e){last={rows:[],stockSummaries:[],hours:Number(val('hours'))||168,counts:{},coverage:null};$('rows').innerHTML='<tr><td colspan="6" class="empty error">ડેટા મળ્યો નથી · '+AllStockNewsUI.esc(e.message)+'</td></tr>';$('summaryRows').innerHTML='<tr><td colspan="10" class="empty error">ડેટા મળ્યો નથી</td></tr>';$('state').className='error';$('state').textContent='Unavailable';metrics(last,[],[])}finally{b.disabled=false}}
     $('summaryRows').addEventListener('click',function(e){var b=e.target.closest('[data-stock]');if(!b)return;$('symbol').value=b.getAttribute('data-stock');load();window.scrollTo({top:0,behavior:'smooth'})});
     $('printPdf').addEventListener('click',function(){var sym=val('symbol').toUpperCase()||'ALL',stamp=new Date().toISOString().slice(0,10);document.title='All-Stock-News_'+sym+'_'+stamp;window.print();setTimeout(function(){document.title=baseTitle},1000)});
-    ['hours','category','spread'].forEach(function(id){$(id).addEventListener('change',load)});$('symbol').addEventListener('change',load);$('search').addEventListener('input',filter);$('refresh').addEventListener('click',load);load();
+    ['hours','category','spread'].forEach(function(id){$(id).addEventListener('change',load)});$('symbol').addEventListener('change',load);$('search').addEventListener('input',filter);$('refresh').addEventListener('click',load);
+    $('stockReportBtn').addEventListener('click',function(){
+      var sym=val('symbol').toUpperCase();
+      if(!sym){alert('Stock symbol લખો');return}
+      var rows=(last.rows||[]).filter(function(r){return (r.symbols||[]).indexOf(sym)>=0});
+      if(!rows.length){alert(sym+' માટે news મળ્યો નથી');return}
+      var cats={},official=0,low=0,scores=[],bySide={CALL:0,PUT:0,WAIT:0};
+      rows.forEach(function(r){
+        (r.categories||[]).forEach(function(c){cats[c]=(cats[c]||0)+1});
+        if(r.official)official++;
+        if(r.spread==='LOW_SPREAD')low++;
+        if(isNum(r.impactScore))scores.push(r.impactScore);
+        var side=r.side||(r.impactScore&&r.impactScore>=8?'PUT':r.impactScore&&r.impactScore>=6?'CALL':'WAIT');
+        bySide[side]=(bySide[side]||0)+1;
+      });
+      var maxScore=scores.length?Math.max.apply(null,scores):'—';
+      var avgScore=scores.length?Math.round(scores.reduce(function(a,b){return a+b},0)/scores.length*10)/10:'—';
+      var latest=rows[0]&&rows[0].publishedAt?AllStockNewsUI.fmtTime(rows[0].publishedAt):'—';
+      var oldest=rows[rows.length-1]&&rows[rows.length-1].publishedAt?AllStockNewsUI.fmtTime(rows[rows.length-1].publishedAt):'—';
+      var sideBreak=Object.keys(bySide).filter(function(k){return bySide[k]>0}).map(function(k){return k+': '+bySide[k]}).join(' · ')||'—';
+      $('srTitle').textContent=sym+' News Report';
+      $('srMeta').textContent='બનાવ્યું: '+AllStockNewsUI.fmtTime(new Date().toISOString())+' IST · '+val('hours')+'h · '+rows.length+' stories · Side: '+sideBreak;
+      var kpisHtml='<div class="kpi"><span>Total stories</span><b>'+rows.length+'</b></div>';
+      kpisHtml+='<div class="kpi"><span>Official</span><b>'+official+'</b></div>';
+      kpisHtml+='<div class="kpi"><span>Low spread</span><b>'+low+'</b></div>';
+      kpisHtml+='<div class="kpi"><span>Max score</span><b>'+(isNum(maxScore)?Math.round(maxScore):maxScore)+'</b></div>';
+      kpisHtml+='<div class="kpi"><span>Avg score</span><b>'+avgScore+'</b></div>';
+      kpisHtml+='<div class="kpi"><span>Latest (IST)</span><b style="font-size:0.65rem">'+latest+'</b></div>';
+      kpisHtml+='<div class="kpi"><span>Oldest (IST)</span><b style="font-size:0.65rem">'+oldest+'</b></div>';
+      $('srKpis').innerHTML=kpisHtml;
+      $('srRows').innerHTML=rows.map(function(r){
+        var t=r.publishedAt?new Date(r.publishedAt).toISOString().slice(0,19).replace('T',' ')+' IST':(r.capturedAt?new Date(r.capturedAt).toISOString().slice(0,19).replace('T',' ')+' IST':'—');
+        var cat=(r.categories||[]).map(function(c){return '<span class="tag cat-'+c+'">'+c.replace(/_/g,' ')+'</span>'}).join(' ');
+        var status=r.verification==='OFFICIAL'?'<span class="tag" style="background:#059669;color:#fff">OFFICIAL</span>':(r.verification==='MEDIA'?'<span class="tag" style="background:#2563eb;color:#fff">MEDIA</span>':'—');
+        var cov=r.spread==='LOW_SPREAD'?'<span class="tag low">LOW SPREAD</span>':(r.spread==='MULTI_SOURCE'?'<span class="tag multi">'+((r.sources||[]).length)+' sources</span>':'<span class="tag">1 source</span>');
+        var srcs=(r.sources||[]).map(function(s){return '<a href="'+AllStockNewsUI.esc(s.url||'#')+'" target="_blank">'+AllStockNewsUI.esc(s.name||s.host||'')+'</a>'}).join(' · ');
+        return '<tr><td class="time">'+t+'</td><td>'+cat+'</td><td><div class="headline">'+AllStockNewsUI.esc(r.title||'')+'</div><div class="sources">'+AllStockNewsUI.esc(r.sourceName||'')+(r.lagMin?' · '+r.lagMin+'min late':'')+'</div></td><td>'+status+'</td><td>'+cov+'<div class="sources">'+srcs+'</div></td><td><b>'+(isNum(r.impactScore)?Math.round(r.impactScore):'—')+'</b></td></tr>';
+      }).join('');
+      $('stockReportPanel').style.display='';
+      $('stockReportPanel').scrollIntoView({behavior:'smooth',block:'start'});
+      document.title=sym+' News Report';
+    });
+    $('srPrintBtn').addEventListener('click',function(){var sym=val('symbol').toUpperCase()||'STOCK';document.title=sym+'_News_Report_'+new Date().toISOString().slice(0,10);window.print();setTimeout(function(){document.title=baseTitle},1000)});
+    load();
   })();
   </script>
 </main></body></html>

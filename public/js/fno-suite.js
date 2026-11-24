@@ -97,7 +97,7 @@
         + (src === 'fixture' ? ' <b class="pill pill-warn">SAMPLE</b> fixture shape, not a measurement' : ' — the scanner has not built a table yet (first finalized candles).') + '</div>';
     }
     var rows = screenRows(body, f);
-    var h = '<div class="fno-filter">'
+    var h = (src === 'fixture' ? '<div class="mu"><b class="pill pill-warn">SAMPLE</b> fixture shape, not a measurement</div>' : '') + '<div class="fno-filter">'
       + '<select id="fsSide"><option value="">side: all</option><option>CALL</option><option>PUT</option><option>WAIT</option></select>'
       + '<select id="fsKind"><option value="">kind: all</option><option value="stock">stock</option><option value="index">index</option></select>'
       + '<select id="fsSector"><option value="">sector: all</option>'
