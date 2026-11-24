@@ -96,3 +96,24 @@ test('summary with no tracked days → every row OFF with n 0 and null stats', (
   const P = fixture(); P.outDir = path.join(P.outDir, 'none');
   for (const r of T.summary(P)) { assert.strictEqual(r.label, 'OFF'); assert.strictEqual(r.live.d20.n, 0); assert.strictEqual(r.live.d5.winPct, null); assert.strictEqual(r.asOf, null); }
 });
+
+test('WORKING needs BOTH >= 20 live trading days AND n >= 30, PF >= 1.3, random >= 95, S3 PROMISING (ORDER-1715 b)', () => {
+  const mk = (nDays) => {
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'trkw-'));
+    for (let i = 0; i < nDays; i++) {
+      const day = new Date(Date.parse('2026-12-01T00:00:00Z') + i * 864e5).toISOString().slice(0, 10);
+      const trades = [{ pnlPct: 1, R: 1, option: null }, { pnlPct: 0.8, R: 0.8, option: null }, { pnlPct: -0.2, R: -0.2, option: null }];
+      const sims = Array.from({ length: 50 }, () => [-0.5, -0.4, 0.1]);
+      fs.writeFileSync(path.join(outDir, `${day}.json`), JSON.stringify({ day, builtAt: day + 'T10:10:00Z', strategies: { X: { trades, sims } } }));
+    }
+    return outDir;
+  };
+  const cfg = { trade: CFG, strategies: [{ id: 'X', description: 'x', s3Status: 'PROMISING' }] };
+  assert.strictEqual(T.MIN_LIVE_DAYS, 20);
+  const r19 = T.summary({ outDir: mk(19) }, cfg)[0];
+  assert.ok(r19.live.d20.n >= 30 && r19.live.d20.pfAfterCosts >= 1.3 && r19.live.d20.randomPct >= 95, JSON.stringify(r19.live.d20));
+  assert.strictEqual(r19.label, 'HOT-UNPROVEN', '19 live days → not WORKING even with n, PF and random met');
+  assert.match(r19.why, /≥ 20 live days \[19\]/);
+  assert.strictEqual(T.summary({ outDir: mk(20) }, cfg)[0].label, 'WORKING');
+  assert.strictEqual(T.summary({ outDir: mk(20) }, { ...cfg, strategies: [{ ...cfg.strategies[0], s3Status: 'NO EDGE' }] })[0].label, 'HOT-UNPROVEN', 'S3 not PROMISING → never WORKING');
+});

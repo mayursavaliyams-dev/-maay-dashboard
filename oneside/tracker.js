@@ -24,6 +24,7 @@ const K = require('../vendor/oneside-kit');
 const sw = require('../safe-write');
 
 const MIN = 60e3;
+const MIN_LIVE_DAYS = 20;   // ORDER-1715 (b): live trading days before any WORKING label
 const IST = 330 * MIN;
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const hhmm = (t) => { const d = new Date(t + IST); return d.getUTCHours() * 100 + d.getUTCMinutes(); };
@@ -189,13 +190,16 @@ function summary(p, cfgArg) {
   const last = days.slice(-1), d5 = days.slice(-5);
   return cfg.strategies.map((s) => {
     const live = { today: perf(last, s.id), d5: perf(d5, s.id), d20: perf(days, s.id) };
-    const label = K.stats.strategyLabel({ n20: live.d20.n, pf20: live.d20.pfNoLosses ? Infinity : live.d20.pfAfterCosts, randomPct: live.d20.randomPct, s3Status: s.s3Status });
+    const kitLabel = K.stats.strategyLabel({ n20: live.d20.n, pf20: live.d20.pfNoLosses ? Infinity : live.d20.pfAfterCosts, randomPct: live.d20.randomPct, s3Status: s.s3Status });
+    /* ORDER-20261124-1715 (b): WORKING needs BOTH ≥ MIN_LIVE_DAYS live trading days AND the kit rule (n ≥ 30, PF ≥ 1.3,
+       random pct ≥ 95, S3 PROMISING). Fewer days → HOT-UNPROVEN (never a manual override). */
+    const label = kitLabel === 'WORKING' && days.length < MIN_LIVE_DAYS ? 'HOT-UNPROVEN' : kitLabel;
     const why = live.d20.n === 0
       ? `no live paper trades yet (${days.length} tracked day${days.length === 1 ? '' : 's'}${s.signal && s.signal.source === 'combos' ? '; combo signals not logged yet' : ''}); S3: ${s.s3Status}`
-      : `20d live n ${live.d20.n}, PF ${live.d20.pfAfterCosts ?? '—'}, random pct ${live.d20.randomPct ?? '—'}; S3: ${s.s3Status}${label === 'WORKING' ? '' : ' (WORKING needs n ≥ 30, PF ≥ 1.3, random ≥ 95 and S3 PROMISING)'}`;
+      : `20d live n ${live.d20.n}, PF ${live.d20.pfAfterCosts ?? '—'}, random pct ${live.d20.randomPct ?? '—'}; S3: ${s.s3Status}${label === 'WORKING' ? '' : ` (WORKING needs ≥ ${MIN_LIVE_DAYS} live days [${days.length}], n ≥ 30, PF ≥ 1.3, random ≥ 95 and S3 PROMISING)`}`;
     return { id: s.id, description: s.description, label, why, s3Status: s.s3Status, live,
       info: !!s.info, trackedDays: days.map((d) => d.day), asOf: days.length ? days[days.length - 1].builtAt : null };
   });
 }
 
-module.exports = { loadConfig, signalsFor, simulate, optionResult, buildDay, saveDay, summary, perf };
+module.exports = { MIN_LIVE_DAYS, loadConfig, signalsFor, simulate, optionResult, buildDay, saveDay, summary, perf };
