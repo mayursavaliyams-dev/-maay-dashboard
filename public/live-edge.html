@@ -65,10 +65,12 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
 .le-al.up{box-shadow:inset 3px 0 0 var(--up-text)}.le-al.dn{box-shadow:inset 3px 0 0 var(--down-text)}
 .phone-only{display:none}
 @media(min-width:1920px){main{max-width:1700px}}
-/* Phone: ONE-SIDE + LATE ONE-SIDE alerts, ANALYSIS top 10, DAILY summary — the wide boards are desktop only. */
+/* Phone (T285G): every tab, tables become labelled cards; ONE-SIDE = ONE-SIDE + LATE ONE-SIDE alerts only, ANALYSIS = top 10. */
 @media(max-width:640px){
   main{padding:10px 12px 32px}
-  .le-tab[data-tab="options"],.le-tab[data-tab="movers"],.le-tab[data-tab="strategies"],.le-tab[data-tab="verify"]{display:none}
+  .le-tab{padding:8px 9px}
+  .le-ladder td.k{justify-content:flex-start;font-size:14px}
+  .le-ladder tr.atm{outline:2px solid var(--info);outline-offset:-2px}
   .desk-only{display:none}
   .phone-only{display:block}
   .le-tbl thead{display:none}
@@ -94,7 +96,7 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
   <p class="sub">Every row follows vendor/oneside-kit/docs/API.yaml. Side is CALL / PUT only on a verified row; everything else is WAIT (grey).
   A missing value is “—”, never 0. STALE = the data is older than 2 minutes. Nothing here places an order.</p>
 </main>
-<script src="/js/live-edge-view.js?v=20261124"></script>
+<script src="/js/live-edge-view.js?v=20261124b"></script>
 <script src="/js/early915-view.js?v=20261124"></script>
 <script src="/js/contract-name.js?v=20261013f"></script>
 <script>
@@ -123,6 +125,7 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
   function matrix() { if (st.matrix) return Promise.resolve(st.matrix); return jget(FX + 'matrix-19d.json').then(function (r) { st.matrix = r.status === 200 ? r.body : null; return st.matrix; }); }
   function setMeta(src, asOf, extra) { $('meta').innerHTML = V.metaHtml(src, asOf, Date.now()) + (extra ? ' ' + extra : ''); }
   function note(t) { return '<div class="note">' + V.esc(t) + '</div>'; }
+  function EMPTY_LIVE(route) { return 'Live ' + route + ' answered 0 rows — no ONE-SIDE scan yet today (holiday, weekend or before 09:15 IST).'; }
   function newestAsOf(rows) { return (rows || []).reduce(function (a, r) { var t = typeof r.asOf === 'number' ? r.asOf : Date.parse(r.asOf); return isFinite(t) && t > a ? t : a; }, 0) || null; }
 
   var LOAD = {
@@ -141,10 +144,12 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
         }
         var c = V.stateCounts(rows);
         var secs = []; rows.forEach(function (r) { if (r.sector && secs.indexOf(r.sector) < 0) secs.push(r.sector); }); secs.sort();
-        h += V.sectorStrip(sec);
+        /* sector: shown only when the board rows carry it (S1 adds `sector` to /api/continuous/board rows); strip + filter hidden otherwise */
+        if (secs.length) h += V.sectorStrip(sec);
+        if (a[0].src === 'api' && !rows.length) h += note('Live /api/continuous/board answered 0 rows.');
         h += '<div class="le-bar"><select id="fState" aria-label="State"><option value="">Active (RUNNING · STARTING · TIRING)</option><option value="ALL">All states (' + rows.length + ')</option>'
           + ['RUNNING', 'STARTING', 'TIRING', 'ENDED', 'IDLE', 'DATA_GAP'].map(function (s) { return '<option value="' + s + '">' + s + ' (' + (c[s] || 0) + ')</option>'; }).join('') + '</select>'
-          + '<select id="fSector" aria-label="Sector"><option value="">All sectors</option>' + secs.map(function (s) { return '<option>' + V.esc(s) + '</option>'; }).join('') + '</select>'
+          + (secs.length ? '<select id="fSector" aria-label="Sector"><option value="">All sectors</option>' + secs.map(function (s) { return '<option>' + V.esc(s) + '</option>'; }).join('') + '</select>' : '')
           + '<input type="search" id="fQ" placeholder="Stock…" aria-label="Find a stock"></div>';
         h += '<div id="drawer"></div><div class="wrap">' + V.continuousTable(rows, st.f, deps, alerts) + '</div>';
         st.cache.oneside = rows; st.cache.alerts = alerts;
@@ -156,13 +161,14 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
         var d = r.body; setMeta(r.src, d ? newestAsOf(d.rows) : null);
         return '<div class="le-bar"><input type="search" id="fSym" value="' + V.esc(st.sym) + '" aria-label="Stock for the ladder" placeholder="Stock"><button type="button" class="btn" id="goSym">Show ladder</button></div>'
           + (r.src === 'sample' ? note('Live /api/edge/options is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE in the API.yaml shape for ' + (d && d.symbol) + ', not market data.') : '')
-          + '<div class="wrap">' + V.optionsTable(d) + '</div>';
+          + '<div class="wrap">' + V.optionsTable(d, deps) + '</div>';
       });
     },
     movers: function () {
       return apiOr('/api/edge/movers', function (b) { return b && (Array.isArray(b) || Array.isArray(b.rows)); }, 'movers.json', 'sample').then(function (r) {
         var d = r.body; setMeta(r.src, d ? d.asOf || newestAsOf(d.rows || d) : null);
-        return (r.src === 'sample' ? note('Live /api/edge/movers is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE rows, not market data.') : '') + '<div class="wrap">' + V.moversTable(d, deps) + '</div>';
+        return (r.src === 'sample' ? note('Live /api/edge/movers is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE rows, not market data.') : '')
+          + (r.src === 'api' && !V.rowsOf(d).length ? note(EMPTY_LIVE('/api/edge/movers')) : '') + '<div class="wrap">' + V.moversTable(d, deps) + '</div>';
       });
     },
     strategies: function () {
@@ -180,6 +186,7 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
         var top = phone.matches || st.top10;
         return '<div class="le-bar desk-only"><label class="sub"><input type="checkbox" id="top10"' + (top ? ' checked' : '') + '> Top 10 view</label></div>'
           + (r.src === 'sample' ? note('Live /api/edge/analysis is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE rows. UNVERIFIED rows show WAIT, never CALL / PUT.') : '')
+          + (r.src === 'api' && !rows.length ? note(EMPTY_LIVE('/api/edge/analysis')) : '')
           + '<div class="wrap">' + V.analysisTable(rows, { top: top ? 10 : 0 }, deps) + '</div>';
       });
     },

@@ -97,10 +97,16 @@ ok('refresh: 5 s in market hours (09:15–15:31 IST weekdays), 60 s otherwise', 
   assert.ok(/m >= 555 && m <= 931 \? 5000 : 60000/.test(PAGE));
 });
 
-ok('sector strip from /api/continuous/sectors as sent; none → says so', () => {
+ok('sector strip from /api/continuous/sectors as sent; hidden when no sector is served; row sector shown when present', () => {
   const h = V.sectorStrip([{ sector: 'Banks', runningUp: 0, runningDown: 4, total: 12 }]);
   assert.ok(/Banks/.test(h) && /▲0/.test(h) && /▼4/.test(h));
-  assert.ok(/not served/.test(V.sectorStrip(null)) && /no row carries a sector/.test(V.sectorStrip([])));
+  assert.strictEqual(V.sectorStrip(null), '', 'not served → strip hidden');
+  assert.strictEqual(V.sectorStrip([]), '', 'none → strip hidden');
+  assert.strictEqual(V.sectorStrip([{ sector: null, total: 3 }]), '', 'entry without a sector name → hidden');
+  const r = BOARD.rows.find((x) => x.symbol === '360ONE');
+  assert.ok(/data-sector>Capital Markets</.test(V.continuousRowHtml({ ...r, sector: 'Capital Markets' }, deps)), 'board row sector rendered under the stock');
+  assert.ok(!/data-sector/.test(V.continuousRowHtml({ ...r, sector: undefined }, deps)), 'no sector → nothing');
+  assert.ok(/if \(secs\.length\) h \+= V\.sectorStrip\(sec\)/.test(PAGE) && /secs\.length \? '<select id="fSector"/.test(PAGE), 'page: strip + sector filter only when rows carry a sector');
 });
 
 ok('chart drawer: close + VWAP paths and one dashed marker per state event; < 2 bars → says how many', () => {
@@ -123,11 +129,12 @@ ok('STALE when the data is older than 2 min; age shown; unknown asOf is not call
 });
 
 ok('OPTIONS ladder: CE | strike | PE mirrored, ATM marked, LIVE / SNAPSHOT badge, nulls "—", UNVERIFIED shown', () => {
-  const d = fx('options.json'), h = V.optionsTable(d);
+  const d = fx('options.json'), h = V.optionsTable(d, deps);
   assert.strictEqual((h.match(/<tr class="le-row/g) || []).length, 7, 'ATM ± 3');
   assert.ok(/le-row atm/.test(h) && /1100\.00<\/b> <span class="le-chip wt">ATM/.test(h), 'ATM = strike nearest the spot 1101.5');
   assert.ok(/>LIVE</.test(h) && />SNAPSHOT</.test(h));
-  assert.ok(/IV = ESTIMATED \(BSM\)/.test(h));
+  assert.ok(/IV = model estimate as sent by the chain/.test(h) && /spread % = \(ask − bid\) \/ mid/.test(h));
+  assert.ok(/data-l="CE contract">/.test(h) && /data-l="PE contract">/.test(h) && /ag-ctr-brk/.test(h), 'broker-format contract per leg + ↗ Broker');
   assert.ok(/UNVERIFIED/.test(h) && /quote older than 2 min/.test(h));
   assert.ok(/data-l="CE LTP"><b>—</.test(h), 'null CE LTP → "—"');
   assert.ok(noJunk(h));
@@ -223,15 +230,56 @@ ok('DAILY: the saved 23-11 report renders (headings + tables), NEWS column as ta
   assert.ok(/type="date" id="fDate"/.test(PAGE) && /\/api\/oneside\/report\?date=/.test(PAGE));
 });
 
-ok('phone: alerts-only ONE-SIDE (ONE-SIDE + LATE ONE-SIDE lanes), ANALYSIS top 10, wide tabs hidden', () => {
+ok('phone: every tab shown (T285G), tables as labelled cards; ONE-SIDE = alerts only, ANALYSIS top 10', () => {
   const h = V.alertsList(BOARD.alerts, deps);
   assert.ok(/ONE-SIDE/.test(h) && /<li class="le-al/.test(h));
   assert.ok(/09:33/.test(strip(h)), 'close 933 → 09:33');
   assert.strictEqual((h.match(/<li /g) || []).length, BOARD.alerts.filter((a) => a.lane === 'ONE-SIDE' || a.lane === 'LATE ONE-SIDE').length);
   assert.ok(/No ONE-SIDE/.test(V.alertsList([{ lane: null, symbol: 'X' }])), 'rows without a phone lane are not shown');
   assert.ok(/score 6.1 — /.test(strip(V.alertsList([{ lane: 'ONE-SIDE', symbol: 'X', state: 'STARTING', score: 6.1 }]))), 'unknown direction → "—", not ±');
-  assert.ok(/@media\(max-width:640px\)\{[\s\S]*data-tab="options"\][\s\S]*display:none/.test(PAGE));
+  const ph = PAGE.match(/@media\(max-width:640px\)\{([\s\S]*?)\n\}/)[1];
+  assert.ok(!/le-tab\[data-tab/.test(ph), 'no tab is hidden on the phone');
+  assert.ok(/td::before\{content:attr\(data-l\)/.test(ph), 'cards use the data-l labels');
+  const lad = V.optionsTable(fx('options.json'), deps);
+  assert.ok((lad.match(/<td[^>]*>/g) || []).filter((t) => !/data-l=/.test(t) && !/colspan/.test(t)).length === 0, 'every ladder cell carries a phone label');
   assert.ok(/phone\.matches \|\| st\.top10/.test(PAGE));
+});
+
+/* recorded LIVE answers of the running bot, 24-11 12:1x IST (NSE holiday) — test/fixtures/live-edge-api-2026-11-24/ */
+const LV = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'live-edge-api-2026-11-24', f), 'utf8'));
+ok('LIVE /api/edge/options?symbol=SBIN: 7 rows, SNAPSHOT badge, bid/ask 0 → spread "—" with a reason, every row UNVERIFIED', () => {
+  const d = LV('options.json'), h = V.optionsTable(d, deps), t = strip(h);
+  assert.strictEqual((h.match(/<tr class="le-row/g) || []).length, 7);
+  assert.ok(/SBIN 29 DEC 2026 CE 1130\.00/.test(t) && /SBIN 29 DEC 2026 PE 1130\.00/.test(t), 'broker-format names from the live answer');
+  assert.ok(/1130\.00<\/b> <span class="le-chip wt">ATM/.test(h), 'ATM nearest spot 1132.65');
+  assert.ok(/>SNAPSHOT</.test(V.ladderSource(d)) && !/>LIVE</.test(V.ladderSource(d)));
+  assert.ok(/title="No bid \/ ask in the snapshot/.test(h), 'spread null → "—" with the reason on hover');
+  assert.strictEqual((h.match(/UNVERIFIED/g) || []).length >= 7, true);
+  assert.ok(noJunk(h));
+});
+ok('LIVE /api/edge/strategies + /when: bare array, OFF / NO EDGE chips, n 0 → no fake PF, WHEN nulls say "not known yet today"', () => {
+  const h = V.strategiesTable(LV('strategies.json'));
+  assert.ok((h.match(/<tr class="le-row/g) || []).length >= 3 && />OFF</.test(h) && />NO EDGE</.test(h) && !/PF <b>/.test(h));
+  const w = V.whenBox(Date.parse('2026-11-24T12:15:00+05:30'), LV('when.json'), null);
+  assert.ok((w.match(/not known yet today/g) || []).length === 2 && !/not served/.test(w), 'route answered with nulls ≠ not served');
+  assert.ok(/not served/.test(V.whenBox(Date.parse('2026-11-24T12:15:00+05:30'), null, null)), 'no answer → not served');
+  assert.ok(noJunk(h) && noJunk(w));
+});
+ok('LIVE movers / analysis / board answered 0 rows → empty table + a note naming the route, not SAMPLE', () => {
+  assert.strictEqual(V.rowsOf(LV('movers.json')).length, 0); assert.strictEqual(V.rowsOf(LV('analysis.json')).length, 0);
+  assert.ok(/No movers/.test(V.moversTable(LV('movers.json'), deps)) && /No analysis rows/.test(V.analysisTable(LV('analysis.json'), {}, deps)));
+  assert.ok(/EMPTY_LIVE\('\/api\/edge\/movers'\)/.test(PAGE) && /EMPTY_LIVE\('\/api\/edge\/analysis'\)/.test(PAGE) && /answered 0 rows/.test(PAGE));
+  assert.strictEqual(V.sectorStrip(LV('sectors.json')), '', 'live sectors [] → strip hidden');
+});
+ok('LIVE /api/edge/verify/stats: options 7 rows 0 verified → 0.0% amber with reason; empty panels "—"', () => {
+  const h = V.verifyTable(LV('verify.json'));
+  assert.ok(/<span class="wn">0\.0%/.test(h) && /LTP_OUTSIDE_BAND_AND_OLD_TRADE <b>7/.test(h));
+  assert.strictEqual((h.match(/data-l="% verified"><span class="">—/g) || []).length, 2);
+});
+ok('every tab reads its live route first; SAMPLE / REPLAY only on a non-200 or unusable answer', () => {
+  ['/api/continuous/board', "/api/edge/options?symbol=", '/api/edge/movers', '/api/edge/strategies', '/api/edge/when', '/api/edge/analysis', '/api/edge/verify/stats', '/api/oneside/report?date=', '/api/early915/board?day='].forEach((u) => assert.ok(PAGE.indexOf(u) >= 0, u));
+  assert.ok(/if \(r\.status === 200 && okFn\(r\.body\)\) return \{ body: r\.body, src: 'api' \}/.test(PAGE));
+  assert.ok(/V\.optionsTable\(d, deps\)/.test(PAGE), 'ladder contracts get the broker button');
 });
 
 ok('nulls → "—" in every helper; contract click opens the broker chart', () => {

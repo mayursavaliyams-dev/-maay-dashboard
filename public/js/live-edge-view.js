@@ -76,6 +76,8 @@
   }
   function signOf(dir) { return !isNum(dir) ? DASH : dir > 0 ? '+' : dir < 0 ? '−' : '±'; }
   /** The broker-format contract name (string from the API) through the shared formatter when the page has it. */
+  /** rows of an API answer that is either a bare array or { rows: [] } */
+  function rowsOf(d) { return d && Array.isArray(d.rows) ? d.rows : Array.isArray(d) ? d : []; }
   function contract(name, deps) {
     if (name == null || name === '') return DASH;
     var h = deps && typeof deps.contractHtml === 'function' ? deps.contractHtml(String(name)) : null;
@@ -151,7 +153,8 @@
     return '<tr class="le-row ' + dirCls + '" data-sym="' + esc(r.symbol) + '">'
       + '<td data-l="Stock"><button type="button" class="le-sym" data-drawer="' + esc(r.symbol) + '" title="' + esc(det + ' — click: timeline with VWAP + state markers') + '">' + esc(r.symbol) + '</button>'
       + (A && A.sent ? ' <span class="le-chip up" title="Sent to the phone' + (A.at ? ' at ' + esc(A.at) : '') + '">phone sent</span>' : '')
-      + (r.partial ? ' <span class="le-chip a" title="Some features were missing on this bar">PARTIAL</span>' : '') + '</td>'
+      + (r.partial ? ' <span class="le-chip a" title="Some features were missing on this bar">PARTIAL</span>' : '')
+      + (r.sector ? '<div class="le-q" data-sector>' + esc(r.sector) + '</div>' : '') + '</td>'
       + '<td class="n" data-l="Score 1–10">' + (isNum(r.score) ? num(r.score, 1) : DASH) + '</td>'
       + '<td class="n" data-l="±"><span class="sg ' + (r.dir > 0 ? 'up' : r.dir < 0 ? 'dn' : 'mu') + '">' + signOf(r.dir) + '</span></td>'
       + '<td data-l="Side">' + sideChip(r.side, r.verified) + '</td>'
@@ -172,10 +175,10 @@
     return '<table class="le-tbl"><thead><tr><th>Stock</th><th class="n" title="Continuous score 0–10 as sent">Score 1–10</th><th class="n">±</th><th title="CALL / PUT only on a verified row">CALL/PUT/WAIT</th><th>State</th><th class="n" title="Minutes RUNNING">Since</th><th class="n">Move ATR</th><th class="n" title="Relative volume, same time of day">RVOL</th><th title="ONE-SIDE 09:30–10:00 · LATE 10:00–15:00 · watch = screen only">Lane</th><th title="News before the alert (minutes) / after / none">NEWS</th><th>ATM contract</th><th>✓</th><th class="n">as of</th></tr></thead><tbody>'
       + list.map(function (r) { return continuousRowHtml(r, deps, al); }).join('') + '</tbody></table>';
   }
-  /** Sector strip from /api/continuous/sectors as sent; [] / null → says so. */
+  /** Sector strip from /api/continuous/sectors as sent. Hidden ('') when no sector is served (S1 adds `sector` to the board rows). */
   function sectorStrip(sectors) {
-    if (!Array.isArray(sectors)) return '<div class="le-strip mu">Sectors: ' + DASH + ' (not served)</div>';
-    if (!sectors.length) return '<div class="le-strip mu">Sectors: ' + DASH + ' (no row carries a sector)</div>';
+    sectors = Array.isArray(sectors) ? sectors.filter(function (s) { return s && s.sector; }) : [];
+    if (!sectors.length) return '';
     return '<div class="le-strip">' + sectors.map(function (s) {
       return '<span class="le-sec" title="' + esc(s.sector) + ': ' + int(s.total) + ' stocks">' + esc(s.sector) + ' <b class="up">▲' + int(s.runningUp) + '</b> <b class="dn">▼' + int(s.runningDown) + '</b></span>';
     }).join('') + '</div>';
@@ -229,12 +232,14 @@
   }
 
   /* ---- OPTIONS (ATM±3 ladder) ---- */
-  function legCells(l, side) {
-    if (!l) return '<td class="n" colspan="6">' + DASH + '</td>';
+  function legCells(l, side, deps) {
+    if (!l) return '<td class="n" colspan="7">' + DASH + '</td>';
     var src = l.source === 'LIVE' ? '<span class="le-chip up" title="Live quote">LIVE</span>' : l.source === 'SNAPSHOT' ? '<span class="le-chip wt" title="Last snapshot, not live">SNAPSHOT</span>' : DASH;
+    var noQuote = !(isNum(l.bid) && l.bid > 0 && isNum(l.ask) && l.ask > 0);
     var c = [
+      '<td class="ctr" data-l="' + side + ' contract">' + contract(l.name, deps) + '</td>',
       '<td class="n" data-l="' + side + ' LTP"><b>' + num(l.ltp) + '</b></td>',
-      '<td class="n" data-l="' + side + ' spread">' + pct(l.spreadPct, 2) + '</td>',
+      '<td class="n" data-l="' + side + ' spread"' + (noQuote && !isNum(l.spreadPct) ? ' title="No bid / ask in the snapshot (market closed or no quote)"' : '') + '>' + pct(l.spreadPct, 2) + '</td>',
       '<td class="n" data-l="' + side + ' X">' + (isNum(l.multipleFromLow) ? num(l.multipleFromLow) + '×' : DASH) + '</td>',
       '<td class="n" data-l="' + side + ' OI">' + int(l.oi) + ' <span class="mu">' + (isNum(l.oiChange) ? '(' + (l.oiChange > 0 ? '+' : '') + int(l.oiChange) + ')' : '') + '</span></td>',
       '<td class="n" data-l="' + side + ' IV est.">' + pct(l.iv, 1) + '</td>',
@@ -242,16 +247,24 @@
     ];
     return side === 'CE' ? c.join('') : c.reverse().join('');
   }
-  function optionsTable(d) {
+  /** Ladder source badge: LIVE only when every leg is LIVE, SNAPSHOT when any leg is a snapshot. */
+  function ladderSource(d) {
+    var s = {};
+    (d && d.rows || []).forEach(function (r) { [r.ce, r.pe].forEach(function (l) { if (l && l.source) s[l.source] = 1; }); });
+    if (s.SNAPSHOT) return '<span class="le-chip wt" title="One option-chain read, cached up to 60 s — not a streaming quote">SNAPSHOT</span>';
+    if (s.LIVE) return '<span class="le-chip up" title="Live quotes">LIVE</span>';
+    return DASH;
+  }
+  function optionsTable(d, deps) {
     if (!d || !Array.isArray(d.rows) || !d.rows.length) return '<div class="le-empty">No ladder for ' + esc(d && d.symbol || DASH) + '.</div>';
     var atm = null;
     if (isNum(d.spot)) d.rows.forEach(function (r) { if (atm == null || Math.abs(r.strike - d.spot) < Math.abs(atm - d.spot)) atm = r.strike; });
-    var head = '<div class="le-q">' + esc(d.symbol) + ' · spot <b>' + num(d.spot) + '</b> · expiry <b>' + esc(d.expiry || DASH) + '</b> · IV = ESTIMATED (BSM)</div>';
-    return head + '<table class="le-tbl le-ladder"><thead><tr><th class="n">CE LTP</th><th class="n">Spread</th><th class="n">X</th><th class="n">OI (chg)</th><th class="n">IV est.</th><th>Src</th><th class="n k">Strike</th><th>Src</th><th class="n">IV est.</th><th class="n">OI (chg)</th><th class="n">X</th><th class="n">Spread</th><th class="n">PE LTP</th><th>✓</th></tr></thead><tbody>'
+    var head = '<div class="le-q">' + esc(d.symbol) + ' · spot <b>' + num(d.spot) + '</b> · expiry <b>' + esc(d.expiry || DASH) + '</b> · ' + ladderSource(d) + ' · IV = model estimate as sent by the chain · spread % = (ask − bid) / mid</div>';
+    return head + '<table class="le-tbl le-ladder"><thead><tr><th>CE contract</th><th class="n">CE LTP</th><th class="n">Spread %</th><th class="n">X</th><th class="n">OI (chg)</th><th class="n">IV est.</th><th>Src</th><th class="n k">Strike</th><th>Src</th><th class="n">IV est.</th><th class="n">OI (chg)</th><th class="n">X</th><th class="n">Spread %</th><th class="n">PE LTP</th><th>PE contract</th><th>✓</th></tr></thead><tbody>'
       + d.rows.map(function (r) {
-        return '<tr class="le-row' + (r.strike === atm ? ' atm' : '') + '">' + legCells(r.ce, 'CE')
+        return '<tr class="le-row' + (r.strike === atm ? ' atm' : '') + '">' + legCells(r.ce, 'CE', deps)
           + '<td class="n k" data-l="Strike"><b>' + num(r.strike) + '</b>' + (r.strike === atm ? ' <span class="le-chip wt">ATM</span>' : '') + '</td>'
-          + legCells(r.pe, 'PE') + '<td data-l="✓">' + verifiedCell(r) + '</td></tr>';
+          + legCells(r.pe, 'PE', deps) + '<td data-l="✓">' + verifiedCell(r) + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
 
@@ -320,13 +333,14 @@
    * Each known condition → the 3 best strategies of that column of the 19-day E13 matrix; an unknown condition says "—".
    */
   function whenBox(nowMs, when, matrix) {
+    var served = !!when && typeof when === 'object' && ('nifty10' in when || 'expiryWeek' in when);
     when = when || {};
     var b = timeBucket(nowMs), n10 = when.nifty10 || null, ew = when.expiryWeek == null ? null : !!when.expiryWeek;
     var cell = function (label, val, list, missing) { return '<div class="le-when-c"><span class="mu">' + label + '</span><b>' + esc(val == null ? DASH : val) + '</b><div class="le-q">' + (val == null ? (missing || 'not served') : bestList(list)) + '</div></div>'; };
     return '<div class="le-when"><div class="le-when-h">WHEN · which strategies the E13 matrix marks best now</div><div class="le-when-g">'
       + cell('Time bucket', b, b ? bestOf(matrix && matrix.time, b) : [], 'outside 09:30–15:15 IST')
-      + cell('NIFTY at 10:00', n10, n10 ? bestOf(matrix && matrix.nifty10, n10) : [])
-      + cell('Expiry week', ew == null ? null : ew ? 'yes' : 'no', ew == null ? [] : bestOf(matrix && matrix.expiry, ew ? 'EXPIRY WEEK' : 'NORMAL'))
+      + cell('NIFTY at 10:00', n10, n10 ? bestOf(matrix && matrix.nifty10, n10) : [], served ? 'not known yet today (needs the NIFTY 09:59 bar)' : 'not served')
+      + cell('Expiry week', ew == null ? null : ew ? 'yes' : 'no', ew == null ? [] : bestOf(matrix && matrix.expiry, ew ? 'EXPIRY WEEK' : 'NORMAL'), served ? 'not known yet today (no stock expiry held)' : 'not served')
       + '</div><div class="le-q">' + esc(matrix ? matrix.period + ' · ' + matrix.note : 'Matrix file not loaded.') + '</div></div>';
   }
 
@@ -441,7 +455,7 @@
     staleInfo: staleInfo, ageText: ageText, metaHtml: metaHtml, verifiedCell: verifiedCell, sideChip: sideChip, stateChip: stateChip,
     sortContinuous: sortContinuous, filterContinuous: filterContinuous, stateCounts: stateCounts, continuousRowHtml: continuousRowHtml,
     continuousTable: continuousTable, newsChip: newsChip, alertIndex: alertIndex, laneChip: laneChip, sectorStrip: sectorStrip, timelineSvg: timelineSvg, alertsList: alertsList, alertTime: alertTime,
-    optionsTable: optionsTable, moversTable: moversTable, strategiesTable: strategiesTable, timeBucket: timeBucket, bestOf: bestOf, whenBox: whenBox,
+    rowsOf: rowsOf, optionsTable: optionsTable, ladderSource: ladderSource, moversTable: moversTable, strategiesTable: strategiesTable, timeBucket: timeBucket, bestOf: bestOf, whenBox: whenBox,
     sortAnalysis: sortAnalysis, analysisTable: analysisTable, verifyTable: verifyTable, mdToHtml: mdToHtml, topFromMd: topFromMd, topTable: topTable
   };
 }));
