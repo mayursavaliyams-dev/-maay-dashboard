@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 18:5x IST - S1 runner (ORDER-1845): D done (c19fe7594: ICICILIFE manual sector Financial Services, test now 218/218). E partly: 16e8d6089 oneside/store.js write + market-calendar.js read made safe (writes 62->61, reads 78->77); baseline NOT touched; perf-budget still red (writes 61>59, reads 77>73, from older files). Remaining read sites to validate: blast-ladder.js:207/220/257, expiry-roll.js:93/192, master-trades.js:278/352, news-diagram.js:65/78/99, server.js:15671/15673 (server.js = protected, owner). A (token window), B (re-run phase4), C (ladder re-centre) NOT started: need restart/market-closed day and more time than left.
+> TESTS: pass 20 fail 0 (oneside-sector 3, oneside 13, market-calendar 1+1, market-guard-holiday 3 - one run each, sum of passes 21 with sessions test)
+
 > 2026-11-24 17:0x IST - S1 runner: ORDER-1635 #2 done (08e6eb45c, non-Indian RSS feeds need >=2 distinct F&O symbols), #3 list written (outbox LEFTOVER-FILES-20261124.md, 107 files, nothing committed). 1635 #1/#4 need restart/18:30. 1640 #3 conflict + WORKING threshold question -> REPORT-S1-20261124-1705.md. Bot not restarted.
 > TESTS: pass 11 fail 0 (test/rss-feeds.test.js)
 
