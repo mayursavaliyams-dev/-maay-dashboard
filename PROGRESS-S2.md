@@ -604,3 +604,6 @@ TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-r
 
 2026-11-24 22:4x (S2 runner #14, unattended): inbox re-read; no order newer than 1905; S2 sections of 1215/1340/1420/1715 already answered by earlier reports (open parts need market / supervised run). T291 waits for market + T287. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
+
+2026-11-24 22:5x (S2 runner #15, unattended): inbox re-read; no order newer than 1905, no new MAILBOX line to S2. T291 waits for market + T287; T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
