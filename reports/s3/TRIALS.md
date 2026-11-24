@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1179**
+**Total trials: 1197**
 
 | Study | Trials |
 |---|---|
@@ -17,7 +17,7 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | E5 EMA stack + pullback | 48 |
 | S3-E8 oneside | 10 |
 | E14 EARLY 9:15 | 7 |
-| S3-E12 oneside+news | 20 |
+| S3-E12 oneside+news | 38 |
 | S3-E13 strategy matrix | 13 |
 | S3-E11 trend checks | 8 |
 | S3-E15 early915 relaxed | 3 |
@@ -59,8 +59,9 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | E14 EARLY 9:15 | e14-2026-11-24 T5 drop A7 VWAP | 1 | candidate without A7 | 2026-11-24 00:05 IST |
 | E14 EARLY 9:15 | e14-2026-11-24 T6 drop C1 buildup | 1 | T1 without C1 | 2026-11-24 00:05 IST |
 | E14 EARLY 9:15 | e14-2026-11-24 T7 ONE-SIDE 09:30-10:00 | 1 | STARTING+RVOL>=1.5 or RUNNING | 2026-11-24 00:05 IST |
-| S3-E12 oneside+news | e12-2026-11-24 pre-registered | 18 | 18 sub-lanes frozen in STRATEGY-S3-E12.md (news BEFORE/AFTER/NONE, hours, TOP10 vs ALL) | 2026-11-24 11:56 IST |
+| S3-E12 oneside+news | e12-2026-11-24 pre-registered | 18 | INVALID-WINDOW (ran on 7 sessions, not the 6-month store; implementation error, rows kept, not evidence; re-run as E12b) | 18 sub-lanes frozen in STRATEGY-S3-E12.md (news BEFORE/AFTER/NONE, hours, TOP10 vs ALL) | 2026-11-24 11:56 IST |
 | S3-E13 strategy matrix | prereg-2026-11-24 | 13 | 13 fixed kit strategies registered before run (STRATEGY-S3-E13.md) | 2026-11-24 12:08 IST |
 | S3-E11 trend checks | prereg-2026-11-24 | 8 | 8 single-check ablations registered before run (STRATEGY-S3-E11.md) | 2026-11-24 12:21 IST |
 | S3-E12 oneside+news | e12-addendum-expiry-2026-11-24 pre-registered | 2 | E12-19 ONE-SIDE expiry week (<=3 trading days) vs E12-20 normal; OOS 2025-11-24..2026-05-22 (hypothesis from E14 T7) | 2026-11-24 12:24 IST |
 | S3-E15 early915 relaxed | prereg-2026-11-24 | 3 | V1 A1 tol 0.10%, V2 A4 cap 4.0%, V3 both; build 2025-11-24..2026-05-22, decide 2026-05-25..2026-11-23 (STRATEGY-S3-E15.md) | 2026-11-24 14:05 IST |
+| S3-E12 oneside+news | e12b-2026-11-24 pre-registered | 18 | E12b = same 18 sub-lanes unchanged on the 6/12-month S3 store 2025-11-24..2026-11-23 (STRATEGY-S3-E12.md E12b) | 2026-11-24 14:17 IST |

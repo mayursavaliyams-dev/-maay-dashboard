@@ -91,3 +91,19 @@ Note: E12-01..18 already ran at 11:58 (commit b4cc99ad3) before this order arriv
 - GATE per lane (E14): PF >= 1.3 AND n >= 100 AND PF > random p95 AND >= 70 % calendar months positive -> PROMISING, else NO EDGE.
   HYPOTHESIS CONFIRMED only if E12-19 = PROMISING AND PF(E12-19) > PF(E12-20). Else REJECTED. No re-tuning after the verdict.
 - Trials: +2 in the global ledger before the run (study 'S3-E12 oneside+news', run 'e12-addendum-expiry-2026-11-24').
+
+---
+# E12b — RE-RUN OF THE 18 E12 SUB-LANES ON THE 6/12-MONTH S3 STORE (FROZEN 2026-11-24 14:2x IST, BEFORE any run)
+Order: CLAUDE CHAT -> S3 2026-11-24 14:20 (item 1). Reason: the first E12 run used data/oneside-store = only 7 usable sessions
+(2026-11-13..11-23) although E12 was pre-registered for the 6-month store. That run is an IMPLEMENTATION ERROR, marked
+INVALID-WINDOW in TRIALS.md (rows kept, never deleted); its numbers are NOT evidence.
+- Lanes E12-01..E12-18: IDENTICAL definitions, thresholds, trade (E14 section 4), cost 0.06 %, gate (PF >= 1.3, n >= 100, > random p95,
+  >= 70 % months positive). Nothing re-tuned. Same lane list (SUB imported from e12-run.js).
+- Data: S3 store data-s3/e14/m1 (Dhan 1-min NSE_EQ, same cache E14 / E12-19/20 / E13 use) + bt-data/bhav-equity daily levels.
+  Window 2025-11-24 .. 2026-11-23 (warm-up from 2025-10-13). F&O-ban symbols dropped per day as in E12-19/20 (ban file missing = UNKNOWN, counted).
+- News split (E12-09..14): only days with news in data/oneside-store (recording since 2026-11-13) are usable; all other days = news UNKNOWN,
+  excluded and counted. Expect n far below 100 -> NO EDGE / INSUFFICIENT n for those lanes, stated.
+- Random control: per real trade a random stock (valid levels) + random side at the same entry minute, 1000 runs, seed 1412.
+- Verdict per lane: full gate passed -> PROMISING, else NO EDGE. No re-tuning after the verdict.
+- Runner: backtest-s3/e12b-run.js, runs in tonight's night script AFTER E12-19/20 (e12x). 0 extra Dhan calls (cache already fetched).
+- Trials: +18 (study 'S3-E12 oneside+news', run 'e12b-2026-11-24') added to the ledger before the run.

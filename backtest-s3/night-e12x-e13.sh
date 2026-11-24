@@ -16,6 +16,7 @@ $NODE backtest-s3/e14-fetch.js idx --from 2025-10-13 --to 2026-11-23 --stop-at 0
 mkdir -p data-s3/e13-store/bhav
 node vendor/oneside-kit/tools/daily/fetch-bhav.js 2026-10-09 2026-11-23 data-s3/e13-store/bhav >>"$LOG" 2>&1; say "FO bhav (NSE public) exit $?"
 $NODE backtest-s3/e12x-run.js --insample >>"$LOG" 2>&1; say "E12 addendum run exit $?"
+$NODE backtest-s3/e12b-run.js >>"$LOG" 2>&1; say "E12b run exit $?"
 $NODE backtest-s3/e13-store.js --from 2025-10-13 --to 2026-11-23 >>"$LOG" 2>&1; say "E13 store exit $?"
 [ -d data-s3/e13-out ] && mv data-s3/e13-out "data-s3/e13-out.prev-$(date +%s)"
 pids=""

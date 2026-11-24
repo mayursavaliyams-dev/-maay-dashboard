@@ -254,7 +254,7 @@
    "study": "S3-E12 oneside+news",
    "run": "e12-2026-11-24 pre-registered",
    "rows": 18,
-   "note": "18 sub-lanes frozen in STRATEGY-S3-E12.md (news BEFORE/AFTER/NONE, hours, TOP10 vs ALL)",
+   "note": "INVALID-WINDOW (ran on 7 sessions, not the 6-month store; implementation error, rows kept, not evidence; re-run as E12b) | 18 sub-lanes frozen in STRATEGY-S3-E12.md (news BEFORE/AFTER/NONE, hours, TOP10 vs ALL)",
    "at": "2026-11-24 11:56 IST"
   },
   {
@@ -284,6 +284,13 @@
    "rows": 3,
    "note": "V1 A1 tol 0.10%, V2 A4 cap 4.0%, V3 both; build 2025-11-24..2026-05-22, decide 2026-05-25..2026-11-23 (STRATEGY-S3-E15.md)",
    "at": "2026-11-24 14:05 IST"
+  },
+  {
+   "study": "S3-E12 oneside+news",
+   "run": "e12b-2026-11-24 pre-registered",
+   "rows": 18,
+   "note": "E12b = same 18 sub-lanes unchanged on the 6/12-month S3 store 2025-11-24..2026-11-23 (STRATEGY-S3-E12.md E12b)",
+   "at": "2026-11-24 14:17 IST"
   }
  ]
 }
