@@ -313,3 +313,10 @@ TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js, last run earlier today; no code 
 ## 2026-11-24 21:0x — E12b pass 8-9 (foreground, runner, hard stop 21:18)
 E12b checkpoint 63 -> 76 lines (~240 days to go); no result file yet. E13/E16/E15 not started; detached jobs not used (runner forbids). 0 Dhan calls, no code touched.
 TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
+
+## 2026-11-24 21:1x — E12 addendum + E13 DONE (Claude Code, takeover note 18:4x closed)
+- E12 addendum OOS 2025-11-24..2026-05-22: E12-19 expiry week n 514 PF 0.77 (p95 1.05) NO EDGE; E12-20 normal n 2585 PF 0.94 (p95 0.99) NO EDGE -> hypothesis REJECTED (1810d112f).
+- E13 13 strategies, 2025-11-24..2026-11-23, 247 sessions: all 13 NO EDGE (best ORB+In-Play PF 1.04, STARTING+RVOL 1.01; 0 of 13 PF>=1.3). reports/s3/E13-result.md.
+- Kit crashed on 3 late-start partial stock-days (HINDUNILVR 2025-12-05, TMPV 2025-10-14, VEDL 2026-04-30) -> store rule "first bar after 09:30 = left out", new data-s3/e13-store-v2, all 13 chunks rerun (633b96771). Shared data-s3/e13-store untouched.
+- 0 Dhan calls this pass, no server/config/live change, no new trials (E13 13 + addendum 2 already in ledger).
+TESTS: pass 10 fail 0 (test/s3/e12x-e13.test.js); 5 (test/s3/audit-e14-up.test.js)
