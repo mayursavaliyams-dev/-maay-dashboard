@@ -133,6 +133,10 @@ test('mount: OPML import (Feeder export) + poll → archive rows, dedupe on re-p
   await new Promise((r) => setTimeout(r, 20));
   const list = (await call('GET /api/rss/feeds')).body.feeds;
   assert.strictEqual(list.length, 2); assert.ok(list.every((f) => ['VERIFIED', 'WARN'].includes(f.status)), JSON.stringify(list.map((f) => f.status)));
+  assert.ok(list.every((f) => f.enabled === false && f.origin === 'opml'), 'OPML import starts disabled (ORDER-1410)');
+  assert.ok(list.some((f) => f.category === 'Markets'), 'OPML folder kept as category');
+  await R.tick(); assert.ok(!fs.existsSync(path.join(tmp, 'news', '2026-11-25.jsonl')), 'disabled feeds are not polled');
+  for (const f of list) await call('PATCH /api/rss/feeds/:id', { params: { id: f.id }, body: { enabled: true } });
   await R.tick();
   const day = fs.readFileSync(path.join(tmp, 'news', '2026-11-25.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.deepStrictEqual(day.map((r) => r.sym).sort(), ['LT', 'TITAN']);

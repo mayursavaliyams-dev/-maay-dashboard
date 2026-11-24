@@ -66,14 +66,15 @@ function mountRss(app, deps = {}) {
     return v;
   }
 
-  function add(url, name) {
+  function add(url, name, opts) {
+    opts = opts || {};
     const c = C.checkUrl(url);
     if (!c.ok) return { ok: false, url, error: c.reason };
     const u = c.url.toString();
     const ex = feeds.find((f) => f.url === u && !f.archived);
     if (ex) return { ok: true, duplicate: true, feed: ex };
     const id = crypto.createHash('sha1').update(u).digest('hex').slice(0, 10);
-    const f = { id, url: u, name: name || u, addedAt: new Date(now()).toISOString(), enabled: true, status: 'PENDING', lastCheck: null, lastItemAt: null, itemsMatched24h: 0, archived: false };
+    const f = { id, url: u, name: name || u, addedAt: new Date(now()).toISOString(), enabled: opts.enabled !== false, category: opts.category || null, origin: opts.origin || null, status: 'PENDING', lastCheck: null, lastItemAt: null, itemsMatched24h: 0, archived: false };
     const old = feeds.find((x) => x.id === id);
     if (old) Object.assign(old, f); else feeds.push(f);
     save();
@@ -157,16 +158,17 @@ function mountRss(app, deps = {}) {
 
   if (app) {
     const express = require('express');
-    const pub = (f) => ({ id: f.id, url: f.url, name: f.name, addedAt: f.addedAt, enabled: f.enabled, status: f.status, lastCheck: f.lastCheck, lastItemAt: f.lastItemAt,
+    const pub = (f) => ({ category: f.category || null, origin: f.origin || null, id: f.id, url: f.url, name: f.name, addedAt: f.addedAt, enabled: f.enabled, status: f.status, lastCheck: f.lastCheck, lastItemAt: f.lastItemAt,
       itemsMatched24h: f.itemsMatched24h, archived: !!f.archived, lastError: f.lastError || null, verify: f.verify || null });
     app.post('/api/rss/feeds', express.text({ type: ['text/*', 'application/xml', 'text/x-opml', 'application/octet-stream'], limit: '2mb' }), async (req, res) => {
       const b = req.body;
       const opml = typeof b === 'string' ? b : b && typeof b.opml === 'string' ? b.opml : null;
-      const list = opml ? require('../news-engine/engines/news/feeds').parseOpml(opml, 'owner').map((x) => ({ url: x.url, name: x.title }))
+      const list = opml ? require('../news-engine/engines/news/feeds').parseOpml(opml, 'owner').map((x) => ({ url: x.url, name: x.title, category: x.folder || null }))
         : b && b.url ? [{ url: String(b.url), name: b.name ? String(b.name).slice(0, 120) : null }] : [];
       if (!list.length) return res.status(400).json({ ok: false, error: 'send {url} or an OPML file' });
       if (list.length > 500) return res.status(400).json({ ok: false, error: 'at most 500 feeds per OPML' });
-      const results = list.map((x) => add(x.url, x.name));
+      /* OPML imports always start disabled (ORDER-1410): enable only after VERIFY + the F&O-match rule */
+      const results = list.map((x) => add(x.url, x.name, opml ? { enabled: false, category: x.category, origin: 'opml' } : {}));
       const toVerify = results.filter((r) => r.ok && !r.duplicate).map((r) => r.feed);
       if (toVerify.length === 1) await verify(toVerify[0]);
       else (async () => { for (const f of toVerify) { try { await verify(f); } catch (e) { S.lastError = e.message; } } })();
