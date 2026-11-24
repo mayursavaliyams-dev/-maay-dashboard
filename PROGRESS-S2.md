@@ -640,3 +640,9 @@ TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-r
 
 2026-11-25 00:2x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; older unmarked orders already answered in earlier outbox reports. No new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds; ℹ tests 12, ℹ pass 12, ℹ fail 0)
+
+2026-11-25 00:4x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker, older unmarked orders already answered in earlier outbox reports. No new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds)
+
+2026-11-25 00:4x (S2 runner, unattended, 2nd 00:4x pass): inbox re-read; newest order 0010 has S2 marker; no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds; ℹ tests 12, ℹ pass 12, ℹ fail 0)
