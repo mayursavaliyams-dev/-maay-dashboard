@@ -743,3 +743,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 05:0x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 05:1x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
