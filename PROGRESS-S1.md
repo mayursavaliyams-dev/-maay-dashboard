@@ -1528,3 +1528,6 @@ TESTS: pass 22 fail 0 (see below)
 TESTS (after verify-all mock test): pass 11 fail 0 (test/rss-feeds.test.js; ℹ tests 11, ℹ pass 11, ℹ fail 0)
 
 2026-11-24 14:35 IST S1: ORDER-1430 done (port 3000; /, /live-edge.html, /early915.html, /rss-feeds.html all 200). Restart still pending (needed to load sectors/OPML/verify-all). TESTS: pass 0 fail 0 (no code change)
+
+2026-11-24 14:4x IST S1 (runner, hard stop 15:00): market-open window; restart for sectors/OPML/verify-all still not allowed/possible (classifier denial 14:3x, not retried; health OK, /api/rss/feeds still [] = old code). Done: TASKS.md committed alone (0a106be04, scan hits were only words like token/key in task text). ORDER-1340 #2 sorting of the other ~426 uncommitted files (Codex/S2/S3/shared) NOT done - needs per-owner review, too large for this run. Next: restart after 15:30 -> OPML import -> verify-all -> outbox counts.
+TESTS: pass 0 fail 0 (no code touched; rss-feeds 11/11 and oneside 22/22 from earlier run)
