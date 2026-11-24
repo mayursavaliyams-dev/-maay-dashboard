@@ -52,14 +52,7 @@
       "Edit(**/broker-connector.js)",
       "Edit(**/live-connector.js)",
       "Edit(**/live-supervisor.js)",
-      "Edit(**/flatten.js)",
-      "Write(**/execution-engine.js)",
-      "Write(**/place-guarded.js)",
-      "Write(**/limit-order-engine.js)",
-      "Write(**/broker-connector.js)",
-      "Write(**/live-connector.js)",
-      "Write(**/live-supervisor.js)",
-      "Write(**/flatten.js)"
+      "Edit(**/flatten.js)"
     ]
   }
 }
