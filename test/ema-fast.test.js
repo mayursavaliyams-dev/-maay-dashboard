@@ -70,3 +70,30 @@ console.log(`${pass} pass 0 fail`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 console.log(`ema-fast: ${pass} pass`);
+
+// ---- verify queue (STEP 3b item 3) ----
+(async () => {
+  const { VerifyQueue } = require('../ema-fast/verify-queue');
+  const mk = () => { const tr = new EmaFastTracker(); tr.seed('A', '3m', 100, 100); return tr; };
+  const confirmedSig = (tr, sym) => { tr.seed(sym, '3m', 99, 100); const trg = tr.trigger(sym, '3m');
+    return tr.onBarClose(sym, '3m', trg.price + 3, 1); };
+  let clock = 0; const now = () => clock;
+  const tr = new EmaFastTracker();
+  const sigs = ['A', 'B', 'C', 'D', 'E'].map((s) => confirmedSig(tr, s));
+  assert.ok(sigs.every((s) => s && s.stage === 'CONFIRMED'));
+  const calls = [];
+  const vq = new VerifyQueue({ tracker: tr, now, maxPerSec: 2, dailyBudget: 4, fetchClose: async (s) => { calls.push(s); clock += 10; return sigs.find((x) => x.sym === s).close; } });
+  sigs.forEach((s) => vq.enqueue(s)); vq.enqueue(sigs[0]);       // duplicate ignored
+  assert.strictEqual(vq.q.length, 5);
+  let r = await vq.pump(); assert.strictEqual(r.length, 2, 'rate limit 2/s');
+  assert.ok(r.every((s) => s.stage === 'VERIFIED'));
+  clock += 1000; r = await vq.pump(); assert.strictEqual(r.length, 2);
+  clock += 1000; r = await vq.pump();                              // budget (4) gone -> REJECTED, no fetch
+  assert.strictEqual(r.length, 1); assert.strictEqual(r[0].stage, 'REJECTED');
+  assert.strictEqual(r[0].history.at(-1).reason, 'BUDGET_EXHAUSTED'); assert.strictEqual(calls.length, 4);
+  assert.ok(vq.stats().p50Ms !== null);
+  const tr2 = new EmaFastTracker(); const s2 = confirmedSig(tr2, 'X');
+  const vq2 = new VerifyQueue({ tracker: tr2, now, fetchClose: async () => { throw new Error('boom'); } });
+  vq2.enqueue(s2); await vq2.pump(); assert.strictEqual(s2.history.at(-1).reason, 'REST_MISSING');
+  console.log('ema-fast verify-queue: 3 pass');
+})().catch((e) => { console.error(e); process.exit(1); });
