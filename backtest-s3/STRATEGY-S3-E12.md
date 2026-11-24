@@ -12,3 +12,55 @@ the main rules are to be written before any run. Only the S1 request below is re
   - Data: data/oneside-store (bars1m 218 + NIFTY, 22 sessions to 2026-11-23); data/continuous/<day>-alerts.jsonl
     flags sent/capped once recording runs from 2026-11-25. opt1m exists from the tick archive (partial).
 - Must be added to reports/s3/TRIALS.md (+1 trial) before the first run.
+
+---
+# E12 FULL PRE-REGISTRATION (FROZEN 2026-11-24 ~12:00 IST, BEFORE any run or outcome read)
+Order: S1 MAILBOX 2026-11-24 11:0x (Claude chat 10:45). Do not change a lane, threshold, window or gate after the first run.
+S3 = backtest only: no server code, no live change, no orders, no AI call, 0 Dhan calls (local store only).
+
+## 1. Question
+Do the live one-side lanes (oneside/scanner.js laneFor, replayDay) earn after costs on the 6-month store, and do the news tag,
+the hour of day or the phone cap (top-10) change that? Underlying P&L is the gate; option result is secondary.
+
+## 2. Rules = code, imported READ-ONLY
+`oneside/scanner.js` (replayDay, laneFor) for events and lanes; never copied or edited. Events = first event per stock/day per lane.
+
+## 3. Data
+- data/oneside-store bars1m (218 stocks + NIFTY), sessions present up to 2026-11-23 (22 regular sessions from 2026-10-22; the
+  store is the ONLY source - no earlier 6-month 1-min stock bars exist locally, so the window is SHORT and stated in every result).
+  Muhurat 2026-11-08 excluded. Holidays absent.
+- News tag: data/oneside-store news items with RECEIVED time (no earlier than recording start). Event vs news by received time:
+  BEFORE = item received before the signal bar, AFTER = received after it and before the exit, NONE = no item that day.
+  Stock-days before news recording started = news UNKNOWN, excluded from the news split and counted.
+- Option result: data/oneside-store opt1m where the contract is held; otherwise ESTIMATE (delta 0.5, premium 2.25 % of spot, theta
+  4 % of premium per day-fraction, cost 1 % of premium) and labelled. Option columns NEVER gate.
+
+## 4. Trade (all lanes identical to E14 and live MVP-2 config/strategies.json)
+Entry = open of the bar after the signal bar. Stop = entry -/+ 0.5 x ATR14 (daily, prior sessions). Exit = open of the 15:15 bar.
+Cost 0.06 % round trip. Side: UP long, DOWN short. R = net return / (0.5 x ATR14 / entry). PF on net % return. Win % = net > 0.
+
+## 5. Sub-lanes (each counted in TRIALS.md; 18 trials)
+| ID | Definition |
+|---|---|
+| E12-01 | STARTING, close 09:30-10:00 |
+| E12-02 | STARTING + RVOL >= 1.5, 09:30-10:00 |
+| E12-03 | RUNNING, 09:30-10:00 |
+| E12-04..08 | LATE: STARTING + RVOL >= 3, signal hour 10, 11, 12, 13, 14 (one trial per hour) |
+| E12-09 | ONE-SIDE lane (live definition, 09:30-10:00), news BEFORE |
+| E12-10 | ONE-SIDE lane, news AFTER |
+| E12-11 | ONE-SIDE lane, news NONE |
+| E12-12 | LATE lane (10:00-15:00, RVOL >= 3), news BEFORE |
+| E12-13 | LATE lane, news AFTER |
+| E12-14 | LATE lane, news NONE |
+| E12-15 | ONE-SIDE ALL signals |
+| E12-16 | ONE-SIDE TOP10 per day (rank score, then RVOL, ties earlier signal) |
+| E12-17 | LATE ALL signals |
+| E12-18 | LATE TOP10 per day (same ranking) |
+(E12-TOP10 stub above = E12-15..18. Total trials added to the global ledger: 18; N for DSR = ledger total at run time.)
+
+## 6. Random control and gate (same as E14)
+Per lane: same number of trades per day, random stock with valid bars, same entry minute, same stop/exit/cost, 1,000 draws, seeded.
+GATE (all required): PF after costs >= 1.3, n >= 100, PF above random p95, >= 70 % of months positive.
+The 22-session window covers 2 calendar months only, so the month criterion CANNOT be met: any lane is at best "PROMISING,
+INSUFFICIENT SPAN", never "EDGE". Out-of-sample: first 11 sessions learn nothing (no parameters are fitted); both halves are reported.
+Every result names n, window, PF, random p95, and the caveat survivorship (current F&O list) and small sample.
