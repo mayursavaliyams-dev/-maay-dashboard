@@ -135,3 +135,23 @@ console.log(`ema-fast: ${pass} pass`);
     console.log('writer assertions OK');
   })().catch((e) => { console.error(e); process.exit(1); });
 }
+
+{ // mount view (read-only routes)
+  const assert = require('assert');
+  const { EmaFastTracker } = require('../ema-fast/tracker');
+  const { view } = require('../ema-fast/mount');
+  const t = new EmaFastTracker();
+  t.seed('AAA', '3m', 100, 101);
+  const v = view({ tracker: t, now: () => 0 });
+  const a = v.triggers({ tf: '3m' });
+  assert.strictEqual(a.ok, true); assert.strictEqual(a.info, 'INFO_ONLY'); assert.strictEqual(a.triggers.length, 1);
+  assert.strictEqual(v.triggers({ sym: 'zzz' }).triggers.length, 0);
+  const trig = t.trigger('AAA', '3m');
+  if (trig && trig.side) { t.onTick('AAA', '3m', trig.side === 'UP' ? trig.price + 1 : trig.price - 1, 1); }
+  assert.strictEqual(v.status().ok, true);
+  assert.ok(v.status().counts.PROVISIONAL === (trig && trig.side ? 1 : undefined));
+  assert.strictEqual(v.status().summary.keptPct, null);
+  const routes = {}; require('../ema-fast/mount')({ get: (p, h) => { routes[p] = h; } }, { tracker: t });
+  assert.deepStrictEqual(Object.keys(routes).sort(), ['/api/ema/fast-status', '/api/ema/triggers']);
+  console.log('mount assertions OK');
+}
