@@ -479,3 +479,8 @@ TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test
 TESTS: pass 12 fail 0 (carried from 15:2x run, no code changed since)
 2026-11-24 17:15 | S2 run | WAITING | no new S2 order in ORDER-1635/1640/1710; /api/rss/feeds empty (OPML not imported by S1) so real-feed click-through blocked; 25-11 live checks pending | reports/claude-chat/outbox/REPORT-S2-20261124-1715.md | TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds; last run, no code changed) | no code change, no commit
 2026-11-24 17:2x | RSS Feeds real-feed check (ORDER-1420/1715 S2) | DONE (GET-only; no Add/Verify click, read-only rule) | none changed | feedsTable + verifyChecks run on live GET /api/rss/feeds: 254 feeds (VERIFIED 19 / WARN 230 / FAILED 5; 230 have no lastItemAt -> shown "—"), 255 <tr>, 0 NaN/undefined/null text, verifyChecks 254/254 without error; /api/rss/items?since=0 count 0 (S1 poller still filling) | TESTS: pass 10 fail 0 (test/ui-rss-feeds.test.js)
+2026-11-24 17:5x (S2 runner): ORDER-1730 done: /api/continuous/sectors = 18 sectors (counts 0, closed). No dirty S2 files, no code change. 25-11 live checks pending.
+TESTS: pass 12 fail 0 (carried, no code changed since)
+
+2026-11-24 17:4x (S2 runner, unattended): inbox re-read; newest order 1735 has no S2 section, 1730 S2 done. No new S2 MAILBOX/TODO. T285A-G stay REVIEW; 25-11 live checks (phone-sent badge, NEWS tags, ATM click, OPTIONS spread) wait for the market. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test/ui-rss-feeds.test.js; ℹ tests 12, ℹ pass 12, ℹ fail 0)
