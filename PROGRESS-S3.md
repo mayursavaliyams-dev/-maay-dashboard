@@ -348,3 +348,7 @@ TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
 ## 2026-11-24 23:1x — E12b pass 10-11 (foreground, runner, hard stop 23:18)
 E12b checkpoint 136 -> 151 lines (~120 days to go); no result file yet. E13/E16/E15 not started; detached jobs not used (runner prompt forbids). 0 Dhan calls, no code touched.
 TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
+
+## 2026-11-24 23:1x — E16 pre-registered; E12b already running (runner, hard stop 23:39)
+E12b already had a live process (node PID 24812, started 23:10, checkpoint 151 lines) -> no second copy started. E16 pre-registration written + committed (49e529ec9, reports/backtest/E16-PREREG.md) so the next run goes straight to the run step after E12b. E13/E15 not started. 0 Dhan calls, no code touched.
+TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
