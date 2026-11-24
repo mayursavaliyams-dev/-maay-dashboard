@@ -1,3 +1,38 @@
+# ROADMAP — week view (updated Tue 2026-11-24 22:3x IST, nightly plan)
+
+Goal unchanged: catch 4–20 % stock/option moves early and honestly (PF after costs, n, vs random). Everything INFO_ONLY + paper.
+
+## What moved on Tue 24-11 (NSE holiday)
+| Area | Result |
+|---|---|
+| S1 | oneside-kit installed; /api/edge/*, /api/oneside/report, /api/continuous/*, tracker MVP-2, token-expiry alert, WS subscription tiers LIVE (dryRun false), RSS feeds API; restarts 10:3x/11:32/12:33 healthy |
+| S2 | EARLY 9:15 page, LIVE EDGE tabs T283K + T285A-G, RSS Feeds page: all REVIEW, waiting for real market payloads |
+| S3 | E14 EARLY 9:15 NO EDGE; E12 one-side+news NO EDGE; expiry-week rule rejected; E13 13/13 NO EDGE. Nothing to wire live; EARLY 9:15 stays INFO_ONLY |
+
+## Next days
+| Day | S1 | S2 | S3 |
+|---|---|---|---|
+| Wed 25-11 (first live day) | T287 checks 08:30/09:16/09:20/09:35; T288 15:40 tracker + 18:30 token; T290 perf catches after 15:30 | T291 live check after 09:30 (s2-market worktree only until 15:40) | night 16:00–08:00 only; T292 housekeeping |
+| Thu 26 – Fri 27-11 | standard slots; T127-style 10:20 live check | fixes from T291 | per queue |
+| Sun 29-11 | weekly research | buffer | T286B first weekly E12 option rerun |
+
+## Waits on the owner
+| Item | Needed | Safe default |
+|---|---|---|
+| A30 RSS feed list | OPML / list | 0 feeds |
+| ORDER-1905 restart | owner click | no restart in market hours |
+| A25 / A28 push gate | private remote + tests | push stays blocked |
+| Older A2–A27 | unchanged | each at its safe default |
+
+## Risks
+1. perf-budget catches 269 > 247 (pre-existing, other files) keeps the gate red.
+2. All S3 strategies (E8 index rows aside) NO EDGE after costs: alerts must stay INFO_ONLY.
+3. Subscriptions LIVE for the first time on 25-11: verify count ≤ 4,500 and missingRequired 0; rollback = dryRun true.
+4. No Dhan token auto-renew confirmation yet (18:30 check).
+
+---
+(Older plan below, history)
+
 # ROADMAP — next 7 days (Sat 2026-10-24 → Fri 2026-10-30)
 
 Written by the S1 nightly plan job, Sat 2026-10-24 ~22:3x IST. Task IDs are rows in TASKS.md.
