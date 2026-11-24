@@ -1533,3 +1533,7 @@ TESTS (after verify-all mock test): pass 11 fail 0 (test/rss-feeds.test.js; ℹ 
 TESTS: pass 0 fail 0 (no code touched; rss-feeds 11/11 and oneside 22/22 from earlier run)
 
 2026-11-24 14:5x IST S1: ORDER-1420 #1 confirmed done (guard uses isHoliday; test 24-11 holiday/25-11 trading). Outbox REPORT-S1-20261124-1450. Still blocked on one bot restart (OPML import/verify-all/sectors). TESTS: pass 14 fail 0 (test/market-guard-holiday.test.js, test/rss-feeds.test.js)
+
+## 2026-11-24 15:0x IST — S1 runner (holiday)
+Live bot (boot 12:33) still has old rss-feeds mount (no verify-all, OPML import would enable feeds); /api/continuous/sectors live = [] (code with full 0-count map committed, not loaded). ORDER-1410/1235/1215#4 import+verify wait for ONE restart (holiday, allowed) — classifier refused earlier; not retried. Committed tools/rss-discover.js (node --check ok).
+TESTS: pass 14 fail 0 (test/rss-feeds.test.js, test/market-guard-holiday.test.js)
