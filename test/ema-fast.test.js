@@ -43,3 +43,30 @@ t('REST missing -> REJECTED', () => {
   tr.verify(c, null, 2); assert.strictEqual(c.history.at(-1).reason, 'REST_MISSING');
 });
 console.log(`${pass} pass 0 fail`);
+
+// ---- state file (STEP 3b item 1) ----
+{
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const S = require('../ema-fast/state');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emastate-'));
+  const cl = Array.from({ length: 30 }, (_, i) => 100 + Math.sin(i / 3) * 5 + i * 0.2);
+  t('state: short history -> null row', () => assert.strictEqual(S.rowFromCloses('A', '3m', cl.slice(0, 10)), null));
+  t('state: save/load/seed round trip equals live tracker', () => {
+    const row = S.rowFromCloses('A', '3m', cl);
+    S.save('2026-11-23', [row, null], dir);
+    assert.strictEqual(S.loadLatest('2026-11-23', dir), null);      // strictly before
+    const doc = S.loadLatest('2026-11-24', dir);
+    assert.strictEqual(doc.rows.length, 1);
+    const tr = new EmaFastTracker(); const r = S.seedTracker(tr, doc);
+    assert.deepStrictEqual(r, { seeded: 1, stateDate: '2026-11-23' });
+    const ref = new EmaFastTracker(); ref._get('A', '3m'); cl.forEach((c, i) => ref.onBarClose('A', '3m', c, i));
+    assert.ok(Math.abs(tr.trigger('A', '3m').price - ref.trigger('A', '3m').price) < 1e-9);
+  });
+  t('state: corrupt newest file falls back to previous; bad date rejected', () => {
+    fs.writeFileSync(path.join(dir, '2026-11-25.json'), '{oops');
+    assert.strictEqual(S.loadLatest('2026-11-26', dir).date, '2026-11-23');
+    assert.throws(() => S.save('../x', [], dir));
+  });
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+console.log(`ema-fast: ${pass} pass`);

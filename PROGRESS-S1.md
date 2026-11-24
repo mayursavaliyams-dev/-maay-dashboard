@@ -1441,3 +1441,6 @@ Shell worked this run. Bot health OK (paper, market open → no restart, no risk
 
 ### 2026-11-24 11:5x–12:0x IST run (S1-LOOP, RUNNER MODE, hard stop 12:22)
 Health OK (paper, token valid to 21:00 IST; mint at 18:30 still to confirm). Holiday, 0 Dhan calls, no restart. STEP 3b started: new pure module ema-fast/tracker.js (incremental EMA9/21 from kit Ema, exact crossTrigger price, stages PROVISIONAL->CONFIRMED->VERIFIED|REJECTED with reasons) + test/ema-fast.test.js 6/6 PASS. NOT yet wired: still TODO = 15:35 data/ema-state/<date>.json writer + 09:00 seed, WS tick/bar hookup, REST verify queue (rate-limited), /api/ema/triggers route, evening report. Nothing mounted in server.js.
+
+### 2026-11-24 12:0x IST run (S1-LOOP, RUNNER MODE, hard stop 12:24)
+STEP 3b item 1: new ema-fast/state.js (rowFromCloses, atomic save to data/ema-state/<date>.json, loadLatest strictly-before date w/ corrupt-file fallback, seedTracker) + 3 tests in test/ema-fast.test.js (9 pass). Pure/file only; NOT wired in server.js (market open, no restart, 0 Dhan). Still TODO 3b: 15:35 writer job fed by official REST candles, 09:00 seed call, WS hookup, rate-limited REST verify queue, /api/ema/triggers, evening report.
