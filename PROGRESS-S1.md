@@ -1484,3 +1484,7 @@ TESTS: pass 1 fail 0 (test/ema-fast.test.js); pass 30 fail 0 (test/oneside.test.
 ### 2026-11-24 13:0x-13:1x IST run (S1-LOOP, RUNNER MODE, hard stop 13:28)
 Market open -> no restart, no code change, 0 Dhan. Health OK (paper). No new MAILBOX/APPROVALS answers for S1. Remaining STEP 3b: server.js hunk calling ema-fast/wire.js with real Dhan-fed fetchCloses + 60 s interval; needs non-market restart (>= 15:35). Not started to avoid half-done server.js edit.
 TESTS: pass 31 fail 0 (test/ema-fast.test.js, test/oneside.test.js, test/early915.test.js)
+
+### 2026-11-24 13:1x IST run (S1-LOOP, RUNNER MODE, hard stop 13:33)
+STEP 3b item 11: new ema-fast/closes.js (makeFetchCloses({history,today}) -> fetchCloses(sym,tf) for writer.js; folds dhan-history 1m rows into complete 3m/5m/15m buckets aligned to 09:15 IST, partial bucket dropped) + closes assertions. Pure, injected history, NOT wired; 0 Dhan, no restart (last 12:33). Remaining 3b: server.js hunk `wire({tracker:_efTracker, symbols, fetchCloses: makeFetchCloses({history:_chartHistory(), today}), isTradingDay})` + setInterval(tick,60000) at a permitted restart (>= 13:33; writer runs 15:35+).
+TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; direct run prints closes assertions OK)

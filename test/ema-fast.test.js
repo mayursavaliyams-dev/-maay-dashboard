@@ -221,3 +221,21 @@ console.log(`ema-fast: ${pass} pass`);
   assert.strictEqual(bad.status().last.WRITER.ok, false);    // empty -> retried, no file
   console.log('wire assertions OK');
 })().catch((e) => { console.error(e); process.exit(1); });
+
+(async () => {
+  const assert = require('assert');
+  const { makeFetchCloses, foldCloses } = require('../ema-fast/closes');
+  const base = Date.parse('2026-11-25T09:15:00+05:30');
+  const mk = (i, c) => ({ ts: base + i * 60000, close: c });
+  const rows = [mk(0, 10), mk(1, 11), mk(2, 12), mk(3, 13), mk(4, 14), mk(5, 15), mk(6, 16), mk(7, 17)]; // 2 full + 1 partial
+  assert.deepStrictEqual(foldCloses(rows, 3), [12, 15]);
+  assert.deepStrictEqual(foldCloses([{ ts: base - 60000, close: 5 }, { ts: NaN, close: 1 }], 3), []);
+  let call;
+  const f = makeFetchCloses({ history: { intraday: async (s, o) => { call = { s, o }; return rows; } }, today: '2026-11-25' });
+  assert.deepStrictEqual(await f('AAA', '3m'), [12, 15]);
+  assert.strictEqual(call.o.interval, '1'); assert.strictEqual(call.o.to, '2026-11-25');
+  assert.strictEqual(await f('AAA', '1h'), null);
+  const empty = makeFetchCloses({ history: { intraday: async () => [] }, today: '2026-11-25' });
+  assert.strictEqual(await empty('AAA', '3m'), null);
+  console.log('closes assertions OK');
+})().catch((e) => { console.error(e); process.exit(1); });
