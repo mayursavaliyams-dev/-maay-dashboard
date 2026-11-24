@@ -80,6 +80,14 @@ class Store {
     fs.appendFileSync(this.newsFile(day), items.map((x) => JSON.stringify(x)).join('\n') + '\n');
     return items.length;
   }
+  /** first news poll of the day (epoch ms), written once; items received before it are BACKLOG (ORDER-1725 #3) */
+  pollStart(day, t) {
+    const f = path.join(this.root, 'news', `${day}.pollstart`);
+    try { const v = Number(fs.readFileSync(f, 'utf8')); if (Number.isFinite(v) && v > 0) return v; } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, String(t));
+    return t;
+  }
   readNews(day) {
     try { return fs.readFileSync(this.newsFile(day), 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean); }
     catch (e) { if (e.code === 'ENOENT') return []; throw e; }

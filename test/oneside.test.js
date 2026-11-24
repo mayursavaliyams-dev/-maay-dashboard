@@ -198,3 +198,10 @@ test('GET /api/continuous/sectors: full sector map with 0 counts when nothing is
   assert.deepStrictEqual(body.map((x) => x.sector).sort(), ['BANK', 'IT']);
   assert.ok(body.every((x) => x.runningUp === 0 && x.runningDown === 0 && x.total === 0));
 });
+
+test('news tag: BACKLOG items (received before the day poll start) never tag an alert', () => {
+  const d = '2026-11-25', alertT = at(d, 9, 40), prevClose = at('2026-11-23', 15, 30);
+  const news = [{ sym: 'A', t: at(d, 9, 28), title: 'Late-fed old story', source: 'RSS', backlog: true }];
+  assert.strictEqual(S.newsTag(news, 'A', alertT, prevClose).tag, 'NO NEWS');
+  assert.strictEqual(S.newsTag([{ ...news[0], backlog: false }], 'A', alertT, prevClose).tag, 'NEWS 12m: Late-fed old story (RSS)');
+});

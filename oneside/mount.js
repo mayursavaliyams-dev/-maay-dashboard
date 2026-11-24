@@ -188,7 +188,8 @@ module.exports = function mountOneSide(app, deps = {}) {
         S.newsSeen.add(k);
         const d = istDay(ts);
         if (!byDay.has(d)) byDay.set(d, []);
-        byDay.get(d).push({ sym, t: ts, title: String(it.title || '').slice(0, 300), source: it.publisher || (it.sources || [])[0] || 'news-radar', key: it.key || null });
+        const backlog = ts < store.pollStart(d, t);   // received before this day's first poll = BACKLOG → no alert tag
+        byDay.get(d).push({ sym, t: ts, ...(backlog ? { backlog: true } : {}), title: String(it.title || '').slice(0, 300), source: it.publisher || (it.sources || [])[0] || 'news-radar', key: it.key || null });
       }
     }
     for (const [d, xs] of byDay) store.appendNews(d, xs);

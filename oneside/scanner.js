@@ -38,7 +38,7 @@ function laneFor(ev, relVolume, closeT) {
 
 /** NEWS TAG: news for `sym` since the previous close 15:30 and ≤ alert time → "NEWS 12m: title (source)", else "NO NEWS" */
 function newsTag(news, sym, alertT, prevCloseT) {
-  const xs = (news || []).filter((n) => n && n.sym === sym && n.t > prevCloseT && n.t <= alertT).sort((a, b) => b.t - a.t);
+  const xs = (news || []).filter((n) => n && n.sym === sym && !n.backlog && n.t > prevCloseT && n.t <= alertT).sort((a, b) => b.t - a.t);
   if (!xs.length) return { tag: 'NO NEWS', item: null };
   const n = xs[0];
   /* t = published time for RSS rows (receivedAt kept beside it); lateFeed = received > 15 min after published */
