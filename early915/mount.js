@@ -13,7 +13,7 @@
  *                3.1 s lane) → C2 (ATM side option) + ATM IV for C3.
  *   09:30:20     C1 futures buildup from Dhan intraday 5-min bars with oi=true (09:15/09:20/09:25),
  *                C3 risk → RESULT: WATCH CALL / WATCH PUT / WAIT (+ failed checks). Phone alert
- *                (INFO_ONLY, bot inbox) only for WATCH.
+ *                (INFO_ONLY, bot inbox) for WATCH is OFF since 2026-11-24 (S3 E14 NO EDGE); opt-in deps.alerts / EARLY915_ALERTS=1.
  *   09:33–15:30  every 3 min: the stock-paper ONE-SIDE detector for each evaluated side → agree/disagree.
  *   15:31+       today's ATM IV per stock (stock-options chain sweep, memory only) → iv-close-<day>.json,
  *                tomorrow's "IV change" input.
@@ -217,7 +217,10 @@ module.exports = function mountEarly915(app, deps = {}) {
     const rows = S.engine.finalize();
     append(S.day, { type: 'result', watch: rows.filter((r) => r.result.startsWith('WATCH ')).map((r) => r.symbol), rows });
     saveBoard();
-    for (const r of rows.filter((x) => x.result === 'WATCH CALL' || x.result === 'WATCH PUT')) {
+    // S3 E14 (2026-11-24) = NO EDGE → the WATCH phone/inbox alert is OFF until a study passes the gate.
+    // Rows stay on screen (INFO_ONLY grey). Re-enable only on a fresh owner decision: deps.alerts === true or env EARLY915_ALERTS=1.
+    const alertsOn = deps.alerts === true || (deps.alerts === undefined && process.env.EARLY915_ALERTS === '1');
+    for (const r of rows.filter((x) => alertsOn && (x.result === 'WATCH CALL' || x.result === 'WATCH PUT'))) {
       if (!deps.inbox || typeof deps.inbox.send !== 'function') break;
       try {
         const o = r.option || {};
@@ -315,7 +318,7 @@ module.exports = function mountEarly915(app, deps = {}) {
       res.json({ ok: true, infoOnly: true, day: S.day, lastTick: S.lastTick, building: S.building, buildError: S.buildError,
         levels: lv ? { forDay: lv.forDay, prevDay: lv.prevDay, built: lv.built, universe: lv.universe, failed: lv.failed, banned: lv.banned, builtAt: lv.builtAt } : null,
         engine: S.engine ? { finalized: S.engine.finalized, evaluated: S.engine.state.size, candidates: S.engine.candidates().length } : null,
-        restored: !!S.restored, finalAt: S.finalAt, alerts: S.alerts, error: S.error });
+        restored: !!S.restored, finalAt: S.finalAt, alerts: S.alerts, alertsEnabled: deps.alerts === true || (deps.alerts === undefined && process.env.EARLY915_ALERTS === '1'), error: S.error });
     });
     app.get('/api/early915/board', (req, res) => {
       const day = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.day || '')) ? String(req.query.day) : S.day;

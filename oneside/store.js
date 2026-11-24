@@ -51,8 +51,8 @@ class Store {
   barFile(sym, day) { return path.join(this.root, 'bars1m', String(sym).toUpperCase(), `${day}.json`); }
   hasDay(sym, day) { return fs.existsSync(this.barFile(sym, day)); }
   readDay(sym, day) {
-    try { const j = JSON.parse(fs.readFileSync(this.barFile(sym, day), 'utf8')); return Array.isArray(j) ? j : null; }
-    catch (e) { if (e.code === 'ENOENT') return null; throw new Error(`store: ${sym} ${day} unreadable: ${e.message}`); }
+    try { const j = require('../safe-write').readJsonSync(this.barFile(sym, day), { fallback: null }); return Array.isArray(j) ? j : null; }
+    catch (e) { throw new Error(`store: ${sym} ${day} unreadable: ${e.message}`); }
   }
   writeDay(sym, day, bars) {
     const xs = normalizeDay(bars, day);

@@ -15419,11 +15419,12 @@ try {
     universe: () => { const l = _osSrc.foSymbols(); return l.length ? l : _soStore.symbols(); },
     sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
     quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
+    chain: _stockChain,
     inbox: alerter,
     fetchLocal: (p) => _stFetch(p, 15000),
     isHoliday: (d) => _osCal.isHoliday(d),
   });
-  console.log('[oneside] mounted — /api/continuous/{board,sectors,status,alerts,:symbol} (INFO_ONLY)');
+  console.log('[oneside] mounted — /api/continuous/{board,sectors,status,alerts,:symbol} + /api/edge/* (INFO_ONLY)');
 } catch (e) { console.error('[oneside] mount failed:', e.message); }
 /* <<< oneside mount <<< */
 /* >>> alerts-engine mount (docs/200-ALERTS-ENGINE.md) — alert only, no order code >>> */

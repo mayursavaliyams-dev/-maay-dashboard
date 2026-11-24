@@ -60,6 +60,7 @@ module.exports = function mountOneSide(app, deps = {}) {
   async function ensureCtx(day) {
     if (S.ctxBy) return;
     const lv = (() => { try { return sw.readJsonSync(path.join(deps.levelsDir, `levels-${day}.json`), { fallback: null }); } catch (_) { return null; } })();
+    if (!lv && istMinute(now()) < 9 * 60 + 10) return;   // levels not there yet → retry each tick until 09:10, then build without ATR (DATA_GAP shown)
     const syms = [...new Set((await deps.universe()).map((s) => String(s).toUpperCase()))].sort();
     const ctxBy = {};
     for (const sym of syms) {
@@ -237,7 +238,7 @@ module.exports = function mountOneSide(app, deps = {}) {
     /* phone: top-5 table from the report rows (STARTING, best move — hindsight, learning only) */
     try {
       const rowsDir = path.join(out, 'rows');
-      const rows = fs.readdirSync(rowsDir).filter((f) => f.startsWith(day + '.part')).flatMap((f) => (JSON.parse(fs.readFileSync(path.join(rowsDir, f), 'utf8')).rows || []));
+      const rows = fs.readdirSync(rowsDir).filter((f) => f.startsWith(day + '.part')).flatMap((f) => ((sw.readJsonSync(path.join(rowsDir, f), { fallback: {} }) || {}).rows || []));
       const top = rows.filter((x) => x.kind === 'STARTING').sort((a, b) => b.mfeATR - a.mfeATR).slice(0, 5);
       const lines = top.map((x) => `${x.sym} | ${Math.max(1, Math.round(x.score))} | ${x.dir > 0 ? '+' : '−'} | ${x.dir > 0 ? 'CALL' : 'PUT'} (hindsight) | news ${x.news === 'NONE' ? 'ના' : 'હા'}`);
       if (deps.inbox && typeof deps.inbox.send === 'function') await deps.inbox.send({ id: `oneside-daily:${day}`, kind: 'oneside-daily', title: `One-Side દૈનિક રિપોર્ટ ${day}${haveBhav ? '' : ' · BHAV MISSING'}`,
@@ -254,7 +255,7 @@ module.exports = function mountOneSide(app, deps = {}) {
       S.lastTick = new Date(t).toISOString();
       if (S.day !== day) resetDay(day);
       if (!tradingDay(day)) return;
-      if (m >= 9 * 60) await ensureCtx(day);
+      if (m >= 8 * 60 + 30) await ensureCtx(day);   // 08:30 so the news archive (08:30–15:40) starts on time; levels are built the evening before
       if (!S.scanner) return;
       if (m >= 8 * 60 + 30 && m <= 15 * 60 + 40) await recordNews(t);
       if (m >= 9 * 60 + 16 && m <= 15 * 60 + 36) {
@@ -312,5 +313,8 @@ module.exports = function mountOneSide(app, deps = {}) {
     });
   }
 
-  return { tick, state: () => S, stop: () => { if (timer) clearInterval(timer); }, _resetDay: resetDay };
+  /* LIVE EDGE read-only routes (/api/edge/*, kit STEP 4 MVP-1 subset) — see oneside/edge.js */
+  const edge = require('./edge')(app, { state: () => S, deps, now });
+
+  return { tick, state: () => S, edge, stop: () => { if (timer) clearInterval(timer); }, _resetDay: resetDay };
 };
