@@ -21,10 +21,10 @@ test('sectorOf: master sector, else NSE industry, else null (never guessed)', ()
   S._reset();
 });
 
-test('real master covers the F&O universe (≥ 217 of 218 with a sector)', () => {
+test('real master covers the F&O universe (218/218 with a sector)', () => {
   const fo = require('../contract-name').foStocks().map((x) => x.symbol);
   const n = fo.filter((s) => S.sectorOf(s)).length;
-  assert.ok(fo.length >= 200 && n >= fo.length - 1, `${n} of ${fo.length}`);
+  assert.ok(fo.length >= 200 && n === fo.length, `${n} of ${fo.length}`);
 });
 
 test('board rows carry sector from ctx; sectors() counts RUNNING up/down and total per sector', () => {

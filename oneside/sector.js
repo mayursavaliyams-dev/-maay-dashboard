@@ -6,6 +6,8 @@
  * nothing is guessed.
  */
 const path = require('path');
+// manual: no NSE master row (Claude chat ORDER-1845 D). Used only when the master has no sector.
+const MANUAL = { ICICILIFE: 'Financial Services' };
 let MAP = null;
 function load(file) {
   const m = new Map();
@@ -19,6 +21,7 @@ function load(file) {
 }
 function sectorOf(sym, file) {
   if (!MAP || file) MAP = load(file);
-  return MAP.get(String(sym || '').toUpperCase()) || null;
+  const k = String(sym || '').toUpperCase();
+  return MAP.get(k) || (!file && MANUAL[k]) || null;
 }
 module.exports = { sectorOf, load, _reset: () => { MAP = null; } };
