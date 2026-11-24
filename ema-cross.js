@@ -269,7 +269,7 @@ module.exports = function mountEmaCross(app, deps) {
     if (W.upRunning || Date.now() < (W.upPause || 0)) return;
     const U = upstox(); if (!U || typeof U.intradayToday !== 'function') return;
     /* leave 40% of Upstox's budget for the ORB/strategy confirms (they need it while Dhan refuses) */
-    try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.upPause = Date.now() + 60e3; return; } } catch (_) {}
+    try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.upPause = Date.now() + 60e3; return; } } catch (e) { W.lastError = `upstox budget status: ${e.message}`; }
     W.upRunning = true;
     try {
       for (let n = 0; n < 200 && S.day === day; n++) {
@@ -281,7 +281,7 @@ module.exports = function mountEmaCross(app, deps) {
           if (q.upOnlyRefill) { q.upOnlyRefill = false; q.today = !it.todayRead; } else q.noUp = true;
           W.queue.push(q); W.qmap.set(q.key, q); continue;
         }
-        try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.queue.unshift(q); W.qmap.set(q.key, q); W.upPause = Date.now() + 60e3; break; } } catch (_) {}
+        try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.queue.unshift(q); W.qmap.set(q.key, q); W.upPause = Date.now() + 60e3; break; } } catch (e) { W.lastError = `upstox budget status: ${e.message}`; }
         it.warming = true;
         try {
           const desc = it.kind === 'STOCK' ? { kind: 'equity', symbol: it.sym } : { kind: 'option', symbol: it.sym, expiry: it.expiry, strike: it.strike, type: it.type };
