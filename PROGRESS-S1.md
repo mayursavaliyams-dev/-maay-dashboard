@@ -1476,3 +1476,7 @@ TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0
 ### 2026-11-24 12:5x IST run (S1-LOOP, RUNNER MODE, hard stop 13:12)
 STEP 3b item 10: new ema-fast/wire.js (wire({tracker,symbols,fetchCloses,report,isTradingDay}) -> tick()/status(); SEED reload, WRITER save, empty fetch -> retried, old state kept) + wire assertions. Pure, NOT in server.js (market open, no restart; last 12:33, next >= 13:33). 0 Dhan. Remaining 3b: server.js hunk calling wire() + 60 s interval with real fetchCloses (3m closes from dhan-history intraday) at a permitted restart.
 TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; direct run prints wire assertions OK)
+
+### 2026-11-24 12:5x-13:0x IST run (S1-LOOP, RUNNER MODE, hard stop 13:22)
+Market open -> no restart, no code change, 0 Dhan. Re-ran tests: ema-fast, oneside, early915 all green; ema-fast/ clean in git (all committed). Remaining STEP 3b: server.js hunk calling wire() with a real Dhan-fed fetchCloses (3m closes, rate-limited, within S1 budget) + 60 s interval + 17:00 report hook; needs a non-market restart (>= 15:35 today, after close) - not started to avoid a half-done server.js edit.
+TESTS: pass 1 fail 0 (test/ema-fast.test.js); pass 30 fail 0 (test/oneside.test.js + test/early915.test.js)
