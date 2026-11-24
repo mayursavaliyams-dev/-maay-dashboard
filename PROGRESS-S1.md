@@ -1587,3 +1587,9 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 18:0x IST S1 runner: rechecked, no new ORDER since 1735, health OK. Only ORDER-1730 token check + restart (after 18:30) remains; beyond hard stop. No code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 18:1x IST S1 runner: rechecked, health OK (token valid to 11-25 18:00 IST), no new ORDER since 1735. Only ORDER-1730 restart (needs >=18:30 token check) remains; run ends 18:40 with stop-new-work 18:32, so it is not started half-way. Next run does it. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 18:3x IST S1 runner: ORDER-1730 S1 verified done - restart already happened 18:24:48 (pid 6976, reason in launcher.log), health OK, paper, token valid 23.5 h. No second restart. Report outbox/REPORT-S1-20261124-1835.md. Next: 25-11 09:15 live checks.
+TESTS: pass 43 fail 0 (test/oneside, early915, rss-feeds)
