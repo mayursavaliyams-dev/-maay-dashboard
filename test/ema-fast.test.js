@@ -197,3 +197,27 @@ console.log(`ema-fast: ${pass} pass`);
   assert.deepStrictEqual(await h.tick(), []);
   console.log('runner assertions OK');
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// ---- wire (STEP 3b) ----
+(async () => {
+  const assert = require('node:assert'); const os = require('os'); const fs = require('fs'); const path = require('path');
+  const { wire } = require('../ema-fast/wire');
+  const { EmaFastTracker } = require('../ema-fast/tracker');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'efwire-'));
+  let t = Date.parse('2026-11-25T15:36:00+05:30');
+  const closes = Array.from({ length: 30 }, (_, i) => 100 + i);
+  const w = wire({ tracker: new EmaFastTracker(), symbols: ['AAA', 'BBB'], dir, now: () => t, isTradingDay: () => true,
+    fetchCloses: async (s) => (s === 'AAA' ? closes : null), maxPerSec: 0 });
+  assert.deepStrictEqual(w.handlers, ['SEED', 'WRITER']);
+  assert.deepStrictEqual(await w.tick(), ['WRITER']);
+  assert.strictEqual(w.status().last.WRITER.ok, true);
+  assert.strictEqual(w.status().last.WRITER.result.rows, 1);
+  assert.ok(fs.existsSync(path.join(dir, '2026-11-25.json')));
+  t = Date.parse('2026-11-26T09:01:00+05:30');
+  assert.deepStrictEqual(await w.tick(), ['SEED']);
+  assert.strictEqual(w.status().last.SEED.result.seeded, 1);
+  const bad = wire({ tracker: new EmaFastTracker(), symbols: ['X'], dir: fs.mkdtempSync(path.join(os.tmpdir(), 'efw2-')), now: () => Date.parse('2026-11-25T15:36:00+05:30'), isTradingDay: () => true, fetchCloses: async () => null, maxPerSec: 0 });
+  await bad.tick();
+  assert.strictEqual(bad.status().last.WRITER.ok, false);    // empty -> retried, no file
+  console.log('wire assertions OK');
+})().catch((e) => { console.error(e); process.exit(1); });
