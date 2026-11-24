@@ -186,3 +186,15 @@ test('GET /api/oneside/report: bad date 400, missing 404, saved report served as
   const rp = path.join(__dirname, '..', 'reports', 'oneside', '2026-11-23.md');
   if (fs.existsSync(rp)) { const o = call({ date: '2026-11-23' }); assert.strictEqual(o.code, 200); assert.strictEqual(o.body.ok, true); assert.ok(o.body.markdown.length > 0); }
 });
+
+test('GET /api/continuous/sectors: full sector map with 0 counts when nothing is recording (not [])', async () => {
+  const mountF = require('../oneside/mount');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'oss-'));
+  const routes = {};
+  const app = { get: (p, h) => { routes[p] = h; } };
+  const sec = { A: 'BANK', B: 'BANK', C: 'IT' };
+  mountF(app, { root: path.join(tmp, 's'), contDir: path.join(tmp, 'c'), levelsDir: path.join(tmp, 'l'), noTimer: true, universe: async () => ['A', 'B', 'C', 'D'], sectorOf: (s) => sec[s] || null });
+  let body; await routes['/api/continuous/sectors']({ query: {} }, { json: (b) => { body = b; } });
+  assert.deepStrictEqual(body.map((x) => x.sector).sort(), ['BANK', 'IT']);
+  assert.ok(body.every((x) => x.runningUp === 0 && x.runningDown === 0 && x.total === 0));
+});

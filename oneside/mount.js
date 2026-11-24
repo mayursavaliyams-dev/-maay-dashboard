@@ -302,7 +302,21 @@ module.exports = function mountOneSide(app, deps = {}) {
       const asOf = rows.reduce((a, r) => Math.max(a, r.asOf || 0), 0) || null;
       res.json({ asOf, kitVersion: K.VERSION, infoOnly: true, rows });
     });
-    app.get('/api/continuous/sectors', (_req, res) => res.json(S.scanner ? S.scanner.sectors() : []));
+    app.get('/api/continuous/sectors', async (_req, res) => {
+      /* full sector map with 0 counts when nothing is recording (holiday / pre-open) — ORDER-1420 item 2 */
+      let list = S.scanner ? S.scanner.sectors() : [];
+      try {
+        const have = new Set(list.map((x) => x.sector));
+        let syms = S.syms && S.syms.length ? S.syms : (deps.universe ? await deps.universe() : []);
+        for (const sym of syms || []) {
+          const sec = deps.sectorOf ? deps.sectorOf(String(sym).toUpperCase()) : null;
+          if (!sec) continue;
+          if (!have.has(sec)) { list.push({ sector: sec, runningUp: 0, runningDown: 0, total: 0 }); have.add(sec); }
+        }
+        list = list.slice().sort((a, b) => (b.runningUp + b.runningDown) - (a.runningUp + a.runningDown) || (a.sector < b.sector ? -1 : 1));
+      } catch (_) { /* keep scanner list */ }
+      res.json(list);
+    });
     app.get('/api/continuous/status', (_req, res) => res.json({ ok: true, infoOnly: true, kitVersion: K.VERSION, day: S.day, lastTick: S.lastTick,
       ctx: S.ctxBy ? { stocks: S.syms.length, dataGap: S.syms.filter((s) => S.ctxBy[s].atr == null || S.ctxBy[s].sigma == null).length } : null,
       recording: { symbols: [...S.bars.values()].filter((b) => b.length).length, lastWrite: S.lastWrite ? new Date(S.lastWrite).toISOString() : null },
