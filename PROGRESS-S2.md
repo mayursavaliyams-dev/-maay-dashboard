@@ -503,3 +503,5 @@ TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test
 
 2026-11-24 18:3x (S2 runner, unattended): ORDER-1830 has only an S1 section (token window) - nothing for S2. No S2 TODO/MAILBOX. T285A-G stay REVIEW; 25-11 live checks wait for the market. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (carried, no code changed since: ui-live-edge, ui-early915, ui-rss-feeds)
+2026-11-24 18:4x IST | S2 interactive "NEXT" | No S2 TODO/DOING in TASKS.md (T285A-G, T281E, T283K = REVIEW). Live check: S1 sector change live after the 12:33 restart (/api/continuous/sectors 200, 18 sectors, all total 0 on the holiday) -> strip now hides total-0 sectors. Found ui-shell + ui-tokens RED: the 18:30 Codex-Stock-Weekly-Backtest task regenerated public/stock-weekly-backtest.html without tokens.css/rail.js. Fixed the page + the template in tools/stock-weekly-report.js (additive; untracked Codex file left uncommitted; backup backups/s2-live-edge-20261124/). Commit 12479eb60. 0 Dhan, no restart, no push.
+TESTS: # pass 25 / # fail 0 (ui-live-edge); ui-* suites # pass 74 / # fail 0; stock-weekly-* 4/4 PASS
