@@ -377,3 +377,6 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-25 00:3x — runner pass (S3)
 Night job log advancing (E16 36/247 at 00:23:54; E12b done 247/247). Not touched (NIGHT JOB RULE). Wrote reports/s3/E12b-result.md (Gujarati table): 15 NO EDGE, 2 NO TRADES, 1 PROMISING (E12-05 n=362 PF 1.31, multiple-testing caution). TRIALS.md total 1204 (E16 prereg).
 TESTS: pass 0 fail 0 (no code changed; docs/reports only)
+
+2026-11-25 00:4x S3 run: night job observed only (E16 54/247 at 00:33, E12b/E13 done, E15 not started). Copied E12b result to reports/backtest/E12b-RESULT.md (order 1840 path). No code touched, 0 Dhan.
+TESTS: pass 0 fail 0 (no code changed)
