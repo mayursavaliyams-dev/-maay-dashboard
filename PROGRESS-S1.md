@@ -1472,3 +1472,7 @@ TESTS: pass 1 fail 0 (test/ema-fast.test.js; node --check server.js OK)
 ### 2026-11-24 12:4x IST run (S1-LOOP, RUNNER MODE, hard stop 13:01)
 STEP 3b item 9: new ema-fast/runner.js (tick() runs due SEED/WRITER/REPORT jobs via injected handlers, retry max 3, failures recorded not thrown, holiday -> nothing) + runner assertions in test/ema-fast.test.js. Pure, NOT wired (market open, no restart; last 12:33, next >= 13:33). 0 Dhan. Remaining 3b: server.js hookup of runner.tick() once a minute with real handlers (seed, Dhan-fed writer, report) at a permitted restart.
 TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; direct run prints runner assertions OK)
+
+### 2026-11-24 12:5x IST run (S1-LOOP, RUNNER MODE, hard stop 13:12)
+STEP 3b item 10: new ema-fast/wire.js (wire({tracker,symbols,fetchCloses,report,isTradingDay}) -> tick()/status(); SEED reload, WRITER save, empty fetch -> retried, old state kept) + wire assertions. Pure, NOT in server.js (market open, no restart; last 12:33, next >= 13:33). 0 Dhan. Remaining 3b: server.js hunk calling wire() + 60 s interval with real fetchCloses (3m closes from dhan-history intraday) at a permitted restart.
+TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; direct run prints wire assertions OK)
