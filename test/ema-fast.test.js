@@ -97,3 +97,23 @@ console.log(`ema-fast: ${pass} pass`);
   vq2.enqueue(s2); await vq2.pump(); assert.strictEqual(s2.history.at(-1).reason, 'REST_MISSING');
   console.log('ema-fast verify-queue: 3 pass');
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// ---- final reconcile + report (STEP 3b item 4) ----
+{
+  const { finalReconcile, summarize } = require('../ema-fast/report');
+  const tr = new EmaFastTracker(); tr.seed('A', '3m', 99, 100);
+  const trg = tr.trigger('A', '3m');
+  tr.onTick('A', '3m', trg.price + 1, 100);
+  const sig = tr.onBarClose('A', '3m', trg.price + 2, 400);
+  tr.verify(sig, trg.price + 2, 900);
+  assert.strictEqual(finalReconcile(sig, trg.price + 2).final, 'KEPT');
+  assert.strictEqual(finalReconcile(sig, trg.price - 5).reason, 'OFFICIAL_NOT_CROSSED');
+  assert.strictEqual(finalReconcile(sig, NaN).final, 'CHANGED');
+  assert.strictEqual(finalReconcile({ stage: 'PROVISIONAL' }).reason, 'NEVER_CONFIRMED');
+  sig.final = finalReconcile(sig, trg.price + 2);
+  const sm = summarize(tr.signals, { oldDelayMs: 180000 });
+  assert.strictEqual(sm.byStage.VERIFIED, 1); assert.strictEqual(sm.keptPct, 100);
+  assert.strictEqual(sm.verifyDelayMs.p50, 500); assert.strictEqual(sm.provisionalLeadMs.p50, 300);
+  assert.strictEqual(summarize([]).keptPct, null);
+  console.log('ema-fast report: 7 pass');
+}

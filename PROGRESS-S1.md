@@ -1444,3 +1444,11 @@ Health OK (paper, token valid to 21:00 IST; mint at 18:30 still to confirm). Hol
 
 ### 2026-11-24 12:0x IST run (S1-LOOP, RUNNER MODE, hard stop 12:24)
 STEP 3b item 1: new ema-fast/state.js (rowFromCloses, atomic save to data/ema-state/<date>.json, loadLatest strictly-before date w/ corrupt-file fallback, seedTracker) + 3 tests in test/ema-fast.test.js (9 pass). Pure/file only; NOT wired in server.js (market open, no restart, 0 Dhan). Still TODO 3b: 15:35 writer job fed by official REST candles, 09:00 seed call, WS hookup, rate-limited REST verify queue, /api/ema/triggers, evening report.
+
+### 2026-11-24 12:0x IST run #2 (S1-LOOP, RUNNER MODE, hard stop 12:26)
+STEP 3b item 3: new ema-fast/verify-queue.js (rate-limited REST verify queue: maxPerSec, daily budget -> REJECTED BUDGET_EXHAUSTED, REST error -> REST_MISSING, p50/p90 CONFIRMED->final delay). Pure, fetch injected, NOT wired in server.js (holiday but no restart needed, 0 Dhan). Still TODO 3b: 15:35 writer job, 09:00 seed call, WS hookup, /api/ema/triggers, evening report.
+TESTS: pass 13 fail 0 (test/ema-fast.test.js: 6 + 3 state + 3 verify-queue assertions groups; node --test: tests 1 pass 1 fail 0)
+
+### 2026-11-24 12:1x IST run (S1-LOOP, RUNNER MODE, hard stop 12:27)
+STEP 3b item 4: new ema-fast/report.js (finalReconcile KEPT/CHANGED/REJECTED vs official close; summarize: per-stage counts, % kept (null until FINAL ran), p50/p90 CONFIRMED->VERIFIED, PROVISIONAL lead, old-scanner delay). Pure, not wired, market open -> no restart, 0 Dhan. Still TODO 3b: 15:35 writer job, 09:00 seed call, WS hookup, /api/ema/triggers route, 17:00 report hook (needs a non-market restart).
+TESTS: pass 1 fail 0 (node --test test/ema-fast.test.js; direct run prints 9 state + 3 verify-queue + 7 report assertions OK)
