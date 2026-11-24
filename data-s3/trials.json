@@ -263,6 +263,13 @@
    "rows": 13,
    "note": "13 fixed kit strategies registered before run (STRATEGY-S3-E13.md)",
    "at": "2026-11-24 12:08 IST"
+  },
+  {
+   "study": "S3-E11 trend checks",
+   "run": "prereg-2026-11-24",
+   "rows": 8,
+   "note": "8 single-check ablations registered before run (STRATEGY-S3-E11.md)",
+   "at": "2026-11-24 12:21 IST"
   }
  ]
 }
