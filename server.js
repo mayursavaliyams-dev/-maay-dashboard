@@ -15415,6 +15415,18 @@ try {
       if (!rec || !rec.ok || !rec.ind) return null;
       return { at: Number(rec.at), atmIv: rec.ind.atmIv ? rec.ind.atmIv.v : null };
     },
+/* >>> ema-fast mount (S1 2026-11-24, STEP 3b) — GET /api/ema/{triggers,fast-status}; in-memory tracker seeded from the last
+   data/ema-state file strictly before today. INFO_ONLY, no order code, no network, 0 Dhan. See ema-fast/mount.js. */
+try {
+  const { EmaFastTracker } = require('./ema-fast/tracker');
+  const _efState = require('./ema-fast/state');
+  const _efTracker = new EmaFastTracker();
+  const _efDoc = _efState.loadLatest(new Date(Date.now() + 19800000).toISOString().slice(0, 10));
+  const _efSeed = _efState.seedTracker(_efTracker, _efDoc);
+  require('./ema-fast/mount')(app, { tracker: _efTracker });
+  console.log('[ema-fast] mounted — /api/ema/{triggers,fast-status} (INFO_ONLY), seeded', _efSeed.seeded, 'from', _efSeed.stateDate);
+} catch (e) { console.error('[ema-fast] mount failed:', e.message); }
+/* <<< ema-fast mount <<< */
   });
   console.log('[early915] mounted — /api/early915/{status,board} (INFO_ONLY)');
 } catch (e) { console.error('[early915] mount failed:', e.message); }
