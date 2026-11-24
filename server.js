@@ -15425,6 +15425,19 @@ try {
   const _efSeed = _efState.seedTracker(_efTracker, _efDoc);
   require('./ema-fast/mount')(app, { tracker: _efTracker });
   console.log('[ema-fast] mounted — /api/ema/{triggers,fast-status} (INFO_ONLY), seeded', _efSeed.seeded, 'from', _efSeed.stateDate);
+  /* jobs: SEED 09:00-09:14, WRITER 15:35-18:00 (1m->3m closes from dhan-history, 5 req/s cap in writer.js). Sole failure mode = logged. */
+  try {
+    const _efCal = require('./market-calendar');
+    const _efWire = require('./ema-fast/wire').wire({
+      tracker: _efTracker,
+      symbols: () => require('./nse-sources').foSymbols(),
+      fetchCloses: require('./ema-fast/closes').makeFetchCloses({ history: _chartHistory(), today: () => new Date(Date.now() + 19800000).toISOString().slice(0, 10) }),
+      isTradingDay: (d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w !== 0 && w !== 6 && !_efCal.isHoliday(d); },
+    });
+    let _efBusy = false;
+    setInterval(() => { if (_efBusy) return; _efBusy = true; Promise.resolve(_efWire.tick()).catch((e) => console.error('[ema-fast] tick failed:', e.message)).finally(() => { _efBusy = false; }); }, 60000).unref();
+    console.log('[ema-fast] jobs wired:', _efWire.handlers.join(','));
+  } catch (e) { console.error('[ema-fast] jobs wiring failed:', e.message); }
 } catch (e) { console.error('[ema-fast] mount failed:', e.message); }
 /* <<< ema-fast mount <<< */
   });
