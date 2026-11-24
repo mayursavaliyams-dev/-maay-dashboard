@@ -93,6 +93,9 @@ const ROUTES = {
 };
 /* Files that name a labelled route but show no panel built from it (reason kept with the exclusion). */
 const EXCLUDED = {
+  'fno-suite.html': 'names /api/iv-oi-ema/table in a heading: table rows only, no candle/high/low panel',
+  'js/fno-suite.js': '/api/iv-oi-ema/table screener rows - not a labelled bars panel',
+  'js/dhan-live-options.js': 'reads /api/index-chain/latest chain rows (OI/LTP/IV); no sampled-bars panel built from it',
   'js/system-map.js': 'the system map probes routes for up / down only — it renders no candle, high or low',
   'js/gb2-alert.js': 'a toast that beeps on a gamma-blast score; the dashboard / gamma-blast panels carry the chip',
   'js/ui-help.js': 'help text only', 'js/learning-panel.js': '/api/iv-oi-ema/learning — not a labelled route',

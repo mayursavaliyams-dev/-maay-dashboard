@@ -245,7 +245,8 @@ console.log('\nCandleBuilder');
 
 /* ── integration: rows → builder → closed bars → indicators ─── @test:integration */
 console.log('\nintegration');
-const days = ['2026-09-14', '2026-09-15', '2026-09-16', '2026-09-17', '2026-09-18',
+// 14-Sep is Ganesh Chaturthi; ten-session fixture must use actual trading days.
+const days = ['2026-09-11', '2026-09-15', '2026-09-16', '2026-09-17', '2026-09-18',
   '2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25'];
 let px = 100;
 const allRows = [];
@@ -452,7 +453,13 @@ console.log('\nrollback');
     /* T247 (owner 2026-10-15, docs/learning/STOCK-LEARNING.md): the NIFTY-context test builds real CandleBuilder / WsBars inputs offline — read only, never registers */
     [path.join('test', 'stock-learning-context.test.js')]: 2,
     /* Stock Paper one-direction observation reads held FINAL candles and shared indicators only; never registers a scanner. */
-    'stock-paper-movement.js': 3, [path.join('test', 'stock-paper-movement.test.js')]: 3,
+    'stock-paper-movement.js': 4, [path.join('test', 'stock-paper-movement.test.js')]: 3,
+    // Session bounds only: no scanner registration, network, subscription or order door.
+    'stock-paper-alerts.js': 1, 'stock-paper-engine.js': 1,
+    // Held scanner status/summary only; the readiness report never starts it.
+    'bot-readiness.js': 5,
+    // Existing Ami detachment regression only checks that the scanner HTTP route survives.
+    [path.join('test', 'ami-integration-detach.test.js')]: 1,
     // Existing optional exporter: held routes/metadata + candle utilities/cache paths only.
     // These entries register dependencies, not exporter activation or subscriptions.
     'ami-export.js': 8, [path.join('tools', 'ami-backfill.js')]: 1,

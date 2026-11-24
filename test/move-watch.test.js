@@ -124,6 +124,21 @@ const amiFetch = async () => { amiCalls++; return AMI; };
     'market hours are 09:15-15:30 IST on weekdays only');
   eq(I.parseAmiTime('09-10-2026 15:14:00'), Date.parse('2026-10-09T09:44:00Z'), 'an AmiBroker "DD-MM-YYYY HH:MM:SS" is read as IST');
   eq(I.parseAmiTime('garbage'), null, 'and an unreadable time is null, not a guess');
+  const oiFixture = values => Object.fromEntries(Object.entries(values).map(([k,v])=>[k,{v}]));
+  const oiComplete = {ceOi:1000,peOi:1000,ceOiChgDay:0,peOiChgDay:0};
+  eq(I.oiChgPct(oiFixture(oiComplete)),0,'both measured OI deltas zero gives a genuine zero change');
+  for (const key of Object.keys(oiComplete)) {
+    const incomplete = {...oiComplete}; delete incomplete[key];
+    eq(I.oiChgPct(oiFixture(incomplete)),null,'missing '+key+' cannot be treated as zero');
+  }
+  for (const bad of [null,undefined,'',' ',false,NaN,Infinity]) {
+    eq(I.oiChgPct(oiFixture({...oiComplete,ceOi:bad})),null,'invalid CE OI value is unavailable');
+  }
+  eq(I.oiChgPct(oiFixture({...oiComplete,ceOi:-1})),null,'negative current OI is invalid');
+  eq(I.oiChgPct(oiFixture({...oiComplete,ceOiChgDay:1500})),null,'negative implied baseline of one leg is invalid even if total baseline is positive');
+  eq(I.oiChgPct(oiFixture({ceOi:0,peOi:0,ceOiChgDay:0,peOiChgDay:0})),null,'zero total baseline has no defined percentage');
+  eq(I.oiChgPct(oiFixture({ceOi:90,peOi:90,ceOiChgDay:-10,peOiChgDay:-10})),-10,'negative OI change uses both valid previous-leg baselines');
+  eq(I.oiChgPct(oiFixture({ceOi:1e308,peOi:1,ceOiChgDay:1e308,peOiChgDay:0})),null,'overflowing percentage is unavailable, not Infinity');
   const bs = I.makeBoardSym({ shareClassParent: { X1: 'X' }, map: { OLD: [{ until: '2026-01-01', nseSym: 'A' }, { until: null, nseSym: 'B' }] } });
   ok(bs('OLD', '2025-06-01') === 'A' && bs('OLD', '2026-10-12') === 'B' && bs('X1', '2026-10-12') === 'X' && bs('PLAIN', '2026-10-12') === 'PLAIN',
     'symbol map: the first segment whose until is after the date; share classes use the parent board; others unchanged');
@@ -160,6 +175,10 @@ const amiFetch = async () => { amiCalls++; return AMI; };
   eq(row('AAA').news, 2, 'news: duplicates dropped, symbol-less items ignored');
   ok(row('AAA').ami.side === 'BUY' && row('AAA').ami.tf === '5m' && row('AAA').ami.others.length === 1, 'AmiBroker: the NEWEST stock signal leads, older timeframes listed');
   eq(b.meta.ami.ageDays, 1.84, 'export age in days from its own IST timestamp');
+  const detached = MW.createMoveWatch({ root:ROOT, amiFetch:async()=>({ rows:AMI.rows, meta:{disabled:true,reason:'AMIBROKER_TEMPORARILY_DISABLED'} }) });
+  const detachedBoard = await detached.build({now:NOW});
+  ok(detachedBoard.meta.ami.disabled && !detachedBoard.meta.ami.ok && detachedBoard.meta.ami.count === 0, 'detached Ami source is explicitly unavailable, not healthy-empty');
+  ok(detachedBoard.rows.every(r=>r.ami === null), 'disabled source contributes no saved Ami signals even if rows are supplied');
   const up = b.upcoming.map((u) => `${u.sym}:${u.meetingDate}>${u.reaction}`);
   ok(up.includes('FFF:2026-10-22>2026-10-23') && !up.some((u) => u.startsWith('GGG')), 'upcoming = seven sessions ahead: the 7th in, the 8th out');
   ok(up.includes('AAA:2026-10-10>2026-10-12') && up.includes('BBB:2026-10-09>2026-10-12'), 'meetings reacting ON this session are on the timeline too');

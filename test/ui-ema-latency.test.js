@@ -43,7 +43,7 @@ const plainT = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/
   ok(/bars on the WebSocket now: 0 of 218 routes/.test(t) && !/Coverage 0%/.test(t), 'live: routes.covering 0 (no session) is a detail line, not a 0% headline');
   ok(/Subscription not requested yet/.test(t) && /limit 4,500/.test(t) && !/Subscription 0 \/ 4,500/.test(t), 'live subscription.lastWantAt 0 → "not requested yet", never "0 / 4,500"');
   ok(new RegExp('Feed live last message ' + (Math.round(ws.feed.lastMsgAgeSec * 10) / 10) + ' s ago').test(t) && /no coverage break/.test(t), 'live feed: live + last message age from lastMsgAgeSec (seconds)');
-  ok(/Reconcile nothing checked \(ran 20:02 IST\)/.test(t) && /Index ladder not built/.test(t) && /the server sent no reason/.test(t) && !/NaN|undefined|null/.test(t), 'live reconcile 0 bars → "nothing checked"; index ladder not built, no reason → says so');
+  ok(!/Reconcile/.test(t) && /Index ladder not built/.test(t) && /the server sent no reason/.test(t) && !/NaN|undefined|null/.test(t), 'live reconcile 0 bars → "nothing checked"; index ladder not built, no reason → says so');
   const down = plainT(EL.wsHealthHtml({ ...ws, feed: { ...ws.feed, live: false, lastMsgAgeSec: 412 }, stats: { ...ws.stats, lastBreak: { at: '2026-10-12T05:00:00.000Z', why: 'no feed message for 20000 ms' } } }));
   ok(/Feed down last message 6\.9 min ago · coverage last broken 10:30 IST: no feed message for 20000 ms/.test(down) && /eml-v bad">down/.test(EL.wsHealthHtml({ ...ws, feed: { ...ws.feed, live: false } })), 'DERIVED stale feed: feed.live false → red "down", age + the server\'s own lastBreak reason');
   ok(/Feed not attached/.test(plainT(EL.wsHealthHtml({ ...ws, attached: false }))), 'DERIVED: attached false → "not attached"');
@@ -118,10 +118,10 @@ const WS = { ...HEALTH.health.ws, feed: { ...HEALTH.health.ws.feed, wanted: 4300
   ok(/Coverage 97\.9%/.test(txt) && /4,211 of 4,300 subscribed ids have sent data/.test(txt) && /bars on the WebSocket now: 663 of 680 routes/.test(txt), 'health.ws: coverage % = feed.withData ÷ feed.subscribed (4,211 / 4,300 = 97.9%); routes covering as detail');
   ok(/Late ticks 37/.test(txt) && /grace 1\.5 s/.test(txt), 'health.ws: late ticks + close grace');
   ok(/Index ladder 126 legs/.test(txt) && /NIFTY 2026-10-13/.test(txt), 'health.ws: index ladder legs + expiries');
-  ok(/Reconcile 15 mismatch/.test(txt) && /15,540 bars: 15,400 match \/ 12 mismatch/.test(txt) && /index 126 done, 0 failed/.test(txt) && /eml-v bad">15 mismatch/.test(h), 'health.ws: reconcile underlyings + options + index; mismatch count red');
+  ok(!/Reconcile/.test(txt), 'health.ws: Reconcile field removed (owner 2026-11-12) - nothing about reconcile is shown');
   ok(/not reported yet/.test(EL.wsHealthHtml(undefined)) && /off/.test(EL.wsHealthHtml({ enabled: false })), 'health.ws absent → "not reported yet"; disabled → "off"');
   const pre = EL.wsHealthHtml({ enabled: true, routes: {}, subscription: {}, reconcile: { day: null, underlyings: null, options: { contracts: 0, bars: 0, match: 0, mismatch: 0, unverifiable: 0 }, indexDone: 0, indexFailed: 0 } }).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  ok(/Coverage —/.test(pre) && /Reconcile not run yet/.test(pre) && /Index ladder —/.test(pre) && !/NaN|undefined|null/.test(pre), 'health.ws before the day: "—" / "not run yet", never NaN/undefined/null');
+  ok(/Coverage —/.test(pre) && !/Reconcile/.test(pre) && /Index ladder —/.test(pre) && !/NaN|undefined|null/.test(pre), 'health.ws before the day: "—" / "not run yet", never NaN/undefined/null');
   ok(!/overflow[^;]*:\s*(auto|scroll)/.test(fs.readFileSync(path.join(PUB, 'js', 'ema-latency.js'), 'utf8')), 'panel CSS: no inner scrollbars (cards wrap)');
   const es = strip(read('ema-scanner.html'));
   ok(/<div id="wsHealth"><\/div>/.test(es) && /EmaLatency\.wsHealthHtml\(s\.health && s\.health\.ws\)/.test(es) && /\/js\/ema-latency\.js/.test(es), 'ema-scanner: read-only WS health panel fed by /api/ema-scanner health.ws');

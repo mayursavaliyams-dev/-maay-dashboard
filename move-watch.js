@@ -91,8 +91,18 @@ function quoted(ind) {
   return a !== null && b !== null && a <= STALE_SPREAD_PCT && b <= STALE_SPREAD_PCT;
 }
 function oiChgPct(ind) {
-  const a = (num(ind, 'ceOiChgDay') || 0) + (num(ind, 'peOiChgDay') || 0), b = (num(ind, 'ceOi') || 0) + (num(ind, 'peOi') || 0);
-  return b - a > 0 ? 100 * a / (b - a) : null;
+  // Both legs and both deltas must exist; missing OI is not a measured zero.
+  const value = k => {
+    const v = ind && ind[k] && ind[k].v;
+    if (typeof v !== 'number' && !(typeof v === 'string' && v.trim() !== '')) return null;
+    return num(ind, k);
+  };
+  const ce = value('ceOi'), pe = value('peOi'), ceDelta = value('ceOiChgDay'), peDelta = value('peOiChgDay');
+  if ([ce, pe, ceDelta, peDelta].some(v => v === null) || ce < 0 || pe < 0) return null;
+  const previousCe = ce - ceDelta, previousPe = pe - peDelta, baseline = previousCe + previousPe;
+  if (previousCe < 0 || previousPe < 0 || !Number.isFinite(baseline) || baseline <= 0) return null;
+  const percent = 100 * (ceDelta + peDelta) / baseline;
+  return Number.isFinite(percent) ? percent : null;
 }
 const r2 = (x) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 100) / 100);
 
@@ -299,6 +309,7 @@ function createMoveWatch(opts = {}) {
     stats.amiFetches++;
     try {
       const j = await fn();
+      if (j && j.meta && j.meta.disabled) return { ok:false, disabled:true, error:j.meta.reason || 'AMIBROKER_TEMPORARILY_DISABLED', count:0, bySym:new Map() };
       const bySym = new Map();
       for (const x of (j && j.rows) || []) {
         if (x.segment && x.segment !== 'stock') continue;
@@ -423,7 +434,7 @@ function createMoveWatch(opts = {}) {
         archiveLines: od.st.tail.lines, archiveBadLines: od.st.tail.bad,
         prevCloseDay: pc.day, meetings: meet.size, boardMeetingsOk: bm.ok !== false,
         newsDays: newsDaysList,
-        ami: { ok: ami.ok, updated: ami.updated || null, ageDays: ami.ageDays ?? null, count: ami.count || 0, error: ami.error || null },
+        ami: { ok: ami.ok, disabled:ami.disabled === true, updated: ami.updated || null, ageDays: ami.ageDays ?? null, count: ami.count || 0, error: ami.error || null },
         staleSpreadPct: STALE_SPREAD_PCT, cacheMs,
       },
       facts: FACTS,

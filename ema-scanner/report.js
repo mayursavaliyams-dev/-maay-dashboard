@@ -35,6 +35,34 @@ function measure(card, bars, cfg) {
   return out;
 }
 
+/**
+ * Option premium move: same direction logic as equity, but on the option CONTRACT's
+ * premium (not the underlying). Uses the leg's own builder history.
+ * Returns { [N]: { movePct, mfePct, maePct } | null } for optCrosses horizon bars.
+ */
+function measureOptPremium(ev, leg, t, cfg) {
+  if (!leg || !leg.builder) return {};
+  const bars = leg.builder.build(ev.tf, t);
+  if (!bars.length) return {};
+  const i = bars.findIndex((b) => b.t === ev.barT);
+  if (i < 0) return {};
+  const out = {};
+  const sign = ev.cross === 'UP' ? 1 : -1;
+  for (const N of cfg.measure.horizonBars) {
+    if (i + N >= bars.length) { out[N] = null; continue; }
+    const c0 = bars[i].c;
+    if (!isNum(c0) || c0 <= 0) { out[N] = null; continue; }
+    let mfe = -Infinity, mae = Infinity;
+    for (let k = i + 1; k <= i + N; k++) {
+      const hi = sign * ((sign > 0 ? bars[k].h : bars[k].l) - c0) / c0 * 100;
+      const lo = sign * ((sign > 0 ? bars[k].l : bars[k].h) - c0) / c0 * 100;
+      mfe = Math.max(mfe, hi); mae = Math.min(mae, lo);
+    }
+    out[N] = { movePct: r2(sign * (bars[i + N].c - c0) / c0 * 100), mfePct: r2(mfe), maePct: r2(mae) };
+  }
+  return out;
+}
+
 function groupStats(cards, N) {
   const xs = cards.map((c) => c.outcome && c.outcome[N] ? c.outcome[N].movePct : null).filter(isNum);
   if (!xs.length) return { n: 0, measured: 0, avgMovePct: null, hitRatePct: null };
@@ -140,4 +168,4 @@ function markdown(j, cfg) {
   return L.join('\n') + '\n';
 }
 
-module.exports = { measure, groupStats, build, markdown };
+module.exports = { measure, measureOptPremium, groupStats, build, markdown };
