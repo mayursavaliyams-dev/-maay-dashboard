@@ -270,6 +270,13 @@
    "rows": 8,
    "note": "8 single-check ablations registered before run (STRATEGY-S3-E11.md)",
    "at": "2026-11-24 12:21 IST"
+  },
+  {
+   "study": "S3-E12 oneside+news",
+   "run": "e12-addendum-expiry-2026-11-24 pre-registered",
+   "rows": 2,
+   "note": "E12-19 ONE-SIDE expiry week (<=3 trading days) vs E12-20 normal; OOS 2025-11-24..2026-05-22 (hypothesis from E14 T7)",
+   "at": "2026-11-24 12:24 IST"
   }
  ]
 }

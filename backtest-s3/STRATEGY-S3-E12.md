@@ -64,3 +64,30 @@ GATE (all required): PF after costs >= 1.3, n >= 100, PF above random p95, >= 70
 The 22-session window covers 2 calendar months only, so the month criterion CANNOT be met: any lane is at best "PROMISING,
 INSUFFICIENT SPAN", never "EDGE". Out-of-sample: first 11 sessions learn nothing (no parameters are fitted); both halves are reported.
 Every result names n, window, PF, random p95, and the caveat survivorship (current F&O list) and small sample.
+
+---
+# E12 ADDENDUM — expiry-week sub-lanes E12-19 / E12-20 (FROZEN 2026-11-24 12:2x IST, BEFORE any run of these two lanes)
+Order: CLAUDE CHAT → S3 2026-11-24 12:10 (item 2). Hypothesis source: E14 T7 (in-sample, 2026-05-25..11-23): ONE-SIDE expiry week
+(≤ 4 days) PF 1.35 vs normal 1.16. It MUST be confirmed OUT-OF-SAMPLE; the in-sample E14 numbers are context, never evidence.
+Note: E12-01..18 already ran at 11:58 (commit b4cc99ad3) before this order arrived; those 18 lanes and their result are unchanged.
+
+| ID | Definition |
+|---|---|
+| E12-19 | ONE-SIDE lane (live definition = E14 T7 = E12-15: oneside/scanner laneFor 'ONE-SIDE', close 09:30-10:00, first event per stock/day), day in EXPIRY WEEK = R.tradingDaysLeft(day, stock monthly expiry) <= 3 (expiry day = 0) |
+| E12-20 | same lane, NORMAL = tradingDaysLeft > 3 |
+
+- OUT-OF-SAMPLE window: 2025-11-24 .. 2026-05-22 (sessions E14 never traded; 05-25 onward is E14's window and is EXCLUDED).
+  Warm-up from 2025-10-13 (scanner 20 prior sessions; ATR14 from NSE bhavcopy). Forward sessions >= 2026-11-24 are a second
+  OOS block, reported separately when >= 20 sessions exist (not part of tonight's verdict).
+- Data: Dhan 1-min NSE_EQ (backtest-s3/e14-fetch.js m1, same door/window/budget, cache data-s3/e14/m1), 218/220 instrument-map stocks.
+- Expiry: NSE stock monthly = last Tuesday (rule since Sep 2025; whole OOS window), moved earlier over holidays; holiday = a weekday
+  with no session in the data. Same function as e14-run.js.
+- Trade, cost, stop, exit: identical to E14 §4 (entry = open of the bar after the signal bar, stop 0.5 x ATR14, exit 15:15 open,
+  cost 0.06 % round trip). Gap > 20 % stock-days dropped, ban files as E14 (missing = UNKNOWN, counted).
+- Random: per real trade, a random stock (valid bars that day) and random side at the SAME entry minute, same stop/exit/cost;
+  1,000 runs, seed 1419, p95 PF is the bar.
+- Option: ESTIMATE (E14 §4 formula) reported separately, never gating. opt1m: none is held for the OOS window (stated as 0 days);
+  forward days use opt1m wherever data/oneside-store/opt1m holds the contract.
+- GATE per lane (E14): PF >= 1.3 AND n >= 100 AND PF > random p95 AND >= 70 % calendar months positive -> PROMISING, else NO EDGE.
+  HYPOTHESIS CONFIRMED only if E12-19 = PROMISING AND PF(E12-19) > PF(E12-20). Else REJECTED. No re-tuning after the verdict.
+- Trials: +2 in the global ledger before the run (study 'S3-E12 oneside+news', run 'e12-addendum-expiry-2026-11-24').
