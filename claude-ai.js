@@ -21,8 +21,16 @@ const ENABLED        = process.env.CLAUDE_AI_ENABLED === 'true';
 const API_KEY        = process.env.ANTHROPIC_API_KEY || '';
 const MODEL          = 'claude-haiku-4-5-20251001'; // fastest + cheapest
 const TIMEOUT_MS     = 6000;
-const API_HOST       = 'api.anthropic.com';
-const API_PATH       = '/v1/messages';
+/* Optional gateway/reseller base URL (e.g. https://claude.opuscode.pro/api). Unset = api.anthropic.com, unchanged. */
+let API_HOST = 'api.anthropic.com';
+let API_PATH = '/v1/messages';
+try {
+  const b = (process.env.ANTHROPIC_BASE_URL || '').trim();
+  if (b) { const u = new URL(b); if (u.protocol === 'https:') { API_HOST = u.host; API_PATH = u.pathname.replace(/\/+$/, '') + '/v1/messages'; } }
+} catch (_) { /* invalid URL: keep the default */ }
+/* Measured 2026-11-08: the Opus Code gateway answered 401 "invalid x-api-key" to x-api-key, while the
+   same key works for Claude Code, which sends Authorization: Bearer. Gateway → Bearer; direct → x-api-key. */
+const AUTH_HEADERS = (key) => (API_HOST === 'api.anthropic.com' ? { 'x-api-key': key } : { Authorization: 'Bearer ' + key });
 
 // ─── internal: raw Claude call ───────────────────────────────────────────────
 
@@ -77,16 +85,18 @@ async function _claude(systemPrompt, userPrompt, maxTokens = 300, opts = {}) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': API_KEY,
+        ...AUTH_HEADERS(API_KEY),
         'anthropic-version': '2023-06-01',
         'Content-Length': Buffer.byteLength(body)
       }
     }, (res) => {
-      let raw = '';
-      res.on('data', d => raw += d);
+      /* collect BYTES and decode once: `raw += chunk` decodes each chunk alone and corrupts a multi-byte
+         UTF-8 letter (Gujarati is 3 bytes) that straddles two chunks */
+      const chunks = [];
+      res.on('data', d => chunks.push(Buffer.isBuffer(d) ? d : Buffer.from(String(d), 'utf8')));
       res.on('end', () => {
         try {
-          const parsed = JSON.parse(raw);
+          const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           const u = parsed && parsed.usage;
           if (u) rec(u.input_tokens, u.output_tokens, { cacheWriteTokens: u.cache_creation_input_tokens, cacheReadTokens: u.cache_read_input_tokens });
           resolve(parsed?.content?.[0]?.text?.trim() || null);

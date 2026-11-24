@@ -105,8 +105,15 @@ async function anthropic() {
     return { name, vars, status: 'UNREACHABLE', shape: shapeOf(key),
              detail: `not probed: the API budget guard refused the paid call (${(g && g.reason) || 'no answer'})` };
   }
-  const r = await post({ hostname: 'api.anthropic.com', path: '/v1/messages', method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': key,
+  /* Optional gateway/reseller base URL (https only, e.g. https://claude.opuscode.pro/api); unset = direct Anthropic. */
+  const target = { hostname: 'api.anthropic.com', path: '/v1/messages' };
+  try {
+    const b = String(env('ANTHROPIC_BASE_URL') || '').trim();
+    if (b) { const u = new URL(b); if (u.protocol === 'https:') { target.hostname = u.host; target.path = u.pathname.replace(/\/+$/, '') + '/v1/messages'; } }
+  } catch (_) { /* invalid URL: keep the default */ }
+  const auth = target.hostname === 'api.anthropic.com' ? { 'x-api-key': key } : { authorization: 'Bearer ' + key };
+  const r = await post({ ...target, method: 'POST',
+    headers: { 'content-type': 'application/json', ...auth,
                'anthropic-version': '2023-06-01', 'content-length': Buffer.byteLength(body) } }, body);
 
   if (r.status === null) return { name, vars, status: 'UNREACHABLE', detail: scrub(r.error), shape: shapeOf(key) };

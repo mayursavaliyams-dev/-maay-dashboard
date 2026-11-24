@@ -13,6 +13,7 @@
 'use strict';
 
 const fs = require('fs');
+const AMI = require('./ami-integration');
 const path = require('path');
 
 const EXPORT_DIR = process.env.AMI_EXPORT_DIR ||
@@ -140,6 +141,7 @@ function attachHL(row, optionHL) {
 }
 
 function loadRows(optionHL) {
+  if (!AMI.enabled) return { rows: [], meta: { disabled:true, reason:'AMIBROKER_TEMPORARILY_DISABLED', mtime:null, build:null } };
   const { data, file, mtime } = readSignalFile();
   const master = readMaster(path.join(EXPORT_DIR, 'options', 'option_master.csv'));
   /* dead_symbols.txt was written by the coverage check against the OLD
@@ -350,6 +352,7 @@ module.exports = function mountAmiSignals(app, deps = {}) {
   const CSV_CACHE = new Map();   // symbol -> { mtime, rows }
 
   function readCandlesCsv(symbol) {
+    if (!AMI.enabled) return null;
     const file = path.join(EXPORT_DIR, symbol + '.csv');
     let st;
     try { st = fs.statSync(file); } catch (_) { return null; }
@@ -433,16 +436,18 @@ module.exports = function mountAmiSignals(app, deps = {}) {
         if (fb && fb.candles && fb.candles.length) {
           return res.json({ ok: true, symbol, ...fb,
             note: (fb.note ? fb.note + ' ' : '')
-              + 'AmiBroker has no exported CSV for this symbol, so this came from the fallback source instead — a different timeframe, not the same series continued.' });
+              + (AMI.enabled ? 'AmiBroker has no exported CSV for this symbol, so this came from the fallback source instead — a different timeframe, not the same series continued.' : 'AmiBroker is temporarily disabled; these candles use the stated fallback source and timeframe.') });
         }
       }
 
       res.json({
         ok: false, symbol,
         error: 'no candles for this symbol',
-        reason: 'NO_CSV',
-        detail: `AmiBroker has exported no ${symbol}.csv, and the fallback returned nothing. `
-              + `The export only covers symbols that have been charted in AmiBroker — see /api/ami-signals/coverage.`,
+        reason: AMI.enabled ? 'NO_CSV' : 'AMIBROKER_TEMPORARILY_DISABLED',
+        detail: AMI.enabled
+          ? `AmiBroker has exported no ${symbol}.csv, and the fallback returned nothing. `
+            + `The export only covers symbols that have been charted in AmiBroker — see /api/ami-signals/coverage.`
+          : 'AmiBroker is temporarily disabled, and the non-Ami fallback has no candles for this symbol.',
       });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
@@ -450,6 +455,7 @@ module.exports = function mountAmiSignals(app, deps = {}) {
   /* Which symbols the chart tab can actually draw, so the UI can say so up
      front instead of failing per symbol. */
   app.get('/api/stock/candles/available', (_req, res) => {
+    if (!AMI.enabled) return res.json({ ok:true, disabled:true, reason:'AMIBROKER_TEMPORARILY_DISABLED', symbols:[], count:0 });
     try {
       const files = fs.readdirSync(EXPORT_DIR).filter(f => /\.csv$/i.test(f) && !f.startsWith('_'));
       const syms = files.map(f => f.replace(/\.csv$/i, ''))
@@ -477,7 +483,7 @@ module.exports = function mountAmiSignals(app, deps = {}) {
     });
   });
 
-  console.log(`[ami-signals] mounted — reading ${EXPORT_DIR}`);
+  console.log(AMI.enabled ? `[ami-signals] mounted — reading ${EXPORT_DIR}` : '[ami-signals] detached; non-Ami candle fallback retained');
 };
 
 /* ── AmiBroker's own view of an index, for other engines (gamma-blast-v2) ──
@@ -492,6 +498,7 @@ const _IDX_SYM = {
 /* 03-10-2026: the same parsed rows for ami-feed.js (AmiBroker signals into the bot's score / alerts) */
 module.exports.loadRows = (optionHL) => loadRows(optionHL);
 module.exports.indexView = function indexView(inst, opts = {}) {
+  if (!AMI.enabled) return { usable:false, disabled:true, reason:'AMIBROKER_TEMPORARILY_DISABLED', rows:[] };
   try {
     const re = _IDX_SYM[String(inst || '').toUpperCase()];
     if (!re) return { usable: false, reason: 'no AmiBroker symbol for ' + inst };

@@ -149,6 +149,8 @@ async function main() {
 
   // ── 8. AmiBroker bridge ──
   await check('AmiBroker bridge', async () => {
+    const integration = await http_get('/api/integrations/amibroker');
+    if (integration.status === 200 && JSON.parse(integration.body).enabled === false) return 'disabled by owner (not required)';
     const r = await http_get('/api/amibroker/status');
     return r.status === 200 ? 'reachable' : { warn: `HTTP ${r.status}` };
   });

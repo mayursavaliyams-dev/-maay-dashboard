@@ -20,7 +20,14 @@ const fetch = require('node-fetch');
 const fs = require('fs');
 const path = require('path');
 
-const API_URL = 'https://api.anthropic.com/v1/messages';
+/* Optional gateway/reseller base URL (https only); unset = api.anthropic.com, unchanged. */
+const API_URL = (() => {
+  try {
+    const b = (process.env.ANTHROPIC_BASE_URL || '').trim();
+    if (b) { const u = new URL(b); if (u.protocol === 'https:') return u.origin + u.pathname.replace(/\/+$/, '') + '/v1/messages'; }
+  } catch (_) { /* keep default */ }
+  return 'https://api.anthropic.com/v1/messages';
+})();
 const MODEL = 'claude-opus-4-7';
 const OUT_DIR = path.resolve('./generated-strategies');
 
@@ -117,7 +124,10 @@ async function convert(pineSource, suggestedName) {
     res = await fetch(API_URL, {
       method: 'POST',
       headers: {
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
+        /* gateway → Bearer (it answered 401 to x-api-key, measured 2026-11-08); direct Anthropic → x-api-key */
+        ...(API_URL.startsWith('https://api.anthropic.com/')
+          ? { 'x-api-key': process.env.ANTHROPIC_API_KEY }
+          : { Authorization: 'Bearer ' + process.env.ANTHROPIC_API_KEY }),
         'anthropic-version': '2023-06-01',
         'content-type': 'application/json'
       },

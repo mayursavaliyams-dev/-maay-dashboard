@@ -1,20 +1,24 @@
 'use strict';
 /**
- * api-spend — the paid AI API ledger + budget guard (T15, owner decision TEAM-PROTOCOL §5, 11-Oct-2026).
+ * api-spend — the paid AI API ledger + (reference) spend guard (T15; TEAM-PROTOCOL §5).
  * Docs: docs/241-API-SPEND.md.
  *
- *   record(provider, model, inputTokens, outputTokens, opts?) → the ledger row (₹ cost from config/api-prices.json),
+ *   record(provider, model, inputTokens, outputTokens, opts?) → the ledger row (₹ list-price from config/api-prices.json),
  *        appended to data/api-spend/<YYYY-MM>.jsonl (IST month) under a safe-write lock.
  *   guard(priority) → { allowed, level:'ok'|'70'|'90'|'100', reason, pct, monthInr, budgetInr }
+ *        2026-11-03 (fixed ₹499/mo plan, owner): the DEFAULT live-bot instance is on a FLAT monthly plan,
+ *        not pay-per-use, so the metered ₹4,500 cap is REMOVED — guard returns allowed:true (level 'ok')
+ *        regardless of monthInr; spend is still logged for transparency. capEnabled is false by default;
+ *        set env API_SPEND_FIXED_PLAN=0 to restore the metered cap, or pass an explicit budgetInr to keep it:
  *        < 70 %  ok    → every priority allowed
  *        ≥ 70 %  '70'  → allowed; a P4 note is written once per month
  *        ≥ 90 %  '90'  → only P0 / P1 allowed; a P2 note once per month
  *        ≥ 100 % '100' → nothing allowed until the next IST month; a P2 note once per month
  *        FAIL-CLOSED: an unreadable ledger, a corrupt line, a bad priority or any error → allowed:false.
- *   summary() → today / month / % of ₹4,500 / forecast (month-to-date ÷ elapsed days × days in month).
+ *   summary() → today / month / reference ₹ (list-price estimate) / forecast (month-to-date ÷ elapsed days × days in month).
  *
- * Owner rules: Claude + OpenAI only (any other provider throws); budget ₹4,500/month (raising it needs owner
- * approval — it is a constant here, not a config key). Keys are never read here: this file only counts tokens.
+ * Owner rules: Claude + OpenAI only (any other provider throws). The ₹ number is a REFERENCE (list-price estimate),
+ * NOT a bill — the owner pays a flat ₹499/month AI plan. Keys are never read here: this file only counts tokens.
  * Prices: config/api-prices.json, each model with sourceUrl + checkedAt + status (verified on the official page, T66).
  *   ₹ uses the USDINR of the call day (createRateResolver) and the row says usdInr / rateSource / rateDate / estimated.
  *   dailyReportLine(at) → "AI ખર્ચ: આજે ₹X · મહિને ₹Y / ₹4,500 (Z%) · key: none|Claude|OpenAI|Claude+OpenAI".
@@ -24,7 +28,13 @@ const path = require('path');
 const { withLock } = require('./safe-write.js');
 const { dataDir, dataPath, ROOT } = require('./data-paths.js');
 
-const BUDGET_INR = 4500;
+const BUDGET_INR = 4500;   // reference denominator only — NOT an enforced cap since 2026-11-03 (see FIXED_PLAN).
+/* Owner decision 2026-11-03: the owner is on a FIXED ₹499/month AI plan (flat), not
+   pay-per-use, so the metered ₹4,500/month CAP is REMOVED. Paid AI calls are no longer
+   blocked at 70/90/100 % of ₹4,500. The ledger still records list-price spend for
+   transparency (see summary / dailyReportLine "reference" wording). Set
+   API_SPEND_FIXED_PLAN=0 to restore the metered cap. */
+const FIXED_PLAN = process.env.API_SPEND_FIXED_PLAN !== '0';
 const PROVIDERS = Object.freeze(['anthropic', 'openai']);
 const PRIORITIES = Object.freeze(['P0', 'P1', 'P2', 'P3', 'P4', 'P5']);
 const IST_MS = 5.5 * 3600e3;
@@ -162,7 +172,12 @@ function createSpend(o = {}) {
   const dir = o.dir || dataDir('api-spend', 'API_SPEND_DIR');
   const notesFile = o.notesFile || path.join(dir, 'notes.jsonl');
   const pricesFile = o.pricesFile || process.env.API_PRICES_FILE || path.join(ROOT, 'config', 'api-prices.json');
-  const budgetInr = Number(o.budgetInr) > 0 ? Number(o.budgetInr) : BUDGET_INR;
+  const hasExplicitBudget = Number(o.budgetInr) > 0;
+  const budgetInr = hasExplicitBudget ? Number(o.budgetInr) : BUDGET_INR;
+  /* 2026-11-03 fixed-plan: the cap only blocks paid calls when an instance passes an explicit
+     budgetInr (tests / future metered instances). The DEFAULT live bot is on the owner's flat
+     ₹499/month AI plan, so capEnabled=false → guard/reserve never block on the ₹ cap. */
+  const capEnabled = hasExplicitBudget ? true : !FIXED_PLAN;
   const now = typeof o.now === 'function' ? o.now : () => Date.now();
   const log = o.log || ((m) => console.warn(m));
   const fileOf = (ym) => path.join(dir, `${ym}.jsonl`);
@@ -243,7 +258,7 @@ function createSpend(o = {}) {
     for (const r of rows) { const k = `${r.provider}/${r.model}`; byModel[k] = byModel[k] || { calls: 0, inr: 0 }; byModel[k].calls++; byModel[k].inr += Number(r.inr); }
     for (const k of Object.keys(byModel)) byModel[k].inr = r2(byModel[k].inr);
     return {
-      ok: true, month: ym, today, budgetInr,
+      ok: true, month: ym, today, budgetInr, capEnabled,
       todayInr: r2(sum(todayRows)), todayCalls: todayRows.length,
       monthInr: r2(monthInr), monthCalls: rows.length, pct: r2(pct),
       recordedMonthInr: r2(sum(rows)), reservedInr: r2(reservedInr),
@@ -279,6 +294,9 @@ function createSpend(o = {}) {
       if (!PRIORITIES.includes(priority)) return { allowed: false, level: null, reason: `BAD_PRIORITY "${priority}" — fail-closed, no paid call` };
       loadPrices(pricesFile);   // a broken price table must stop paid calls too (their cost could not be counted)
       const s = summary();
+      /* fixed-plan (owner ₹499/mo): the metered ₹ cap does not block paid calls.
+         Spend is still recorded in the ledger; only the threshold enforcement is off. */
+      if (!capEnabled) return { allowed: true, level: 'ok', pct: s.pct, monthInr: s.monthInr, budgetInr: s.budgetInr, reason: `fixed-plan — no monthly cap enforced (owner ₹499/mo); spend still logged (${s.monthInr} inr this month)` };
       try { note(s); } catch (e) { log(`[api-spend] note not written: ${e.message}`); }
       const base = { level: s.level, pct: s.pct, monthInr: s.monthInr, budgetInr: s.budgetInr };
       if (s.level === '100') return { allowed: false, ...base, reason: `month spend ₹${s.monthInr} ≥ 100% of ₹${s.budgetInr} — no paid calls until next month` };
@@ -308,8 +326,10 @@ function createSpend(o = {}) {
         + Object.entries(rs).filter(([rid,r]) => !recordedIds.has(rid) && r.purpose === purpose && istDate(Date.parse(r.at)) === day).reduce((s,[,r]) => s+r.usd,0);
       if (dailyUsed + usd > dailyCapUsd + 1e-9) return { allowed:false, reason:'DAILY_USD_CAP', dailyUsed, dailyCapUsd };
       const rate = rates.resolve(t, loadPrices(pricesFile)), inr = usd * rate.usdInr;
-      const ceiling = ['P0','P1'].includes(priority) ? budgetInr : budgetInr * .9;
-      if (g.monthInr + inr > ceiling) return { allowed:false, reason:'MONTHLY_RESERVATION_CAP' };
+      if (capEnabled) {
+        const ceiling = ['P0','P1'].includes(priority) ? budgetInr : budgetInr * .9;
+        if (g.monthInr + inr > ceiling) return { allowed:false, reason:'MONTHLY_RESERVATION_CAP' };
+      }
       rs[id] = { at:new Date(t).toISOString(), usd, inr, purpose, priority, status:'RESERVED' };
       require('./safe-write').writeJsonSync(reservationsFile, rs);
       return { allowed:true, id, usd, inr, dailyUsed };
@@ -330,7 +350,7 @@ function createSpend(o = {}) {
     let s;
     try { s = summary(at); }
     catch (e) { return `AI ખર્ચ: ledger વંચાતું નથી (${String(e.message || e).slice(0, 80)}) — paid AI બંધ (fail-closed) · key: ${k}`; }
-    return `AI ખર્ચ: આજે ${inrFmt(s.todayInr)} · મહિને ${inrFmt(s.monthInr)} / ${inrFmt(s.budgetInr)} (${s.pct}%) · key: ${k}`;
+    return `AI ખર્ચ: આજે ${inrFmt(s.todayInr)} · મહિને ${inrFmt(s.monthInr)} (reference, list-price · fixed ₹499/mo plan — no per-use cap) · key: ${k}`;
   }
 
   return { record, guard, summary, dailyReportLine, readMonth, readNotes, rates, dir, notesFile, pricesFile, budgetInr, reserve, release, markUnknown, reservations };
