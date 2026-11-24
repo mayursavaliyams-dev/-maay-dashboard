@@ -153,3 +153,11 @@ test('mount: OPML import (Feeder export) + poll → archive rows, dedupe on re-p
   const bad = await call('POST /api/rss/feeds', { body: { url: 'http://192.168.0.1/rss' } });
   assert.strictEqual(bad.body.refused[0].error, 'PRIVATE_ADDRESS');
 });
+
+test('ONE-SIDE news tag uses the published time and flags a late feed', () => {
+  const SC = require('../oneside/scanner');
+  const alertT = NOW, prevClose = NOW - 20 * 3600e3;
+  const rows = C.toNews({ title: 'Titan Company Q2 profit jumps', link: 'u', t: NOW - 30 * 60e3 }, ['TITAN'], { feedName: 'Market Wire', receivedAt: NOW - 5 * 60e3 });
+  const tag = SC.newsTag(rows, 'TITAN', alertT, prevClose).tag;
+  assert.strictEqual(tag, 'NEWS 30m: Titan Company Q2 profit jumps (Market Wire · late feed)');
+});

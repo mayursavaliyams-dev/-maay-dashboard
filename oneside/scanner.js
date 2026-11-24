@@ -41,7 +41,8 @@ function newsTag(news, sym, alertT, prevCloseT) {
   const xs = (news || []).filter((n) => n && n.sym === sym && n.t > prevCloseT && n.t <= alertT).sort((a, b) => b.t - a.t);
   if (!xs.length) return { tag: 'NO NEWS', item: null };
   const n = xs[0];
-  return { tag: `NEWS ${Math.round((alertT - n.t) / MIN)}m: ${n.title} (${n.source})`, item: n };
+  /* t = published time for RSS rows (receivedAt kept beside it); lateFeed = received > 15 min after published */
+  return { tag: `NEWS ${Math.round((alertT - n.t) / MIN)}m: ${n.title} (${n.source}${n.lateFeed ? ' · late feed' : ''})`, item: n };
 }
 /** news that arrived within 60 min AFTER the alert → "NEWS AFTER 25m: …" */
 function newsAfter(news, sym, alertT) {
