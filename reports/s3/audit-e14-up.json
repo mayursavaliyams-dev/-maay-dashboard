@@ -1,0 +1,1224 @@
+{
+ "createdAt": "2026-11-24T06:51:02.098Z",
+ "window": {
+  "from": "2026-05-25",
+  "to": "2026-11-23",
+  "sessions": 125
+ },
+ "stocks": 220,
+ "mirror": {
+  "compared": 54600,
+  "mismatches": 341,
+  "boundaryOnly": 341,
+  "boundaryByKey": {
+   "tab:move1pct": 337,
+   "A7": 3,
+   "A6": 1
+  },
+  "realMismatch": [],
+  "realCount": 0
+ },
+ "funnel": {
+  "UP": {
+   "evaluated": 27300,
+   "A1": 2130,
+   "A2": 3309,
+   "A3": 26371,
+   "A4": 7113,
+   "A5": 4250,
+   "A6": 13407,
+   "A7": 12196,
+   "allA": 50,
+   "tabs2": 2850,
+   "candidate": 45,
+   "queue": 45,
+   "c1Testable": 5,
+   "c1Pass": 0,
+   "c3Pass": 41,
+   "c1Intervals": {
+    "SHORT_COVERING → LONG_BUILDUP": 1,
+    "LONG_BUILDUP → SHORT_COVERING": 1,
+    "LONG_UNWINDING → SHORT_COVERING": 1,
+    "LONG_BUILDUP → LONG_UNWINDING": 1,
+    "LONG_UNWINDING → LONG_UNWINDING": 1
+   }
+  },
+  "DOWN": {
+   "evaluated": 27300,
+   "A1": 3352,
+   "A2": 3565,
+   "A3": 26472,
+   "A4": 8013,
+   "A5": 4250,
+   "A6": 13892,
+   "A7": 15103,
+   "allA": 54,
+   "tabs2": 2919,
+   "candidate": 51,
+   "queue": 51,
+   "c1Testable": 8,
+   "c1Pass": 5,
+   "c3Pass": 49,
+   "c1Intervals": {
+    "SHORT_BUILDUP → LONG_BUILDUP": 2,
+    "SHORT_BUILDUP → SHORT_BUILDUP": 5,
+    "LONG_BUILDUP → LONG_UNWINDING": 1
+   }
+  }
+ },
+ "replay": [
+  {
+   "day": "2026-11-02",
+   "medianChg": 0.83,
+   "stocks": 220,
+   "queueUp": 0,
+   "queueDown": 0,
+   "movers": [
+    {
+     "s": "INOXWIND",
+     "chg0929": 5.62,
+     "chgDay": 8.7,
+     "open": 55.8,
+     "low": 55.71,
+     "ltp": 58.3,
+     "R1": 58.0333,
+     "R2": 60.8667,
+     "rvol": 2.87,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.16
+    },
+    {
+     "s": "RELIANCE",
+     "chg0929": 5.58,
+     "chgDay": 9.45,
+     "open": 1228.1,
+     "low": 1214.2,
+     "ltp": 1229.9,
+     "R1": 1175.5,
+     "R2": 1186.1,
+     "rvol": 19.79,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 1.13
+    },
+    {
+     "s": "DELHIVERY",
+     "chg0929": 5.48,
+     "chgDay": 5.76,
+     "open": 400,
+     "low": 397.55,
+     "ltp": 407.15,
+     "R1": 395.05,
+     "R2": 404.1,
+     "rvol": 16.74,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.61
+    },
+    {
+     "s": "IEX",
+     "chg0929": 4.58,
+     "chgDay": 6.34,
+     "open": 102.01,
+     "low": 101.69,
+     "ltp": 105.52,
+     "R1": 103.5667,
+     "R2": 106.2333,
+     "rvol": 3.37,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.31
+    },
+    {
+     "s": "BANKBARODA",
+     "chg0929": 4.46,
+     "chgDay": 2.98,
+     "open": 243,
+     "low": 243,
+     "ltp": 249.25,
+     "R1": 241.53,
+     "R2": 244.46,
+     "rvol": 5.23,
+     "failed": [
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "DIXON",
+     "chg0929": 4.3,
+     "chgDay": 12.27,
+     "open": 11080,
+     "low": 11057,
+     "ltp": 11473,
+     "R1": 11364.6667,
+     "R2": 11729.3333,
+     "rvol": 4.82,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.21
+    },
+    {
+     "s": "MUTHOOTFIN",
+     "chg0929": 3.82,
+     "chgDay": 4.71,
+     "open": 2366,
+     "low": 2305,
+     "ltp": 2500.7,
+     "R1": 2459.4,
+     "R2": 2510.2,
+     "rvol": 8.49,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 2.58
+    },
+    {
+     "s": "GVT&D",
+     "chg0929": 3.46,
+     "chgDay": 3.73,
+     "open": 4210,
+     "low": 4044,
+     "ltp": 4159,
+     "R1": 4068.9333,
+     "R2": 4117.8667,
+     "rvol": 3.93,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 3.94
+    },
+    {
+     "s": "PHOENIXLTD",
+     "chg0929": 3.43,
+     "chgDay": 2.7,
+     "open": 1899.8,
+     "low": 1899.7,
+     "ltp": 2024.3,
+     "R1": 1991.0333,
+     "R2": 2024.8667,
+     "rvol": 3.14,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.01
+    },
+    {
+     "s": "TATASTEEL",
+     "chg0929": 3.42,
+     "chgDay": 5.31,
+     "open": 170,
+     "low": 170,
+     "ltp": 173.33,
+     "R1": 168.4567,
+     "R2": 169.3133,
+     "rvol": 3.12,
+     "failed": [
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "NBCC",
+     "chg0929": 3.24,
+     "chgDay": 9.29,
+     "open": 70.05,
+     "low": 70.01,
+     "ltp": 71.92,
+     "R1": 71.4467,
+     "R2": 73.2333,
+     "rvol": 1.98,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.06
+    },
+    {
+     "s": "IOC",
+     "chg0929": 3.22,
+     "chgDay": 3.53,
+     "open": 133.38,
+     "low": 132.51,
+     "ltp": 134.34,
+     "R1": 130.8267,
+     "R2": 131.5033,
+     "rvol": 6.12,
+     "failed": [
+      "A1",
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.65
+    },
+    {
+     "s": "NTPC",
+     "chg0929": 3.16,
+     "chgDay": 1.83,
+     "open": 319.95,
+     "low": 319,
+     "ltp": 326.25,
+     "R1": 320.1167,
+     "R2": 323.9833,
+     "rvol": 9.84,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.3
+    },
+    {
+     "s": "GODREJPROP",
+     "chg0929": 3.07,
+     "chgDay": 4.15,
+     "open": 1585.2,
+     "low": 1585.2,
+     "ltp": 1616.2,
+     "R1": 1597.2667,
+     "R2": 1626.5333,
+     "rvol": 1.39,
+     "failed": [
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "VMM",
+     "chg0929": 3.05,
+     "chgDay": 4.74,
+     "open": 84.9,
+     "low": 84.16,
+     "ltp": 86.97,
+     "R1": 86.1167,
+     "R2": 87.8333,
+     "rvol": 1.27,
+     "failed": [
+      "A1",
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.87
+    },
+    {
+     "s": "JIOFIN",
+     "chg0929": 3.03,
+     "chgDay": 4.03,
+     "open": 206.95,
+     "low": 206.56,
+     "ltp": 210.7,
+     "R1": 206.1667,
+     "R2": 207.8333,
+     "rvol": 1.46,
+     "failed": [
+      "A1",
+      "A3",
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.19
+    },
+    {
+     "s": "MAXHEALTH",
+     "chg0929": 3,
+     "chgDay": 2.62,
+     "open": 863.8,
+     "low": 863.8,
+     "ltp": 885.8,
+     "R1": 878.8333,
+     "R2": 897.6667,
+     "rvol": 4.74,
+     "failed": [
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "GLENMARK",
+     "chg0929": 2.98,
+     "chgDay": 3.91,
+     "open": 2306,
+     "low": 2306,
+     "ltp": 2367.1,
+     "R1": 2326.9,
+     "R2": 2355.1,
+     "rvol": 3.56,
+     "failed": [
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "RVNL",
+     "chg0929": 2.71,
+     "chgDay": 3.55,
+     "open": 180.5,
+     "low": 180.38,
+     "ltp": 184.54,
+     "R1": 184.34,
+     "R2": 189.01,
+     "rvol": 1.44,
+     "failed": [
+      "A1",
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.07
+    },
+    {
+     "s": "COCHINSHIP",
+     "chg0929": 2.68,
+     "chgDay": 4.81,
+     "open": 1120,
+     "low": 1118.5,
+     "ltp": 1144.1,
+     "R1": 1160.0667,
+     "R2": 1205.9333,
+     "rvol": 0.98,
+     "failed": [
+      "A1",
+      "A2",
+      "A4",
+      "A5"
+     ],
+     "tabs": 1,
+     "candidate": false,
+     "a1Gap": 0.13
+    }
+   ]
+  },
+  {
+   "day": "2026-11-05",
+   "medianChg": 1.34,
+   "stocks": 220,
+   "queueUp": 2,
+   "queueDown": 0,
+   "movers": [
+    {
+     "s": "ASHOKLEY",
+     "chg0929": 7.91,
+     "chgDay": 10.6,
+     "open": 163.94,
+     "low": 161.81,
+     "ltp": 166.22,
+     "R1": 155.8633,
+     "R2": 157.6967,
+     "rvol": 14.89,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 1.3
+    },
+    {
+     "s": "HINDPETRO",
+     "chg0929": 6.16,
+     "chgDay": 3.69,
+     "open": 381.4,
+     "low": 381.4,
+     "ltp": 388.9,
+     "R1": 370.4,
+     "R2": 374.45,
+     "rvol": 11.38,
+     "failed": [
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "SHRIRAMFIN",
+     "chg0929": 6,
+     "chgDay": 6.07,
+     "open": 940,
+     "low": 940,
+     "ltp": 963.3,
+     "R1": 921.3833,
+     "R2": 934.0167,
+     "rvol": 4.84,
+     "failed": [
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "SBICARD",
+     "chg0929": 5.88,
+     "chgDay": 5.37,
+     "open": 562,
+     "low": 559.15,
+     "ltp": 585.5,
+     "R1": 560.5167,
+     "R2": 568.0333,
+     "rvol": 4.78,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.51
+    },
+    {
+     "s": "CHOLAFIN",
+     "chg0929": 5.74,
+     "chgDay": 6.15,
+     "open": 1705,
+     "low": 1702,
+     "ltp": 1753.2,
+     "R1": 1673.9667,
+     "R2": 1689.9333,
+     "rvol": 4.71,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.18
+    },
+    {
+     "s": "NAM-INDIA",
+     "chg0929": 5.42,
+     "chgDay": 6.97,
+     "open": 1025,
+     "low": 1025,
+     "ltp": 1054.55,
+     "R1": 1013.3667,
+     "R2": 1026.3833,
+     "rvol": 4.22,
+     "failed": [
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "INDIGO",
+     "chg0929": 4.91,
+     "chgDay": 5.62,
+     "open": 5480,
+     "low": 5372,
+     "ltp": 5393,
+     "R1": 5187.1333,
+     "R2": 5233.4667,
+     "rvol": 8.35,
+     "failed": [
+      "A1",
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 1.97
+    },
+    {
+     "s": "BAJFINANCE",
+     "chg0929": 4.65,
+     "chgDay": 7.64,
+     "open": 1020,
+     "low": 1020,
+     "ltp": 1040.25,
+     "R1": 1004.5667,
+     "R2": 1015.1333,
+     "rvol": 6.46,
+     "failed": [
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "LTF",
+     "chg0929": 4.59,
+     "chgDay": 5.56,
+     "open": 270,
+     "low": 270,
+     "ltp": 275.81,
+     "R1": 268.13,
+     "R2": 272.56,
+     "rvol": 3.55,
+     "failed": [
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "MUTHOOTFIN",
+     "chg0929": 4.4,
+     "chgDay": 4.79,
+     "open": 2820,
+     "low": 2799.2,
+     "ltp": 2828.9,
+     "R1": 2793.7667,
+     "R2": 2877.7333,
+     "rvol": 3.47,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.74
+    },
+    {
+     "s": "MOTILALOFS",
+     "chg0929": 4.38,
+     "chgDay": 8.08,
+     "open": 1037.45,
+     "low": 1032.65,
+     "ltp": 1057.4,
+     "R1": 1029.3667,
+     "R2": 1045.7333,
+     "rvol": 4.8,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.46
+    },
+    {
+     "s": "360ONE",
+     "chg0929": 4.28,
+     "chgDay": 6.95,
+     "open": 1084.85,
+     "low": 1084.85,
+     "ltp": 1114.45,
+     "R1": 1086.5,
+     "R2": 1104.3,
+     "rvol": 2.95,
+     "failed": [
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "TMPV",
+     "chg0929": 4.18,
+     "chgDay": 5.44,
+     "open": 284,
+     "low": 284,
+     "ltp": 290.15,
+     "R1": 281.8333,
+     "R2": 285.1667,
+     "rvol": 5.24,
+     "failed": [
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "ASIANPAINT",
+     "chg0929": 4,
+     "chgDay": 4.61,
+     "open": 2530,
+     "low": 2499,
+     "ltp": 2515,
+     "R1": 2436.2,
+     "R2": 2454.1,
+     "rvol": 6.28,
+     "failed": [
+      "A1",
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 1.23
+    },
+    {
+     "s": "NHPC",
+     "chg0929": 3.99,
+     "chgDay": 4.37,
+     "open": 82.03,
+     "low": 81.01,
+     "ltp": 81.62,
+     "R1": 79.76,
+     "R2": 81.03,
+     "rvol": 8.76,
+     "failed": [
+      "A1",
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 1.24
+    },
+    {
+     "s": "GMRAIRPORT",
+     "chg0929": 3.96,
+     "chgDay": 4.53,
+     "open": 97.37,
+     "low": 97.37,
+     "ltp": 98.76,
+     "R1": 96.4967,
+     "R2": 97.9933,
+     "rvol": 1.7,
+     "failed": [
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "HDFCAMC",
+     "chg0929": 3.92,
+     "chgDay": 5.09,
+     "open": 2525.1,
+     "low": 2525.1,
+     "ltp": 2603.3,
+     "R1": 2541.6333,
+     "R2": 2578.2667,
+     "rvol": 9.77,
+     "failed": [
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "BPCL",
+     "chg0929": 3.91,
+     "chgDay": 4.09,
+     "open": 320,
+     "low": 312.3,
+     "ltp": 316.6,
+     "R1": 307.7667,
+     "R2": 310.8333,
+     "rvol": 5.69,
+     "failed": [
+      "A1",
+      "A3",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 2.41
+    },
+    {
+     "s": "UJJIVANSFB",
+     "chg0929": 3.88,
+     "chgDay": 3.53,
+     "open": 57.81,
+     "low": 57.81,
+     "ltp": 58.9,
+     "R1": 57.5767,
+     "R2": 58.4533,
+     "rvol": 1.34,
+     "failed": [
+      "A3",
+      "A4",
+      "A5",
+      "A7"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "GODREJPROP",
+     "chg0929": 3.8,
+     "chgDay": 4.35,
+     "open": 1785,
+     "low": 1766.9,
+     "ltp": 1805.1,
+     "R1": 1782.3333,
+     "R2": 1825.6667,
+     "rvol": 3.47,
+     "failed": [
+      "A1",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 1.01
+    }
+   ]
+  },
+  {
+   "day": "2026-11-11",
+   "medianChg": 0.86,
+   "stocks": 220,
+   "queueUp": 1,
+   "queueDown": 0,
+   "movers": [
+    {
+     "s": "KALYANKJIL",
+     "chg0929": 8.59,
+     "chgDay": 8.26,
+     "open": 630,
+     "low": 620,
+     "ltp": 663.5,
+     "R1": 618.6333,
+     "R2": 626.2667,
+     "rvol": 17.58,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 1.59
+    },
+    {
+     "s": "WAAREEENER",
+     "chg0929": 4.54,
+     "chgDay": 3.61,
+     "open": 2450,
+     "low": 2449.8,
+     "ltp": 2555,
+     "R1": 2470.8333,
+     "R2": 2497.6667,
+     "rvol": 3.18,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.01
+    },
+    {
+     "s": "INDIGO",
+     "chg0929": 4,
+     "chgDay": 3.76,
+     "open": 5520.4,
+     "low": 5520,
+     "ltp": 5647.1,
+     "R1": 5473.2,
+     "R2": 5516.4,
+     "rvol": 3.38,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.01
+    },
+    {
+     "s": "ENRIN",
+     "chg0929": 3.55,
+     "chgDay": 3.11,
+     "open": 2894,
+     "low": 2864.6,
+     "ltp": 2938,
+     "R1": 2875.7333,
+     "R2": 2914.2667,
+     "rvol": 1.83,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 1.02
+    },
+    {
+     "s": "M&M",
+     "chg0929": 3.15,
+     "chgDay": 3.84,
+     "open": 3340,
+     "low": 3339.9,
+     "ltp": 3394.4,
+     "R1": 3317.2,
+     "R2": 3343.8,
+     "rvol": 2.61,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "HDFCAMC",
+     "chg0929": 3.07,
+     "chgDay": 3.26,
+     "open": 2658,
+     "low": 2650,
+     "ltp": 2700,
+     "R1": 2650.7,
+     "R2": 2681.8,
+     "rvol": 1.74,
+     "failed": [
+      "A1",
+      "A3",
+      "A4"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.3
+    },
+    {
+     "s": "SYRMA",
+     "chg0929": 3.07,
+     "chgDay": 2.6,
+     "open": 1481,
+     "low": 1475,
+     "ltp": 1506.9,
+     "R1": 1493.7667,
+     "R2": 1525.5333,
+     "rvol": 0.98,
+     "failed": [
+      "A1",
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.41
+    },
+    {
+     "s": "SWIGGY",
+     "chg0929": 2.88,
+     "chgDay": 0.48,
+     "open": 191.5,
+     "low": 190.1,
+     "ltp": 193.41,
+     "R1": 191.8333,
+     "R2": 195.6667,
+     "rvol": 0.92,
+     "failed": [
+      "A1",
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.73
+    },
+    {
+     "s": "POWERINDIA",
+     "chg0929": 2.84,
+     "chgDay": 3.84,
+     "open": 28650,
+     "low": 28475,
+     "ltp": 28950,
+     "R1": 28603.3333,
+     "R2": 29056.6667,
+     "rvol": 0.87,
+     "failed": [
+      "A1",
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.61
+    },
+    {
+     "s": "AMBER",
+     "chg0929": 2.74,
+     "chgDay": -0.61,
+     "open": 6284,
+     "low": 6274,
+     "ltp": 6400.5,
+     "R1": 6348.6667,
+     "R2": 6467.3333,
+     "rvol": 2.81,
+     "failed": [
+      "A1",
+      "A4",
+      "A7"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.16
+    },
+    {
+     "s": "BAJAJHLDNG",
+     "chg0929": 2.73,
+     "chgDay": 3.76,
+     "open": 10943,
+     "low": 10943,
+     "ltp": 11227,
+     "R1": 11084.6667,
+     "R2": 11240.3333,
+     "rvol": 1.74,
+     "failed": [
+      "A4"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "360ONE",
+     "chg0929": 2.7,
+     "chgDay": 2.81,
+     "open": 1148.85,
+     "low": 1148.8,
+     "ltp": 1168.75,
+     "R1": 1146.6333,
+     "R2": 1155.2667,
+     "rvol": 0.83,
+     "failed": [
+      "A1",
+      "A3",
+      "A4",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "NAM-INDIA",
+     "chg0929": 2.64,
+     "chgDay": 0.75,
+     "open": 1082.5,
+     "low": 1082.5,
+     "ltp": 1101.85,
+     "R1": 1085.9167,
+     "R2": 1098.3333,
+     "rvol": 2.62,
+     "failed": [
+      "A3",
+      "A4"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0
+    },
+    {
+     "s": "IREDA",
+     "chg0929": 2.47,
+     "chgDay": 0.59,
+     "open": 120.77,
+     "low": 120.6,
+     "ltp": 122.6,
+     "R1": 123.4333,
+     "R2": 127.2167,
+     "rvol": 7.14,
+     "failed": [
+      "A1",
+      "A2"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.14
+    },
+    {
+     "s": "RVNL",
+     "chg0929": 2.43,
+     "chgDay": 3.81,
+     "open": 203.1,
+     "low": 202.72,
+     "ltp": 206.6,
+     "R1": 205.8933,
+     "R2": 210.0867,
+     "rvol": 3.7,
+     "failed": [
+      "A1"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.19
+    },
+    {
+     "s": "MAHABANK",
+     "chg0929": 2.37,
+     "chgDay": 2.59,
+     "open": 89,
+     "low": 88.95,
+     "ltp": 89.76,
+     "R1": 88.58,
+     "R2": 89.48,
+     "rvol": 1.73,
+     "failed": [
+      "A1",
+      "A3"
+     ],
+     "tabs": 1,
+     "candidate": false,
+     "a1Gap": 0.06
+    },
+    {
+     "s": "BANKBARODA",
+     "chg0929": 2.3,
+     "chgDay": 5.23,
+     "open": 264.4,
+     "low": 262.33,
+     "ltp": 265.99,
+     "R1": 263.93,
+     "R2": 267.85,
+     "rvol": 4.16,
+     "failed": [
+      "A1"
+     ],
+     "tabs": 3,
+     "candidate": false,
+     "a1Gap": 0.78
+    },
+    {
+     "s": "KAYNES",
+     "chg0929": 2.29,
+     "chgDay": 2.42,
+     "open": 3325,
+     "low": 3321.6,
+     "ltp": 3375.5,
+     "R1": 3337.5667,
+     "R2": 3375.1333,
+     "rvol": 1.17,
+     "failed": [
+      "A1",
+      "A3",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.1
+    },
+    {
+     "s": "VOLTAS",
+     "chg0929": 2.14,
+     "chgDay": 2.32,
+     "open": 1099.1,
+     "low": 1096.1,
+     "ltp": 1113.4,
+     "R1": 1114.6333,
+     "R2": 1139.1667,
+     "rvol": 2.63,
+     "failed": [
+      "A1",
+      "A2",
+      "A7"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.27
+    },
+    {
+     "s": "GODREJCP",
+     "chg0929": 2.06,
+     "chgDay": 2.77,
+     "open": 858.6,
+     "low": 854.9,
+     "ltp": 868.2,
+     "R1": 857.9667,
+     "R2": 865.2833,
+     "rvol": 0.58,
+     "failed": [
+      "A1",
+      "A3",
+      "A5"
+     ],
+     "tabs": 2,
+     "candidate": false,
+     "a1Gap": 0.43
+    }
+   ]
+  }
+ ],
+ "replayDaysRule": "C1-testable days (futures cache >= 100 stocks with 09:15/09:20/09:25 bars), top-3 by median 09:29 %chg",
+ "c1Days": 22,
+ "elapsedSec": 342
+}
