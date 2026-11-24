@@ -1598,3 +1598,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 18:3x IST S1 runner: ORDER-1730 S1 verified done - restart already happened 18:24:48 (pid 6976, reason in launcher.log), health OK, paper, token valid 23.5 h. No second restart. Report outbox/REPORT-S1-20261124-1835.md. Next: 25-11 09:15 live checks.
 TESTS: pass 43 fail 0 (test/oneside, early915, rss-feeds)
+
+2026-11-24 19:0x IST S1 runner: ORDER-1845 B done (ema-scanner-12m-basis, phase4-sim, phase4-spot-scale: 3/3 green on HEAD). C done in source: subscription-manager re-centres a stock ladder at most once per recenterMin (default 5) min; live ATM±1 (T0/T1) always added; if the anchored set exceeds the budget the live centre wins (T1 never starved). NOT LIVE (needs restart; closed-market check first). 23-11 replay (tools/subs-replay.js --recenter 0|5): IDENTICAL both ways - adds 17,501 (46.7/min), drops 14,119, peak 4,258 ids (<= 4,500), t0Missing 0, t1MissingMinutes 0 - because on that day the budget trim was active all 375 min, so the live-centre fallback ran every minute. The rule only helps below budget pressure. E (perf-budget 77>73) still open.
+TESTS: pass 21 fail 0 (subscription-tiers, subscription-manager, subscription-plan-preview-t233, stock-paper-subscriptions, oneside)
