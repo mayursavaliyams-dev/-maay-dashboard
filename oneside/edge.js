@@ -151,6 +151,10 @@ module.exports = function mountEdge(app, { state, deps = {}, now = () => Date.no
   }
 
   function strategies() {
+    /* MVP-2: the live paper tracker fills the rows (oneside/tracker.js, config/strategies.json); the static list is the fallback */
+    if (deps.trackerPaths) {
+      try { return require('./tracker').summary(deps.trackerPaths); } catch (err) { if (deps.log) deps.log(`[edge] tracker summary failed: ${err.message}`); }
+    }
     return STRATEGIES.map((s) => ({ id: s.id, description: s.description,
       label: K.stats.strategyLabel({ n20: 0, pf20: null, randomPct: null, s3Status: s.s3Status }),
       why: `live paper tracker not built yet (MVP-2) → no live trades; S3: ${s.s3Status}${s.s3Source ? ' (' + s.s3Source + ')' : ''}`,

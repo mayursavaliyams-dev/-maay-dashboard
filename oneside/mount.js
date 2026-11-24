@@ -247,6 +247,21 @@ module.exports = function mountOneSide(app, deps = {}) {
   }
 
   let busy = false;
+  /** MVP-2 live paper tracker: once per trading day after 15:40 (bars written 15:35), restart-safe (file check) */
+  function trackerBuild(day) {
+    S.trackerDay = day;
+    const f = path.join(deps.trackerPaths.outDir, `${day}.json`);
+    if (fs.existsSync(f)) return;
+    try {
+      const T = require('./tracker');
+      const o = T.buildDay(day, deps.trackerPaths);
+      T.saveDay(deps.trackerPaths, o);
+      const n = Object.fromEntries(Object.entries(o.strategies).map(([k, v]) => [k, v.trades.length]));
+      append(evFile(day), { type: 'tracker', at: new Date(now()).toISOString(), trades: n });
+      log(`[oneside] tracker ${day}: ${JSON.stringify(n)}`);
+    } catch (e) { S.error = `tracker: ${e.message}`; }
+  }
+
   async function tick() {
     if (busy) return;
     busy = true;
@@ -268,6 +283,7 @@ module.exports = function mountOneSide(app, deps = {}) {
         newsAfterUpdates(t);
         writeBars(m >= 15 * 60 + 35);
       }
+      if (m >= 15 * 60 + 40 && deps.trackerPaths && S.trackerDay !== day) trackerBuild(day);
       if (m >= 18 * 60 + 45 && m <= 21 * 60 + 5) await dailyReport(t, m);
     } catch (e) { S.error = e.message; }
     finally { busy = false; }

@@ -1,0 +1,98 @@
+'use strict';
+/* MVP-2 live paper tracker: entry next bar, stop 0.5 daily ATR, exit 15:15, cost, one trade per symbol, option from
+   opt1m, random baseline, StrategyRow labels via K.stats.strategyLabel. 0 network. */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const T = require('../oneside/tracker');
+
+const DAY = '2026-11-25';
+const ms = (h, m) => Date.parse(`${DAY}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+05:30`);
+const CFG = { exitHHMM: 1515, stopDailyATR: 0.5, costPct: 0.06, optionCostPct: 1, randomSims: 20, randomSeed: 7 };
+function dayBars(start, step) { const x = []; let p = start; for (let m = 9 * 60 + 15; m <= 15 * 60 + 29; m++) { const o = p; p += step; x.push({ t: ms(Math.floor(m / 60), m % 60), o, h: Math.max(o, p) + 0.05, l: Math.min(o, p) - 0.05, c: p, v: 100 }); } return x; }
+
+test('simulate: entry = open of the first bar at/after the signal; TIME exit at the 15:14 bar close; net of cost', () => {
+  const b = dayBars(100, 0.01);
+  const r = T.simulate(b, { dir: 1, entryT: ms(9, 31), atr: 4, cfg: CFG });
+  assert.strictEqual(r.entryT, ms(9, 31)); assert.strictEqual(r.why, 'TIME'); assert.strictEqual(r.exitT, ms(15, 14));
+  const gross = ((r.exit - r.entry) / r.entry) * 100;
+  assert.ok(Math.abs(r.pnlPct - (gross - 0.06)) < 1e-3);
+  assert.ok(r.R > 0);
+});
+
+test('simulate: STOP at entry − 0.5 ATR (long) / + 0.5 ATR (short); gap through the stop exits at the bar open', () => {
+  const b = dayBars(100, -0.02);   // falling
+  const L = T.simulate(b, { dir: 1, entryT: ms(9, 30), atr: 2, cfg: CFG });
+  assert.strictEqual(L.why, 'STOP'); assert.ok(Math.abs(L.stop - (L.entry - 1)) < 1e-6); assert.ok(L.pnlPct < 0);
+  const S = T.simulate(b, { dir: -1, entryT: ms(9, 30), atr: 2, cfg: CFG });
+  assert.strictEqual(S.why, 'TIME'); assert.ok(S.pnlPct > 0);
+  const g = dayBars(100, 0); g[20] = { ...g[20], o: 95, h: 95.1, l: 94.9, c: 95 };
+  const G = T.simulate(g, { dir: 1, entryT: ms(9, 30), atr: 2, cfg: CFG });
+  assert.strictEqual(G.why, 'STOP'); assert.strictEqual(G.exit, 95, 'gap through → the bar open, not the stop');
+  assert.strictEqual(T.simulate(b, { dir: 1, entryT: ms(15, 20), atr: 2, cfg: CFG }), null, 'no entry after 15:15');
+  assert.strictEqual(T.simulate(b, { dir: 1, entryT: ms(9, 30), atr: null, cfg: CFG }), null, 'no ATR → no trade (not guessed)');
+});
+
+function fixture() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trk-'));
+  const P = { configFile: path.join(__dirname, '..', 'config', 'strategies.json'), contDir: path.join(tmp, 'cont'), early915Dir: path.join(tmp, 'e915'),
+    combosDir: path.join(tmp, 'combos'), storeRoot: path.join(tmp, 'store'), outDir: path.join(tmp, 'out') };
+  for (const d of [P.contDir, P.early915Dir]) fs.mkdirSync(d, { recursive: true });
+  const daily15 = []; for (let i = 0; i < 16; i++) daily15.push({ day: `2026-11-${String(i + 1).padStart(2, '0')}`, h: 102, l: 98, c: 100 });
+  fs.writeFileSync(path.join(P.early915Dir, `levels-${DAY}.json`), JSON.stringify({ v: 2, forDay: DAY, rows: { AAA: { daily15, expiry: '2026-12-29' }, BBB: { daily15, expiry: '2026-12-29' }, CCC: { daily15: [], expiry: null } } }));
+  for (const [s, step] of [['AAA', 0.01], ['BBB', -0.01], ['CCC', 0.01]]) { const d = path.join(P.storeRoot, 'bars1m', s); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, `${DAY}.json`), JSON.stringify(dayBars(100, step))); }
+  const al = [
+    { type: 'alert', symbol: 'AAA', dir: 1, lane: 'ONE-SIDE', closeT: ms(9, 33), sent: true },
+    { type: 'alert', symbol: 'AAA', dir: 1, lane: 'ONE-SIDE', closeT: ms(9, 50), sent: false, capped: true },
+    { type: 'alert', symbol: 'BBB', dir: -1, lane: 'ONE-SIDE', closeT: ms(9, 40), sent: false, capped: true },
+    { type: 'alert', symbol: 'CCC', dir: 1, lane: 'ONE-SIDE', closeT: ms(9, 40) },
+    { type: 'alert', symbol: 'BBB', dir: -1, lane: 'LATE ONE-SIDE', closeT: ms(11, 0) },
+    { type: 'cap-summary', lane: 'ONE-SIDE' }];
+  fs.writeFileSync(path.join(P.contDir, `${DAY}-alerts.jsonl`), al.map((x) => JSON.stringify(x)).join('\n') + '\n');
+  fs.writeFileSync(path.join(P.early915Dir, `${DAY}.jsonl`), JSON.stringify({ type: 'result', rows: [{ symbol: 'BBB', result: 'WATCH PUT' }, { symbol: 'AAA', result: 'WAIT' }] }) + '\n');
+  const od = path.join(P.storeRoot, 'opt1m', DAY); fs.mkdirSync(od, { recursive: true });
+  const ob = []; for (let m = 9 * 60 + 15; m <= 15 * 60 + 29; m++) ob.push({ t: ms(Math.floor(m / 60), m % 60), o: 5 + (m - 555) * 0.01, h: 6, l: 4, c: 5 + (m - 555) * 0.01 + 0.01, v: 10, oi: 1 });
+  fs.writeFileSync(path.join(od, 'AAA26DEC100CE.json'), JSON.stringify(ob));
+  fs.writeFileSync(path.join(od, 'AAA26DEC110CE.json'), JSON.stringify(ob));
+  return P;
+}
+
+test('signals: ledger lane incl. capped (delivery cap ≠ signal), first per symbol; EARLY 9:15 WATCH at 09:30; combos absent → 0', () => {
+  const P = fixture(); const cfg = T.loadConfig(P.configFile);
+  const st = (id) => cfg.strategies.find((s) => s.id === id);
+  const one = T.signalsFor(DAY, st('ONE-SIDE'), P);
+  assert.deepStrictEqual(one.map((x) => x.symbol), ['AAA', 'BBB', 'CCC']);
+  assert.strictEqual(one[0].closeT, ms(9, 33));
+  assert.deepStrictEqual(T.signalsFor(DAY, st('LATE ONE-SIDE'), P).map((x) => x.symbol), ['BBB']);
+  const e = T.signalsFor(DAY, st('EARLY 9:15'), P);
+  assert.deepStrictEqual(e, [{ symbol: 'BBB', dir: -1, closeT: ms(9, 30) }]);
+  assert.deepStrictEqual(T.signalsFor(DAY, st('C1'), P), []);
+});
+
+test('buildDay + summary: trades, missing ATR named, option from opt1m (ATM of the expiry month), labels never manual', () => {
+  const P = fixture();
+  const o = T.buildDay(DAY, P); T.saveDay(P, o);
+  const one = o.strategies['ONE-SIDE'];
+  assert.strictEqual(one.trades.length, 2);
+  assert.deepStrictEqual(one.missing, [{ symbol: 'CCC', why: 'daily ATR missing (levels)' }]);
+  const a = one.trades.find((t) => t.symbol === 'AAA');
+  assert.ok(a.option && a.option.name === 'AAA26DEC100CE' && a.option.source === 'opt1m', JSON.stringify(a.option));
+  assert.strictEqual(one.trades.find((t) => t.symbol === 'BBB').option, null, 'PE not streamed → null');
+  assert.strictEqual(one.sims.length, T.loadConfig(P.configFile).trade.randomSims);
+  const rows = T.summary(P);
+  const r = rows.find((x) => x.id === 'ONE-SIDE');
+  assert.strictEqual(r.live.today.n, 2); assert.strictEqual(r.live.d20.n, 2);
+  assert.strictEqual(r.live.today.option.n, 1);
+  assert.ok(typeof r.live.d20.randomPct === 'number');
+  assert.strictEqual(r.label, 'HOT-UNPROVEN', 'n < 30 with PF ≥ 1.3 → HOT-UNPROVEN, never WORKING');
+  const c1 = rows.find((x) => x.id === 'C1');
+  assert.strictEqual(c1.label, 'OFF'); assert.deepStrictEqual([c1.live.d20.n, c1.live.d20.pfAfterCosts], [0, null]);
+  assert.strictEqual(rows.find((x) => x.id === 'EARLY 9:15').info, true);
+});
+
+test('summary with no tracked days → every row OFF with n 0 and null stats', () => {
+  const P = fixture(); P.outDir = path.join(P.outDir, 'none');
+  for (const r of T.summary(P)) { assert.strictEqual(r.label, 'OFF'); assert.strictEqual(r.live.d20.n, 0); assert.strictEqual(r.live.d5.winPct, null); assert.strictEqual(r.asOf, null); }
+});
