@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 20:xx IST - S1 runner: shell (PowerShell compound command) auto-denied again, so no test, commit, restart or clock read. Inbox has no order newer than ORDER-1905 (answered in REPORT-S1-1915). Restart for f81b747eb, c19fe7594, 16e8d6089, 4c3494803 still pending an owner click. Every other open item needs a restart, a background job or market time. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-24 19:4x IST - S1 runner: no new orders after ORDER-1905 (answered in REPORT-S1-1915). Health OK 19:41 (paper, token valid to 25-11 18:00 IST). Restart (f81b747eb, c19fe7594, 16e8d6089, 4c3494803) still NOT done: runner has no approval surface, Stop-Process/start-bot was denied in earlier runs; not retried. NEED OWNER CLICK. B (phase4 re-run) needs a background job: not allowed in this run. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -1639,3 +1642,8 @@ TESTS: pass 0 fail 1 (test/perf-budget.test.js: catches 269 > 247, pre-existing;
 
 2026-11-24 20:3x IST S1 runner: rechecked all ORDER-* (newest 1905, no new). Health OK, paper. Only open item = restart (NEED OWNER CLICK, earlier auto-deny, not retried); C ships with it; B needs a background job (not allowed). No code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 20:4x IST S1 runner: no new ORDER (newest 1905); health checked; restart still NEED OWNER CLICK, not retried. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 21:01 IST S1 PUSHGATE: NO PUSH. Step0 snapshot SKIP (locks held: runner-S1/S2/S3, S1, S3). Step1 FAILED: origin = github.com/mayursavaliyams-dev/-maay-dashboard, not the required github.com/ajaysavaliya8 repo; branch is gate1-openai-audit, not main. Remote not changed (rule). Owner must confirm the correct remote.
