@@ -32,9 +32,9 @@ const path = require('path');
 const zlib = require('zlib');
 const os = require('os');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
-const DATA = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-data.js');
-const SIM = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-sim.js');
+const ROOT = __dirname;
+const DATA = require('./bt-phase4-data.js');
+const SIM = require('./bt-phase4-sim.js');
 
 const P4 = path.join(ROOT, 'bt-data', 'phase4');
 const IST = 330 * 60000;
