@@ -107,3 +107,7 @@ INVALID-WINDOW in TRIALS.md (rows kept, never deleted); its numbers are NOT evid
 - Verdict per lane: full gate passed -> PROMISING, else NO EDGE. No re-tuning after the verdict.
 - Runner: backtest-s3/e12b-run.js, runs in tonight's night script AFTER E12-19/20 (e12x). 0 extra Dhan calls (cache already fetched).
 - Trials: +18 (study 'S3-E12 oneside+news', run 'e12b-2026-11-24') added to the ledger before the run.
+
+
+## NEWS BEFORE/AFTER RULE (ORDER-20261124-1725, added 24-11 17:40, before any run of this study)
+A news item counts as BEFORE only if receivedAt <= alert time. Items from the first-poll backlog (receivedAt = 2026-11-24 but published earlier) are NOT usable as BEFORE for past days; such days are news-UNKNOWN and excluded from the BEFORE/AFTER split.

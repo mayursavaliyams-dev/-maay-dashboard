@@ -54,3 +54,7 @@ SAME kit store format instead of data/oneside-store (S1's live store is never wr
   so the best verdict is PROMISING (never "EDGE" = no profit claim). The LATE-lane table stays as written (from E12 lane data).
 - run: kit strategies.js --part 1/4..4/4 then --summary-only (descriptive splits), then backtest-s3/e13-gate.js (random p95 + gate,
   seed 1413, 1,000 draws, same entry minute). Trials unchanged (13, already in the ledger).
+
+
+## NEWS BEFORE/AFTER RULE (ORDER-20261124-1725, added 24-11 17:40, before any run of this study)
+A news item counts as BEFORE only if receivedAt <= alert time. Items from the first-poll backlog (receivedAt = 2026-11-24 but published earlier) are NOT usable as BEFORE for past days; such days are news-UNKNOWN and excluded from the BEFORE/AFTER split.

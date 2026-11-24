@@ -31,3 +31,7 @@ Days without = C1 UNTESTABLE (excluded from C1 arms, counted); each variant is r
 ## 6. Execution order
 Runs AFTER tonight's night-e12x-e13.sh finishes (its Dhan budget is not shared; E15 reuses data-s3/e14/m1 and makes 0 Dhan calls). Not in parallel.
 Same known limits as E14: survivorship (current F&O list), C2 untested, ban days from lake files, E14 T7 ban-stock note stays as a known limit (not re-run). Output reports/s3/E15-result.{md,json}.
+
+
+## NEWS BEFORE/AFTER RULE (ORDER-20261124-1725, added 24-11 17:40, before any run of this study)
+A news item counts as BEFORE only if receivedAt <= alert time. Items from the first-poll backlog (receivedAt = 2026-11-24 but published earlier) are NOT usable as BEFORE for past days; such days are news-UNKNOWN and excluded from the BEFORE/AFTER split.
