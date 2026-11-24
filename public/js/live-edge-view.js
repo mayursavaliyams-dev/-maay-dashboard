@@ -177,7 +177,7 @@
   }
   /** Sector strip from /api/continuous/sectors as sent. Hidden ('') when no sector is served (S1 adds `sector` to the board rows). */
   function sectorStrip(sectors) {
-    sectors = Array.isArray(sectors) ? sectors.filter(function (s) { return s && s.sector; }) : [];
+    sectors = Array.isArray(sectors) ? sectors.filter(function (s) { return s && s.sector && s.total !== 0; }) : [];
     if (!sectors.length) return '';
     return '<div class="le-strip">' + sectors.map(function (s) {
       return '<span class="le-sec" title="' + esc(s.sector) + ': ' + int(s.total) + ' stocks">' + esc(s.sector) + ' <b class="up">▲' + int(s.runningUp) + '</b> <b class="dn">▼' + int(s.runningDown) + '</b></span>';

@@ -103,6 +103,7 @@ ok('sector strip from /api/continuous/sectors as sent; hidden when no sector is 
   assert.strictEqual(V.sectorStrip(null), '', 'not served → strip hidden');
   assert.strictEqual(V.sectorStrip([]), '', 'none → strip hidden');
   assert.strictEqual(V.sectorStrip([{ sector: null, total: 3 }]), '', 'entry without a sector name → hidden');
+  assert.strictEqual(V.sectorStrip([{ sector: 'Banks', runningUp: 0, runningDown: 0, total: 0 }]), '', 'live holiday answer: every sector total 0 → hidden');
   const r = BOARD.rows.find((x) => x.symbol === '360ONE');
   assert.ok(/data-sector>Capital Markets</.test(V.continuousRowHtml({ ...r, sector: 'Capital Markets' }, deps)), 'board row sector rendered under the stock');
   assert.ok(!/data-sector/.test(V.continuousRowHtml({ ...r, sector: undefined }, deps)), 'no sector → nothing');
