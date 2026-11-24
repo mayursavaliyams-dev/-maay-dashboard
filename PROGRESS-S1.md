@@ -1729,3 +1729,12 @@ TESTS: pass 7 fail 0 (test/safe-restart.test.js)
 
 2026-11-25 00:2x IST S1 runner: no new ORDER (newest 0010, S1 done; older markerless orders already judged superseded in earlier runs); health OK, paper, no restart, no code touched. T287/T288 wait on 25-11 market.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 00:3x IST S1 runner: no new ORDER (newest 0010, S1 done); health checked, no restart, no code touched. T287/T288 wait on 25-11 market.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 00:4x IST S1 runner: no new ORDER (newest 0010, S1 done); health OK, paper, no restart, no code touched. T287/T288 wait on 25-11 market; rest need owner/other sessions.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 00:5x IST S1 runner: no new ORDER (newest 0010, S1 done); health OK, paper, no restart, no code touched. T287/T288 wait on 25-11 market; T21/T22/T42/T63 need owner/market/other sessions.
+TESTS: pass 0 fail 0 (no code touched)
