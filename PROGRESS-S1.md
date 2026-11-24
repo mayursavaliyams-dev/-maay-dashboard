@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 15:3x IST - S1 runner: no new S1 work possible; orders 1215/1235/1340/1410 items that need live (OPML import, verify-all, 1235 poller switch) wait on one restart (owner approval pending, see REPORT-S1-1525). 1340 item 2 (sort uncommitted files per session) not started: shared-file commit, too large for the remaining time. No code change.
+> TESTS: pass 15 fail 0 (last run 15:25: test/market-guard-holiday.test.js, test/oneside.test.js; no code touched since)
+
 > 2026-11-24 15:2x IST - S1 runner: ORDER-1420 items 1+2 already committed (9345fd7f9); item 3 awaits one restart. No code change this run.
 > TESTS: pass 15 fail 0 (test/market-guard-holiday.test.js, test/oneside.test.js)
 
