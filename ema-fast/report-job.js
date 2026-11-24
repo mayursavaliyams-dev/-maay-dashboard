@@ -8,8 +8,7 @@ function makeReport({ tracker, day, dir = path.join(__dirname, '..', 'reports', 
     const sm = summarize((tracker && tracker.signals) || [], { oldDelayMs });
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, d + '.json');
-    fs.writeFileSync(file + '.tmp', JSON.stringify({ day: d, infoOnly: true, ...sm }, null, 1));
-    fs.renameSync(file + '.tmp', file);
+    require('../safe-write').writeJsonSync(file, { day: d, infoOnly: true, ...sm }, { pretty: 1 });
     return { file, total: sm.total };
   };
 }

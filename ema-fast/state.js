@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { Ema } = require('../vendor/oneside-kit/lib/ema');
+const { writeJsonSync, readJsonSync } = require('../safe-write');
 
 const DEFAULT_DIR = path.join(__dirname, '..', 'data', 'ema-state');
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -25,9 +26,8 @@ function file(date, dir = DEFAULT_DIR) { if (!safeDate(date)) throw new Error('b
 function save(date, rows, dir = DEFAULT_DIR) {
   const doc = build(date, rows);
   fs.mkdirSync(dir, { recursive: true });
-  const f = file(date, dir), tmp = `${f}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(doc));
-  fs.renameSync(tmp, f);                           // atomic; never leaves a half file
+  const f = file(date, dir);
+  writeJsonSync(f, doc);                           // atomic (safe-write); never leaves a half file
   return { file: f, rows: doc.rows.length };
 }
 // newest state file strictly BEFORE `beforeDate` (stale state is labelled by its date, never silently reused)
@@ -36,7 +36,7 @@ function loadLatest(beforeDate, dir = DEFAULT_DIR) {
   const names = fs.readdirSync(dir).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n) && n.slice(0, 10) < beforeDate).sort();
   for (let i = names.length - 1; i >= 0; i--) {
     try {
-      const d = JSON.parse(fs.readFileSync(path.join(dir, names[i]), 'utf8'));
+      const d = readJsonSync(path.join(dir, names[i]), { fallback: null });
       if (d && d.version === 1 && Array.isArray(d.rows)) return d;
     } catch (_) { /* corrupt file: try the previous one */ }
   }

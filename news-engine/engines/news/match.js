@@ -19,7 +19,7 @@ function readCsv(file) {
 function buildMatcher({ dir = CFG, extraAliases = null } = {}) {   // extraAliases {SYM: [names]} (rss-feeds: config/symbol-aliases.json)
   const list = readCsv(path.join(dir, 'fno-symbol-names.csv'));
   let aliases = {};
-  try { aliases = JSON.parse(fs.readFileSync(path.join(dir, 'aliases.json'), 'utf8')); } catch (_) { /* optional */ }
+  aliases = require('../../../safe-write').readJsonSync(path.join(dir, 'aliases.json'), { fallback: aliases });   // optional
   const known = new Set(list.map((x) => x.symbol));
   const pats = [];
   const add = (symbol, phrase, weight) => {
@@ -37,7 +37,7 @@ function buildMatcher({ dir = CFG, extraAliases = null } = {}) {   // extraAlias
     if (symbol.length >= 4 && /^[A-Z]+$/.test(symbol)) add(symbol, symbol, 2);
   }
   let negatives = {};
-  try { negatives = JSON.parse(fs.readFileSync(path.join(dir, 'negative-aliases.json'), 'utf8')); } catch (_) { /* optional */ }
+  negatives = require('../../../safe-write').readJsonSync(path.join(dir, 'negative-aliases.json'), { fallback: negatives });   // optional
   const negRe = {};
   for (const [sym, arr] of Object.entries(negatives)) negRe[sym] = arr.map((a) => new RegExp('(^|[^A-Za-z0-9&])' + esc(a) + '(?![A-Za-z0-9])', 'i'));
   // "order from Power Grid" / "contract awarded by NTPC": the named company is the CUSTOMER, not the news subject
