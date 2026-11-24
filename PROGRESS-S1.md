@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 22:14 IST - S1 runner: started 6 min before stop-new-work; no order newer than ORDER-1905 (answered in REPORT-S1-1915). Health OK 22:14 (paper). Restart for f81b747eb, c19fe7594, 16e8d6089, 4c3494803 still pending an owner click. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-24 21:5x IST - S1 runner: no order newer than ORDER-1905. Health OK 21:42 (paper). Done: blast-ladder.js 3 JSON read sites now use safe-write readJsonSync (same throw semantics, reads 75->72 expected; perf-budget.js itself crashes on a missing module, not re-measured). Remaining read sites: master-trades.js, server.js (protected). test/blast-watch-ladder.test.js already fails on baseline (requires old C:/Users/Admin path) - not mine, not fixed. Restart still pending an owner click.
 > TESTS: pass 2 fail 0 (test/data-path-overrides.test.js, test/option-config.test.js); blast-watch.test.js pass 1; blast-watch-ladder.test.js fail 1 = pre-existing, identical on baseline
 > 2026-11-24 21:3x IST - S1 runner: no order newer than ORDER-1905 (answered in REPORT-S1-1915). Health OK 21:30 (paper, token valid to 25-11 18:00 IST). Restart for f81b747eb, c19fe7594, 16e8d6089, 4c3494803 still pending an owner click (compound PowerShell denied again; not retried). Remaining perf-budget read sites (blast-ladder.js:207/220/257, master-trades.js, server.js) left: line-ending edits failed last run and a half-done edit is not allowed. No code change.
@@ -1672,4 +1675,7 @@ TESTS: pass 0 fail 1 (test/perf-budget.test.js: catches 269 > 247, pre-existing;
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 22:1x IST S1 runner: no new ORDER (newest 1905); health OK, paper, token valid to 25-11 18:00. Same state: restart NEED OWNER CLICK (not retried), B needs background job, nothing else startable. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 22:2x IST S1 runner: no new ORDER (newest 1905); hard stop reached. Restart still NEED OWNER CLICK (not retried). No code touched.
 TESTS: pass 0 fail 0 (no code touched)
