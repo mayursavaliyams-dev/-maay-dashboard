@@ -61,9 +61,9 @@ console.log('stock-option-table\n');
   ok(b.latest.get('AAA').ind.atmCeLtp.v === 5.29 && b.latest.get('AAA').restored === true, 'latest is the 10:25 one, marked restored');
   const s0 = b.latest.get('AAA').strikes[1];
   /* CHANGED 2026-09-17: bid, ask and their queue quantities are now archived (option-flow
-     needs them after a restart). Delta is still not, and still reads null. */
-  ok(s0.k === 100 && s0.ce.ltp === 5.29 && s0.ce.oi === 1000 && s0.ce.bid === 5.19 && s0.ce.ask === 5.39 && s0.ce.delta === null,
-    'strikes are decoded from the compact columns, bid and ask included; delta is not archived and reads null, not 0');
+     needs them after a restart). Greeks now use appended columns; legacy rows below still read null. */
+  ok(s0.k === 100 && s0.ce.ltp === 5.29 && s0.ce.oi === 1000 && s0.ce.bid === 5.19 && s0.ce.ask === 5.39 && s0.ce.delta === 0.5,
+    'strikes are decoded from the compact columns, bid and ask included; supplied delta is preserved in its appended column');
   {
     /* a line written BEFORE the quote columns existed still restores, quotes null */
     const old = path.join(tmp, 'old'); fs.mkdirSync(old);
@@ -73,7 +73,7 @@ console.log('stock-option-table\n');
     const o = new SO.StockOptionsStore({ chain, universe, master, dir: old, now: () => clock });
     o.restoreToday();
     const os0 = o.latest.get('AAA').strikes[0];
-    ok(os0.ce.ltp === 5 && os0.ce.bid === null && os0.ce.bidQty === null,
+    ok(os0.ce.ltp === 5 && os0.ce.bid === null && os0.ce.bidQty === null && os0.ce.delta === null && os0.ce.gamma === null && os0.ce.theta === null && os0.ce.vega === null,
       'a line in the OLD column layout still restores — its missing quote columns read null, never shifted into the wrong field');
   }
   ok(b.latest.get('AAA').master && b.latest.get('AAA').master.lot === 1900, 'the master context is re-attached from the lookup, not the archive');
@@ -133,7 +133,7 @@ console.log('stock-option-table\n');
   const ch = T.chainOf(b.latest.get('AAA'));
   ok(ch.strikes.length === 3 && ch.strikes[1].ce.oiChg === 100 && ch.strikes[1].pe.oiChg === -100 && ch.atmStrike === 100,
     'every strike with CE and PE LTP, OI, OI change against the vendor\'s prev OI, volume and IV');
-  ok(/restored from today's archive/.test(ch.note), 'a restored chain says that bid, ask and delta are not archived');
+  ok(/restored from today's archive/.test(ch.note), 'a restored chain identifies archive provenance without claiming fresh quotes');
   ok(T.chainOf(null) === null && T.chainOf({ ok: false }) === null, 'no record or a failed one gives no chain — not an empty chain');
 
   /* ── §4 wiring ───────────────────────────────────────────────────────────── */

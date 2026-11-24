@@ -155,6 +155,7 @@ function mirrorAll(opts = {}) {
  * no new scheduler, no second clock, and a manual one-shot (`node option-warehouse.js`)
  * still runs unconditionally. */
 const OPEN_MIN = 9 * 60 + 15, CLOSE_MIN = 15 * 60 + 30;
+const SESSION_GATE_VERSION = 'shared-calendar-v2';
 const LOG_DIR = process.env.WAREHOUSE_LOG_DIR || path.join(ROOT, 'logs');
 
 /** Decide whether a scheduled cycle runs at `now`. Pure apart from the holiday file. */
@@ -163,6 +164,20 @@ function sessionGate(now = Date.now(), state = {}, calendar = require('./market-
   const day = ist.toISOString().slice(0, 10);
   const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
   const dow = ist.getUTCDay();
+  if (typeof calendar.sessionAt === 'function') {
+    const exchange = calendar.sessionAt(now, { segment: 'NSE_FNO' });
+    const meta = { day, sessionVersion: SESSION_GATE_VERSION, special: exchange.special === true, readOnly: true };
+    if (exchange.tradingDay === false) return { ...meta, run: false, reason: exchange.reason || exchange.status };
+    if (exchange.calendarKnown !== true || exchange.timingsKnown !== true || exchange.tradingDay !== true ||
+        !Number.isFinite(exchange.openMin) || !Number.isFinite(exchange.closeMin)) {
+      return { ...meta, run: false, reason: exchange.reason || 'exchange session unverified' };
+    }
+    if (mins < exchange.openMin) return { ...meta, run: false, reason: `before ${exchange.openAt.slice(11, 16)} IST` };
+    // Keep mirroring through the close minute so the last persisted minute can flush.
+    if (mins <= exchange.closeMin) return { ...meta, run: true, kind: 'scheduled' };
+    if (state.closeSweepDay !== day) return { ...meta, run: true, kind: 'close-sweep' };
+    return { ...meta, run: false, reason: `after ${exchange.closeAt.slice(11, 16)} IST (close sweep done)` };
+  }
   if (dow === 0 || dow === 6) return { run: false, day, reason: 'weekend' };
   if (calendar.isHoliday(day)) return { run: false, day, reason: `NSE holiday: ${calendar.holidayName(day)}` };
   if (mins < OPEN_MIN) return { run: false, day, reason: 'before 09:15 IST' };
@@ -185,7 +200,6 @@ function _appendRunLog(day, entry, logDir = LOG_DIR) {
 function scheduledCycle({ now = Date.now(), state = {}, calendar, logDir = LOG_DIR, mirror = mirrorAll } = {}) {
   const gate = sessionGate(now, state, calendar);
   if (!gate.run) return { ran: false, gate };
-  if (gate.kind === 'close-sweep') state.closeSweepDay = gate.day;
   let s, err = null;
   try { s = mirror({ now, verbose: true }); } catch (e) { err = e.message; }
   const errors = err ? [err] : (s.results || []).filter((r) => r.status === 'error').map((r) => `${r.kind}/${r.date}: ${r.error}`);
@@ -195,14 +209,17 @@ function scheduledCycle({ now = Date.now(), state = {}, calendar, logDir = LOG_D
     ignored_smaller: s ? s.ignored_smaller : null, contracts: _contractsToday(gate.day), errorCount: errors.length, errors,
   };
   _appendRunLog(gate.day, entry, logDir);
+  // A failed final mirror must be retryable; do not consume the daily close sweep.
+  if (gate.kind === 'close-sweep' && !err && errors.length === 0) state.closeSweepDay = gate.day;
   if (err) throw new Error(err);   // loop-guard logs and escalates; the run line is already written
   return { ran: true, gate, summary: s, entry };
 }
 
-module.exports = { mirrorOne, mirrorAll, _istDate, _sha256, WAREHOUSE, MIRROR_DIR, LOG_FILE, SRC, sessionGate, scheduledCycle };
+module.exports = { SESSION_GATE_VERSION, mirrorOne, mirrorAll, _istDate, _sha256, WAREHOUSE, MIRROR_DIR, LOG_FILE, SRC, sessionGate, scheduledCycle };
 
 // ── CLI: one-shot, or a self-contained loop (`--every <sec>`) for continuous rescue ──
 if (require.main === module) {
+  console.log(`[warehouse] sessionGateVersion=${SESSION_GATE_VERSION} pid=${process.pid}`);
   const args = process.argv.slice(2);
   const everyIx = args.indexOf('--every');
   const everySec = everyIx >= 0 ? Math.max(30, parseInt(args[everyIx + 1] || '300', 10)) : 0;

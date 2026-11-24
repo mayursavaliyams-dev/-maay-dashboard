@@ -4,6 +4,7 @@
  * orders, subscriptions or persistence. A fresh EMA cross is not required.
  */
 const IND = require('./ema-scanner/indicators');
+const SESSION = require('./ema-scanner/session');
 const MIN = 60000, TF = 3 * MIN, IST = 330 * MIN;
 const finite = x => typeof x === 'number' && Number.isFinite(x);
 const time = x => Number.isSafeInteger(x) && x >= 0 && x <= 8640000000000000 - IST;
@@ -52,10 +53,45 @@ function supertrendEma(bars, seed) {
     reasonGu: !cur.ready ? 'ડેટા મળ્યો નથી' : fresh ? 'પૂર્ણ candle પર બંનેની નવી પુષ્ટિ મળી.' : cur.aligned ? 'Trend પહેલેથી ચાલુ છે; આ candle પર નવો signal નથી.' : !cur.checks.noChase ? 'ભાવ EMA9થી 2 ATR અથવા session openથી 4%થી વધુ દૂર છે; પાછળ ન દોડો.' : 'SuperTrend અને EMAની તમામ શરતો મળતી નથી; રાહ જુઓ.' };
 }
 
+// K4 "consecutive tape" (S3 E8, STRATEGY-S3-E8.md): 4 same-colour bars AND session return >= 0.8%.
+// Read-only INFO_ONLY observation. The frozen backtest used 5-minute INDEX bars; the bot holds FINAL
+// 3-minute bars, so this is an UNMEASURED 3-minute adaptation. It never alters one-side-v1 or any order.
+const K4 = Object.freeze({ run: 4, retFloor: 0.008, windowFrom: '09:45', windowTo: '14:30',
+  backtest: Object.freeze({ id: 'K4', study: 'S3-E8', timeframe: '5m', scope: 'INDEX_GROUP_12Y',
+    pf: Object.freeze({ UP: 1.582, DOWN: 1.515 }), n: Object.freeze({ UP: 636, DOWN: 875 }), testPf: Object.freeze({ UP: 1.750, DOWN: 1.440 }),
+    window: '2014-2026 (train 2017-2023, test 2024-2026)', note: 'after costs, expiry-day excluded; index only, not stocks, not 3m' }) });
+function k4Observation(today) {
+  const sessionOpen = today[0].o;
+  const stateAt = idx => {
+    if (idx < K4.run - 1) return null;
+    const b = today[idx], run = today.slice(idx - K4.run + 1, idx + 1), r = b.c / sessionOpen - 1;
+    const clock = new Date(b.t + TF + IST).toISOString().slice(11, 16);
+    const inWindow = clock >= K4.windowFrom && clock <= K4.windowTo;
+    const up = run.every(x => x.c > x.o) && r >= K4.retFloor, down = run.every(x => x.c < x.o) && r <= -K4.retFloor;
+    return { direction: up ? 'UP' : down ? 'DOWN' : null, inWindow, r };
+  };
+  const i = today.length - 1, cur = stateAt(i), prev = stateAt(i - 1);
+  const active = !!(cur && cur.direction && cur.inWindow);
+  const fresh = active && !(prev && prev.direction === cur.direction && prev.inWindow);
+  const dir = active ? cur.direction : null;
+  return { version: 'k4-tape-3m-v1', evidence: 'UNMEASURED_3M_ADAPTATION', info: 'INFO_ONLY', order: 'NO_ORDER',
+    runBars: K4.run, retFloorPct: K4.retFloor * 100, window: K4.windowFrom + '-' + K4.windowTo,
+    status: fresh ? 'SIGNAL' : active ? 'ALIGNED' : 'WAIT', direction: dir,
+    studySide: fresh ? (dir === 'UP' ? 'CALL' : 'PUT') : 'WAIT',
+    signalId: fresh ? today[i].day + ':' + today[i].t + ':' + dir : null,
+    sessionReturnPct: cur ? cur.r * 100 : null, backtest: K4.backtest,
+    reasonGu: !cur ? 'ડેટા મળ્યો નથી' : fresh ? 'સતત 4 સમાન રંગની 3-મિનિટ કેન્ડલ અને આજનો વધારો/ઘટાડો 0.8%થી વધુ; નવો અવલોકન સંકેત (ઓર્ડર નથી).' : active ? 'K4 શરત ચાલુ છે; આ કેન્ડલ પર નવો સંકેત નથી.' : 'K4 શરતો પૂરી નથી; રાહ જુઓ.' };
+}
+
 function create(o = {}) {
   const now = o.now || (() => Date.now());
   const market = o.market || require('./stock-paper-market').create({ now });
   const calendar = o.calendar || require('./market-calendar');
+  const segmentFor = symbol => ['SENSEX', 'BANKEX'].includes(symbol) ? 'BSE_INDEX' : INDEX.has(symbol) ? 'IDX_I' : 'NSE_EQ';
+  const calendarSegmentFor = symbol => segmentFor(symbol) === 'BSE_INDEX' ? 'BSE_CASH' : 'NSE_CASH';
+  const bounds = (day, symbol) => SESSION.forDay(day, { _derived: { openMin: 555, closeMin: 930, equityEndMin: 915, tzOffsetMs: IST } }, calendar, segmentFor(symbol));
+  const validBounds = span => span && !span.unsupported && finite(span.openMin) && finite(span.closeMin) && span.openMin >= 0 && span.closeMin <= 1440 && span.openMin < span.closeMin;
+  const minuteAt = (day, minute) => Date.parse(day + 'T00:00:00+05:30') + minute * MIN;
   const finalAt = o.finalAt || ((symbol, tf, start, t) => {
     const scanner = require('./ema-scanner').peek();
     return scanner && typeof scanner.finalAt === 'function' ? scanner.finalAt(symbol, tf, start, t) : null;
@@ -74,7 +110,7 @@ function create(o = {}) {
       instrumentKind: isIndex ? 'INDEX' : 'STOCK', volumeApplicable: !isIndex,
       basis: isIndex ? 'INDEX_PRICE_ONLY' : 'STOCK_PRICE_VOLUME',
       status: 'WAIT', direction: null, studySide: 'WAIT', asOf: time(t) ? new Date(t).toISOString() : null,
-      lastClosedAt: null, source: null, closedBars: 0, metrics: blankMetrics(), supertrendEma: null, reasons: [], missing: [],
+      lastClosedAt: null, source: null, session: null, closedBars: 0, metrics: blankMetrics(), supertrendEma: null, k4: null, reasons: [], missing: [],
       thresholds: { ...THRESHOLDS, vwapAlignedBars: isIndex ? null : THRESHOLDS.vwapAlignedBars,
         relativeVolumePeriod: isIndex ? null : THRESHOLDS.relativeVolumePeriod } };
     const wait = (reason, missing, status = 'WAIT') => {
@@ -100,10 +136,16 @@ function create(o = {}) {
     if (!universe.symbols.includes(symbol)) return { ...out, ok: false, code: 'INVALID_SYMBOL', reasons: ['Symbol is not in the NSE F&O stock universe'] };
     }
     if (!time(t)) return wait('Invalid observation time', 'asOf', 'UNAVAILABLE');
-    const day = dayOf(t), open = at(day, '09:15'), close = at(day, '15:30');
+    const day = dayOf(t), sessions = new Map();
+    const sessionFor = d => { if (!sessions.has(d)) sessions.set(d, bounds(d, symbol)); return sessions.get(d); };
+    let session, open, close;
     try {
-      if (calendar.yearCovered(day) !== true) return wait('Trading calendar does not cover today', 'calendar', 'UNAVAILABLE');
-      if (calendar.isTradingDay(day) !== true || t < open || t >= close) return wait('Market closed; no current movement detection');
+      session = sessionFor(day);
+      if (!validBounds(session)) return wait('Verified exchange session timings unavailable', 'calendar');
+      if (calendar.yearCovered(day, { segment: calendarSegmentFor(symbol) }) !== true) return wait('Trading calendar does not cover today', 'calendar', 'UNAVAILABLE');
+      open = minuteAt(day, session.openMin); close = minuteAt(day, session.closeMin);
+      out.session = { segment: calendarSegmentFor(symbol), special: session.special === true, readOnly: true, openMin: session.openMin, closeMin: session.closeMin, source: session.source || null };
+      if (!session.tradingDay || t < open || t >= close) return wait('Market closed; no current movement detection');
     } catch (_) { return wait('Trading calendar unavailable', 'calendar', 'UNAVAILABLE'); }
     if (!isIndex) {
     let eligibility;
@@ -138,7 +180,11 @@ function create(o = {}) {
           b.n !== 3 || b.full !== true || b.sampled !== 0 || b.gapBefore === true || (b.untradedMinutes !== undefined && b.untradedMinutes !== 0)) {
         return wait('Candle history contains future, malformed, incomplete or sampled bars', 'validHistory');
       }
-      const sessionOpen = at(b.day, '09:15'), sessionClose = at(b.day, '15:30');
+      let span;
+      try { span = sessionFor(b.day); }
+      catch (_) { return wait('Candle history session is not verified', 'historyCalendar'); }
+      if (!validBounds(span) || !span.tradingDay) return wait('Candle history session is not verified', 'historyCalendar');
+      const sessionOpen = minuteAt(b.day, span.openMin), sessionClose = minuteAt(b.day, span.closeMin);
       if (b.t < sessionOpen || b.t + TF > sessionClose || (b.t - sessionOpen) % TF !== 0 ||
           (previous && (b.t <= previous.t || (b.day === previous.day && b.t !== previous.t + TF)))) {
         return wait('Candle timestamps are duplicated, out of order or discontinuous', 'contiguousHistory');
@@ -150,7 +196,7 @@ function create(o = {}) {
     out.lastClosedAt = new Date(slotEnd).toISOString(); out.source = answer.src === 'ws' ? 'FINAL WebSocket 3-minute bars' : 'FINAL exchange 1-minute bars → 3-minute';
     out.closedBars = bars.length;
     const today = bars.filter(b => b.day === day);
-    if (!today.length || today[0].t !== open || today.length !== (slotEnd - open) / TF) return wait('Complete current-session history from 09:15 is required', 'sessionHistory');
+    if (!today.length || today[0].t !== open || today.length !== (slotEnd - open) / TF) return wait('Complete current-session history from its exchange open is required', 'sessionHistory');
     if (!isIndex && (today.some(b => !finite(b.v) || b.v < 0) || !today.some(b => b.v > 0))) return wait('Measured session volume is required for VWAP', 'volume');
     if (bars.length < out.thresholds.warmupMinBars) return wait('Indicator warm-up is incomplete', 'warmup');
     if (today.length < THRESHOLDS.steps + 1) return wait('Seven completed session candles are required', 'structureWindow');
@@ -161,6 +207,8 @@ function create(o = {}) {
     if (![e9[i], e21[i], e9[i - 3], e21[i - 3], a, ...vw.slice(-3)].every(finite) || !(a > 0)) return wait('Required indicators are unavailable', 'indicators');
     out.supertrendEma = supertrendEma(bars, seed);
     if (out.supertrendEma.signalId) out.supertrendEma.signalId = `${symbol}:${out.supertrendEma.signalId}`;
+    out.k4 = k4Observation(today);
+    if (out.k4.signalId) out.k4.signalId = `${symbol}:${out.k4.signalId}`;
     const delta = recent.slice(1).map((b, k) => b.c - recent[k].c), net = last.c - recent[0].c;
     const dir = Math.sign(net), path = delta.reduce((sum, x) => sum + Math.abs(x), 0);
     const directional = dir ? delta.filter(x => x * dir > 0).length / 6 : 0;
@@ -208,6 +256,8 @@ const GU_REASONS = Object.freeze({
   'Trading calendar does not cover today': 'આજના દિવસનું ચકાસાયેલું બજાર કેલેન્ડર મળ્યું નથી.',
   'Market closed; no current movement detection': 'બજાર બંધ છે; હાલની ચાલની ઓળખ ઉપલબ્ધ નથી.',
   'Trading calendar unavailable': 'બજાર કેલેન્ડર મળ્યું નથી.',
+  'Verified exchange session timings unavailable': 'આ exchangeના ચકાસાયેલા સત્રના સમય મળ્યા નથી; હાલ રાહ જુઓ.',
+  'Candle history session is not verified': 'જૂની કેન્ડલના exchange અને સત્રનો સમય ચકાસાયેલો નથી; હાલ રાહ જુઓ.',
   'Current F&O eligibility unavailable': 'આજની F&O પાત્રતા મળી નથી.',
   'Current-day F&O eligibility is not verified': 'આજની F&O પાત્રતા ચકાસાયેલી નથી.',
   'F&O eligibility timestamp is stale or invalid': 'F&O પાત્રતાનો સમય જૂનો અથવા અમાન્ય છે.',
@@ -227,6 +277,7 @@ const GU_REASONS = Object.freeze({
   'Candle timestamps are duplicated, out of order or discontinuous': 'કેન્ડલ સમય પુનરાવર્તિત, ખોટા ક્રમમાં અથવા વચ્ચે ખૂટતો છે.',
   'Latest expected completed candle is missing or inconsistent': 'અપેક્ષિત છેલ્લી પૂર્ણ કેન્ડલ ખૂટે છે અથવા ડેટા મેળ ખાતો નથી.',
   'Complete current-session history from 09:15 is required': 'આજનો 09:15થી સતત પૂર્ણ ઇતિહાસ જરૂરી છે.',
+  'Complete current-session history from its exchange open is required': 'આજના exchange ખુલવાના સમયથી સતત પૂર્ણ ઇતિહાસ જરૂરી છે.',
   'Measured session volume is required for VWAP': 'VWAP માટે આજના સોદાનું માપેલું volume જરૂરી છે.',
   'Indicator warm-up is incomplete': 'સૂચકો ગણવા પૂરતો પૂર્ણ ઇતિહાસ મળ્યો નથી.',
   'Seven completed session candles are required': 'આજની ઓછામાં ઓછી 7 પૂર્ણ કેન્ડલ જરૂરી છે.',

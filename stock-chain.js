@@ -251,7 +251,8 @@ StockChain.prototype.getFull = async function (symbol) {
     const r = await this._get(`/option/chain?instrument_key=${enc(key)}&expiry_date=${expiry}`);
     if (!r.ok) return fail('HTTP_' + r.status, r.parseError ? `chain not JSON: ${r.parseError}` : 'the broker refused the chain');
     const rows = (r.json && r.json.data) || [];
-    const result = { ok: true, symbol: sym, reason: null, detail: null, expiry, rows, cached: false, at: Date.now() };
+    const receivedAt = Date.now(); // local processing time, not the provider's Greek quote time
+    const result = { ok: true, symbol: sym, reason: null, detail: null, expiry, rows, cached: false, at: receivedAt, receivedAt, source: 'upstox' };
     this._stats.ok++;
     this._fullCache.set(sym, { at: Date.now(), result });
     return result;

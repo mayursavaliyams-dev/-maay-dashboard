@@ -50,8 +50,13 @@ function create(o = {}) {
     const open = hhmm(c.session.open), end = hhmm(c.session.close);
     const entryStart = Math.max(570, hhmm(c.session.entry_start));
     const entryEnd = Math.min(840, hhmm(c.session.no_new_after), hhmm(c.session.entry_end));
-    return { day, minute, covered, tradingDay, open: tradingDay && minute >= open && minute < end,
-      entryOpen: tradingDay && minute >= entryStart && minute < entryEnd, entryStart, entryEnd,
+    const exchange = typeof calendar.sessionAt === 'function' ? calendar.sessionAt(t,{segment:'NSE_FNO'}) : null;
+    const policy = exchange ? require('./strategy-session').regularSession(exchange) : null;
+    const sessionPermits = policy ? policy.inMarketHours === true : tradingDay;
+    return { day, minute, covered, tradingDay, exchangeOpen:exchange?.inMarketHours ?? null,
+      sessionStatus:policy?.status || null, strategySessionSupported:policy?.strategySessionSupported ?? null,
+      open: sessionPermits && minute >= open && minute < end,
+      entryOpen: sessionPermits && minute >= entryStart && minute < entryEnd, entryStart, entryEnd,
       squareOff: Math.min(915, hhmm(c.session.square_off)), close: end };
   }
   function limits() { const c = cfg(); return { capitalPerTrade: Math.min(25000, c.option_trade.capital_per_trade), slPct: c.option_trade.sl_pct, targetPct: c.option_trade.target_pct, maxDepthAgeMs: 5000, pendingMax: 20, ...c.risk }; }

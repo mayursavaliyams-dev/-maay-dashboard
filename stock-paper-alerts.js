@@ -1,4 +1,5 @@
 'use strict';
+const SESSION = require('./ema-scanner/session');
 // INFO_ONLY notifications from held FINAL candles; never quotes, subscriptions or orders.
 const { dataPath } = require('./data-paths');
 const { readJsonSync, writeJsonSync } = require('./safe-write');
@@ -12,8 +13,9 @@ function create(o) {
   let view = { running: false, marketOpen: false, lastScanAt: null, checked: 0, ready: 0, universe: 0, readErrors: 0, error: null };
   function session(t) {
     const d = new Date(t + IST).toISOString().slice(0, 10);
-    const open = Date.parse(d + 'T09:15:00+05:30'), close = open + 375 * 60000;
-    if (!calendar.yearCovered(d) || !calendar.isTradingDay(d) || t < open + 21 * 60000 + 5000 || t >= close) return null;
+    const span = SESSION.forDay(d, { _derived: { openMin: 555, closeMin: 930, equityEndMin: 915, tzOffsetMs: IST } }, calendar, 'NSE_EQ');
+    const dayStart = Date.parse(d + 'T00:00:00+05:30'), open = dayStart + span.openMin * 60000, close = dayStart + span.closeMin * 60000;
+    if (!calendar.yearCovered(d, { segment: 'NSE_CASH' }) || span.unsupported || !span.tradingDay || !Number.isFinite(open) || !Number.isFinite(close) || open >= close || t < open + 21 * 60000 + 5000 || t >= close) return null;
     return { day: d, slot: open + Math.floor((t - open - 5000) / TF) * TF };
   }
   function rows() {

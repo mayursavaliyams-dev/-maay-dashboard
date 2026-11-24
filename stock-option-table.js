@@ -16,6 +16,7 @@
  *   null                      is null. A missing IV is not 0 IV.
  */
 
+const stockGreeks = require('./stock-option-greeks');
 const v = (ind, k) => (ind && ind[k] && ind[k].v !== undefined ? ind[k].v : null);
 const r2 = (x) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 100) / 100);
 const pct = (a, b) => (a !== null && b !== null && b > 0 ? r2(((a - b) / b) * 100) : null);
@@ -281,11 +282,12 @@ function table({ symbols = [], latest = new Map(), dayFirst = new Map(), meeting
 function chainOf(rec, series = null) {
   if (!rec || !rec.ok) return null;
   const spot = v(rec.ind, 'spot');
+  const greekEvidence = stockGreeks.evidenceOf(rec);
   const reads = series && Array.isArray(series.reads) ? series.reads : [];
   const lot = rec.master && rec.master.lot > 0 ? rec.master.lot : null;
   const money = (p) => (lot && p > 0 ? Math.round(p * lot) : null);
   return {
-    symbol: rec.symbol, at: Number(rec.at) || null, restored: !!rec.restored,
+    symbol: rec.symbol, at: Number(rec.at) || null, restored: !!rec.restored, greeksEvidence: greekEvidence,
     spot, expiry: v(rec.ind, 'expiry'), atmStrike: v(rec.ind, 'atmStrike'), maxPain: v(rec.ind, 'maxPain'),
     strikes: (rec.strikes || []).map((s) => {
       const fc = rec.flow && rec.flow.ce && Array.isArray(rec.flow.ce.strikes) ? rec.flow.ce.strikes.find((x) => x.k === s.k) : null;
@@ -296,9 +298,9 @@ function chainOf(rec, series = null) {
         k: s.k,
         hl: h ? { ce: hlSide(h.ce), pe: hlSide(h.pe) } : null,
         /* cost = price x lot size: what one lot of THIS strike costs to buy */
-        ce: { ltp: s.ce.ltp, cost: money(s.ce.ltp), oi: s.ce.oi, oiChg: s.ce.oi !== null && s.ce.prevOi !== null ? s.ce.oi - s.ce.prevOi : null, vol: s.ce.vol, iv: s.ce.iv,
+        ce: { ltp: s.ce.ltp, cost: money(s.ce.ltp), oi: s.ce.oi, oiChg: s.ce.oi !== null && s.ce.prevOi !== null ? s.ce.oi - s.ce.prevOi : null, vol: s.ce.vol, iv: s.ce.iv, ...stockGreeks.values(s.ce), greekSources: stockGreeks.sources(s.ce, greekEvidence),
               bidQty: s.ce.bidQty ?? null, askQty: s.ce.askQty ?? null, flow: fc ? fc.class : null },
-        pe: { ltp: s.pe.ltp, cost: money(s.pe.ltp), oi: s.pe.oi, oiChg: s.pe.oi !== null && s.pe.prevOi !== null ? s.pe.oi - s.pe.prevOi : null, vol: s.pe.vol, iv: s.pe.iv,
+        pe: { ltp: s.pe.ltp, cost: money(s.pe.ltp), oi: s.pe.oi, oiChg: s.pe.oi !== null && s.pe.prevOi !== null ? s.pe.oi - s.pe.prevOi : null, vol: s.pe.vol, iv: s.pe.iv, ...stockGreeks.values(s.pe), greekSources: stockGreeks.sources(s.pe, greekEvidence),
               bidQty: s.pe.bidQty ?? null, askQty: s.pe.askQty ?? null, flow: fp ? fp.class : null },
       };
     }),
@@ -318,7 +320,7 @@ function chainOf(rec, series = null) {
       return { ce: Math.round(sum('ce')), pe: Math.round(sum('pe')),
         basis: 'contracts traded x last price (the exchange already counts volume in shares, so the lot size is not multiplied again)' };
     })(),
-    note: rec.restored ? 'restored from today\'s archive after a restart — per-strike delta is not archived, and strike-by-strike flow is recomputed only on the next live read' : null,
+    note: rec.restored ? 'restored from today\'s archive after a restart — fields missing from older archive layouts remain null; strike-by-strike flow is recomputed only on the next live read' : null,
   };
 }
 
