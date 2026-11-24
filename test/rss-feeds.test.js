@@ -179,3 +179,23 @@ test('decideEnable (ORDER-1410): NSE always on, AMFI off without match, macro on
   assert.strictEqual(d('https://ex.com/r', 'c', V('WARN', ['DUPLICATES: 40 %'], 3)).enabled, false);
   assert.strictEqual(d('https://ex.com/r', 'c', V('VERIFIED', [], 0)).enabled, false);
 });
+
+test('mount: verify-all (4 parallel, 1/host) applies the enable rule to origin opml; macro feed polls as sym MARKET', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rssva-'));
+  const routes = {}; const app = { get: (p, ...h) => { routes['GET ' + p] = h.pop(); }, post: (p, ...h) => { routes['POST ' + p] = h.pop(); }, patch() {}, delete() {} };
+  const safeGet = async () => ({ ok: true, status: 200, ms: 5, redirects: [], headers: {}, text: RSS });
+  const matcher = { match: (it) => (/Titan/.test(it.title) ? ['TITAN'] : []), isNameOnly: () => false };
+  const R = mountRss(app, { now: () => NOW, configFile: path.join(tmp, 'f.json'), newsDir: path.join(tmp, 'news'), stateDir: path.join(tmp, 'state'), safeGet, matcher, noTimer: true });
+  const call = async (k, req) => { const o = { code: 200 }; const res = { status: (c) => { o.code = c; return res; }, json: (b) => { o.body = b; } }; await routes[k]({ query: {}, params: {}, body: {}, ...req }, res); return o; };
+  await call('POST /api/rss/feeds', { body: '<opml><body><outline text="Markets"><outline type="rss" text="A" xmlUrl="https://ex.com/a"/></outline><outline text="Macro"><outline type="rss" text="Fed" xmlUrl="https://www.federalreserve.gov/f.xml"/></outline></body></opml>' });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.ok(R.feeds().every((f) => f.enabled === false && f.origin === 'opml'));
+  assert.strictEqual((await call('POST /api/rss/verify-all', { body: { origin: 'opml' } })).body.started, 2);
+  for (let i = 0; i < 50 && (await call('GET /api/rss/verify-all/status')).body.running; i++) await new Promise((r) => setTimeout(r, 20));
+  const st = (await call('GET /api/rss/verify-all/status')).body;
+  assert.strictEqual(st.done, 2); assert.strictEqual(st.enabled, 2);
+  const fed = R.feeds().find((f) => /federal/.test(f.url)); assert.strictEqual(fed.macro, true); assert.strictEqual(fed.category, 'macro');
+  await R.poll(fed);
+  const rows = fs.readFileSync(path.join(tmp, 'news', '2026-11-25.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  assert.ok(rows.length >= 3 && rows.every((r) => r.sym === 'MARKET'));
+});

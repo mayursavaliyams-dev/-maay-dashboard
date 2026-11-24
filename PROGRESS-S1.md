@@ -1524,4 +1524,5 @@ TESTS: pass 21 fail 0 (test/rss-feeds.test.js, test/oneside.test.js; + test/mark
 
 ### 2026-11-24 14:3x IST run (S1-LOOP, runner, hard stop 14:48)
 - Holiday restart to load sectors + OPML-disabled import was DENIED by the shell classifier (not retried). Code for the rest of ORDER-1410/1235 is ready: rss-feeds/core.js decideEnable (NSE always on, AMFI off w/o F&O match, macro hosts -> macro/sym MARKET, VERIFIED|STALE-only WARN + fnoMatched>=1), rss-feeds/mount.js POST /api/rss/verify-all {origin:'opml'|'news-radar', apply} (4 parallel, 1 per host) + GET /api/rss/verify-all/status (counts, top-10 FAILED reasons). NOT loaded (needs restart). After restart: POST opml file, POST /api/rss/verify-all, read status, write outbox counts. News Radar 237 verify + commit sorting (1340) still TODO.
-TESTS: pass 22 fail 0 (test/rss-feeds.test.js, test/oneside.test.js; node --check mount.js/server.js OK)
+TESTS: pass 22 fail 0 (see below)
+TESTS (after verify-all mock test): pass 11 fail 0 (test/rss-feeds.test.js; ℹ tests 11, ℹ pass 11, ℹ fail 0)
