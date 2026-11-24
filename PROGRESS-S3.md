@@ -292,3 +292,7 @@ then `node backtest-s3/e8-oneside.js` with S3_DROP_MOCK=1 = the 12-year verdict 
 ## 2026-11-24 19:2x — E12b pass 2 (foreground, runner)
 E12b checkpoint 5 -> 16 days of ~250 (11 new days in 840 s budget, 5 resumed); resume works. Detached jobs still not started (runner forbids background jobs). Next pass continues from data-s3/ckpt.
 TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
+
+## 2026-11-24 19:4x — E12b pass 3 (foreground, runner)
+E12b checkpoint now 23 lines (was 16+) after a 780 s budget pass; resume works, no result file yet (~230 days remain). Detached jobs still not allowed in this run; E13/E16/E15 not started. 0 Dhan calls.
+TESTS: pass 0 fail 0 (no code touched; earlier entry stands: pass 3 fail 0 e12b-run)
