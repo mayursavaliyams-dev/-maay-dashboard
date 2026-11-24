@@ -628,3 +628,6 @@ TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-r
 
 2026-11-24 23:5x (S2 runner, unattended): inbox re-read; newest order 2310 (S2 marker present), no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
+
+2026-11-25 00:0x (S2 runner, unattended): inbox re-read; newest order 2310 (S2 marker present), no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds; ℹ tests 12, ℹ pass 12, ℹ fail 0)
