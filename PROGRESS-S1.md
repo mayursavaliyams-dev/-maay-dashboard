@@ -1633,3 +1633,9 @@ TESTS: pass 32 fail 0 (test/oneside, early915)
 
 2026-11-24 20:2x IST S1 runner: health OK; restart (ORDER-1905) still NEED OWNER CLICK, not retried. 2 silent catches in google-mailbox.js now counted (auditFailures, lastCredError). Not live (no restart).
 TESTS: pass 1 fail 0 (test/google-mailbox)
+
+2026-11-24 20:3x IST S1 runner: health OK; restart (ORDER-1905) still NEED OWNER CLICK, not retried. perf-debt baseline reads 72 -> 70 (already paid down by others; lower only). Catches 269 vs 247 still red (known, accepted by order). No S1 order section doable without restart.
+TESTS: pass 0 fail 1 (test/perf-budget.test.js: catches 269 > 247, pre-existing; reads/writes baseline checks OK)
+
+2026-11-24 20:3x IST S1 runner: rechecked all ORDER-* (newest 1905, no new). Health OK, paper. Only open item = restart (NEED OWNER CLICK, earlier auto-deny, not retried); C ships with it; B needs a background job (not allowed). No code touched.
+TESTS: pass 0 fail 0 (no code touched)
