@@ -1,0 +1,62 @@
+{
+ "_sample": "API.yaml v1.0.1 shape — SAMPLE, not market data",
+ "rows": [
+  {
+   "symbol": "APLAPOLLO",
+   "score": 9,
+   "sign": "−",
+   "side": "PUT",
+   "agreeingStrategies": [
+    "STARTING 09:30–10:00",
+    "RUNNING"
+   ],
+   "oneSideState": "RUNNING",
+   "moverRank": 1,
+   "contract": "APLAPOLLO 29 DEC 2026 PE 1860.00",
+   "reasons": [
+    "moveATR 3.18",
+    "RVOL 27.7",
+    "sector 3 RUNNING down"
+   ],
+   "verified": true,
+   "checks": [
+    "close vs REST bar"
+   ],
+   "asOf": 1795427100000
+  },
+  {
+   "symbol": "POLICYBZR",
+   "score": 7,
+   "sign": "+",
+   "side": "CALL",
+   "agreeingStrategies": [
+    "STARTING"
+   ],
+   "oneSideState": "STARTING",
+   "moverRank": 3,
+   "contract": "POLICYBZR 29 DEC 2026 CE 1060.00",
+   "reasons": [
+    "moveATR 1.05"
+   ],
+   "verified": false,
+   "checks": [
+    "REST bar missing"
+   ],
+   "asOf": 1795427100000
+  },
+  {
+   "symbol": "SBIN",
+   "score": 4,
+   "sign": "±",
+   "side": "WAIT",
+   "agreeingStrategies": [],
+   "oneSideState": "IDLE",
+   "moverRank": null,
+   "contract": null,
+   "reasons": [],
+   "verified": true,
+   "checks": [],
+   "asOf": 1795427100000
+  }
+ ]
+}
