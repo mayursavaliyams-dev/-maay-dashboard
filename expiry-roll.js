@@ -90,7 +90,7 @@ function create(deps = {}) {
   const notify = deps.notify || null;
   const S = { lastTryAt: 0, lastError: null, lastRoll: null, tries: 0 };
 
-  const readCfg = () => JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
+  const readCfg = () => require('./safe-write').readJsonSync(cfgFile);
   async function bhavcopy(day) {
     if (deps.bhav) return deps.bhav(day);
     const u = `https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_${day.replace(/-/g, '')}_F_0000.csv.zip`;
@@ -189,7 +189,7 @@ function create(deps = {}) {
     let cfg = null; try { cfg = readCfg(); } catch (_) {}
     const day = ymd(now()); let left = null;
     if (cfg && cfg.expiry && cfg.expiry >= day) { left = 0; for (let x = day; x < cfg.expiry; x = plusDays(x, 1)) if (isTrading(x)) left++; }
-    let preview = null; try { preview = JSON.parse(fs.readFileSync(path.join(dir, 'preview.json'), 'utf8')); } catch (_) {}
+    let preview = null; try { preview = require('./safe-write').readJsonSync(path.join(dir, 'preview.json')); } catch (_) {}
     return { ok: true, expiry: cfg && cfg.expiry, builtAt: cfg && cfg.builtAt, basis: cfg && cfg.basis, sessionsLeft: left, due: due(), lastRoll: S.lastRoll, lastError: S.lastError, tries: S.tries, preview };
   }
   return { roll, tick, due, status, plan, S };
