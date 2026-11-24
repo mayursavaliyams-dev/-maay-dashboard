@@ -1537,3 +1537,5 @@ TESTS: pass 0 fail 0 (no code touched; rss-feeds 11/11 and oneside 22/22 from ea
 ## 2026-11-24 15:0x IST — S1 runner (holiday)
 Live bot (boot 12:33) still has old rss-feeds mount (no verify-all, OPML import would enable feeds); /api/continuous/sectors live = [] (code with full 0-count map committed, not loaded). ORDER-1410/1235/1215#4 import+verify wait for ONE restart (holiday, allowed) — classifier refused earlier; not retried. Committed tools/rss-discover.js (node --check ok).
 TESTS: pass 14 fail 0 (test/rss-feeds.test.js, test/market-guard-holiday.test.js)
+
+2026-11-24 15:0x IST S1 runner: recheck only, still blocked on one restart (rss feeds 0, sectors []); outbox REPORT-S1-20261124-1505. TESTS: pass 0 fail 0 (no code touched)
