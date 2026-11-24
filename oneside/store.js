@@ -85,7 +85,7 @@ class Store {
     const f = path.join(this.root, 'news', `${day}.pollstart`);
     try { const v = Number(fs.readFileSync(f, 'utf8')); if (Number.isFinite(v) && v > 0) return v; } catch (e) { if (e.code !== 'ENOENT') throw e; }
     fs.mkdirSync(path.dirname(f), { recursive: true });
-    fs.writeFileSync(f, String(t));
+    require('../safe-write').writeFileAtomicSync(f, String(t));
     return t;
   }
   readNews(day) {

@@ -32,7 +32,7 @@ function load(file = FILE) {
   const t = Date.now(); if (t - cache.at < 30e3 && cache.file === file) return cache;
   let mtime = 0; try { mtime = fs.statSync(file).mtimeMs; } catch (_) {}
   if (mtime === cache.mtime && cache.file === file) { cache.at = t; return cache; }
-  let config = {}; try { config = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) {}
+  let config = {}; try { config = require('./safe-write').readJsonSync(file, { fallback: {} }); } catch (_) { /* corrupt calendar config: keep {} (same as before) */ }
   cache = { file, mtime, at:t, ...normalize(config) }; return cache;
 }
 function api(getConfig) {
