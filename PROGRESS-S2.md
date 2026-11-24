@@ -487,3 +487,6 @@ TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test
 
 2026-11-24 17:4x (S2 runner, unattended): OPML import is now live: GET /api/rss/feeds = 254 feeds (VERIFIED 19, WARN 230, FAILED 5); GET /api/rss/items 200 with rows (sym, receivedAt, lateFeed, title, source); rss-feeds.html 200. Read-only check only (no Add/Verify click: write actions). 25-11 live checks still wait for market. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test/ui-rss-feeds.test.js)
+
+2026-11-24 17:5x (S2 runner, unattended): inbox re-read; no order with an unanswered S2 section (1215/1340/1420/1715 answered earlier; 1725/1730/1735 done or no S2 part). No new S2 TODO/MAILBOX. T285A-G stay REVIEW; 25-11 live checks wait for the market. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test/ui-rss-feeds.test.js; ℹ tests 12, ℹ pass 12, ℹ fail 0)
