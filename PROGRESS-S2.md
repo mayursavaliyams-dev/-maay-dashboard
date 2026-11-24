@@ -532,3 +532,6 @@ TESTS: pass 12 fail 0 (carried, no code changed since: ui-live-edge, ui-early915
 
 2026-11-24 19:4x (S2 runner, unattended): inbox re-read; new orders 1830-1905 carry no S2 work except 1850 (already committed 03f296ee1, report in outbox; marker written now). Steps 3-4 of 1850 + 25-11 live checks wait for the market. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 13 fail 0 (carried from 1850 run: stock-weekly*, ui-shell, ui-tokens; no code changed since)
+
+2026-11-24 19:5x (S2 runner, unattended): orders 1845/1905 S2 = "Nothing new" -> .S2.done markers written. OPML feeds now present in /api/rss/feeds (S1 import done); the Add/Verify/row-click check on a real feed stays pending (Verify/Add change state - not clicked unattended; do it in a supervised run). 25-11 live checks wait for the market. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
