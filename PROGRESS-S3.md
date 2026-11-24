@@ -367,3 +367,9 @@ TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js, last run earlier today; no code 
 
 2026-11-24 23:55 S3 run: night job observed only (E12b 223/247 = 90% at 23:50:50, PID 24812 alive). No S3 section in newer orders; E13/E16/E15 wait for E12b (job rule). T292 row-status housekeeping deferred (TASKS.md is shared). No code touched, 0 Dhan calls.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 00:2x S3 run: night job observed only. E12b FINISHED 00:03:51 (E12-05 LATE STARTING RVOL>=3 hour 11 = PROMISING n=362 PF 1.31, 15 NO EDGE, 2 NO TRADES; multiple-testing risk). Job continued itself: e16 17/247 days at 00:13:53 (log data-s3/logs/night-20261124-2253.log; node processes alive, ckpt e16 file present). Not restarted/touched. ORDER-20261125-0010 has no S3 work. 0 Dhan calls, no code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 00:2x S3 run: night job observed only (runner prompt forbids detached jobs; night-1840 job alive: node PID 8164 since 00:03:51). E12b FINISHED earlier; E13 already DONE (13/13 NO EDGE); E16 running (17/247 days at last log line 00:13). E15 not started. Not restarted/touched. Open ORDER S3 sections (1840/1845) are the night queue = already running. 0 Dhan calls, no code touched.
+TESTS: pass 0 fail 0 (no code touched)
