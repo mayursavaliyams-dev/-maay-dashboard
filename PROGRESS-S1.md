@@ -1578,3 +1578,9 @@ TESTS: pass 43 fail 0 (test/oneside, rss-feeds, early915)
 
 2026-11-24 17:5x IST S1 runner: final check. Open items all wait on time: ORDER-1730 token check + restart only after 18:30 (hard stop 18:09 - not possible this run). No code touched, nothing to commit.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 17:5x IST S1 runner: rechecked. Health OK. All S1 order items done; only ORDER-1730 token check + restart (after 18:30) remains - beyond hard stop 18:20. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 18:0x IST S1 runner: rechecked, health OK. All S1 order sections done except ORDER-1730 restart (needs 18:30 token check, after hard stop 18:28). Not restarted; next run after 18:30. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
