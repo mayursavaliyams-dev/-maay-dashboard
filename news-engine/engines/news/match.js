@@ -16,7 +16,7 @@ function readCsv(file) {
   }).filter(Boolean);
 }
 
-function buildMatcher({ dir = CFG } = {}) {
+function buildMatcher({ dir = CFG, extraAliases = null } = {}) {   // extraAliases {SYM: [names]} (rss-feeds: config/symbol-aliases.json)
   const list = readCsv(path.join(dir, 'fno-symbol-names.csv'));
   let aliases = {};
   try { aliases = JSON.parse(fs.readFileSync(path.join(dir, 'aliases.json'), 'utf8')); } catch (_) { /* optional */ }
@@ -42,6 +42,7 @@ function buildMatcher({ dir = CFG } = {}) {
   for (const [sym, arr] of Object.entries(negatives)) negRe[sym] = arr.map((a) => new RegExp('(^|[^A-Za-z0-9&])' + esc(a) + '(?![A-Za-z0-9])', 'i'));
   // "order from Power Grid" / "contract awarded by NTPC": the named company is the CUSTOMER, not the news subject
   const CUSTOMER_BEFORE = /\b(order|orders|contract|contracts|work|project|loa|letter of award|award|awarded|bags|wins|secures)\w*(\s+\w+){0,2}\s+(from|by)\s+(the\s+)?$/i;
+  if (extraAliases && typeof extraAliases === 'object') for (const [sym, arr] of Object.entries(extraAliases)) if (Array.isArray(arr)) aliases[sym] = [...new Set([...(aliases[sym] || []), ...arr.map(String)])];
   for (const [sym, arr] of Object.entries(aliases)) {
     if (!known.has(sym)) continue;
     for (const a of arr) add(sym, a, 2);

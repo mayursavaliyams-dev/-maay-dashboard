@@ -15444,6 +15444,21 @@ try {
   console.log('[oneside] mounted — /api/continuous/{board,sectors,status,alerts,:symbol} + /api/edge/* (INFO_ONLY)');
 } catch (e) { console.error('[oneside] mount failed:', e.message); }
 /* <<< oneside mount <<< */
+/* >>> rss-feeds mount (S1 2026-11-24, Claude chat "RSS FEEDS") — owner RSS/Atom/RDF feeds → verified → polled → matched F&O
+   news into data/oneside-store/news/<date>.jsonl (ONE-SIDE NEWS tag). INFO_ONLY, no AI, no order code. See rss-feeds/mount.js. */
+try {
+  const _rsDp = require('./data-paths.js');
+  require('./rss-feeds/mount')(app, {
+    configFile: require('path').join(__dirname, 'config', 'rss-feeds.json'),
+    aliasesFile: require('path').join(__dirname, 'config', 'symbol-aliases.json'),
+    newsDir: require('path').join(_rsDp.dataPath('oneside-store', 'ONESIDE_STORE_DIR'), 'news'),
+    stateDir: _rsDp.dataPath('rss', 'RSS_DIR'),
+    isHoliday: (d) => require('./market-calendar').isHoliday(d),
+    inbox: alerter,
+  });
+  console.log('[rss] mounted — /api/rss/{feeds,items,status} (INFO_ONLY)');
+} catch (e) { console.error('[rss] mount failed:', e.message); }
+/* <<< rss-feeds mount <<< */
 /* >>> alerts-engine mount (docs/200-ALERTS-ENGINE.md) — alert only, no order code >>> */
 try { require('./alerts-engine.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000), inbox: alerter }); console.log('[alerts-engine] mounted — /alerts.html, /api/alerts-engine/*'); }
 catch (e) { console.error('[alerts-engine] mount failed:', e.message); }

@@ -1,0 +1,208 @@
+'use strict';
+/**
+ * rss-feeds/mount.js — owner RSS / Atom / RDF feeds (Feeder-like). INFO_ONLY, no AI call, no order code.
+ *
+ *   POST   /api/rss/feeds              {url} | {opml: "<opml…>"} | raw OPML/XML body → add (+ verify each)
+ *   GET    /api/rss/feeds              list (archived hidden; ?archived=1 shows them)
+ *   POST   /api/rss/feeds/:id/verify   verify now
+ *   PATCH  /api/rss/feeds/:id          {enabled: true|false}
+ *   DELETE /api/rss/feeds/:id          archive (kept in the file with archived:true — no hard delete)
+ *   GET    /api/rss/items?symbol=&since=   matched items written by the poller (news archive)
+ *   GET    /api/rss/status
+ * Store: config/rss-feeds.json [{id, url, name, addedAt, enabled, status, lastCheck, lastItemAt, itemsMatched24h, …}]
+ * Poll: every 2 min 08:30–23:00 IST, else 15 min; If-None-Match / If-Modified-Since; on error back off ×2 (max 60 min);
+ *       5 failures in a row → status FAILED + one P4 inbox alert. Verify again every 6 h.
+ * Matched items → data/oneside-store/news/<IST date of t>.jsonl (the ONE-SIDE NEWS tag archive) with published AND
+ *       received time; lateFeed when received − published > 15 min. Dedupe guid → link → sha1(title|date).
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const C = require('./core');
+
+const IST = 330 * 60e3;
+const istDay = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
+const istMin = (ms) => { const d = new Date(ms + IST); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+
+function mountRss(app, deps = {}) {
+  const now = deps.now || (() => Date.now());
+  const log = deps.log || ((m) => console.log(m));
+  const sw = require('../safe-write');
+  const cfgFile = deps.configFile;
+  const newsDir = deps.newsDir;
+  const stateDir = deps.stateDir;
+  const get = deps.safeGet || C.safeGet;
+  fs.mkdirSync(stateDir, { recursive: true });
+  const seenFile = path.join(stateDir, 'seen.json');
+
+  let feeds = (() => { const j = sw.readJsonSync(cfgFile, { fallback: [] }); return Array.isArray(j) ? j : []; })();
+  const seen = new Map(Object.entries(sw.readJsonSync(seenFile, { fallback: {} }) || {}));   // key → first seen ms
+  const rt = new Map();   // id → { nextAt, fails, etag, lastModified, busy }
+  let matcher = deps.matcher || null;
+  const match = (it) => {
+    if (!matcher) {
+      const aliases = sw.readJsonSync(deps.aliasesFile, { fallback: {} }) || {};
+      delete aliases._doc;
+      matcher = require('../news-engine/engines/news/match').buildMatcher({ extraAliases: aliases });
+    }
+    if (matcher.isNameOnly && matcher.isNameOnly(it)) return [];
+    return matcher.match(it);
+  };
+  const save = () => sw.writeFileAtomicSync(cfgFile, JSON.stringify(feeds, null, 1) + '\n');
+  const saveSeen = () => {
+    const cut = now() - 14 * 864e5;
+    for (const [k, t] of seen) if (t < cut) seen.delete(k);
+    sw.writeFileAtomicSync(seenFile, JSON.stringify(Object.fromEntries(seen)));
+  };
+  const S = { polls: 0, written: 0, errors: 0, lastError: null, lastPollAt: null };
+
+  async function verify(f) {
+    const r = await get(f.url, { timeoutMs: 10000, maxBytes: 2 * 1024 * 1024, maxRedirects: 3 });
+    const v = C.verifyFrom(r, { now: now(), matcher: match, isHoliday: deps.isHoliday });
+    f.status = v.status; f.verify = v; f.lastVerify = v.checkedAt; f.lastCheck = v.checkedAt;
+    if (!f.name || f.name === f.url) f.name = v.title || f.name || f.url;
+    if (v.status !== 'FAILED') { const x = rt.get(f.id) || {}; x.fails = 0; rt.set(f.id, x); }
+    save();
+    return v;
+  }
+
+  function add(url, name) {
+    const c = C.checkUrl(url);
+    if (!c.ok) return { ok: false, url, error: c.reason };
+    const u = c.url.toString();
+    const ex = feeds.find((f) => f.url === u && !f.archived);
+    if (ex) return { ok: true, duplicate: true, feed: ex };
+    const id = crypto.createHash('sha1').update(u).digest('hex').slice(0, 10);
+    const f = { id, url: u, name: name || u, addedAt: new Date(now()).toISOString(), enabled: true, status: 'PENDING', lastCheck: null, lastItemAt: null, itemsMatched24h: 0, archived: false };
+    const old = feeds.find((x) => x.id === id);
+    if (old) Object.assign(old, f); else feeds.push(f);
+    save();
+    return { ok: true, feed: old || f };
+  }
+
+  async function poll(f) {
+    const x = rt.get(f.id) || { fails: 0 };
+    rt.set(f.id, x);
+    x.busy = true;
+    const t = now();
+    try {
+      const r = await get(f.url, { etag: x.etag, lastModified: x.lastModified, timeoutMs: 10000, maxBytes: 2 * 1024 * 1024, maxRedirects: 3 });
+      f.lastCheck = new Date(t).toISOString();
+      if (!r.ok) throw new Error(`${r.kind}: ${r.error}`);
+      x.fails = 0; x.etag = r.headers.etag || x.etag; x.lastModified = r.headers.lastModified || x.lastModified;
+      if (f.status === 'FAILED') f.status = 'WARN';
+      if (r.notModified) return;
+      const p = C.parseFeed(r.text);
+      if (!p.ok) throw new Error(`PARSE: ${p.error}`);
+      const byDay = new Map();
+      let fresh = 0;
+      for (const it of p.items) {
+        if (!it.title) continue;
+        const k = C.itemKey(it);
+        if (seen.has(k)) continue;
+        seen.set(k, t);
+        fresh++;
+        if (C.parseDate && it.t && (!f.lastItemAt || it.t > Date.parse(f.lastItemAt))) f.lastItemAt = new Date(it.t).toISOString();
+        const syms = match(it);
+        if (!syms.length) continue;
+        for (const row of C.toNews(it, syms, { feedName: f.name, receivedAt: t })) {
+          const d = istDay(row.t); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push({ ...row, feedId: f.id });
+        }
+      }
+      for (const [d, rows] of byDay) { fs.mkdirSync(newsDir, { recursive: true }); fs.appendFileSync(path.join(newsDir, `${d}.jsonl`), rows.map((y) => JSON.stringify(y)).join('\n') + '\n'); S.written += rows.length; }
+      f.itemsMatched24h = countMatched24h(f.id);
+      if (fresh) saveSeen();
+    } catch (e) {
+      x.fails = (x.fails || 0) + 1; S.errors++; S.lastError = `${f.name}: ${e.message}`.slice(0, 200);
+      f.lastError = e.message.slice(0, 200);
+      if (x.fails >= 5 && f.status !== 'FAILED') {
+        f.status = 'FAILED';
+        if (deps.inbox && typeof deps.inbox.send === 'function') {
+          deps.inbox.send({ id: `rss-failed:${f.id}:${istDay(t)}`, kind: 'rss-feed', priority: 'P4', title: `P4 · RSS feed FAILED: ${String(f.name).slice(0, 60)}`,
+            body: `5 polls in a row failed (${e.message.slice(0, 120)}). The feed is kept and retried with back-off; check /api/rss/feeds. INFO_ONLY.` }).catch((err) => log(`[rss] alert failed: ${err.message}`));
+        }
+      }
+    } finally {
+      const base = (istMin(t) >= 8 * 60 + 30 && istMin(t) < 23 * 60 ? 2 : 15) * 60e3;
+      x.nextAt = t + Math.min(60 * 60e3, base * Math.pow(2, Math.min(5, x.fails || 0)));
+      x.busy = false;
+      S.polls++; S.lastPollAt = new Date(t).toISOString();
+      save();
+    }
+  }
+
+  function countMatched24h(feedId) {
+    const t = now(); let n = 0;
+    for (const d of [istDay(t), istDay(t - 864e5)]) for (const r of readDay(d)) if (r.feedId === feedId && r.receivedAt >= t - 864e5) n++;
+    return n;
+  }
+  function readDay(d) {
+    let txt; try { txt = fs.readFileSync(path.join(newsDir, `${d}.jsonl`), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+    const out = []; for (const l of txt.split('\n')) { if (!l.trim()) continue; try { out.push(JSON.parse(l)); } catch (_) { S.badLines = (S.badLines || 0) + 1; } }
+    return out;
+  }
+
+  let busy = false;
+  async function tick() {
+    if (busy) return; busy = true;
+    try {
+      const t = now();
+      const due = feeds.filter((f) => f.enabled && !f.archived).filter((f) => { const x = rt.get(f.id); return !x || (!x.busy && (x.nextAt || 0) <= t); });
+      for (const f of due.slice(0, 5)) await poll(f);
+      for (const f of feeds.filter((y) => y.enabled && !y.archived && (!y.lastVerify || t - Date.parse(y.lastVerify) > 6 * 3600e3)).slice(0, 2)) await verify(f);
+    } catch (e) { S.errors++; S.lastError = e.message; } finally { busy = false; }
+  }
+  let timer = null;
+  if (!deps.noTimer) { timer = setInterval(() => { tick(); }, 30e3); if (timer.unref) timer.unref(); }
+
+  if (app) {
+    const express = require('express');
+    const pub = (f) => ({ id: f.id, url: f.url, name: f.name, addedAt: f.addedAt, enabled: f.enabled, status: f.status, lastCheck: f.lastCheck, lastItemAt: f.lastItemAt,
+      itemsMatched24h: f.itemsMatched24h, archived: !!f.archived, lastError: f.lastError || null, verify: f.verify || null });
+    app.post('/api/rss/feeds', express.text({ type: ['text/*', 'application/xml', 'text/x-opml', 'application/octet-stream'], limit: '2mb' }), async (req, res) => {
+      const b = req.body;
+      const opml = typeof b === 'string' ? b : b && typeof b.opml === 'string' ? b.opml : null;
+      const list = opml ? require('../news-engine/engines/news/feeds').parseOpml(opml, 'owner').map((x) => ({ url: x.url, name: x.title }))
+        : b && b.url ? [{ url: String(b.url), name: b.name ? String(b.name).slice(0, 120) : null }] : [];
+      if (!list.length) return res.status(400).json({ ok: false, error: 'send {url} or an OPML file' });
+      if (list.length > 500) return res.status(400).json({ ok: false, error: 'at most 500 feeds per OPML' });
+      const results = list.map((x) => add(x.url, x.name));
+      const toVerify = results.filter((r) => r.ok && !r.duplicate).map((r) => r.feed);
+      if (toVerify.length === 1) await verify(toVerify[0]);
+      else (async () => { for (const f of toVerify) { try { await verify(f); } catch (e) { S.lastError = e.message; } } })();
+      res.json({ ok: true, added: results.filter((r) => r.ok && !r.duplicate).length, duplicates: results.filter((r) => r.duplicate).length,
+        refused: results.filter((r) => !r.ok).map((r) => ({ url: r.url, error: r.error })), feeds: results.filter((r) => r.ok).map((r) => pub(r.feed)),
+        note: toVerify.length > 1 ? 'verifying in the background, one at a time' : undefined });
+    });
+    app.get('/api/rss/feeds', (req, res) => res.json({ ok: true, feeds: feeds.filter((f) => req.query.archived === '1' || !f.archived).map(pub) }));
+    app.post('/api/rss/feeds/:id/verify', async (req, res) => {
+      const f = feeds.find((x) => x.id === req.params.id && !x.archived);
+      if (!f) return res.status(404).json({ ok: false, error: 'no such feed' });
+      res.json({ ok: true, feed: pub(f), verify: await verify(f) });
+    });
+    app.patch('/api/rss/feeds/:id', (req, res) => {
+      const f = feeds.find((x) => x.id === req.params.id && !x.archived);
+      if (!f) return res.status(404).json({ ok: false, error: 'no such feed' });
+      if (typeof (req.body || {}).enabled !== 'boolean') return res.status(400).json({ ok: false, error: '{enabled: true|false}' });
+      f.enabled = req.body.enabled; save();
+      res.json({ ok: true, feed: pub(f) });
+    });
+    app.delete('/api/rss/feeds/:id', (req, res) => {
+      const f = feeds.find((x) => x.id === req.params.id && !x.archived);
+      if (!f) return res.status(404).json({ ok: false, error: 'no such feed' });
+      f.archived = true; f.enabled = false; f.archivedAt = new Date(now()).toISOString(); save();
+      res.json({ ok: true, archived: pub(f) });
+    });
+    app.get('/api/rss/items', (req, res) => {
+      const sym = String(req.query.symbol || '').toUpperCase();
+      const since = Number(req.query.since) || Date.parse(String(req.query.since || '')) || now() - 864e5;
+      const days = []; for (let d = Date.parse(istDay(since) + 'T00:00:00Z'); d <= Date.parse(istDay(now()) + 'T00:00:00Z') && days.length < 31; d += 864e5) days.push(new Date(d).toISOString().slice(0, 10));
+      const rows = days.flatMap(readDay).filter((r) => r.feedId && r.t >= since && (!sym || r.sym === sym)).sort((a, b) => b.t - a.t).slice(0, 500);
+      res.json({ ok: true, symbol: sym || null, since: new Date(since).toISOString(), count: rows.length, rows });
+    });
+    app.get('/api/rss/status', (_req, res) => res.json({ ok: true, infoOnly: true, feeds: feeds.filter((f) => !f.archived).length, enabled: feeds.filter((f) => f.enabled && !f.archived).length,
+      byStatus: feeds.filter((f) => !f.archived).reduce((m, f) => { m[f.status] = (m[f.status] || 0) + 1; return m; }, {}), ...S }));
+  }
+  return { tick, poll, verify, add, feeds: () => feeds, stop: () => timer && clearInterval(timer) };
+}
+module.exports = mountRss;
