@@ -1456,3 +1456,11 @@ TESTS: pass 1 fail 0 (node --test test/ema-fast.test.js; direct run prints 9 sta
 ### 2026-11-24 12:2x IST run (S1-LOOP, RUNNER MODE, hard stop 12:38)
 STEP 3b item 5: new ema-fast/writer.js (15:35 state writer: injected fetchCloses, rate-limited, gaps NO_DATA/TOO_SHORT/FETCH_ERROR labelled, empty result never overwrites an old state file). Pure, not wired, market open -> no restart, 0 Dhan. Still TODO 3b: 09:00 seed call + 15:35 job hookup in server.js, WS hookup, /api/ema/triggers route, 17:00 report hook (needs a non-market restart).
 TESTS: pass 1 fail 0 (test/ema-fast.test.js; writer assertions OK printed)
+
+### 2026-11-24 12:3x IST run (S1-LOOP, RUNNER MODE, hard stop 12:49)
+STEP 3b item 6: new ema-fast/mount.js (GET /api/ema/triggers, /api/ema/fast-status; read-only view over EmaFastTracker, INFO_ONLY) + mount assertions in test/ema-fast.test.js. NOT wired in server.js (needs a restart; last 12:33, next >= 13:33). 0 Dhan. Still TODO 3b: server.js hookup (09:00 seed, 15:35 writer job, WS feed, mount, 17:00 report) at a permitted restart.
+TESTS: pass 1 fail 0 (test/ema-fast.test.js; node --test tests 1 pass 1 fail 0; direct run prints 9+7+3 groups + mount + writer OK)
+
+### 2026-11-24 12:3x IST run #2 (S1-LOOP, RUNNER MODE, hard stop 12:58)
+STEP 3b item 7: new ema-fast/jobs.js (pure due-job schedule: SEED 09:00-09:14, WRITER 15:35-18:00, REPORT 17:00-20:00, trading-day only, done-set, no late seed) + assertions. NOT wired (needs restart; last 12:33, next >= 13:33). 0 Dhan. Remaining 3b: server.js hookup at a permitted restart.
+TESTS: pass 1 fail 0 (test/ema-fast.test.js; node --test tests 1 pass 1 fail 0; direct run prints jobs assertions OK)

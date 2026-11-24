@@ -155,3 +155,20 @@ console.log(`ema-fast: ${pass} pass`);
   assert.deepStrictEqual(Object.keys(routes).sort(), ['/api/ema/fast-status', '/api/ema/triggers']);
   console.log('mount assertions OK');
 }
+
+{ // job schedule (pure)
+  const assert = require('assert');
+  const { dueJobs, key } = require('../ema-fast/jobs');
+  const at = (hhmm) => Date.parse(`2026-11-25T${hhmm}:00+05:30`);
+  const trading = (d) => d === '2026-11-25';
+  assert.deepStrictEqual(dueJobs({ nowMs: at('08:59'), isTradingDay: trading }), []);
+  assert.deepStrictEqual(dueJobs({ nowMs: at('09:00'), isTradingDay: trading }), ['SEED']);
+  assert.deepStrictEqual(dueJobs({ nowMs: at('09:20'), isTradingDay: trading }), []);       // seed window missed -> not run late
+  assert.deepStrictEqual(dueJobs({ nowMs: at('15:36'), isTradingDay: trading }), ['WRITER']);
+  assert.deepStrictEqual(dueJobs({ nowMs: at('17:05'), isTradingDay: trading }), ['WRITER', 'REPORT']);
+  const done = new Set([key(at('17:05'), 'WRITER')]);
+  assert.deepStrictEqual(dueJobs({ nowMs: at('17:05'), isTradingDay: trading, done }), ['REPORT']);
+  assert.deepStrictEqual(dueJobs({ nowMs: at('17:05'), isTradingDay: () => false }), []);
+  assert.deepStrictEqual(dueJobs({ nowMs: at('17:05') }), []);
+  console.log('jobs assertions OK');
+}
