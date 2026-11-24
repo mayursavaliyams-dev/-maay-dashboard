@@ -18,6 +18,10 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const istDay = (ms) => new Date(ms + 330 * 60e3).toISOString().slice(0, 10);
+const istHM = (ms) => { const d = new Date(ms + 330 * 60e3); return d.getUTCHours() * 100 + d.getUTCMinutes(); };
+/** Data-validity rule (added 24-11 after the kit crashed on an empty 09:15-09:29 opening range): a stock-day whose
+ *  first bar is after 09:30 IST is a partial download, not a session -> left out of the store and listed in BUILD.json. */
+const lateStart = (bs) => !bs.length || istHM(bs[0].t) > 930;
 
 function readGz(f) { try { return JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8')); } catch (_) { return null; } }
 /** All 1-min bars of one symbol dir, de-duplicated by t, grouped by IST day. */
@@ -41,10 +45,10 @@ function build({ from, to, out, only } = {}) {
   for (const s of syms) { all[s] = barsByDay(path.join(src, 'm1', s)); for (const [d, bs] of Object.entries(all[s])) if (bs.length >= 300) count[d] = (count[d] || 0) + 1; }
   const minStocks = only ? 1 : 100;
   const sessions = new Set(Object.keys(count).filter((d) => count[d] >= minStocks && d >= from && d <= to));
-  const sum = { stocks: 0, stockDays: 0, index: {}, bhavCopied: 0, bhavMissing: [], sessions: sessions.size };
+  const sum = { stocks: 0, stockDays: 0, lateStart: [], index: {}, bhavCopied: 0, bhavMissing: [], sessions: sessions.size };
   for (const s of syms) {
     const dir = path.join(out, 'bars1m', s); fs.mkdirSync(dir, { recursive: true }); let n = 0;
-    for (const [d, bs] of Object.entries(all[s])) if (sessions.has(d)) { fs.writeFileSync(path.join(dir, d + '.json'), JSON.stringify(bs)); n++; }
+    for (const [d, bs] of Object.entries(all[s])) if (sessions.has(d)) { if (lateStart(bs)) { sum.lateStart.push(`${s} ${d} ${istHM(bs[0].t)}`); continue; } fs.writeFileSync(path.join(dir, d + '.json'), JSON.stringify(bs)); n++; }
     if (n) { sum.stocks++; sum.stockDays += n; }
   }
   for (const ix of ['NIFTY', 'BANKNIFTY']) {
@@ -67,4 +71,4 @@ if (require.main === module) {
   const s = build({ from: opt('--from'), to: opt('--to'), out: opt('--out'), only: only ? only.split(',') : null });
   console.log(JSON.stringify({ ...s, bhavMissing: s.bhavMissing.length + ' days' + (s.bhavMissing.length ? ` (${s.bhavMissing[0]}..${s.bhavMissing[s.bhavMissing.length - 1]})` : '') }));
 }
-module.exports = { build, barsByDay };
+module.exports = { build, barsByDay, lateStart };

@@ -27,4 +27,7 @@ fs.writeFileSync(path.join(dir, 'a.json.gz'), zlib.gzipSync(JSON.stringify({ bar
 fs.writeFileSync(path.join(dir, 'b.json.gz'), zlib.gzipSync(JSON.stringify({ bars: 1, t: [t0], o: [9], h: [9], l: [9], c: [9], v: [9] })));
 const by = S.barsByDay(dir);
 ok(Object.keys(by).sort().join() === '2026-11-20,2026-11-23' && by['2026-11-20'].length === 2 && by['2026-11-20'][0].t === t0 * 1000, 'grouped by IST day, ms times, de-duplicated');
+const at = (hhmm) => Date.parse(`2025-12-05T${hhmm}:00+05:30`);
+ok(S.lateStart([{ t: at('09:44') }]) === true && S.lateStart([]) === true, 'first bar after 09:30 (or no bars) = partial day, left out');
+ok(S.lateStart([{ t: at('09:15') }]) === false && S.lateStart([{ t: at('09:30') }]) === false, 'normal start kept');
 console.log(`e12x-e13: ${n} checks pass`);
