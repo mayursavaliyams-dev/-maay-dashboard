@@ -616,3 +616,6 @@ TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-r
 
 2026-11-24 23:2x (S2 runner #18, unattended): order 2310 S2 = "No change" -> marker + outbox report written. No new MAILBOX line to S2. T291 waits for market + T287; T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds; ℹ tests 12, ℹ pass 12, ℹ fail 0)
+
+2026-11-24 23:2x (S2 runner, unattended): inbox re-read; all orders have S2 markers or "Nothing new"; newest 2310 done. T291 (live check) waits for 25-11 after 09:30 (market). T147 part B BLOCKED on S1 T134; T289 RSS click-through waits for owner OPML. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds)
