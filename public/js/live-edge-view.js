@@ -4,11 +4,11 @@
  *
  * Tabs and their routes (vendor/oneside-kit/docs/API.yaml v1.0.1):
  *   ONE-SIDE    GET /api/continuous/board · /api/continuous/sectors · /api/continuous/:symbol (drawer)
- *   OPTIONS     GET /api/edge/options?symbol=        (S1 STEP 4 — not built yet → SAMPLE fixture)
- *   MOVERS      GET /api/edge/movers                 (not built; no schema in API.yaml → SAMPLE, fields assumed)
- *   STRATEGIES  GET /api/edge/strategies + WHEN box  (not built → SAMPLE; WHEN uses the 19-day E13 matrix file)
- *   ANALYSIS    GET /api/edge/analysis               (not built → SAMPLE)
- *   VERIFY      GET /api/edge/verify/stats           (not built → SAMPLE)
+ *   OPTIONS     GET /api/edge/options?symbol=        (live; SAMPLE fixture only on a non-200)
+ *   MOVERS      GET /api/edge/movers                 (live; SAMPLE fixture only on a non-200)
+ *   STRATEGIES  GET /api/edge/strategies + WHEN box  + /api/edge/when (live; SAMPLE on non-200; matrix = 19-day E13 file)
+ *   ANALYSIS    GET /api/edge/analysis               (live; SAMPLE on non-200)
+ *   VERIFY      GET /api/edge/verify/stats           (live; SAMPLE on non-200)
  *   DAILY       reports/oneside/<date>.md            (no route serves it yet → the recorded 23-11 report)
  *   EARLY 9:15  GET /api/early915/board              (T281E, js/early915-view.js)
  * Rules: English labels · red/green by direction · WAIT rows grey · UNVERIFIED rows never show CALL/PUT ·

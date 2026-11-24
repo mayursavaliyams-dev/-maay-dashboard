@@ -155,21 +155,21 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
       return apiOr('/api/edge/options?symbol=' + encodeURIComponent(st.sym), function (b) { return b && Array.isArray(b.rows); }, 'options.json', 'sample').then(function (r) {
         var d = r.body; setMeta(r.src, d ? newestAsOf(d.rows) : null);
         return '<div class="le-bar"><input type="search" id="fSym" value="' + V.esc(st.sym) + '" aria-label="Stock for the ladder" placeholder="Stock"><button type="button" class="btn" id="goSym">Show ladder</button></div>'
-          + (r.src === 'sample' ? note('/api/edge/options is not built yet (S1 STEP 4). The ladder below is the API.yaml shape for ' + (d && d.symbol) + ', not market data.') : '')
+          + (r.src === 'sample' ? note('Live /api/edge/options is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE in the API.yaml shape for ' + (d && d.symbol) + ', not market data.') : '')
           + '<div class="wrap">' + V.optionsTable(d) + '</div>';
       });
     },
     movers: function () {
       return apiOr('/api/edge/movers', function (b) { return b && (Array.isArray(b) || Array.isArray(b.rows)); }, 'movers.json', 'sample').then(function (r) {
         var d = r.body; setMeta(r.src, d ? d.asOf || newestAsOf(d.rows || d) : null);
-        return (r.src === 'sample' ? note('/api/edge/movers is not built yet and API.yaml gives it no schema — the field names below are assumed and were asked from S1.') : '') + '<div class="wrap">' + V.moversTable(d, deps) + '</div>';
+        return (r.src === 'sample' ? note('Live /api/edge/movers is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE rows, not market data.') : '') + '<div class="wrap">' + V.moversTable(d, deps) + '</div>';
       });
     },
     strategies: function () {
-      return Promise.all([apiOr('/api/edge/strategies', function (b) { return b && (Array.isArray(b) || Array.isArray(b.rows)); }, 'strategies.json', 'sample'), matrix()]).then(function (a) {
+      return Promise.all([apiOr('/api/edge/strategies', function (b) { return b && (Array.isArray(b) || Array.isArray(b.rows)); }, 'strategies.json', 'sample'), matrix(), jget('/api/edge/when')]).then(function (a) {
         var d = a[0].body; setMeta(a[0].src, d && d.asOf);
-        var when = d && !Array.isArray(d) && d.when ? d.when : null;
-        return V.whenBox(Date.now(), when, a[1]) + (a[0].src === 'sample' ? note('/api/edge/strategies is not built yet — sample rows in the API.yaml shape. NIFTY at 10:00 and expiry week are not served yet.') : '')
+        var when = a[2] && a[2].status === 200 && a[2].body ? a[2].body : (d && !Array.isArray(d) && d.when ? d.when : null);
+        return V.whenBox(Date.now(), when, a[1]) + (a[0].src === 'sample' ? note('Live /api/edge/strategies is unavailable (' + (a[0].apiStatus || 'no answer') + ') — showing SAMPLE rows in the API.yaml shape.') : '')
           + '<div class="wrap">' + V.strategiesTable(d) + '</div>';
       });
     },
@@ -179,14 +179,14 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
         setMeta(r.src, newestAsOf(rows));
         var top = phone.matches || st.top10;
         return '<div class="le-bar desk-only"><label class="sub"><input type="checkbox" id="top10"' + (top ? ' checked' : '') + '> Top 10 view</label></div>'
-          + (r.src === 'sample' ? note('/api/edge/analysis is not built yet — sample rows. UNVERIFIED rows show WAIT, never CALL / PUT.') : '')
+          + (r.src === 'sample' ? note('Live /api/edge/analysis is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE rows. UNVERIFIED rows show WAIT, never CALL / PUT.') : '')
           + '<div class="wrap">' + V.analysisTable(rows, { top: top ? 10 : 0 }, deps) + '</div>';
       });
     },
     verify: function () {
       return apiOr('/api/edge/verify/stats', function (b) { return b && typeof b === 'object' && !Array.isArray(b); }, 'verify.json', 'sample').then(function (r) {
         setMeta(r.src, null);
-        return (r.src === 'sample' ? note('/api/edge/verify/stats is not built yet — sample numbers.') : '') + '<div class="wrap">' + V.verifyTable(r.body) + '</div>';
+        return (r.src === 'sample' ? note('Live /api/edge/verify/stats is unavailable (' + (r.apiStatus || 'no answer') + ') — showing SAMPLE numbers.') : '') + '<div class="wrap">' + V.verifyTable(r.body) + '</div>';
       });
     },
     daily: function () {
@@ -195,7 +195,7 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
         var md = r.src === 'api' ? r.body.markdown : (typeof r.body === 'string' ? r.body : null);
         setMeta(r.src === 'replay' ? 'replay' : r.src, null);
         return '<div class="le-bar"><label class="sub">Date <input type="date" id="fDate" value="' + V.esc(d) + '"></label></div>'
-          + (r.src !== 'api' ? note('No route serves reports/oneside/<date>.md yet (asked S1). ' + (md ? 'Showing the saved ' + d + ' report.' : 'No saved report for ' + d + '.')) : '')
+          + (r.src !== 'api' ? note('Live /api/oneside/report is unavailable for ' + d + ' (' + (r.apiStatus || 'no answer') + '). ' + (md ? 'Showing the saved ' + d + ' report.' : 'No saved report for ' + d + '.')) : '')
           + (md ? '<h2 class="le-md-h">Top 5 (hindsight, learning only)</h2><div class="wrap">' + V.topTable(md, 5) + '</div><h2 class="le-md-h">Full report</h2>' : '')
           + V.mdToHtml(md);
       });
