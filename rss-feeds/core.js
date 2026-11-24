@@ -202,4 +202,21 @@ function toNews(it, syms, { feedName, receivedAt }) {
     title: String(it.title).slice(0, 300), source: feedName, url: it.link || null, key: itemKey(it) }));
 }
 
-module.exports = { checkUrl, isBlockedAddress, safeGet, parseFeed, parseDate, itemKey, verifyFrom, toNews, tradingBetween, strip, decode };
+const MACRO_HOSTS = /(^|\.)(federalreserve\.gov|ecb\.europa\.eu|bankofengland\.co\.uk|boj\.or\.jp|bea\.gov|bls\.gov|eia\.gov|imf\.org|worldbank\.org|treasury\.gov|rbi\.org\.in|bis\.org|snb\.ch|bankofcanada\.ca|rba\.gov\.au|census\.gov|ons\.gov\.uk|opec\.org|iea\.org)$/i;
+const NSE_CATEGORY = /એક્સચેન્જ જાહેરાતો/;
+const hostOf = (u) => { try { return new URL(u).hostname; } catch (_) { return ''; } };
+/** ORDER-1410 #3: enabled/macro from a verify result. NSE announcements always on; AMFI only with an F&O match;
+ *  macro hosts on (sym MARKET, no stock match needed); others need VERIFIED or STALE-only WARN AND fnoMatched >= 1. */
+function decideEnable(feed, v) {
+  const host = hostOf(feed.url);
+  if (v.status === 'FAILED') return { enabled: false, macro: false, why: 'FAILED' };
+  if (NSE_CATEGORY.test(feed.category || '')) return { enabled: true, macro: false, why: 'NSE exchange announcements (always on)' };
+  const warnOk = (v.reasons || []).every((r) => /^(STALE|NO_FNO_MATCH)/.test(r));
+  if (MACRO_HOSTS.test(host) && warnOk) return { enabled: true, macro: true, why: 'macro feed (sym MARKET)' };
+  const matched = (v.fnoMatched || 0) >= 1;
+  if (/(^|\.)amfiindia\.com$/i.test(host) && !matched) return { enabled: false, macro: false, why: 'AMFI (mutual-fund data) without F&O match' };
+  if (warnOk && matched) return { enabled: true, macro: false, why: `F&O match ${v.fnoMatched}` };
+  return { enabled: false, macro: false, why: matched ? 'WARN beyond STALE' : 'no F&O match' };
+}
+
+module.exports = { hostOf, decideEnable, MACRO_HOSTS, checkUrl, isBlockedAddress, safeGet, parseFeed, parseDate, itemKey, verifyFrom, toNews, tradingBetween, strip, decode };

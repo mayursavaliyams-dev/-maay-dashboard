@@ -165,3 +165,17 @@ test('ONE-SIDE news tag uses the published time and flags a late feed', () => {
   const tag = SC.newsTag(rows, 'TITAN', alertT, prevClose).tag;
   assert.strictEqual(tag, 'NEWS 30m: Titan Company Q2 profit jumps (Market Wire · late feed)');
 });
+
+test('decideEnable (ORDER-1410): NSE always on, AMFI off without match, macro on, F&O match rule, FAILED off', () => {
+  const V = (status, reasons, m) => ({ status, reasons: reasons || [], fnoMatched: m });
+  const d = (url, cat, v) => C.decideEnable({ url, category: cat }, v);
+  assert.strictEqual(d('https://www.nseindia.com/x.xml', 'ભારત: એક્સચેન્જ જાહેરાતો', V('WARN', ['NO_FNO_MATCH: x'], 0)).enabled, true);
+  assert.strictEqual(d('https://www.nseindia.com/x.xml', 'ભારત: એક્સચેન્જ જાહેરાતો', V('FAILED', ['HTTP'], 0)).enabled, false);
+  assert.strictEqual(d('https://portal.amfiindia.com/a', 'AMFI', V('VERIFIED', [], 0)).enabled, false);
+  assert.strictEqual(d('https://portal.amfiindia.com/a', 'AMFI', V('VERIFIED', [], 2)).enabled, true);
+  const m = d('https://www.federalreserve.gov/feeds/x.xml', 'x', V('WARN', ['NO_FNO_MATCH: none'], 0));
+  assert.deepStrictEqual([m.enabled, m.macro], [true, true]);
+  assert.strictEqual(d('https://ex.com/r', 'c', V('WARN', ['STALE: 30 h'], 3)).enabled, true);
+  assert.strictEqual(d('https://ex.com/r', 'c', V('WARN', ['DUPLICATES: 40 %'], 3)).enabled, false);
+  assert.strictEqual(d('https://ex.com/r', 'c', V('VERIFIED', [], 0)).enabled, false);
+});

@@ -54,6 +54,7 @@ function mountRss(app, deps = {}) {
     for (const [k, t] of seen) if (t < cut) seen.delete(k);
     sw.writeFileAtomicSync(seenFile, JSON.stringify(Object.fromEntries(seen)));
   };
+  const VA = { running: false, total: 0, done: 0, origin: null };
   const S = { polls: 0, written: 0, errors: 0, lastError: null, lastPollAt: null };
 
   async function verify(f) {
@@ -104,7 +105,7 @@ function mountRss(app, deps = {}) {
         seen.set(k, t);
         fresh++;
         if (C.parseDate && it.t && (!f.lastItemAt || it.t > Date.parse(f.lastItemAt))) f.lastItemAt = new Date(it.t).toISOString();
-        const syms = match(it);
+        const syms = f.macro ? ['MARKET'] : match(it);   /* ORDER-1410: macro feeds write sym MARKET, no stock match */
         if (!syms.length) continue;
         for (const row of C.toNews(it, syms, { feedName: f.name, receivedAt: t })) {
           const d = istDay(row.t); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push({ ...row, feedId: f.id });
@@ -159,7 +160,7 @@ function mountRss(app, deps = {}) {
   if (app) {
     const express = require('express');
     const pub = (f) => ({ category: f.category || null, origin: f.origin || null, id: f.id, url: f.url, name: f.name, addedAt: f.addedAt, enabled: f.enabled, status: f.status, lastCheck: f.lastCheck, lastItemAt: f.lastItemAt,
-      itemsMatched24h: f.itemsMatched24h, archived: !!f.archived, lastError: f.lastError || null, verify: f.verify || null });
+      itemsMatched24h: f.itemsMatched24h, macro: !!f.macro, enableWhy: f.enableWhy || null, archived: !!f.archived, lastError: f.lastError || null, verify: f.verify || null });
     app.post('/api/rss/feeds', express.text({ type: ['text/*', 'application/xml', 'text/x-opml', 'application/octet-stream'], limit: '2mb' }), async (req, res) => {
       const b = req.body;
       const opml = typeof b === 'string' ? b : b && typeof b.opml === 'string' ? b.opml : null;
@@ -175,6 +176,36 @@ function mountRss(app, deps = {}) {
       res.json({ ok: true, added: results.filter((r) => r.ok && !r.duplicate).length, duplicates: results.filter((r) => r.duplicate).length,
         refused: results.filter((r) => !r.ok).map((r) => ({ url: r.url, error: r.error })), feeds: results.filter((r) => r.ok).map((r) => pub(r.feed)),
         note: toVerify.length > 1 ? 'verifying in the background, one at a time' : undefined });
+    });
+    /* ORDER-1410/1235: verify many feeds (max 4 parallel, 1 per host) and apply the enable rule. body {origin?:'opml'|'news-radar', apply?:true} */
+    app.post('/api/rss/verify-all', express.json(), (req, res) => {
+      const origin = (req.body && req.body.origin) || 'opml';
+      const apply = !(req.body && req.body.apply === false);
+      const todo = feeds.filter((f) => !f.archived && f.origin === origin);
+      if (VA.running) return res.status(409).json({ ok: false, error: 'verify-all already running', progress: VA });
+      Object.assign(VA, { running: true, total: todo.length, done: 0, startedAt: new Date(now()).toISOString(), finishedAt: null, origin });
+      res.json({ ok: true, started: todo.length, note: 'GET /api/rss/verify-all/status' });
+      (async () => {
+        const queue = todo.slice(); const hostBusy = new Set();
+        const worker = async () => {
+          while (queue.length) {
+            const i = queue.findIndex((f) => !hostBusy.has(C.hostOf(f.url)));
+            if (i < 0) { await new Promise((r) => setTimeout(r, 200)); continue; }
+            const f = queue.splice(i, 1)[0]; const h = C.hostOf(f.url); hostBusy.add(h);
+            try { const v = await verify(f); if (apply && origin === 'opml') { const d = C.decideEnable(f, v); f.enabled = d.enabled; f.macro = d.macro; f.enableWhy = d.why; if (d.macro) f.category = 'macro'; } }
+            catch (e) { S.lastError = e.message; }
+            finally { hostBusy.delete(h); VA.done++; }
+          }
+        };
+        await Promise.all([worker(), worker(), worker(), worker()]);
+        save(); Object.assign(VA, { running: false, finishedAt: new Date(now()).toISOString() });
+      })().catch((e) => { VA.running = false; S.lastError = e.message; });
+    });
+    app.get('/api/rss/verify-all/status', (_req, res) => {
+      const l = feeds.filter((f) => !f.archived && f.origin === VA.origin);
+      const by = (k) => l.reduce((m, f) => { m[f[k]] = (m[f[k]] || 0) + 1; return m; }, {});
+      res.json({ ok: true, ...VA, byStatus: by('status'), enabled: l.filter((f) => f.enabled).length,
+        failedReasons: l.filter((f) => f.status === 'FAILED').slice(0, 10).map((f) => ({ name: f.name, reason: ((f.verify && f.verify.reasons) || [])[0] || f.lastError })) });
     });
     app.get('/api/rss/feeds', (req, res) => res.json({ ok: true, feeds: feeds.filter((f) => req.query.archived === '1' || !f.archived).map(pub) }));
     app.post('/api/rss/feeds/:id/verify', async (req, res) => {
