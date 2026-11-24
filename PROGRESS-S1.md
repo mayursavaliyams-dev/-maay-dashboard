@@ -1,5 +1,11 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 21:2x IST - S1 runner: no new orders after ORDER-1905. Health OK 21:11 (paper). Restart still pending an owner click (not retried). Done: expiry-roll.js readCfg + preview read via safe-write readJsonSync (same throw semantics; reads 77->75). news-diagram.js edit did not apply (line endings), left. Remaining read sites: blast-ladder.js, master-trades.js, server.js (protected).
+> TESTS: pass 1 fail 0 (test/expiry-roll.test.js)
+
+> 2026-11-24 21:0x IST - S1 runner: simple Bash worked (compound PowerShell still denied). Health OK 21:00 (paper, token valid to 25-11 18:00 IST). No order newer than ORDER-1905 (answered in REPORT-S1-1915). Restart for f81b747eb, c19fe7594, 16e8d6089, 4c3494803 still pending an owner click (earlier restart attempts were denied; not retried). No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-24 20:xx IST - S1 runner: shell (PowerShell compound command) auto-denied again, so no test, commit, restart or clock read. Inbox has no order newer than ORDER-1905 (answered in REPORT-S1-1915). Restart for f81b747eb, c19fe7594, 16e8d6089, 4c3494803 still pending an owner click. Every other open item needs a restart, a background job or market time. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -1647,3 +1653,6 @@ TESTS: pass 0 fail 0 (no code touched)
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 21:01 IST S1 PUSHGATE: NO PUSH. Step0 snapshot SKIP (locks held: runner-S1/S2/S3, S1, S3). Step1 FAILED: origin = github.com/mayursavaliyams-dev/-maay-dashboard, not the required github.com/ajaysavaliya8 repo; branch is gate1-openai-audit, not main. Remote not changed (rule). Owner must confirm the correct remote.
+
+2026-11-24 21:2x IST S1 runner: no new ORDER (newest 1905); health OK, paper. Only open item = restart (NEED OWNER CLICK, earlier auto-deny, not retried); C ships with it; B needs a background job (not allowed). No code touched.
+TESTS: pass 0 fail 0 (no code touched)
