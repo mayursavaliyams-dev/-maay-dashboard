@@ -436,3 +436,5 @@ TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js; ℹ t
 
 2026-11-24 13:5x (S2 runner, unattended): state re-checked, no S2 TODO/DOING, no new S2 MAILBOX/owner answer. T285A-G + T283K stay REVIEW; S2 files clean in git. Holiday, no latency watch. Only open item: headless 390 px browser pass (not run unattended). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js; ℹ tests 2, ℹ pass 2, ℹ fail 0)
+2026-11-24 14:0x IST (S2 runner): RSS Feeds page built on the LIVE /api/rss/* routes (S1 754c8d855): public/rss-feeds.html + public/js/rss-feeds-view.js + rail row. Add URL, Import OPML, table (status chip, reasons, last item, F&O 24h, enable toggle, Verify now, Archive), per-check ✓/✗ panel, row click -> last 20 items (IST, symbol, late feed). Page serves 200; 0 feeds on the bot today so the empty state is what shows; headless 390px/click flow not run this run. No Dhan, no restart, no push.
+TESTS: pass 11 fail 0 (test/ui-rss-feeds.test.js 10, test/ui-shell.test.js 1)
