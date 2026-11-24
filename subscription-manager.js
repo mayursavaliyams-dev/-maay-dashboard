@@ -34,7 +34,7 @@ const IST = 5.5 * 3600e3;
 const dayOf = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
 const minOf = (ms) => Math.floor(((ms + IST) % 864e5) / 60e3);
 const BSE_U = new Set(['SENSEX', 'BANKEX']);
-const TIER = { INDEX: 0, RESULTS: 1, A8: 2, STOCK: 3 };
+const TIER = { INDEX: 0, RESULTS: 1, A8: 2, PRIO: 3, STOCK: 4 };   // PRIO (kit STEP 4 T2): one-side RUNNING/STARTING, alerted in 30 min, held — trimmed after plain stocks
 
 class SubscriptionManager {
   constructor(o = {}) {
@@ -47,6 +47,7 @@ class SubscriptionManager {
     this.a8Fn = o.a8Fn || (() => { try { const j = readJsonSync(path.join(__dirname, 'config', 'collect.json'), { fallback: null }); return new Set(((j && j.scope && j.scope.stocks) || []).map(String)); } catch (e) { this._err('a8', e); return new Set(); } });
     this.resultsFn = o.resultsFn || ((day) => { try { const RL = require('./reaction-ladder'); const r = new RL.ReactionLadder({ log: { log() {}, warn() {} } }); return new Set(r.active(day).map((x) => x.symbol)); } catch (e) { this._err('results', e); return null; } });
     /* protection inputs: each returns a Set of 'SYM|TYPE|STRIKE' or null = could not read (→ no drop this tick) */
+    this.prioFn = o.prioFn || (() => null);   // Set of underlying symbols ranked above plain stocks, or null (unknown → no ranking)
     this.positionsFn = o.positionsFn || null;
     this.alertsFn = o.alertsFn || null;
     this.runningFn = o.runningFn || (() => { try { const L = require('./running-strikes.mount').peek(); if (!L) return new Set(); const rows = (L.latest && L.latest.rows) || []; return new Set(rows.filter((r) => isNum(r.runScore) && Math.abs(r.runScore) >= 7).map((r) => `${r.underlying}|${r.optionType}|${r.strike}`)); } catch (e) { this._err('running', e); return null; } });
@@ -141,11 +142,13 @@ class SubscriptionManager {
     const c = this.cfg(); const day = dayOf(t);
     const feed = this.feedFn(); const W = this.wsBarsFn();
     const a8 = this.a8Fn() || new Set(); const results = this.resultsFn(day);
+    let prio = null; try { prio = this.prioFn(); } catch (e) { this._err('prio', e); prio = null; }
+    prio = prio || new Set();
     const us = this.underlyings();
     const per = [];   // { u, ltp, tier, n }
     for (const u of us) {
       const ltp = this.ltpOf(feed, u);
-      const tier = u.kind === 'INDEX' ? TIER.INDEX : results && results.has(u.symbol) ? TIER.RESULTS : a8.has(u.symbol) ? TIER.A8 : TIER.STOCK;
+      const tier = u.kind === 'INDEX' ? TIER.INDEX : results && results.has(u.symbol) ? TIER.RESULTS : a8.has(u.symbol) ? TIER.A8 : prio.has(u.symbol) ? TIER.PRIO : TIER.STOCK;
       per.push({ u, ltp, tier, n: u.kind === 'INDEX' ? c.indexStrikesEachSide : c.stockStrikesEachSide });
     }
     const managed = new Set(us.map((x) => x.symbol));
@@ -160,7 +163,7 @@ class SubscriptionManager {
     const budget = perConn * conns - other;
     let { req, bands } = build();
     const trims = [];
-    for (const tier of [TIER.STOCK, TIER.A8, TIER.RESULTS]) {
+    for (const tier of [TIER.STOCK, TIER.PRIO, TIER.A8, TIER.RESULTS]) {
       for (const n of [2, 1]) {
         if (req.size <= budget) break;
         const before = req.size;
@@ -184,9 +187,14 @@ class SubscriptionManager {
     const over = req.size > budget;
     const needConnections = Math.ceil((other + req.size) / perConn);
     /* adds: required, nobody streams it */
-    const adds = [...req.entries()].filter(([k]) => !wanted.has(k)).map(([k, v]) => ({ key: k, ...v }));
+    const atmOf = new Map(); for (const [sym, bs] of bands) for (const b of bs) atmOf.set(`${sym}|${b.expiry}`, b);
+    const rankAdd = (v) => { const b = atmOf.get(`${v.sym}|${v.expiry}`); const i = b ? b.strikes.indexOf(v.strike) : -1; const atmI = b ? b.strikes.indexOf(b.atm) : -1; return (i < 0 || atmI < 0 ? 99 : Math.abs(i - atmI)) * 10 + (v.tier === undefined ? 9 : v.tier); };
+    const adds = [...req.entries()].filter(([k]) => !wanted.has(k)).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => rankAdd(a) - rankAdd(b));
     /* drops: ws-bars options of managed underlyings outside the band */
     const prot = this.protection(day, results);
+    /* BUDGET PRESSURE (kit STEP 4: T1 = ATM±1 is never starved): once stocks were trimmed, every own option outside the
+       trimmed band is a drop candidate at once (no 3-strike / 15-min grace) — protected contracts stay as before. */
+    const pressure = trims.length > 0;
     const dropCandidates = []; const drops = [];
     if (W && W.opts) {
       for (const o of W.opts.values()) {
@@ -196,14 +204,14 @@ class SubscriptionManager {
         const b = (bands.get(sym) || []).find((x) => x.expiry === o.meta.expiry) || ((bands.get(sym) || [])[0] && !o.meta.expiry ? bands.get(sym)[0] : null);
         let dist = Infinity;
         if (b) { const ix = b.strikes.indexOf(o.meta.strike); if (ix >= 0) dist = ix < b.loIdx ? b.loIdx - ix : ix > b.hiIdx ? ix - b.hiIdx : 0; }
-        if (!(dist > c.dropBeyondStrikes)) { beyondSince.delete(o.key); continue; }
+        if (!(dist > (pressure ? 0 : c.dropBeyondStrikes))) { beyondSince.delete(o.key); continue; }
         if (!beyondSince.has(o.key)) beyondSince.set(o.key, t);
         const age = (t - beyondSince.get(o.key)) / 60e3;
         const pk = `${sym}|${o.meta.type}|${o.meta.strike}`;
         const why = interestKeys.has(fk) ? 'manual paper/watch interest' : prot.unknown ? `protection unknown (${prot.unknown}) — no drop this tick` : prot.symbols.has(sym) ? 'results-day stock' : prot.positions.has(pk) ? 'open paper position' : prot.alerts.has(pk) ? 'active alert' : prot.running.has(pk) ? 'running strike' : null;
         const row = { key: o.key, feedKey: fk, seg: o.seg, id: o.id, sym, type: o.meta.type, strike: o.meta.strike, expiry: o.meta.expiry || null, beyondStrikes: dist === Infinity ? 'expiry not required' : dist, ageMin: Math.round(age * 10) / 10, protectedBy: why };
         dropCandidates.push(row);
-        if (age >= c.dropAfterMin && !why) drops.push(row);
+        if ((pressure || age >= c.dropAfterMin) && !why) drops.push(row);
       }
     }
     for (const k of [...beyondSince.keys()]) if (!W || !W.opts || !W.opts.has(k)) beyondSince.delete(k);

@@ -1,12 +1,18 @@
 {
   "_doc": "subscription-manager.js (docs/260): the WebSocket option set follows live prices all day. dryRun true = plan + log only (adds / drops / trims in data/subscriptions/<day>-plan.jsonl), nothing sent. killSwitch true = do nothing at all. Owner 2026-10-14: one session in dry-run, then enable after 15:30 with a restart.",
   "enabled": true,
-  "dryRun": true,
+  "dryRun": false,
   "killSwitch": false,
   "intervalSec": 60,
   "moveTriggerPct": 0.5,
   "moveCheckSec": 5,
-  "indices": ["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "SENSEX"],
+  "indices": [
+    "NIFTY",
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY",
+    "SENSEX"
+  ],
   "stockStrikesEachSide": 3,
   "indexStrikesEachSide": 10,
   "nextExpiryIfDaysLeftLe": 2,
@@ -21,5 +27,6 @@
   "alertConnectionPct": 90,
   "alertRequiredMissingMin": 2,
   "resyncCheckSec": 30,
-  "protectAlertMin": 30
+  "protectAlertMin": 30,
+  "_rollback": "ONE SWITCH: set dryRun true (and restart, or wait for the next 60 s plan) = back to plan + log only. Live since 2026-11-24 (Claude chat holiday order; offline 23-11 replay PASS: tools/subs-replay.js, data/_probe/subs-replay/2026-11-23.json). Never > 1 connection (allowExtraConnections false); budget 90 % = 4,500 ids."
 }
