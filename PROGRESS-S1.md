@@ -1496,3 +1496,7 @@ TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0
 ### 2026-11-24 13:3x IST run (S1-LOOP, RUNNER MODE, hard stop 13:54)
 STEP 3b item 13: new ema-fast/report-job.js (17:00 REPORT handler -> reports/ema-fast/<day>.json, atomic write, empty = keptPct null) + 1-line server.js `report:` arg in the wire() call. STEP 3b code now complete; NOT LOADED (market open, no restart; last 12:33). Loads at the first restart after 15:30; WRITER needs that restart before 18:00. 0 Dhan.
 TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; report-job: 3 pass; node --check server.js OK)
+
+### 2026-11-24 13:3x IST run (S1-LOOP, unattended, hard stop 13:58)
+Market open -> monitoring only, no code change, no restart, 0 Dhan. Health OK (paper). STEP 3b code complete and committed (eaf42e835 line); not loaded until a restart after 15:30 and before 18:00 (writer window 15:35-18:00). No new owner answers/MAILBOX asks for S1 found.
+TESTS: pass 12 fail 0 (test/ema-fast.test.js, test/oneside.test.js; node --check server.js OK)
