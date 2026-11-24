@@ -469,7 +469,9 @@ console.log('\nrollback');
     [path.join('tools', 'perf-debt-fix.js')]: 9,
     /* deep-research report (10-22, T134-era DR batch): reads data/ema-scanner/iv-history + stored OI/IV files by path, write-its-own-.md — read-only, never registers the scanner */
     [path.join('tools', 'dr-10-stock-report.js')]: 1, /* T46 batch 4 fix tool: names the 5 tier-4 files (candles.js included) */
-    [path.join('tools', 't46-batch4-fix.js')]: 2 };
+    [path.join('tools', 't46-batch4-fix.js')]: 2,
+    /* 11-24 ratchet cleanup (ORDER-1735): study/report/coverage tools, their tests, three static pages and movement-tracker.js. Each only READS the scanner (GET /api/ema-scanner*, held data/ema-scanner files) or names it in prose - none registers, mounts or subscribes. Counts are exact so a new reference still fails. */
+    [path.join('movement-tracker.js')]: 2, [path.join('public', 'stock-gap-ema-study.html')]: 1, [path.join('public', 'stock-weekly-backtest.html')]: 441, [path.join('public', 'verify-panel.html')]: 7, [path.join('test', 'census-publication-wiring.test.js')]: 2, [path.join('test', 'one-side-coverage.test.js')]: 1, [path.join('test', 'stock-gap-ema-study.test.js')]: 2, [path.join('test', 'stock-weekly-inputs.test.js')]: 5, [path.join('test', 'stock-weekly-report.test.js')]: 2, [path.join('tools', 'daily-oi-archive.js')]: 2, [path.join('tools', 'dr-success-rate.js')]: 1, [path.join('tools', 'dr-success-rate2.js')]: 1, [path.join('tools', 'dr-success-rate3.js')]: 1, [path.join('tools', 'dr-watch-v3.js')]: 2, [path.join('tools', 'one-side-12m-validate.js')]: 3, [path.join('tools', 'one-side-backtest.js')]: 4, [path.join('tools', 'one-side-coverage.js')]: 8, [path.join('tools', 'one-side-miss.js')]: 3, [path.join('tools', 'stock-gap-ema-study.js')]: 3, [path.join('tools', 'stock-gap-ema.js')]: 3, [path.join('tools', 'stock-weekly-inputs.js')]: 1, [path.join('tools', 'stock-weekly-replay.js')]: 2, [path.join('tools', 'stock-weekly-report.js')]: 3 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
