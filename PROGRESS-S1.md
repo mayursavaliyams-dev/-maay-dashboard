@@ -1691,3 +1691,6 @@ TESTS: pass 6 fail 0 (test/ema-cross*.test.js); perf-budget catches 267 > 247 pr
 
 2026-11-24 22:5x IST S1 runner: T290 step: 3 silent catches in blast-ladder.js named (lastError / cfgError), catches 267 -> 264 (baseline 247 still red, other files). Hard-coded old-PC path in tools/opening-drive-forward.js -> path.resolve(__dirname,'..') (unblocked blast-watch-ladder test). Not live (no restart). No new ORDER (newest 1905).
 TESTS: pass 3 fail 0 (test/blast-watch-ladder, blast-watch, opening-drive-forward)
+
+2026-11-24 22:5x IST S1 runner: T290 step 2: 2 silent onTrade catches in bounce-engine.js now record lastCallbackError; catches 264 -> 262 (baseline 247). Not live (no restart).
+TESTS: pass 3 fail 0 (test/paper-gate, paper-risk-characterization, positions-book)

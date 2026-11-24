@@ -151,7 +151,7 @@ class BounceEngine {
         if (gateId) st.pos.gateId = gateId;
         this._open.set(key, st.pos);
         this._persist();
-        if (this.onTrade) try { this.onTrade('BUY', { ...st.pos, key }); } catch (_) {}
+        if (this.onTrade) try { this.onTrade('BUY', { ...st.pos, key }); } catch (e) { this.lastCallbackError = 'onTrade BUY: ' + e.message; }
       }
     } else {
       const pos = st.pos;
@@ -189,7 +189,7 @@ class BounceEngine {
         if (this.paperGate) this.paperGate.exit({ engine: 'bounce-book', id: pos.gateId || null, pnl: closed.pnlAbs, reason: closed.reason });
         this._open.delete(key);
         st.pos = null; st.runLow = ltp; // reset, look for next bounce
-        if (this.onTrade) try { this.onTrade('SELL', { ...closed, key }); } catch (_) {}
+        if (this.onTrade) try { this.onTrade('SELL', { ...closed, key }); } catch (e) { this.lastCallbackError = 'onTrade SELL: ' + e.message; }
       }
     }
   }
