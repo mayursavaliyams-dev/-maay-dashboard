@@ -1560,3 +1560,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 17:0x IST S1 report-1700: DAILY-REPORT.md 11-24 section written (8 sections, Gujarati). Restart for RSS/sectors still pending owner/classifier. TESTS: pass 0 fail 0 (no code touched)
 2026-11-24 17:0x IST S1 report-1700 (correction): first insert failed (no python); DAILY-REPORT.md 11-24 section now actually written via shell (line 3, earlier days kept). TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 17:1x IST S1 runner: rechecked. /api/rss/status feeds 0 (old code, restart still pending), health OK. ORDER-1635 #1/#4 and 1640 #3 wait on the owner (restart; commit-vs-list conflict; WORKING threshold) per REPORT-S1-1705. Next candidate T22 (server.js shim) not started: server.js carries other sessions' uncommitted hunks and the fix needs live Dhan. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
