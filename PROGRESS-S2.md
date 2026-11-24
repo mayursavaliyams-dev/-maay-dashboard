@@ -403,3 +403,6 @@ TESTS: # pass 25 / # fail 0 (ui-live-edge) + # pass 14 / # fail 0 (ui-early915);
 
 2026-11-24 12:3x (S2 loop, RUNNER): re-checked state. T285A-G all REVIEW (commits 96441e64c, 447013f9c, 3940449ea, 2f0ac18b4); S1 12:2x sector note already wired. No new MAILBOX request for S2. S2 files clean in git (nothing uncommitted). Live rows unverified until market 25-11. No code change, 0 Dhan, no restart.
 TESTS: pass 3 fail 0 (test/ui-live-edge.test.js 1/1, test/ui-early915.test.js 1/1 as node --test file-level counts; 2 files, tests 2)
+
+2026-11-24 12:4x (S2 runner): re-checked. All T285A-G + T283K REVIEW, DAILY tab already live; S2 files clean in git. No new S2 MAILBOX request. Only remaining item is the headless 390 px per-tab browser pass (needs the market-closed browser step; not run unattended). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js; ℹ tests 2)
