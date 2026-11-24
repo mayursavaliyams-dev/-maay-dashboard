@@ -1694,3 +1694,6 @@ TESTS: pass 3 fail 0 (test/blast-watch-ladder, blast-watch, opening-drive-forwar
 
 2026-11-24 22:5x IST S1 runner: T290 step 2: 2 silent onTrade catches in bounce-engine.js now record lastCallbackError; catches 264 -> 262 (baseline 247). Not live (no restart).
 TESTS: pass 3 fail 0 (test/paper-gate, paper-risk-characterization, positions-book)
+
+2026-11-24 23:0x IST S1 runner: T290 step: 4 silent write/read catches in orb-scanner.js now record lastIoError; catches 262 -> 258 (baseline 247 still red, other files). Not live (no restart). No new ORDER.
+TESTS: pass 5 fail 0 (test/orb-fast-alert, orb-live-loop, orb-source, orb-trap, orb-trap-zone); perf-budget catches 258 > 247 pre-existing
