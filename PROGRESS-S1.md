@@ -1604,3 +1604,5 @@ TESTS: pass 21 fail 0 (subscription-tiers, subscription-manager, subscription-pl
 
 2026-11-24 19:0x IST S1 runner: ORDER-1845 E: perf-budget writes 61->59 (= baseline) and reads 77->72 (baseline lowered 73->72, lower only) by moving ema-fast/state+report-job, master-trades (2), news match (2) onto safe-write. Catches 273 > 247 STILL OPEN: 26 over, 20 of them in files added since the baseline (google-mailbox 4, public/js/dhan-live-options 4, ai-keys 2, oneside/early915 mount+tracker 3, ...) - each needs a named catch (_noteCatch) and a look at what it swallows; not rushed. Commit d30de0edf.
 TESTS: pass 31 fail 0 (ema-fast, ema-fast-alert, paper-books, ui-paper-books, news-fixes, news, oneside)
+
+2026-11-24 19:1x S1: ORDER-1905 — restart blocked (NEED OWNER CLICK), perf-budget sites report ff4e270aa, 2 server.js reads fixed in working tree (uncommitted, foreign block). TESTS: pass 1 fail 0 (news-ai-tagger)
