@@ -1703,3 +1703,6 @@ TESTS: pass 1 fail 0 (test/agents-engine.test.js); perf-budget still red (pre-ex
 
 2026-11-24 23:1x IST S1 runner: ORDER-2310 items 1-3 done (markers 1845/1905; reports/claude-chat/outbox/SERVERJS-UNCOMMITTED-20261124.md, read-only, no restart). Item 4 (25-11 live watch) waits for the market.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 23:2x IST S1 runner: T290 DONE for catches: news-diagram.js 6 + fivepaisa.js 7 silent catches named (257 -> 244); baseline lowered 247 -> 244, perf-budget catch check now PASS. Not live (no restart). No new ORDER; ORDER-2310 item 4 waits for 25-11.
+TESTS: pass 3 fail 0 (test/perf-budget, fivepaisa, news-diagram)
