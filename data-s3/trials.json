@@ -291,6 +291,13 @@
    "rows": 18,
    "note": "E12b = same 18 sub-lanes unchanged on the 6/12-month S3 store 2025-11-24..2026-11-23 (STRATEGY-S3-E12.md E12b)",
    "at": "2026-11-24 14:17 IST"
+  },
+  {
+   "study": "S3-E16 late/side/top10",
+   "run": "e16-2026-11-24 pre-registered",
+   "rows": 7,
+   "note": "H1 11:00 LATE (1), H2 UP/DOWN (2), H3 ranks a-d (4); E16-PREREG.md cde6ea496",
+   "at": "2026-11-25 00:03 IST"
   }
  ]
 }
