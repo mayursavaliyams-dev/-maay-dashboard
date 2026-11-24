@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 19:3x IST - S1 runner: no new orders after ORDER-1905 (already answered in REPORT-S1-1915). Health OK 19:30 (paper, token valid to 25-11 18:00). Restart for f81b747eb + c19fe7594 + 16e8d6089 + 4c3494803 still NOT done: the runner denied the restart earlier (no approval surface), not retried. NEED OWNER CLICK. No code change this run.
+> TESTS: pass 0 fail 0 (no code touched; last: pass 21 fail 0 C files, pass 1 fail 0 news-ai-tagger)
+
 > 2026-11-24 18:5x IST - S1 runner: ORDER-1830 token window DONE in source (f81b747eb): dhan-auth.refreshDecision - trading day 09:00-15:40 no mint (EMERGENCY < 30 min), after 15:40 / holiday <=3 h. NOT LOADED: needs restart (not done; 25-11 08:50 task start may load it, else tomorrow's mint follows the OLD rule). Note: server _dhanTokenCheck uses ensureValid (mints only if broker refuses), the 3 h window lives in dhan-auth.current().
 > TESTS: pass 1 fail 0 (test/dhan-auth.test.js, 40 assertions incl. 7 new)
 > 2026-11-24 18:5x IST - S1 runner (ORDER-1845): D done (c19fe7594: ICICILIFE manual sector Financial Services, test now 218/218). E partly: 16e8d6089 oneside/store.js write + market-calendar.js read made safe (writes 62->61, reads 78->77); baseline NOT touched; perf-budget still red (writes 61>59, reads 77>73, from older files). Remaining read sites to validate: blast-ladder.js:207/220/257, expiry-roll.js:93/192, master-trades.js:278/352, news-diagram.js:65/78/99, server.js:15671/15673 (server.js = protected, owner). A (token window), B (re-run phase4), C (ladder re-centre) NOT started: need restart/market-closed day and more time than left.
@@ -1608,4 +1611,7 @@ TESTS: pass 31 fail 0 (ema-fast, ema-fast-alert, paper-books, ui-paper-books, ne
 2026-11-24 19:1x S1: ORDER-1905 — restart blocked (NEED OWNER CLICK), perf-budget sites report ff4e270aa, 2 server.js reads fixed in working tree (uncommitted, foreign block). TESTS: pass 1 fail 0 (news-ai-tagger)
 
 2026-11-24 19:1x IST S1 runner: rechecked ORDER-1905. Health OK (pid 6976, boot 18:24, paper, token valid to 25-11 18:00). Restart still NEED OWNER CLICK (auto-denied earlier, not retried). No S1 TODO is startable: C is in source awaiting that restart, B needs a background job, perf-budget red is accepted by the order. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 19:2x IST S1 runner: rechecked ORDER-1905, health OK. Restart (item 1) still NEED OWNER CLICK (earlier auto-deny, not retried); C awaits it; B needs a background job (not allowed in this run); perf-budget catches accepted as known red. No code touched.
 TESTS: pass 0 fail 0 (no code touched)
