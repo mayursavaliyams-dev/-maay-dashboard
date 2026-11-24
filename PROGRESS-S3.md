@@ -297,3 +297,7 @@ TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
 E12b checkpoint now 23 lines (was 16+) after a 780 s budget pass; resume works, no result file yet (~230 days remain). Detached jobs still not allowed in this run; E13/E16/E15 not started. 0 Dhan calls.
 TESTS: pass 0 fail 0 (no code touched; earlier entry stands: pass 3 fail 0 e12b-run)
 - 2026-11-24 20:0x (Claude Code, S3 unattended, hard stop 20:18): E12b resumed in foreground (--budget-sec 540): 7 new days, 34 days checkpointed of ~250 (was 16-27); E13/E16/E15 not started. Detached jobs (ORDER-1840) not used - runner prompt forbids background jobs. 0 Dhan calls. TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
+
+## 2026-11-24 20:2x — E12b passes 4-5 (foreground, runner)
+E12b checkpoint 34 -> 44 lines (~250 days to go); resume works, no result file yet. Detached jobs not used (runner forbids). E13/E16/E15 not started by this run. 0 Dhan calls, no code touched.
+TESTS: pass 0 fail 0 (no code touched; earlier entry stands: pass 3 fail 0 e12b-run)
