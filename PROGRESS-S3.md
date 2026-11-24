@@ -362,3 +362,8 @@ E12b checkpoint 165 -> 168 of 247 days (68%, night job live, log data-s3/logs/ni
 TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js, last run earlier today; no code touched)
 
 2026-11-24 23:35 S3 run: night job observed only (E12b 184/247, PID 24812 alive). No S3 section in ORDER-2310. TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 23:46 S3 run: night job observed only (E12b 204/247 = 82%, PID 24812 alive, log 23:40:48). No code touched. TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 23:55 S3 run: night job observed only (E12b 223/247 = 90% at 23:50:50, PID 24812 alive). No S3 section in newer orders; E13/E16/E15 wait for E12b (job rule). T292 row-status housekeeping deferred (TASKS.md is shared). No code touched, 0 Dhan calls.
+TESTS: pass 0 fail 0 (no code touched)
