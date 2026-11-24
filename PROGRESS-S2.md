@@ -595,3 +595,6 @@ TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-r
 
 2026-11-24 22:2x (S2 runner #11, unattended): inbox re-read; newest order 1905 (S2 = "Nothing new"), no new MAILBOX line to S2. No open S2 TODO (T285A-G REVIEW); 25-11 live checks wait for market. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
+
+2026-11-24 22:3x (S2 runner #12, unattended): inbox re-read; no order newer than 1905, no new MAILBOX line to S2 except S1 nightly plan (22:3x) giving S2 T291 = live check of LIVE EDGE tabs on real payloads after 09:30 on 25-11 (depends on T287, needs live market) -> WAITING-MARKET. No other open S2 TODO (T285A-G REVIEW). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
