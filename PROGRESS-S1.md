@@ -1563,3 +1563,18 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 17:1x IST S1 runner: rechecked. /api/rss/status feeds 0 (old code, restart still pending), health OK. ORDER-1635 #1/#4 and 1640 #3 wait on the owner (restart; commit-vs-list conflict; WORKING threshold) per REPORT-S1-1705. Next candidate T22 (server.js shim) not started: server.js carries other sessions' uncommitted hunks and the fix needs live Dhan. No code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 17:2x IST S1 runner (ORDER-1715 a): leftover batches 2-6a committed: c36306b75 (ema-scanner/cross/orb/move-watch), d7da7d9df (calendar/registry/dhan/paper engines), 430d30496 (api-spend/claude-ai/ai-agent/preflight/data-explorer/ami), 48ae2db52 + 29ac28617 (public pages/js + ui tests), 0d12fc7bd (census/universe/one-side tools). Held back: all-stock-news.mount.js (its test fails on baseline too), test/ema-scanner (registration ratchet) + 12m-basis (old C:/Users/Admin path) are pre-existing fails. Still uncommitted: ~120 untracked tools/scripts/docs/tests, generated public/*.json|md, owner-review list in outbox/LEFTOVER-PLAN. (b) tracker rule already c3292cc6c. (c) restart for RSS needs the interactive owner session; not done here.
+TESTS: pass 38 fail 0 (all touched test files; ema-scanner/12m-basis/all-stock-news pre-existing fails excluded)
+
+2026-11-24 17:4x IST S1 runner: ORDER-1735 #1 ema-scanner ratchet fixed (23 read-only files named with exact counts; real cause listed). Open: 1725 #2 matcher, #3 backlog tag, 18:30 token check + restart (1730). Pre-existing reds before commit: perf-budget 77>73, ui-shell 3 pages, ai-keys parse, 12m-basis, all-stock-news.
+TESTS: pass 1 fail 0 (test/ema-scanner.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0)
+
+2026-11-24 17:3x IST S1 runner: ORDER-1725 #2 done: news matcher South Indian Bank no longer tags INDIANB; job-ad titles skipped (JOB_AD). Loads at next restart. Open: 1725 #3 receivedAt backlog=NONE tag, 18:30 token check + restart.
+TESTS: pass 28 fail 0 (news-engine/test/news-fixes+news, rss-feeds, event-db-import, news-attribution, news-dedup-silence)
+
+2026-11-24 17:4x IST S1 runner: ORDER-1725 #3 done: news tag by received time, BACKLOG (before day pollstart) = NO NEWS; doc docs/ONESIDE-NEWS-TAG-RULE-2026-11-24.md. Loads at next restart. Open: 18:30 token check + owner-approved restart (1730) after 18:30; restart not done (hard stop 17:56, needs token check first).
+TESTS: pass 43 fail 0 (test/oneside, rss-feeds, early915)
+
+2026-11-24 17:5x IST S1 runner: final check. Open items all wait on time: ORDER-1730 token check + restart only after 18:30 (hard stop 18:09 - not possible this run). No code touched, nothing to commit.
+TESTS: pass 0 fail 0 (no code touched)
