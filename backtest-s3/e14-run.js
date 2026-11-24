@@ -19,6 +19,7 @@ const E14 = path.resolve(ROOT, (process.argv.includes('--data') ? process.argv[p
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const FROM = opt('--from', '2026-05-25'), TO = opt('--to', '2026-11-23'), RUNS = Number(opt('--runs', 1000));
+const VARIANT = opt('--variant', null);   // E15: V1|V2|V3 (default off = E14 unchanged)
 const MAX_DAYS = Number(opt('--max-days', 0)), SKIP_T7 = args.includes('--no-t7'), OUT = path.resolve(ROOT, opt('--out', 'reports/s3'));
 const MIN = 60e3, IST = 330 * MIN;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -195,7 +196,8 @@ function main() {
         arms[arm].push({ ...tr, day, s: st.symbol, expWeek, rvol: st.ev.rvol });
       }
     };
-    record('T1', selectArm(sts, null), true); record('T4', selectArm(sts, 'A5'), true); record('T5', selectArm(sts, 'A7'), true); record('T6', selectArm(sts, null), false);
+    if (VARIANT) { const { selectVariant } = require('./e15-variant'); const sv = selectVariant(sts, levels, VARIANT); record('T1', sv, true); record('T6', sv, false); }   // E15: T1 = with C1, T6 = C1 dropped
+    else { record('T1', selectArm(sts, null), true); record('T4', selectArm(sts, 'A5'), true); record('T5', selectArm(sts, 'A7'), true); record('T6', selectArm(sts, null), false); }
     /* T7 ONE-SIDE 09:30–10:00 via the live scanner path */
     if (T7ctx) {
       const SC = T7ctx.SC, ctxBy = {}, bars = {};
@@ -243,8 +245,8 @@ function main() {
     overlap: arms.T7.filter((t) => arms.T1.some((x) => x.day === t.day && x.s === t.s)).length };
   fs.mkdirSync(OUT, { recursive: true });
   const stamp = new Date(Date.now() + IST).toISOString().slice(0, 10);
-  fs.writeFileSync(path.join(OUT, `e14-early915-${stamp}.json`), JSON.stringify({ ...out, tradesSample: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.slice(0, 3)])) }, null, 1));
-  fs.writeFileSync(path.join(OUT, `e14-trades-${stamp}.json`), JSON.stringify(res));
+  fs.writeFileSync(path.join(OUT, `e14-early915-${VARIANT ? "E15-" + VARIANT + "-" + FROM + "_" + TO + "-" : ""}${stamp}.json`), JSON.stringify({ ...out, tradesSample: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.slice(0, 3)])) }, null, 1));
+  fs.writeFileSync(path.join(OUT, `e14-trades-${VARIANT ? "E15-" + VARIANT + "-" + FROM + "_" + TO + "-" : ""}${stamp}.json`), JSON.stringify(res));
   console.log(`done in ${((Date.now() - t0) / 1000).toFixed(0)}s -> ${OUT}`);
   console.log(JSON.stringify(Object.fromEntries(Object.entries(out.arms).map(([k, a]) => [k, { n: a.n, pf: a.pf && +a.pf.toFixed(3), win: a.win && +a.win.toFixed(1), verdict: a.verdict }]))));
   return out;
