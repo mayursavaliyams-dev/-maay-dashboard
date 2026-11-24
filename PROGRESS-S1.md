@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 15:2x IST - S1 runner: ORDER-1420 items 1+2 already committed (9345fd7f9); item 3 awaits one restart. No code change this run.
+> TESTS: pass 15 fail 0 (test/market-guard-holiday.test.js, test/oneside.test.js)
+
 > 2026-11-24 09:3x IST — S1 loop (hard stop 09:58, market open): Bash and PowerShell (`node --check oneside/mount.js`, compound `cd`+`tail`) auto-denied again, 8th run in a row. No test, commit, restart, push or Dhan call; no code changed. Market hours anyway = monitoring only. `oneside/mount.js` /api/oneside/report still uncommitted/unexecuted. Needs a run with node/git allowed.
 
 > 2026-11-24 06:3x IST — S1 loop (hard stop 06:58): `node --check oneside/mount.js` and compound shell commands auto-denied again (7th run in a row; only a bare `date` ran). No test, commit, restart, push or Dhan call. `oneside/mount.js` /api/oneside/report still uncommitted/unexecuted. Needs a run with node/git allowed.
@@ -1539,3 +1542,6 @@ Live bot (boot 12:33) still has old rss-feeds mount (no verify-all, OPML import 
 TESTS: pass 14 fail 0 (test/rss-feeds.test.js, test/market-guard-holiday.test.js)
 
 2026-11-24 15:0x IST S1 runner: recheck only, still blocked on one restart (rss feeds 0, sectors []); outbox REPORT-S1-20261124-1505. TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 15:1x IST S1 runner (holiday): ORDER-1410 verify PREVIEW done offline via tools/rss-verify-preview.js (scratch dir, live config untouched): VERIFIED 19 / WARN 229 / FAILED 6; enabled 44 (macro 21, NSE 1, F&O-matched 22), AMFI 0. Outbox REPORT-S1-20261124-1510. Live import still needs one restart.
+TESTS: pass 11 fail 0 (test/rss-feeds.test.js; ℹ tests 11, ℹ pass 11, ℹ fail 0)
