@@ -634,3 +634,6 @@ TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds; â„¹ tests 12, â„
 
 2026-11-25 00:1x (S2 runner, unattended): inbox re-read; newest order 2310 (S2/S3 = "No change"), no new MAILBOX line to S2. Only open S2 TODO is T291 (25-11 after 09:30, needs market) -> WAITING-MARKET; T285A-G REVIEW. Nothing buildable now. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
+
+2026-11-25 00:1x (S2 runner, unattended): new order ORDER-20261125-0010 has "S2: No change" -> marker + outbox report written. T291 still WAITING-MARKET (25-11 after 09:30). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
