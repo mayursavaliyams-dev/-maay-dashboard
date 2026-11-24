@@ -178,6 +178,11 @@ test('decideEnable (ORDER-1410): NSE always on, AMFI off without match, macro on
   assert.strictEqual(d('https://ex.com/r', 'c', V('WARN', ['STALE: 30 h'], 3)).enabled, true);
   assert.strictEqual(d('https://ex.com/r', 'c', V('WARN', ['DUPLICATES: 40 %'], 3)).enabled, false);
   assert.strictEqual(d('https://ex.com/r', 'c', V('VERIFIED', [], 0)).enabled, false);
+  // ORDER-1635 #2: non-Indian feed needs >= 2 distinct F&O symbols; Indian feed >= 1
+  assert.strictEqual(d('https://ex.com/r', 'c', { ...V('VERIFIED', [], 5), fnoSymbols: 1 }).enabled, false);
+  assert.strictEqual(d('https://ex.com/r', 'c', { ...V('VERIFIED', [], 5), fnoSymbols: 2 }).enabled, true);
+  assert.strictEqual(d('https://www.moneycontrol.in/r', 'c', { ...V('VERIFIED', [], 1), fnoSymbols: 1 }).enabled, true);
+  assert.strictEqual(d('https://ex.com/r', 'ભારત: સમાચાર', { ...V('VERIFIED', [], 1), fnoSymbols: 1 }).enabled, true);
 });
 
 test('mount: verify-all (4 parallel, 1/host) applies the enable rule to origin opml; macro feed polls as sym MARKET', async () => {
@@ -193,7 +198,8 @@ test('mount: verify-all (4 parallel, 1/host) applies the enable rule to origin o
   assert.strictEqual((await call('POST /api/rss/verify-all', { body: { origin: 'opml' } })).body.started, 2);
   for (let i = 0; i < 50 && (await call('GET /api/rss/verify-all/status')).body.running; i++) await new Promise((r) => setTimeout(r, 20));
   const st = (await call('GET /api/rss/verify-all/status')).body;
-  assert.strictEqual(st.done, 2); assert.strictEqual(st.enabled, 2);
+  assert.strictEqual(st.done, 2); assert.strictEqual(st.enabled, 1); // ORDER-1635 #2: ex.com (non-Indian) matches only 1 symbol (TITAN) -> off; macro Fed on
+  assert.strictEqual(R.feeds().find((f) => /ex\.com/.test(f.url)).enabled, false);
   const fed = R.feeds().find((f) => /federal/.test(f.url)); assert.strictEqual(fed.macro, true); assert.strictEqual(fed.category, 'macro');
   await R.poll(fed);
   const rows = fs.readFileSync(path.join(tmp, 'news', '2026-11-25.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);

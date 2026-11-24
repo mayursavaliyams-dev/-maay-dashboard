@@ -186,6 +186,7 @@ function verifyFrom(fetchRes, { now = Date.now(), matcher = null, isHoliday = nu
     const last = [...its].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 50);
     const hits = last.map((i) => ({ i, syms: matcher(i) })).filter((x) => x.syms.length);
     out.fnoMatched = hits.length;
+    out.fnoSymbols = new Set(hits.flatMap((x) => x.syms)).size;
     out.fnoExamples = hits.slice(0, 3).map((x) => ({ symbols: x.syms, title: x.i.title.slice(0, 140) }));
     if (!hits.length) warn.push('NO_FNO_MATCH: none of the latest 50 items names an F&O stock');
   }
@@ -215,6 +216,12 @@ function decideEnable(feed, v) {
   if (MACRO_HOSTS.test(host) && warnOk) return { enabled: true, macro: true, why: 'macro feed (sym MARKET)' };
   const matched = (v.fnoMatched || 0) >= 1;
   if (/(^|\.)amfiindia\.com$/i.test(host) && !matched) return { enabled: false, macro: false, why: 'AMFI (mutual-fund data) without F&O match' };
+  // ORDER-1635 #2 (owner-approved): non-Indian feeds need >= 2 distinct F&O symbols in the latest 50 items.
+  const indian = /(^|\.)in$/i.test(host) || /india/i.test(host) || /^ભારત/.test(feed.category || '');
+  if (warnOk && matched && !indian) {
+    const syms = v.fnoSymbols == null ? v.fnoMatched : v.fnoSymbols;
+    if (syms < 2) return { enabled: false, macro: false, why: `non-Indian feed: ${syms} F&O symbol (need >= 2)` };
+  }
   if (warnOk && matched) return { enabled: true, macro: false, why: `F&O match ${v.fnoMatched}` };
   return { enabled: false, macro: false, why: matched ? 'WARN beyond STALE' : 'no F&O match' };
 }
