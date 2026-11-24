@@ -1516,3 +1516,8 @@ TESTS: pass 31 fail 0 (test/ema-fast.test.js, test/oneside.test.js, test/early91
 ### 2026-11-24 14:0x IST run (S1-LOOP, unattended, hard stop 14:28)
 Market open -> no restart, no code change, 0 Dhan. Claude-chat ORDER-1355 answered (health OK pid 27440, paper, token valid to 21:00, tasks Ready); outbox REPORT-S1-20261124-1405.md. Other orders (1215/1235/1340) pending: sector-map check returned [] (holiday/0 recording), commit sorting after 15:30.
 TESTS: pass 0 fail 0 (no code touched)
+
+### 2026-11-24 14:1x IST run (S1-LOOP, runner, hard stop 14:36)
+- ORDER-1420 #1: market guard (scripts/run-session.ps1) already asks market-calendar.isHoliday; 24-11 = holiday, 25-11 = trading day now locked by test/market-guard-holiday.test.js. The "market open" wording in the 14:05 report was S1's own error, not the guard. #2: /api/continuous/sectors returns full sector map with 0 counts (oneside/mount.js, test) - NOT loaded until next planned restart. Commit 9345fd7f9.
+- ORDER-1410 step 1 (code): OPML import now starts every feed enabled:false, keeps OPML folder as `category`, origin "opml" (rss-feeds/mount.js). Commit e8c8379ea. NOT loaded (needs restart). Still TODO: per-host-throttled verify of 254, enable rule (VERIFIED/WARN-STALE + F&O match>=1, NSE always on, AMFI off, macro -> sym MARKET), 4 req/s stagger, outbox counts; then 1235 (237 News Radar verify, origin news-radar), 1340 commit sorting, 1215 leftovers.
+TESTS: pass 21 fail 0 (test/rss-feeds.test.js, test/oneside.test.js; + test/market-guard-holiday.test.js pass 3 fail 0)
