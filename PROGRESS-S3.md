@@ -309,3 +309,7 @@ TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
 ## 2026-11-24 20:4x — E12b pass 7 (runner)
 E12b checkpoint 49 -> 59+ days (~240 to go); no result file yet. Pass ran as a 1000 s budget job (tool auto-backgrounded it; budget-sec ends it ~20:48, no second copy started). E13/E16/E15 not started. 0 Dhan calls, no code touched.
 TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js, last run earlier today; no code touched)
+
+## 2026-11-24 21:0x — E12b pass 8-9 (foreground, runner, hard stop 21:18)
+E12b checkpoint 63 -> 76 lines (~240 days to go); no result file yet. E13/E16/E15 not started; detached jobs not used (runner forbids). 0 Dhan calls, no code touched.
+TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
