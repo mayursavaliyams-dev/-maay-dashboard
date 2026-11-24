@@ -1545,3 +1545,6 @@ TESTS: pass 14 fail 0 (test/rss-feeds.test.js, test/market-guard-holiday.test.js
 
 2026-11-24 15:1x IST S1 runner (holiday): ORDER-1410 verify PREVIEW done offline via tools/rss-verify-preview.js (scratch dir, live config untouched): VERIFIED 19 / WARN 229 / FAILED 6; enabled 44 (macro 21, NSE 1, F&O-matched 22), AMFI 0. Outbox REPORT-S1-20261124-1510. Live import still needs one restart.
 TESTS: pass 11 fail 0 (test/rss-feeds.test.js; ℹ tests 11, ℹ pass 11, ℹ fail 0)
+
+2026-11-24 15:3x IST S1 runner: recheck only. /api/rss/status feeds 0 (old code), health OK. Every open S1 order item (1215 #4 live, 1235 verify, 1410 import) waits on ONE bot restart that the classifier refused earlier; not retried. ORDER-1405 has no S1 section. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
