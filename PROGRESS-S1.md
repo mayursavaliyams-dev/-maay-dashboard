@@ -1452,3 +1452,7 @@ TESTS: pass 13 fail 0 (test/ema-fast.test.js: 6 + 3 state + 3 verify-queue asser
 ### 2026-11-24 12:1x IST run (S1-LOOP, RUNNER MODE, hard stop 12:27)
 STEP 3b item 4: new ema-fast/report.js (finalReconcile KEPT/CHANGED/REJECTED vs official close; summarize: per-stage counts, % kept (null until FINAL ran), p50/p90 CONFIRMED->VERIFIED, PROVISIONAL lead, old-scanner delay). Pure, not wired, market open -> no restart, 0 Dhan. Still TODO 3b: 15:35 writer job, 09:00 seed call, WS hookup, /api/ema/triggers route, 17:00 report hook (needs a non-market restart).
 TESTS: pass 1 fail 0 (node --test test/ema-fast.test.js; direct run prints 9 state + 3 verify-queue + 7 report assertions OK)
+
+### 2026-11-24 12:2x IST run (S1-LOOP, RUNNER MODE, hard stop 12:38)
+STEP 3b item 5: new ema-fast/writer.js (15:35 state writer: injected fetchCloses, rate-limited, gaps NO_DATA/TOO_SHORT/FETCH_ERROR labelled, empty result never overwrites an old state file). Pure, not wired, market open -> no restart, 0 Dhan. Still TODO 3b: 09:00 seed call + 15:35 job hookup in server.js, WS hookup, /api/ema/triggers route, 17:00 report hook (needs a non-market restart).
+TESTS: pass 1 fail 0 (test/ema-fast.test.js; writer assertions OK printed)

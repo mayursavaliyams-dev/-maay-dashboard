@@ -117,3 +117,21 @@ console.log(`ema-fast: ${pass} pass`);
   assert.strictEqual(summarize([]).keptPct, null);
   console.log('ema-fast report: 7 pass');
 }
+
+// ---- writer (STEP 3b 15:35 job) ----
+{
+  const assert = require('assert'); const os = require('os'); const fs = require('fs'); const path = require('path');
+  const { buildRows, writeState } = require('../ema-fast/writer');
+  const closes = Array.from({ length: 30 }, (_, i) => 100 + i);
+  const fetchCloses = async (sym) => (sym === 'A' ? closes : sym === 'B' ? closes.slice(0, 5) : sym === 'C' ? null : (() => { throw new Error('x'); })());
+  (async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emaw-'));
+    const r = await writeState('2026-11-25', { symbols: ['A', 'B', 'C', 'D'], fetchCloses, maxPerSec: 0, dir });
+    assert.strictEqual(r.rows, 1); assert.ok(r.saved && fs.existsSync(r.saved.file));
+    assert.deepStrictEqual(r.gaps.map((g) => g.reason), ['TOO_SHORT', 'NO_DATA', 'FETCH_ERROR']);
+    const e = await writeState('2026-11-26', { symbols: ['B'], fetchCloses, maxPerSec: 0, dir });
+    assert.strictEqual(e.saved, null); assert.ok(!fs.existsSync(path.join(dir, '2026-11-26.json')));
+    assert.deepStrictEqual((await buildRows({ symbols: [], fetchCloses })).rows, []);
+    console.log('writer assertions OK');
+  })().catch((e) => { console.error(e); process.exit(1); });
+}
