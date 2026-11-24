@@ -1,0 +1,245 @@
+'use strict';
+/* test/ui-live-edge.test.js — T283K LIVE EDGE partition (public/js/live-edge-view.js + public/live-edge.html).
+   Pure HTML builders, no browser. Run: node test/ui-live-edge.test.js
+// @test:unit @test:regression */
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const V = require('../public/js/live-edge-view.js');
+
+const PUB = path.join(__dirname, '..', 'public');
+const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
+const fx = (f) => JSON.parse(read('fixtures/live-edge/' + f));
+let n = 0;
+function ok(name, fn) { n++; try { fn(); console.log('  ok ' + n + '  ' + name); } catch (e) { console.error('FAIL', name, '\n   ', e && e.message); process.exitCode = 1; } }
+const strip = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const noJunk = (h) => !/NaN|undefined|null|\[object/.test(strip(h));
+
+const ctx = {}; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(read('js/contract-name.js'), ctx, { filename: 'contract-name.js' });
+const deps = { contractHtml: (o) => ctx.agContract.html(o) };
+const BOARD = fx('continuous-board-2026-11-23.json');
+const PAGE = read('live-edge.html');
+const T0 = 1795427100000;  // 23-11 15:15 IST, the replay's last bar
+
+ok('eight tabs in order: ONE-SIDE · OPTIONS · MOVERS · STRATEGIES · ANALYSIS · VERIFY · DAILY · EARLY 9:15 (English)', () => {
+  assert.deepStrictEqual(V.TABS.map((t) => t.label), ['ONE-SIDE', 'OPTIONS', 'MOVERS', 'STRATEGIES', 'ANALYSIS', 'VERIFY', 'DAILY', 'EARLY 9:15']);
+  assert.ok(/<html lang="en" data-ui="v2">/.test(PAGE) && /INFO_ONLY/.test(PAGE));
+  assert.ok(/\/live-edge\.html/.test(read('js/rail.js')) && /js\/rail\.js/.test(PAGE), 'listed in the rail and loads it');
+});
+
+ok('every route of API.yaml is asked first; a fixture is used only when the API does not answer, and is badged', () => {
+  ['/api/continuous/board', '/api/continuous/sectors', '/api/continuous/alerts', '/api/continuous/', '/api/edge/options?symbol=', '/api/edge/movers', '/api/edge/strategies', '/api/edge/analysis', '/api/edge/verify/stats', '/api/early915/board?day=']
+    .forEach((r) => assert.ok(PAGE.indexOf(r) >= 0, r));
+  assert.ok(/r\.status === 200 && okFn\(r\.body\)/.test(PAGE), 'API wins when it answers 200 with a usable body');
+  assert.ok(/REPLAY · recorded day/.test(V.metaHtml('replay', T0, T0)) && /SAMPLE · API\.yaml shape, not a measurement/.test(V.metaHtml('sample', T0, T0)));
+  assert.strictEqual(/REPLAY|SAMPLE/.test(V.metaHtml('api', T0, T0)), false, 'live data carries no badge');
+  ['options.json', 'movers.json', 'strategies.json', 'analysis.json', 'verify.json'].forEach((f) => assert.ok(/SAMPLE/.test(fx(f)._sample), f + ' is marked SAMPLE inside'));
+});
+
+ok('ONE-SIDE renders the recorded 23-11 board: 218 rows, active filter = RUNNING / STARTING / TIRING, RUNNING first', () => {
+  assert.strictEqual(BOARD.rows.length, 218);
+  const all = V.continuousTable(BOARD.rows, { state: 'ALL' }, deps);
+  assert.strictEqual((all.match(/<tr class="le-row/g) || []).length, 218);
+  assert.ok(noJunk(all), 'no NaN / undefined / null text');
+  const c = V.stateCounts(BOARD.rows);
+  const act = V.filterContinuous(BOARD.rows, {});
+  assert.strictEqual(act.length, (c.RUNNING || 0) + (c.STARTING || 0) + (c.TIRING || 0));
+  const sorted = V.sortContinuous(act);
+  assert.strictEqual(sorted[0].state, 'RUNNING');
+  assert.ok(sorted.findIndex((r) => r.state === 'TIRING') > sorted.findIndex((r) => r.state === 'STARTING'));
+});
+
+ok('ONE-SIDE columns in order: Stock | Score 1–10 | ± | CALL/PUT/WAIT | State | Since | Move ATR | RVOL × | Lane | NEWS | ATM contract + LTP', () => {
+  const r = BOARD.rows.find((x) => x.symbol === '360ONE');
+  const h = V.continuousRowHtml(r, deps, {}), t = strip(h);
+  const order = [...h.matchAll(/data-l="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepStrictEqual(order, ['Stock', 'Score 1–10', '±', 'Side', 'State', 'Since', 'Move ATR', 'RVOL', 'Lane', 'NEWS', 'ATM contract', '✓', 'as of']);
+  const th = V.continuousTable([r], { state: 'ALL' }, deps, []);
+  assert.ok(/<th>Stock<\/th><th class="n"[^>]*>Score 1–10<\/th><th class="n">±<\/th><th[^>]*>CALL\/PUT\/WAIT<\/th><th>State<\/th>/.test(th), 'header order');
+  assert.ok(/le-chip dn">RUNNING/.test(h), 'RUNNING down = red chip');
+  assert.ok(/data-l="Score 1–10">7\.5</.test(h) && /data-l="±"><span class="sg dn">−</.test(h));
+  assert.ok(/0 min/.test(t) && /1\.03/.test(t) && /0\.91×/.test(t));
+  assert.ok(/data-l="Side"><span class="le-chip wt">WAIT</.test(h), 'board side WAIT (INFO_ONLY) → grey WAIT');
+  assert.ok(/data-l="Lane"><span class="le-chip wt"[^>]*>watch</.test(h), 'no alert → lane "watch"');
+  assert.ok(/data-l="NEWS">—</.test(h) && /data-l="ATM contract">—</.test(h), 'no alert / option → "—"');
+  assert.ok(/Pullback 5\.9% · KER30 0\.51 · VWAP side 100% · R²30 0\.35 · sector running —/.test(h), 'kit detail fields on the stock hover');
+  assert.ok(/data-l="✓"><span class="mu" title="verified not sent">—</.test(h), 'verified not sent → "—", not ✓');
+  assert.ok(/class="le-row dn"/.test(h));
+  assert.ok(/class="le-row wait"/.test(V.continuousRowHtml({ ...r, state: 'ENDED' }, deps)), 'ENDED / IDLE rows are grey');
+  assert.ok(/le-chip up">CALL/.test(V.continuousRowHtml({ ...r, side: 'CALL', verified: true }, deps)) && !/>CALL</.test(V.continuousRowHtml({ ...r, side: 'CALL', verified: false }, deps)), 'CALL only when verified');
+  const opt = V.continuousRowHtml({ ...r, option: { name: 'AMBUJACEM 29 DEC 2026 CE 280.00', ltp: 6.1, multipleFromLow: 2.4 } }, deps);
+  assert.ok(/AMBUJACEM 29 DEC 2026 CE 280\.00/.test(strip(opt)) && /LTP 6\.10 · X 2\.40×/.test(strip(opt)) && /ag-ctr-brk/.test(opt), 'broker-format contract + LTP + ↗ Broker');
+});
+
+ok('lane, NEWS tag and "phone sent" come from /api/continuous/alerts (joined by symbol)', () => {
+  const r = BOARD.rows.find((x) => x.symbol === '360ONE');
+  const alerts = [
+    { symbol: '360ONE', lane: 'ONE-SIDE', state: 'STARTING', dir: -1, news: 'NEWS 12m: Board approves buyback (NSE)', sent: true, closeHHMM: '09:41', option: { name: '360ONE 29 DEC 2026 PE 1200.00', ltp: 21.5 } },
+    { symbol: 'OTHER', lane: 'LATE ONE-SIDE', news: 'NEWS AFTER 25m: x (y)', sent: false }
+  ];
+  const al = V.alertIndex(alerts);
+  const h = V.continuousRowHtml(r, deps, al), t = strip(h);
+  assert.ok(/le-chip up" title="Sent to the phone at 09:41">phone sent/.test(h), 'phone sent badge only on a sent alert');
+  assert.ok(/data-l="Lane"><span class="le-chip up"[^>]*>ONE-SIDE/.test(h));
+  assert.ok(/le-chip a" title="NEWS 12m: Board approves buyback \(NSE\)">BEFORE 12m/.test(h), 'NEWS before → BEFORE 12m, full title on hover');
+  assert.ok(/360ONE 29 DEC 2026 PE 1200\.00/.test(t) && /LTP 21\.50/.test(t), 'alert ATM contract + LTP when the board row has none');
+  const o = V.continuousRowHtml({ ...r, symbol: 'OTHER' }, deps, al);
+  assert.ok(/>LATE</.test(o) && />AFTER 25m</.test(o) && !/phone sent/.test(o));
+  assert.ok(/>NO NEWS</.test(V.newsChip('NO NEWS')) && V.newsChip(null) === '—');
+  const rows = BOARD.rows.filter((x) => x.state === 'RUNNING').slice(0, 12);
+  const many = rows.map((x, i) => ({ symbol: x.symbol, lane: 'ONE-SIDE', sent: i < 10 }));
+  assert.strictEqual((V.continuousTable(rows, {}, deps, many).match(/>phone sent</g) || []).length, 10, 'badge count = alerts with sent:true');
+  assert.ok(/\/api\/continuous\/alerts/.test(PAGE) && /b\.alerts \|\| \[\]/.test(PAGE), 'the replay uses its own recorded alerts, the live board the live ones');
+});
+
+ok('refresh: 5 s in market hours (09:15–15:31 IST weekdays), 60 s otherwise', () => {
+  assert.ok(/m >= 555 && m <= 931 \? 5000 : 60000/.test(PAGE));
+});
+
+ok('sector strip from /api/continuous/sectors as sent; none → says so', () => {
+  const h = V.sectorStrip([{ sector: 'Banks', runningUp: 0, runningDown: 4, total: 12 }]);
+  assert.ok(/Banks/.test(h) && /▲0/.test(h) && /▼4/.test(h));
+  assert.ok(/not served/.test(V.sectorStrip(null)) && /no row carries a sector/.test(V.sectorStrip([])));
+});
+
+ok('chart drawer: close + VWAP paths and one dashed marker per state event; < 2 bars → says how many', () => {
+  const bars = [0, 1, 2, 3].map((i) => ({ t: T0 + i * 60000, close: 100 + i, vwap: i === 1 ? null : 100.5, state: 'RUNNING' }));
+  const svg = V.timelineSvg({ symbol: 'X', bars, events: [{ state: 'STARTING', dir: 1, confirmedAtTime: T0 + 60000 }, { state: 'ENDED', dir: 1, confirmedAtTime: T0 + 180000 }] });
+  assert.ok(/<svg class="le-svg"/.test(svg) && (svg.match(/stroke-dasharray="3 3"/g) || []).length === 2);
+  assert.ok((svg.match(/<path d="M/g) || []).length === 2, 'two lines');
+  assert.ok(/M[\d. ]+M/.test(svg.match(/<path d="([^"]+)" fill="none" stroke="var\(--warn-text\)"/)[1]), 'a null VWAP breaks the line, it is not drawn at 0');
+  assert.ok(/sent 0 bar/.test(V.timelineSvg({ symbol: 'X', bars: [], events: [] })));
+  assert.ok(/\/api\/continuous\/' \+ encodeURIComponent\(sym\)/.test(PAGE));
+});
+
+ok('STALE when the data is older than 2 min; age shown; unknown asOf is not called fresh', () => {
+  assert.strictEqual(V.staleInfo(T0, T0 + 119000).stale, false);
+  assert.strictEqual(V.staleInfo(T0, T0 + 121000).stale, true);
+  assert.ok(/STALE · 3 min/.test(V.metaHtml('api', T0, T0 + 180000)));
+  assert.strictEqual(V.staleInfo(null, T0).stale, null);
+  assert.ok(/as of —/.test(V.metaHtml('api', null, T0)) && !/STALE/.test(V.metaHtml('api', null, T0)));
+  assert.ok(/as of 11-23 15:15 IST/.test(V.metaHtml('api', T0, T0)));
+});
+
+ok('OPTIONS ladder: CE | strike | PE mirrored, ATM marked, LIVE / SNAPSHOT badge, nulls "—", UNVERIFIED shown', () => {
+  const d = fx('options.json'), h = V.optionsTable(d);
+  assert.strictEqual((h.match(/<tr class="le-row/g) || []).length, 7, 'ATM ± 3');
+  assert.ok(/le-row atm/.test(h) && /1100\.00<\/b> <span class="le-chip wt">ATM/.test(h), 'ATM = strike nearest the spot 1101.5');
+  assert.ok(/>LIVE</.test(h) && />SNAPSHOT</.test(h));
+  assert.ok(/IV = ESTIMATED \(BSM\)/.test(h));
+  assert.ok(/UNVERIFIED/.test(h) && /quote older than 2 min/.test(h));
+  assert.ok(/data-l="CE LTP"><b>—</.test(h), 'null CE LTP → "—"');
+  assert.ok(noJunk(h));
+  const ce = h.indexOf('data-l="CE LTP"'), k = h.indexOf('data-l="Strike"'), pe = h.indexOf('data-l="PE LTP"');
+  assert.ok(ce < k && k < pe, 'CE left, strike centre, PE right');
+});
+
+ok('MOVERS: top 30, signed move, red / green, best option + X, nulls "—"', () => {
+  const h = V.moversTable(fx('movers.json'), deps);
+  assert.ok(/class="le-row dn"/.test(h) && /class="le-row up"/.test(h));
+  assert.ok(/−|-3\.18/.test(strip(h)) && /\+5\.8%/.test(strip(h)));
+  assert.ok(/data-l="Rel\. vol">—</.test(h) && /data-l="Best option">—</.test(h));
+  assert.ok(/APLAPOLLO 29 DEC 2026 PE 1860\.00/.test(strip(h)));
+  const many = { rows: Array.from({ length: 40 }, (_, i) => ({ rank: i + 1, symbol: 'S' + i, moveATR: 1 })) };
+  assert.strictEqual((V.moversTable(many).match(/<tr class="le-row/g) || []).length, 30);
+});
+
+ok('STRATEGIES: label chips, today / 5 d / 20 d, S3 status, why; n 0 or null → no fake PF', () => {
+  const h = V.strategiesTable(fx('strategies.json'));
+  assert.ok(/le-chip a">HOT-UNPROVEN/.test(h) && /le-chip wt">COLD/.test(h) && /le-chip wt">OFF/.test(h));
+  assert.ok(/le-chip dn">NO EDGE/.test(h) && /le-chip wt">NOT TESTED/.test(h));
+  assert.ok(/n <b>12<\/b> · win 58\.3% · PF <b>1\.40/.test(h));
+  assert.ok(/data-l="20 days"><span class="mu">n —</.test(h), 'null n → "n —"');
+  assert.ok(/data-l="Today"><span class="mu">n 0</.test(h), 'n 0 → no PF shown');
+  assert.ok(noJunk(h));
+});
+
+ok('WHEN box: time bucket from the clock; NIFTY at 10:00 / expiry week only when served; best = top PF of that matrix column (n ≥ 100)', () => {
+  const M = fx('matrix-19d.json');
+  const at = (hm) => Date.parse('2026-11-25T' + hm + ':00+05:30');
+  assert.strictEqual(V.timeBucket(at('09:45')), '09:30–10:00');
+  assert.strictEqual(V.timeBucket(at('12:10')), '12:00–13:30');
+  assert.strictEqual(V.timeBucket(at('09:20')), null);
+  assert.ok(/Time bucket — outside 09:30–15:15 IST/.test(strip(V.whenBox(at('00:30'), null, M))), 'the clock is known; outside the buckets it says so');
+  const b = V.bestOf(M.time, '09:30–10:00', 3);
+  assert.strictEqual(b[0].strategy, 'STARTING + RVOL ≥ 1.5');
+  assert.ok(b.every((x) => x.n >= 100));
+  const h = V.whenBox(at('09:45'), null, M), t = strip(h);
+  assert.ok(/Time bucket 09:30–10:00/.test(t) && /STARTING \+ RVOL ≥ 1\.5 PF 1\.73/.test(t));
+  assert.ok(/NIFTY at 10:00 — not served/.test(t) && /Expiry week — not served/.test(t), 'unknown conditions say "—", nothing guessed');
+  const h2 = strip(V.whenBox(at('11:00'), { nifty10: 'DOWN', expiryWeek: true }, M));
+  assert.ok(/NIFTY at 10:00 DOWN STARTING 09:30–10:00 PF 1\.94/.test(h2) && /Expiry week yes ORB 15-min PF 1\.88/.test(h2));
+  assert.ok(/19 days/.test(h2) && /not a gate pass/i.test(h2));
+  assert.ok(h2.indexOf('Time bucket 10:00–12:00 EMA + RVOL ≥ 1.5 PF 1.08') >= 0 && !/PF 0.d/.test(h2), 'PF ≤ 1 is never listed as best');
+  assert.ok(/none above PF 1.00/.test(V.whenBox(at('11:00'), { nifty10: 'UP' }, { time: { rows: [] }, nifty10: { rows: [] }, period: 'x', note: 'y' })));
+});
+
+ok('ANALYSIS: verified CALL / PUT first; UNVERIFIED never shows CALL / PUT; top-10 view; max 3 reasons', () => {
+  const d = fx('analysis.json');
+  const h = V.analysisTable(d, {}, deps);
+  assert.ok(h.indexOf('APLAPOLLO') < h.indexOf('POLICYBZR'));
+  assert.ok(/le-chip dn">PUT/.test(h), 'verified PUT shown');
+  const pol = h.slice(h.indexOf('POLICYBZR'));
+  assert.ok(/title="CALL hidden: row not verified">WAIT/.test(pol) && !/le-chip up">CALL/.test(h), 'UNVERIFIED CALL → WAIT');
+  assert.ok(/class="le-row wait"/.test(h), 'WAIT rows grey');
+  assert.ok(/data-l="Contract">—</.test(h) && /data-l="Mover rank">—</.test(h));
+  const many = { rows: Array.from({ length: 25 }, (_, i) => ({ symbol: 'S' + i, score: i % 10 + 1, sign: '+', side: 'WAIT', verified: true, reasons: ['a', 'b', 'c', 'd'] })) };
+  const top = V.analysisTable(many, { top: 10 });
+  assert.strictEqual((top.match(/<tr class="le-row/g) || []).length, 10);
+  assert.ok(!/· d</.test(top), 'reasons capped at 3');
+  assert.ok(noJunk(h));
+});
+
+ok('VERIFY: % verified per panel with reasons; null % → "—"; under 95% amber', () => {
+  const h = V.verifyTable(fx('verify.json'));
+  assert.ok(/ONE-SIDE/.test(h) && /97\.2%/.test(h) && /REST bar missing <b>5</.test(h));
+  assert.ok(/<span class="wn">91\.7%/.test(h));
+  assert.ok(/data-l="% verified"><span class="">—</.test(h), 'ANALYSIS pctVerified null → "—"');
+  assert.ok(!/_sample/.test(h), 'the fixture marker is not a panel');
+});
+
+ok('DAILY top-5: first 5 rows of the report section "A. Top 15" table, as written, NEWS as a chip, CALL green / PUT red', () => {
+  const md = read('fixtures/live-edge/daily-2026-11-23.md');
+  const t = V.topFromMd(md, 5);
+  assert.strictEqual(t.rows.length, 5);
+  assert.deepStrictEqual(t.rows.map((r) => r[0]), ['APLAPOLLO', 'TATASTEEL', 'HDFCBANK', 'TATAPOWER', 'TORNTPHARM']);
+  const h = V.topTable(md, 5);
+  assert.strictEqual((h.match(/<tr class="le-row/g) || []).length, 5);
+  assert.ok(/class="le-row dn"><td data-l="Stock">APLAPOLLO/.test(h) && /class="le-row up"><td data-l="Stock">TORNTPHARM/.test(h));
+  assert.ok(/<th>Stock<\/th><th>Score<\/th><th>±<\/th><th>Side<\/th>/.test(h) && /data-l="NEWS"><span class="le-chip wt">NO NEWS/.test(h));
+  assert.ok(/No top table/.test(V.topTable('# x\nno table', 5)) && /No top table/.test(V.topTable(null, 5)));
+  assert.ok(/Top 5 \(hindsight, learning only\)/.test(PAGE) && /V\.topTable\(md, 5\)/.test(PAGE));
+});
+
+ok('DAILY: the saved 23-11 report renders (headings + tables), NEWS column as tag chips, text escaped, date picker', () => {
+  const md = read('fixtures/live-edge/daily-2026-11-23.md');
+  const h = V.mdToHtml(md);
+  assert.ok(/<h2 class="le-md-h">One-Side learning report — 2026-11-23/.test(h));
+  assert.ok((h.match(/<table/g) || []).length >= 2);
+  assert.ok(/data-l="News"><span class="le-chip wt">NO</.test(h), 'NEWS tag column as a chip');
+  assert.ok(/APLAPOLLO/.test(h));
+  assert.ok(!/<script/.test(V.mdToHtml('<script>alert(1)</script>')), 'markdown text is escaped');
+  assert.ok(/type="date" id="fDate"/.test(PAGE) && /\/api\/oneside\/report\?date=/.test(PAGE));
+});
+
+ok('phone: alerts-only ONE-SIDE (ONE-SIDE + LATE ONE-SIDE lanes), ANALYSIS top 10, wide tabs hidden', () => {
+  const h = V.alertsList(BOARD.alerts, deps);
+  assert.ok(/ONE-SIDE/.test(h) && /<li class="le-al/.test(h));
+  assert.ok(/09:33/.test(strip(h)), 'close 933 → 09:33');
+  assert.strictEqual((h.match(/<li /g) || []).length, BOARD.alerts.filter((a) => a.lane === 'ONE-SIDE' || a.lane === 'LATE ONE-SIDE').length);
+  assert.ok(/No ONE-SIDE/.test(V.alertsList([{ lane: null, symbol: 'X' }])), 'rows without a phone lane are not shown');
+  assert.ok(/score 6.1 — /.test(strip(V.alertsList([{ lane: 'ONE-SIDE', symbol: 'X', state: 'STARTING', score: 6.1 }]))), 'unknown direction → "—", not ±');
+  assert.ok(/@media\(max-width:640px\)\{[\s\S]*data-tab="options"\][\s\S]*display:none/.test(PAGE));
+  assert.ok(/phone\.matches \|\| st\.top10/.test(PAGE));
+});
+
+ok('nulls → "—" in every helper; contract click opens the broker chart', () => {
+  assert.strictEqual(V.num(null), '—'); assert.strictEqual(V.pct(undefined), '—'); assert.strictEqual(V.int(NaN), '—');
+  assert.ok(/—/.test(V.verifiedCell({})));
+  assert.ok(/\.ag-ctr-brk/.test(PAGE) && /b\.click\(\)/.test(PAGE));
+  assert.ok(!/max-height\s*:\s*(?!none)/.test(PAGE), 'no capped inner scroll box');
+  assert.ok(/@media\(min-width:1920px\)\{main\{max-width:1700px\}\}/.test(PAGE));
+});
+
+console.log(`ui-live-edge: ${n} tests` + (process.exitCode ? ' — FAILED' : ' — all passed'));
