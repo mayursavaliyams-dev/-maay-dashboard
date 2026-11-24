@@ -15431,7 +15431,7 @@ try {
     contDir: _osDp.dataPath('continuous', 'CONTINUOUS_DIR'),
     levelsDir: _osDp.dataPath('early915', 'EARLY915_DIR'),
     universe: () => { const l = _osSrc.foSymbols(); return l.length ? l : _soStore.symbols(); },
-    sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
+    sectorOf: (s) => require('./oneside/sector').sectorOf(s),
     quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
     chain: _stockChain,
     trackerPaths: { configFile: require('path').join(__dirname, 'config', 'strategies.json'), contDir: _osDp.dataPath('continuous', 'CONTINUOUS_DIR'),

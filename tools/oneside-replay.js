@@ -18,6 +18,13 @@ const { Store } = require('../oneside/store');
 const ROOT = path.join(__dirname, '..');
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 
+/** same counts as OneSideScanner.sectors() (RUNNING up / down, total per sector) for the replayed end-of-day rows */
+function sectorsOf(rows) {
+  const m = new Map();
+  for (const r of rows) { if (!r || !r.sector) continue; const x = m.get(r.sector) || { sector: r.sector, runningUp: 0, runningDown: 0, total: 0 }; x.total++; if (r.state === 'RUNNING') { if (r.dir > 0) x.runningUp++; else if (r.dir < 0) x.runningDown++; } m.set(r.sector, x); }
+  return [...m.values()].sort((a, b) => (b.runningUp + b.runningDown) - (a.runningUp + a.runningDown) || (a.sector < b.sector ? -1 : 1));
+}
+
 function run(day) {
   const store = new Store(path.join(ROOT, 'data', 'oneside-store'));
   const lv = require('../safe-write').readJsonSync(path.join(ROOT, 'data', 'early915', `levels-${day}.json`), { fallback: null });
@@ -25,7 +32,7 @@ function run(day) {
   const syms = Object.keys(lv.rows).sort();
   const ctxBy = {}, bars = {};
   for (const s of syms) {
-    ctxBy[s] = SC.buildCtx({ priorSessions: store.priorSessions(s, day, 20), daily15: lv.rows[s].daily15 || null, sector: null });
+    ctxBy[s] = SC.buildCtx({ priorSessions: store.priorSessions(s, day, 20), daily15: lv.rows[s].daily15 || null, sector: require('../oneside/sector').sectorOf(s) });
     bars[s] = store.readDay(s, day) || [];
   }
   const t0 = Date.now();
@@ -47,7 +54,7 @@ function run(day) {
     top10: top,
   };
   fs.mkdirSync(path.join(ROOT, 'data', 'continuous'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'data', 'continuous', `replay-${day}.json`), JSON.stringify({ ...out, rows: a.rows }, null, 1));
+  fs.writeFileSync(path.join(ROOT, 'data', 'continuous', `replay-${day}.json`), JSON.stringify({ ...out, rows: a.rows, sectors: sectorsOf(a.rows) }, null, 1));
   return out;
 }
 
