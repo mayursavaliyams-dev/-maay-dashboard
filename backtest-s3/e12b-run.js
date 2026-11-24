@@ -74,10 +74,23 @@ function main() {
   const days = sessions.filter((d) => d >= FROM && d <= TO);
   if (!days.length || warm < 20) { console.log(`data missing: ${warm} warm-up sessions before ${FROM} (need 20), ${days.length} window sessions`); process.exitCode = 2; return; }
   const store = new Store(path.join(ROOT, 'data', 'oneside-store'));
+  // --- checkpoint/resume (ORDER-1840): one JSONL line per finished day, then one per finished lane ---
+  const CK = path.resolve(ROOT, opt('--ckpt', path.join('data-s3', 'ckpt', `e12b-${FROM}_${TO}-r${RUNS}.jsonl`)));
+  const BUDGET = Number(opt('--budget-sec', 0)) * 1000, over = () => BUDGET > 0 && Date.now() - t0 > BUDGET;
+  const ck = { day: {}, lane: {} };
+  if (fs.existsSync(CK)) for (const l of fs.readFileSync(CK, 'utf8').split(/\r?\n/)) { try { const j = JSON.parse(l); if (j.k === 'day') ck.day[j.day] = j; else if (j.k === 'lane') ck.lane[j.id] = j; } catch (_) { /* torn last line ignored */ } }
+  fs.mkdirSync(path.dirname(CK), { recursive: true });
+  const save = (o) => fs.appendFileSync(CK, JSON.stringify(o) + '\n');
   const trades = Object.fromEntries(SUB.map((s) => [s[0], []]));
   const poolBy = {}, skipped = { noBars0915: 0, noLevels: 0, gapOver20: 0, banUnknownDays: 0, banned: 0, noEntryBar: 0 };
   let newsDays = 0;
+  const mkSim = (day, atr) => { const exitT = R.istMs(day, E.FROZEN.exitMin), memo = new Map(); return (s, side, entryT) => { const k = s + side + entryT; if (!memo.has(k)) memo.set(k, E.simTrade(byDay[s][day], side, entryT, atr[s], exitT)); return memo.get(k); }; };
+  let resumed = 0, computed = 0;
   for (const day of days) {
+    if (ck.day[day]) { const c = ck.day[day]; resumed++; if (c.hasNews) newsDays++; for (const k of Object.keys(c.skip)) skipped[k] += c.skip[k]; for (const id of Object.keys(c.trades)) trades[id].push(...c.trades[id]); poolBy[day] = { pool: c.pool, sim: mkSim(day, c.atr) }; continue; }
+    if (over()) { console.log(`budget reached after ${computed} new days (${resumed} resumed); checkpoint ${CK}`); process.exitCode = 3; return; }
+    computed++;
+    const sk0 = { ...skipped }, tr0 = Object.fromEntries(SUB.map((x) => [x[0], trades[x[0]].length]));
     const ban = banFor(day); if (!ban) skipped.banUnknownDays++;
     const prior = sessions.filter((d) => d < day).slice(-21);
     const levels = {}, todayBars = {};
@@ -98,8 +111,8 @@ function main() {
     }
     const news = store.readNews(day) || [], hasNews = news.length > 0; if (hasNews) newsDays++;
     const { events } = SC.replayDay(day, ctxBy, bars);
-    const memo = new Map(), pool = Object.keys(ctxBy).filter((s) => isNum(levels[s].atr14));
-    poolBy[day] = { pool, sim: (s, side, entryT) => { const k = s + side + entryT; if (!memo.has(k)) memo.set(k, E.simTrade(todayBars[s], side, entryT, levels[s].atr14, exitT)); return memo.get(k); } };
+    const pool = Object.keys(ctxBy).filter((s) => isNum(levels[s].atr14)), atr = {}; for (const s of pool) atr[s] = levels[s].atr14;
+    poolBy[day] = { pool, sim: mkSim(day, atr) };
     for (const [id, , lane, pred, newsKind, rank] of SUB) {
       let evs = events.filter((e) => (pred ? pred(e, K.istHHMM(e.closeT)) : e.lane === lane)).sort((a, b) => a.closeT - b.closeT);
       const seen = new Set(); evs = evs.filter((e) => (seen.has(e.symbol) ? false : (seen.add(e.symbol), true)));
@@ -117,10 +130,14 @@ function main() {
         trades[id].push({ ...tr, day, s: e.symbol, entryT: e.closeT });
       }
     }
+    save({ k: 'day', day, hasNews, pool, atr, skip: Object.fromEntries(Object.keys(skipped).map((k) => [k, skipped[k] - sk0[k]])), trades: Object.fromEntries(SUB.map((x) => [x[0], trades[x[0]].slice(tr0[x[0]])])) });
     if (days.indexOf(day) % 20 === 0) console.log(`  ${day}: stocks ${Object.keys(levels).length} E12-15 trades ${trades['E12-15'].length}`);
   }
-  const rng = E.mulberry32(FROZEN.seed), g = E.FROZEN.gate, result = [];
-  for (const [id, def] of SUB.map((s) => [s[0], s[1]])) {
+  const g = E.FROZEN.gate, result = [];
+  for (const [li, [id, def]] of SUB.map((s, i) => [i, [s[0], s[1]]])) {
+    if (ck.lane[id]) { result.push(ck.lane[id].row); continue; }
+    if (over()) { console.log(`budget reached before lane ${id}; checkpoint ${CK}`); process.exitCode = 3; return; }
+    const rng = E.mulberry32(FROZEN.seed + li); // per-lane stream so a lane can resume alone
     const ts = trades[id], st = E.stats(ts), pfs = [];
     for (let r = 0; r < RUNS && ts.length; r++) {
       const net = [];
@@ -132,11 +149,12 @@ function main() {
     }
     const p95 = pctile(pfs, 0.95), beats = p95 !== null && st.pf !== null && st.pf > p95;
     const fails = ts.length ? [st.n < g.n && 'n<100', !(st.pf >= g.pf) && 'PF<1.3', !beats && 'not>random p95', !(st.monthsPos >= g.monthsPos) && 'months<70%'].filter(Boolean) : ['NO TRADES'];
-    result.push({ id, def, ...st, randomP95: p95, gateFails: fails, verdict: !ts.length ? 'NO TRADES' : fails.length ? 'NO EDGE' : 'PROMISING' });
+    const row = { id, def, ...st, randomP95: p95, gateFails: fails, verdict: !ts.length ? 'NO TRADES' : fails.length ? 'NO EDGE' : 'PROMISING' };
+    result.push(row); save({ k: 'lane', id, row });
   }
   const out = { study: 'S3-E12b oneside+news (6/12-month)', frozen: 'backtest-s3/STRATEGY-S3-E12.md (E12b)', createdAt: new Date().toISOString(), FROZEN,
     window: { from: days[0], to: days[days.length - 1], sessions: days.length, warmupSessions: warm, newsDays, newsUnknownDays: days.length - newsDays }, stocks: syms.length, skipped, result,
-    caveats: ['survivorship: current F&O list', 'underlying only; option columns not run', 'news only on days recorded since 2026-11-13'], elapsedSec: Math.round((Date.now() - t0) / 1000) };
+    caveats: ['survivorship: current F&O list', 'underlying only; option columns not run', 'news only on days recorded since 2026-11-13'], elapsedSec: Math.round((Date.now() - t0) / 1000), resumedDays: resumed, computedDays: computed, rngNote: 'per-lane stream seed=1412+laneIndex (checkpoint/resume; no earlier E12b result existed)' };
   fs.mkdirSync(OUT, { recursive: true });
   const f = path.join(OUT, 'E12b-result.json'); fs.writeFileSync(f, JSON.stringify(out, null, 1));
   console.log('wrote', f, JSON.stringify(result.map((r) => [r.id, r.n, r.pf, r.randomP95, r.verdict])));
