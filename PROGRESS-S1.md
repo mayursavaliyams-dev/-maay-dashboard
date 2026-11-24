@@ -1627,3 +1627,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-24 20:0x IST S1 runner: rechecked. Health OK (uptime 5741 s, paper, token valid to 25-11 18:00). Restart (ORDER-1835/1905) still NEED OWNER CLICK - earlier runner attempt was auto-denied, not retried. No S1 order section is doable without it (C/B/perf sites done or waiting). No code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 20:1x IST S1 runner: health OK, restart (ORDER-1905) still NEED OWNER CLICK, not retried. Did perf-budget catches: 3 silent catches in own files (early915/mount, oneside/mount, oneside/tracker) now named/recorded; catches 273 -> 270 (baseline 247 still over; remaining sites in other files, need a look each). Not live (no restart).
+TESTS: pass 32 fail 0 (test/oneside, early915)

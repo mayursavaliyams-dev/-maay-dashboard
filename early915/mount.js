@@ -323,7 +323,7 @@ module.exports = function mountEarly915(app, deps = {}) {
     app.get('/api/early915/board', (req, res) => {
       const day = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.day || '')) ? String(req.query.day) : S.day;
       if (S.engine && day === S.day) return res.json({ ok: true, day, live: true, finalized: S.engine.finalized, finalAt: S.finalAt, rows: S.engine.rows() });
-      try { const b = sw.readJsonSync(boardFile(day), { fallback: null }); if (b) return res.json({ ok: true, live: false, ...b }); } catch (_) { /* none */ }
+      try { const b = sw.readJsonSync(boardFile(day), { fallback: null }); if (b) return res.json({ ok: true, live: false, ...b }); } catch (e) { S.error = `board-read: ${e.message}`; }
       res.status(404).json({ ok: false, day, error: 'no EARLY 9:15 board for this day' });
     });
   }

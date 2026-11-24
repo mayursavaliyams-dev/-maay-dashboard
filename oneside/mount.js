@@ -315,7 +315,7 @@ module.exports = function mountOneSide(app, deps = {}) {
           if (!have.has(sec)) { list.push({ sector: sec, runningUp: 0, runningDown: 0, total: 0 }); have.add(sec); }
         }
         list = list.slice().sort((a, b) => (b.runningUp + b.runningDown) - (a.runningUp + a.runningDown) || (a.sector < b.sector ? -1 : 1));
-      } catch (_) { /* keep scanner list */ }
+      } catch (e) { S.error = `sectors: ${e.message}`; /* keep scanner list */ }
       res.json(list);
     });
     app.get('/api/continuous/status', (_req, res) => res.json({ ok: true, infoOnly: true, kitVersion: K.VERSION, day: S.day, lastTick: S.lastTick,

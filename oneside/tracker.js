@@ -36,7 +36,7 @@ function readJsonl(f) {
   let txt;
   try { txt = fs.readFileSync(f, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
   const out = [];
-  for (const l of txt.split('\n')) { if (!l.trim()) continue; try { out.push(JSON.parse(l)); } catch (_) { /* a torn last line is skipped, counted by the caller as missing */ } }
+  for (const l of txt.split('\n')) { if (!l.trim()) continue; try { out.push(JSON.parse(l)); } catch (e) { out.tornLines = (out.tornLines || 0) + 1; /* torn last line skipped, counted */ } }
   return out;
 }
 
