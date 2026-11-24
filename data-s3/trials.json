@@ -249,6 +249,20 @@
    "rows": 1,
    "note": "STARTING+RVOL>=1.5 or RUNNING",
    "at": "2026-11-24 00:05 IST"
+  },
+  {
+   "study": "S3-E12 oneside+news",
+   "run": "e12-2026-11-24 pre-registered",
+   "rows": 18,
+   "note": "18 sub-lanes frozen in STRATEGY-S3-E12.md (news BEFORE/AFTER/NONE, hours, TOP10 vs ALL)",
+   "at": "2026-11-24 11:56 IST"
+  },
+  {
+   "study": "S3-E13 strategy matrix",
+   "run": "prereg-2026-11-24",
+   "rows": 13,
+   "note": "13 fixed kit strategies registered before run (STRATEGY-S3-E13.md)",
+   "at": "2026-11-24 12:08 IST"
   }
  ]
 }
