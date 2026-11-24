@@ -79,7 +79,10 @@ function buildMatcher({ dir = CFG, extraAliases = null } = {}) {   // extraAlias
     const t = norm(item && item.title);
     return t.length > 0 && nameSet.has(t);
   }
-  return { match, isNameOnly, symbols: list };
+  // job advertisements ("Indian Bank recruitment 2026", "walk-in", "vacancy") are not company news
+  const JOB_AD = /\b(recruitment|vacanc(y|ies)|hiring|walk-?\s?in|jobs?|apply online|admit card|sarkari)\b/i;
+  function isJobAd(item) { return JOB_AD.test(String((item && item.title) || '')); }
+  return { match, isNameOnly, isJobAd, symbols: list };
 }
 
 module.exports = { buildMatcher, readCsv };
