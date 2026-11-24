@@ -147,6 +147,8 @@ function Invoke-LocalSummary([string]$why) {
   return $false
 }
 
+$marketNote = ''; $runDir = $repo
+$runnerNote = $(if ($env:EF5X_RUNNER -eq '1') { ' RUNNER MODE: when no TODO of yours is ready, take the next not-done step for your session (S1 backend, S2 UI, S3 backtest) from vendor/oneside-kit/MASTER-PROMPT.md and record it as a TODO (MAILBOX to S1 if you do not own TASKS.md), then work on it. Only when nothing at all can be done, end your reply with the exact line RUNNER: NO TODO' } else { '' })
 # ---- market guard (owner 2026-11-24 "run all night"): no LOOP run 09:00-15:40 IST on an NSE trading day ----
 # Fixed jobs are not affected. A weekday NSE holiday (config/market-holidays.json via market-calendar.js) runs all day.
 if (-not $isFixed -and -not $isSim) {
@@ -156,7 +158,23 @@ if (-not $isFixed -and -not $isSim) {
   if ($wdG -ge 1 -and $wdG -le 5 -and $hmG -ge 900 -and $hmG -lt 1540) {
     $holG = $false
     try { & node -e "process.exit(require('./market-calendar').isHoliday(process.argv[1]) ? 0 : 3)" $nowG.ToString('yyyy-MM-dd') | Out-Null; $holG = ($LASTEXITCODE -eq 0) } catch { $holG = $false }
-    if (-not $holG) { Exit-Skip 'market-guard' ('skip: market guard 09:00-15:40 on an NSE trading day ({0})' -f $nowG.ToString('yyyy-MM-dd HH:mm')) }
+    if (-not $holG) {
+      # RUNNER MODE (tools/loop-runner.ps1 sets EF5X_RUNNER=1; Claude chat 24-11 10:45): S1 stays blocked, S3 may run
+      # backtest/offline work, S2 may run only inside its own git worktree on branch s2-market (no merge, no restart).
+      # The 30-min scheduled loops (no EF5X_RUNNER) keep the full block.
+      if ($env:EF5X_RUNNER -eq '1' -and $Session -eq 'S3') {
+        $marketNote = ' MARKET OPEN (NSE trading day 09:00-15:40): backtest / offline work only - no server.js or config change, no bot restart, no live Dhan calls outside the S3 budget.'
+      } elseif ($env:EF5X_RUNNER -eq '1' -and $Session -eq 'S2') {
+        $wt = Join-Path (Split-Path -Parent $repo) 'Expiry-Friday-5x.worktreess2-market'
+        if (-not (Test-Path -LiteralPath (Join-Path $wt '.git'))) {
+          & git -C $repo show-ref --verify --quiet refs/heads/s2-market
+          if ($LASTEXITCODE -eq 0) { & git -C $repo worktree add $wt s2-market | Out-Null } else { & git -C $repo worktree add -b s2-market $wt HEAD | Out-Null }
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $wt '.git'))) { Exit-Skip 'market-guard' ('skip: S2 market-hours worktree {0} could not be created' -f $wt) }
+        $runDir = $wt
+        $marketNote = (' MARKET OPEN (NSE trading day 09:00-15:40): you are in the git worktree {0} on branch s2-market. Edit and commit ONLY there; no merge, no push, no bot restart; do not touch files under {1}. The prompt file is {2}.' -f $wt, $repo, (Join-Path $repo $promptRel))
+      } else { Exit-Skip 'market-guard' ('skip: market guard 09:00-15:40 on an NSE trading day ({0})' -f $nowG.ToString('yyyy-MM-dd HH:mm')) }
+    }
   }
 }
 
@@ -295,7 +313,7 @@ try {
   while (Test-Path -LiteralPath $runLog) { $runLog = Join-Path $logDir ('{0}-{1}-{2}.log' -f $Session, $stamp, $n); $n++ }
   $rec.log = Split-Path -Leaf $runLog
 
-  $promptText = ('Read {0} and follow it exactly.{1}{2}{3}' -f $promptRel, $stopNote, $shortNote, $unattended)
+  $promptText = ('Read {0} and follow it exactly.{1}{2}{3}{4}{5}' -f $promptRel, $stopNote, $shortNote, $unattended, $marketNote, $runnerNote)
 
   # ---- the command ----
   if ($WhatIfCommand) {
@@ -348,7 +366,7 @@ try {
 
   # /s /c "..." strips only the outer quotes; stdin from NUL so -p never waits for input
   $cmdArgs = '/d /s /c " {0} < NUL >> "{1}" 2>&1 "' -f $inner, $runLog
-  $p = Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdArgs -WorkingDirectory $repo -NoNewWindow -PassThru
+  $p = Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdArgs -WorkingDirectory $runDir -NoNewWindow -PassThru
   $null = $p.Handle   # cache the handle so ExitCode is readable after exit
   $ms = [int][Math]::Max(1000 * $WaitScale, [Math]::Ceiling($capMin * 60 * 1000 * $WaitScale))
   if (-not $p.WaitForExit($ms)) {
