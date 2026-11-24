@@ -373,3 +373,7 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 00:2x S3 run: night job observed only (runner prompt forbids detached jobs; night-1840 job alive: node PID 8164 since 00:03:51). E12b FINISHED earlier; E13 already DONE (13/13 NO EDGE); E16 running (17/247 days at last log line 00:13). E15 not started. Not restarted/touched. Open ORDER S3 sections (1840/1845) are the night queue = already running. 0 Dhan calls, no code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+## 2026-11-25 00:3x — runner pass (S3)
+Night job log advancing (E16 36/247 at 00:23:54; E12b done 247/247). Not touched (NIGHT JOB RULE). Wrote reports/s3/E12b-result.md (Gujarati table): 15 NO EDGE, 2 NO TRADES, 1 PROMISING (E12-05 n=362 PF 1.31, multiple-testing caution). TRIALS.md total 1204 (E16 prereg).
+TESTS: pass 0 fail 0 (no code changed; docs/reports only)
