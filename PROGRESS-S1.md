@@ -1697,3 +1697,9 @@ TESTS: pass 3 fail 0 (test/paper-gate, paper-risk-characterization, positions-bo
 
 2026-11-24 23:0x IST S1 runner: T290 step: 4 silent write/read catches in orb-scanner.js now record lastIoError; catches 262 -> 258 (baseline 247 still red, other files). Not live (no restart). No new ORDER.
 TESTS: pass 5 fail 0 (test/orb-fast-alert, orb-live-loop, orb-source, orb-trap, orb-trap-zone); perf-budget catches 258 > 247 pre-existing
+
+2026-11-24 23:1x IST S1 runner: T290 step: 1 silent onLearn catch in agents-engine.js now records lastLearnError. No new ORDER (newest 1905); health OK, paper. Not live (no restart).
+TESTS: pass 1 fail 0 (test/agents-engine.test.js); perf-budget still red (pre-existing, other files)
+
+2026-11-24 23:1x IST S1 runner: ORDER-2310 items 1-3 done (markers 1845/1905; reports/claude-chat/outbox/SERVERJS-UNCOMMITTED-20261124.md, read-only, no restart). Item 4 (25-11 live watch) waits for the market.
+TESTS: pass 0 fail 0 (no code touched)
