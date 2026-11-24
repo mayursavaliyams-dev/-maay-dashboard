@@ -29,6 +29,7 @@ async function main() {
   const cn = require('../contract-name');
   const INDEX = require('../dhan-connector').INDEX;
   const cfg = { ...require('../safe-write').readJsonSync(path.join(ROOT, 'config', 'subscriptions.json'), { fallback: null }), dryRun: false, killSwitch: false, enabled: true };
+  if (arg('--recenter') !== undefined) cfg.recenterMin = Number(arg('--recenter'));   // 0 = old immediate re-centre, default 5 min
   const store = new Store(path.join(ROOT, 'data', 'oneside-store'));
   /* stock minute closes */
   const px = new Map();   // ltpKey → Map(minute → close)

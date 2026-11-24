@@ -54,6 +54,7 @@ class SubscriptionManager {
     this.emitFn = o.emitFn || ((c) => { try { const E = require('./alerts-engine.mount.js').peek(); return E ? E.emit(c, this.now()) : null; } catch (e) { this._err('alert emit', e); return null; } });
     this.logDir = o.logDir || dataDir('subscriptions', 'SUBSCRIPTIONS_DIR');
     this.log = o.log || console;
+    this.anchors = new Map();       // stock → { ltp, at } the price its ladder was last centred on
     this.lastLtp = new Map();       // underlying → ltp at its last plan
     this.beyondSince = new Map();   // ws-bars key → ms first seen outside the band
     this.missingSince = new Map();  // feed key → ms first seen required-but-unsubscribed
@@ -115,13 +116,15 @@ class SubscriptionManager {
   }
 
   /** the required set for one underlying at ±n: Map feedKey → contract */
-  band(u, ltp, n, day) {
+  band(u, ltp, n, day, liveLtp = null) {
     const out = new Map(); const bands = [];
     for (const exp of this.expiriesFor(u, day)) {
       const { cs, ks } = this._cached(`${day}|cs|${u.symbol}|${exp}`, () => { const cs0 = this.cn.contractsOf(u.symbol, exp).filter((x) => x.exchange === u.exch); return { cs: cs0, ks: [...new Set(cs0.map((x) => x.strike))].sort((a, b) => a - b) }; });
       if (!ks.length) continue;
       let i = 0; for (let j = 1; j < ks.length; j++) if (Math.abs(ks[j] - ltp) < Math.abs(ks[i] - ltp)) i = j;
-      const lo = Math.max(0, i - n), hi = Math.min(ks.length - 1, i + n);
+      let lo = Math.max(0, i - n), hi = Math.min(ks.length - 1, i + n);
+      /* RE-CENTRE RULE (ORDER-1845 C): the band stays on the anchored price; the live ATM±1 (T0/T1) is always added */
+      if (isNum(liveLtp) && liveLtp !== ltp) { let j = 0; for (let q = 1; q < ks.length; q++) if (Math.abs(ks[q] - liveLtp) < Math.abs(ks[j] - liveLtp)) j = q; lo = Math.min(lo, Math.max(0, j - 1)); hi = Math.max(hi, Math.min(ks.length - 1, j + 1)); }
       bands.push({ expiry: exp, atm: ks[i], strikes: ks, lo: ks[lo], hi: ks[hi], loIdx: lo, hiIdx: hi });
       const want = new Set(ks.slice(lo, hi + 1));
       for (const x of cs) {
@@ -149,10 +152,18 @@ class SubscriptionManager {
     for (const u of us) {
       const ltp = this.ltpOf(feed, u);
       const tier = u.kind === 'INDEX' ? TIER.INDEX : results && results.has(u.symbol) ? TIER.RESULTS : a8.has(u.symbol) ? TIER.A8 : prio.has(u.symbol) ? TIER.PRIO : TIER.STOCK;
-      per.push({ u, ltp, tier, n: u.kind === 'INDEX' ? c.indexStrikesEachSide : c.stockStrikesEachSide });
+      /* anchor: re-centre a stock ladder at most once per recenterMin (default 5) minutes; indices follow live */
+      let anchorLtp = ltp; const rm = isNum(c.recenterMin) ? c.recenterMin : 5;
+      if (ltp !== null && u.kind !== 'INDEX' && rm > 0) {
+        const an = this.anchors.get(u.symbol);
+        if (an && t - an.at < rm * 60e3 && t >= an.at) anchorLtp = an.ltp;
+        else if (!preview) this.anchors.set(u.symbol, { ltp, at: t });
+      }
+      per.push({ u, ltp, anchorLtp, tier, n: u.kind === 'INDEX' ? c.indexStrikesEachSide : c.stockStrikesEachSide });
     }
     const managed = new Set(us.map((x) => x.symbol));
-    const build = () => { const req = new Map(); const bands = new Map(); for (const p of per) { if (p.ltp === null) continue; const b = this.band(p.u, p.ltp, p.n, day); bands.set(p.u.symbol, b.bands); for (const [k, v] of b.set) req.set(k, { ...v, tier: p.tier }); } return { req, bands }; };
+    let useLive = false;
+    const build = () => { const req = new Map(); const bands = new Map(); for (const p of per) { if (p.ltp === null) continue; const b = useLive ? this.band(p.u, p.ltp, p.n, day) : this.band(p.u, p.anchorLtp, p.n, day, p.ltp); bands.set(p.u.symbol, b.bands); for (const [k, v] of b.set) req.set(k, { ...v, tier: p.tier }); } return { req, bands }; };
     /* ids other modules want (not ws-bars options of a managed underlying) — they share the connection */
     const wanted = feed && feed.wanted ? feed.wanted : new Map();
     const ownKeys = new Set();
@@ -162,6 +173,7 @@ class SubscriptionManager {
     const conns = c.allowExtraConnections ? c.maxConnections : 1;
     const budget = perConn * conns - other;
     let { req, bands } = build();
+    if (req.size > budget && per.some((p) => p.anchorLtp !== p.ltp)) { useLive = true; ({ req, bands } = build()); }   // pressure: the live centre wins (T1 never starved)
     const trims = [];
     for (const tier of [TIER.STOCK, TIER.PRIO, TIER.A8, TIER.RESULTS]) {
       for (const n of [2, 1]) {

@@ -74,3 +74,17 @@ test('T0 ids of other modules are never dropped; adds go ATM-first', () => {
   run(w);
   for (let i = 0; i < 22; i++) assert.ok(w.wanted.has(`T0:${i}`));
 });
+
+test('re-centre rule: ladder re-centres at most once per 5 min; live ATM±1 (T1) always streamed; no pressure', () => {
+  const w = world({ budgetIds: 4500 });
+  run(w);
+  assert.deepStrictEqual(w.strikes('AAA'), [170, 180, 190, 200, 210, 220, 230]);
+  w.last.set('NSE_EQ:100', { last_price: 240 }); w.step(60e3);
+  run(w);
+  const s1 = w.strikes('AAA');
+  assert.ok(s1.includes(170) && s1.includes(230), 'anchored band kept inside 5 min');
+  assert.ok(s1.includes(230) && s1.includes(240) && s1.includes(250), 'live ATM±1 added');
+  assert.ok(!s1.includes(260) && !s1.includes(270), 'no full re-centre yet');
+  w.step(5 * 60e3); run(w);
+  assert.deepStrictEqual(w.strikes('AAA').filter((k) => k >= 210), [210, 220, 230, 240, 250, 260, 270], 'after 5 min the ladder re-centres on 240');
+});
