@@ -148,7 +148,7 @@ function Invoke-LocalSummary([string]$why) {
 }
 
 $marketNote = ''; $runDir = $repo
-$runnerNote = $(if ($env:EF5X_RUNNER -eq '1') { ' RUNNER MODE: when no TODO of yours is ready, take the next not-done step for your session (S1 backend, S2 UI, S3 backtest) from vendor/oneside-kit/MASTER-PROMPT.md and record it as a TODO (MAILBOX to S1 if you do not own TASKS.md), then work on it. Only when nothing at all can be done, end your reply with the exact line RUNNER: NO TODO' } else { '' })
+$runnerNote = $(if ($env:EF5X_RUNNER -eq '1') { ' RUNNER MODE (non-stop runner, the queue is never empty): pick in order (1) owner answers / MAILBOX requests to you, (2) your highest-priority open TODO of ANY priority (P1, P2 or P3) whose dependencies are met, (3) the next not-done step for your session (S1 backend, S2 UI, S3 backtest) in vendor/oneside-kit/MASTER-PROMPT.md - record it as a TODO (MAILBOX to S1 if you do not own TASKS.md). Start it and make real progress (small steps, tests, commit). A P2/P3 TODO is NOT a reason to stop. Only when every item is blocked or waiting on the market/owner/another session, put the exact line RUNNER: NO TODO on its own as the last line of your reply.' } else { '' })
 # ---- market guard (owner 2026-11-24 "run all night"): no LOOP run 09:00-15:40 IST on an NSE trading day ----
 # Fixed jobs are not affected. A weekday NSE holiday (config/market-holidays.json via market-calendar.js) runs all day.
 if (-not $isFixed -and -not $isSim) {

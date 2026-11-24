@@ -101,7 +101,7 @@ function Get-WaitSec($r) {
   if ($r.skippedReason -eq 'lock') { return 120 }
   if ($r.log) {
     $lf = Join-Path $LogDir $r.log
-    if ((Test-Path $lf) -and (Select-String -Path $lf -Pattern 'RUNNER: NO TODO' -SimpleMatch -Quiet)) { return 600 }
+    if ((Test-Path $lf) -and (Select-String -Path $lf -Pattern '^\s*RUNNER: NO TODO\s*$' -Quiet)) { return 600 }   # whole line only: the prompt echo in the log also holds the phrase
   }
   return $GapSec
 }
