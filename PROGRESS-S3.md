@@ -288,3 +288,7 @@ then `node backtest-s3/e8-oneside.js` with S3_DROP_MOCK=1 = the 12-year verdict 
 - Real run (runs 1000): 5/~250 days done in one 450 s pass (load ~3 min, ~1 min/day) → ~4 h of foreground passes remain; day loop is the bottleneck (levels concat of 21 sessions of 1m bars per stock/day).
 - DEVIATION: ORDER-1840 asks for detached Start-Process jobs; this unattended run forbids background jobs → foreground only. E13/E16/E15 not started.
 - TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
+
+## 2026-11-24 19:2x — E12b pass 2 (foreground, runner)
+E12b checkpoint 5 -> 16 days of ~250 (11 new days in 840 s budget, 5 resumed); resume works. Detached jobs still not started (runner forbids background jobs). Next pass continues from data-s3/ckpt.
+TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
