@@ -1531,3 +1531,5 @@ TESTS (after verify-all mock test): pass 11 fail 0 (test/rss-feeds.test.js; ℹ 
 
 2026-11-24 14:4x IST S1 (runner, hard stop 15:00): market-open window; restart for sectors/OPML/verify-all still not allowed/possible (classifier denial 14:3x, not retried; health OK, /api/rss/feeds still [] = old code). Done: TASKS.md committed alone (0a106be04, scan hits were only words like token/key in task text). ORDER-1340 #2 sorting of the other ~426 uncommitted files (Codex/S2/S3/shared) NOT done - needs per-owner review, too large for this run. Next: restart after 15:30 -> OPML import -> verify-all -> outbox counts.
 TESTS: pass 0 fail 0 (no code touched; rss-feeds 11/11 and oneside 22/22 from earlier run)
+
+2026-11-24 14:5x IST S1: ORDER-1420 #1 confirmed done (guard uses isHoliday; test 24-11 holiday/25-11 trading). Outbox REPORT-S1-20261124-1450. Still blocked on one bot restart (OPML import/verify-all/sectors). TESTS: pass 14 fail 0 (test/market-guard-holiday.test.js, test/rss-feeds.test.js)
