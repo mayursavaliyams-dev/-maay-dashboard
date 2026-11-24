@@ -535,3 +535,6 @@ TESTS: pass 13 fail 0 (carried from 1850 run: stock-weekly*, ui-shell, ui-tokens
 
 2026-11-24 19:5x (S2 runner, unattended): orders 1845/1905 S2 = "Nothing new" -> .S2.done markers written. OPML feeds now present in /api/rss/feeds (S1 import done); the Add/Verify/row-click check on a real feed stays pending (Verify/Add change state - not clicked unattended; do it in a supervised run). 25-11 live checks wait for the market. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (carried, no code changed: ui-live-edge, ui-early915, ui-rss-feeds)
+
+2026-11-24 19:5x (S2 runner, unattended): inbox re-read; no new S2 order (1845/1850/1905 S2 handled, older orders answered earlier), no S2 TODO/MAILBOX. T285A-G stay REVIEW; 25-11 live checks + 1850 step 3 wait for the market / 18:30 run. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (ui-live-edge, ui-early915, ui-rss-feeds)
