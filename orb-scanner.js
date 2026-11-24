@@ -36,6 +36,7 @@
 
 const fs = require('fs');
 const path = require('path');
+let lastIoError = null; // last swallowed cache/settings I/O error (kept for diagnosis, never thrown)
 const MC_ = (() => { try { return require('./market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 const IST = 5.5 * 3600e3;
@@ -250,7 +251,7 @@ module.exports = function mountOrbScanner(app, deps) {
       catch (e) { S.failed.set(s, `prev-day candles: ${e.message}`); }
     }
     S.prevLoaded = Object.keys(out).length;
-    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(cache, JSON.stringify({ prevDay: S.prevDay, candles: out })); } catch (_) {}
+    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(cache, JSON.stringify({ prevDay: S.prevDay, candles: out })); } catch (e) { lastIoError = { at: Date.now(), where: 'candle-cache', msg: e.message }; }
   }
   /* today's exact 3-min candles for one stock (replaces the sampled ones) */
   async function exact(x, day) {
@@ -351,7 +352,7 @@ module.exports = function mountOrbScanner(app, deps) {
   /* ── settings (inputs) ── */
   const DEF = { capital: 100000, slPct: 30, tgtPct: 60, strike: 'ATM', nextExpiryIfDaysLeft: 2, maxSpreadPct: 3, minVolContracts: 500 };
   let SET = Object.assign({}, DEF);
-  try { Object.assign(SET, JSON.parse(fs.readFileSync(file('settings.json'), 'utf8'))); } catch (_) {}
+  try { Object.assign(SET, JSON.parse(fs.readFileSync(file('settings.json'), 'utf8'))); } catch (e) { lastIoError = { at: Date.now(), where: 'settings', msg: e.message }; }
 
   /* ── option for a signal: strike, expiry, premium, liquidity, rupee amounts ── */
   const contractsCache = new Map();
@@ -1017,7 +1018,7 @@ module.exports = function mountOrbScanner(app, deps) {
       try { out[s] = to3m(await candles1m(k, day)).map((c) => [c.t, c.o, c.h, c.l, c.c, c.v]); } catch (_) {}
       if (ST.progress) ST.progress.calls++;
     }
-    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); } catch (_) {}
+    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); } catch (e) { lastIoError = { at: Date.now(), where: 'day-cache', msg: e.message }; }
     return out;
   }
   function tradingDaysBack(n) {
@@ -1127,7 +1128,7 @@ module.exports = function mountOrbScanner(app, deps) {
                 `option: entry = ask at the first archived chain read after the signal, exit = bid at later reads; +${SET.tgtPct}% / -${SET.slPct}% checked only at reads (~14 min apart); no charges`,
                 'days without a chain archive give spot results only; 17-09 archive has no bid/ask (LTP used, liquidity unknown)',
                 'news is not part of the study'] };
-      try { fs.writeFileSync(file(`study-${ymd(istNow())}.json`), JSON.stringify(ST.result)); } catch (_) {}
+      try { fs.writeFileSync(file(`study-${ymd(istNow())}.json`), JSON.stringify(ST.result)); } catch (e) { lastIoError = { at: Date.now(), where: 'study-write', msg: e.message }; }
     } catch (e) { ST.error = e.message; }
     finally { ST.running = false; }
   }
