@@ -29,13 +29,12 @@
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Edit(**/.env)",
-      "Write(**/.env)",
+      "Edit(**/.env*)",
       "Bash(cat .env:*)",
       "Bash(type .env:*)",
       "Bash(Get-Content .env:*)",
       "Read(**/dhan-token.json)",
       "Edit(**/dhan-token.json)",
-      "Write(**/dhan-token.json)",
       "Bash(curl -s -X POST http://127.0.0.1:3000/api/dhan/token/refresh:*)",
       "Bash(rm -rf:*)",
       "Bash(rm -r:*)",
@@ -52,7 +51,11 @@
       "Edit(**/broker-connector.js)",
       "Edit(**/live-connector.js)",
       "Edit(**/live-supervisor.js)",
-      "Edit(**/flatten.js)"
+      "Edit(**/flatten.js)",
+      "Bash(*.env*)",
+      "PowerShell(*.env*)",
+      "Bash(*dhan-token.json*)",
+      "PowerShell(*dhan-token.json*)"
     ]
   }
 }

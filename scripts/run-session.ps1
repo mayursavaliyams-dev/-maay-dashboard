@@ -326,8 +326,8 @@ try {
     # token minting, recursive deletes, broker order endpoints, git push (except the 21:00 push gate).
     # AskUserQuestion / CronCreate off: an unattended run can neither wait for an answer nor leave a timer.
     $args2 = @('-p', ('"{0}"' -f $promptText), '--permission-mode', 'acceptEdits', '--permission-prompts', 'none')
-    $deny = @('"AskUserQuestion"', '"CronCreate"', '"Read(**/.env)"', '"Read(**/.env.*)"', '"Edit(**/.env)"', '"Write(**/.env)"',
-      '"Read(**/dhan-token.json)"', '"Edit(**/dhan-token.json)"', '"Write(**/dhan-token.json)"',
+    $deny = @('"AskUserQuestion"', '"CronCreate"', '"Read(**/.env)"', '"Read(**/.env.*)"', '"Edit(**/.env)"', '"Edit(**/.env*)"',
+      '"Read(**/dhan-token.json)"', '"Edit(**/dhan-token.json)"', '"Bash(*.env*)"', '"PowerShell(*.env*)"', '"Bash(*dhan-token.json*)"', '"PowerShell(*dhan-token.json*)"',
       '"Bash(rm -rf:*)"', '"Bash(rm -r:*)"', '"Bash(rm -fr:*)"', '"Bash(git clean:*)"', '"Bash(git reset --hard:*)"',
       '"PowerShell(Remove-Item:*)"', '"WebFetch(domain:auth.dhan.co)"')
     if (-not $isPushGate) { $deny = @('"Bash(git push:*)"', '"PowerShell(git push:*)"') + $deny }
