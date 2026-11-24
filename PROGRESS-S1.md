@@ -1,5 +1,11 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 17:0x IST - S1 runner: ORDER-1635 #2 done (08e6eb45c, non-Indian RSS feeds need >=2 distinct F&O symbols), #3 list written (outbox LEFTOVER-FILES-20261124.md, 107 files, nothing committed). 1635 #1/#4 need restart/18:30. 1640 #3 conflict + WORKING threshold question -> REPORT-S1-20261124-1705.md. Bot not restarted.
+> TESTS: pass 11 fail 0 (test/rss-feeds.test.js)
+
+> 2026-11-24 16:55 IST - S1 runner: started 2 min before hard stop 16:57; no code change. Open orders for S1 (not started): ORDER-1635 (item 3 LEFTOVER-FILES list, item 2 non-Indian feed rule >=2 symbols; items 1/4 need the owner restart in the interactive chat), ORDER-1640 (item 1 CALL/PUT only when label WORKING + TEAM-PROTOCOL rule; item 3 conflicts with ORDER-1635 item 3: 1635 says do NOT commit leftovers, 1640 says commit/archive - ask Claude chat which wins, safe default = 1635 list only). git status now shows 431 changed entries (not ~105). 
+> TESTS: pass 15 fail 0 (last run 15:25; no code touched since)
+
 > 2026-11-24 15:3x IST - S1 runner: no new S1 work possible; orders 1215/1235/1340/1410 items that need live (OPML import, verify-all, 1235 poller switch) wait on one restart (owner approval pending, see REPORT-S1-1525). 1340 item 2 (sort uncommitted files per session) not started: shared-file commit, too large for the remaining time. No code change.
 > TESTS: pass 15 fail 0 (last run 15:25: test/market-guard-holiday.test.js, test/oneside.test.js; no code touched since)
 
@@ -1551,3 +1557,5 @@ TESTS: pass 11 fail 0 (test/rss-feeds.test.js; ℹ tests 11, ℹ pass 11, ℹ fa
 
 2026-11-24 15:3x IST S1 runner: recheck only. /api/rss/status feeds 0 (old code), health OK. Every open S1 order item (1215 #4 live, 1235 verify, 1410 import) waits on ONE bot restart that the classifier refused earlier; not retried. ORDER-1405 has no S1 section. No code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 17:0x IST S1 report-1700: DAILY-REPORT.md 11-24 section written (8 sections, Gujarati). Restart for RSS/sectors still pending owner/classifier. TESTS: pass 0 fail 0 (no code touched)
