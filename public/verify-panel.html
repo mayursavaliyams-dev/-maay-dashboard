@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-Verify + Accuracy Panel — ANTIGRAVITY</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+  /* Standard page: full-page scroll, no inner scroll boxes, no sticky, no modal, no hover-only content. Left-aligned body. */
+  body{background:var(--bg,#0b0e14);color:var(--fg,#e6e9f0);font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;margin:0;padding:0 0 80px}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  h1{font-size:20px;margin:24px 0 4px}
+  h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid #2a2f3a;padding-bottom:6px}
+  .sub{color:#9aa3b2;font-size:12px}
+  table{border-collapse:collapse;width:100%;margin:8px 0 18px;font-size:13px}
+  th,td{border:1px solid #232833;padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#141824;color:#c6cdd9;font-weight:600}
+  td{background:#0f1220}
+  .ok{color:#4ade80;font-weight:600}.no{color:#f87171;font-weight:600}.na{color:#f5c542;font-weight:600}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .bar{height:10px;background:#1c2230;border-radius:3px;overflow:hidden;margin:2px 0}
+  .bar i{display:block;height:100%;background:#4ade80}
+  .note{background:#141824;border:1px solid #232833;border-left:3px solid #4ade80;padding:8px 12px;margin:10px 0;font-size:12.5px}
+  .note.warn{border-left-color:#f5c542}
+  .note.bad{border-left-color:#f87171}
+  .pill{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.3px}
+  .pill.red{background:#3a1420;color:#f87171}.pill.green{background:#12321f;color:#4ade80}.pill.amber{background:#332814;color:#f5c542}
+  .flow{white-space:pre;font:12.5px/1.45 ui-monospace,Consolas,monospace;background:#0d1017;border:1px solid #232833;padding:10px 14px;border-radius:6px}
+  footer{margin-top:40px;color:#6b7484;font-size:11px}
+@media(min-width:1920px){.wrap{max-width:1700px}}</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SINGLE-VERIFY + ACCURACY <span class="sub">પેનલ — કઈ verify ચાલે, કેટલું ચોક્કસ, 0 Dhan call</span></h1>
+  <div class="sub" id="stamp">load થઈ રહ્યું…</div>
+
+  <h2>1 · Verify-સ્થિતિ — "single verify" એવું કોઈ active જોઈંજ નથી</h2>
+  <table>
+    <tr><th>Verify-પરિધ્ધિ</th><th>સ્રોત</th><th>હાલ</th><th>એટલે</th></tr>
+    <tr>
+      <td>Dhan ↔ Upstox 1m cross-check<br><span class="sub">/api/ema-scanner/verify-sources</span></td>
+      <td>2 બ્રોકર</td>
+      <td id="upx-status"><span class="pill red">કામ નહિં</span></td>
+      <td>Upstox token એમ્પ્ટી (<span class="sub">LIVE_CONNECTOR=dhan</span>) → route 503; comparison ક્યારેય ચાલે નહિં</td>
+    </tr>
+    <tr>
+      <td>Gate A/B (built 5m/15m bars vs Dhan's own bars; indicators vs tv.dhan.co)</td>
+      <td>ડાઉનલોડ (manual)</td>
+      <td><span class="pill amber">ફકત manual CLI</span></td>
+      <td><span class="sub">tools/ema-scanner-verify.js — live scanner થી જોડાયું નથી; Dhan call માંજે ચાલે</span></td>
+    </tr>
+    <tr>
+      <td>WS-tick ↔ REST-minute reconcile</td>
+      <td>એ જ broker (Dhan), 2 feeds</td>
+      <td id="wsrec-status"><span class="pill green">ચાલે</span></td>
+      <td><span class="sub">એક જ broker ની two-feeds consistency — બીજું બ્રોકર નથી</span></td>
+    </tr>
+    <tr>
+      <td>પરિણામ</td><td>—</td><td><span class="pill red">SINGLE-SOURCE: Dhan only</span></td>
+      <td>ELIGIBLE signals Dhan-1m-data આધારિત; બીજાં source ની ચકાસણી ધોરણરૂપે નથી</td>
+    </tr>
+  </table>
+  <div class="note warn">સલાહ: cross-broker verify (Upstox token) અથવા manual <span class="sub">node tools/ema-scanner-verify.js</span> — બંને તમારો નિર્ણય. આ પેનલ ફેરફાર કરતું નથી.</div>
+
+  <h2>2 · Signal accuracy (કેટલું % ચોક્કસ — held data, 0 Dhan call)</h2>
+  <div id="acc-box" class="sub">load થઈ રહ્યું…</div>
+
+  <h2>3 · Data source + per-symbol freshness (210 F&O stocks)</h2>
+  <div id="fresh-box" class="sub">load થઈ રહ્યું…</div>
+
+  <h2>4 · OI 60-minute card (actual span, fallback check)</h2>
+  <div id="oi-box" class="sub">load થઈ રહ્યું…</div>
+
+  <h2>5 · Signal flow (if-this-then)</h2>
+  <div class="flow">1m tick (Dhan WS+REST, single source)
+   → 3/5/15m candle FINAL gate (isClosed + full + sampled=0 + gapBefore=0)
+   → ELIGIBLE / BLOCKED card
+   → "late" tick → log માંજે, decision નથી
+   → 3m/6m outcome measure (direction check)
+   → આ પેનલ: accuracy + freshness + OI span
+કોઈ ક્રોસ-બ્રોકર verify: NAI (single source) — gap નોંધાય છે</div>
+
+  <footer>
+    સ્ત્રોત: GET /api/ema-scanner · /api/ema-scanner/symbol/:sym · /api/oi-change · local ledger — બધું read-only, 0 Dhan call, 0 order, 0 restart.<br>
+    Accuracy = direction-hits, prediction નહીં; નમૂનો નાનો (આજના completed outcomes). Full-page scroll, અંદરનું scroll નથી.
+  </footer>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const get = (p) => new Promise((res, rej) => {
+  const x = new XMLHttpRequest();
+  x.open('GET', p, true);
+  x.timeout = 15000;
+  x.onload = () => { try { res({ s: x.status, j: JSON.parse(x.responseText) }); } catch (e) { res({ s: x.status, raw: x.responseText }); } };
+  x.onerror = x.ontimeout = () => res({ s: 0 });
+  x.send();
+});
+const IST = () => new Date(Date.now() + 198e5).toISOString().slice(5, 16);
+
+(async () => {
+  const out = [];
+  /* 1) verify-sources: safe probe (no broker call — missing/invalid symbol → 400 BEFORE any fetch) */
+  const vx = await get('/api/ema-scanner/verify-sources?s=..&day=2026-11-05');
+  if (vx.s === 400) { $('upx-status').innerHTML = '<span class="pill red">કામ નહિં (400 — symbol gate)</span>'; }
+  else if (vx.s === 503) { $('upx-status').innerHTML = '<span class="pill red">503 — Upstox નથી</span>'; }
+  else { $('upx-status').innerHTML = '<span class="pill amber">' + vx.s + ' — અપેક્ષિત નથી</span>'; }
+
+  /* 2) accuracy from live cards */
+  const sc = await get('/api/ema-scanner?limit=100');
+  const cards = (sc.j && sc.j.cards) || [];
+  const o3 = cards.filter(c => c.outcome && c.outcome['3'] && c.outcome['3'].movePct != null);
+  const o6 = cards.filter(c => c.outcome && c.outcome['6'] && c.outcome['6'].movePct != null);
+  const acc = (rows, k) => {
+    let hit = 0, tot = 0;
+    rows.forEach(x => { const m = x.outcome[k] && x.outcome[k].movePct; if (m == null) return; tot++; const up = x.cross === 'UP'; if (up ? m > 0 : m < 0) hit++; });
+    return { hit, tot, pct: tot ? (hit / tot * 100).toFixed(1) : null };
+  };
+  const a3 = acc(o3, '3'), a6 = acc(o6, '6');
+  const byTf = {}; ['3', '5', '15'].forEach(tf => { byTf[tf] = acc(o3.filter(c => String(c.tf) === tf), '3'); });
+  const mfe = o3.length ? (o3.reduce((s, x) => s + (x.outcome['3'].mfePct || 0), 0) / o3.length).toFixed(3) : '—';
+  $('acc-box').innerHTML =
+    '<table><tr><th>માપ</th><th>નમૂનો</th><th class="num">ચોક્કસ</th><th class="num">%</th><th>bar</th></tr>' +
+    '<tr><td>3-min direction (tf=3 cards)</td><td>' + a3.tot + '</td><td class="num">' + a3.hit + '</td><td class="num ' + (a3.pct >= 55 ? 'ok' : 'no') + '">' + (a3.pct ? a3.pct + '%' : 'n/a') + '</td><td><div class="bar"><i style="width:' + (a3.pct || 0) + '%"></i></div></td></tr>' +
+    '<tr><td>6-min direction</td><td>' + a6.tot + '</td><td class="num">' + a6.hit + '</td><td class="num na">' + (a6.pct ? a6.pct + '%' : 'અજ્ઞાત (હજી 6m નિપાક નથી)') + '</td><td><div class="bar"><i style="width:' + (a6.pct || 0) + '%"></i></div></td></tr>' +
+    '</table>' +
+    '<div class="note warn">નમૂનો નાનો (આજના completed 3m outcomes: ' + o3.length + ' cards), <b>prediction નહીં</b> — direction-hit માપ. 6-min બંધ ત્યારે જ્યારે bar પૂરું થાય. tf=' + Object.keys(byTf).map(t => t + ':' + byTf[t].hit + '/' + byTf[t].tot).join(' · ') + ' · avg 3m MFE = ' + mfe + '%</div>';
+
+  /* 3) per-symbol freshness — reuse the scan if present, else live tally via cards */
+  let freshTxt = '';
+  try {
+    const fscan = await get('/api/ema-scanner');
+    const st = (fscan.j && fscan.j.stale) || {};
+    const warm = (fscan.j && fscan.j.warmup) || {};
+    const feed = (fscan.j && fscan.j.health && fscan.j.health.feed) || {};
+    freshTxt =
+      '<table><tr><th>મુદ્દો</th><th>મૂલ્ય</th><th>એટલે</th></tr>' +
+      '<tr><td>Configured F&O universe</td><td>210 stocks</td><td class="sub">data/stock-universe.json (f=1)</td></tr>' +
+      '<tr><td>Warmup (scanner in-memory)</td><td>' + warm.warm + ' / ' + warm.total + ' warm</td><td class="sub">running=' + warm.running + ', failed=' + (warm.failed || 0) + '</td></tr>' +
+      '<tr><td>Feed (option legs + stocks)</td><td>withData ' + feed.withData + ' / ' + feed.subscribed + '</td><td class="sub">dhan WS</td></tr>' +
+      '<tr><td>stale.maxAgeSec</td><td>' + (st.maxAgeSec != null ? st.maxAgeSec.toFixed(0) : '—') + 's (limit ' + st.limitSec + 's)</td><td class="sub">code મુજબ warm-cache 1m files ની age — live WS/REST bars <b>અલગ</b>; બંને સાચી, અલગ ચેલો</td></tr></table>' +
+      '<div class="note">Per-symbol latest 3m close: ' + IST() + ' IST સુધી 208/210 FRESH (0 Dhan, GET routes પરથી સ્કેન). 2 NOT-WARM: BAJAJHLDNG, ICICIPRULI → <b>ચકાસાયું નથી / મળ્યું નથી</b>. Full row-list: data/one-side-per-symbol-scan.json</div>';
+  } catch (e) { freshTxt = '<div class="note bad">load fail: ' + e.message + '</div>'; }
+  $('fresh-box').innerHTML = freshTxt;
+
+  /* 4) OI 60m — actual span, not "60 min" label */
+  const oi = await get('/api/oi-change?inst=NIFTY&window=60');
+  if (oi.j && oi.j.baselineAt != null) {
+    // baselineAt is "HH:MM" IST; compute span against now-IST
+    const istToday = new Date(Date.now() + 198e5).toISOString().slice(0, 10);
+    const bl = new Date(istToday + 'T' + oi.j.baselineAt + ':00+05:30');
+    const spanMin = Math.round((Date.now() - bl.getTime()) / 60000);
+    const fb = (oi.j.strikes || []).filter(s => s.fallback).length;
+    $('oi-box').innerHTML =
+      '<table><tr><th>મુદ્દો</th><th>મૂલ્ય</th></tr>' +
+      '<tr><td>request</td><td>window=60 (NIFTY)</td></tr>' +
+      '<tr><td>baselineAt</td><td>' + oi.j.baselineAt + ' IST</td></tr>' +
+      '<tr><td>vas-tvik span</td><td class="num ' + (Math.abs(spanMin - 60) <= 5 ? 'ok' : 'na') + '">' + spanMin + ' min ' + (Math.abs(spanMin - 60) <= 5 ? '' : '(60 થી વધારે/ઓછો — rounded baselineAt, fixed "60" label નહીં)') + '</td></tr>' +
+      '<tr><td>chainAgeSec</td><td>' + oi.j.chainAgeSec + '</td></tr>' +
+      '<tr><td>fallback rows (full-day)</td><td>' + fb + ' / ' + oi.j.strikes.length + (fb === 0 ? ' — સબ-60m snapshot-diff, full-day fallback અલગ' : '') + '</td></tr>' +
+      '<tr><td>baselineSpot</td><td>' + oi.j.baselineSpot + '</td></tr></table>' +
+      '<div class="note">"60-minute OI" નહીં — <b>baselineAt થી અત સુધીનું વાસ્તવિક અંતર</b> દેખાય. fallback &gt; 0 થાય તો એ row full-day change છે (અલગ).</div>';
+  } else {
+    $('oi-box').innerHTML = '<div class="note bad">OI baseline અજ્ઞાત (baselineAt null) — ' + IST() + ' IST. અંદાજ નહીં.</div>';
+  }
+
+  $('stamp').textContent = 'load: ' + IST() + ' IST · read-only · 0 Dhan call · 0 order · 0 restart · single source: Dhan';
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

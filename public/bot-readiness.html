@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bot પ્રગતિ અને readiness</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:var(--bg,#101723);color:var(--text,#e6edf6);font-family:system-ui,"Nirmala UI",sans-serif;line-height:1.6}
+    main{max-width:1240px;margin:auto;padding:22px 18px 40px}h1{font-size:1.55rem;margin:0}h2{font-size:1.05rem;margin:0 0 12px}p{margin:6px 0 10px}.muted{color:var(--muted,#99a8bb);font-size:.88rem}
+    .top{display:flex;gap:14px;justify-content:space-between;align-items:start;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;cursor:pointer;border:1px solid var(--line,#334155);border-radius:8px;padding:7px 12px;background:var(--panel,#182334);color:inherit}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid var(--info,#70b8ff);outline-offset:3px}
+    .banner,.panel{background:var(--panel,#182334);border:1px solid var(--line,#334155);border-radius:10px;padding:15px;margin-top:14px;min-width:0}.banner{border-left:4px solid var(--warn,#f5b443)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid .panel{margin-top:0}.flow{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap}.node{flex:1 1 155px;border:1px solid var(--line,#334155);border-radius:8px;padding:10px;min-width:0}.node strong{display:block}.arrow{align-self:center;color:var(--muted,#99a8bb)}.badge{display:inline-block;border-radius:6px;border:1px solid var(--line,#334155);padding:2px 7px;font:600 .7rem/1.6 system-ui;overflow-wrap:anywhere;margin:5px 0}.badge.warn{color:var(--warn,#f5b443)}.badge.off{color:var(--muted,#99a8bb)}.badge.ok{color:var(--up,#55d6a7)}
+    table{width:100%;border-collapse:collapse;font-size:.86rem}td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#334155);padding:8px 7px;overflow-wrap:anywhere}th{color:var(--muted,#99a8bb);font-weight:600}.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}code{font-size:.78rem;overflow-wrap:anywhere}a{color:var(--info,#70b8ff)}ul{padding-left:21px}li{margin:5px 0}.table-wrap{overflow:auto}.error{color:var(--down,#ff8383)}.empty{padding:14px;border:1px dashed var(--line,#334155)}
+    @media(max-width:750px){main{padding:14px 12px 30px}.grid{grid-template-columns:1fr}.flow{display:block}.node{margin:6px 0}.arrow{display:block;text-align:center;transform:rotate(90deg)}h1{font-size:1.3rem}td,th{padding:7px 4px;font-size:.8rem}.actions{width:100%}.actions button{flex:1}}
+    @media print{body{background:#fff!important;color:#111!important}.actions,nav,.rail,.app-rail,#appRail{display:none!important}main{max-width:none;margin:0;padding:0}.panel,.banner,.node{background:#fff!important;border-color:#aaa;color:#111;break-inside:avoid}.muted,th{color:#444!important}.grid{display:block}.grid .panel{margin-top:14px}.flow{display:block}.node{margin-bottom:7px}.arrow{display:none}.badge{color:#111!important}a{color:#111}table{font-size:9pt}.panel{overflow:visible}.table-wrap{overflow:visible}}
+  @media(min-width:1920px){main{max-width:1700px}}</style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>Bot પ્રગતિ અને readiness</h1><p class="muted">Dhan → local scanner → પસંદ કરેલા stocks → official news → ગુજરાતી report</p></div>
+    <div class="actions"><button id="refresh" type="button">Refresh</button><button id="download" type="button" disabled>Download Markdown</button><button id="print" type="button">Print / PDF</button></div></div>
+  <div id="connection" class="muted" role="status" aria-live="polite">હાલની સ્થિતિ વાંચી રહ્યા છીએ…</div>
+  <div id="report"><div class="empty">ડેટા મળ્યો નથી</div></div>
+  <p class="muted">આ panel માત્ર botમાં પહેલેથી રહેલી સ્થિતિ વાંચે છે. Broker data fetch, paid AI call અથવા order કરતું નથી.</p>
+</main>
+<script src="/js/links.js"></script>
+<script src="/js/rail.js"></script>
+<script src="/js/bot-readiness.js?v=20261108-checkpoint"></script>
+<script src="/js/fit.js"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

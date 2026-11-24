@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>News → Stock (AI) | Antigravity Pro</title><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,"Noto Sans Gujarati",sans-serif}
+    main{max-width:1700px;margin:0 auto;padding:18px 22px 40px}
+    h1{margin:0 0 4px;font-size:22px}.sub{color:var(--text-2,#666);font-size:13px}
+    .notice{margin:10px 0;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--bg,#fff);font-size:13px}
+    .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
+    .kpi{background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:10px}.kpi span{display:block;font-size:12px;color:var(--text-2,#666)}.kpi b{font-size:20px}
+    .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+    .bar input,.bar select,.bar button{padding:7px 10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--bg,#fff);color:inherit;font:inherit}
+    section.card{background:var(--bg,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:12px;margin:14px 0}
+    h2{font-size:16px;margin:0 0 8px}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line,#eee);text-align:left;vertical-align:top}
+    th{font-size:12px;color:var(--text-2,#666);font-weight:600}
+    .sym{display:inline-block;padding:1px 7px;margin:1px 3px 1px 0;border-radius:6px;background:var(--accent-soft,#e8f0ff);font-weight:600;font-size:12px}
+    .sym.kw{background:#eee;font-weight:500}
+    .imp{font-weight:700}.imp5,.imp4{color:#b4232c}.imp3{color:#b26a00}
+    .muted{color:var(--text-2,#888);font-size:12px}a{color:inherit}
+    @media(max-width:850px){main{padding:12px 10px 30px}.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1920px){main{max-width:1700px}}</style>
+</head>
+<body><main>
+  <h1>News → Stock (AI)</h1>
+  <div class="sub">AI news વાંચીને કયો F&O stock, કઈ ઘટના (results, board meeting, dividend…), આગળની તારીખ અને મહત્વ (1–5) શોધે છે.</div>
+  <div class="notice"><b>INFO_ONLY.</b> આ AI નું વાંચન છે, signal નથી. દરેક stock F&O યાદીમાં હોય અને કંપનીનું નામ તથા તારીખ news ના લખાણમાં શબ્દશઃ હોય તો જ સ્વીકારાય છે. AI ભાવની દિશા (bullish/bearish) ક્યારેય નથી કહેતું, કારણ કે news થી દિશા મળતી નથી (187 માંથી 3). પગલું લેતાં પહેલાં મૂળ news ખોલીને ખાતરી કરો.</div>
+  <section class="kpis">
+    <div class="kpi"><span>AI એ વાંચી</span><b id="kTotal">—</b></div>
+    <div class="kpi"><span>F&O stock મળ્યો</span><b id="kFo">—</b></div>
+    <div class="kpi"><span>નવા stock link (keyword ચૂક્યું)</span><b id="kNew">—</b></div>
+    <div class="kpi"><span>આગળની તારીખ મળી</span><b id="kDate">—</b></div>
+    <div class="kpi"><span>છેલ્લું run</span><b id="kRun" style="font-size:14px">—</b></div>
+  </section>
+  <div class="bar">
+    <input id="symbol" placeholder="Stock symbol (ખાલી = બધા)">
+    <select id="min"><option value="1">મહત્વ 1+</option><option value="3" selected>મહત્વ 3+</option><option value="4">મહત્વ 4+</option></select>
+    <label><input type="checkbox" id="foOnly" checked> ફક્ત F&O</label>
+    <button id="refresh" type="button">Refresh</button>
+    <button id="runNow" type="button">AI હમણાં ચલાવો</button>
+    <span id="state" class="muted"></span>
+  </div>
+
+  <section class="card">
+    <h2>🏛️ NSE official: આવનારી Board meetings (F&O, 21 દિવસ)</h2>
+    <div class="muted" id="bmNote">Exchange ની સત્તાવાર તારીખ — news ના અંદાજ કરતાં આ સાચું. Project અભ્યાસ: meeting ના દિવસે મોટી હલચલ 2.50× (ફક્ત તે દિવસ, દિશા નહીં).</div>
+    <table><thead><tr><th>તારીખ</th><th>Stock</th><th>હેતુ</th><th>વિગત</th></tr></thead><tbody id="bm"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>🕵️ NSE filings: અફવા-જવાબ · Volume/Price પ્રશ્ન · Promoter · Order · Legal (આજે, F&O)</h2>
+    <div class="muted">કાયદેસર "અંદરની ખબર": exchange પર જાહેર થયેલી filing. Stock, પ્રકાર અને સમય NSE નાં છે; ગુજરાતી સાર AI નો (તેમાંનો દરેક આંકડો filing માં હોવો જરૂરી). Insider PIT / pledge: NSE API હાલ 0 rows આપે છે → <b>UNAVAILABLE</b>.</div>
+    <div class="bar"><select id="kind"><option value="">બધા પ્રકાર</option><option value="RUMOUR_REPLY">અફવા-જવાબ (News Verification)</option><option value="VOLUME_QUERY">Volume પ્રશ્ન</option><option value="PRICE_QUERY">Price પ્રશ્ન</option><option value="PROMOTER_DEAL">Promoter / Takeover</option><option value="ORDER">Order મળ્યો</option><option value="LEGAL">Legal</option><option value="REGULATOR">Regulator action</option><option value="MANAGEMENT">Management</option><option value="RESULTS">Results</option><option value="BOARD_OUTCOME">Board outcome</option><option value="RATING">Rating</option><option value="DEAL">Merger / Acquisition</option></select></div>
+    <table><thead><tr><th>સમય</th><th>Stock</th><th>NSE પ્રકાર</th><th>મહત્વ</th><th>AI ગુજરાતી સાર</th></tr></thead><tbody id="off"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
+    <h2 style="margin-top:14px">👤 Promoter / મોટા holder ખરીદી-વેચાણ (SAST Reg 29, 7 દિવસ)</h2>
+    <table><thead><tr><th>સમય</th><th>Stock</th><th>કોણ</th><th>પ્રકાર</th><th>પછી હિસ્સો %</th></tr></thead><tbody id="sast"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>📅 આગળ આવનારી ઘટનાઓ (news માંથી તારીખ)</h2>
+    <table><thead><tr><th>તારીખ</th><th>Stock</th><th>ઘટના</th><th>મહત્વ</th><th>News માં લખેલું</th><th>Headline</th></tr></thead><tbody id="up"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>🗞️ તાજી news → stock</h2>
+    <table><thead><tr><th>સમય</th><th>Stock (AI · <span class="sym kw">keyword</span>)</th><th>ઘટના</th><th>મહત્વ</th><th>કેમ</th><th>Headline</th></tr></thead><tbody id="news"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table>
+  </section>
+
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var GU = { RESULTS: 'પરિણામ', BOARD_MEETING: 'Board meeting', DIVIDEND: 'Dividend', BONUS_SPLIT: 'Bonus / Split', BUYBACK: 'Buyback',
+      ORDER_WIN: 'Order મળ્યો', MERGER_ACQUISITION: 'Merger / ખરીદી', FUNDRAISE: 'ભંડોળ', LEGAL_REGULATORY: 'Court / નિયમન',
+      MANAGEMENT: 'Management', RATING_TARGET: 'Rating / Target', BLOCK_DEAL: 'Block deal', MACRO: 'Macro', OTHER: 'અન્ય' };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function syms(t) {
+      var ai = (t.symbols || []).map(function (s) { return '<a class="sym" href="/stock.html?q=' + encodeURIComponent(s.symbol) + '" title="news માં: ' + esc(s.mention) + '">' + esc(s.symbol) + '</a>'; });
+      var kw = (t.keywordStocks || []).filter(function (k) { return !(t.symbols || []).some(function (s) { return s.symbol === k; }); })
+        .map(function (k) { return '<span class="sym kw">' + esc(k) + '</span>'; });
+      var all = ai.concat(kw).join('');
+      return all || '<span class="muted">ડેટા મળ્યો નથી</span>';
+    }
+    function imp(v) { return v ? '<span class="imp imp' + v + '">' + v + '/5</span>' : '<span class="muted">—</span>'; }
+    function when(iso) { if (!iso) return '—'; var d = new Date(iso); return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }); }
+    function head(t) { return t.url ? '<a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.title) + '</a> <span class="muted">' + esc(t.source || '') + '</span>' : esc(t.title); }
+    function j(u, o) { return fetch(u, Object.assign({ cache: 'no-store' }, o || {})).then(function (r) { return r.json(); }); }
+    function load() {
+      var sym = $('symbol').value.trim().toUpperCase(), min = +$('min').value, fo = $('foOnly').checked;
+      $('state').textContent = 'Loading…';
+      Promise.all([
+        j('/api/news-ai/status'),
+        j('/api/news-ai/upcoming' + (fo ? '' : '?all=1')),
+        sym ? j('/api/news-ai/stock/' + encodeURIComponent(sym)) : j('/api/news-ai/latest?limit=200&min=' + min + (fo ? '&fo=1' : '')),
+      ]).then(function (r) {
+        var s = r[0] || {};
+        $('kTotal').textContent = s.totalTagged != null ? s.totalTagged : '—';
+        $('kFo').textContent = s.withFoSymbol != null ? s.withFoSymbol : '—';
+        $('kNew').textContent = s.newStockLinks != null ? s.newStockLinks : '—';
+        $('kDate').textContent = s.withEventDate != null ? s.withEventDate : '—';
+        var lr = s.lastResult || {};
+        $('kRun').textContent = s.lastRunAt ? (when(s.lastRunAt) + ' · ' + (lr.status || '') + (lr.status === 'AI_UNAVAILABLE' ? ' (AI બંધ)' : '')) : 'હજુ ચાલ્યું નથી';
+        var up = (r[1].items || []).filter(function (t) { return !sym || (t.symbols || []).some(function (x) { return x.symbol === sym; }); });
+        $('up').innerHTML = up.length ? up.map(function (t) {
+          return '<tr><td><b>' + esc(t.eventDate) + '</b></td><td>' + syms(t) + '</td><td>' + esc(GU[t.eventType] || t.eventType) + '</td><td>' + imp(t.importance) + '</td><td>"' + esc(t.dateText) + '"</td><td>' + head(t) + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="muted">આગળની કોઈ તારીખ મળી નથી</td></tr>';
+        var list = (r[2].items || []).filter(function (t) { return !sym || (t.importance || 0) >= 1; }).filter(function (t) { return sym || (t.importance || 0) >= min; });
+        $('news').innerHTML = list.length ? list.map(function (t) {
+          return '<tr><td>' + when(t.publishedAt || t.taggedAt) + '</td><td>' + syms(t) + '</td><td>' + esc(GU[t.eventType] || t.eventType) + (t.eventDate ? '<div class="muted">' + esc(t.eventDate) + '</div>' : '') + '</td><td>' + imp(t.importance) + '</td><td class="muted">' + esc(t.why || '') + '</td><td>' + head(t) + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="muted">ડેટા મળ્યો નથી</td></tr>';
+        $('state').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB');
+      }).catch(function (e) { $('state').textContent = 'Error: ' + e.message; });
+    }
+    var KGU = { RUMOUR_REPLY: '🕵️ અફવા-જવાબ', VOLUME_QUERY: '📊 Volume પ્રશ્ન', PRICE_QUERY: '📈 Price પ્રશ્ન', PROMOTER_DEAL: '👤 Promoter / Takeover',
+      ORDER: '📦 Order', LEGAL: '⚖️ Legal', REGULATOR: '🏛️ Regulator', INSOLVENCY: '⚠️ Insolvency', MANAGEMENT: '👔 Management', AUDITOR: '🔎 Auditor',
+      RATING: '⭐ Rating', DEAL: '🤝 Deal', MATERIAL: '❗ Material', BOARD_OUTCOME: '📋 Board outcome', RESULTS: '📑 Results', CORP_ACTION: '💰 Corp action' };
+    function symLink(s) { return '<a class="sym" href="/news-ai.html?q=' + encodeURIComponent(s) + '">' + esc(s) + '</a>'; }
+    function loadOfficial() {
+      var sym = $('symbol').value.trim().toUpperCase(), kind = $('kind').value;
+      Promise.all([
+        j('/api/nse-official/board-meetings' + (sym ? '?symbol=' + encodeURIComponent(sym) : '')),
+        j('/api/nse-official/feed?limit=300' + (kind ? '&kind=' + kind : '') + (sym ? '&symbol=' + encodeURIComponent(sym) : '')),
+        j('/api/nse-official/sast' + (sym ? '?symbol=' + encodeURIComponent(sym) : '')),
+        j('/api/nse-official/status'),
+      ]).then(function (r) {
+        var bm = r[0].items || [], st = r[3] || {}, src = st.sources || {};
+        $('bm').innerHTML = bm.length ? bm.slice(0, 150).map(function (x) {
+          return '<tr><td><b>' + esc(x.date) + '</b></td><td>' + symLink(x.symbol) + '</td><td>' + esc(x.purpose || '') + '</td><td class="muted">' + esc(String(x.desc || '').slice(0, 200)) + '</td></tr>';
+        }).join('') : '<tr><td colspan="4" class="muted">' + (src.boardMeetings && src.boardMeetings.ok === false ? 'NSE માંથી મળ્યું નથી: ' + esc(src.boardMeetings.error) : 'ડેટા મળ્યો નથી (હજુ fetch થયું નથી)') + '</td></tr>';
+        var f = r[1].items || [];
+        $('off').innerHTML = f.length ? f.map(function (x) {
+          var s = x.summary_gu ? esc(x.summary_gu) : (x.aiStatus === 'SUMMARY_DROPPED' ? '<span class="muted">AI સાર રદ (filing માં ન હોય તેવો આંકડો) — ' + esc(String(x.text).slice(0, 160)) + '</span>' : '<span class="muted">' + esc(String(x.text).slice(0, 180)) + '</span>');
+          return '<tr><td>' + esc(String(x.at).slice(11, 16)) + '</td><td>' + symLink(x.symbol) + '</td><td>' + (KGU[x.kind] || esc(x.category)) + '</td><td>' + imp(x.importance) + '</td><td>' + s + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener">PDF</a>' : '') + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="muted">' + (src.announcements && src.announcements.ok === false ? 'NSE માંથી મળ્યું નથી: ' + esc(src.announcements.error) : 'આજે આવી F&O filing મળી નથી') + '</td></tr>';
+        var sa = r[2].items || [];
+        $('sast').innerHTML = sa.length ? sa.map(function (x) {
+          return '<tr><td>' + esc(x.at) + '</td><td>' + symLink(x.symbol) + '</td><td>' + esc(x.who) + (x.promoter ? ' <b>(Promoter)</b>' : '') + '</td><td>' + esc(x.type || '') + (x.mode ? ' · ' + esc(x.mode) : '') + '</td><td>' + esc(x.afterPct || '—') + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="muted">ડેટા મળ્યો નથી</td></tr>';
+      }).catch(function (e) { $('state').textContent = 'Official error: ' + e.message; });
+    }
+    $('kind').addEventListener('change', loadOfficial);
+    $('symbol').addEventListener('change', loadOfficial);
+    $('refresh').addEventListener('click', loadOfficial);
+    loadOfficial(); setInterval(loadOfficial, 300000);
+    $('refresh').addEventListener('click', load);
+    $('min').addEventListener('change', load); $('foOnly').addEventListener('change', load);
+    $('symbol').addEventListener('change', load);
+    $('runNow').addEventListener('click', function () {
+      $('state').textContent = 'AI ચાલે છે… (1 મિનિટ સુધી)'; $('runNow').disabled = true;
+      j('/api/news-ai/run', { method: 'POST' }).then(function (r) {
+        $('state').textContent = 'Run: ' + (r.status || '') + (r.tagged != null ? ' · ' + r.tagged + ' news વાંચી' : '') + (r.failedBatches ? ' · ' + r.failedBatches + ' batch નિષ્ફળ (gateway?)' : '');
+        $('runNow').disabled = false; load();
+      }).catch(function (e) { $('state').textContent = 'Error: ' + e.message; $('runNow').disabled = false; });
+    });
+    var q = new URLSearchParams(location.search).get('q'); if (q) $('symbol').value = q.toUpperCase();
+    load(); setInterval(load, 120000);
+  })();
+  </script>
+  <script src="/js/rail.js"></script>
+</main><script src="/js/ui-kit.js?v=20261013f"></script>
+</body></html>
