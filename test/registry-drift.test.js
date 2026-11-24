@@ -19,6 +19,8 @@ console.log('registry-drift (migration C1c-6)');
 
 const D = require('../registry-drift.js');
 const registry = require('../instrument-registry.js');
+const asOf = new Date('2026-07-09T10:00:00+05:30');
+const check = opts => D.checkDrift({ ...opts, now: asOf });
 
 /** Broker contract rows that match the registry for `inst`, with optional overrides. */
 function rowsFor(inst, override = {}) {
@@ -29,9 +31,10 @@ function rowsFor(inst, override = {}) {
   const weekly = override.weekly ?? (m.expiryType === 'WEEKLY_AND_MONTHLY');
   const base = 24000;
   const rows = [];
+  const expiry = { NIFTY: '2026-07-14', BANKNIFTY: '2026-07-28', FINNIFTY: '2026-07-28', MIDCPNIFTY: '2026-07-28', SENSEX: '2026-07-09', BANKEX: '2026-07-30' }[inst];
   for (let i = 0; i < 6; i++) {
-    rows.push({ lot_size: lot, tick_size: tick, strike_price: base + i * step, expiry: '2026-07-14', weekly });
-    rows.push({ lot_size: lot, tick_size: tick, strike_price: base + i * step, expiry: '2026-07-28', weekly: false });
+    rows.push({ lot_size: lot, tick_size: tick, strike_price: base + i * step, expiry, weekly });
+    rows.push({ lot_size: lot, tick_size: tick, strike_price: base + i * step, expiry: m.exchange === 'NSE' ? '2026-08-25' : '2026-08-27', weekly: false });
   }
   return rows;
 }
@@ -58,7 +61,7 @@ function rowsFor(inst, override = {}) {
 
   // ── happy path: broker agrees ──
   {
-    const report = await D.checkDrift({ fetchContracts: (i) => Promise.resolve(rowsFor(i)) });
+    const report = await check({ fetchContracts: (i) => Promise.resolve(rowsFor(i)) });
     ok(report.ok === true, 'no drift when the broker matches the registry');
     ok(report.checked === registry.allInstruments().length, 'every catalog instrument is checked, enabled or not');
     ok(report.drifted === 0 && report.errored === 0, 'zero drifted, zero errored');
@@ -69,7 +72,7 @@ function rowsFor(inst, override = {}) {
 
   // ── THE test: it detects the exact defect this migration series killed ──
   {
-    const report = await D.checkDrift({
+    const report = await check({
       instruments: ['NIFTY'],
       fetchContracts: () => Promise.resolve(rowsFor('NIFTY', { lot_size: 75 })),   // the old wrong constant
     });
@@ -87,7 +90,7 @@ function rowsFor(inst, override = {}) {
       ['expiry type', { weekly: false }, 'expiryType'],
     ];
     for (const [label, override, field] of cases) {
-      const r = await D.checkDrift({ instruments: ['NIFTY'], fetchContracts: () => Promise.resolve(rowsFor('NIFTY', override)) });
+      const r = await check({ instruments: ['NIFTY'], fetchContracts: () => Promise.resolve(rowsFor('NIFTY', override)) });
       assert.strictEqual(r.ok, false, `${label} drift must be detected`);
       assert.ok(r.results[0].diffs.some((x) => x.field === field), `${label} → diff on ${field}`);
     }
@@ -96,22 +99,22 @@ function rowsFor(inst, override = {}) {
 
   // ── a broker outage is NOT agreement ──
   {
-    const r = await D.checkDrift({ instruments: ['NIFTY'], fetchContracts: () => Promise.reject(new Error('401 invalid token')) });
+    const r = await check({ instruments: ['NIFTY'], fetchContracts: () => Promise.reject(new Error('401 invalid token')) });
     ok(r.ok === false, 'C1c-6: a fetch failure is never reported as "no drift"');
     ok(r.errored === 1 && r.drifted === 0, 'C1c-6: an outage is counted separately from drift');
     ok(/fetch failed/.test(r.results[0].error), 'the error is surfaced verbatim');
 
-    const empty = await D.checkDrift({ instruments: ['NIFTY'], fetchContracts: () => Promise.resolve([]) });
+    const empty = await check({ instruments: ['NIFTY'], fetchContracts: () => Promise.resolve([]) });
     ok(empty.ok === false && empty.errored === 1, 'C1c-6: an empty contract list is an error, not agreement');
   }
 
   // ── contract ──
   {
     let threw = false;
-    try { await D.checkDrift({}); } catch (e) { threw = /fetchContracts/.test(e.message); }
+    try { await check({}); } catch (e) { threw = /fetchContracts/.test(e.message); }
     ok(threw, 'checkDrift refuses to run without a fetchContracts function');
 
-    const r = await D.checkDrift({ instruments: ['NIFTYNEXT50'], fetchContracts: () => Promise.resolve([]) });
+    const r = await check({ instruments: ['NIFTYNEXT50'], fetchContracts: () => Promise.resolve([]) });
     ok(r.results[0].error === 'not in registry', 'an instrument outside the registry is reported, not skipped');
   }
 

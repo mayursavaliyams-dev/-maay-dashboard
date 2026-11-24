@@ -4,7 +4,8 @@
  *
  * WHY (migration C1c-6, requirement 15)
  * `instrument-registry.js` is the single source of truth for lot size, tick size, strike
- * interval and expiry type. Those values were read from the broker's contract master on
+ * interval and expiry type. It also calculates expiry dates, which this check compares
+ * with the nearest listed unexpired contract. The static metadata was read on
  * 2026-07-09 — but the exchange revises contracts (SEBI lot-size revisions, new weeklies).
  * A registry that has silently gone stale is worse than no registry at all: every engine
  * would trust it, and every rupee of P&L (`pnl = points × lots × lotSize`) would be wrong
@@ -62,14 +63,39 @@ function summarise(rows) {
 
 const FIELDS = ['lotSize', 'tickRaw', 'strikeInterval', 'expiryType'];
 
+// Compare dates at one captured reference time. Preserve the registry's existing
+// 15:30 expiry-day rollover; this diagnostic does not redefine exchange sessions.
+function unexpiredRows(rows, at) {
+  if (!Array.isArray(rows)) return { error: 'broker returned an invalid contract list' };
+  const clean = rows.filter(Boolean);
+  if (!clean.length) return { error: 'broker returned no contracts' };
+  const ist = new Date(at.getTime() + 330 * 60000);
+  const today = ist.toISOString().slice(0, 10);
+  const rolled = ist.getUTCHours() * 60 + ist.getUTCMinutes() >= 15 * 60 + 30;
+  const active = [];
+  for (const row of clean) {
+    const expiry = row.expiry;
+    const validShape = typeof expiry === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(expiry);
+    const parsed = validShape ? Date.parse(expiry + 'T00:00:00Z') : NaN;
+    if (!Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== expiry) {
+      return { error: 'broker expiry is missing or invalid; date could not be checked' };
+    }
+    if (expiry > today || (expiry === today && !rolled)) active.push(row);
+  }
+  return active.length ? { rows: active } : { error: 'broker returned no unexpired contracts at the reference time' };
+}
+
 /**
  * @param {object} opts
  *   fetchContracts  async (inst) => rows[]   — broker contract master rows
  *   instruments     string[]                 — defaults to every instrument in the catalog
+ *   now             Date                     — fixed reference time; defaults to invocation time
  * @returns {{ok:boolean, checked:number, drifted:number, errored:number, results:Array}}
  */
-async function checkDrift({ fetchContracts, instruments } = {}) {
+async function checkDrift({ fetchContracts, instruments, now = new Date() } = {}) {
   if (typeof fetchContracts !== 'function') throw new TypeError('checkDrift requires a fetchContracts(inst) function');
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError('checkDrift requires a valid reference Date');
+  const at = new Date(now.getTime());
   const list = instruments && instruments.length ? instruments : registry.allInstruments();
 
   const results = [];
@@ -89,11 +115,12 @@ async function checkDrift({ fetchContracts, instruments } = {}) {
       continue;
     }
 
-    const found = summarise(rows);
-    if (!found) {
-      results.push({ inst, ok: false, error: 'broker returned no contracts', diffs: [] });
+    const active = unexpiredRows(rows, at);
+    if (active.error) {
+      results.push({ inst, ok: false, error: active.error, diffs: [] });
       continue;
     }
+    const found = summarise(active.rows);
 
     const diffs = [];
     for (const f of FIELDS) {
@@ -101,11 +128,13 @@ async function checkDrift({ fetchContracts, instruments } = {}) {
       if (found[f] !== expected[f]) diffs.push({ field: f, expected: expected[f], found: found[f] });
     }
     if (found.lotSizesFound.length > 1) diffs.push({ field: 'lotSize', expected: expected.lotSize, found: found.lotSizesFound, note: 'broker reports multiple distinct lot sizes' });
+    const expectedExpiry = registry.catalogNextExpiry(inst, at);
+    if (found.nearestExpiry !== expectedExpiry) diffs.push({ field: 'nearestExpiry', expected: expectedExpiry, found: found.nearestExpiry, note: 'calculated registry date differs from the nearest listed unexpired contract' });
 
     results.push({
       inst, ok: diffs.length === 0, diffs,
-      expected: Object.fromEntries(FIELDS.map((f) => [f, expected[f]])),
-      found: Object.fromEntries(FIELDS.map((f) => [f, found[f]])),
+      expected: { ...Object.fromEntries(FIELDS.map((f) => [f, expected[f]])), nearestExpiry: expectedExpiry },
+      found: { ...Object.fromEntries(FIELDS.map((f) => [f, found[f]])), nearestExpiry: found.nearestExpiry },
       contractCount: found.contractCount, nearestExpiry: found.nearestExpiry,
       tradingEnabled: expected.tradingEnabled,
       lastVerifiedAt: expected.lastVerifiedAt,
@@ -114,7 +143,7 @@ async function checkDrift({ fetchContracts, instruments } = {}) {
 
   const drifted = results.filter((r) => !r.ok && !r.error).length;
   const errored = results.filter((r) => r.error).length;
-  return { ok: drifted === 0 && errored === 0, checked: results.length, drifted, errored, results };
+  return { ok: drifted === 0 && errored === 0, asOf: at.toISOString(), checked: results.length, drifted, errored, results };
 }
 
 /** Human-readable one-line-per-instrument report. */
@@ -122,7 +151,7 @@ function formatReport(report) {
   const lines = [];
   for (const r of report.results) {
     if (r.error) { lines.push(`  ? ${r.inst.padEnd(11)} ${r.error}`); continue; }
-    if (r.ok) { lines.push(`  ✓ ${r.inst.padEnd(11)} lot ${r.expected.lotSize}, tick ${r.expected.tickRaw}, step ${r.expected.strikeInterval}, ${r.expected.expiryType} (${r.contractCount} contracts)`); continue; }
+    if (r.ok) { lines.push(`  ✓ ${r.inst.padEnd(11)} lot ${r.expected.lotSize}, tick ${r.expected.tickRaw}, step ${r.expected.strikeInterval}, ${r.expected.expiryType}, expiry ${r.nearestExpiry} (${r.contractCount} contracts)`); continue; }
     lines.push(`  ✗ ${r.inst.padEnd(11)} DRIFT:`);
     for (const d of r.diffs) lines.push(`      ${d.field}: registry ${JSON.stringify(d.expected)} vs broker ${JSON.stringify(d.found)}${d.note ? '  — ' + d.note : ''}`);
   }

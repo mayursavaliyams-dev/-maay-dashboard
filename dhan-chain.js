@@ -38,6 +38,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const stockGreeks = require('./stock-option-greeks');
 const auth = require('./dhan-auth');
 const rate = require('./dhan-rate');
 const contractName = require('./contract-name');   // records each Dhan expiry list (docs/252: expiry only from Dhan)
@@ -235,7 +236,7 @@ class DhanChain {
           bid_qty: num(o.top_bid_quantity), ask_qty: num(o.top_ask_quantity),
           close_price: num(o.previous_close_price), average_price: num(o.average_price), prev_volume: num(o.previous_volume),
         },
-        option_greeks: { iv: num(o.implied_volatility), delta: num(g.delta), theta: num(g.theta), gamma: num(g.gamma), vega: num(g.vega) },
+        option_greeks: { iv: num(o.implied_volatility), ...stockGreeks.values(g) },
       };
     };
     const rows = entries.map(({ k, v }) => ({
@@ -243,7 +244,7 @@ class DhanChain {
       call_options: side(v.ce), put_options: side(v.pe),
     }));
     this._stats.ok++;
-    return { ok: true, symbol: sym, expiry: want, rows, source: 'dhan', strikesReturned: Object.keys(data.oc).length, strikesKept: rows.length };
+    return { ok: true, symbol: sym, expiry: want, rows, source: 'dhan', receivedAt: this.now(), strikesReturned: Object.keys(data.oc).length, strikesKept: rows.length };
   }
 
   /**

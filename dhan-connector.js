@@ -53,11 +53,18 @@ const DATA_GAP_MS = () => Number(process.env.DHAN_DATA_MIN_GAP_MS || 220);
    day, all day on a weekend or NSE holiday — the market does not move, yet pages and timers kept asking: MEASURED
    2026-10-13, 9,198 of the bot's 52,448 lane calls (17 %) were made outside 09:15-15:30. While closed, a chain, an index
    quote or a REST basket quote that ARRIVED less than DHAN_CLOSED_REUSE_MS ago (default 10 min) is handed back instead
-   of asking again. 09:00-15:35 the normal gaps apply unchanged (pre-open and the session are never served stale). */
+   of asking again. Verified exchange hours take precedence over the historical
+   09:00-15:35 fallback; preopen through close+5min uses normal lane gaps. */
 const CLOSED_REUSE_MS = () => Math.max(0, Number(process.env.DHAN_CLOSED_REUSE_MS ?? 600000) || 0);
 function marketClosedAt(ms) {
   const ist = new Date(ms + 330 * 60000);
   const dow = ist.getUTCDay(), m = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const calendar = require('./market-calendar');
+  const exchange = typeof calendar.exchangeSessionAt === 'function' ? calendar.exchangeSessionAt(ms) : null;
+  if (exchange && exchange.hoursVerified && exchange.tradingDay) {
+    const minuteOf = s => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+    return m < minuteOf(exchange.open) - 15 || m >= minuteOf(exchange.close) + 5;
+  }
   if (dow === 0 || dow === 6) return true;
   let hol = null;
   try { hol = require('./market-calendar').holidayName(ist.toISOString().slice(0, 10)); } catch (e) { noteCatch('market-calendar (closed reuse: treated as a trading day)', e); }
@@ -806,6 +813,17 @@ class DhanConnector {
     this._stats.lastError = e.message;
     throw e;
   }
+  /* A connector that can TELL an empty answer from a failed call declares this
+     (see broker-positions.js's EMPTY_VERIFIED branch). Dhan does, on every path:
+       · _token() throws DHAN_AUTH when it cannot get a usable token (disconnected),
+       · _get() throws DHAN_HTTP on any non-2xx status,
+       · _bookOrUnknown() throws BROKER_POSITIONS_UNAVAILABLE when a 2xx body is not
+         a positions array.
+     So getPositions() returns [] ONLY when the broker answered 2xx with a genuine
+     empty book — an empty result here means "the account is flat", not "the
+     question could not be asked". Declaring the marker lets the ready-to-trust empty
+     read as EMPTY_VERIFIED instead of being baled out as EMPTY_UNVERIFIABLE. */
+  get positionsDistinguishEmptyFromError() { return true; }
   async getPositions() {
     return this._bookOrUnknown('positions', await this._get('/v2/positions'));
   }

@@ -116,7 +116,7 @@ let _wdErrors = 0, _wdAlertedDay = null, _wdRecoveredDay = null;
 function _watchdog(outcome, detail, now) {
   try {
     const ist = new Date(now + 5.5 * 3600e3); const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-    if (mins < 9 * 60 + 15 || mins >= 15 * 60 + 30) return;
+    if (!require('./market-calendar').sessionAt(now, { segment: 'NSE_FNO' }).inMarketHours) return;
     const day = ist.toISOString().slice(0, 10);
     if (outcome === 'error') { _wdErrors++; } else {
       if (_wdErrors >= 6 && _wdAlertedDay === day && _wdRecoveredDay !== day) {
@@ -494,6 +494,7 @@ module.exports = { buildChainSnapshot, chainFingerprint, diffBook, greeksFrom, o
 
 // ── CLI: one shot, or a loop (`--every <sec>`) ──
 if (require.main === module) {
+  console.log(`[warehouse-capture] sessionGateVersion=shared-calendar-v2 pid=${process.pid}`);
   const args = process.argv.slice(2);
   const ix = args.indexOf('--every');
   const every = ix >= 0 ? Math.max(15, parseInt(args[ix + 1] || '60', 10)) : 0;

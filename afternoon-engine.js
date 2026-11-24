@@ -129,7 +129,8 @@ class AfternoonEngine {
     this.onTradeEvent     = opts.onTradeEvent     || null;
 
     // Instrument identity
-    this.lotSize         = opts.lotSize         || 20;
+    // Omitted legacy input keeps its default; explicit unknown/invalid lots stay unknown.
+    this.lotSize         = opts.lotSize === undefined ? 20 : opts.lotSize;
     this.strikeInterval  = opts.strikeInterval  || 100;
     this.atmRound        = opts.atmRound        || 100;
     this.exchangeSegment = opts.exchangeSegment || 'BSE_FNO';
@@ -535,6 +536,12 @@ class AfternoonEngine {
 
   // ── Enter trade ─────────────────────────────────────────────
   async _enter(signal, score) {
+    // Entry only: never turn a disabled/unknown registry lot into another instrument's lot.
+    // Monitoring and reducing exits continue to use the stored position quantity.
+    if (!Number.isSafeInteger(this.lotSize) || this.lotSize <= 0) {
+      console.warn(`[${this.instrumentName}-AFT] SKIP - lot size unavailable or invalid; entry refused`);
+      return;
+    }
     console.log(`[${this.instrumentName}-AFT] 🌅 Signal ${signal} (score=${score}) — attempting entry`);
 
     const { strike, type, securityId, ltp } = await this._getOption(signal);

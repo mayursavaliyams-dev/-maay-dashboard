@@ -361,4 +361,4 @@ async function oiUnderlyings() {
   } catch (e) { mark('oiUnderlyings', false, e); return { ok: false, error: e.message, map: new Map() }; }
 }
 
-module.exports = { mount, oiUnderlyings, banList, announcements, deals, research, stock, status, startLogger, filingsOfDay, researchFor, logStats, lotOf, refreshLots, foSymbols };
+module.exports = { nseJson, mount, oiUnderlyings, banList, announcements, deals, research, stock, status, startLogger, filingsOfDay, researchFor, logStats, lotOf, refreshLots, foSymbols };

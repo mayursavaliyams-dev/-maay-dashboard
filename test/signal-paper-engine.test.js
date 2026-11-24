@@ -92,4 +92,26 @@ const Q = (map) => (strike, type) => map[`${strike}${type}`] ?? 0;
   ok(eng2.hasOpen('SENSEX'), 'restored open position');
 }
 
+// ── Regression 2026-11-15: missing wing quotes must not make a condor lose past its max ──
+{
+  const legs = [ {type:'CE',side:'SELL',strike:82500}, {type:'PE',side:'SELL',strike:80300}, {type:'CE',side:'BUY',strike:83600}, {type:'PE',side:'BUY',strike:79200} ];
+  const shortsOnly = (strike, type) => ({ '82500CE':200, '80300PE':126.75 })[`${strike}${type}`] ?? null;
+  ok(Number.isNaN(E.positionValue(legs, shortsOnly)), 'missing wing quote → positionValue NaN (not valued as 0)');
+  const eng = new E.SignalPaperEngine({});
+  ok(eng.open('SENSEX', { structure:'IRON_CONDOR', legs }, shortsOnly, { now:1, lotSize:20, probability:80 }) === null, 'cannot open a condor whose wings have no quote');
+  ok(E.wingWidth(legs) === 1100, 'wing width = 1100 per side (not the 4400 full span)');
+  const pos = { legs, entryNet: 150, credit: true, wing: 1100 };
+  const c = E.clampDefinedRisk(pos, -1392);
+  ok(c.clamped && c.pts === -950, 'loss clamped to wing − credit = −950');
+  const c2 = E.clampDefinedRisk(pos, -100);
+  ok(!c2.clamped && c2.pts === -100, 'normal loss untouched');
+  // open with full quotes, then wings disappear → position kept, not closed on bad data
+  const full = (strike, type) => ({ '82500CE':200, '80300PE':150, '83600CE':20, '79200PE':30 })[`${strike}${type}`];
+  const eng2 = new E.SignalPaperEngine({});
+  const p2 = eng2.open('SENSEX', { structure:'IRON_CONDOR', legs }, full, { now:1, lotSize:20, probability:80 });
+  ok(p2 && p2.entryNet === 300, 'condor opens with all four legs quoted (net 300)');
+  const out = eng2.step(() => shortsOnly, () => 3, () => 'SELL-ON', 2);
+  ok(out.length === 0 && eng2.hasOpen('SENSEX'), 'missing quotes at mark time → no fake STOP, position kept');
+}
+
 console.log(`\n${pass} assertions passed`);

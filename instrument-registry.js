@@ -279,7 +279,17 @@ function _nextDowOnOrAfter(y, m, d, dow) {
  * Returns null for unknown / trading-disabled instruments.
  */
 function nextExpiry(inst, now = new Date()) {
-  const rec = _tradable(inst);
+  return _nextExpiry(_tradable(inst), now);
+}
+
+/** Calculated catalog date for diagnostics, including disabled instruments.
+ * This uses the existing weekday rule; it is not a broker-listed date or permission to trade.
+ */
+function catalogNextExpiry(inst, now = new Date()) {
+  return _nextExpiry(_record(inst), now);
+}
+
+function _nextExpiry(rec, now) {
   if (!rec) return null;
   const { y, m, d, mins } = _ist(now);
   const today = _utc(y, m, d);
@@ -377,7 +387,7 @@ module.exports = {
   // expiry calendar
   nextExpiry, timeToExpiryYears,
   // catalog surface
-  catalog, allInstruments, isTradingEnabled,
+  catalog, allInstruments, isTradingEnabled, catalogNextExpiry,
   // drift detection
   verifyAgainstContracts,
   // constants
