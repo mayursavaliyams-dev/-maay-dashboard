@@ -52,8 +52,8 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
-const V = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-validate.js');
+const ROOT = path.resolve(__dirname, '..');
+const V = require(path.join(ROOT, 'bt-validate.js'));
 
 const DEF = {
   bwMinDir: path.join(ROOT, 'data', 'blast-watch', 'min'),
@@ -448,7 +448,7 @@ async function fetchMissing(needs, opts, log, deps = {}) {
   if (!hist) {
     process.env.DHAN_CHART_MIN_GAP_MS = '1500';
     process.env.DHAN_TOKEN_REFRESH_BEFORE_H = '0.4';
-    const DhanHistory = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/dhan-history.js');
+    const DhanHistory = require(path.join(ROOT, 'dhan-history.js'));
     hist = new DhanHistory({}); hist.noUpstoxFallback = true;
   }
   fs.mkdirSync(opts.cacheDir, { recursive: true });
@@ -481,7 +481,7 @@ async function fetchMissing(needs, opts, log, deps = {}) {
 /* ═════════════ main ═════════════ */
 async function run(argv = process.argv.slice(2), opts = DEF, deps = {}) {
   const log = deps.log || console.log;
-  const cal = deps.cal || require('C:/Users/Admin/Downloads/Expiry-Friday-5x/market-calendar.js');
+  const cal = deps.cal || require(path.join(ROOT, 'market-calendar.js'));
   const flags = new Set(argv);
   let days = readDays(opts.daysFile);
   if (flags.has('--summary')) { log(summary(readLedger(opts.ledger), days)); return; }

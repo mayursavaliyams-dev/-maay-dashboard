@@ -193,7 +193,7 @@ function create(deps = {}) {
       }
     } catch (e) { S.lastError = `record: ${e.message}`; }
     if (typeof live === 'function') for (const sym of stocks) {
-      let l = null; try { l = live(sym); } catch (_) {}
+      let l = null; try { l = live(sym); } catch (e) { S.lastError = `live ${sym}: ${e.message}`; }
       if (!l || !(l.p > 0) || !isNum(l.at) || ymd(l.at) >= target) continue;      // a price of the target session itself is not "before" it
       const r = out.get(sym); if (!r || !isNum(r.at) || l.at > r.at) out.set(sym, { p: l.p, at: l.at, src: `ema-cross live ${ymd(l.at)}` });
     }
@@ -207,7 +207,7 @@ function create(deps = {}) {
         const j = readJsonSync(path.join(btstDir, f));
         if (j && j.exitDay === target) for (const p of j.picks || []) if (p && p.key) keys.add(p.key);
       }
-    } catch (_) {}
+    } catch (e) { S.lastError = `btst carry: ${e.message}`; }
     return keys;
   }
 
@@ -254,8 +254,8 @@ function create(deps = {}) {
     return { ok: true, built: true, ...summary };
   }
   function status() {
-    let cfg = null; try { cfg = readJsonSync(cfgFile); } catch (_) {}
-    return { for: cfg && cfg.ladder ? cfg.ladder.for : null, builtAt: cfg ? cfg.builtAt : null, expiry: cfg ? cfg.expiry : null, n: O.n, nextTarget: targetOf(), last: S.last, lastError: S.lastError,
+    let cfg = null, cfgError = null; try { cfg = readJsonSync(cfgFile); } catch (e) { cfgError = e.message; }
+    return { cfgError, for: cfg && cfg.ladder ? cfg.ladder.for : null, builtAt: cfg ? cfg.builtAt : null, expiry: cfg ? cfg.expiry : null, n: O.n, nextTarget: targetOf(), last: S.last, lastError: S.lastError,
       optionSystem: osView.map((v) => ({ ...v, using: v.option ? O[v.option] : null })) };
   }
   return { ensure, status, targetOf, pricesBefore, carryFor, S, options: O, optionSystem: osView };
