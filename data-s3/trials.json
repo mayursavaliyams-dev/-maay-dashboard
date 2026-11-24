@@ -277,6 +277,13 @@
    "rows": 2,
    "note": "E12-19 ONE-SIDE expiry week (<=3 trading days) vs E12-20 normal; OOS 2025-11-24..2026-05-22 (hypothesis from E14 T7)",
    "at": "2026-11-24 12:24 IST"
+  },
+  {
+   "study": "S3-E15 early915 relaxed",
+   "run": "prereg-2026-11-24",
+   "rows": 3,
+   "note": "V1 A1 tol 0.10%, V2 A4 cap 4.0%, V3 both; build 2025-11-24..2026-05-22, decide 2026-05-25..2026-11-23 (STRATEGY-S3-E15.md)",
+   "at": "2026-11-24 14:05 IST"
   }
  ]
 }

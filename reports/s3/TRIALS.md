@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1176**
+**Total trials: 1179**
 
 | Study | Trials |
 |---|---|
@@ -20,6 +20,7 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | S3-E12 oneside+news | 20 |
 | S3-E13 strategy matrix | 13 |
 | S3-E11 trend checks | 8 |
+| S3-E15 early915 relaxed | 3 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
@@ -62,3 +63,4 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | S3-E13 strategy matrix | prereg-2026-11-24 | 13 | 13 fixed kit strategies registered before run (STRATEGY-S3-E13.md) | 2026-11-24 12:08 IST |
 | S3-E11 trend checks | prereg-2026-11-24 | 8 | 8 single-check ablations registered before run (STRATEGY-S3-E11.md) | 2026-11-24 12:21 IST |
 | S3-E12 oneside+news | e12-addendum-expiry-2026-11-24 pre-registered | 2 | E12-19 ONE-SIDE expiry week (<=3 trading days) vs E12-20 normal; OOS 2025-11-24..2026-05-22 (hypothesis from E14 T7) | 2026-11-24 12:24 IST |
+| S3-E15 early915 relaxed | prereg-2026-11-24 | 3 | V1 A1 tol 0.10%, V2 A4 cap 4.0%, V3 both; build 2025-11-24..2026-05-22, decide 2026-05-25..2026-11-23 (STRATEGY-S3-E15.md) | 2026-11-24 14:05 IST |
