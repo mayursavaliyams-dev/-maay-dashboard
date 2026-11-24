@@ -1670,3 +1670,6 @@ TESTS: pass 0 fail 1 (test/perf-budget.test.js: catches 269 > 247, pre-existing;
 
 2026-11-24 22:05 IST S1 runner: no new ORDER (newest 1905); health OK, paper. Nothing startable: restart still NEED OWNER CLICK (not retried), B needs a background job (not allowed), perf catches red is pre-existing in other files. No code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-24 22:1x IST S1 runner: no new ORDER (newest 1905); health OK, paper, token valid to 25-11 18:00. Same state: restart NEED OWNER CLICK (not retried), B needs background job, nothing else startable. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
