@@ -1492,3 +1492,7 @@ TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0
 ### 2026-11-24 13:2x IST run (S1-LOOP, RUNNER MODE, hard stop 13:44)
 STEP 3b item 12: server.js hunk inside the `ema-fast mount` block: wire({tracker, symbols: nse-sources foSymbols, fetchCloses: makeFetchCloses(dhan-history), isTradingDay}) + 60 s setInterval(tick) (unref, busy-guard, try/catch). Only my 13-line hunk committed; other session's server.js hunks left unstaged. NOT LOADED: market open, no restart (last 12:33). Loads at the first permitted restart; WRITER window 15:35-18:00 (needs a restart before 15:35 or the writer runs on the next day's boot only if inside 15:35-18:00 - restart after 15:30 and before ~18:00 today). 0 Dhan now. Remaining 3b: 17:00 REPORT hook (report handler not wired).
 TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; node --check server.js OK)
+
+### 2026-11-24 13:3x IST run (S1-LOOP, RUNNER MODE, hard stop 13:54)
+STEP 3b item 13: new ema-fast/report-job.js (17:00 REPORT handler -> reports/ema-fast/<day>.json, atomic write, empty = keptPct null) + 1-line server.js `report:` arg in the wire() call. STEP 3b code now complete; NOT LOADED (market open, no restart; last 12:33). Loads at the first restart after 15:30; WRITER needs that restart before 18:00. 0 Dhan.
+TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; report-job: 3 pass; node --check server.js OK)

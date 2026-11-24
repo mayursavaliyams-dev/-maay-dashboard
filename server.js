@@ -15771,3 +15771,4 @@ process.on('SIGTERM', () => _gracefulShutdown('SIGTERM'));
 process.on('SIGHUP',  () => _gracefulShutdown('SIGHUP'));
 
 module.exports = app;
+      report: require('./ema-fast/report-job').makeReport({ tracker: _efTracker, day: () => new Date(Date.now() + 19800000).toISOString().slice(0, 10) }),

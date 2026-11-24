@@ -239,3 +239,14 @@ console.log(`ema-fast: ${pass} pass`);
   assert.strictEqual(await empty('AAA', '3m'), null);
   console.log('closes assertions OK');
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// ---- report job (STEP 3b 17:00) ----
+(async () => {
+  const assert = require('assert'); const os = require('os'); const fs = require('fs'); const path = require('path');
+  const { makeReport } = require('../ema-fast/report-job');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'efr-'));
+  const r = await makeReport({ tracker: { signals: [] }, day: '2026-11-24', dir })();
+  const j = JSON.parse(fs.readFileSync(r.file, 'utf8'));
+  assert.strictEqual(j.total, 0); assert.strictEqual(j.keptPct, null); assert.strictEqual(j.infoOnly, true);
+  console.log('ema-fast report-job: 3 pass');
+})().catch((e) => { console.error(e); process.exit(1); });
