@@ -360,3 +360,5 @@ TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js)
 ## 2026-11-24 23:2x — E12b pass 12 (runner, hard stop 23:49)
 E12b checkpoint 165 -> 168 of 247 days (68%, night job live, log data-s3/logs/night-20261124-2253.log); no result file yet. E13/E16/E15 not started (queue order, max 2 jobs, runner may not start detached jobs). 0 Dhan calls, no code touched.
 TESTS: pass 3 fail 0 (test/s3/e12b-run.test.js, last run earlier today; no code touched)
+
+2026-11-24 23:35 S3 run: night job observed only (E12b 184/247, PID 24812 alive). No S3 section in ORDER-2310. TESTS: pass 0 fail 0 (no code touched)
