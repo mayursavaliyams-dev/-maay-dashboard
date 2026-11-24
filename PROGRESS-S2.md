@@ -441,3 +441,6 @@ TESTS: pass 11 fail 0 (test/ui-rss-feeds.test.js 10, test/ui-shell.test.js 1)
 
 2026-11-24 14:2x (S2 runner, unattended, ORDER 1420): per-tab ui-qa for STRATEGIES..VERIFY already in test/ui-live-edge.test.js (25 subtests); 390 px dark+light screenshots exist for all 8 tabs in reports/ui/2026-11-24/live-edge-live/ (the *-summary.json files there are stale, mangled by a Git-bash path bug, ignore). tools/ui-measure.js scroll: live-edge, rss-feeds, early915 H-scroll none. Open: real-feed click-through of RSS Add/Verify/items after S1 imports the OPML; 25-11 live checks. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test/ui-rss-feeds.test.js; ℹ tests 12, ℹ pass 12, ℹ fail 0)
+
+2026-11-24 14:1x (S2 runner, unattended): ORDER 1420 S2 section: ui-qa + 390 px done earlier; real-feed RSS click-through still BLOCKED (GET /api/rss/feeds -> 0 feeds, S1 has not imported the OPML yet). No S2 TODO/DOING, no new MAILBOX. Holiday, no latency watch. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 12 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js, test/ui-rss-feeds.test.js; carried from 14:2x run, no code changed since)
