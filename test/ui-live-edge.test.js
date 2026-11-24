@@ -63,7 +63,7 @@ ok('ONE-SIDE columns in order: Stock | Score 1–10 | ± | CALL/PUT/WAIT | State
   assert.ok(/data-l="Side"><span class="le-chip wt">WAIT</.test(h), 'board side WAIT (INFO_ONLY) → grey WAIT');
   assert.ok(/data-l="Lane"><span class="le-chip wt"[^>]*>watch</.test(h), 'no alert → lane "watch"');
   assert.ok(/data-l="NEWS">—</.test(h) && /data-l="ATM contract">—</.test(h), 'no alert / option → "—"');
-  assert.ok(/Pullback 5\.9% · KER30 0\.51 · VWAP side 100% · R²30 0\.35 · sector running —/.test(h), 'kit detail fields on the stock hover');
+  assert.ok(/Pullback 5\.9% · KER30 0\.51 · VWAP side 100% · R²30 0\.35 · sector running 17/.test(h), 'kit detail fields on the stock hover');
   assert.ok(/data-l="✓"><span class="mu" title="verified not sent">—</.test(h), 'verified not sent → "—", not ✓');
   assert.ok(/class="le-row dn"/.test(h));
   assert.ok(/class="le-row wait"/.test(V.continuousRowHtml({ ...r, state: 'ENDED' }, deps)), 'ENDED / IDLE rows are grey');
@@ -280,6 +280,21 @@ ok('every tab reads its live route first; SAMPLE / REPLAY only on a non-200 or u
   ['/api/continuous/board', "/api/edge/options?symbol=", '/api/edge/movers', '/api/edge/strategies', '/api/edge/when', '/api/edge/analysis', '/api/edge/verify/stats', '/api/oneside/report?date=', '/api/early915/board?day='].forEach((u) => assert.ok(PAGE.indexOf(u) >= 0, u));
   assert.ok(/if \(r\.status === 200 && okFn\(r\.body\)\) return \{ body: r\.body, src: 'api' \}/.test(PAGE));
   assert.ok(/V\.optionsTable\(d, deps\)/.test(PAGE), 'ladder contracts get the broker button');
+});
+
+ok('sector (S1 f34025172): the 23-11 replay rows carry sector → strip with ▲/▼ per sector + sector under the stock + filter', () => {
+  const withSec = BOARD.rows.filter((r) => r.sector).length;
+  assert.ok(withSec >= 200, 'replay rows carry a sector: ' + withSec);
+  assert.ok(Array.isArray(BOARD.sectors) && BOARD.sectors.length > 0);
+  const h = V.sectorStrip(BOARD.sectors);
+  assert.strictEqual((h.match(/class="le-sec"/g) || []).length, BOARD.sectors.length);
+  const fs0 = BOARD.sectors[0];
+  assert.ok(h.indexOf(fs0.sector + ' <b class="up">▲' + fs0.runningUp + '</b> <b class="dn">▼' + fs0.runningDown) >= 0, 'counts as sent');
+  const r = BOARD.rows.find((x) => x.sector);
+  assert.ok(/data-sector>/.test(V.continuousRowHtml(r, deps)));
+  const one = V.filterContinuous(BOARD.rows, { state: 'ALL', sector: r.sector });
+  assert.ok(one.length > 0 && one.every((x) => x.sector === r.sector), 'sector filter');
+  assert.ok(/a\[0\]\.src === 'replay' \? \(Array\.isArray\(b\.sectors\)/.test(PAGE), 'replay uses its own sectors, live uses /api/continuous/sectors');
 });
 
 ok('nulls → "—" in every helper; contract click opens the broker chart', () => {

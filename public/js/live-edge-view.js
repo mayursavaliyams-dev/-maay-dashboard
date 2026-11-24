@@ -233,17 +233,16 @@
 
   /* ---- OPTIONS (ATM±3 ladder) ---- */
   function legCells(l, side, deps) {
-    if (!l) return '<td class="n" colspan="7">' + DASH + '</td>';
+    if (!l) return '<td class="n" colspan="6">' + DASH + '</td>';
     var src = l.source === 'LIVE' ? '<span class="le-chip up" title="Live quote">LIVE</span>' : l.source === 'SNAPSHOT' ? '<span class="le-chip wt" title="Last snapshot, not live">SNAPSHOT</span>' : DASH;
     var noQuote = !(isNum(l.bid) && l.bid > 0 && isNum(l.ask) && l.ask > 0);
     var c = [
       '<td class="ctr" data-l="' + side + ' contract">' + contract(l.name, deps) + '</td>',
-      '<td class="n" data-l="' + side + ' LTP"><b>' + num(l.ltp) + '</b></td>',
+      '<td class="n" data-l="' + side + ' LTP"><b>' + num(l.ltp) + '</b><div class="le-src" data-l-src="' + side + ' source">' + src + '</div></td>',
       '<td class="n" data-l="' + side + ' spread"' + (noQuote && !isNum(l.spreadPct) ? ' title="No bid / ask in the snapshot (market closed or no quote)"' : '') + '>' + pct(l.spreadPct, 2) + '</td>',
-      '<td class="n" data-l="' + side + ' X">' + (isNum(l.multipleFromLow) ? num(l.multipleFromLow) + '×' : DASH) + '</td>',
-      '<td class="n" data-l="' + side + ' OI">' + int(l.oi) + ' <span class="mu">' + (isNum(l.oiChange) ? '(' + (l.oiChange > 0 ? '+' : '') + int(l.oiChange) + ')' : '') + '</span></td>',
-      '<td class="n" data-l="' + side + ' IV est.">' + pct(l.iv, 1) + '</td>',
-      '<td data-l="' + side + ' source">' + src + '</td>'
+      '<td class="n lx" data-l="' + side + ' X">' + (isNum(l.multipleFromLow) ? num(l.multipleFromLow) + '×' : DASH) + '</td>',
+      '<td class="n" data-l="' + side + ' OI">' + int(l.oi) + '<div class="mu">' + (isNum(l.oiChange) ? '(' + (l.oiChange > 0 ? '+' : '') + int(l.oiChange) + ')' : '') + '</div></td>',
+      '<td class="n" data-l="' + side + ' IV est.">' + pct(l.iv, 1) + '</td>'
     ];
     return side === 'CE' ? c.join('') : c.reverse().join('');
   }
@@ -260,7 +259,7 @@
     var atm = null;
     if (isNum(d.spot)) d.rows.forEach(function (r) { if (atm == null || Math.abs(r.strike - d.spot) < Math.abs(atm - d.spot)) atm = r.strike; });
     var head = '<div class="le-q">' + esc(d.symbol) + ' · spot <b>' + num(d.spot) + '</b> · expiry <b>' + esc(d.expiry || DASH) + '</b> · ' + ladderSource(d) + ' · IV = model estimate as sent by the chain · spread % = (ask − bid) / mid</div>';
-    return head + '<table class="le-tbl le-ladder"><thead><tr><th>CE contract</th><th class="n">CE LTP</th><th class="n">Spread %</th><th class="n">X</th><th class="n">OI (chg)</th><th class="n">IV est.</th><th>Src</th><th class="n k">Strike</th><th>Src</th><th class="n">IV est.</th><th class="n">OI (chg)</th><th class="n">X</th><th class="n">Spread %</th><th class="n">PE LTP</th><th>PE contract</th><th>✓</th></tr></thead><tbody>'
+    return head + '<table class="le-tbl le-ladder"><thead><tr><th>CE contract</th><th class="n">CE LTP · src</th><th class="n">Spread %</th><th class="n">X</th><th class="n">OI (chg)</th><th class="n">IV est.</th><th class="n k">Strike</th><th class="n">IV est.</th><th class="n">OI (chg)</th><th class="n">X</th><th class="n">Spread %</th><th class="n">PE LTP · src</th><th>PE contract</th><th>✓</th></tr></thead><tbody>'
       + d.rows.map(function (r) {
         return '<tr class="le-row' + (r.strike === atm ? ' atm' : '') + '">' + legCells(r.ce, 'CE', deps)
           + '<td class="n k" data-l="Strike"><b>' + num(r.strike) + '</b>' + (r.strike === atm ? ' <span class="le-chip wt">ATM</span>' : '') + '</td>'

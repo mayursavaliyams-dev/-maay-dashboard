@@ -63,6 +63,8 @@
     { h: '/home.html',             i: '🏠', t: 'Home',           k: 'live', s: 'Overview' },      // UI Step 3 (docs/232): market, signals, hits, news, buzz, health, paper P&L, risk, events
     { h: '/outlook.html',          i: '🌏', t: 'Outlook',        k: 'live', s: 'Next session · info only' }, // docs/227 + docs/234: overnight world → NIFTY gap lean, measured record
     { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs' },
+    { h: '/bot-readiness.html',    i: '📋', t: 'Bot Progress Report', k: 'live', s: 'સ્થિતિ · ડેટા · બાકી કામ' },
+    { h: '/bot-audit.html',        i: '🩺', t: 'Bot Health Audit (AI)', k: 'live', s: 'રોજ 18:30 · 🔴🟡🟢' },
     { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live' },
     { h: '/system-map.html',       i: '🗺', t: 'System Map',     k: 'live', s: 'Pages · engines · data' },
     { h: '/alerts.html',           i: '🔔', t: 'Alerts',         k: 'live', s: '2X · 5X first' },
@@ -78,12 +80,17 @@
        instruments, the lot sizes and the strategies have nothing in common. */
     { h: '/stock.html',            i: '📊', t: 'Stock View',     k: 'stock' },
     { h: '/stock-paper.html',      i: '▤',  t: 'Stock Paper',    k: 'stock', s: 'Paper · News + OI' },
+    { h: '/live-edge.html',         i: '⚡', t: 'LIVE EDGE', k: 'stock', s: 'One-side · options · movers · strategies' },
+    { h: '/early915.html',           i: '⏱', t: 'EARLY 9:15', k: 'stock', s: '09:15–09:30 · WATCH · info only' },
     { h: '/one-side-coverage.html', i: '🎯', t: 'One-Side Tracking', k: 'stock', s: 'દરેક F&O શેર · ભાવ ચકાસણી' },
-    { h: '/news-radar.html',       i: '📡', t: 'News Radar', k: 'stock', s: 'F&O RSS · score 1-10' },
+    { h: '/news-radar.html',      i: '📡', t: 'News Radar', k: 'stock', s: 'F&O RSS · score 1-10' },
     { h: '/event-board.html',      i: '🗂', t: 'Event Board', k: 'stock', s: 'મોટા સમાચાર · 3/5 દિવસની ચાલ' },
     { h: '/all-stock-news.html',   i: '🗞️', t: 'All Stock News', k: 'stock', s: 'Court · Fraud · People' },
+    { h: '/news-ai.html',          i: '🤖', t: 'News → Stock (AI)', k: 'stock', s: 'AI · આગળની તારીખ' },
     { h: '/universe.html',         i: '🗂️', t: 'Stock Universe', k: 'stock', s: 'Research' },
     { h: '/results-watch.html',    i: '📅', t: 'Results Watch',  k: 'stock', s: 'Research' },
+    { h: '/stock-weekly-backtest.html', i: '📈', t: 'Stock Backtest Report', k: 'stock', s: 'Daily 18:30 · છેલ્લાં 5 sessions' },
+    { h: '/stock-gap-ema-study.html', i: '↗', t: 'Gap + EMA Study', k: 'stock', s: 'વહેલો signal · ઐતિહાસિક અભ્યાસ' },
     { h: '/backfill-board.html',    i: '⛏️', t: 'Backfill Board', k: 'stock', s: 'Live · 0 Dhan calls' },
 
     /* OPTIONS — every page whose subject is a strike, a chain or a Greek.
@@ -116,6 +123,7 @@
     { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options' },
     { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI' },
     { h: '/big-move-watch.html',   i: '💥', t: 'Big Move Watch', k: 'options', s: 'D1 context · info only' },   // T255 part 3 (docs/261 §3)
+    { h: '/verify-panel.html',     i: '✅', t: 'Single-Verify',  k: 'research', s: 'Accuracy · data · OI span' },
     { h: '/best-of-best.html',     i: '🏆', t: 'Best of Best',   k: 'research', s: 'Top evidence · research' },
     { h: '/best-of-best.html',     i: '🏆', t: 'Best of Best',   k: 'research', s: 'Top evidence · research' },
     { h: '/fo-lots-display.html',  i: '▦',  t: 'F&O Lots 213',   k: 'options', s: 'Lot sizes · OCT/NOV/DEC 26' },
@@ -143,6 +151,8 @@
        a placeholder to be padded out. */
     { h: '/screener.html',         i: '🔍', t: 'Screener',      k: 'data' },
     { h: '/fno-suite.html',        i: '🧮', t: 'F&O Suite',     k: 'data', s: 'Screener · lots · AI' },   // owner 2026-10-26 "all feature screener + AI bot"
+    { h: '/dhan-live-options.html', i: '⚡', t: 'Dhan Live Options', k: 'data', s: 'Live chain · OI ladder' },
+    { h: '/index-diagram.html',    i: '🧭', t: 'Index Diagram',  k: 'data', s: 'NIFTY + SENSEX' },
     { h: '/market-data.html',      i: '▦',  t: 'Market Data',   k: 'data' },
     { h: '/strike-history.html',   i: '🕘', t: 'Strike History', k: 'data' },
     { h: '/data-lake.html',        i: '🗄️', t: 'Data Lake',      k: 'data', s: 'Coverage · history' },   // T255 part 1 (docs/261 §1)
@@ -315,7 +325,22 @@
 
   var tabKeys = TABS.map(function (x) { return x.k; });
   function tabOf(p) { return tabKeys.indexOf(p.k) >= 0 ? p.k : 'live'; }
-  function pagesIn(k) { return PAGES.filter(function (p) { return tabOf(p) === k; }); }
+  // AmiBroker is hidden until the server explicitly enables the integration.
+  var amiEnabled = false;
+  function isAmiPage(p) { return /^\/ami(?:-|\.)/.test(p.h); }
+  function pagesIn(k) { return PAGES.filter(function (p) { return tabOf(p) === k && (amiEnabled || !isAmiPage(p)); }); }
+  function loadAmiIntegration() {
+    if (document.documentElement.hasAttribute('data-retired')) return;
+    var ready = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { return !!(s && s.ok === true && s.enabled === true); })
+      .catch(function (e) { agCatch('rail.amibroker-status', e, 'AmiBroker stays hidden when integration status is unavailable'); return false; }));
+    ready.then(function (enabled) {
+      amiEnabled = enabled === true;
+      document.documentElement.setAttribute('data-ami-enabled', String(amiEnabled));
+      paint();
+    });
+  }
 
   function renderPages() {
     var h = '';
@@ -458,6 +483,7 @@
     } catch (e) { storageOk = false; }        // no persistence available — rail still works
     injectCss();
     build();
+    loadAmiIntegration();
     window.addEventListener('resize', applyOffset);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { closePhoneRail(); return; }

@@ -38,6 +38,8 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
 .le-row.wait b{color:var(--text)}
 .le-row.atm{background:color-mix(in srgb,var(--info) 8%,transparent)}
 .le-ladder .k{text-align:center;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.le-ladder td.ctr{min-width:120px}
+.le-ladder .le-src{margin-top:2px}
 .le-q{color:var(--muted);font-size:12px}
 .le-chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--muted)}
 .le-chip.up{color:var(--up-text);border-color:var(--green-line)}
@@ -70,6 +72,8 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
   main{padding:10px 12px 32px}
   .le-tab{padding:8px 9px}
   .le-ladder td.k{justify-content:flex-start;font-size:14px}
+  .le-ladder td.lx{display:none}
+  .le-ladder .le-src{display:inline-block;margin:0 0 0 6px}
   .le-ladder tr.atm{outline:2px solid var(--info);outline-offset:-2px}
   .desk-only{display:none}
   .phone-only{display:block}
@@ -135,7 +139,7 @@ button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line
         jget('/api/continuous/sectors'),
         jget('/api/continuous/alerts')
       ]).then(function (a) {
-        var b = a[0].body || {}, rows = b.rows || [], alerts = a[0].src === 'replay' ? (b.alerts || []) : (a[2].status === 200 && a[2].body && Array.isArray(a[2].body.rows) ? a[2].body.rows : []), sec = a[1].status === 200 && Array.isArray(a[1].body) ? a[1].body : null;
+        var b = a[0].body || {}, rows = b.rows || [], alerts = a[0].src === 'replay' ? (b.alerts || []) : (a[2].status === 200 && a[2].body && Array.isArray(a[2].body.rows) ? a[2].body.rows : []), sec = a[0].src === 'replay' ? (Array.isArray(b.sectors) ? b.sectors : null) : (a[1].status === 200 && Array.isArray(a[1].body) ? a[1].body : null);
         setMeta(a[0].src, b.asOf || newestAsOf(rows), b.kitVersion ? '<span class="le-asof">kit ' + V.esc(b.kitVersion) + '</span>' : '');
         var h = '';
         if (a[0].src === 'replay') h += note((a[0].apiStatus === 200 ? '/api/continuous/board answered with 0 rows (no session today yet — market closed or holiday).' : '/api/continuous/board answered ' + (a[0].apiStatus || 'nothing') + ' — the One-Side mount is not loaded on this bot boot.') + ' Showing the recorded replay of ' + (b.day || '23-11') + ' (' + rows.length + ' stocks).');

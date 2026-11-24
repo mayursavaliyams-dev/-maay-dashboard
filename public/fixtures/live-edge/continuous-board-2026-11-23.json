@@ -5,7 +5,7 @@
  "withBars": 218,
  "dataGap": 1,
  "identicalTwice": true,
- "replayMs": 34312,
+ "replayMs": 33094,
  "events": {
   "STARTING": 249,
   "RUNNING": 147,
@@ -641,7 +641,7 @@
  "rows": [
   {
    "symbol": "360ONE",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -653,7 +653,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.35,
    "relVolume": 0.91,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -663,7 +663,7 @@
   },
   {
    "symbol": "ABB",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "STARTING",
    "dir": -1,
    "score": 5.5,
@@ -685,7 +685,7 @@
   },
   {
    "symbol": "ABCAPITAL",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 5.5,
@@ -707,7 +707,7 @@
   },
   {
    "symbol": "ADANIENSOL",
-   "sector": null,
+   "sector": "Power",
    "state": "RUNNING",
    "dir": -1,
    "score": 6.3,
@@ -719,7 +719,7 @@
    "vwapSidePct": 96.7,
    "r2_30": 0.02,
    "relVolume": 1.99,
-   "sectorRunning": null,
+   "sectorRunning": 6,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -729,7 +729,7 @@
   },
   {
    "symbol": "ADANIENT",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "TIRING",
    "dir": -1,
    "score": 5.5,
@@ -751,7 +751,7 @@
   },
   {
    "symbol": "ADANIGREEN",
-   "sector": null,
+   "sector": "Power",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -763,7 +763,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.6,
    "relVolume": 1.48,
-   "sectorRunning": null,
+   "sectorRunning": 6,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -773,7 +773,7 @@
   },
   {
    "symbol": "ADANIPORTS",
-   "sector": null,
+   "sector": "Services",
    "state": "ENDED",
    "dir": -1,
    "score": 3.5,
@@ -795,7 +795,7 @@
   },
   {
    "symbol": "ADANIPOWER",
-   "sector": null,
+   "sector": "Power",
    "state": "RUNNING",
    "dir": -1,
    "score": 6.3,
@@ -807,7 +807,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.29,
    "relVolume": 1.83,
-   "sectorRunning": null,
+   "sectorRunning": 6,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -817,7 +817,7 @@
   },
   {
    "symbol": "ALKEM",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -829,7 +829,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.1,
    "relVolume": 0.51,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -839,7 +839,7 @@
   },
   {
    "symbol": "AMBER",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "IDLE",
    "dir": 1,
    "score": 0,
@@ -861,7 +861,7 @@
   },
   {
    "symbol": "AMBUJACEM",
-   "sector": null,
+   "sector": "Construction Materials",
    "state": "RUNNING",
    "dir": -1,
    "score": 8,
@@ -873,7 +873,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.86,
    "relVolume": 2.01,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -883,7 +883,7 @@
   },
   {
    "symbol": "ANANDRATHI",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "IDLE",
    "dir": -1,
    "score": 4.5,
@@ -905,7 +905,7 @@
   },
   {
    "symbol": "ANGELONE",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 6.5,
@@ -917,7 +917,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.87,
    "relVolume": 0.52,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -927,7 +927,7 @@
   },
   {
    "symbol": "APLAPOLLO",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 9,
@@ -939,7 +939,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.81,
    "relVolume": 27.74,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -949,7 +949,7 @@
   },
   {
    "symbol": "APOLLOHOSP",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "ENDED",
    "dir": -1,
    "score": 3.5,
@@ -971,7 +971,7 @@
   },
   {
    "symbol": "ASHOKLEY",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -983,7 +983,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.2,
    "relVolume": 0.81,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -993,7 +993,7 @@
   },
   {
    "symbol": "ASIANPAINT",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "IDLE",
    "dir": -1,
    "score": 5.5,
@@ -1015,7 +1015,7 @@
   },
   {
    "symbol": "ASTRAL",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "STARTING",
    "dir": -1,
    "score": 5.5,
@@ -1037,7 +1037,7 @@
   },
   {
    "symbol": "ATHERENERG",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "STARTING",
    "dir": 1,
    "score": 6,
@@ -1059,7 +1059,7 @@
   },
   {
    "symbol": "AUBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 2.3,
@@ -1081,7 +1081,7 @@
   },
   {
    "symbol": "AUROPHARMA",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "STARTING",
    "dir": -1,
    "score": 4.5,
@@ -1103,7 +1103,7 @@
   },
   {
    "symbol": "AXISBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 6.3,
@@ -1115,7 +1115,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.46,
    "relVolume": 1.53,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1125,7 +1125,7 @@
   },
   {
    "symbol": "BAJAJ-AUTO",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "IDLE",
    "dir": -1,
    "score": 5.5,
@@ -1147,7 +1147,7 @@
   },
   {
    "symbol": "BAJAJFINSV",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1159,7 +1159,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.1,
    "relVolume": 0.91,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1169,7 +1169,7 @@
   },
   {
    "symbol": "BAJFINANCE",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -1181,7 +1181,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.53,
    "relVolume": 0.98,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1191,7 +1191,7 @@
   },
   {
    "symbol": "BANDHANBNK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 5.5,
@@ -1213,7 +1213,7 @@
   },
   {
    "symbol": "BANKBARODA",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 6,
@@ -1235,7 +1235,7 @@
   },
   {
    "symbol": "BANKINDIA",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -1247,7 +1247,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.81,
    "relVolume": 1.38,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1257,7 +1257,7 @@
   },
   {
    "symbol": "BDL",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "STARTING",
    "dir": -1,
    "score": 5,
@@ -1279,7 +1279,7 @@
   },
   {
    "symbol": "BEL",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1291,7 +1291,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.09,
    "relVolume": 0.57,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1301,7 +1301,7 @@
   },
   {
    "symbol": "BHARATFORG",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "RUNNING",
    "dir": -1,
    "score": 4.5,
@@ -1313,7 +1313,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.17,
    "relVolume": 0.53,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1323,7 +1323,7 @@
   },
   {
    "symbol": "BHARTIARTL",
-   "sector": null,
+   "sector": "Telecommunication",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -1335,7 +1335,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.6,
    "relVolume": 0.59,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1345,7 +1345,7 @@
   },
   {
    "symbol": "BHEL",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1357,7 +1357,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.42,
    "relVolume": 1.04,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1367,7 +1367,7 @@
   },
   {
    "symbol": "BIOCON",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1379,7 +1379,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.09,
    "relVolume": 0.89,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1389,7 +1389,7 @@
   },
   {
    "symbol": "BLUESTARCO",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "IDLE",
    "dir": 1,
    "score": 1,
@@ -1411,7 +1411,7 @@
   },
   {
    "symbol": "BOSCHLTD",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "ENDED",
    "dir": -1,
    "score": 4.5,
@@ -1433,7 +1433,7 @@
   },
   {
    "symbol": "BPCL",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1445,7 +1445,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.2,
    "relVolume": 0.65,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1455,7 +1455,7 @@
   },
   {
    "symbol": "BRITANNIA",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "STARTING",
    "dir": -1,
    "score": 5.5,
@@ -1477,7 +1477,7 @@
   },
   {
    "symbol": "BSE",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 2,
@@ -1499,7 +1499,7 @@
   },
   {
    "symbol": "CAMS",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 0.8,
@@ -1521,7 +1521,7 @@
   },
   {
    "symbol": "CANBK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7,
@@ -1533,7 +1533,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.6,
    "relVolume": 1.24,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1543,7 +1543,7 @@
   },
   {
    "symbol": "CDSL",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -1555,7 +1555,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.88,
    "relVolume": 0.67,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1565,7 +1565,7 @@
   },
   {
    "symbol": "CGPOWER",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "IDLE",
    "dir": -1,
    "score": 1,
@@ -1587,7 +1587,7 @@
   },
   {
    "symbol": "CHOLAFIN",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -1599,7 +1599,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.54,
    "relVolume": 0.95,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1609,7 +1609,7 @@
   },
   {
    "symbol": "CIPLA",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1621,7 +1621,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.13,
    "relVolume": 0.42,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1631,7 +1631,7 @@
   },
   {
    "symbol": "COALINDIA",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "TIRING",
    "dir": -1,
    "score": 5.5,
@@ -1653,7 +1653,7 @@
   },
   {
    "symbol": "COCHINSHIP",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "TIRING",
    "dir": -1,
    "score": 6.5,
@@ -1675,7 +1675,7 @@
   },
   {
    "symbol": "COFORGE",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "STARTING",
    "dir": 1,
    "score": 6.3,
@@ -1697,7 +1697,7 @@
   },
   {
    "symbol": "COLPAL",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 3,
@@ -1719,7 +1719,7 @@
   },
   {
    "symbol": "CONCOR",
-   "sector": null,
+   "sector": "Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -1731,7 +1731,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.6,
    "relVolume": 0.43,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1741,7 +1741,7 @@
   },
   {
    "symbol": "COROMANDEL",
-   "sector": null,
+   "sector": "Chemicals",
    "state": "IDLE",
    "dir": -1,
    "score": 6.3,
@@ -1763,7 +1763,7 @@
   },
   {
    "symbol": "CROMPTON",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1775,7 +1775,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.39,
    "relVolume": 0.51,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -1785,7 +1785,7 @@
   },
   {
    "symbol": "CUB",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 5.8,
@@ -1807,7 +1807,7 @@
   },
   {
    "symbol": "CUMMINSIND",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "IDLE",
    "dir": -1,
    "score": 5.5,
@@ -1829,7 +1829,7 @@
   },
   {
    "symbol": "DABUR",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "TIRING",
    "dir": 1,
    "score": 7,
@@ -1851,7 +1851,7 @@
   },
   {
    "symbol": "DATAPATTNS",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 3,
@@ -1873,7 +1873,7 @@
   },
   {
    "symbol": "DELHIVERY",
-   "sector": null,
+   "sector": "Services",
    "state": "ENDED",
    "dir": -1,
    "score": 4.5,
@@ -1895,7 +1895,7 @@
   },
   {
    "symbol": "DIVISLAB",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "DATA_GAP",
    "dir": -1,
    "score": null,
@@ -1917,7 +1917,7 @@
   },
   {
    "symbol": "DIXON",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "ENDED",
    "dir": 1,
    "score": 3.5,
@@ -1939,7 +1939,7 @@
   },
   {
    "symbol": "DLF",
-   "sector": null,
+   "sector": "Realty",
    "state": "ENDED",
    "dir": 1,
    "score": 3,
@@ -1961,7 +1961,7 @@
   },
   {
    "symbol": "DMART",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "TIRING",
    "dir": -1,
    "score": 5.5,
@@ -1983,7 +1983,7 @@
   },
   {
    "symbol": "DRREDDY",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -1995,7 +1995,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.32,
    "relVolume": 0.21,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2005,7 +2005,7 @@
   },
   {
    "symbol": "EICHERMOT",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "IDLE",
    "dir": -1,
    "score": 3.5,
@@ -2027,7 +2027,7 @@
   },
   {
    "symbol": "ENRIN",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 5.5,
@@ -2049,7 +2049,7 @@
   },
   {
    "symbol": "ETERNAL",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "ENDED",
    "dir": -1,
    "score": 2.3,
@@ -2071,7 +2071,7 @@
   },
   {
    "symbol": "FEDERALBNK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 8,
@@ -2083,7 +2083,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.7,
    "relVolume": 2.32,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2093,7 +2093,7 @@
   },
   {
    "symbol": "FORCEMOT",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "ENDED",
    "dir": -1,
    "score": 4.5,
@@ -2115,7 +2115,7 @@
   },
   {
    "symbol": "FORTIS",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "ENDED",
    "dir": -1,
    "score": 5.5,
@@ -2137,7 +2137,7 @@
   },
   {
    "symbol": "GAIL",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "TIRING",
    "dir": -1,
    "score": 7.5,
@@ -2159,7 +2159,7 @@
   },
   {
    "symbol": "GLENMARK",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "ENDED",
    "dir": 1,
    "score": 2.5,
@@ -2181,7 +2181,7 @@
   },
   {
    "symbol": "GMRAIRPORT",
-   "sector": null,
+   "sector": "Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7,
@@ -2193,7 +2193,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.6,
    "relVolume": 0.43,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2203,7 +2203,7 @@
   },
   {
    "symbol": "GODFRYPHLP",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -2215,7 +2215,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.62,
    "relVolume": 0.59,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2225,7 +2225,7 @@
   },
   {
    "symbol": "GODREJCP",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -2237,7 +2237,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.15,
    "relVolume": 0.27,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2247,7 +2247,7 @@
   },
   {
    "symbol": "GODREJPROP",
-   "sector": null,
+   "sector": "Realty",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -2269,7 +2269,7 @@
   },
   {
    "symbol": "GRASIM",
-   "sector": null,
+   "sector": "Construction Materials",
    "state": "ENDED",
    "dir": -1,
    "score": 3.5,
@@ -2291,7 +2291,7 @@
   },
   {
    "symbol": "GVT&D",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -2313,7 +2313,7 @@
   },
   {
    "symbol": "HAL",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 1,
@@ -2335,7 +2335,7 @@
   },
   {
    "symbol": "HAVELLS",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "RUNNING",
    "dir": -1,
    "score": 6.5,
@@ -2347,7 +2347,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.74,
    "relVolume": 0.7,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2357,7 +2357,7 @@
   },
   {
    "symbol": "HCLTECH",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -2379,7 +2379,7 @@
   },
   {
    "symbol": "HDFCAMC",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 6.5,
@@ -2401,7 +2401,7 @@
   },
   {
    "symbol": "HDFCBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 6.5,
@@ -2413,7 +2413,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.87,
    "relVolume": 1.43,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2423,7 +2423,7 @@
   },
   {
    "symbol": "HDFCLIFE",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 6.5,
@@ -2445,7 +2445,7 @@
   },
   {
    "symbol": "HEROMOTOCO",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "ENDED",
    "dir": 1,
    "score": 3.5,
@@ -2467,7 +2467,7 @@
   },
   {
    "symbol": "HINDALCO",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "IDLE",
    "dir": -1,
    "score": 6.3,
@@ -2489,7 +2489,7 @@
   },
   {
    "symbol": "HINDPETRO",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -2501,7 +2501,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.1,
    "relVolume": 0.6,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2511,7 +2511,7 @@
   },
   {
    "symbol": "HINDUNILVR",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "TIRING",
    "dir": -1,
    "score": 7,
@@ -2533,7 +2533,7 @@
   },
   {
    "symbol": "HINDZINC",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "STARTING",
    "dir": 1,
    "score": 2.5,
@@ -2555,7 +2555,7 @@
   },
   {
    "symbol": "HYUNDAI",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -2567,7 +2567,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.12,
    "relVolume": 1.47,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2577,7 +2577,7 @@
   },
   {
    "symbol": "ICICIBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 7.5,
@@ -2599,7 +2599,7 @@
   },
   {
    "symbol": "ICICIGI",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 1.5,
@@ -2643,7 +2643,7 @@
   },
   {
    "symbol": "IDEA",
-   "sector": null,
+   "sector": "Telecommunication",
    "state": "IDLE",
    "dir": -1,
    "score": 5.5,
@@ -2665,7 +2665,7 @@
   },
   {
    "symbol": "IDFCFIRSTB",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 6.8,
@@ -2687,7 +2687,7 @@
   },
   {
    "symbol": "IEX",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 6.8,
@@ -2709,7 +2709,7 @@
   },
   {
    "symbol": "INDHOTEL",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "IDLE",
    "dir": -1,
    "score": 4.8,
@@ -2731,7 +2731,7 @@
   },
   {
    "symbol": "INDIANB",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -2743,7 +2743,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.53,
    "relVolume": 1.18,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2753,7 +2753,7 @@
   },
   {
    "symbol": "INDIGO",
-   "sector": null,
+   "sector": "Services",
    "state": "STARTING",
    "dir": -1,
    "score": 5.5,
@@ -2775,7 +2775,7 @@
   },
   {
    "symbol": "INDUSINDBK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -2787,7 +2787,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.81,
    "relVolume": 0.97,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2797,7 +2797,7 @@
   },
   {
    "symbol": "INDUSTOWER",
-   "sector": null,
+   "sector": "Telecommunication",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -2809,7 +2809,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.55,
    "relVolume": 0.38,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2819,7 +2819,7 @@
   },
   {
    "symbol": "INFY",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "RUNNING",
    "dir": -1,
    "score": 3.5,
@@ -2831,7 +2831,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.32,
    "relVolume": 0.98,
-   "sectorRunning": null,
+   "sectorRunning": 1,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -2841,7 +2841,7 @@
   },
   {
    "symbol": "INOXWIND",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "TIRING",
    "dir": -1,
    "score": 6.5,
@@ -2863,7 +2863,7 @@
   },
   {
    "symbol": "IOC",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "TIRING",
    "dir": -1,
    "score": 7.5,
@@ -2885,7 +2885,7 @@
   },
   {
    "symbol": "IREDA",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -2907,7 +2907,7 @@
   },
   {
    "symbol": "IRFC",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 8.5,
@@ -2929,7 +2929,7 @@
   },
   {
    "symbol": "ITC",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "ENDED",
    "dir": 1,
    "score": 0.5,
@@ -2951,7 +2951,7 @@
   },
   {
    "symbol": "JINDALSTEL",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "ENDED",
    "dir": 1,
    "score": 3.5,
@@ -2973,7 +2973,7 @@
   },
   {
    "symbol": "JIOFIN",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 7,
@@ -2995,7 +2995,7 @@
   },
   {
    "symbol": "JSWENERGY",
-   "sector": null,
+   "sector": "Power",
    "state": "TIRING",
    "dir": -1,
    "score": 6.5,
@@ -3017,7 +3017,7 @@
   },
   {
    "symbol": "JSWSTEEL",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "TIRING",
    "dir": -1,
    "score": 4.5,
@@ -3039,7 +3039,7 @@
   },
   {
    "symbol": "JUBLFOOD",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "IDLE",
    "dir": -1,
    "score": 2,
@@ -3061,7 +3061,7 @@
   },
   {
    "symbol": "KALYANKJIL",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "IDLE",
    "dir": 1,
    "score": 1,
@@ -3083,7 +3083,7 @@
   },
   {
    "symbol": "KARURVYSYA",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": 1,
    "score": 4.3,
@@ -3105,7 +3105,7 @@
   },
   {
    "symbol": "KAYNES",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -3117,7 +3117,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.84,
    "relVolume": 1.13,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3127,7 +3127,7 @@
   },
   {
    "symbol": "KEI",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "IDLE",
    "dir": -1,
    "score": 2.5,
@@ -3149,7 +3149,7 @@
   },
   {
    "symbol": "KFINTECH",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 1,
@@ -3171,7 +3171,7 @@
   },
   {
    "symbol": "KOTAKBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 5.5,
@@ -3193,7 +3193,7 @@
   },
   {
    "symbol": "KPITTECH",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "ENDED",
    "dir": 1,
    "score": 1,
@@ -3215,7 +3215,7 @@
   },
   {
    "symbol": "LAURUSLABS",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "RUNNING",
    "dir": 1,
    "score": 5.5,
@@ -3227,7 +3227,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.08,
    "relVolume": 0.63,
-   "sectorRunning": null,
+   "sectorRunning": 1,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3237,7 +3237,7 @@
   },
   {
    "symbol": "LICHSGFIN",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 3.5,
@@ -3259,7 +3259,7 @@
   },
   {
    "symbol": "LICI",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "STARTING",
    "dir": -1,
    "score": 6,
@@ -3281,7 +3281,7 @@
   },
   {
    "symbol": "LODHA",
-   "sector": null,
+   "sector": "Realty",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -3303,7 +3303,7 @@
   },
   {
    "symbol": "LT",
-   "sector": null,
+   "sector": "Construction",
    "state": "TIRING",
    "dir": -1,
    "score": 7.5,
@@ -3325,7 +3325,7 @@
   },
   {
    "symbol": "LTF",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 1,
@@ -3347,7 +3347,7 @@
   },
   {
    "symbol": "LTM",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "ENDED",
    "dir": 1,
    "score": 2,
@@ -3369,7 +3369,7 @@
   },
   {
    "symbol": "LUPIN",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "ENDED",
    "dir": -1,
    "score": 5.5,
@@ -3391,7 +3391,7 @@
   },
   {
    "symbol": "M&M",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "RUNNING",
    "dir": -1,
    "score": 8.5,
@@ -3403,7 +3403,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.89,
    "relVolume": 0.84,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3413,7 +3413,7 @@
   },
   {
    "symbol": "MAHABANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "STARTING",
    "dir": -1,
    "score": 5.3,
@@ -3435,7 +3435,7 @@
   },
   {
    "symbol": "MANAPPURAM",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7,
@@ -3447,7 +3447,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.13,
    "relVolume": 2.09,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3457,7 +3457,7 @@
   },
   {
    "symbol": "MANKIND",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "ENDED",
    "dir": -1,
    "score": 5.5,
@@ -3479,7 +3479,7 @@
   },
   {
    "symbol": "MARICO",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -3501,7 +3501,7 @@
   },
   {
    "symbol": "MARUTI",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "ENDED",
    "dir": -1,
    "score": 4.3,
@@ -3523,7 +3523,7 @@
   },
   {
    "symbol": "MAXHEALTH",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "IDLE",
    "dir": -1,
    "score": 2.5,
@@ -3545,7 +3545,7 @@
   },
   {
    "symbol": "MAZDOCK",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -3557,7 +3557,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.6,
    "relVolume": 0.73,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3567,7 +3567,7 @@
   },
   {
    "symbol": "MCX",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "STARTING",
    "dir": 1,
    "score": 4,
@@ -3589,7 +3589,7 @@
   },
   {
    "symbol": "MFSL",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "IDLE",
    "dir": -1,
    "score": 2.8,
@@ -3611,7 +3611,7 @@
   },
   {
    "symbol": "MOTHERSON",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "IDLE",
    "dir": -1,
    "score": 0,
@@ -3633,7 +3633,7 @@
   },
   {
    "symbol": "MOTILALOFS",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": 1,
    "score": 7.5,
@@ -3645,7 +3645,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.71,
    "relVolume": 1.04,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3655,7 +3655,7 @@
   },
   {
    "symbol": "MPHASIS",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "STARTING",
    "dir": 1,
    "score": 6.5,
@@ -3677,7 +3677,7 @@
   },
   {
    "symbol": "MUTHOOTFIN",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 5.5,
@@ -3699,7 +3699,7 @@
   },
   {
    "symbol": "NAM-INDIA",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 2,
@@ -3721,7 +3721,7 @@
   },
   {
    "symbol": "NATIONALUM",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "IDLE",
    "dir": -1,
    "score": 6.3,
@@ -3743,7 +3743,7 @@
   },
   {
    "symbol": "NAUKRI",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "ENDED",
    "dir": 1,
    "score": 0,
@@ -3765,7 +3765,7 @@
   },
   {
    "symbol": "NAVINFLUOR",
-   "sector": null,
+   "sector": "Chemicals",
    "state": "ENDED",
    "dir": 1,
    "score": 4,
@@ -3787,7 +3787,7 @@
   },
   {
    "symbol": "NBCC",
-   "sector": null,
+   "sector": "Construction",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -3799,7 +3799,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.06,
    "relVolume": 0.72,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3809,7 +3809,7 @@
   },
   {
    "symbol": "NESTLEIND",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "STARTING",
    "dir": -1,
    "score": 3.5,
@@ -3831,7 +3831,7 @@
   },
   {
    "symbol": "NHPC",
-   "sector": null,
+   "sector": "Power",
    "state": "RUNNING",
    "dir": -1,
    "score": 4.5,
@@ -3843,7 +3843,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.12,
    "relVolume": 0.46,
-   "sectorRunning": null,
+   "sectorRunning": 6,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3853,7 +3853,7 @@
   },
   {
    "symbol": "NMDC",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "ENDED",
    "dir": -1,
    "score": 4.8,
@@ -3875,7 +3875,7 @@
   },
   {
    "symbol": "NTPC",
-   "sector": null,
+   "sector": "Power",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -3887,7 +3887,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.35,
    "relVolume": 1.03,
-   "sectorRunning": null,
+   "sectorRunning": 6,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3897,7 +3897,7 @@
   },
   {
    "symbol": "NYKAA",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 8.5,
@@ -3909,7 +3909,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.77,
    "relVolume": 0.69,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -3919,7 +3919,7 @@
   },
   {
    "symbol": "OBEROIRLTY",
-   "sector": null,
+   "sector": "Realty",
    "state": "IDLE",
    "dir": 1,
    "score": 2.5,
@@ -3941,7 +3941,7 @@
   },
   {
    "symbol": "OFSS",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "STARTING",
    "dir": -1,
    "score": 3.5,
@@ -3963,7 +3963,7 @@
   },
   {
    "symbol": "OIL",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "STARTING",
    "dir": -1,
    "score": 5.5,
@@ -3985,7 +3985,7 @@
   },
   {
    "symbol": "ONGC",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "STARTING",
    "dir": -1,
    "score": 2.5,
@@ -4007,7 +4007,7 @@
   },
   {
    "symbol": "PAGEIND",
-   "sector": null,
+   "sector": "Textiles",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.3,
@@ -4019,7 +4019,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.17,
    "relVolume": 1.68,
-   "sectorRunning": null,
+   "sectorRunning": 1,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4029,7 +4029,7 @@
   },
   {
    "symbol": "PATANJALI",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "IDLE",
    "dir": 1,
    "score": 0,
@@ -4051,7 +4051,7 @@
   },
   {
    "symbol": "PAYTM",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "IDLE",
    "dir": -1,
    "score": 1.5,
@@ -4073,7 +4073,7 @@
   },
   {
    "symbol": "PERSISTENT",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "RUNNING",
    "dir": 1,
    "score": 7.5,
@@ -4085,7 +4085,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.68,
    "relVolume": 2.12,
-   "sectorRunning": null,
+   "sectorRunning": 1,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4095,7 +4095,7 @@
   },
   {
    "symbol": "PETRONET",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "IDLE",
    "dir": -1,
    "score": 1.5,
@@ -4117,7 +4117,7 @@
   },
   {
    "symbol": "PFC",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -4129,7 +4129,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.86,
    "relVolume": 1.2,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4139,7 +4139,7 @@
   },
   {
    "symbol": "PGEL",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "ENDED",
    "dir": -1,
    "score": 6.5,
@@ -4161,7 +4161,7 @@
   },
   {
    "symbol": "PHOENIXLTD",
-   "sector": null,
+   "sector": "Realty",
    "state": "ENDED",
    "dir": 1,
    "score": 1.3,
@@ -4183,7 +4183,7 @@
   },
   {
    "symbol": "PIDILITIND",
-   "sector": null,
+   "sector": "Chemicals",
    "state": "RUNNING",
    "dir": -1,
    "score": 8.3,
@@ -4195,7 +4195,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.87,
    "relVolume": 1.88,
-   "sectorRunning": null,
+   "sectorRunning": 4,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4205,7 +4205,7 @@
   },
   {
    "symbol": "PIIND",
-   "sector": null,
+   "sector": "Chemicals",
    "state": "ENDED",
    "dir": -1,
    "score": 4.5,
@@ -4227,7 +4227,7 @@
   },
   {
    "symbol": "PNB",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 8.5,
@@ -4249,7 +4249,7 @@
   },
   {
    "symbol": "PNBHOUSING",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 2,
@@ -4271,7 +4271,7 @@
   },
   {
    "symbol": "POLICYBZR",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": 1,
    "score": 7,
@@ -4283,7 +4283,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.1,
    "relVolume": 3.11,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4293,7 +4293,7 @@
   },
   {
    "symbol": "POLYCAB",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "STARTING",
    "dir": -1,
    "score": 6.5,
@@ -4315,7 +4315,7 @@
   },
   {
    "symbol": "POWERGRID",
-   "sector": null,
+   "sector": "Power",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -4327,7 +4327,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.13,
    "relVolume": 1.22,
-   "sectorRunning": null,
+   "sectorRunning": 6,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4337,7 +4337,7 @@
   },
   {
    "symbol": "POWERINDIA",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -4359,7 +4359,7 @@
   },
   {
    "symbol": "PREMIERENE",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 7,
@@ -4371,7 +4371,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.59,
    "relVolume": 0.98,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4381,7 +4381,7 @@
   },
   {
    "symbol": "PRESTIGE",
-   "sector": null,
+   "sector": "Realty",
    "state": "ENDED",
    "dir": -1,
    "score": 2,
@@ -4403,7 +4403,7 @@
   },
   {
    "symbol": "RADICO",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 1,
@@ -4425,7 +4425,7 @@
   },
   {
    "symbol": "RBLBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 3.8,
@@ -4447,7 +4447,7 @@
   },
   {
    "symbol": "RECLTD",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -4459,7 +4459,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.9,
    "relVolume": 0.48,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4469,7 +4469,7 @@
   },
   {
    "symbol": "RELIANCE",
-   "sector": null,
+   "sector": "Oil, Gas & Consumable Fuels",
    "state": "TIRING",
    "dir": -1,
    "score": 5.5,
@@ -4491,7 +4491,7 @@
   },
   {
    "symbol": "RVNL",
-   "sector": null,
+   "sector": "Construction",
    "state": "RUNNING",
    "dir": -1,
    "score": 6.5,
@@ -4503,7 +4503,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.7,
    "relVolume": 1.34,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4513,7 +4513,7 @@
   },
   {
    "symbol": "SAGILITY",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "STARTING",
    "dir": 1,
    "score": 2.5,
@@ -4535,7 +4535,7 @@
   },
   {
    "symbol": "SAIL",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "IDLE",
    "dir": -1,
    "score": 2,
@@ -4557,7 +4557,7 @@
   },
   {
    "symbol": "SBICARD",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 2,
@@ -4579,7 +4579,7 @@
   },
   {
    "symbol": "SBILIFE",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "STARTING",
    "dir": -1,
    "score": 4.5,
@@ -4601,7 +4601,7 @@
   },
   {
    "symbol": "SBIN",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": -1,
    "score": 7.5,
@@ -4623,7 +4623,7 @@
   },
   {
    "symbol": "SHREECEM",
-   "sector": null,
+   "sector": "Construction Materials",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -4635,7 +4635,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.05,
    "relVolume": 0.39,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4645,7 +4645,7 @@
   },
   {
    "symbol": "SHRIRAMFIN",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "ENDED",
    "dir": -1,
    "score": 4.5,
@@ -4667,7 +4667,7 @@
   },
   {
    "symbol": "SIEMENS",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "IDLE",
    "dir": -1,
    "score": 2,
@@ -4689,7 +4689,7 @@
   },
   {
    "symbol": "SOLARINDS",
-   "sector": null,
+   "sector": "Chemicals",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -4701,7 +4701,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.56,
    "relVolume": 1.12,
-   "sectorRunning": null,
+   "sectorRunning": 4,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4711,7 +4711,7 @@
   },
   {
    "symbol": "SONACOMS",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "STARTING",
    "dir": -1,
    "score": 2.5,
@@ -4733,7 +4733,7 @@
   },
   {
    "symbol": "SRF",
-   "sector": null,
+   "sector": "Chemicals",
    "state": "RUNNING",
    "dir": -1,
    "score": 4.5,
@@ -4745,7 +4745,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.05,
    "relVolume": 1.13,
-   "sectorRunning": null,
+   "sectorRunning": 4,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4755,7 +4755,7 @@
   },
   {
    "symbol": "SUNPHARMA",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -4767,7 +4767,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.44,
    "relVolume": 0.63,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4777,7 +4777,7 @@
   },
   {
    "symbol": "SUPREMEIND",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "STARTING",
    "dir": -1,
    "score": 5.5,
@@ -4799,7 +4799,7 @@
   },
   {
    "symbol": "SUZLON",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -4811,7 +4811,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.08,
    "relVolume": 0.6,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4821,7 +4821,7 @@
   },
   {
    "symbol": "SWIGGY",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "ENDED",
    "dir": -1,
    "score": 5,
@@ -4843,7 +4843,7 @@
   },
   {
    "symbol": "SYRMA",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "TIRING",
    "dir": -1,
    "score": 4.5,
@@ -4865,7 +4865,7 @@
   },
   {
    "symbol": "TATACONSUM",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 6,
@@ -4877,7 +4877,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.67,
    "relVolume": 0.48,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4887,7 +4887,7 @@
   },
   {
    "symbol": "TATAELXSI",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "IDLE",
    "dir": -1,
    "score": 4,
@@ -4909,7 +4909,7 @@
   },
   {
    "symbol": "TATAPOWER",
-   "sector": null,
+   "sector": "Power",
    "state": "TIRING",
    "dir": -1,
    "score": 5.5,
@@ -4931,7 +4931,7 @@
   },
   {
    "symbol": "TATASTEEL",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "RUNNING",
    "dir": -1,
    "score": 7,
@@ -4943,7 +4943,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.35,
    "relVolume": 7.15,
-   "sectorRunning": null,
+   "sectorRunning": 1,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -4953,7 +4953,7 @@
   },
   {
    "symbol": "TCS",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "ENDED",
    "dir": 1,
    "score": 3.5,
@@ -4975,7 +4975,7 @@
   },
   {
    "symbol": "TECHM",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "ENDED",
    "dir": 1,
    "score": 2,
@@ -4997,7 +4997,7 @@
   },
   {
    "symbol": "TIINDIA",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "STARTING",
    "dir": -1,
    "score": 6.3,
@@ -5019,7 +5019,7 @@
   },
   {
    "symbol": "TITAN",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "IDLE",
    "dir": 1,
    "score": 4.5,
@@ -5041,7 +5041,7 @@
   },
   {
    "symbol": "TMPV",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "RUNNING",
    "dir": -1,
    "score": 8.5,
@@ -5053,7 +5053,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.96,
    "relVolume": 0.8,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5063,7 +5063,7 @@
   },
   {
    "symbol": "TORNTPHARM",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "ENDED",
    "dir": 1,
    "score": 3.3,
@@ -5085,7 +5085,7 @@
   },
   {
    "symbol": "TRENT",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -5097,7 +5097,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.2,
    "relVolume": 0.38,
-   "sectorRunning": null,
+   "sectorRunning": 2,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5107,7 +5107,7 @@
   },
   {
    "symbol": "TVSMOTOR",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -5119,7 +5119,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.01,
    "relVolume": 0.73,
-   "sectorRunning": null,
+   "sectorRunning": 5,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5129,7 +5129,7 @@
   },
   {
    "symbol": "UJJIVANSFB",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "TIRING",
    "dir": 1,
    "score": 2,
@@ -5151,7 +5151,7 @@
   },
   {
    "symbol": "ULTRACEMCO",
-   "sector": null,
+   "sector": "Construction Materials",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -5163,7 +5163,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.24,
    "relVolume": 0.8,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5173,7 +5173,7 @@
   },
   {
    "symbol": "UNIONBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "RUNNING",
    "dir": -1,
    "score": 7.5,
@@ -5185,7 +5185,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.79,
    "relVolume": 1.3,
-   "sectorRunning": null,
+   "sectorRunning": 17,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5195,7 +5195,7 @@
   },
   {
    "symbol": "UNITDSPR",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "ENDED",
    "dir": 1,
    "score": 0,
@@ -5217,7 +5217,7 @@
   },
   {
    "symbol": "UNOMINDA",
-   "sector": null,
+   "sector": "Automobile and Auto Components",
    "state": "STARTING",
    "dir": -1,
    "score": 3.5,
@@ -5239,7 +5239,7 @@
   },
   {
    "symbol": "UPL",
-   "sector": null,
+   "sector": "Chemicals",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -5251,7 +5251,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.13,
    "relVolume": 0.68,
-   "sectorRunning": null,
+   "sectorRunning": 4,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5261,7 +5261,7 @@
   },
   {
    "symbol": "VBL",
-   "sector": null,
+   "sector": "Fast Moving Consumer Goods",
    "state": "ENDED",
    "dir": -1,
    "score": 0,
@@ -5283,7 +5283,7 @@
   },
   {
    "symbol": "VEDL",
-   "sector": null,
+   "sector": "Metals & Mining",
    "state": "ENDED",
    "dir": -1,
    "score": 3.5,
@@ -5305,7 +5305,7 @@
   },
   {
    "symbol": "VMM",
-   "sector": null,
+   "sector": "Consumer Services",
    "state": "ENDED",
    "dir": 1,
    "score": 7,
@@ -5327,7 +5327,7 @@
   },
   {
    "symbol": "VOLTAS",
-   "sector": null,
+   "sector": "Consumer Durables",
    "state": "RUNNING",
    "dir": -1,
    "score": 8,
@@ -5339,7 +5339,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.59,
    "relVolume": 0.53,
-   "sectorRunning": null,
+   "sectorRunning": 3,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5349,7 +5349,7 @@
   },
   {
    "symbol": "WAAREEENER",
-   "sector": null,
+   "sector": "Capital Goods",
    "state": "RUNNING",
    "dir": -1,
    "score": 5.5,
@@ -5361,7 +5361,7 @@
    "vwapSidePct": 100,
    "r2_30": 0.35,
    "relVolume": 0.72,
-   "sectorRunning": null,
+   "sectorRunning": 9,
    "option": null,
    "side": "WAIT",
    "asOf": 1795427100000,
@@ -5371,7 +5371,7 @@
   },
   {
    "symbol": "WIPRO",
-   "sector": null,
+   "sector": "Information Technology",
    "state": "ENDED",
    "dir": -1,
    "score": 2.5,
@@ -5393,7 +5393,7 @@
   },
   {
    "symbol": "YESBANK",
-   "sector": null,
+   "sector": "Financial Services",
    "state": "STARTING",
    "dir": -1,
    "score": 4.5,
@@ -5415,7 +5415,7 @@
   },
   {
    "symbol": "ZYDUSLIFE",
-   "sector": null,
+   "sector": "Healthcare",
    "state": "IDLE",
    "dir": -1,
    "score": 0,
@@ -5434,6 +5434,116 @@
    "close": 1201.5,
    "why": null,
    "kitVersion": "1.0.1-2026-11-19"
+  }
+ ],
+ "sectors": [
+  {
+   "sector": "Financial Services",
+   "runningUp": 2,
+   "runningDown": 17,
+   "total": 57
+  },
+  {
+   "sector": "Capital Goods",
+   "runningUp": 0,
+   "runningDown": 9,
+   "total": 26
+  },
+  {
+   "sector": "Healthcare",
+   "runningUp": 1,
+   "runningDown": 5,
+   "total": 16
+  },
+  {
+   "sector": "Power",
+   "runningUp": 0,
+   "runningDown": 6,
+   "total": 8
+  },
+  {
+   "sector": "Automobile and Auto Components",
+   "runningUp": 0,
+   "runningDown": 5,
+   "total": 16
+  },
+  {
+   "sector": "Chemicals",
+   "runningUp": 0,
+   "runningDown": 4,
+   "total": 7
+  },
+  {
+   "sector": "Construction Materials",
+   "runningUp": 0,
+   "runningDown": 3,
+   "total": 4
+  },
+  {
+   "sector": "Consumer Durables",
+   "runningUp": 0,
+   "runningDown": 3,
+   "total": 10
+  },
+  {
+   "sector": "Fast Moving Consumer Goods",
+   "runningUp": 0,
+   "runningDown": 3,
+   "total": 14
+  },
+  {
+   "sector": "Construction",
+   "runningUp": 0,
+   "runningDown": 2,
+   "total": 3
+  },
+  {
+   "sector": "Consumer Services",
+   "runningUp": 0,
+   "runningDown": 2,
+   "total": 9
+  },
+  {
+   "sector": "Information Technology",
+   "runningUp": 1,
+   "runningDown": 1,
+   "total": 13
+  },
+  {
+   "sector": "Oil, Gas & Consumable Fuels",
+   "runningUp": 0,
+   "runningDown": 2,
+   "total": 9
+  },
+  {
+   "sector": "Services",
+   "runningUp": 0,
+   "runningDown": 2,
+   "total": 5
+  },
+  {
+   "sector": "Telecommunication",
+   "runningUp": 0,
+   "runningDown": 2,
+   "total": 3
+  },
+  {
+   "sector": "Metals & Mining",
+   "runningUp": 0,
+   "runningDown": 1,
+   "total": 10
+  },
+  {
+   "sector": "Textiles",
+   "runningUp": 0,
+   "runningDown": 1,
+   "total": 1
+  },
+  {
+   "sector": "Realty",
+   "runningUp": 0,
+   "runningDown": 0,
+   "total": 6
   }
  ]
 }
