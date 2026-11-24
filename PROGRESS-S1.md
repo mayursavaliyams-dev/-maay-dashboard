@@ -1468,3 +1468,7 @@ TESTS: pass 1 fail 0 (test/ema-fast.test.js; node --test tests 1 pass 1 fail 0; 
 ### 2026-11-24 12:3x IST run #3 (S1-LOOP, RUNNER MODE, hard stop 12:59)
 STEP 3b item 8: server.js mount block `ema-fast mount` (GET /api/ema/{triggers,fast-status}; in-memory tracker seeded from last data/ema-state before today; no state file yet -> seeded 0). Only my hunk committed (other session's server.js hunks left unstaged). Takes effect at next permitted restart (last 11:32 boot per notes; holiday). 0 Dhan. Remaining 3b: 09:00 seed job + 15:35 writer job + WS feed + 17:00 report hook calling ema-fast/jobs.js.
 TESTS: pass 1 fail 0 (test/ema-fast.test.js; node --check server.js OK)
+
+### 2026-11-24 12:4x IST run (S1-LOOP, RUNNER MODE, hard stop 13:01)
+STEP 3b item 9: new ema-fast/runner.js (tick() runs due SEED/WRITER/REPORT jobs via injected handlers, retry max 3, failures recorded not thrown, holiday -> nothing) + runner assertions in test/ema-fast.test.js. Pure, NOT wired (market open, no restart; last 12:33, next >= 13:33). 0 Dhan. Remaining 3b: server.js hookup of runner.tick() once a minute with real handlers (seed, Dhan-fed writer, report) at a permitted restart.
+TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0; direct run prints runner assertions OK)

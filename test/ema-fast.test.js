@@ -172,3 +172,28 @@ console.log(`ema-fast: ${pass} pass`);
   assert.deepStrictEqual(dueJobs({ nowMs: at('17:05') }), []);
   console.log('jobs assertions OK');
 }
+
+// ---- runner (STEP 3b) ----
+(async () => {
+  const assert = require('node:assert');
+  const { createRunner } = require('../ema-fast/runner');
+  const T = (h, m) => Date.parse(`2026-11-25T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+05:30`);
+  let t = T(9, 1), calls = 0, flaky = 0;
+  const r = createRunner({
+    now: () => t, isTradingDay: (d) => d === '2026-11-25', maxTries: 2,
+    handlers: { SEED: async () => { calls++; return { seeded: 5 }; }, WRITER: async () => { flaky++; throw new Error('boom'); } },
+  });
+  assert.deepStrictEqual(await r.tick(), ['SEED']);
+  assert.deepStrictEqual(await r.tick(), []);              // done -> not again
+  assert.strictEqual(calls, 1);
+  t = T(15, 36);
+  assert.deepStrictEqual(await r.tick(), ['WRITER']);       // fails -> retried
+  assert.strictEqual(r.status().last.WRITER.ok, false);
+  await r.tick(); await r.tick();                           // 3rd try exceeds maxTries 2 -> MAX_TRIES, done
+  assert.strictEqual(flaky, 2);
+  assert.strictEqual(r.status().last.WRITER.error, 'MAX_TRIES');
+  t = T(9, 1) + 86400000 * 0; // holiday check
+  const h = createRunner({ now: () => Date.parse('2026-11-24T09:01:00+05:30'), isTradingDay: () => false, handlers: { SEED: async () => 1 } });
+  assert.deepStrictEqual(await h.tick(), []);
+  console.log('runner assertions OK');
+})().catch((e) => { console.error(e); process.exit(1); });
