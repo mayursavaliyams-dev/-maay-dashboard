@@ -9946,7 +9946,21 @@ async function _dhanTokenCheck(why) {
     : _dhanToken.state === 'UNREACHABLE' ? 'could NOT be checked — the broker was unreachable, so nothing was minted'
     : _dhanToken.state === 'NO_CREDENTIALS' ? 'no credentials' : 'FAILED';
   console.log(`[dhan] token ${tag}${_dhanToken.expiresAt ? ` · expires ${_dhanToken.expiresAt}` : ''}${_dhanToken.message ? ` · ${_dhanToken.message}` : ''}`);
+  _dhanTokenExpiryAlert().catch((e) => console.warn(`[dhan] token expiry alert failed: ${e.message}`));
   return _dhanToken;
+}
+/* P3 owner alert (Claude chat 24-11): the token is ≤ 1 h from expiry and was NOT replaced (mint is due at ≤ 3 h) —
+   once per expiry. The shared data/dhan-token.json is what other apps on this PC (e.g. Option5000) must re-read. */
+const _dhanTokenAlerted = new Set();
+async function _dhanTokenExpiryAlert() {
+  const exp = Date.parse(_dhanToken.expiresAt || '');
+  if (!Number.isFinite(exp) || _dhanTokenAlerted.has(exp)) return;
+  const left = (exp - Date.now()) / 3600e3;
+  if (left > 1) return;
+  const r = await alerter.send({ id: `dhan-token-expiry:${exp}`, kind: 'dhan-token', priority: 'P3',
+    title: 'P3 · Dhan token NOT renewed',
+    body: `The Dhan token expires ${new Date(exp + 330 * 60e3).toISOString().slice(0, 16).replace('T', ' ')} IST (${left > 0 ? left.toFixed(1) + ' h left' : 'EXPIRED'}) and the automatic mint has not replaced it (state ${_dhanToken.state}${_dhanToken.message ? ': ' + _dhanToken.message : ''}). Check /api/dhan/token. INFO_ONLY.` });
+  if (r && r.delivered) _dhanTokenAlerted.add(exp);
 }
 /* At boot, and then on a slow clock: a 24-hour token has to be replaced during a
    session that runs all day, and a revoked one should be noticed in minutes. */
