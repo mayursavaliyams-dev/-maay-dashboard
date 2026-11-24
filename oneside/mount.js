@@ -295,6 +295,14 @@ module.exports = function mountOneSide(app, deps = {}) {
       const d = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : S.day;
       res.json({ day: d, rows: d === S.day ? S.alerts : readJsonl(alFile(d)).filter((a) => a.type === 'alert') });
     });
+    app.get('/api/oneside/report', (req, res) => {
+      const d = String(req.query.date || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return res.status(400).json({ ok: false, error: 'date=YYYY-MM-DD required' });
+      let md = null;
+      try { md = fs.readFileSync(path.join(__dirname, '..', 'reports', 'oneside', d + '.md'), 'utf8'); } catch (_) { md = null; }
+      if (md == null) return res.status(404).json({ ok: false, date: d, error: 'no report for this date' });
+      res.json({ ok: true, date: d, markdown: md });
+    });
     app.get('/api/continuous/:symbol', (req, res) => {
       const sym = String(req.params.symbol || '').toUpperCase();
       const d = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : S.day;

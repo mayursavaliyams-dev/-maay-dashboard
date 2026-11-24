@@ -173,3 +173,16 @@ test('opt1m: ticks → minute bars (OHLC, v from cumulative volume, last OI); ga
   assert.deepStrictEqual(b[1], { t: m(9, 21), o: 12, h: 12, l: 12, c: 12, v: 0, oi: 55 });
   assert.deepStrictEqual(b[3], { t: m(9, 23), o: 11, h: 11, l: 11, c: 11, v: 200, oi: 60 });
 });
+
+test('GET /api/oneside/report: bad date 400, missing 404, saved report served as markdown', async () => {
+  const mountF = require('../oneside/mount');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'osr-'));
+  const routes = {};
+  const app = { get: (p, h) => { routes[p] = h; } };
+  mountF(app, { root: path.join(tmp, 's'), contDir: path.join(tmp, 'c'), levelsDir: path.join(tmp, 'l'), noTimer: true, universe: async () => [], sectorOf: () => null });
+  const call = (q) => { const o = { code: 200 }; const res = { status: (c) => { o.code = c; return res; }, json: (b) => { o.body = b; } }; routes['/api/oneside/report']({ query: q }, res); return o; };
+  assert.strictEqual(call({ date: 'x' }).code, 400);
+  assert.strictEqual(call({ date: '1999-01-01' }).code, 404);
+  const rp = path.join(__dirname, '..', 'reports', 'oneside', '2026-11-23.md');
+  if (fs.existsSync(rp)) { const o = call({ date: '2026-11-23' }); assert.strictEqual(o.code, 200); assert.strictEqual(o.body.ok, true); assert.ok(o.body.markdown.length > 0); }
+});
