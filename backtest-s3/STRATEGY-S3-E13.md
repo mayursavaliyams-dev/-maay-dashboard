@@ -41,3 +41,16 @@ Report (Gujarati, tables) reports/s3/E13-result.{md,json}; writes reports/s3/str
 
 ## 7. Run plan
 Parts 1/2 and 2/2 then --summary-only (kit), then S3 random control + gate. Runtime est. 1.5 h on one core -> own run, a night slot.
+
+---
+## DATA NOTE (2026-11-24 12:5x IST, written BEFORE any E13 run or outcome; rules/strategies/splits/gate UNCHANGED)
+Order CLAUDE CHAT → S3 2026-11-24 12:10 item 3 ("Then E13"). §3's store holds only 22 sessions (the 12:1x check found 1 usable
+session). S3 already holds 1-min bars for 220 instrument-map stocks from the E14 fetch, so E13 runs on an S3-PRIVATE copy in the
+SAME kit store format instead of data/oneside-store (S1's live store is never written):
+- store `data-s3/e13-store` built by `backtest-s3/e13-store.js`: stocks from data-s3/e14/m1 (Dhan, dhan-s3 door), NIFTY/BANKNIFTY 1-min
+  from `e14-fetch.js idx` (Dhan, 10 calls), FO bhav zips copied from data-s3/lake/raw/fo (NSE public) + kit fetch-bhav.js for the
+  days after 2026-10-08 (NSE public). Regular sessions only (>= 100 stocks with >= 300 bars; Muhurat drops out).
+- window: 2025-11-24 .. 2026-11-23 (12 calendar months; warm-up from 2025-10-13). With 12 months the months criterion CAN be met,
+  so the best verdict is PROMISING (never "EDGE" = no profit claim). The LATE-lane table stays as written (from E12 lane data).
+- run: kit strategies.js --part 1/4..4/4 then --summary-only (descriptive splits), then backtest-s3/e13-gate.js (random p95 + gate,
+  seed 1413, 1,000 draws, same entry minute). Trials unchanged (13, already in the ledger).

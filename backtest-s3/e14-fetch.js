@@ -7,6 +7,7 @@
  *
  *   node backtest-s3/e14-fetch.js m1  [--from 2026-04-20] [--to 2026-11-23] [--stop-at 07:45] [--only SYM]   1-min stocks
  *   node backtest-s3/e14-fetch.js fut [--from 2026-09-01] [--to 2026-11-24] [--stop-at 07:45]                  5-min futures + OI
+ *   node backtest-s3/e14-fetch.js idx [--from 2025-10-13] [--to 2026-11-23]                                   1-min NIFTY + BANKNIFTY (IDX_I, E13 store)
  *   options: --dry (plan only, 0 calls)
  * Futures: only LIVE contracts exist on Dhan (expired = 0 bars, measured 2026-11-24 on RELIANCE OCT FUT id 48987), so the
  * contracts read from the scrip master (nearest + next) are fetched; days before their history are C1-UNTESTABLE in the run.
@@ -68,7 +69,10 @@ async function main() {
       for (const c of list) for (const [a, b] of windows(from, to, 85)) await window1('fut5', sym, c.securityId, 'NSE_FNO', 'FUTSTK', '5', true, a, b, 85, path.join(OUT, 'fut5', sym, `${c.expiry}__${a}_${b}.json.gz`));
       if (stats.stopped) break;
     }
-  } else { console.log('usage: m1 | fut [--dry] [--stop-at HH:MM]'); return; }
+  } else if (mode === 'idx') {
+    const from = opt('--from', '2025-10-13'), to = opt('--to', '2026-11-23');
+    for (const [sym, id] of [['NIFTY', 13], ['BANKNIFTY', 25]]) for (const [a, b] of windows(from, to, 90)) await window1('idx', sym, id, 'IDX_I', 'INDEX', '1', false, a, b, 90, path.join(OUT, 'idx', sym, `${a}_${b}.json.gz`));
+  } else { console.log('usage: m1 | fut | idx [--dry] [--stop-at HH:MM]'); return; }
   console.log('FINAL', JSON.stringify(stats));
 }
 main().catch((e) => { console.error(e.code || '', e.message); console.log('FINAL', JSON.stringify(stats)); process.exitCode = e.code === 'S3_STOP' ? 0 : 1; });
