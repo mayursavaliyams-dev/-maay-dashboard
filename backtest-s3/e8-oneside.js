@@ -443,6 +443,7 @@ function main() {
     seq: nextBase,
     at: new Date().toISOString(),
     source: 's3-e8',
+    study: 'S3-E8 oneside',
     run: trialNote,
     rows: isRerun ? 0 : trials,
     note: (isRerun

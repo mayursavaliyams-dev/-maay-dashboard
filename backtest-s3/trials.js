@@ -39,7 +39,10 @@ function add(e) {
   if (i >= 0) j.entries[i] = row; else j.entries.push(row);
   save(j); render(j); return total(j);
 }
+/* Entries written by e8-oneside.js before 2026-11-24 lack `study` (source 's3-e8'); name them, total unchanged. */
+function studyOf(e) { return e.study || (e.source === 's3-e8' ? 'S3-E8 oneside' : (e.source || 'unnamed')); }
 function render(j = load()) {
+  j.entries.forEach((e) => { if (!e.study) e.study = studyOf(e); });
   const by = {}; for (const e of j.entries) by[e.study] = (by[e.study] || 0) + e.rows;
   const L = ['# S3 global trials ledger', '', `Rule: ${j.rule}. Deflated Sharpe of any S3 study uses N = the total at the time of its run.`, '',
     `**Total trials: ${total(j)}**`, '', '| Study | Trials |', '|---|---|', ...Object.entries(by).map(([k, v]) => `| ${k} | ${v} |`), '',
