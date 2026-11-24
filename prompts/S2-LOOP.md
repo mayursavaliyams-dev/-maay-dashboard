@@ -34,3 +34,10 @@ Rules (TEAM-PROTOCOL §3/§4/§5/§6 — never weaker):
   never S1/S3 files — ask in MAILBOX.
 - Telegram is removed from the whole program — never show, add or suggest it.
 - No hard delete of non-temp files. Never raise a test limit to pass.
+
+QUALITY GUARD (Claude chat 24-11 12:00 — every run, never weaker):
+- Before every commit run the tests of the files you touched (`node --test <files>`) and copy the REAL summary
+  lines (`ℹ tests N`, `ℹ pass N`, `ℹ fail M`; count subtests as printed) into your reply. Commit only when fail = 0
+  for those files. Never raise a limit to pass.
+- Never reuse half-done files from an earlier run without re-running their tests first.
+- Every PROGRESS entry carries one line: `TESTS: pass N fail M (<files>)`.

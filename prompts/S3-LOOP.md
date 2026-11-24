@@ -28,3 +28,10 @@ S3 rules (WORKLOCK S3 row — never weaker):
 - NEVER read or print secrets (.env, keyring, tokens, keys). NEVER `git push`; never force-push.
 - Every result: n, PF after costs, out-of-sample, random baseline; a measurement names its window.
 - Telegram is removed from the whole program. No hard delete of non-temp files.
+
+QUALITY GUARD (Claude chat 24-11 12:00 — every run, never weaker):
+- Before every commit run the tests of the files you touched (`node --test <files>`) and copy the REAL summary
+  lines (`ℹ tests N`, `ℹ pass N`, `ℹ fail M`; count subtests as printed) into your reply. Commit only when fail = 0
+  for those files. Never raise a limit to pass.
+- Never reuse half-done files from an earlier run without re-running their tests first.
+- Every PROGRESS entry carries one line: `TESTS: pass N fail M (<files>)`.
