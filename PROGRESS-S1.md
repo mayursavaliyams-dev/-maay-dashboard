@@ -1,5 +1,23 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-24 09:3x IST — S1 loop (hard stop 09:58, market open): Bash and PowerShell (`node --check oneside/mount.js`, compound `cd`+`tail`) auto-denied again, 8th run in a row. No test, commit, restart, push or Dhan call; no code changed. Market hours anyway = monitoring only. `oneside/mount.js` /api/oneside/report still uncommitted/unexecuted. Needs a run with node/git allowed.
+
+> 2026-11-24 06:3x IST — S1 loop (hard stop 06:58): `node --check oneside/mount.js` and compound shell commands auto-denied again (7th run in a row; only a bare `date` ran). No test, commit, restart, push or Dhan call. `oneside/mount.js` /api/oneside/report still uncommitted/unexecuted. Needs a run with node/git allowed.
+
+> 2026-11-24 05:0x IST — S1 loop (hard stop 05:28): `node --check oneside/mount.js` auto-denied (Bash and PowerShell), 6th run in a row; no approval surface. Nothing changed: no test, commit, restart, push or Dhan call. `oneside/mount.js` /api/oneside/report still uncommitted/unexecuted. Needs a run with node/git allowed (see 04:0x note).
+
+> 2026-11-24 04:0x IST — S1 loop (hard stop 04:28): shell (`node --check`) auto-denied again, 5th run in a row. No test, commit, restart, push or Dhan call. `oneside/mount.js` /api/oneside/report still uncommitted/unexecuted. Next run with node/git allowed: `node --check oneside/mount.js`; `node test/oneside.test.js` (+ route test 400/404/200); commit `oneside/mount.js`; MAILBOX note to S2 (ask 4 done; asks 1-3 /api/edge/* STEP 4 open). No new owner answers/IDEAS found.
+
+> 2026-11-24 ~01:5x IST — unattended S1 loop, second attempt tonight: NO code change, test, restart or commit.
+> Every Bash/PowerShell call was denied (no approval surface), so I could not run tests, read the clock, or commit.
+> Read only: prompts/S1-LOOP.md, PROGRESS-S1.md head, TASKS.md. Open S1 TODOs (not started): T21, T22, T42, T63;
+> T127 DOING (live check, needs shell). MAILBOX/APPROVALS/IDEAS/WORKLOCK still not triaged this run.
+> Next loop: if shell works, triage MAILBOX/APPROVALS/IDEAS, then take T42 or T22.
+
+> 2026-11-24 01:16 IST — unattended S1 loop: started only 4 min before the 01:20 hard stop; no code, test, restart or commit.
+> Read protocol/MAILBOX/WORKLOCK tails (newest MAILBOX S1 line is 2026-10-20; nothing new for S1). Shell compound commands were
+> denied (no approval surface), so TASKS/IDEAS/APPROVALS were not fully triaged. Next loop: triage IDEAS/APPROVALS, then top S1 TODO.
+
 ## ગુજરાતી સારાંશ (સાદી ભાષામાં)
 
 - `npm test` માં **20 suite ફેલ** હતા. બધા **જૂના** છે — 7 ઓક્ટોબરના commit (fa2b1d0d) માં જ આ 20 નામ "પહેલેથી ફેલ" તરીકે લખેલા છે. નવા કામથી કોઈ નવું ફેલ નથી થયું, ફક્ત `ui-shell` આજે નવા કારણથી ફેલ છે (UI session એ આજે `home.html` બનાવ્યું, તે menu માં નથી).
@@ -1325,3 +1343,101 @@ the bot does, not the perf-debt raw-write pattern).
   no restart, no snapshot (S1.lock held — step 0 skip, reason yahaan lekhyu che).
 - Aaglunon paglon: owner ke A25 no jawaab (mayursavaliyams-dev repo private karo athva
   ajaysavaliya8 private repo do), tab 21:00 push-gate pheri prayatn kari.
+
+---
+
+# 2026-11-24 02:0x S1 loop (hard stop 02:28, stop-new-work 02:20)
+
+## S2 ask (4) from T283K: GET /api/oneside/report?date=YYYY-MM-DD — code written, UNTESTED, NOT committed
+
+- Added the route to `oneside/mount.js` (before `/api/continuous/:symbol`): 400 on bad date, 404 when
+  `reports/oneside/<date>.md` is missing, else `{ok, date, markdown}`. Read-only, 0 Dhan calls.
+- This run's shell policy denied every `node --check` / test command (no approval surface), so syntax and
+  `test/oneside.test.js` were NOT run. Per S1-LOOP: nothing half-done is committed; the edit stays uncommitted
+  in the working tree. Next S1 run: `node --check oneside/mount.js`, run test/oneside.test.js (add a route
+  test: 400 / 404 / 200 with reports/oneside/2026-11-23.md), then commit `oneside/mount.js` + test and
+  tell S2 in MAILBOX. The route goes live at the next permitted bot restart (no restart done).
+- Still open for S2 asks (1)(2)(3) (/api/edge/* STEP 4, movers schema, strategies `when`) — not started.
+- S3 E14 result (NO EDGE, INFO_ONLY stays) read; no S1 action. S1 → S3 E12 "top-10 vs all" request already sent.
+- No restart, no push, no config change, no Dhan calls.
+
+### 3-line Gujarati summary
+- Aaj loop ma S2 nu /api/oneside/report?date= route oneside/mount.js ma lakhyu (400/404/200), pan shell
+  policy e badha node check/test deny karya, etle syntax + test chalya nathi.
+- Safe rule pramane commit nathi karyu; file working tree ma che, PROGRESS ma next steps lakhya che.
+- Restart/push/Dhan call kai nathi; aglo run: node --check + test + commit, pachi S2 ne MAILBOX ma janavvu.
+
+### 2026-11-24 02:3x IST run (S1-LOOP)
+Same state re-found: /api/oneside/report route is in oneside/mount.js (uncommitted, not loaded by the bot).
+This run too, `node`, `git` and compound shell commands were auto-denied (no approval surface), so no test, no
+commit, no restart. Nothing new written to code. Next run with shell access: `node --check oneside/mount.js`,
+`node test/oneside.test.js`, `git add oneside/mount.js`, commit, MAILBOX note to S2 (ask 4 done; asks 1-3 STEP 4 /api/edge/* still open).
+
+### 2026-11-24 03:0x IST run (S1-LOOP, hard stop 03:28)
+Shell (`node`, `git`, any compound command) auto-denied again (no approval surface) — 3rd run in a row. Only
+Read/Grep/Edit worked. Reviewed `oneside/mount.js` /api/oneside/report by reading (lines 298-305: 400 bad date,
+404 missing file, 200 {ok,date,markdown}; `fs`/`path` imported at 21-22) — looks correct but NOT executed, NOT
+committed, NOT loaded by the bot. No test added (cannot run it). No restart, push, config or Dhan call.
+Needs a run with shell approval: `node --check oneside/mount.js`; `node test/oneside.test.js`; commit
+`oneside/mount.js`; MAILBOX note to S2. Suggest allowing `node`/`git` for the scheduled S1 run, else every
+S1 run stays read-only.
+
+### 2026-11-24 03:3x IST run (S1-LOOP, hard stop 03:58)
+Shell (node/git/compound) auto-denied for the 4th run in a row; only Read/Grep/Edit work. No test, commit, restart, push or Dhan call. oneside/mount.js /api/oneside/report still uncommitted and unexecuted. Needs a run with node/git allowed: node --check oneside/mount.js; node test/oneside.test.js; commit; MAILBOX note to S2.
+
+### 2026-11-24 04:3x IST run (S1-LOOP, hard stop 04:58)
+Only a read-only `date`/tail/grep compound ran once; every `node --check`, test and git command was then auto-denied (5th run in a row, no approval surface). No code change, no commit, no restart, no push, no Dhan call. oneside/mount.js /api/oneside/report still uncommitted + unexecuted. Triage: no new owner answers, IDEAS.md has no new lines. Needs a run with node/git allowed: node --check oneside/mount.js; node test/oneside.test.js; commit; MAILBOX note to S2. (STEP 4 /api/edge/* asks 1-3 still open.)
+
+### 2026-11-25-prep run 2026-11-24 09:0x IST (S1-LOOP, hard stop 09:28)
+Tuesday = NSE holiday. `git` via PowerShell works (read-only), but `node` (check + tests) auto-denied again (6th run). A route test for /api/oneside/report now exists uncommitted in test/oneside.test.js (400/404/200). Both oneside/mount.js and test/oneside.test.js stay UNCOMMITTED and unexecuted (nothing half-done committed). No restart, push, config or Dhan call. Needs a run with node allowed: node --check oneside/mount.js; node test/oneside.test.js; commit both; MAILBOX note to S2. PENDING before 25-11 09:15: the bot has to be on a boot with commit 93f6f8e2f+ (watchdog/restart not done by this run).
+
+### 2026-11-24 05:3x IST run (S1-LOOP, hard stop 05:58)
+Read-only `date`/tail/wc compounds ran, but the compound `node --check oneside/mount.js && git ...` was auto-denied (no approval surface), 6th run in a row. No code change, no test, no commit, no restart, no push, no Dhan call. oneside/mount.js /api/oneside/report still uncommitted + unexecuted. Triage: no new owner answers (APPROVALS A5-A29 still open), IDEAS.md has no new lines, MAILBOX has no new S2/S3 asks since the 00:5x S3 E14 result. Needs a run with node/git allowed: node --check oneside/mount.js; node test/oneside.test.js (add 400/404/200 route test); commit oneside/mount.js + test; MAILBOX note to S2. Suggest the owner allow `node` and `git` for the scheduled S1 run.
+
+### 2026-11-24 06:0x IST run (S1-LOOP, hard stop 06:28)
+Shell `node --check oneside/mount.js` auto-denied again (7th run in a row, no approval surface). No code change, test, commit, restart, push or Dhan call. oneside/mount.js /api/oneside/report still uncommitted + unexecuted. No new owner answers/IDEAS/MAILBOX asks. Needs a run with node/git allowed: node --check oneside/mount.js; node test/oneside.test.js (add 400/404/200 route test); commit; MAILBOX note to S2.
+
+### 2026-11-24 07:0x IST run (S1-LOOP, hard stop 07:27)
+8th run in a row with shell auto-denied (node, git, curl, compound cd all refused; no approval surface). Done with file tools only: added the 400/404/200 route test for GET /api/oneside/report at the end of test/oneside.test.js (fake `app.get`, temp dirs, reads reports/oneside/2026-11-23.md only if it exists). NOT executed, so NOT committed. oneside/mount.js + test/oneside.test.js stay uncommitted. No restart, push, Dhan call or config change. No new owner answers/IDEAS; open S2 asks: /api/edge/* (STEP 4) and the `when` box. Next run with node/git: node --check oneside/mount.js; node --test test/oneside.test.js; git add oneside/mount.js test/oneside.test.js; commit; MAILBOX note to S2 that the report route exists. Owner: please allow `node` and `git` for the scheduled S1 run.
+
+### 2026-11-24 07:3x IST run (S1-LOOP, hard stop 07:58)
+9th run in a row: `node --check oneside/mount.js && node test/oneside.test.js` auto-denied (no approval surface). No code change, test, commit, restart, push or Dhan call. oneside/mount.js + test/oneside.test.js (route test) still uncommitted and unexecuted. Next run with node/git: node --check; node test/oneside.test.js; commit both; MAILBOX note to S2.
+
+### Morning note 2026-11-24 (S1 07:30 note, hard stop 08:15)
+- Trading day: NO — 2026-11-24 is an NSE holiday (config/market-holidays.json line 62); first live run of early915/oneside = 25-11 09:15.
+- Bot up/down: NOT MEASURED — `curl /healthz`, `/api/broker/token-status` and PowerShell web calls were auto-denied (no approval surface). Token valid/hoursLeft: NOT MEASURED (08:30 Antigravity-Token-Check task covers it). Feed health: NOT MEASURED.
+- Overnight S2/S3 MAILBOX: S2 00:3x T283K LIVE EDGE built, asks (1) /api/edge/* STEP 4, (2) movers schema confirm, (3) `when` object for STRATEGIES, (4) /api/oneside/report. S3 00:5x T282E E14 EARLY 9:15 = NO EDGE (keep INFO_ONLY). S1->S3 E12 "top-10 vs all" trial pre-registration request open.
+- Owner answers waiting: none new (APPROVALS A2-A29 open, safe defaults apply); IDEAS.md empty.
+- Shell has been auto-denied for ~10 runs: oneside/mount.js (/api/oneside/report) + route test in test/oneside.test.js are still uncommitted/unexecuted; server.js restart for 93f6f8e2f must happen before 25-11 09:15 (holiday today = safe window, ≥1h since last boot rule, paper, no open positions).
+- Today's S1 plan (market closed, holiday): 
+  1. T285 run `node --check oneside/mount.js` + `node test/oneside.test.js`, commit mount + test, note to S2 (needs shell allowed).
+  2. T286 restart server.js once (holiday, closed market) to load 93f6f8e2f/oneside report route before 25-11 09:15; verify /healthz + /api/early915/status.
+  3. T287 STEP 4 /api/edge/{options,movers,strategies,analysis,verify/stats} per vendor/oneside-kit/docs/API.yaml; answer S2 asks 2-3.
+  4. T288 verify early915 25-11 levels exist (218/218) and 08:30 re-check ran.
+  5. T289 triage EF5X/claude-CLI loops, tunnel items (still not re-created; no action without owner).
+
+### 2026-11-24 08:0x IST run (S1-LOOP, hard stop 08:12)
+10th run in a row: node --check oneside/mount.js && node test/oneside.test.js auto-denied (no approval surface). No code change, test, commit, restart, push or Dhan call. oneside/mount.js + test/oneside.test.js route test still uncommitted and unexecuted. Restart for 93f6f8e2f still needed before 25-11 09:15.
+
+### 2026-11-24 08:3x IST run (S1-LOOP, hard stop 08:58)
+11th run in a row: shell auto-denied (compound node --check/test/git). Only Read/Edit worked. No code change, test, commit, restart, push or Dhan call. oneside/mount.js + test/oneside.test.js still uncommitted and unexecuted; restart for 93f6f8e2f still needed before 25-11 09:15. Needs a run with node/git allowed (or owner runs: node --check oneside/mount.js; node test/oneside.test.js; commit; restart once).
+
+### 2026-11-24 10:0x IST run (S1-LOOP, hard stop 10:28)
+12th run in a row: compound shell (node --check && node test) auto-denied; only simple read-only commands (date, tail) and Read/Grep/Edit work. No code change, test, commit, restart, push or Dhan call. oneside/mount.js + test/oneside.test.js still uncommitted/unexecuted; restart for 93f6f8e2f still needed before 25-11 09:15 (market is open now, so not P0 today). Owner: run `node --check oneside/mount.js; node test/oneside.test.js`, commit, then restart once after 15:30.
+
+Token check 2026-11-24 (08:15 run): NOT CHECKED - the curl to http://localhost:3000/api/broker/token-status was auto-denied (no approval surface). Token state unknown; no refresh call, no credential file opened. Owner: please look at the token (Antigravity-Token-Check task runs 08:30).
+
+### 2026-11-24 10:3x IST run (S1-LOOP, hard stop 10:58)
+13th run in a row: node --check oneside/mount.js and node test/oneside.test.js auto-denied (no approval surface). No code change, test, commit, restart, push or Dhan call. oneside/mount.js + test/oneside.test.js route test still uncommitted/unexecuted; restart for 93f6f8e2f still needed before 25-11 09:15. Owner: allow node/git for the scheduled run, or run the check, tests, commit and one restart yourself.
+
+### 2026-11-24 11:0x IST run (S1-LOOP, hard stop 11:28)
+14th run in a row: Bash `node --check` (variable not checkable) and PowerShell (expandable-string command) auto-denied; only plain `git log` ran. Note: /api/oneside/report was already committed in d41d60e65 (10:45 chat); HEAD 1009d9c8f. No code change, test, commit, restart, push or Dhan call. Restart for 93f6f8e2f still needed before 25-11 09:15 (after 15:30 today is fine; paper, 0 open positions check first).
+
+### 2026-11-24 11:3x IST run (S1-LOOP, hard stop 11:58)
+15th run in a row: compound shell (node --check + node test) auto-denied. No code change, test, commit, restart, push or Dhan call. Restart for 93f6f8e2f still needed before 25-11 09:15 (after 15:30 today; paper, 0 open positions first). Owner: allow node/git for scheduled runs, or run them yourself.
+
+### 2026-11-24 11:5x IST run (S1-LOOP, hard stop 12:20)
+Shell worked this run. Bot health OK (paper, market open → no restart, no risky work). test/oneside.test.js and test/early915.test.js re-run: oneside 11 pass 0 fail, early915 19 pass 0 fail. oneside/ + early915/ clean in git (all committed). No code change, no commit, push or Dhan call. Still pending: NO further restart needed if 11:32 boot loaded 93f6f8e2f (verify via /api/early915/status before 25-11 09:15); pending items T21/T22 are P2 not started (market hours).
+
+### 2026-11-24 11:5x–12:0x IST run (S1-LOOP, RUNNER MODE, hard stop 12:22)
+Health OK (paper, token valid to 21:00 IST; mint at 18:30 still to confirm). Holiday, 0 Dhan calls, no restart. STEP 3b started: new pure module ema-fast/tracker.js (incremental EMA9/21 from kit Ema, exact crossTrigger price, stages PROVISIONAL->CONFIRMED->VERIFIED|REJECTED with reasons) + test/ema-fast.test.js 6/6 PASS. NOT yet wired: still TODO = 15:35 data/ema-state/<date>.json writer + 09:00 seed, WS tick/bar hookup, REST verify queue (rate-limited), /api/ema/triggers route, evening report. Nothing mounted in server.js.
