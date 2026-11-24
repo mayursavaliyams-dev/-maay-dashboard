@@ -1500,3 +1500,7 @@ TESTS: pass 1 fail 0 (test/ema-fast.test.js; ℹ tests 1, ℹ pass 1, ℹ fail 0
 ### 2026-11-24 13:3x IST run (S1-LOOP, unattended, hard stop 13:58)
 Market open -> monitoring only, no code change, no restart, 0 Dhan. Health OK (paper). STEP 3b code complete and committed (eaf42e835 line); not loaded until a restart after 15:30 and before 18:00 (writer window 15:35-18:00). No new owner answers/MAILBOX asks for S1 found.
 TESTS: pass 12 fail 0 (test/ema-fast.test.js, test/oneside.test.js; node --check server.js OK)
+
+### 2026-11-24 13:4x IST run (S1-LOOP, RUNNER MODE, hard stop 14:05)
+Market open -> monitoring only, no code change, no restart, 0 Dhan. Health OK (paper). STEP 3b code complete/committed; loads at the first restart after 15:30 and before 18:00 (writer window 15:35-18:00). No new owner answers or MAILBOX asks for S1.
+TESTS: pass 31 fail 0 (test/ema-fast.test.js, test/oneside.test.js, test/early915.test.js; ℹ tests 31, ℹ pass 31, ℹ fail 0)
