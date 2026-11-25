@@ -835,3 +835,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 15:5x (S2 runner, unattended): bot health 200 again, but GET /api/edge/scoreboard still 404 (S1 step 1 committed 4be226301, route not live) so ORDER-20261125-1140b stays BLOCKED (REPORT-S2-20261125-1545 stands). T291 live checks need market hours (closed 15:30). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 16:3x (S2 runner, unattended): ORDER-20261125-1140b S2 section still BLOCKED. S1 step 2 is committed (d6c0c21f5 tracker.scoreboard + /api/edge/scoreboard) but the live bot is not answering on port 3000 at 16:30 (health 000), so the route cannot be read or verified; UI table not started (only 10 min before stop-new-work, and no live shape to test against). Retry next run once the bot is up and the route returns 200. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
