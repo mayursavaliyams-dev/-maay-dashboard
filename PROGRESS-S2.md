@@ -1028,3 +1028,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-26 00:3x (S2 runner, unattended): inbox/MAILBOX/TASKS re-read; no new S2 order (newest ORDER-1640 S1-only), no new S1->S2 request. T291/T297 need 26-11 market hours after 09:30 (s2-market worktree) + S1 T296. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-26 00:4x (S2 runner, unattended): inbox re-read; only open S2 item is order 1340 live-tab checks (T291/T297) - need 26-11 market hours (09:30+), market closed now. No new S1->S2 request. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
