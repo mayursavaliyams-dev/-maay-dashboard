@@ -828,3 +828,4 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 08:5x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; older S2 sections (1215..1710) predate later superseding orders, no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 (hard stop 09:24, market not open) + T287. T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+2026-11-25 15:45 | ORDER-20261125-1140b S2 | BLOCKED (S1 route /api/edge/scoreboard missing) | no code change | TESTS: pass 0 fail 0 (no files touched) | outbox REPORT-S2-20261125-1545.md
