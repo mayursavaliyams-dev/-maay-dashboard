@@ -741,3 +741,8 @@ TESTS: pass 10 fail 0 (test/s3/e17*.test.js)
 - E17 finished (resume 178 -> all days). RESULT reports/s3/E17-RESULT.md: 12/12 cells NO EDGE (best PF 1.22, BUILD PF < 1.1 everywhere; underlying only). E18-E21 RUN not started (time); next run.
 - 0 Dhan calls.
 TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, e17-run.test.js)
+
+## 2026-11-25 19:30 IST - S3 scheduled run (ORDER-20261125-1635, E18 DONE)
+- E18 (ORB) RUN finished in 127 s: RESULT reports/s3/E18-RESULT.md: all n=2026 PF 1.19 (random p95 1.03, BUILD PF 0.93) -> NO EDGE (gate PF<1.3, BUILD PF<1.1). Underlying only.
+- E19 run attempted: JS heap OOM at 4 GB (e19-run.js loads too much); a retry with --max-old-space-size=8192 did not finish in 480 s and was stopped (no result, nothing saved). Next: add per-day streaming/checkpoint to e19-run.js, then E19-E21. 0 Dhan calls.
+TESTS: pass 9 fail 0 (test/s3/e18*.test.js)
