@@ -1998,3 +1998,9 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 19:0x IST S1 runner: recheck - no new ORDER (newest 1640, S1 marker present), no new MAILBOX/owner request, health OK paper. T289 waits for owner OPML (A30). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 19:1x IST S1 runner: ORDER-1125 S1 half (read-only /api/health fields: last tick age, bar lag, alert delay p50/p90, NIFTY%/VIX, git HEAD+dirty, WS sockets) is NOT done and has no S1 marker (earlier "superseded" note was wrong). S2 missing-routes list: REPORT-S2-20261125-1135.md. Not started now: /api/health is in server.js (shared, other sessions' uncommitted hunks) and loading needs a restart; too little time before 19:20. Next run: tests first (new test file), add fields in server.js health handler (server.js:3285), restart outside market hours, write marker + outbox report.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 19:1x IST S1 runner #2: ORDER-1125 S1 half still open. Checked: no `lastTickAt` symbol exists in server.js or dhan-feed*, so "last tick age / bar lag / alert p50-p90" need a tick-source decision first; server.js carries 182 lines of other sessions' uncommitted hunks (selective staging needed). Not started (11 min of work window left). Plan: add a small `health-extras.js` (pure, tested) fed by ticks-archive/scanner timestamps, wire 1 line in the /api/health handler (server.js:3285), restart outside market hours, then marker + outbox report. No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
