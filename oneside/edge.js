@@ -196,7 +196,11 @@ module.exports = function mountEdge(app, { state, deps = {}, now = () => Date.no
     });
     app.get('/api/edge/movers', (_req, res) => res.json(movers()));
     app.get('/api/edge/strategies', (_req, res) => res.json(strategies()));
-    app.get('/api/edge/when', (_req, res) => res.json(when()));
+    app.get('/api/edge/scoreboard', (req, res) => {
+      if (!deps.trackerPaths) return res.status(503).json({ ok: false, error: 'tracker not configured' });
+      try { res.json(require('./tracker').scoreboard(deps.trackerPaths, null, Number(req.query.days) === 20 ? 20 : 1)); } catch (err) { res.status(500).json({ ok: false, error: err.message }); }
+    });
+    app.get('/api/edge/when',(_req, res) => res.json(when()));
     app.get('/api/edge/analysis', (_req, res) => res.json(analysis()));
     app.get('/api/edge/verify/stats', (_req, res) => res.json(verifyStats()));
   }

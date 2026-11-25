@@ -121,3 +121,23 @@ test('WORKING needs BOTH >= 20 live trading days AND n >= 30, PF >= 1.3, random 
   assert.strictEqual(T.summary({ outDir: mk(20) }, cfg)[0].label, 'WORKING');
   assert.strictEqual(T.summary({ outDir: mk(20) }, { ...cfg, strategies: [{ ...cfg.strategies[0], s3Status: 'NO EDGE' }] })[0].label, 'HOT-UNPROVEN', 'S3 not PROMISING → never WORKING');
 });
+
+test('scoreboard: per strategy n / win % / avg R / PF / UP-DOWN split over the newest N day files; writes data/scoreboard/<day>.json', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-'));
+  const outDir = path.join(tmp, 'tr'), sbDir = path.join(tmp, 'sb');
+  fs.mkdirSync(outDir);
+  const tr = [{ dir: 1, pnlPct: 1, R: 1 }, { dir: -1, pnlPct: -0.5, R: -0.5 }, { dir: 1, pnlPct: 0.5, R: 0.5 }];
+  fs.writeFileSync(path.join(outDir, '2026-11-24.json'), JSON.stringify({ day: '2026-11-24', builtAt: 'x', strategies: { X: { trades: [tr[0]], sims: [] } } }));
+  fs.writeFileSync(path.join(outDir, '2026-11-25.json'), JSON.stringify({ day: '2026-11-25', builtAt: 'y', strategies: { X: { trades: tr, sims: [[-0.1], [0.1]] } } }));
+  const cfg = { trade: CFG, strategies: [{ id: 'X', description: 'x', s3Status: 'NO EDGE' }, { id: 'Y', description: 'y', s3Status: 'NOT TESTED' }] };
+  const one = T.scoreboard({ outDir, scoreboardDir: sbDir }, cfg, 1);
+  assert.strictEqual(one.days, 1); assert.deepStrictEqual(one.dayList, ['2026-11-25']);
+  const x = one.rows.find((r) => r.id === 'X');
+  assert.strictEqual(x.n, 3); assert.strictEqual(x.up, 2); assert.strictEqual(x.down, 1);
+  assert.strictEqual(x.winPct, 66.7); assert.strictEqual(x.pf, 3); assert.ok(Math.abs(x.avgR - 0.33) < 1e-9);
+  const y = one.rows.find((r) => r.id === 'Y');
+  assert.strictEqual(y.n, 0); assert.strictEqual(y.winPct, null); assert.strictEqual(y.pf, null);
+  const twenty = T.scoreboard({ outDir }, cfg, 20);
+  assert.deepStrictEqual(twenty.dayList, ['2026-11-24', '2026-11-25']); assert.strictEqual(twenty.rows[0].n, 4);
+  assert.ok(fs.existsSync(path.join(sbDir, '2026-11-25.json')), 'day file written when scoreboardDir is set');
+});

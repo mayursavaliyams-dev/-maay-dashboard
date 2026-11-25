@@ -202,4 +202,28 @@ function summary(p, cfgArg) {
   });
 }
 
-module.exports = { MIN_LIVE_DAYS, loadConfig, signalsFor, simulate, optionResult, buildDay, saveDay, summary, perf };
+
+/** ORDER-20261125-1140b: daily scoreboard — per strategy over the newest <days> tracker day files (paper, INFO_ONLY).
+    Writes data/scoreboard/<newest day>.json when p.scoreboardDir is set. */
+function scoreboard(p, cfgArg, daysArg) {
+  const cfg = cfgArg || loadConfig(p.configFile);
+  const want = Number(daysArg) === 20 ? 20 : 1;
+  let files = [];
+  try { files = fs.readdirSync(p.outDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort(); } catch (_) { files = []; }
+  const days = files.slice(-want).map((f) => sw.readJsonSync(path.join(p.outDir, f), { fallback: null })).filter((d) => d && d.strategies);
+  const rows = cfg.strategies.map((s) => {
+    const tr = days.flatMap((d) => ((d.strategies[s.id] || {}).trades || []));
+    const pn = tr.map((t) => t.pnlPct);
+    const pf = pn.length ? K.stats.profitFactor(pn) : null;
+    return { id: s.id, n: tr.length, up: tr.filter((t) => t.dir > 0).length, down: tr.filter((t) => t.dir < 0).length,
+      winPct: tr.length ? Math.round((1000 * pn.filter((x) => x > 0).length) / tr.length) / 10 : null,
+      avgR: tr.length ? Math.round((tr.reduce((a, t) => a + t.R, 0) / tr.length) * 100) / 100 : null,
+      pf: pf === null || pf === Infinity ? null : Math.round(pf * 100) / 100, ...(pf === Infinity ? { pfNoLosses: true } : {}),
+      s3Status: s.s3Status, info: !!s.info };
+  });
+  const out = { v: 1, days: days.length, dayList: days.map((d) => d.day), rows, note: 'paper, INFO_ONLY, after costs; generators E18/E19/E20/RANDOM not built yet' };
+  if (p.scoreboardDir && days.length && want === 1) { fs.mkdirSync(p.scoreboardDir, { recursive: true }); sw.writeFileAtomicSync(path.join(p.scoreboardDir, days[days.length - 1].day + '.json'), JSON.stringify(out)); }
+  return out;
+}
+
+module.exports = { scoreboard, MIN_LIVE_DAYS, loadConfig, signalsFor, simulate, optionResult, buildDay, saveDay, summary, perf };
