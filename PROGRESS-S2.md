@@ -1003,3 +1003,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 23:2x (S2 runner, unattended): inbox/MAILBOX/TASKS re-read; no new S2 order (ORDER-1640 S1-only), no new S1->S2 request. Live GET check (0 Dhan): /api/edge/{movers,analysis,verify/stats,when,strategies,scoreboard?days=20} all 200; movers/analysis empty after close (nothing to render-check), scoreboard + strategies carry real 25-11 rows (rolling20 present). T291/T297 live-tab checks still need 26-11 market hours (s2-market worktree). No code change, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 23:3x (S2 runner, unattended): inbox re-read; ORDER-1640 is S1-only, all S2 sections have done markers (4 older S2 orders answered by outbox reports). Remaining S2 TODOs T291/T297 need 26-11 market hours + S1 restart (T296). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
