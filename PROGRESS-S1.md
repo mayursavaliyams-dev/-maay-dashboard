@@ -2010,3 +2010,27 @@ TESTS: pass 16 fail 0 (test/oneside.test.js, test/oneside-health-extras.test.js)
 
 2026-11-25 19:4x IST S1 runner: ORDER-1125 S1 half DONE - /api/health/extras verified live after one restart (outside market, uptime 1.9h, paper, health OK). Marker + outbox report written.
 TESTS: pass 16 fail 0 (test/oneside.test.js, test/oneside-health-extras.test.js)
+
+2026-11-25 19:4x IST S1 runner: recheck - all ORDERs through 1640 have S1 markers (1140 superseded by 1140b), health OK paper, no new MAILBOX/owner request. Remaining TODO rows are old P2/P3 needing market data/owner/another session (T289 waits OPML A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 19:5x IST S1 runner: recheck - no new ORDER (newest 1640, S1 marker present), no new MAILBOX/owner request, health OK paper. T289 waits for owner OPML (A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 20:0x IST S1 runner: recheck - no new ORDER (newest 1640, S1 marker present; unmarked older ORDERs have no S1 section/superseded per earlier runs), no new MAILBOX/owner request, health OK paper. T289 waits for owner OPML (A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 20:0x IST S1 runner: recheck - newest ORDERs (1635/1640) have S1 markers; older 24-11 orders without S1 marker were handled by earlier runs (before marker rule), not redone; no new MAILBOX/owner request; health OK paper. T289 waits for owner OPML (A30). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 20:1x IST S1 runner: recheck - no new ORDER (newest 1640, S1 marker present; 1140 superseded by 1140b), no new MAILBOX/owner request, health OK paper, token valid to 26-11 15:40 IST. T289 waits for owner OPML (A30). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 20:2x IST S1 runner: recheck - no new ORDER (newest 1640, S1 marker present; older unmarked ORDERs handled/superseded by earlier runs), no new MAILBOX/owner request, health OK paper. T289 waits for owner OPML (A30). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 20:3x IST S1 runner: ORDER-1125 S1 half PARTIAL. New health-build.js (git HEAD + dirty) + test/health-build.test.js committed; `build` field wired into /api/health in server.js (UNCOMMITTED - shared file with other sessions' hunks; NOT loaded, needs a restart after 21:31 boot gate). Not done: last tick age, bar lag, alert p50/p90, NIFTY%/VIX, WS sockets (need sources inside shared modules). No marker yet.
+TESTS: pass 3 fail 0 (test/health-build.test.js)
+
+2026-11-25 20:4x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Looked at scoreboard E18_ORB/E19_NOISE rows: S3 results exist (E18 PF 1.19 / E19 PF 0.89, both NO EDGE, reports/s3/E18-RESULT.md, E19-RESULT.md) but the scoreboard rows come from the live paper tracker (oneside/tracker.js, config/strategies.json) - needs live ORB/noise-area strategy definitions, a design step; not started (time). Health-build `build` field in server.js still uncommitted/not loaded (shared file, restart gate 21:31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
