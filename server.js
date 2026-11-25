@@ -15769,6 +15769,10 @@ function _gracefulShutdown(sig) {
 process.on('SIGINT',  () => _gracefulShutdown('SIGINT'));
 process.on('SIGTERM', () => _gracefulShutdown('SIGTERM'));
 process.on('SIGHUP',  () => _gracefulShutdown('SIGHUP'));
+// P5 (ORDER-20261125-0940): loopback-only graceful shutdown for the safe-restart script (key in data/shutdown.key).
+try {
+  require('./shutdown-endpoint.js').mount(app, { keyFile: require('path').join(__dirname, 'data', 'shutdown.key'), onShutdown: _gracefulShutdown });
+} catch (e) { console.warn('[shutdown-endpoint] mount failed:', e.message); }
 
 module.exports = app;
       report: require('./ema-fast/report-job').makeReport({ tracker: _efTracker, day: () => new Date(Date.now() + 19800000).toISOString().slice(0, 10) }),
