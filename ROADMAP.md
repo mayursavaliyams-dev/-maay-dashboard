@@ -1,3 +1,39 @@
+# ROADMAP — week view (updated Wed 2026-11-25 22:3x IST, nightly plan)
+
+Goal unchanged: catch 4–20 % stock/option moves early and honestly (PF after costs, n, vs random). Everything INFO_ONLY + paper.
+
+## What moved on Wed 25-11 (first live day)
+| Area | Result |
+|---|---|
+| S1 | Scoreboard route (/api/edge/scoreboard) + rolling20/LATE3 committed; /api/health/extras live; PC rebooted 15:44/16:30/16:41, watchdog restarted bot each time. WS gate B FAIL (option tf1 close-miss 32.55 %, stock tf5 5.42 % vs 0.5 %): WS switch stays NO. Dhan bot share 50,713/50,000 |
+| S2 | Scoreboard UI done (db26b1a7c); T291 live check did not run (no market-hours run) |
+| S3 | Nothing new; E17–E21 runners ready, run gated to ≥ 15:45, numpy missing (A31) |
+| Paper 1 day | ONE-SIDE n=21 PF 1.48 (NO EDGE per S3), LATE ONE-SIDE n=7 PF 0.28; n too small to claim anything |
+
+## Next days
+| Day | S1 | S2 | S3 |
+|---|---|---|---|
+| Thu 26-11 | T293 P0 token check (expires 15:40 IST in market), after 15:30: T294, T295, T296 | T291 + T297 live checks after 09:30 (s2-market worktree) | T298 after 15:45 (A31 for numpy) |
+| Fri 27-11 | standard slots; restart to load scoreboard changes only after close | fixes from T291 | per queue |
+| Sun 29-11 | weekly research | buffer | T286B weekly E12 option rerun |
+
+## Waits on the owner
+| Item | Needed | Safe default |
+|---|---|---|
+| A31 numpy install | हा/ना | numpy-free parts only |
+| A30 RSS feed list | OPML / list | 0 feeds |
+| WS switch | after gate B passes | stays off |
+| A25 / A28 push gate | private remote + tests | push stays blocked |
+| Older A2–A27 | unchanged | safe defaults |
+
+## Risks
+1. Dhan token expiry 26-11 15:40 IST falls inside market hours: a missed renewal stops data (T293).
+2. Dhan bot calls over the 50,000 share; enforcement off (T295).
+3. PC reboots during market hours (3 on 25-11); watchdog recovers but gaps in data remain.
+4. All S3 strategies NO EDGE after costs: alerts stay INFO_ONLY.
+5. perf-budget catches over limit keeps the gate red.
+
+---
 # ROADMAP — week view (updated Tue 2026-11-24 22:3x IST, nightly plan)
 
 Goal unchanged: catch 4–20 % stock/option moves early and honestly (PF after costs, n, vs random). Everything INFO_ONLY + paper.
