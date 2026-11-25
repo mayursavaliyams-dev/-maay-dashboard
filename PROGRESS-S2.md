@@ -955,3 +955,6 @@ No file changed, no commit. TESTS: pass 1 fail 0 (test/ui-live-edge.test.js). T2
 
 2026-11-25 21:2x (S2 runner, unattended): T291 partial, post-close, 0 Dhan. Real GET /api/edge/strategies (11 rows, incl. LATE3/E18_ORB/E19_NOISE/E20_NIFTY) checked against public/js/live-edge-view.js: every field read (label, why, s3Status, live.today/d5/d20 n/winPct/pfAfterCosts/avgR/maxDD/randomPct, description, id) is present; labels HOT-UNPROVEN/COLD/OFF all map in LABEL_CLS. /api/edge/scoreboard?days=1 shape matches (rolling20, LATE3 row). movers/analysis/verify empty after close = empty-state only; those tabs still need a market-hours check. No code change, no restart, no push.
 TESTS: pass 1 fail 0 (test/ui-live-edge.test.js)
+
+2026-11-25 21:3x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only), no new S1->S2 request. T291 real mover/analysis/verify checks need 26-11 market hours; E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 1 fail 0 (test/ui-live-edge.test.js)
