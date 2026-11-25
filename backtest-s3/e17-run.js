@@ -57,15 +57,21 @@ function main() {
   const dailyOf = (s, upto) => { const rows = []; for (const d of sessions.filter((x) => x < upto).slice(-90)) { const r = (bhav(d) || {})[s]; if (r && [r.high, r.low, r.close].every(isNum)) rows.push({ day: d, high: r.high, low: r.low, close: r.close }); else { const bs = byDay[s][d]; if (bs && bs.length >= 300) rows.push({ day: d, high: Math.max(...bs.map((b) => b.h)), low: Math.min(...bs.map((b) => b.l)), close: bs[bs.length - 1].c }); } } return rows; };
 
   const trades = {}; for (const l of FROZEN.lanes) for (const x of FROZEN.exits) trades[l + '/' + x] = [];
-  const tiredBy = {}; // day -> {sym: tiredT}
+  const CK = path.join(ROOT, 'data-s3', 'ckpt', 'e17-' + FROZEN.build.from + '_' + FROZEN.decide.to + '.jsonl'), done = new Set();
+  fs.mkdirSync(path.dirname(CK), { recursive: true });
+  if (fs.existsSync(CK)) for (const l of fs.readFileSync(CK, 'utf8').split(String.fromCharCode(10))) { try { const j = JSON.parse(l); if (j.k === 'day') { done.add(j.day); for (const c of Object.keys(j.t)) if (trades[c]) trades[c].push(...j.t[c]); } } catch (_) { /* torn */ } }
   for (const day of days) {
+    if (done.has(day)) continue;
     const rec = dayRec[day], exitT = R.istMs(day, E.FROZEN.exitMin), atr = rec.atr;
     const need = FROZEN.lanes.some((l) => (rec.trades[l] || []).length);
     if (!need) continue;
     if (over()) { console.log('budget reached at ' + day); process.exitCode = 3; return; }
     // X4 states: replay the day once (same ctx construction as e12b-run)
     const prior = sessions.filter((d) => d < day).slice(-21), ctxBy = {}, bars = {};
+    // replayDay processes each symbol independently, so only symbols with an E12b trade can change tiredT (same result, ~far faster)
+    const traded = new Set(); for (const l of FROZEN.lanes) for (const t of rec.trades[l] || []) traded.add(t.s);
     for (const s of Object.keys(atr)) {
+      if (!traded.has(s)) continue;
       const bs = byDay[s] && byDay[s][day]; if (!bs || !bs.length) continue;
       const earlier = []; for (const d of prior) if (byDay[s][d]) for (const b of byDay[s][d]) earlier.push(b);
       const lv = L.stockLevels({ symbol: s, forDay: day, daily: dailyOf(s, day), m1: earlier, banned: false, ivPrev: null, expiries, futures: [], isHoliday });
@@ -74,6 +80,7 @@ function main() {
       bars[s] = bs;
     }
     const { events } = SC.replayDay(day, ctxBy, bars);
+    const before = {}; for (const c of Object.keys(trades)) before[c] = trades[c].length;
     for (const lane of FROZEN.lanes) for (const t of rec.trades[lane] || []) {
       const bs = byDay[t.s] && byDay[t.s][day]; if (!bs) continue;
       const tiredT = tiredTime(events, t.s, t.entryT);
@@ -82,6 +89,8 @@ function main() {
         if (r) trades[lane + '/' + x].push({ ...r, day, s: t.s, entryT: t.entryT, optPct: 0 });
       }
     }
+    const dt = {}; for (const c of Object.keys(trades)) dt[c] = trades[c].slice(before[c]);
+    fs.appendFileSync(CK, JSON.stringify({ k: 'day', day, t: dt }) + String.fromCharCode(10));
   }
   const inR = (d, w) => d >= w.from && d <= w.to, result = [];
   let ci = 0;

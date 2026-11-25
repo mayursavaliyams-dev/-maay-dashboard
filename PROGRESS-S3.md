@@ -728,3 +728,7 @@ TESTS: pass 41 fail 0 (test/s3 e17..e21)
 No new inbox order. Only ORDER-0940 (E17) lacks a done marker; its RUN is gated to >= 15:45 (past hard stop 15:44). 0 Dhan, no code change.
 TESTS: pass 41 fail 0 (test/s3 e17..e21, last verified 15:08; no code changed since)
 - 2026-11-25 16:54-17:05 scheduled S3 run: ORDER-20261125-1635 S3 (run E17-E21). E17 foreground run hit its 500 s budget at 2025-12-02 (~7 of ~250 days, ~70 s/day); e17-run.js has no checkpoint so no result saved; E18-E21 not started. No code/data change, 0 Dhan calls. Next: add ckpt/resume + profile, run as night job. TESTS: pass 0 fail 0 (no files touched). Report reports/claude-chat/outbox/REPORT-S3-20261125-1703.md
+
+## 2026-11-25 17:17 IST - S3 scheduled run (ORDER-20261125-1635, E17)
+- e17-run.js: added per-day checkpoint (data-s3/ckpt/e17-*.jsonl, resume) and replay only traded symbols (replayDay is per-symbol independent; first 6 days byte-identical to the slow version). 150 s = 11 days after load, ~12 s/day -> full run ~50 min: run as a night job (foreground chunks resume). E17 RESULT not produced yet; E18-E21 not started. 0 Dhan calls.
+TESTS: pass 10 fail 0 (test/s3/e17*.test.js)
