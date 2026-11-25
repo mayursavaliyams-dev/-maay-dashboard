@@ -47,7 +47,7 @@ function loadConfig(file) {
 }
 
 /** signals of one strategy on one day → [{ symbol, dir, closeT }] (first per symbol) */
-function signalsFor(day, strat, p) {
+function signalsFor(day, strat, p, lv) {
   const s = strat.signal || {};
   let xs = [];
   if (s.source === 'oneside-ledger') {
@@ -60,6 +60,15 @@ function signalsFor(day, strat, p) {
   } else if (s.source === 'combos') {
     xs = readJsonl(path.join(p.combosDir, `${day}.jsonl`)).filter((r) => r.strategy === s.id && (r.dir === 1 || r.dir === -1) && isNum(r.closeT))
       .map((r) => ({ symbol: r.symbol, dir: r.dir, closeT: r.closeT }));
+  } else if (s.source === 'random') {
+    /* RANDOM baseline (order 1140b): seeded, one random minute + side per stock inside [from,to) (deviation: 1 draw, not 3 — one trade per symbol per day) */
+    const rows = (lv && lv.rows) || {};
+    const rnd = K.stats.rng((s.seed || 1) + (Number(day.replace(/-/g, '')) % 100000));
+    const m0 = Math.floor((s.hhmmFrom || 930) / 100) * 60 + ((s.hhmmFrom || 930) % 100), m1 = Math.floor((s.hhmmTo || 1100) / 100) * 60 + ((s.hhmmTo || 1100) % 100);
+    for (const sym of Object.keys(rows).sort()) {
+      const m = m0 + Math.floor(rnd() * (m1 - m0)), dir = rnd() < 0.5 ? -1 : 1;
+      xs.push({ symbol: sym, dir, closeT: istMs(day, Math.floor(m / 60), m % 60) });
+    }
   } else if (s.source === 'list') xs = (p.signals && p.signals[strat.id]) || [];
   const seen = new Set();
   return xs.sort((a, b) => a.closeT - b.closeT).filter((x) => { const k = String(x.symbol).toUpperCase(); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -121,7 +130,7 @@ function buildDay(day, p, cfgArg) {
   const atrOf = (s) => { const r = lv && lv.rows && lv.rows[s]; return r && Array.isArray(r.daily15) && r.daily15.length >= 15 ? K.atrWilder(r.daily15, 14) : null; };
   const out = { v: 1, day, builtAt: new Date().toISOString(), kitVersion: K.VERSION, levels: !!lv, strategies: {} };
   for (const st of cfg.strategies) {
-    const sig = signalsFor(day, st, p);
+    const sig = signalsFor(day, st, p, lv);
     const trades = [], missing = [];
     for (const x of sig) {
       const sym = String(x.symbol).toUpperCase(), b = bars(sym), atr = atrOf(sym);

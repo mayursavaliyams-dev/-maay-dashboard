@@ -1935,3 +1935,9 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 15:5x IST S1 runner: ORDER-20261125-1140b step 1 — tracker ledger source gained optional filters (anyLane/state/minRel/hhmmFrom/hhmmTo); new strategy LATE11 (STARTING RVOL≥3, 11:00–12:00) in config/strategies.json + test. Takes effect on next server load (no restart done; 15:40 tracker already built today). Remaining for the order: LATE3 id, E18_ORB, E19_NOISE, E20_NIFTY, RANDOM generators, data/scoreboard writer, /api/edge/scoreboard — next run. No done marker (partial).
 TESTS: pass 13 fail 0 (test/oneside-tracker.test.js 6 + 1 other referencing tracker/strategies)
+
+2026-11-25 16:0x IST S1 runner: ORDER-20261125-1140b step 2 — tracker.scoreboard() (n / win % / avg R / PF / UP-DOWN per strategy, days 1|20) + GET /api/edge/scoreboard?days=1|20 (oneside/edge.js). Loads at next server restart (none done). data/scoreboard/<day>.json writer exists but server.js does not pass scoreboardDir yet (server.js has other sessions' uncommitted hunks). Still open: E18_ORB, E19_NOISE, E20_NIFTY, RANDOM generators. No done marker (partial).
+TESTS: pass 17 fail 0 (test/oneside-tracker.test.js, test/oneside-edge.test.js)
+
+2026-11-25 16:1x IST S1 runner: ORDER-20261125-1140b step 3 — RANDOM baseline generator (signal source 'random', seeded, 1 random minute+side per stock 09:30–11:00; deviation: 1 draw not 3 because one trade per symbol per day) + RANDOM row in config/strategies.json (config re-serialised, same content otherwise). Loads at next server restart (none). Still open: E18_ORB, E19_NOISE, E20_NIFTY generators, scoreboardDir wiring in server.js (other sessions' uncommitted hunks). No done marker (partial).
+TESTS: pass 18 fail 0 (test/oneside-tracker.test.js, test/oneside-edge.test.js)

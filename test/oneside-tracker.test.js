@@ -141,3 +141,12 @@ test('scoreboard: per strategy n / win % / avg R / PF / UP-DOWN split over the n
   assert.deepStrictEqual(twenty.dayList, ['2026-11-24', '2026-11-25']); assert.strictEqual(twenty.rows[0].n, 4);
   assert.ok(fs.existsSync(path.join(sbDir, '2026-11-25.json')), 'day file written when scoreboardDir is set');
 });
+
+test('RANDOM source: seeded, deterministic, one entry per stock inside the window, side +-1', () => {
+  const lv = { rows: { AAA: {}, BBB: {}, CCC: {} } };
+  const st = { id: 'RANDOM', signal: { source: 'random', seed: 11, hhmmFrom: 930, hhmmTo: 1100 } };
+  const a = T.signalsFor(DAY, st, {}, lv), b = T.signalsFor(DAY, st, {}, lv);
+  assert.deepStrictEqual(a, b); assert.strictEqual(a.length, 3);
+  for (const x of a) { assert.ok(x.closeT >= ms(9, 30) && x.closeT < ms(11, 0)); assert.ok(x.dir === 1 || x.dir === -1); }
+  assert.deepStrictEqual(T.signalsFor(DAY, st, {}, null), []);
+});

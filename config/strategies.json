@@ -1,13 +1,121 @@
 {
   "v": 1,
   "note": "LIVE EDGE strategy list (kit MASTER STEP 4 MVP-2, Claude chat 24-11 10:45). Paper tracker only, INFO_ONLY. s3Status comes from the frozen S3 reports; labels come from K.stats.strategyLabel (no manual override).",
-  "trade": { "entry": "open of the bar after the signal bar", "stopDailyATR": 0.5, "exitHHMM": 1515, "costPct": 0.06, "optionCostPct": 1.0, "randomSims": 200, "randomSeed": 1409, "onePerSymbolPerDay": true },
+  "trade": {
+    "entry": "open of the bar after the signal bar",
+    "stopDailyATR": 0.5,
+    "exitHHMM": 1515,
+    "costPct": 0.06,
+    "optionCostPct": 1,
+    "randomSims": 200,
+    "randomSeed": 1409,
+    "onePerSymbolPerDay": true
+  },
   "strategies": [
-    { "id": "ONE-SIDE", "description": "ONE-SIDE 09:30–10:00: STARTING with RVOL ≥ 1.5 or RUNNING (kit 1.0.1)", "signal": { "source": "oneside-ledger", "lane": "ONE-SIDE" }, "randomWindow": [930, 1000], "s3Status": "NO EDGE", "s3Source": "reports/s3/e14-early915-2026-11-24.md T7 (n 3262, PF 1.21 < 1.3)" },
-    { "id": "LATE ONE-SIDE", "description": "LATE ONE-SIDE 10:00–15:00: STARTING with RVOL ≥ 3", "signal": { "source": "oneside-ledger", "lane": "LATE ONE-SIDE" }, "randomWindow": [1001, 1500], "s3Status": "NOT TESTED", "s3Source": null },
-    { "id": "LATE11", "description": "STARTING with RVOL ≥ 3, signal bar 11:00–12:00 (E12-05 scoreboard)", "signal": { "source": "oneside-ledger", "anyLane": true, "state": "STARTING", "minRel": 3, "hhmmFrom": 1100, "hhmmTo": 1200 }, "randomWindow": [1100, 1200], "s3Status": "NOT TESTED", "s3Source": null },
-    { "id": "EARLY 9:15", "description": "EARLY MOMENTUM 09:15–09:30 → WATCH CALL/PUT at 09:30 (INFO only, phone alert off)", "info": true, "signal": { "source": "early915-result" }, "randomWindow": [930, 1000], "s3Status": "NO EDGE", "s3Source": "reports/s3/e14-early915-2026-11-24.md T1/T4/T6" },
-    { "id": "C1", "description": "Combo C1: in-play top 20 at 09:20 + NIFTY first direction", "signal": { "source": "combos", "id": "C1" }, "randomWindow": [920, 1500], "s3Status": "NOT TESTED", "s3Source": null },
-    { "id": "C3", "description": "Combo C3: one-side state + RVOL + option confirm", "signal": { "source": "combos", "id": "C3" }, "randomWindow": [930, 1500], "s3Status": "NOT TESTED", "s3Source": null }
+    {
+      "id": "ONE-SIDE",
+      "description": "ONE-SIDE 09:30–10:00: STARTING with RVOL ≥ 1.5 or RUNNING (kit 1.0.1)",
+      "signal": {
+        "source": "oneside-ledger",
+        "lane": "ONE-SIDE"
+      },
+      "randomWindow": [
+        930,
+        1000
+      ],
+      "s3Status": "NO EDGE",
+      "s3Source": "reports/s3/e14-early915-2026-11-24.md T7 (n 3262, PF 1.21 < 1.3)"
+    },
+    {
+      "id": "LATE ONE-SIDE",
+      "description": "LATE ONE-SIDE 10:00–15:00: STARTING with RVOL ≥ 3",
+      "signal": {
+        "source": "oneside-ledger",
+        "lane": "LATE ONE-SIDE"
+      },
+      "randomWindow": [
+        1001,
+        1500
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
+    },
+    {
+      "id": "LATE11",
+      "description": "STARTING with RVOL ≥ 3, signal bar 11:00–12:00 (E12-05 scoreboard)",
+      "signal": {
+        "source": "oneside-ledger",
+        "anyLane": true,
+        "state": "STARTING",
+        "minRel": 3,
+        "hhmmFrom": 1100,
+        "hhmmTo": 1200
+      },
+      "randomWindow": [
+        1100,
+        1200
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
+    },
+    {
+      "id": "EARLY 9:15",
+      "description": "EARLY MOMENTUM 09:15–09:30 → WATCH CALL/PUT at 09:30 (INFO only, phone alert off)",
+      "info": true,
+      "signal": {
+        "source": "early915-result"
+      },
+      "randomWindow": [
+        930,
+        1000
+      ],
+      "s3Status": "NO EDGE",
+      "s3Source": "reports/s3/e14-early915-2026-11-24.md T1/T4/T6"
+    },
+    {
+      "id": "C1",
+      "description": "Combo C1: in-play top 20 at 09:20 + NIFTY first direction",
+      "signal": {
+        "source": "combos",
+        "id": "C1"
+      },
+      "randomWindow": [
+        920,
+        1500
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
+    },
+    {
+      "id": "C3",
+      "description": "Combo C3: one-side state + RVOL + option confirm",
+      "signal": {
+        "source": "combos",
+        "id": "C3"
+      },
+      "randomWindow": [
+        930,
+        1500
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
+    },
+    {
+      "id": "RANDOM",
+      "description": "RANDOM baseline: one seeded random entry 09:30–11:00 per stock, random side (order 1140b)",
+      "info": true,
+      "signal": {
+        "source": "random",
+        "seed": 11,
+        "hhmmFrom": 930,
+        "hhmmTo": 1100
+      },
+      "randomWindow": [
+        930,
+        1100
+      ],
+      "s3Status": "BASELINE",
+      "s3Source": null
+    }
   ]
 }
