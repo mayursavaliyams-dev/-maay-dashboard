@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-25 06:3x IST - S1 runner: all inbox orders have S1 done markers (newest ORDER-20261125-0010 done). Health OK 06:30 (paper, token valid to 25-11 18:00 IST). No new MAILBOX/owner work handled; no code change, no restart (pre-market, nothing needed).
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-24 22:14 IST - S1 runner: started 6 min before stop-new-work; no order newer than ORDER-1905 (answered in REPORT-S1-1915). Health OK 22:14 (paper). Restart for f81b747eb, c19fe7594, 16e8d6089, 4c3494803 still pending an owner click. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -1857,4 +1860,7 @@ TESTS: pass 0 fail 0 (no code touched)
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 06:1x IST S1 runner: no new ORDER (newest 0010, S1 done; older unmarked orders superseded); health OK paper, token valid to 18:00 IST, WS tier 876/5000 dryRun false, RSS 254 feeds; no restart, no code touched. T287/T288 wait on market (09:15 / 15:40); T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 06:3x IST S1 runner: no new ORDER (newest 0010, S1 done); health OK paper, token valid to 18:00 IST, no restart, no code touched. T287/T288 wait on market (09:15 / 15:40); T289/A30 owner; T290 DONE.
 TESTS: pass 0 fail 0 (no code touched)
