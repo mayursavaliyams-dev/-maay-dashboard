@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-25 20:3x IST - S1 runner: health OK 20:30 (paper, token valid to 26-11 10:10Z). All S1 orders have done markers; ORDER-1140 is S3-only. Nothing startable (restart for ORDER-1635 E18/E19 + shutdown-endpoint still pending, market closed but no approval surface; not retried). No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-25 17:5x IST - S1 runner: ORDER-0940 S1 P5 done: shutdown-endpoint.js (loopback + data/shutdown.key secret) mounted in server.js (4-line hunk only), NOT LOADED until next restart. Report REPORT-S1-20261125-1800.md.
 > TESTS: pass 2 fail 0 (test/shutdown-endpoint.test.js)
 
@@ -2033,4 +2036,7 @@ TESTS: pass 0 fail 0 (no code touched)
 TESTS: pass 3 fail 0 (test/health-build.test.js)
 
 2026-11-25 20:4x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Looked at scoreboard E18_ORB/E19_NOISE rows: S3 results exist (E18 PF 1.19 / E19 PF 0.89, both NO EDGE, reports/s3/E18-RESULT.md, E19-RESULT.md) but the scoreboard rows come from the live paper tracker (oneside/tracker.js, config/strategies.json) - needs live ORB/noise-area strategy definitions, a design step; not started (time). Health-build `build` field in server.js still uncommitted/not loaded (shared file, restart gate 21:31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 20:4x IST S1 runner: recheck - no new ORDER (newest 1640, S1 marker present), no new MAILBOX/owner request, bot health checked. Open items all wait: T289 owner OPML (A30), E18/E19 scoreboard rows need tracker design (next run, daytime), health-build server.js hunk uncommitted (shared file, restart gate 21:31). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
