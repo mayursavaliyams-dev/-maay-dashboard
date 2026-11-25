@@ -709,3 +709,9 @@ TESTS: pass 41 fail 0 (test/s3 e17..e21)
 ## 2026-11-25 14:35 IST — runner pass 17 (market open, offline)
 No new inbox order. E17-E21 RUN still gated to >= 15:45 (orders 0940/1140); next run after 15:45. 0 Dhan, no code change.
 TESTS: pass 41 fail 0 (test/s3 e17..e21, last verified pass 16; no code changed since)
+
+## 2026-11-25 14:50 IST (S3 runner, market open, offline only)
+- Night job: log night-20261124-2253 shows "ALL DONE" (e12b 247/247, e16, e15 6/6, e14 T6 n=182 PF 1.686 NO EDGE). No node job alive to restart.
+- E17-E21 runners + PREREG files all committed; RUN waits for >= 15:45 (market open / hard stop 15:11 today). Next run: e17, e18, e19, e20, e21 in order, BelowNormal, foreground.
+- Older inbox ORDERs without S3 marker have no S3 section; nothing else due.
+TESTS: pass 57 fail 0 (test/s3/e17..e21 *.test.js)
