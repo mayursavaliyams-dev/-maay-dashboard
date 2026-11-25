@@ -962,3 +962,7 @@ TESTS: pass 0 fail 0 (no files touched)
 ## 2026-11-26 02:5x IST - S3 runner pass (offline, 10th)
 - No inbox order with open "## S3" section; no new MAILBOX request to S3; T286B weekly Sun 11-29; no night job. 0 Dhan, no code change.
 TESTS: pass 0 fail 0 (no files touched)
+
+## 2026-11-26 03:xx IST - S3 runner pass (offline, 11th)
+- Inbox: unmarked ORDER-1125/1140b/1640 have no "## S3" section (1640 is S1-only). Night job log (night-20261124-2253) is the old 24-11 job, nothing new. T286B weekly Sun 11-29. 0 Dhan, no code change. PowerShell script-block command was denied by the harness (no approval surface); used Read/Glob/Grep only.
+TESTS: pass 0 fail 0 (no files touched)
