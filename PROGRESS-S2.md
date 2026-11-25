@@ -841,3 +841,5 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 16:4x (S2 runner, unattended): bot health 200 and GET /api/edge/scoreboard now 200 (S1 step 2 live). Too close to hard stop 16:48 to build/test the scoreboard UI table safely, so ORDER-20261125-1140b S2 section stays open - start it next run against the live route shape. Orders 1635/1640 have no "## S2" section (no S2 work). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+CORRECTION 16:4x: ORDER-20261125-1635 DOES have an S2 section (build scoreboard view against test/fixtures/scoreboard-sample.json, switch to live route /api/edge/scoreboard which now answers 200; rest as 1140b). Not started - past stop-new-work time. First task next run.
+TESTS: pass 0 fail 0 (no files touched)
