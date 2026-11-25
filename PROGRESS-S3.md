@@ -732,3 +732,7 @@ TESTS: pass 41 fail 0 (test/s3 e17..e21, last verified 15:08; no code changed si
 ## 2026-11-25 17:17 IST - S3 scheduled run (ORDER-20261125-1635, E17)
 - e17-run.js: added per-day checkpoint (data-s3/ckpt/e17-*.jsonl, resume) and replay only traded symbols (replayDay is per-symbol independent; first 6 days byte-identical to the slow version). 150 s = 11 days after load, ~12 s/day -> full run ~50 min: run as a night job (foreground chunks resume). E17 RESULT not produced yet; E18-E21 not started. 0 Dhan calls.
 TESTS: pass 10 fail 0 (test/s3/e17*.test.js)
+
+## 2026-11-25 18:50 IST - S3 scheduled run (ORDER-20261125-1635, E17)
+- e17-run.js resumed from checkpoint: 94 -> 178 of ~250 days (reached 2026-08-13). ~8 s/day. Next run resumes (--budget-sec 700) ~9 more min to finish and write RESULT; then E18-E21. 0 Dhan calls, no code change.
+TESTS: pass 10 fail 0 (test/s3/e17*.test.js)
