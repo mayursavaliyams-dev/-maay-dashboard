@@ -866,3 +866,6 @@ TESTS: pass 1 fail 0 (test/ui-live-edge.test.js, top-level count as printed)
 
 2026-11-25 17:4x (S2 runner, unattended): inbox/MAILBOX re-read; no open S2 order (1635/1140b markers present, 1640 has no S2 section). No new S1 MAILBOX request; E18_ORB/E19_NOISE rows still pending on S1. Scoreboard GET gave empty reply at 17:37 (bot warm-up/restart), nothing to change in UI. T291 needs market hours. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 17:4x (S2 runner, unattended): inbox/MAILBOX re-read; no open S2 order (1635/1140b markers present, 1640 has no S2 section); health 200. E18_ORB/E19_NOISE rows still pending on S1. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
