@@ -10,14 +10,22 @@ import pandas as pd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 D = os.path.join(ROOT, 'data-s3', 'move8'); RAW = os.path.join(D, 'raw')
 sys.path.insert(0, os.path.join(ROOT, 'backtest-s3', 'bigmove12'))
-from analyze import categorize, ca_kind, ca_factor, parse_ts   # same rules as the 12-expiry study
+from analyze import ca_kind, ca_factor, parse_ts   # corporate-action + timestamp helpers from the 12-expiry study
+sys.path.insert(0, os.path.dirname(__file__))
+from classify import classify   # v2 subject-first classifier (v1 keyword matcher mislabelled boilerplate)
 TH = 8.0
-CAT_GU = {'results': 'પરિણામ', 'order': 'ઓર્ડર', 'M&A': 'M&A / હિસ્સો', 'fund raise': 'ફંડ એકત્ર', 'regulator': 'નિયમનકાર / ટેક્સ', 'court': 'કોર્ટ / કેસ',
+CAT_GU = {'governance': 'governance / fraud', 'operations': 'plant / કામકાજ', 'clarification': 'exchange સ્પષ્ટતા / અફવા', 'unclear': 'PDF વાંચવી પડે', 'routine': 'સામાન્ય filing', 'results': 'પરિણામ', 'order': 'ઓર્ડર', 'M&A': 'M&A / હિસ્સો', 'fund raise': 'ફંડ એકત્ર', 'regulator': 'નિયમનકાર / ટેક્સ', 'court': 'કોર્ટ / કેસ',
           'rating': 'રેટિંગ', 'management': 'મેનેજમેન્ટ', 'broker': 'analyst meet', 'none': 'સામાન્ય filing'}
 SECTOR_INDEX = {'Information Technology': 'Nifty IT', 'Healthcare': 'Nifty Pharma', 'Automobile and Auto Components': 'Nifty Auto', 'Metals & Mining': 'Nifty Metal',
                 'Fast Moving Consumer Goods': 'Nifty FMCG', 'Realty': 'Nifty Realty', 'Oil Gas & Consumable Fuels': 'Nifty Energy', 'Power': 'Nifty Energy',
                 'Media Entertainment & Publication': 'Nifty Media', 'Financial Services': 'Nifty Financial Services'}
 def isnum(x): return isinstance(x, (int, float)) and not (isinstance(x, float) and math.isnan(x))
+
+def first(ix, names):
+    """index % by current name, else its pre-2016 NSE name (S&P CNX Nifty, CNX IT, Bank Nifty ...)"""
+    for n in names:
+        if n and n in ix and isnum(ix[n]): return ix[n]
+    return None
 
 def load_idx(day):
     d = dt.date.fromisoformat(day); p = os.path.join(RAW, 'idx', f'ind_close_all_{d:%d%m%Y}.csv')
@@ -61,9 +69,9 @@ def main():
         up = r.ret > 0; i = di[r.date]
         tech = ca.get((r.sym, r.date), [])
         if isnum(r.adjGap) and abs(r.adjGap) > 2 and r.prevSess == (days[i - 1] if i else None) and not tech: tech = [f'NSE prev close બદલ્યો ({r.adjGap:+.1f}%)']
-        ix = load_idx(r.date); nifty = ix.get('nifty 50'); sidx = SECTOR_INDEX.get(ind.get(r.sym))
+        ix = load_idx(r.date); nifty = first(ix, ['nifty 50', 'cnx nifty', 's&p cnx nifty']); sidx = SECTOR_INDEX.get(ind.get(r.sym))
         if ind.get(r.sym) == 'Financial Services' and 'bank' in str(name.get(r.sym, '')).lower(): sidx = 'Nifty Bank'
-        sx = ix.get(sidx.lower()) if sidx else None
+        sx = first(ix, [sidx.lower(), sidx.lower().replace('nifty ', 'cnx '), 'bank nifty' if sidx == 'Nifty Bank' else '', 'cnx finance' if sidx == 'Nifty Financial Services' else '']) if sidx else None
         pe = [x for x in peers.get((r.date, ind.get(r.sym), up), []) if x != r.sym] if ind.get(r.sym) else []
         # filings T-5 .. T+1
         lo = dt.datetime.fromisoformat(days[max(0, i - 5)]); hi = dt.datetime.fromisoformat(days[min(len(days) - 1, i + 1)]) + dt.timedelta(hours=23, minutes=59)
@@ -72,7 +80,7 @@ def main():
         items = []
         for ts, a in ann.get(r.sym, []):
             if not (lo <= ts <= hi): continue
-            cat = categorize(a.get('desc') or '', a.get('attchmntText') or '')
+            cat = classify(a.get('desc') or '', a.get('attchmntText') or '')
             timing = 'BEFORE' if ts < open_t else 'DURING' if ts <= close_t else 'AFTER'
             items.append({'ts': ts, 'src': 'NSE', 'cat': cat, 'timing': timing, 'text': re.sub(r'\s+', ' ', (a.get('attchmntText') or a.get('desc') or ''))[:220], 'fresh': ts > prevclose_t - dt.timedelta(hours=18)})
         bp = os.path.join(RAW, 'bse', f'{r.sym}_{r.date}.json'); bj = json.load(open(bp)) if os.path.exists(bp) else None
@@ -83,11 +91,11 @@ def main():
                 except ValueError: pass
             if ts is None or not (lo <= ts <= hi): continue
             head = f"{b.get('NEWSSUB') or ''} {b.get('HEADLINE') or ''}"
-            cat = categorize(str(b.get('SUBCATNAME') or b.get('NEWSSUB') or ''), head)
+            cat = classify(str(b.get('SUBCATNAME') or b.get('NEWSSUB') or ''), head, b.get('CATEGORYNAME') or '')
             timing = 'BEFORE' if ts < open_t else 'DURING' if ts <= close_t else 'AFTER'
             items.append({'ts': ts, 'src': 'BSE', 'cat': cat, 'timing': timing, 'text': re.sub(r'\s+', ' ', (b.get('HEADLINE') or b.get('NEWSSUB') or ''))[:220], 'fresh': ts > prevclose_t - dt.timedelta(hours=18)})
         bse_status = 'OK' if bj and bj.get('ok') else ('—' if bj is None else 'BSE: ' + str(bj.get('reason')))
-        real = [x for x in items if x['cat'] != 'none']
+        real = [x for x in items if x['cat'] not in ('routine', 'unclear')]
         before = sorted([x for x in real if x['timing'] == 'BEFORE'], key=lambda x: x['ts'], reverse=True)
         during = sorted([x for x in real if x['timing'] == 'DURING'], key=lambda x: x['ts'])
         after = sorted([x for x in real if x['timing'] == 'AFTER'], key=lambda x: x['ts'])
@@ -107,7 +115,7 @@ def main():
                '; '.join(tech) if tech else f"NIFTY {nifty:+.2f}%" if kind == 'આખું બજાર' else
                f"{ind.get(r.sym)}: {len(pe)} બીજા F&O શેર ≥4% એ જ દિશામાં" + (f", {sidx} {sx:+.2f}%" if isnum(sx) else '') if kind == 'સેક્ટર ચાલ' else '—')
         out.append({'date': r.date, 'weekday': dt.date.fromisoformat(r.date).strftime('%a'), 'year': yr, 'symbol': r.sym, 'company': name.get(r.sym), 'industry': ind.get(r.sym),
-                    'movePct': round(r.ret, 2), 'dir': 'UP' if up else 'DOWN', 'close': r.close, 'prevClose': r.prevClose, 'delivPct': r.delivPct,
+                    'movePct': round(r.ret, 2), 'dir': 'UP' if up else 'DOWN', 'close': r.close, 'prevClose': r.prevClose, 'delivPct': getattr(r, 'delivPct', None),
                     'reasonType': kind, 'reason': why, 'confidence': conf, 'firstPublicIST': key['ts'].strftime('%Y-%m-%d %H:%M') if key else None,
                     'timing': key['timing'] if key else None, 'category': key['cat'] if key else None,
                     'nifty': None if not isnum(nifty) else round(float(nifty), 2), 'sectorIndex': sidx, 'sectorIndexPct': None if not isnum(sx) else round(float(sx), 2),

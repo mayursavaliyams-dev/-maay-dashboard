@@ -14,8 +14,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 D = os.path.join(ROOT, 'data-s3', 'move8')
 FONT = 'file:///' + os.path.join(ROOT, 'data-s3', 'bigmove12', 'fonts', 'NotoSansGujarati.ttf').replace('\\', '/')
 CAT_GU = {'order': 'ઓર્ડર / કોન્ટ્રાક્ટ', 'M&A': 'M&A / હિસ્સો / merger', 'fund raise': 'ફંડ એકત્ર', 'regulator': 'નિયમનકાર / ટેક્સ / FDA', 'court': 'કોર્ટ / કેસ',
-          'rating': 'રેટિંગ', 'management': 'મેનેજમેન્ટ ફેરફાર'}
-PRIORITY = ['M&A', 'order', 'regulator', 'court', 'fund raise', 'rating', 'management']
+          'rating': 'રેટિંગ', 'management': 'મેનેજમેન્ટ ફેરફાર', 'governance': 'governance / fraud / તપાસ', 'operations': 'plant / આગ / હડતાળ',
+          'clarification': 'મીડિયા સમાચાર (exchange એ સ્પષ્ટતા માગી)'}
+PRIORITY = ['governance', 'regulator', 'court', 'M&A', 'order', 'operations', 'fund raise', 'rating', 'management', 'clarification']
 WD = ['સોમ', 'મંગળ', 'બુધ', 'ગુરુ', 'શુક્ર', 'શનિ', 'રવિ']
 E = html.escape
 def isnum(x): return isinstance(x, (int, float)) and not (isinstance(x, float) and math.isnan(x))
@@ -35,6 +36,8 @@ def main():
         if not c1: why = 'C1 ભાવ મેળ નથી'
         elif m['tech']: why = 'C2 TECH: ' + m['tech']
         elif results: why = 'C4 ત્રિમાસિક પરિણામ (T-5..T+1 માં results filing)'
+        elif not cand and any(x['fresh'] and x['timing'] in ('BEFORE', 'DURING') and x['cat'] == 'unclear' for x in items):
+            why = 'C3b સામાન્ય શીર્ષકવાળી filing છે — PDF વાંચ્યા વગર કારણ નક્કી નથી'
         elif not cand: why = 'C3 ચાલ પહેલાં / દરમિયાન કંપનીના સમાચાર નથી' + (' (સમાચાર પછી આવ્યા)' if any(x['timing'] == 'AFTER' and x['cat'] in PRIORITY for x in items) else '')
         elif m['marketDay']: why = f"C5 આખું બજાર (NIFTY {m['nifty']:+.2f}%)"
         if why: drop.append({**{k: m[k] for k in ('date', 'symbol', 'movePct', 'nifty')}, 'excludedBecause': why}); continue
@@ -47,7 +50,7 @@ def main():
                      'સમાચારનો પ્રકાર': CAT_GU[key['cat']], 'સમાચાર (filing ની લીટી)': key['text'], 'સ્ત્રોત': key['src'],
                      'બીજા સમાચાર': ' | '.join(f"{x['ts'][:16]} {x['src']} {CAT_GU[x['cat']]}" for x in others[:3]) or '—',
                      'NIFTY %': m['nifty'], 'સેક્ટરના બીજા શેર પણ ચાલ્યા': m['peersSameDay'] or '—',
-                     'ચકાસણી': 'C1 ભાવ ✓ · C2 TECH નથી ✓ · C3 સમાચાર પહેલાં/દરમિયાન ✓ · C4 પરિણામ નથી ✓ · C5 આખું બજાર નથી ✓'})
+                     'ચકાસણી': 'C1 ભાવ ✓ · C2 TECH નથી ✓ · C3 સમાચાર પહેલાં/દરમિયાન ✓ · C4 પરિણામ નથી ✓ · ' + ('C5 આખું બજાર નથી ✓' if isnum(m['nifty']) else 'C5 ? (એ દિવસની NIFTY ફાઇલ NSE archive માં નથી)')})
     T = pd.DataFrame(keep).sort_values(['તારીખ', 'ચાલ %'])
     T.to_csv(os.path.join(D, 'news8_table.csv'), index=False, encoding='utf-8-sig')
     X = pd.DataFrame(drop); X.to_csv(os.path.join(D, 'move8_excluded.csv'), index=False, encoding='utf-8-sig')
