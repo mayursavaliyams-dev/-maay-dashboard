@@ -1974,3 +1974,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 17:3x IST S1 runner: T288 partial - data/edge-tracker/2026-11-25.json built 17:16 (1.1 MB, OK). /api/health NOT answering at 17:37 (port 3000 closed, server.log last write 17:33:50, no server.js process; last watchdog entry 16:43, no restart logged since). Last restart 16:42 so 1h gate opens 17:42; PowerShell/restart tools were denied in this unattended session, so no restart done by S1. Watchdog (Antigravity-Bot-Watchdog) should restart it; owner/next run: verify. No code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 18:0x IST S1 runner: T288 verified read-only - /api/health OK (paper), /api/edge/strategies + /api/edge/scoreboard?days=1 read data/edge-tracker/2026-11-25.json (ONE-SIDE n 21 PF 1.48 NO EDGE, label HOT-UNPROVEN; LATE ONE-SIDE n 7), Dhan token now expires 2026-11-26 15:40 IST (renewed, was 18:00). All S1 ORDER sections have done markers. No code touched, no restart. Remaining: T289 waits for owner OPML (A30).
+TESTS: pass 0 fail 0 (no code touched)
