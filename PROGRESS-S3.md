@@ -638,3 +638,7 @@ TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
 ## 2026-11-25 11:2x S3 runner pass
 No new S3 work: ORDER-0940 E17 PRE-REG done earlier, RUN waits 15:45 (market open, offline only). Night job finished (ALL DONE 02:49). 0 Dhan, no code change.
 TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
+
+## 2026-11-25 11:3x S3 runner pass 2
+Inbox re-checked: only ORDER-0940 has an S3 section (done); ORDER-1125 is S2/S1 only. T292 DONE, T286B due Sun 11-29, E17 RUN waits 15:45 (market open = offline only). No Dhan call, no code change.
+TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
