@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-25 17:5x IST - S1 runner: ORDER-0940 S1 P5 done: shutdown-endpoint.js (loopback + data/shutdown.key secret) mounted in server.js (4-line hunk only), NOT LOADED until next restart. Report REPORT-S1-20261125-1800.md.
+> TESTS: pass 2 fail 0 (test/shutdown-endpoint.test.js)
+
 > 2026-11-25 17:2x IST - S1 runner: ORDER-1635 steps done: E18_ORB + E19_NOISE generators (oneside/tracker.js sources orb/noise, config/strategies.json rows, commit 499f793c9). Deviation: common 0.5 ATR stop / 15:15 exit, not OR-side / band-return exit. Today 25-11 rebuilt from the store (old file archived archive/20261125/): E18 n 17 PF 0.58, E19 n 181 PF 1.14 (1 day, paper, no claim). NOT LOADED by the bot: needs a server restart (not done; 15:40 build tomorrow uses old source until then).
 > TESTS: pass 22 fail 0 (test/oneside-tracker.test.js, oneside-edge.test.js, ui-live-edge.test.js)
 
