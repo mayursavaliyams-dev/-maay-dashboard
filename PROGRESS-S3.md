@@ -1030,3 +1030,11 @@ TESTS: pass 0 fail 0 (no files touched)
 ## 2026-11-26 05:1x IST - S3 runner pass (offline, 27th)
 - Newest inbox order still ORDER-20261125-1640 (16 unmarked orders, none has a "## S3" section); no new MAILBOX request to S3; no night job (last log night-20261124-2253). T286B weekly Sun 11-29. 0 Dhan, no code change.
 TESTS: pass 0 fail 0 (no files touched)
+
+## 2026-11-26 05:3x IST - S3 runner pass (offline, 28th)
+- Inbox: 29 orders, all 10 with a "## S3" section carry .S3.done; newest ORDER-20261125-1640 is S1-only. No night job (last log night-20261124-2253, old). MASTER-PROMPT S3 steps (E9-E21) done; T286B weekly Sun 11-29 not due. PowerShell command was denied (no approval surface); Read/Glob/Grep only. 0 Dhan, no code change.
+TESTS: pass 0 fail 0 (no files touched)
+
+## 2026-11-26 05:2x IST - S3 runner pass (offline, 29th)
+- Inbox: every order with a "## S3" section already has .S3.done; none pending. Night job log night-20261124-2253 ends "ALL DONE" (old, no live PID). 0 Dhan (outside 16:00-08:00 window was irrelevant; no fetch needed), no code change. PowerShell script-block commands are denied; used Bash/Glob.
+TESTS: pass 0 fail 0 (no files touched)
