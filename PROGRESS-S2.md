@@ -893,3 +893,6 @@ TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
 
 2026-11-25 18:4x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (only 11-24 unmarked sections, already judged superseded; 1635/1140b done). No new S1->S2 request after 17:2x. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched, no test run needed)
+
+2026-11-25 18:5x (S2 runner, unattended): inbox/MAILBOX/TASKS re-read; no new S2 order (newest ORDER-1640 is S1-only), no new S1->S2 request after 17:2x. T291 needs market hours; E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
