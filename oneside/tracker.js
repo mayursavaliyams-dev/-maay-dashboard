@@ -51,7 +51,7 @@ function signalsFor(day, strat, p) {
   const s = strat.signal || {};
   let xs = [];
   if (s.source === 'oneside-ledger') {
-    xs = readJsonl(path.join(p.contDir, `${day}-alerts.jsonl`)).filter((a) => a.type === 'alert' && a.lane === s.lane && (a.dir === 1 || a.dir === -1) && isNum(a.closeT))
+    xs = readJsonl(path.join(p.contDir, `${day}-alerts.jsonl`)).filter((a) => a.type === 'alert' && (s.anyLane || a.lane === s.lane) && (a.dir === 1 || a.dir === -1) && isNum(a.closeT) && (!s.state || a.state === s.state) && (!isNum(s.minRel) || (isNum(a.relVolume) && a.relVolume >= s.minRel)) && (!isNum(s.hhmmFrom) || a.closeHHMM >= s.hhmmFrom) && (!isNum(s.hhmmTo) || a.closeHHMM < s.hhmmTo))
       .map((a) => ({ symbol: a.symbol, dir: a.dir, closeT: a.closeT }));
   } else if (s.source === 'early915-result') {
     const res = readJsonl(path.join(p.early915Dir, `${day}.jsonl`)).filter((r) => r.type === 'result').pop();

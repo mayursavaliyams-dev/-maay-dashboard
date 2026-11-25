@@ -49,6 +49,9 @@ function fixture() {
     { type: 'alert', symbol: 'BBB', dir: -1, lane: 'ONE-SIDE', closeT: ms(9, 40), sent: false, capped: true },
     { type: 'alert', symbol: 'CCC', dir: 1, lane: 'ONE-SIDE', closeT: ms(9, 40) },
     { type: 'alert', symbol: 'BBB', dir: -1, lane: 'LATE ONE-SIDE', closeT: ms(11, 0) },
+    { type: 'alert', symbol: 'AAA', state: 'STARTING', relVolume: 3.5, closeHHMM: 1130, dir: 1, lane: null, closeT: ms(11, 30) },
+    { type: 'alert', symbol: 'CCC', state: 'STARTING', relVolume: 2.0, closeHHMM: 1130, dir: 1, lane: null, closeT: ms(11, 30) },
+    { type: 'alert', symbol: 'BBB', state: 'RUNNING', relVolume: 4, closeHHMM: 1130, dir: -1, lane: null, closeT: ms(11, 30) },
     { type: 'cap-summary', lane: 'ONE-SIDE' }];
   fs.writeFileSync(path.join(P.contDir, `${DAY}-alerts.jsonl`), al.map((x) => JSON.stringify(x)).join('\n') + '\n');
   fs.writeFileSync(path.join(P.early915Dir, `${DAY}.jsonl`), JSON.stringify({ type: 'result', rows: [{ symbol: 'BBB', result: 'WATCH PUT' }, { symbol: 'AAA', result: 'WAIT' }] }) + '\n');
@@ -66,6 +69,7 @@ test('signals: ledger lane incl. capped (delivery cap ≠ signal), first per sym
   assert.deepStrictEqual(one.map((x) => x.symbol), ['AAA', 'BBB', 'CCC']);
   assert.strictEqual(one[0].closeT, ms(9, 33));
   assert.deepStrictEqual(T.signalsFor(DAY, st('LATE ONE-SIDE'), P).map((x) => x.symbol), ['BBB']);
+  assert.deepStrictEqual(T.signalsFor(DAY, st('LATE11'), P).map((x) => x.symbol), ['AAA']);
   const e = T.signalsFor(DAY, st('EARLY 9:15'), P);
   assert.deepStrictEqual(e, [{ symbol: 'BBB', dir: -1, closeT: ms(9, 30) }]);
   assert.deepStrictEqual(T.signalsFor(DAY, st('C1'), P), []);
