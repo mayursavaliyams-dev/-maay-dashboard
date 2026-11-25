@@ -684,3 +684,7 @@ TESTS: pass 42 fail 0 (test/s3 e17..e21)
 ## 2026-11-25 13:2x — runner pass 11 (market open, offline)
 No new S3 order/MAILBOX. Night job finished (ALL DONE 02:49). E17-E21 PRE-REG/cores/runners committed, NOT RUN (orders: only after 15:45, order E17->E18->E19->E20->E21). 0 Dhan, no code change.
 TESTS: pass 41 fail 0 (test/s3 e17..e21 incl. e20-run)
+
+## 2026-11-25 13:4x — runner pass 12 (market open, offline)
+No new S3 order/MAILBOX (orders 1125/1140b have no S3 section; 0940 + 1140 pending RUN). Night job finished (ALL DONE 02:49). E17-E21 PRE-REG/cores/runners committed, NOT RUN: orders say run only after 15:45 (order E17->E18->E19->E20->E21; BelowNormal; pause 08:45). 0 Dhan, no code change.
+TESTS: pass 41 fail 0 (test/s3 e17..e21)
