@@ -646,3 +646,7 @@ TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
 ## 2026-11-25 11:5x S3 runner pass 3
 ORDER-20261125-1140 (E18-E21): PRE-REG files written and committed BEFORE any code/run: reports/s3/E18-PREREG.md (Stocks-in-Play ORB), E19 (noise-area, exits A/B), E20 (NIFTY 09:45 -> 15:00-15:30), E21 (narrow IB filter). Market open -> no run, no Dhan call. Runners (e18-run..e21-run) next, after E17 RUN (15:45). ORDER-1140 not marked done (needs results). ORDER-1125/1140b have no S3 section.
 TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
+
+## 2026-11-25 12:0x S3 runner pass 4
+Night job: finished (log "ALL DONE" 02:49, e12b 247/247, e16, e15 6/6) - nothing running. E18 core written: backtest-s3/e18-orb.js (orVolume, rvol, rankTop, simOrb per PRE-REG, pure/offline) + test/s3/e18-orb.test.js. Runner e18-run.js (loader + BUILD/DECIDE + random p95) next, after E17 RUN (15:45). Market open: 0 Dhan, no run.
+TESTS: pass 6 fail 0 (test/s3/e18-orb.test.js)
