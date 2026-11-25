@@ -926,3 +926,9 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 20:1x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only; 11-24 unmarked sections stay superseded), no UI request on the 19:4x /api/health/extras note. T291 needs market hours; E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 20:1x (S2 runner, unattended, run 2): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only), no new S1->S2 request after the 19:4x health/extras note. T291 needs market hours; E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 20:2x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only), no new S1->S2 request. T291 live check tried with GET only: /api/edge/movers {rows:[]}, /api/edge/analysis [], /api/edge/verify/stats 0 rows (bot restarted 19:3x, in-memory rows gone), strategies 200 (8.5 KB), scoreboard 200. Real mover/analysis payloads cannot be checked until the 26-11 session after 09:30. E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
