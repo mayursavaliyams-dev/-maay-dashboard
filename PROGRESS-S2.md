@@ -822,3 +822,9 @@ TESTS: pass 0 fail 0 (no test run, no code touched)
 
 2026-11-25 08:4x (S2 runner, unattended): inbox re-read, no new order since 0010 (S2 marker present; older unmarked orders answered by earlier REPORT-S2 files); no new MAILBOX line to S2. T291 live checks need market after 09:30, beyond this run hard stop (09:08). Bot health OK, paper. T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 08:4x (S2 runner, unattended): inbox re-read, no new order since 0010 (S2 marker present; older unmarked orders were answered by earlier REPORT-S2 files); no new MAILBOX line to S2. T291 live checks need the market after 09:30, beyond this hard stop (09:14). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 08:5x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; older S2 sections (1215..1710) predate later superseding orders, no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 (hard stop 09:24, market not open) + T287. T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
