@@ -77,7 +77,42 @@ function signalsFor(day, strat, p, lv) {
       const dir = w[w.length - 1].c > w[0].o ? 1 : -1, h = s.hhmmFrom || 1500;
       for (const sym of Object.keys(lv.rows).sort()) xs.push({ symbol: sym, dir, closeT: istMs(day, Math.floor(h / 100), h % 100) });
     }
-  } else if (s.source === 'list') xs = (p.signals && p.signals[strat.id]) || [];
+  } else if (s.source === 'orb' || s.source === 'noise') {
+    /* E18_ORB / E19_NOISE (order 1635): rv5 top-20 opening-range breakout; noise-area breakout. Held 1-min store only.
+       Deviation (documented): exits use the common 0.5 ATR stop / 15:15 time exit, not the OR-side / band-return exit. */
+    const store = new (require('./store').Store)(p.storeRoot);
+    const syms = Object.keys((lv && lv.rows) || {}).sort();
+    const win = (bars, a, b) => bars.filter((x) => hhmm(x.t) >= a && hhmm(x.t) <= b);
+    if (s.source === 'orb') {
+      const cand = [];
+      for (const sym of syms) {
+        const b = store.readDay(sym, day); if (!b) continue;
+        const w = win(b, 915, 919); if (w.length < 5) continue;
+        const pri = store.priorSessions(sym, day, 14).map((d) => win(d, 915, 919).reduce((a, x) => a + (x.v || 0), 0)).filter((v) => v > 0);
+        if (pri.length < 5) continue;
+        const rv5 = w.reduce((a, x) => a + (x.v || 0), 0) / (pri.reduce((a, v) => a + v, 0) / pri.length);
+        cand.push({ sym, b, rv5, hi: Math.max(...w.map((x) => x.h)), lo: Math.min(...w.map((x) => x.l)) });
+      }
+      cand.sort((a, c) => c.rv5 - a.rv5 || (a.sym < c.sym ? -1 : 1));
+      for (const c of cand.slice(0, s.top || 20)) {
+        const hit = c.b.find((x) => hhmm(x.t) >= 920 && hhmm(x.t) <= 1029 && (x.c > c.hi || x.c < c.lo));
+        if (hit) xs.push({ symbol: c.sym, dir: hit.c > c.hi ? 1 : -1, closeT: hit.t + MIN });
+      }
+    } else {
+      for (const sym of syms) {
+        const b = store.readDay(sym, day); if (!b || b.length < 40 || !(b[0].o > 0)) continue;
+        const pri = store.priorSessions(sym, day, 14).filter((d) => d[0] && d[0].o > 0);
+        if (pri.length < 5) continue;
+        for (let i = 30; i < b.length; i++) {
+          const h = hhmm(b[i].t); if (h < 945) continue; if (h > 1430) break;
+          const ds = pri.filter((d) => d[i] && d[i].c > 0).map((d) => Math.abs(d[i].c / d[0].o - 1));
+          if (ds.length < 5) continue;
+          const band = ds.reduce((a, v) => a + v, 0) / ds.length, mv = b[i].c / b[0].o - 1;
+          if (Math.abs(mv) > band) { xs.push({ symbol: sym, dir: mv > 0 ? 1 : -1, closeT: b[i].t + MIN }); break; }
+        }
+      }
+    }
+  } else if (s.source === 'list') xs =(p.signals && p.signals[strat.id]) || [];
   const seen = new Set();
   return xs.sort((a, b) => a.closeT - b.closeT).filter((x) => { const k = String(x.symbol).toUpperCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }

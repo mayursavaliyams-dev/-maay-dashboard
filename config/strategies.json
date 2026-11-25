@@ -149,6 +149,35 @@
       ],
       "s3Status": "NOT TESTED",
       "s3Source": null
+    },
+    {
+      "id": "E18_ORB",
+      "description": "ORB: top 20 by rv5 at 09:20, first 1-min close outside the 09:15-09:19 range until 10:29 (order 1635; common 0.5 ATR stop)",
+      "info": true,
+      "signal": {
+        "source": "orb",
+        "top": 20
+      },
+      "randomWindow": [
+        920,
+        1030
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
+    },
+    {
+      "id": "E19_NOISE",
+      "description": "Noise-area breakout: first 1-min close outside open x (1 +/- 14-session mean band) 09:45-14:30 (order 1635; common 0.5 ATR stop)",
+      "info": true,
+      "signal": {
+        "source": "noise"
+      },
+      "randomWindow": [
+        945,
+        1430
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
     }
   ]
 }

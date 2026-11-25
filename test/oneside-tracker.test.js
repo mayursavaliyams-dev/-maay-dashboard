@@ -166,3 +166,29 @@ test('nifty-sign source (E20_NIFTY): NIFTY open->09:45 sign picks the side for e
   fs.rmSync(path.join(P.storeRoot, 'bars1m', 'NIFTY'), { recursive: true });
   assert.deepStrictEqual(T.signalsFor(DAY, st, P, lv), [], 'NIFTY bars missing -> no signals (not guessed)');
 });
+
+test('orb source (E18_ORB): top rv5 stock breaks the 09:15-09:19 range -> entry after that bar; thin history -> no signal', () => {
+  const P = fixture();
+  const lv = { rows: { AAA: {}, BBB: {} } };
+  const put = (sym, day, bars) => { const d = path.join(P.storeRoot, 'bars1m', sym); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, `${day}.json`), JSON.stringify(bars)); };
+  const mk = (day, step, v) => { const t0 = Date.parse(`${day}T09:15:00+05:30`); return Array.from({ length: 375 }, (_, i) => { const o = 100 + (i < 5 ? 0 : (i - 4) * step); return { t: t0 + i * 60e3, o, h: o + 0.1, l: o - 0.1, c: o + (i < 5 ? 0 : step), v }; }); };
+  const days = ['2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-16', '2026-11-17'];
+  for (const d of days) { put('AAA', d, mk(d, 0.01, 100)); put('BBB', d, mk(d, 0.01, 100)); }
+  put('AAA', DAY, mk(DAY, 0.3, 500)); put('BBB', DAY, mk(DAY, 0.01, 100));
+  const r = T.signalsFor(DAY, { id: 'E18_ORB', signal: { source: 'orb', top: 1 } }, P, lv);
+  assert.strictEqual(r.length, 1); assert.strictEqual(r[0].symbol, 'AAA'); assert.strictEqual(r[0].dir, 1); assert.ok(r[0].closeT > ms(9, 19) && r[0].closeT <= ms(10, 30));
+  for (const d of days.slice(2)) fs.rmSync(path.join(P.storeRoot, 'bars1m', 'AAA', `${d}.json`));
+  const r2 = T.signalsFor(DAY, { id: 'E18_ORB', signal: { source: 'orb', top: 5 } }, P, lv);
+  assert.ok(!r2.some((x) => x.symbol === 'AAA'), 'fewer than 5 prior sessions -> no signal');
+});
+
+test('noise source (E19_NOISE): first close outside the 14-session band after 09:45; flat day -> none', () => {
+  const P = fixture();
+  const lv = { rows: { AAA: {}, BBB: {} } };
+  const put = (sym, day, bars) => { const d = path.join(P.storeRoot, 'bars1m', sym); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, `${day}.json`), JSON.stringify(bars)); };
+  const mk = (day, step) => { const t0 = Date.parse(`${day}T09:15:00+05:30`); return Array.from({ length: 375 }, (_, i) => { const o = 100 + i * step; return { t: t0 + i * 60e3, o, h: o + 0.05, l: o - 0.05, c: o + step, v: 100 }; }); };
+  for (const d of ['2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-16', '2026-11-17']) { put('AAA', d, mk(d, 0.005)); put('BBB', d, mk(d, 0.005)); }
+  put('AAA', DAY, mk(DAY, -0.05)); put('BBB', DAY, mk(DAY, 0.005));
+  const r = T.signalsFor(DAY, { id: 'E19_NOISE', signal: { source: 'noise' } }, P, lv);
+  assert.strictEqual(r.length, 1); assert.strictEqual(r[0].symbol, 'AAA'); assert.strictEqual(r[0].dir, -1); assert.ok(r[0].closeT >= ms(9, 46));
+});
