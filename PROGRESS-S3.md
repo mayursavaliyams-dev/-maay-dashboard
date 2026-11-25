@@ -538,3 +538,7 @@ TESTS: pass 0 fail 0 (no code files changed)
 ## 2026-11-25 07:1x S3 runner pass
 No open ORDER S3 section. Read E15 (E14 early-9:15 variants V1/V2/V3, arms T1..T7): window 2025-11-24..2026-05-22 n=0 for T1/T2 (no minute data), window 2026-05-25..2026-11-23 n=2..10 per arm (e.g. V1 T1 n=7 PF 0.86, V2 T1 n=6 PF 0.39, V3 T1 n=10 PF 0.77; T2 n=2/0/3 PF 1.7-2.0). Gate needs n>=100, PF>=1.3 -> all FAIL on sample size; NO EDGE, no live change supported. Night job finished 02:49 (nothing running). Only T286B waits for Sun 11-29. 0 Dhan.
 TESTS: pass 0 fail 0 (no code files changed)
+
+## 2026-11-25 07:25 IST runner pass
+Orders 20261124-2310 / 20261125-0010: S3 section "no change" -> done markers + REPORT-S3-20261125-0725. Night job ALL DONE 02:49 (e12b/e16/e15); E16 H1-H3 FAIL, no edge. No code change.
+TESTS: pass 0 fail 0 (no files changed)
