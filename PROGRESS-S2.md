@@ -818,3 +818,7 @@ TESTS: pass 0 fail 0 (no files touched)
 TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
 2026-11-25 08:2x (S2 runner, unattended): inbox re-read, no new order (0010 has S2 marker); MAILBOX last S1->S2 line is the 07:4x morning note (T291 after 09:30, A30 open). T291 needs the live market after 09:30 and is past this run hard stop (08:53), so nothing buildable. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no test run, no code touched)
+2026-11-25 08:4x | S2 runner | WAITING-MARKET | no code change | TESTS: pass 0 fail 0 (no files touched) | All S2 ORDER sections done; T291 live checks (LIVE EDGE tabs, phone-sent badge, NEWS tags, ATM click, OPTIONS spread/LTP_OUTSIDE_BAND clearing) need market after 09:30 - beyond this run's 09:03 hard stop; RSS real-feed click-through waits for S1 OPML import (A30)
+
+2026-11-25 08:4x (S2 runner, unattended): inbox re-read, no new order since 0010 (S2 marker present; older unmarked orders answered by earlier REPORT-S2 files); no new MAILBOX line to S2. T291 live checks need market after 09:30, beyond this run hard stop (09:08). Bot health OK, paper. T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
