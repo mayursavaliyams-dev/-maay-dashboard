@@ -323,6 +323,7 @@ module.exports = function mountOneSide(app, deps = {}) {
       recording: { symbols: [...S.bars.values()].filter((b) => b.length).length, lastWrite: S.lastWrite ? new Date(S.lastWrite).toISOString() : null },
       alerts: { total: S.alerts.length, sent: S.alerts.filter((a) => a.sent).length, capped: S.alerts.filter((a) => a.capped).length, phoneCap: PHONE_CAP, withNews: S.alerts.filter((a) => a.sent && a.news !== 'NO NEWS').length, delayMs: p(S.delays) },
       report: S.report, error: S.error }));
+    app.get('/api/health/extras', (_req, res) => { const HX = require('./health-extras'); res.json(HX.build({ lastTickIso: S.lastTick, lastWriteMs: S.lastWrite, delays: S.delays, alerts: S.alerts, gitHead: HX.readGitHead(path.join(__dirname, '..')) })); });
     app.get('/api/continuous/alerts', (req, res) => {
       const d = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : S.day;
       res.json({ day: d, rows: d === S.day ? S.alerts : readJsonl(alFile(d)).filter((a) => a.type === 'alert') });

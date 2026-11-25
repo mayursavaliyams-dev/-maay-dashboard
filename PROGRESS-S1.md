@@ -2004,3 +2004,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 19:1x IST S1 runner #2: ORDER-1125 S1 half still open. Checked: no `lastTickAt` symbol exists in server.js or dhan-feed*, so "last tick age / bar lag / alert p50-p90" need a tick-source decision first; server.js carries 182 lines of other sessions' uncommitted hunks (selective staging needed). Not started (11 min of work window left). Plan: add a small `health-extras.js` (pure, tested) fed by ticks-archive/scanner timestamps, wire 1 line in the /api/health handler (server.js:3285), restart outside market hours, then marker + outbox report. No code touched, no restart, no commit.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 19:3x IST S1 runner: ORDER-1125 S1 half built - new oneside/health-extras.js + GET /api/health/extras (oneside/mount.js, own file; server.js NOT touched): lastTickAgeSec, barLagSec, alertDelayMs n/p50/p90, gitHead, wsSockets (null - no source). Loads at next server restart (none done now). Marker NOT written until route verified live after restart.
+TESTS: pass 16 fail 0 (test/oneside.test.js, test/oneside-health-extras.test.js)
