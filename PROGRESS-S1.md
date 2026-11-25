@@ -1879,3 +1879,18 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 07:2x IST S1 runner: no new ORDER (newest 0010, S1 done); health OK paper, no restart, no code touched. T287/T288 wait on market (09:15 / 15:40); T289/A30 owner.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 07:3x IST S1 runner: no new ORDER (newest 0010, S1 done); health OK, paper, no restart, no code touched. T287/T288 wait on 25-11 market (09:15 / 15:40); T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
+
+## Morning note 2026-11-25
+- Bot: UP (07:30 IST) — /healthz ok, /api/health OK, paper, execution off, boot 1795540832454, uptime ~8.7 h. No restart.
+- Dhan token: valid, hoursLeft 10.49 (expires 18:00:15 IST today; 18:30 mint check + P3 alert armed). Feed health: no dedicated route (/api/feed-health 404); data source "DATA (dhan)" OK in /api/health.
+- Trading day: YES (Wed 25-11, not a holiday). First live day for early915 / oneside / WS subscription tiers.
+- Overnight S2/S3 MAILBOX: S3 21:1x — E13 13/13 NO EDGE, E12 expiry-week REJECTED, E14 UP audit no bug; nothing to wire live, no S1 action. S2 17:33 — T281E/T283K/T285A-G in REVIEW, waits on 25-11 live checks after 09:30 and OPML.
+- Owner answers waiting: A30 (RSS feed list/OPML, 0 feeds), A29 (Feeder tunnel), earlier A25/A28 push-gate items. IDEAS.md empty.
+- S1 plan today (market-hours-safe first):
+  1. T287 — 08:30 token + health, 09:16 /api/subscriptions/status (count <= 4,500, missingRequired 0), 09:20 early915 status + continuous board, 09:35 one-side lanes fired once (GET only).
+  2. T288 — 15:35 reconcile, 15:40 edge-tracker file + /api/edge/strategies, 18:30 token mint check.
+  3. T289 — RSS OPML import: WAITING-OWNER (A30).
+  4. Keep health GETs only during market hours; no restart unless P0.
