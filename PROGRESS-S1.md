@@ -2007,3 +2007,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 19:3x IST S1 runner: ORDER-1125 S1 half built - new oneside/health-extras.js + GET /api/health/extras (oneside/mount.js, own file; server.js NOT touched): lastTickAgeSec, barLagSec, alertDelayMs n/p50/p90, gitHead, wsSockets (null - no source). Loads at next server restart (none done now). Marker NOT written until route verified live after restart.
 TESTS: pass 16 fail 0 (test/oneside.test.js, test/oneside-health-extras.test.js)
+
+2026-11-25 19:4x IST S1 runner: ORDER-1125 S1 half DONE - /api/health/extras verified live after one restart (outside market, uptime 1.9h, paper, health OK). Marker + outbox report written.
+TESTS: pass 16 fail 0 (test/oneside.test.js, test/oneside-health-extras.test.js)
