@@ -2085,3 +2085,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 22:4x IST S1 nightly plan: IDEAS empty; added T293-T298 + A31; ROADMAP week view updated. Planning only, no code, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 22:4x IST S1 runner: T295 analysis done (read-only): docs/S1-T295-DHAN-CALLERS-2026-11-25.md — top callers since last boot (warm-up 673 data, gatherMasterSignal candles 248, early915 ensureLevels 423, 48 untagged chain), 5 cut proposals, none applied. Per-caller history of earlier boots not persisted (proposal 5). T294 (WS gate B) next; T293 at 08:30; T296 code later. No restart.
+TESTS: pass 0 fail 0 (no code touched, docs only)
