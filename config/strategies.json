@@ -41,6 +41,24 @@
       "s3Source": null
     },
     {
+      "id": "LATE3",
+      "description": "STARTING with RVOL ≥ 3, signal bar 10:00–14:59 (ORDER-1635)",
+      "signal": {
+        "source": "oneside-ledger",
+        "anyLane": true,
+        "state": "STARTING",
+        "minRel": 3,
+        "hhmmFrom": 1000,
+        "hhmmTo": 1459
+      },
+      "randomWindow": [
+        1000,
+        1459
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
+    },
+    {
       "id": "LATE11",
       "description": "STARTING with RVOL ≥ 3, signal bar 11:00–12:00 (E12-05 scoreboard)",
       "signal": {
