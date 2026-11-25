@@ -1977,3 +1977,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 18:0x IST S1 runner: T288 verified read-only - /api/health OK (paper), /api/edge/strategies + /api/edge/scoreboard?days=1 read data/edge-tracker/2026-11-25.json (ONE-SIDE n 21 PF 1.48 NO EDGE, label HOT-UNPROVEN; LATE ONE-SIDE n 7), Dhan token now expires 2026-11-26 15:40 IST (renewed, was 18:00). All S1 ORDER sections have done markers. No code touched, no restart. Remaining: T289 waits for owner OPML (A30).
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 18:0x IST S1 runner: re-checked - /api/health OK (paper). Unmarked ORDER files (1215..1850 of 24-11, 1125/1140 of 25-11) were judged superseded or not-S1 in earlier runs; newest ORDERs 1140b/1635/1640 have S1 markers. No code touched, no restart, no commit needed.
+TESTS: pass 0 fail 0 (no code touched)
