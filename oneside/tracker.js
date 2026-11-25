@@ -274,7 +274,7 @@ function scoreboard(p, cfgArg, daysArg) {
       rolling20: days.map((d) => { const t = ((d.strategies[s.id] || {}).trades || []).map((x) => x.pnlPct); const f = t.length ? K.stats.profitFactor(t) : null; return { date: d.day, pf: f === null || f === Infinity ? null : Math.round(f * 100) / 100, n: t.length }; }),
       s3Status: s.s3Status, info: !!s.info };
   });
-  const out = { v: 1, days: days.length, dayList: days.map((d) => d.day), rows, note: 'paper, INFO_ONLY, after costs; generators E18/E19/E20/RANDOM not built yet' };
+  const out = { v: 1, days: days.length, dayList: days.map((d) => d.day), rows, note: 'paper, INFO_ONLY, after costs' };
   if (p.scoreboardDir && days.length && want === 1) { fs.mkdirSync(p.scoreboardDir, { recursive: true }); sw.writeFileAtomicSync(path.join(p.scoreboardDir, days[days.length - 1].day + '.json'), JSON.stringify(out)); }
   return out;
 }
