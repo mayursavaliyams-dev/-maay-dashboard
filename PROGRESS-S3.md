@@ -654,3 +654,7 @@ TESTS: pass 6 fail 0 (test/s3/e18-orb.test.js)
 ## 2026-11-25 12:0x S3 runner pass 5
 E18 runner written: backtest-s3/e18-run.js (E12b-checkpoint universe/ATR, RVOL top-20, ORB sim, BUILD/DECIDE gate, random p95 seed 1418, writes E18-result.json + E18-RESULT.md) + test/s3/e18-run.test.js. NOT run (market open; run after E17 RUN at 15:45). 0 Dhan.
 TESTS: pass 9 fail 0 (test/s3/e18-orb.test.js, test/s3/e18-run.test.js)
+
+## 2026-11-25 12:2x (runner, market open, offline only)
+- E19 noise-band core backtest-s3/e19-noise.js (pure; VWAP = typical-price cumulative, stated) + test/s3/e19-noise.test.js. E19 runner, E20, E21 not started; E17/E18 RUN waits for >=15:45.
+- TESTS: pass 16 fail 0 (e19-noise, e18-orb, e18-run tests)
