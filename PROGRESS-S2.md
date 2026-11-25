@@ -887,3 +887,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 18:3x (S2 runner, unattended): inbox/MAILBOX re-read; no new order or S1 request. Unmarked 11-24 S2 sections (1215/1340/1420/1715) stay superseded by later orders, as judged earlier. T291 needs market hours; E18_ORB/E19_NOISE rows pending on S1. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 18:4x (S2 runner, unattended): inbox re-read; no new S2 section (ORDER-1640 is S1-only). Live GET /api/edge/scoreboard?days=20 now returns rolling20 + LATE3 row (S1 17:2x); scoreboard renderer already handles both, no code change needed. E18_ORB/E19_NOISE rows still pending S1. 0 Dhan, no restart, no push.
+TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
