@@ -1115,3 +1115,6 @@ TESTS: pass 1 fail 0 (test/ui-live-edge.test.js)
 
 2026-11-26 04:2x (S2 runner, unattended, 2nd): inbox re-read; unmarked S2 sections of old orders (1215/1340/1420/1715) are superseded/waiting on the same live checks (T291/T297, 26-11 after 09:30, s2-market worktree) + S1 OPML import. No new S2 order. Bot health OK. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-26 04:3x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-20261125-1640 S1-only), no new S1->S2 request. Bot health OK. T291/T297 need 26-11 market hours after 09:30 (s2-market worktree). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
