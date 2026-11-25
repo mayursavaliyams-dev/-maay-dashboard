@@ -667,3 +667,7 @@ TESTS: pass 9 fail 0 (test/s3/e19-run.test.js, test/s3/e19-noise.test.js)
 E20 written + committed (11bd40897): backtest-s3/e20-nifty-mom.js + e20-run.js (NIFTY spot idx bars data-s3/e14/idx, 09:45 sign -> 15:00..15:30, cost 0.03/0.06 %, random-sign p95 seed 1420; VIX not held -> informational cell skipped). E21 written: backtest-s3/e21-ib.js + e21-run.js (E12-14 trades from E12b ckpt, entry >= 10:16, narrow IB<=0.5 ATR + IB break, baseline PF reference, seed 1421, INSUFFICIENT_N if n<100). Both NOT run: RUN waits >=15:45 (order E17 -> E18 -> E19 -> E20 -> E21). 0 Dhan, no bot/config change.
 Night job: finished earlier (ALL DONE 02:49), nothing running.
 TESTS: pass 11 fail 0 (e20-nifty-mom, e21-ib, e21-run tests)
+
+## 2026-11-25 12:5x S3 runner pass 8 (market open, offline only)
+No new S3 order/MAILBOX (1125/1140b have no S3 section). Re-ran E18-E21 tests; E17-E21 RUN waits >=15:45 (order E17->E18->E19->E20->E21). 0 Dhan, no code change.
+TESTS: pass 29 fail 0 (e18-orb, e18-run, e19-noise, e19-run, e20*, e21* tests)
