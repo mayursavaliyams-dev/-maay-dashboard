@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-25 17:2x IST - S1 runner: ORDER-1635 steps done: E18_ORB + E19_NOISE generators (oneside/tracker.js sources orb/noise, config/strategies.json rows, commit 499f793c9). Deviation: common 0.5 ATR stop / 15:15 exit, not OR-side / band-return exit. Today 25-11 rebuilt from the store (old file archived archive/20261125/): E18 n 17 PF 0.58, E19 n 181 PF 1.14 (1 day, paper, no claim). NOT LOADED by the bot: needs a server restart (not done; 15:40 build tomorrow uses old source until then).
+> TESTS: pass 22 fail 0 (test/oneside-tracker.test.js, oneside-edge.test.js, ui-live-edge.test.js)
+
 > 2026-11-25 16:4x IST - S1 runner: ORDER-1640 diagnosis: PC rebooted (~15:43 and 16:30 IST), watchdog relaunched server.js 15:45/16:31/16:42; bot up, paper. ORDER-1635 partial: fixture test/fixtures/scoreboard-sample.json (live shape) + MAILBOX to S2; E18_ORB/E19_NOISE/LATE3 not built. Report REPORT-S1-20261125-1645.md.
 > TESTS: pass 0 fail 0 (no source touched)
 
@@ -1956,3 +1959,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 17:1x IST S1 runner: S1-REPORT-1700 - DAILY-REPORT.md 25-11 section written (8 sections, Gujarati). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 17:2x IST S1 runner: ORDER-1635 partial — scoreboard rows now carry rolling20:[{date,pf,n}]; LATE3 row added to config/strategies.json. Loads at next server restart (none done). Still open: E18_ORB, E19_NOISE generators (not started; no time left).
+TESTS: pass 19 fail 0 (test/oneside-tracker.test.js, test/oneside-edge.test.js)
