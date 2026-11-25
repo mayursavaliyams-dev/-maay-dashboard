@@ -618,3 +618,7 @@ TESTS: pass 10 fail 0 (test/s3/e17-run.test.js, test/s3/e17-exits.test.js)
 ## 2026-11-25 10:4x S3 runner pass
 E17 sims+runner committed, tests re-run green. RUN waits for 15:45 (market open: offline only). T286B waits Sun 11-29. 0 Dhan, no code changed.
 TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
+
+## 2026-11-25 10:5x S3 runner pass
+No open S3 ORDER section except E17 (RUN waits 15:45; market open: offline only). 13 orders without S3 marker have no "## S3" section. E17 tests re-run green. T286B waits Sun 11-29. 0 Dhan, no code changed.
+TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
