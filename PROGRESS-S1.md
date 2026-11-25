@@ -1894,3 +1894,6 @@ TESTS: pass 0 fail 0 (no code touched)
   2. T288 — 15:35 reconcile, 15:40 edge-tracker file + /api/edge/strategies, 18:30 token mint check.
   3. T289 — RSS OPML import: WAITING-OWNER (A30).
   4. Keep health GETs only during market hours; no restart unless P0.
+
+2026-11-25 07:4x IST S1 runner: no new ORDER (newest 0010, S1 done); health OK paper, no restart, no code touched. T287/T288 wait on market (09:15 / 15:40); T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
