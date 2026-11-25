@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-25 16:4x IST - S1 runner: ORDER-1640 diagnosis: PC rebooted (~15:43 and 16:30 IST), watchdog relaunched server.js 15:45/16:31/16:42; bot up, paper. ORDER-1635 partial: fixture test/fixtures/scoreboard-sample.json (live shape) + MAILBOX to S2; E18_ORB/E19_NOISE/LATE3 not built. Report REPORT-S1-20261125-1645.md.
+> TESTS: pass 0 fail 0 (no source touched)
+
 
 > 2026-11-25 08:3x IST - S1 runner: health OK 08:36 (paper, token valid to 25-11 18:00 IST). No order newer than ORDER-20261125-0010 (S1 done). T287 (09:16+) and T288 (15:40) are WAITING-MARKET; nothing else doable before the 09:04 hard stop. No code change, no restart.
 > TESTS: pass 0 fail 0 (no code touched)
