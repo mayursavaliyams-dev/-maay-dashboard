@@ -614,3 +614,7 @@ TESTS: pass 7 fail 0 (test/s3/e17-exits.test.js)
 ## 2026-11-25 10:3x S3 runner pass — E17 runner written
 New backtest-s3/e17-run.js (entries from E12b checkpoint lanes E12-02/03/11, X1-X4, random p95 seed 1417, BUILD/DECIDE gate, writes E17-result.json + E17-RESULT.md) + test/s3/e17-run.test.js; e12b-run.js only exports helpers now. NOT run (market open; RUN after 15:45, `node backtest-s3/e17-run.js`). 0 Dhan.
 TESTS: pass 10 fail 0 (test/s3/e17-run.test.js, test/s3/e17-exits.test.js)
+
+## 2026-11-25 10:4x S3 runner pass
+E17 sims+runner committed, tests re-run green. RUN waits for 15:45 (market open: offline only). T286B waits Sun 11-29. 0 Dhan, no code changed.
+TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
