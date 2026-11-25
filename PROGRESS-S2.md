@@ -988,3 +988,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 22:4x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only). T291/T297 need 26-11 market hours. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 22:5x (S2 runner, unattended): no new S2 order (all inbox orders have S2 markers). GET /api/edge/scoreboard?days=20 now returns rolling20 + LATE3 rows (S1 restart loaded); S2 renders without change. T291/T297 live-tab checks still need 26-11 market hours (s2-market worktree). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 1 fail 0 (test/ui-live-edge.test.js)
