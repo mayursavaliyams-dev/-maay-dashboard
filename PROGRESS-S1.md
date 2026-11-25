@@ -2142,3 +2142,24 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 01:0x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (all blocked on market/owner A25/A28/A30). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 01:1x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (all blocked on market/owner A25/A28/A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 01:2x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (all blocked on market/owner A25/A28/A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 01:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (all blocked on market/owner A25/A28/A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 01:3x IST S1 runner (2nd): no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (all blocked on market/owner A25/A28/A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 01:4x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (all blocked on market/owner A25/A28/A30). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 01:5x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (T293 waits 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 02:0x IST S1 runner: no S1 ORDER open (1140 is S3-only), no new MAILBOX request. T296 verified instead of re-built: E18_ORB/E19_NOISE generators already in oneside/tracker.js + config/strategies.json, and /api/edge/scoreboard writes data/scoreboard/<day>.json via oneside/edge.js, so the server.js scoreboardDir hunk is not needed. T296 can be closed by the owner/next session after a live check at next restart. No code change, no restart, no commit. Remaining: T293 08:30 token check (market clock), T287 live checks.
+TESTS: pass 34 fail 0 (test/oneside.test.js 13, oneside-tracker.test.js + oneside-edge.test.js 21)
