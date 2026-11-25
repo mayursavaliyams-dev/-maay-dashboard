@@ -846,3 +846,8 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 16:4x (S2 runner, unattended): started 16:42, 5 min before hard stop 16:47 - past stop-new-work time, nothing started. Next run FIRST: ORDER-20261125-1635 S2 scoreboard view (fixture test/fixtures/scoreboard-sample.json, live /api/edge/scoreboard answers 200). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+2026-11-25 16:5x (S2 runner, unattended): daily report part MAILBOXed. No code change, 0 Dhan, no restart, no push.
+TESTS: ui-live-edge 25, ui-early915 14, perf-budget 47 pass
+
+2026-11-25 16:5x (S2 runner, unattended): ORDER-1635/1140b S2 DONE - scoreboard table on LIVE EDGE STRATEGIES tab, live route /api/edge/scoreboard first, SAMPLE fixture fallback, rolling20 mini line renders when S1 sends it (db26b1a7c). Outbox REPORT-S2-20261125-1655. 0 Dhan, no restart, no push.
+TESTS: pass 27 fail 0 (test/ui-live-edge.test.js); ui-early915 pass, perf-budget pass
