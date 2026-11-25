@@ -705,3 +705,7 @@ TESTS: pass 41 fail 0 (test/s3 e17..e21 *.test.js)
 ## 2026-11-25 14:2x IST — runner pass 16 (market open, offline)
 No new S3 order. E17-E21 RUN still gated to >= 15:45 (orders 0940/1140). Nothing built, 0 Dhan.
 TESTS: pass 41 fail 0 (test/s3 e17..e21)
+
+## 2026-11-25 14:35 IST — runner pass 17 (market open, offline)
+No new inbox order. E17-E21 RUN still gated to >= 15:45 (orders 0940/1140); next run after 15:45. 0 Dhan, no code change.
+TESTS: pass 41 fail 0 (test/s3 e17..e21, last verified pass 16; no code changed since)
