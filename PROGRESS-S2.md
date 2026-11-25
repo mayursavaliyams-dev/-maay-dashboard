@@ -1109,3 +1109,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-26 04:1x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-20261125-1640 S1-only), no new S1->S2 request. T291/T297 need 26-11 market hours after 09:30 (s2-market worktree) + S1 T296. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-26 04:2x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order, no new S1->S2 request. T297 partial (GET only, 0 Dhan): live /api/edge/scoreboard?days=20 now carries rolling20 on all 11 rows incl. LATE3, E18_ORB, E19_NOISE (S1 restart loaded it; T296 rows exist). Visual re-check + T291 still need 26-11 market hours after 09:30 (s2-market worktree). No code change, no restart, no push.
+TESTS: pass 1 fail 0 (test/ui-live-edge.test.js)
