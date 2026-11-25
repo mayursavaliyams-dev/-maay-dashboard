@@ -622,3 +622,7 @@ TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
 ## 2026-11-25 10:5x S3 runner pass
 No open S3 ORDER section except E17 (RUN waits 15:45; market open: offline only). 13 orders without S3 marker have no "## S3" section. E17 tests re-run green. T286B waits Sun 11-29. 0 Dhan, no code changed.
 TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
+
+## 2026-11-25 10:5x S3 runner pass (2)
+Night job finished (log night-20261124-2253: "ALL DONE" 02:49, e12b 247/247, e16, e15 6/6). E17 RUN still waits 15:45 (market open: offline only). T292 DONE, T286B waits Sun 11-29. 0 Dhan, no code change.
+TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, test/s3/e17-run.test.js)
