@@ -606,3 +606,7 @@ TESTS: pass 0 fail 0 (no code files changed)
 ## 2026-11-25 10:0x S3 runner pass
 Only open S3 item: ORDER-20261125-0940 E17 (PRE-REG committed earlier; RUN waits for 15:45, market open: offline only). Night job ALL DONE 02:49, nothing running. T286B waits for Sun 11-29. 0 Dhan, no code changed.
 TESTS: pass 0 fail 0 (no code files changed)
+
+## 2026-11-25 10:2x S3 runner pass — E17 exit simulators
+Market open: offline only. New backtest-s3/e17-exits.js (X1-X4 pure simulators per PRE-REG; same-bar target+stop = STOP, X3 stop applied from next bar) + test/s3/e17-exits.test.js. e17-run.js (lanes from e12b + store, stats, random p95, result md) still TODO; RUN only after 15:45. 0 Dhan, night job idle.
+TESTS: pass 7 fail 0 (test/s3/e17-exits.test.js)
