@@ -671,3 +671,8 @@ TESTS: pass 11 fail 0 (e20-nifty-mom, e21-ib, e21-run tests)
 ## 2026-11-25 12:5x S3 runner pass 8 (market open, offline only)
 No new S3 order/MAILBOX (1125/1140b have no S3 section). Re-ran E18-E21 tests; E17-E21 RUN waits >=15:45 (order E17->E18->E19->E20->E21). 0 Dhan, no code change.
 TESTS: pass 29 fail 0 (e18-orb, e18-run, e19-noise, e19-run, e20*, e21* tests)
+
+## 2026-11-25 13:0x — runner pass (market open, offline)
+E17–E21 PRE-REG/cores/runners all committed, NOT RUN (orders: run only after 15:45). Added test/s3/e20-run.test.js (E20 runner had no test).
+TESTS: pass 41 fail 0 (test/s3 e17..e21 incl. e20-run: 39 earlier + 2 new)
+NEXT: after 15:45 run e17-run, e18-run, e19-run, e20-run, e21-run (BelowNormal, pause 08:45); then REPORT-S3 with gate verdicts.
