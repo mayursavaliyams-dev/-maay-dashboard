@@ -843,3 +843,6 @@ TESTS: pass 0 fail 0 (no files touched)
 TESTS: pass 0 fail 0 (no files touched)
 CORRECTION 16:4x: ORDER-20261125-1635 DOES have an S2 section (build scoreboard view against test/fixtures/scoreboard-sample.json, switch to live route /api/edge/scoreboard which now answers 200; rest as 1140b). Not started - past stop-new-work time. First task next run.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 16:4x (S2 runner, unattended): started 16:42, 5 min before hard stop 16:47 - past stop-new-work time, nothing started. Next run FIRST: ORDER-20261125-1635 S2 scoreboard view (fixture test/fixtures/scoreboard-sample.json, live /api/edge/scoreboard answers 200). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
