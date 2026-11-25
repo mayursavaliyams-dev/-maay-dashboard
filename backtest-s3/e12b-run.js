@@ -160,4 +160,4 @@ function main() {
   console.log('wrote', f, JSON.stringify(result.map((r) => [r.id, r.n, r.pf, r.randomP95, r.verdict])));
 }
 if (require.main === module) { try { main(); } catch (e) { console.error(e.stack); process.exitCode = 1; } }
-module.exports = { FROZEN, main };
+module.exports = { FROZEN, main, loadM1, banFor, lastTuesday, pctile, readGz };

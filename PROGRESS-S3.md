@@ -610,3 +610,7 @@ TESTS: pass 0 fail 0 (no code files changed)
 ## 2026-11-25 10:2x S3 runner pass — E17 exit simulators
 Market open: offline only. New backtest-s3/e17-exits.js (X1-X4 pure simulators per PRE-REG; same-bar target+stop = STOP, X3 stop applied from next bar) + test/s3/e17-exits.test.js. e17-run.js (lanes from e12b + store, stats, random p95, result md) still TODO; RUN only after 15:45. 0 Dhan, night job idle.
 TESTS: pass 7 fail 0 (test/s3/e17-exits.test.js)
+
+## 2026-11-25 10:3x S3 runner pass — E17 runner written
+New backtest-s3/e17-run.js (entries from E12b checkpoint lanes E12-02/03/11, X1-X4, random p95 seed 1417, BUILD/DECIDE gate, writes E17-result.json + E17-RESULT.md) + test/s3/e17-run.test.js; e12b-run.js only exports helpers now. NOT run (market open; RUN after 15:45, `node backtest-s3/e17-run.js`). 0 Dhan.
+TESTS: pass 10 fail 0 (test/s3/e17-run.test.js, test/s3/e17-exits.test.js)
