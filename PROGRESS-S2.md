@@ -964,3 +964,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 21:4x (S2 runner, unattended, run 2): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only), no new S1->S2 request. T291 mover/analysis/verify checks need 26-11 market hours; E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 21:5x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only), no new S1->S2 request. T291 live checks need 26-11 market hours; E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
