@@ -1989,3 +1989,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 18:3x IST S1 runner: recheck - no new ORDER (newest 1640, marker present); health OK paper. No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 18:4x IST S1 runner: recheck - newest ORDERs (1140b/1635/1640) have S1 markers, no new MAILBOX/owner request, health OK paper. T289 waits for owner OPML (A30). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
