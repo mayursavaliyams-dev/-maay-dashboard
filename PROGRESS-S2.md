@@ -985,3 +985,6 @@ TESTS: pass 1 fail 0 (test/ui-live-edge.test.js)
 
 2026-11-25 22:4x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only). New T297 (S2) is market-hours only (after 09:30 26-11); T291 live checks likewise. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 22:4x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only). T291/T297 need 26-11 market hours. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
