@@ -1913,3 +1913,6 @@ Token check 2026-11-25: OK, 9.75 h left (dhan, expires 18:00 IST)
 
 2026-11-25 08:1x IST S1 runner: no new ORDER (newest 0010, S1 done); health OK paper (token valid, exp 18:00), no restart, no code touched. T287 (09:16+) / T288 (15:40) wait on market; T289/A30 owner; T290 DONE.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 08:2x IST S1 runner: no new ORDER (newest 0010, S1 done; older unmarked orders superseded per earlier runs); health OK paper, token valid to 18:00 IST (9.5 h), WS tier 876/5000 dryRun false; no restart, no code touched. T287 09:16/09:20/09:35 and T288 15:35/15:40/18:30 wait on market; T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
