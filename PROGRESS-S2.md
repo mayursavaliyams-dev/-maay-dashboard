@@ -816,3 +816,5 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 08:1x (S2 runner, unattended): inbox re-read, no new order (0010 has S2 marker); no new MAILBOX line to S2. T291 live checks wait for 25-11 after 09:30 (market not open, 08:15). Bot health OK, paper. T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
+2026-11-25 08:2x (S2 runner, unattended): inbox re-read, no new order (0010 has S2 marker); MAILBOX last S1->S2 line is the 07:4x morning note (T291 after 09:30, A30 open). T291 needs the live market after 09:30 and is past this run hard stop (08:53), so nothing buildable. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no test run, no code touched)
