@@ -67,3 +67,4 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | S3-E15 early915 relaxed | prereg-2026-11-24 | 3 | V1 A1 tol 0.10%, V2 A4 cap 4.0%, V3 both; build 2025-11-24..2026-05-22, decide 2026-05-25..2026-11-23 (STRATEGY-S3-E15.md) | 2026-11-24 14:05 IST |
 | S3-E12 oneside+news | e12b-2026-11-24 pre-registered | 18 | E12b = same 18 sub-lanes unchanged on the 6/12-month S3 store 2025-11-24..2026-11-23 (STRATEGY-S3-E12.md E12b) | 2026-11-24 14:17 IST |
 | S3-E16 late/side/top10 | e16-2026-11-24 pre-registered | 7 | H1 11:00 LATE (1), H2 UP/DOWN (2), H3 ranks a-d (4); E16-PREREG.md cde6ea496 | 2026-11-25 00:03 IST |
+| S3-E17 exits | e17-2026-11-25 pre-registered | 12 | X1-X4 exits x 3 fixed entry lanes (E12-02/03/11); E17-PREREG.md | 2026-11-25 09:5x IST |
