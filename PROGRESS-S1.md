@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-25 08:3x IST - S1 runner: health OK 08:36 (paper, token valid to 25-11 18:00 IST). No order newer than ORDER-20261125-0010 (S1 done). T287 (09:16+) and T288 (15:40) are WAITING-MARKET; nothing else doable before the 09:04 hard stop. No code change, no restart.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-25 06:5x IST - S1 runner: health OK 06:49 (paper). Newest order ORDER-20261125-0010 has S1 done; older orders superseded/answered. Open S1 TODOs T287/T288 are WAITING-MARKET (09:16 / 15:40), T289 WAITING-OWNER, the rest need Dhan calls or a restart. No code change, no restart.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -1915,4 +1918,17 @@ Token check 2026-11-25: OK, 9.75 h left (dhan, expires 18:00 IST)
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 08:2x IST S1 runner: no new ORDER (newest 0010, S1 done; older unmarked orders superseded per earlier runs); health OK paper, token valid to 18:00 IST (9.5 h), WS tier 876/5000 dryRun false; no restart, no code touched. T287 09:16/09:20/09:35 and T288 15:35/15:40/18:30 wait on market; T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 08:3x IST S1 runner: no new ORDER (newest 0010, S1 done); health checked, no restart, no code touched. T287 (09:16+) / T288 (15:40) wait on market; T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
+2026-11-25 08:3x IST S1 note: one health GET returned HTTP 000 at ~08:31, next GET OK (paper); server.js PID 24220 started 08:30:03 (watchdog/other restart), I did not restart. No code touched.
+
+2026-11-25 08:5x IST S1 runner: no new ORDER (newest 0010, S1 done; older unmarked orders superseded per earlier runs); health OK paper, token valid to 18:00 IST, no restart, no code touched. T287 (09:16+) / T288 (15:40) wait on market; T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 08:5x IST S1 runner (2nd): no new ORDER (newest 0010, S1 done; older unmarked superseded); health OK paper, token valid to 18:00 IST, no restart, no code touched. T287 (09:16+) / T288 (15:40) wait on market; T289/A30 owner.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 15:4x IST S1 runner: T288 15:40 check DONE — data/edge-tracker/2026-11-25.json built 15:40 (48 KB), /api/edge/strategies reads it (ONE-SIDE live n 21, PF 1.48, random pct 9, label HOT-UNPROVEN, s3 NO EDGE). 18:30 token mint check still waits (token exp 26-11 10:10 IST per health; P3 alert armed). ORDER-20261125-1140b S1 (daily scoreboard ONESIDE/LATE3/LATE11/E18/E19/E20/RANDOM + /api/edge/scoreboard) NOT started: needs 3 new signal generators (E18 ORB, E19 noise band, E20 NIFTY) + tests-first, too big for the 18 min left; planned as next run, extend oneside/tracker.js signalsFor with source 'list' + new data/scoreboard/<date>.json writer. No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
