@@ -863,3 +863,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 17:3x (S2 runner, unattended): inbox/MAILBOX re-read; no open S2 order (1640 has no S2 section). Live /api/edge/scoreboard 200 on the real 25-11 payload (ONE-SIDE/LATE/LATE3/LATE11/EARLY/C1/C3/RANDOM rows) fits scoreboardTable generically (no id whitelist); E18_ORB/E19_NOISE rows will render unchanged when S1 sends them. T291 market-hours click-through still needs a live session. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 1 fail 0 (test/ui-live-edge.test.js, top-level count as printed)
+
+2026-11-25 17:4x (S2 runner, unattended): inbox/MAILBOX re-read; no open S2 order (1635/1140b markers present, 1640 has no S2 section). No new S1 MAILBOX request; E18_ORB/E19_NOISE rows still pending on S1. Scoreboard GET gave empty reply at 17:37 (bot warm-up/restart), nothing to change in UI. T291 needs market hours. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
