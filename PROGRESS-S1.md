@@ -2088,3 +2088,9 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 22:4x IST S1 runner: T295 analysis done (read-only): docs/S1-T295-DHAN-CALLERS-2026-11-25.md — top callers since last boot (warm-up 673 data, gatherMasterSignal candles 248, early915 ensureLevels 423, 48 untagged chain), 5 cut proposals, none applied. Per-caller history of earlier boots not persisted (proposal 5). T294 (WS gate B) next; T293 at 08:30; T296 code later. No restart.
 TESTS: pass 0 fail 0 (no code touched, docs only)
+
+2026-11-25 22:5x IST S1 runner: T294 DONE (docs only): docs/S1-T294-WS-GATE-B-2026-11-25.md — close-miss = WS sends LTP snapshots not trades + biased denominator (103 contracts); real option miss 2.78 %, stock real miss 0. WS switch stays NO. No code, no restart.
+TESTS: pass 0 fail 0 (no code touched, docs only)
+
+2026-11-25 23:0x IST S1 runner: T296 verified already implemented (499f793c9 E18_ORB/E19_NOISE generators + strategy rows, 898878ab1 scoreboard day file); rows load at next restart (closed-market, ≤1/h gate). TASKS.md has other sessions' uncommitted edits so T296 row left for the next run to mark DONE. No new ORDER (newest 1640, S1 marker present). No code touched, no restart.
+TESTS: pass 11 fail 0 (test/oneside-tracker.test.js)
