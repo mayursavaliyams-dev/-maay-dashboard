@@ -2058,3 +2058,6 @@ TESTS: pass 3 fail 0 (test/health-build.test.js)
 
 2026-11-25 21:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX/owner request, health OK paper. Only startable item = E18 ORB / E19 NOISE live signal writer for the tracker `combos` source (data/combos/<day>.jsonl rows {strategy,symbol,dir,closeT}; spec reports/s3/E18-PREREG.md: top-20 RVOL of first 5 min vs prior 14 sessions, OR break 09:20-10:30). Needs design + tests, not enough time before the stop - NOT started, nothing half-done. Daytime/next run. Open: T289 owner OPML (A30), PUSHGATE blocked A25/A28. No code touched, no restart, no commit.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 21:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (E18/E19 combos writer needs daytime design; T289 owner OPML A30; PUSHGATE A25/A28). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
