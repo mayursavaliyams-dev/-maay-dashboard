@@ -116,6 +116,21 @@
       ],
       "s3Status": "BASELINE",
       "s3Source": null
+    },
+    {
+      "id": "E20_NIFTY",
+      "description": "NIFTY 09:15-09:45 sign -> every stock same side at 15:00, exit 15:15 (order 1140b; stock proxy, no index trade)",
+      "info": true,
+      "signal": {
+        "source": "nifty-sign",
+        "hhmmFrom": 1500
+      },
+      "randomWindow": [
+        1500,
+        1510
+      ],
+      "s3Status": "NOT TESTED",
+      "s3Source": null
     }
   ]
 }

@@ -69,6 +69,14 @@ function signalsFor(day, strat, p, lv) {
       const m = m0 + Math.floor(rnd() * (m1 - m0)), dir = rnd() < 0.5 ? -1 : 1;
       xs.push({ symbol: sym, dir, closeT: istMs(day, Math.floor(m / 60), m % 60) });
     }
+  } else if (s.source === 'nifty-sign') {
+    /* E20_NIFTY (order 1140b): NIFTY 09:15 open -> 09:45 close (last bar 09:44) sign = side for every stock, entry at hhmmFrom (default 15:00) */
+    const nb = ((p.storeRoot && lv && lv.rows) ? new (require('./store').Store)(p.storeRoot).readDay('NIFTY', day) : null) || [];
+    const w = nb.filter((b) => hhmm(b.t) >= 915 && hhmm(b.t) < 945);
+    if (w.length >= 25 && isNum(w[0].o) && isNum(w[w.length - 1].c) && w[w.length - 1].c !== w[0].o) {
+      const dir = w[w.length - 1].c > w[0].o ? 1 : -1, h = s.hhmmFrom || 1500;
+      for (const sym of Object.keys(lv.rows).sort()) xs.push({ symbol: sym, dir, closeT: istMs(day, Math.floor(h / 100), h % 100) });
+    }
   } else if (s.source === 'list') xs = (p.signals && p.signals[strat.id]) || [];
   const seen = new Set();
   return xs.sort((a, b) => a.closeT - b.closeT).filter((x) => { const k = String(x.symbol).toUpperCase(); if (seen.has(k)) return false; seen.add(k); return true; });

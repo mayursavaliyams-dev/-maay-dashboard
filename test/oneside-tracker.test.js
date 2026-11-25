@@ -150,3 +150,19 @@ test('RANDOM source: seeded, deterministic, one entry per stock inside the windo
   for (const x of a) { assert.ok(x.closeT >= ms(9, 30) && x.closeT < ms(11, 0)); assert.ok(x.dir === 1 || x.dir === -1); }
   assert.deepStrictEqual(T.signalsFor(DAY, st, {}, null), []);
 });
+
+test('nifty-sign source (E20_NIFTY): NIFTY open->09:45 sign picks the side for every stock at 15:00; flat/missing NIFTY -> no signals', () => {
+  const P = fixture();
+  const lv = { rows: { AAA: {}, BBB: {}, CCC: {} } };
+  const st = { id: 'E20_NIFTY', signal: { source: 'nifty-sign', hhmmFrom: 1500 } };
+  const put = (step) => { const d = path.join(P.storeRoot, 'bars1m', 'NIFTY'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, `${DAY}.json`), JSON.stringify(dayBars(100, step))); };
+  put(0.01);
+  const up = T.signalsFor(DAY, st, P, lv);
+  assert.strictEqual(up.length, 3); for (const x of up) { assert.strictEqual(x.dir, 1); assert.strictEqual(x.closeT, ms(15, 0)); }
+  put(-0.01);
+  assert.ok(T.signalsFor(DAY, st, P, lv).every((x) => x.dir === -1));
+  put(0);
+  assert.deepStrictEqual(T.signalsFor(DAY, st, P, lv), [], 'flat NIFTY -> no side, no trade');
+  fs.rmSync(path.join(P.storeRoot, 'bars1m', 'NIFTY'), { recursive: true });
+  assert.deepStrictEqual(T.signalsFor(DAY, st, P, lv), [], 'NIFTY bars missing -> no signals (not guessed)');
+});
