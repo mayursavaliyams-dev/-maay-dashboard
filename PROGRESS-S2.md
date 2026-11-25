@@ -857,3 +857,6 @@ TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
 
 2026-11-25 17:2x (S2 runner, unattended): inbox/MAILBOX re-read; no open S2 order (1635/1140b done, markers present; 1640 has no S2 section). Live /api/edge/scoreboard 200 with LATE3 row already (rolling20 appears after S1's next restart; UI renders it unchanged). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 1 fail 0 (test/ui-live-edge.test.js, top-level count as printed)
+
+2026-11-25 17:1x (S2 runner, unattended): inbox re-read; ORDER-1640 is S1-only (bot was up, health OK, scoreboard route 200 now). ORDER-1635 S2 marker present, scoreboard table already handles rolling20 + LATE3 rows (S1 8cf4f5226); live route does not send rolling20 yet (running boot predates it) -> mini line shows "—" until next S1 restart. T291 live checks need market. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
