@@ -773,3 +773,10 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 06:2x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+2026-11-25 06:2x IST | S2 loop | no unmarked S2 order with new work (1340/1420/1715 = keep queue; live checks T291 + OPML Add/Verify click need market/S1 import). PowerShell/node denied (no approval surface) so no tests, no commit. TESTS: pass 0 fail 0 (none run). No code change, 0 Dhan, no restart.
+
+2026-11-25 06:4x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 06:4x (S2 runner, unattended): inbox re-read; newest order 0010 has S2 marker; no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
