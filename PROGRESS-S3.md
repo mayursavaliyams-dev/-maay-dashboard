@@ -693,3 +693,7 @@ TESTS: pass 41 fail 0 (test/s3 e17..e21)
 Re-checked: night job ALL DONE (02:49); orders 0940 (E17) + 1140 (E18-E21) still need RUN, allowed only after 15:45 (market guard) - all 5 runners + pre-regs present and committed. No new work possible before then; nothing started.
 Old failures in test/s3 (d1-build, d1-lift, d1-parity, e5opt, lake-l2, squeeze) = python 'numpy' missing on this PC, pre-existing, not touched.
 TESTS: pass 57 fail 0 (test/s3 e1*.test.js e2*.test.js)
+
+## 2026-11-25 14:05 IST — runner pass (market open, offline only)
+Night job: ALL DONE 02:49 (e12b 247/247, e16 247/247, e15 6/6). E17-E21 runners written + committed; RUN waits for >= 15:45 (order 0940/1140). No Dhan call, no code change this pass.
+TESTS: pass 41 fail 0 (test/s3/e17-exits, e17-run, e18-orb, e18-run, e19-noise, e19-run, e20-nifty-mom, e20-run, e21-ib, e21-run)
