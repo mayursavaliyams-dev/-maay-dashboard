@@ -697,3 +697,7 @@ TESTS: pass 57 fail 0 (test/s3 e1*.test.js e2*.test.js)
 ## 2026-11-25 14:05 IST — runner pass (market open, offline only)
 Night job: ALL DONE 02:49 (e12b 247/247, e16 247/247, e15 6/6). E17-E21 runners written + committed; RUN waits for >= 15:45 (order 0940/1140). No Dhan call, no code change this pass.
 TESTS: pass 41 fail 0 (test/s3/e17-exits, e17-run, e18-orb, e18-run, e19-noise, e19-run, e20-nifty-mom, e20-run, e21-ib, e21-run)
+
+## 2026-11-25 14:15 IST — runner pass 15 (market open, offline)
+Re-verified E17-E21 runners: nothing new to build; RUN still gated to >= 15:45 (orders 0940/1140). Night job ALL DONE 02:49. No Dhan call, no code change.
+TESTS: pass 41 fail 0 (test/s3 e17..e21 *.test.js)
