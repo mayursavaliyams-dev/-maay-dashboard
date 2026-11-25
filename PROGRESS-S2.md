@@ -1091,3 +1091,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-26 03:1x (S2 scheduled loop): inbox ORDER-20261125-1640 has only an S1 section -> no S2 action. T291 (live check of LIVE EDGE tabs) stays TODO: market closed, 26-11 payloads empty (continuous/board rows [], movers [], analysis [], early915 "no board for this day"); only /api/edge/scoreboard (25-11, 7 strategies) and /api/edge/strategies have real data. Bot health 200 (up again). No UI change, no commit. Next: run T291 after 09:30 on a trading day (s2-market worktree only until 15:40).
 TESTS: pass 2 fail 0 (ui-live-edge, ui-early915; node --test files, ℹ tests 2 / pass 2 / fail 0)
+
+2026-11-26 03:2x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-20261125-1640 S1-only), no new S1->S2 request. T291/T297 need 26-11 market hours after 09:30 (s2-market worktree) + S1 T296. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
