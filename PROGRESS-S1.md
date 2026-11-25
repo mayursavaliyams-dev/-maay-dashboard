@@ -2079,3 +2079,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 22:1x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request. Nothing startable (E18/E19 combos writer needs daytime design; T289 owner OPML A30; PUSHGATE A25/A28). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 22:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present); older S1 orders (1235/1340/1410/1635 etc.) lack .S1.done markers but were handled/partial in earlier PROGRESS entries (need owner restart/OPML A30). Nothing new startable; no code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
