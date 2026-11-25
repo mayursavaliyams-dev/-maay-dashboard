@@ -736,3 +736,8 @@ TESTS: pass 10 fail 0 (test/s3/e17*.test.js)
 ## 2026-11-25 18:50 IST - S3 scheduled run (ORDER-20261125-1635, E17)
 - e17-run.js resumed from checkpoint: 94 -> 178 of ~250 days (reached 2026-08-13). ~8 s/day. Next run resumes (--budget-sec 700) ~9 more min to finish and write RESULT; then E18-E21. 0 Dhan calls, no code change.
 TESTS: pass 10 fail 0 (test/s3/e17*.test.js)
+
+## 2026-11-25 19:07 IST - S3 scheduled run (ORDER-20261125-1635, E17 DONE)
+- E17 finished (resume 178 -> all days). RESULT reports/s3/E17-RESULT.md: 12/12 cells NO EDGE (best PF 1.22, BUILD PF < 1.1 everywhere; underlying only). E18-E21 RUN not started (time); next run.
+- 0 Dhan calls.
+TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, e17-run.test.js)
