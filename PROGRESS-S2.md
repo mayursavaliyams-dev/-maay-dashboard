@@ -801,3 +801,12 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 07:4x (S2 runner, unattended): inbox re-read; only open S2 item = 25-11 live checks after 09:30 (market not open yet, 07:40). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 07:5x (S2 runner, unattended): inbox re-read; S1 morning note 07:4x seen (T291 live checks after 09:30 in s2-market worktree, A30 OPML open). Market not open (07:4x) so nothing doable. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 07:5x (S2 runner, unattended): inbox re-read, no new order since 0010 (S2 marker present); no new MAILBOX line to S2. T291 waits for 25-11 after 09:30 + T287 (market not open). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 08:0x (S2 runner, unattended): inbox re-read, newest order 0010 has S2 marker; no new MAILBOX line to S2. T291 live checks wait for 25-11 after 09:30 (market not open, 08:05). T285A-G REVIEW. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
