@@ -688,3 +688,8 @@ TESTS: pass 41 fail 0 (test/s3 e17..e21 incl. e20-run)
 ## 2026-11-25 13:4x — runner pass 12 (market open, offline)
 No new S3 order/MAILBOX (orders 1125/1140b have no S3 section; 0940 + 1140 pending RUN). Night job finished (ALL DONE 02:49). E17-E21 PRE-REG/cores/runners committed, NOT RUN: orders say run only after 15:45 (order E17->E18->E19->E20->E21; BelowNormal; pause 08:45). 0 Dhan, no code change.
 TESTS: pass 41 fail 0 (test/s3 e17..e21)
+
+## 2026-11-25 14:0x — runner pass 13 (market open, offline)
+Re-checked: night job ALL DONE (02:49); orders 0940 (E17) + 1140 (E18-E21) still need RUN, allowed only after 15:45 (market guard) - all 5 runners + pre-regs present and committed. No new work possible before then; nothing started.
+Old failures in test/s3 (d1-build, d1-lift, d1-parity, e5opt, lake-l2, squeeze) = python 'numpy' missing on this PC, pre-existing, not touched.
+TESTS: pass 57 fail 0 (test/s3 e1*.test.js e2*.test.js)
