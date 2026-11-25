@@ -1932,3 +1932,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-25 15:4x IST S1 runner: T288 15:40 check DONE — data/edge-tracker/2026-11-25.json built 15:40 (48 KB), /api/edge/strategies reads it (ONE-SIDE live n 21, PF 1.48, random pct 9, label HOT-UNPROVEN, s3 NO EDGE). 18:30 token mint check still waits (token exp 26-11 10:10 IST per health; P3 alert armed). ORDER-20261125-1140b S1 (daily scoreboard ONESIDE/LATE3/LATE11/E18/E19/E20/RANDOM + /api/edge/scoreboard) NOT started: needs 3 new signal generators (E18 ORB, E19 noise band, E20 NIFTY) + tests-first, too big for the 18 min left; planned as next run, extend oneside/tracker.js signalsFor with source 'list' + new data/scoreboard/<date>.json writer. No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-25 15:5x IST S1 runner: ORDER-20261125-1140b step 1 — tracker ledger source gained optional filters (anyLane/state/minRel/hhmmFrom/hhmmTo); new strategy LATE11 (STARTING RVOL≥3, 11:00–12:00) in config/strategies.json + test. Takes effect on next server load (no restart done; 15:40 tracker already built today). Remaining for the order: LATE3 id, E18_ORB, E19_NOISE, E20_NIFTY, RANDOM generators, data/scoreboard writer, /api/edge/scoreboard — next run. No done marker (partial).
+TESTS: pass 13 fail 0 (test/oneside-tracker.test.js 6 + 1 other referencing tracker/strategies)
