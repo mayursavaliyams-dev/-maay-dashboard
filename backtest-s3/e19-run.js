@@ -21,8 +21,11 @@ function verdict(decide, build, p95) {
   return { st, buildPf: bs, fails, verdict: !decide.length ? 'NO TRADES' : fails.length ? 'NO EDGE' : 'PROMISING' };
 }
 /** prior-14-session move profiles for stock s on day (sessions ascending). */
+const PP_CACHE = new Map();
 function priorProfiles(prof, sessions, s, day) {
-  return sessions.filter((d) => d < day).slice(-N.P.minPrior).map((d) => prof[s] && prof[s][d]).filter(Boolean);
+  const key = s + '|' + day; let v = PP_CACHE.get(key);
+  if (!v) { v = sessions.filter((d) => d < day).slice(-N.P.minPrior).map((d) => prof[s] && prof[s][d]).filter(Boolean); PP_CACHE.set(key, v); }
+  return v;
 }
 function main() {
   const t0 = Date.now(), RUNS = Number(opt('--runs', 1000)), OUT = path.resolve(ROOT, opt('--out', 'reports/s3'));

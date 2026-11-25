@@ -746,3 +746,7 @@ TESTS: pass 10 fail 0 (test/s3/e17-exits.test.js, e17-run.test.js)
 - E18 (ORB) RUN finished in 127 s: RESULT reports/s3/E18-RESULT.md: all n=2026 PF 1.19 (random p95 1.03, BUILD PF 0.93) -> NO EDGE (gate PF<1.3, BUILD PF<1.1). Underlying only.
 - E19 run attempted: JS heap OOM at 4 GB (e19-run.js loads too much); a retry with --max-old-space-size=8192 did not finish in 480 s and was stopped (no result, nothing saved). Next: add per-day streaming/checkpoint to e19-run.js, then E19-E21. 0 Dhan calls.
 TESTS: pass 9 fail 0 (test/s3/e18*.test.js)
+
+## 2026-11-25 19:50 IST - S3 scheduled run (ORDER-20261125-1635, E19-E21 DONE)
+- E19 sped up (memoised noise band + prior profiles, identical values). E19 RUN: A PF 0.89 / B PF 0.86, BUILD 0.83/0.76 -> NO EDGE (random baseline 50 runs, not 1000: deviation noted in E19-RESULT.md). E20 NIFTY: main PF 0.61, NO EDGE. E21 narrow IB: n=31 PF 1.47 INSUFFICIENT_N. All 5 of E17-E21 NO EDGE. 0 Dhan. Report outbox/REPORT-S3-20261125-1950.md, done marker written.
+TESTS: pass 41 fail 0 (test/s3 e17..e21, 10 files)

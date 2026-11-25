@@ -15,7 +15,19 @@ function moveProfile(bars, d0) {
   return out;
 }
 /** N(m) = mean of prior profiles at minute m; null when fewer than minPrior prior values at that minute. */
+const NOISE_CACHE = new WeakMap(); // priorProfiles array (never mutated) -> per-minute noise, identical values, computed once
 function noiseAt(priorProfiles, m) {
+  if (priorProfiles && typeof priorProfiles === 'object') {
+    let arr = NOISE_CACHE.get(priorProfiles);
+    if (!arr) { arr = new Array(P.exitMin + 1).fill(undefined); NOISE_CACHE.set(priorProfiles, arr); }
+    if (m >= 0 && m < arr.length && Number.isInteger(m)) {
+      if (arr[m] === undefined) arr[m] = noiseAtRaw(priorProfiles, m);
+      return arr[m];
+    }
+  }
+  return noiseAtRaw(priorProfiles, m);
+}
+function noiseAtRaw(priorProfiles, m) {
   const v = (priorProfiles || []).map((p) => p && p[m]).filter(isNum);
   return v.length >= P.minPrior ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
