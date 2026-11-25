@@ -723,3 +723,7 @@ TESTS: pass 57 fail 0 (test/s3 e17..e21, last verified 14:50; no code changed si
 ## 2026-11-25 15:08 IST - runner pass 20 (market open, offline)
 No new inbox order. E17-E21 RUN still gated to >= 15:45 (past hard stop); nothing startable. 0 Dhan, no code change.
 TESTS: pass 41 fail 0 (test/s3 e17..e21)
+
+## 2026-11-25 15:2x IST - runner pass 21 (market open, offline)
+No new inbox order. Only ORDER-0940 (E17) lacks a done marker; its RUN is gated to >= 15:45 (past hard stop 15:44). 0 Dhan, no code change.
+TESTS: pass 41 fail 0 (test/s3 e17..e21, last verified 15:08; no code changed since)
