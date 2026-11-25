@@ -308,6 +308,30 @@
           + '<td class="why" data-l="Why">' + esc(r.why || DASH) + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
+
+  /* ---- SCOREBOARD (ORDER-1635): today's paper score per strategy + 20-day mini line when the route sends rolling20 ---- */
+  function sbSide(x) { return x && typeof x === 'object' ? (isNum(x.n) ? int(x.n) : DASH) : isNum(x) ? int(x) : DASH; }
+  function sbSpark(arr) {
+    var pts = (Array.isArray(arr) ? arr : []).filter(function (p) { return p && isNum(p.pf); });
+    if (pts.length < 2) return DASH;
+    var W = 90, H = 22, hi = Math.max.apply(null, pts.map(function (p) { return p.pf; }).concat([1.2])), lo = Math.min.apply(null, pts.map(function (p) { return p.pf; }).concat([0.8]));
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + (i / (pts.length - 1) * W).toFixed(1) + ' ' + (H - (p.pf - lo) / (hi - lo) * H).toFixed(1); }).join('');
+    var y1 = (H - (1 - lo) / (hi - lo) * H).toFixed(1);
+    return '<svg class="le-spark" viewBox="0 0 ' + W + ' ' + H + '" width="90" height="22" role="img" aria-label="20-day profit factor"><line x1="0" x2="' + W + '" y1="' + y1 + '" y2="' + y1 + '" stroke="currentColor" opacity=".3" stroke-dasharray="2 2"/><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+  }
+  function scoreboardTable(d) {
+    var rows = d && Array.isArray(d.rows) ? d.rows : d && Array.isArray(d.strategies) ? d.strategies : [];
+    if (!rows.length) return '<div class="le-empty">No scoreboard rows.</div>';
+    return '<table class="le-tbl le-sb"><thead><tr><th>Strategy</th><th class="n">Trades</th><th class="n">Up</th><th class="n">Down</th><th class="n">Win %</th><th class="n">Avg R</th><th class="n">PF</th><th>20-day PF</th><th>S3 status</th></tr></thead><tbody>'
+      + rows.map(function (r) {
+        var none = !isNum(r.n) || r.n === 0, pf = r.pf;
+        return '<tr class="le-row ' + (none ? 'wait' : isNum(pf) && pf >= 1 ? 'up' : 'dn') + '"><td data-l="Strategy"><b>' + esc(r.id || DASH) + '</b>' + (r.info ? ' <span class="le-chip hollow">INFO_ONLY</span>' : '') + '</td>'
+          + '<td class="n" data-l="Trades">' + (isNum(r.n) ? int(r.n) : DASH) + '</td><td class="n" data-l="Up">' + sbSide(r.up) + '</td><td class="n" data-l="Down">' + sbSide(r.down) + '</td>'
+          + '<td class="n" data-l="Win %">' + pct(r.winPct) + '</td><td class="n" data-l="Avg R">' + signed(r.avgR) + '</td><td class="n" data-l="PF">' + num(pf) + '</td>'
+          + '<td data-l="20-day PF">' + sbSpark(r.rolling20) + '</td>'
+          + '<td data-l="S3 status"><span class="le-chip ' + (r.s3Status === 'PROMISING' ? 'up' : r.s3Status === 'NO EDGE' ? 'dn' : 'wt') + '">' + esc(r.s3Status || DASH) + '</span></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
   /** E13 time bucket of an IST minute ('—' outside 09:30–15:15). */
   function timeBucket(nowMs) {
     var t = new Date(nowMs + 19800000), m = t.getUTCHours() * 60 + t.getUTCMinutes();
@@ -454,7 +478,7 @@
     staleInfo: staleInfo, ageText: ageText, metaHtml: metaHtml, verifiedCell: verifiedCell, sideChip: sideChip, stateChip: stateChip,
     sortContinuous: sortContinuous, filterContinuous: filterContinuous, stateCounts: stateCounts, continuousRowHtml: continuousRowHtml,
     continuousTable: continuousTable, newsChip: newsChip, alertIndex: alertIndex, laneChip: laneChip, sectorStrip: sectorStrip, timelineSvg: timelineSvg, alertsList: alertsList, alertTime: alertTime,
-    rowsOf: rowsOf, optionsTable: optionsTable, ladderSource: ladderSource, moversTable: moversTable, strategiesTable: strategiesTable, timeBucket: timeBucket, bestOf: bestOf, whenBox: whenBox,
+    rowsOf: rowsOf, optionsTable: optionsTable, ladderSource: ladderSource, moversTable: moversTable, strategiesTable: strategiesTable, scoreboardTable: scoreboardTable, timeBucket: timeBucket, bestOf: bestOf, whenBox: whenBox,
     sortAnalysis: sortAnalysis, analysisTable: analysisTable, verifyTable: verifyTable, mdToHtml: mdToHtml, topFromMd: topFromMd, topTable: topTable
   };
 }));

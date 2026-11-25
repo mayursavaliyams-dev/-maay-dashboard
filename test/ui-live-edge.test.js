@@ -307,3 +307,22 @@ ok('nulls → "—" in every helper; contract click opens the broker chart', () 
 });
 
 console.log(`ui-live-edge: ${n} tests` + (process.exitCode ? ' — FAILED' : ' — all passed'));
+
+ok('scoreboard table (ORDER-1635): live-route shape renders, null shows —, INFO_ONLY chip, no junk', () => {
+  const sb = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'scoreboard-sample.json'), 'utf8'));
+  const h = V.scoreboardTable(sb);
+  assert.ok(noJunk(h));
+  assert.strictEqual((h.match(/<tr class="le-row/g) || []).length, sb.rows.length);
+  assert.ok(/ONE-SIDE/.test(h) && /INFO_ONLY/.test(h) && /42\.9%/.test(h));
+  assert.ok(/data-l="Win %">—/.test(h), 'n=0 rows show a dash, never 0');
+  assert.ok(/\/api\/edge\/scoreboard/.test(PAGE) && /scoreboard\.json/.test(PAGE));
+  assert.ok(/le-spark/.test(V.scoreboardTable({ rows: [{ id: 'X', n: 3, rolling20: [{ pf: 1.1 }, { pf: 0.9 }, { pf: 1.4 }] }] })));
+  assert.ok(/No scoreboard rows/.test(V.scoreboardTable({})));
+});
+
+ok('live-edge.html inline script parses (syntax check)', () => {
+  const m = PAGE.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/) || [null, ''];
+  const scripts = PAGE.split(/<script(?:\s[^>]*)?>/).slice(1).map((s) => s.split('</script>')[0]).filter((s) => s.trim());
+  assert.ok(scripts.length >= 1 && m);
+  scripts.forEach((s) => new vm.Script(s));
+});
