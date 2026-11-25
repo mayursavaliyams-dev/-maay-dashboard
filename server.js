@@ -3308,6 +3308,7 @@ app.get("/api/health", (req, res) => {
     },
     connector: source,
     token: _tokenStatus(),
+    build: (() => { try { return require("./health-build").readBuild(); } catch (_) { return null; } })(),
     uptime: process.uptime(),
     timestamp: new Date().toISOString()
   });
