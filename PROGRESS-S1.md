@@ -1,5 +1,8 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
 
+> 2026-11-25 06:5x IST - S1 runner: health OK 06:49 (paper). Newest order ORDER-20261125-0010 has S1 done; older orders superseded/answered. Open S1 TODOs T287/T288 are WAITING-MARKET (09:16 / 15:40), T289 WAITING-OWNER, the rest need Dhan calls or a restart. No code change, no restart.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-25 06:3x IST - S1 runner: all inbox orders have S1 done markers (newest ORDER-20261125-0010 done). Health OK 06:30 (paper, token valid to 25-11 18:00 IST). No new MAILBOX/owner work handled; no code change, no restart (pre-market, nothing needed).
 > TESTS: pass 0 fail 0 (no code touched)
 
