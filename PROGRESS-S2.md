@@ -905,3 +905,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 19:1x (S2 runner, unattended): inbox/MAILBOX re-read; no open S2 order (1215/1340 S2 live checks = T291, need market hours; superseded by later done orders), no new S1 request. E18_ORB/E19_NOISE rows pending on S1. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-25 19:2x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (newest ORDER-1640 S1-only), no new S1->S2 request after 17:2x. T291 needs market hours; E18_ORB/E19_NOISE rows pending S1. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
