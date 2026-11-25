@@ -851,3 +851,6 @@ TESTS: ui-live-edge 25, ui-early915 14, perf-budget 47 pass
 
 2026-11-25 16:5x (S2 runner, unattended): ORDER-1635/1140b S2 DONE - scoreboard table on LIVE EDGE STRATEGIES tab, live route /api/edge/scoreboard first, SAMPLE fixture fallback, rolling20 mini line renders when S1 sends it (db26b1a7c). Outbox REPORT-S2-20261125-1655. 0 Dhan, no restart, no push.
 TESTS: pass 27 fail 0 (test/ui-live-edge.test.js); ui-early915 pass, perf-budget pass
+
+2026-11-25 17:1x (S2 runner, unattended): inbox/MAILBOX re-read; no new S2 order (1635/1140b done db26b1a7c; unmarked 11-24 S2 sections superseded by later orders). Post-close GET check, 0 Dhan: health 200, /api/edge/scoreboard 200, /api/edge/strategies 200, /api/early915/board 200; /api/oneside/report 400 without a day param (expected). T291 full market-hours click-through still not possible (market closed 15:30). No code change, no restart, no push.
+TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
