@@ -662,3 +662,8 @@ TESTS: pass 9 fail 0 (test/s3/e18-orb.test.js, test/s3/e18-run.test.js)
 ## 2026-11-25 12:3x S3 runner pass 6 (market open, offline only)
 E19 runner written: backtest-s3/e19-run.js (E12b-checkpoint universe, 14-session noise band, exits A/B, random p95 seed 1419, BUILD/DECIDE gate, 2 cells) + test/s3/e19-run.test.js. NOT run (waits >=15:45, after E17). E20/E21 core next. 0 Dhan.
 TESTS: pass 9 fail 0 (test/s3/e19-run.test.js, test/s3/e19-noise.test.js)
+
+## 2026-11-25 12:4x S3 runner pass 7 (market open, offline only)
+E20 written + committed (11bd40897): backtest-s3/e20-nifty-mom.js + e20-run.js (NIFTY spot idx bars data-s3/e14/idx, 09:45 sign -> 15:00..15:30, cost 0.03/0.06 %, random-sign p95 seed 1420; VIX not held -> informational cell skipped). E21 written: backtest-s3/e21-ib.js + e21-run.js (E12-14 trades from E12b ckpt, entry >= 10:16, narrow IB<=0.5 ATR + IB break, baseline PF reference, seed 1421, INSUFFICIENT_N if n<100). Both NOT run: RUN waits >=15:45 (order E17 -> E18 -> E19 -> E20 -> E21). 0 Dhan, no bot/config change.
+Night job: finished earlier (ALL DONE 02:49), nothing running.
+TESTS: pass 11 fail 0 (e20-nifty-mom, e21-ib, e21-run tests)
