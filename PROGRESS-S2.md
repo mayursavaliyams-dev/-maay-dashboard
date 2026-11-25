@@ -947,3 +947,8 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-25 21:1x (S2 runner, unattended): inbox re-read; 4 old orders with S2 sections (1215/1340/1420/1715) already answered by outbox reports, no new S2 order. OPML imported by S1: GET /api/rss/feeds 254 feeds, /api/rss/status 36 enabled (19 VERIFIED, 230 WARN, 5 FAILED), /rss-feeds.html 200. Add/Verify/row-click on a real feed NOT clicked (UI tools are read-only; Add/Verify write state) - needs owner OK. T291 needs 26-11 market hours; E18_ORB/E19_NOISE pending S1. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+## 2026-11-25 21:1x — T291 live check of LIVE EDGE payloads (S2 loop, GET only, 0 Dhan, market closed)
+Orders: ORDER-20261125-1640 has only an S1 section → nothing for S2. Bot health 200.
+Real payloads vs public/js/live-edge-view.js fields: /api/edge/scoreboard (11 rows, rolling20, s3Status, info) and /api/edge/strategies (11 rows, live.today/d5/d20, label, option nulls) match the render code; movers {rows:[]}, analysis [], verify/stats 0 rows → empty-state paths only (no real mover/option rows today, so those two tabs are NOT live-verified). /api/edge/options needs ?symbol (400 without) — page passes it. Observation for S1/S3: LATE ONE-SIDE and LATE3 show identical n/win/avgR (7/28.6/-0.43) — same trades counted twice? Not a UI bug. /api/edge/one-side, early915, verify (no /stats) are 404 and are not used by the page.
+No file changed, no commit. TESTS: pass 1 fail 0 (test/ui-live-edge.test.js). T291 stays TODO (movers/options/analysis need a live session with rows).
