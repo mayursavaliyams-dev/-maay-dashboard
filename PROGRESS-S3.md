@@ -1294,3 +1294,7 @@ TESTS: pass 8 fail 0 (test/s3/e23-run.test.js, test/s3/e23-rules.test.js)
 ## 2026-11-26 19:0x IST - S3 runner pass (88th, part 2)
 - Added backtest-s3/e23-r3.js (VCP daily, bhav-equity 2020-2026) and RAN it: DECIDE n 182 PF 0.77 vs baseline 1.09 -> NO EDGE (BUILD PF 1.03). Result reports/s3/E23-R3-result.json + E23-RESULT.md. Only R1 (trap/choppy veto on one-side signals) remains for E23. 0 Dhan, nothing in background.
 TESTS: pass 10 fail 0 (test/s3/e23-r3.test.js, e23-run.test.js, e23-rules.test.js)
+
+## 2026-11-26 19:2x IST - S3 runner pass (89th)
+- E23 R1 (trap+choppy veto on ONE-SIDE signals): wrote backtest-s3/e23-r1.js + test/s3/e23-r1.test.js. Trial runs (8 weeks, then 2 weeks) did NOT finish in 330-420 s (day pipeline per E12b is slow, no output) - the RUN is not done. Next run: add --budget-sec + checkpoint (like e12b) or time one day first, then run in resumable chunks. R1 result still missing; E23 R2/R3/R4 = NO EDGE already. 0 Dhan, nothing in background.
+TESTS: pass 2 fail 0 (test/s3/e23-r1.test.js)
