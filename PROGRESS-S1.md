@@ -2544,3 +2544,6 @@ TESTS: pass 30 fail 0 (test/oneside.test.js, test/combos-build.test.js, test/ema
 
 2026-11-27 01:4x IST S1 runner (14th): no new ORDER (newest 20261126-1455, S1 done), no new MAILBOX request to S1, no new IDEAS line, no new owner answer (A29-A32 open). Small housekeeping: .gitignore now ignores the T299 generated folders data/ema-state/, data/ema-stage/, data/combos/ (data, not code; nothing deleted). What is left in T299 (live REST verify queue, live 09:20 combos/C3) needs market time + Dhan; T21/T22/T63/T127/T287 still blocked (owner/network/market/foreign server.js hunks). No restart, 0 Dhan.
 TESTS: pass 30 fail 0 (test/oneside.test.js, test/combos-build.test.js, test/ema-stage-report.test.js, test/oneside-ema-mount.test.js, test/ema-state-build.test.js, test/oneside-ema-state.test.js)
+
+2026-11-27 01:4x IST S1 runner (15th): no new ORDER (newest 20261126-1455, S1 done), no new MAILBOX request to S1 (newest = S2 hub.html fix, info), no new IDEAS line, no new owner answer (A29-A32 open). T299 rest (live REST verify queue, live 09:20 combos/C3) needs market time + Dhan; T21/T22/T63/T127/T287 still blocked (owner/network/market/foreign server.js hunks). ~20 min to hard stop, so no new code step started. No restart, 0 Dhan, no code touched.
+TESTS: pass 0 fail 0 (no code touched)
