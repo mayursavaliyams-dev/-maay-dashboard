@@ -2320,3 +2320,6 @@ TESTS: pass 0 fail 0 (no code touched)
 2026-11-26 08:0x IST S1 runner: no new ORDER (newest 1640; older unmarked ones already reported), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
 - Token check 2026-11-26 08:15 IST: OK, 7.42 h left (expires 15:40 IST, dhan).
+
+2026-11-26 08:2x IST S1 runner: T293 check (GET only). Health OK, paper. Token valid, expires 15:40 IST (7.37 h left, dhan, sameAsServed). /api/subscriptions/status: count 876/5000, missing 0, dryRun false, lastResync 07:40 IST ok; one old stat error "positions read timeout" (not blocking). Token expiry is INSIDE market hours: renewal must be re-checked before 14:40 (P3 alert is armed at <=1 h). No code touched, no restart. T293 stays TODO for the 14:40 re-check.
+TESTS: pass 0 fail 0 (no code touched)
