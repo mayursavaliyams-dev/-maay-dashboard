@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 17:2x IST - S1 runner: same state as 16:5x. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending, no approval surface). No newer order/owner answer. Shell (PowerShell) was denied at start of run, not retried. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 16:5x IST - S1 runner: only open S1 order is ORDER-20261126-1455 (REPORT-S1-1625 already written, no done marker: restart + APPROVALS A32 pending; PowerShell denied, no approval surface). No new orders/owner answers seen. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -2364,4 +2367,13 @@ TESTS: pass 22 fail 0 (test/optflow.test.js, test/oneside.test.js)
 TESTS: pass 22 fail 0 (test/optflow.test.js, test/oneside.test.js)
 
 2026-11-26 16:4x IST S1 runner: no new ORDER (1455 stays partial), no new MAILBOX request, health OK paper, token valid 22.6 h. /api/optflow/status still 404 (routes not loaded; S2 waiting). Restart NOT done: server.js carries another session's uncommitted hunks that a restart would load untested; needs owner/that session to commit first. Nothing else startable. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 16:4x IST S1 runner (2nd): no new ORDER (newest 1455, partial), no new MAILBOX request. Same state as previous entry: optflow routes load at next closed-market restart (not done; server.js carries another session uncommitted hunks). Nothing startable. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 16:5x IST S1 runner: started at hard-stop window (16:55); no new work started. State unchanged: ORDER-1455 partial, optflow routes load at next closed-market restart (not done). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 17:0x IST S1 runner (REPORT-1700): DAILY-REPORT.md 2026-11-26 section written (8 sections; kit-usage, Dhan budget, WS gate B FAIL). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
