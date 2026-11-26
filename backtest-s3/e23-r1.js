@@ -29,8 +29,12 @@ function main() {
   const dailyOf = (s, upto) => { const rows = []; for (const d of sessions.filter((x) => x < upto).slice(-90)) { const r = (bhav(d) || {})[s]; if (r && [r.high, r.low, r.close].every(isNum)) rows.push({ day: d, high: r.high, low: r.low, close: r.close }); else { const bs = byDay[s][d]; if (bs && bs.length >= 300) rows.push({ day: d, high: Math.max(...bs.map((b) => b.h)), low: Math.min(...bs.map((b) => b.l)), close: bs[bs.length - 1].c }); } } return rows; };
   const days = sessions.filter((d) => d >= FROM && d <= TO), warm = sessions.filter((d) => d < FROM).length;
   if (!days.length || warm < 20) { console.log('data missing', warm, days.length); process.exitCode = 2; return; }
+  const BUDGET = Number(opt('--budget-sec', 0)) * 1000, T0 = Date.now(), CK = path.join(ROOT, 'data-s3', 'e23-r1-ckpt.json'); let ck = { days: {} }; try { ck = JSON.parse(fs.readFileSync(CK, 'utf8')); } catch (e) { /* fresh */ }
   const split = days[Math.floor(days.length / 2)], exitT0 = E.FROZEN.exitMin, trades = { ALL: [], KEPT: [], VETOED: [] }, pool = {}, vc = { TRAP: 0, CHOPPY: 0, unknown: 0 };
   for (const day of days) {
+    if (ck.days[day]) { const c = ck.days[day]; pool[day] = c.pool; for (const t of c.trades) { trades.ALL.push(t); if (t.veto) { vc[t.veto]++; trades.VETOED.push(t); } else trades.KEPT.push(t); } vc.unknown += c.unknown; continue; }
+    if (BUDGET && Date.now() - T0 > BUDGET) { fs.mkdirSync(path.dirname(CK), { recursive: true }); fs.writeFileSync(CK, JSON.stringify(ck)); console.log('PARTIAL', Object.keys(ck.days).length + '/' + days.length, 'days done; rerun to continue'); return; }
+    const dayRec = { trades: [], unknown: 0, pool: null };
     const ban = banFor(day), prior = sessions.filter((d) => d < day).slice(-21), levels = {}, bars = {}, ctxBy = {}, exitT = R.istMs(day, exitT0);
     for (const s of syms) {
       const bs = byDay[s][day]; if (!bs || !bs.length || R.istMinute(bs[0].t) !== R.OPEN_MIN) continue;
@@ -40,16 +44,17 @@ function main() {
       levels[s] = lv; bars[s] = bs;
       ctxBy[s] = SC.buildCtx({ priorSessions: prior.slice(-20).map((d) => byDay[s][d]).filter((b) => b && b.length >= 300), daily15: lv.daily15 || null, sector: null });
     }
-    pool[day] = Object.keys(levels).filter((s) => isNum(levels[s].atr14)).map((s) => ({ s, atr: levels[s].atr14 }));
+    pool[day] = Object.keys(levels).filter((s) => isNum(levels[s].atr14)).map((s) => ({ s, atr: levels[s].atr14 })); dayRec.pool = pool[day];
     const { events } = SC.replayDay(day, ctxBy, bars), seen = new Set(), b3c = {};
     for (const e of events.filter((x) => x.lane === 'ONE-SIDE' || x.lane === 'LATE ONE-SIDE').sort((a, b) => a.closeT - b.closeT)) {
       if (seen.has(e.symbol) || !isNum(levels[e.symbol].atr14)) continue; seen.add(e.symbol);
       const dir = e.dir > 0 ? 'UP' : 'DOWN', tr = E.simTrade(bars[e.symbol], dir, e.closeT, levels[e.symbol].atr14, exitT); if (!tr) continue;
       const b3 = (b3c[e.symbol] = b3c[e.symbol] || to3m(bars[e.symbol])), c = classify(b3, e.closeT, dir, bars[e.symbol][0].o, levels[e.symbol].atr14);
       const t = { ...tr, day, s: e.symbol, entryT: e.closeT, half: day < split ? 'BUILD' : 'DECIDE' };
-      trades.ALL.push(t); if (!c.known) vc.unknown++;
+      t.veto = c.veto || null; dayRec.trades.push(t); trades.ALL.push(t); if (!c.known) { vc.unknown++; dayRec.unknown++; }
       if (c.veto) { vc[c.veto]++; trades.VETOED.push(t); } else trades.KEPT.push(t);
     }
+    ck.days[day] = dayRec;
   }
   const g = E.FROZEN.gate, rows = [];
   for (const id of ['ALL', 'KEPT', 'VETOED']) {
