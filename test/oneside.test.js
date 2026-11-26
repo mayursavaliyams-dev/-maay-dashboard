@@ -124,6 +124,38 @@ test('mount: live path → events, ONE-SIDE alert only in its lane, news recorde
   assert.strictEqual(sent.length, before, 'no alert is sent twice after a restart');
 });
 
+test('T299: after 15:40 the mount writes ema-state for the NEXT trading day (today counts as prior), once; routes mounted', async () => {
+  const mountF = require('../oneside/mount');
+  const day = '2026-11-13';   // Friday -> next trading day Monday 2026-11-16
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'osme-'));
+  const root = path.join(tmp, 'store'), contDir = path.join(tmp, 'cont'), levelsDir = path.join(tmp, 'lv'), emaRoot = path.join(tmp, 'proj');
+  const st = new Store(root);
+  prior.forEach((b, i) => st.writeDay('A', new Date(Date.parse('2026-10-01T00:00:00Z') + i * 86400e3).toISOString().slice(0, 10), b));
+  fs.mkdirSync(levelsDir, { recursive: true });
+  const daily15 = F.dailyFromSessions(prior).slice(-15).map((x, i) => ({ day: 'd' + i, ...x }));
+  fs.writeFileSync(path.join(levelsDir, `levels-${day}.json`), JSON.stringify({ v: 2, rows: { A: { daily15, expiry: null } } }));
+  const bars = F.makeSession(day, 'trendUp', { seed: 2 });
+  const door = { finalAt: (sym, tf, t) => { const b = sym === 'A' ? bars.find((x) => x.t === t) : null; return b ? { state: 'FINAL', bar: b } : { state: 'WAIT', reason: 'x' }; } };
+  const routes = [];
+  const app = { get: (p) => routes.push(p) };
+  let clock = 0;
+  const m = mountF(app, { root, contDir, levelsDir, emaRoot, noTimer: true, now: () => clock, peek: () => door, universe: async () => ['A'], sectorOf: () => 'BANK',
+    fetchLocal: async () => ({ items: [] }), inbox: { send: async () => ({ delivered: true }) } });
+  assert.ok(routes.includes('/api/ema/triggers'), 'ema route mounted when emaRoot is given');
+  for (let mm = 9 * 60; mm <= 15 * 60 + 41; mm++) { clock = Date.parse(`${day}T00:00:00Z`) + mm * 60e3 - 330 * 60e3 + 20e3; await m.tick(); }
+  const f = path.join(emaRoot, 'data', 'ema-state', '2026-11-16.json');
+  assert.ok(fs.existsSync(f), 'state for the next trading day written');
+  const j = JSON.parse(fs.readFileSync(f, 'utf8'));
+  assert.strictEqual(j.day, '2026-11-16');
+  assert.ok(j.symbols.A, 'symbol A present');
+  const t0 = fs.statSync(f).mtimeMs;
+  await m.tick();
+  assert.strictEqual(fs.statSync(f).mtimeMs, t0, 'built once per day (no rewrite)');
+  assert.match(fs.readFileSync(path.join(contDir, `${day}.jsonl`), 'utf8'), /"type":"ema-state"/);
+  const noEma = []; mountF({ get: (p) => noEma.push(p) }, { root, contDir, levelsDir, noTimer: true, universe: async () => [], sectorOf: () => null });
+  assert.ok(!noEma.includes('/api/ema/triggers'), 'no ema route in test wiring without emaRoot');
+});
+
 test('phone cap: 15 same-minute ONE-SIDE alerts → 10 sent (best score, then RVOL) + 1 summary; restart keeps the count', async () => {
   const mountF = require('../oneside/mount');
   const day = '2026-11-10';

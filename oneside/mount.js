@@ -266,6 +266,29 @@ module.exports = function mountOneSide(app, deps = {}) {
     } catch (e) { S.error = `tracker: ${e.message}`; }
   }
 
+  /** T299 STEP 3b: after 15:40 build data/ema-state/<next trading day>.json from the held store (prior sessions
+   *  only, closed candles only), restart-safe (file check). emaRoot = project root; opt-in via deps.emaRoot, or
+   *  implicit for the live wiring (trackerPaths set and a real timer). 0 Dhan, INFO_ONLY. */
+  const emaRoot = 'emaRoot' in deps ? deps.emaRoot : (deps.trackerPaths && !deps.noTimer ? path.join(__dirname, '..') : null);
+  const nextTradingDay = (d) => {
+    let t = Date.parse(d + 'T00:00:00Z');
+    for (let i = 0; i < 15; i++) { t += 864e5; const x = new Date(t).toISOString().slice(0, 10); if (tradingDay(x)) return x; }
+    return null;
+  };
+  function emaBuild(day) {
+    S.emaDay = day;
+    const target = nextTradingDay(day);
+    if (!target) return;
+    try {
+      const ES = require('./ema-state');
+      if (fs.existsSync(ES.statePath(emaRoot, target))) return;
+      const st = require('../tools/ema-state-build').buildFromStore(store, target, { sessions: 5 });
+      ES.save(emaRoot, st);
+      append(evFile(day), { type: 'ema-state', at: new Date(now()).toISOString(), for: target, symbols: Object.keys(st.symbols).length, skipped: st.skipped.length });
+      log(`[oneside] ema-state ${target}: ${Object.keys(st.symbols).length} symbols`);
+    } catch (e) { S.error = `ema-state: ${e.message}`; }
+  }
+
   async function tick() {
     if (busy) return;
     busy = true;
@@ -288,6 +311,7 @@ module.exports = function mountOneSide(app, deps = {}) {
         writeBars(m >= 15 * 60 + 35);
       }
       if (m >= 15 * 60 + 40 && deps.trackerPaths && S.trackerDay !== day) trackerBuild(day);
+      if (m >= 15 * 60 + 40 && emaRoot && S.emaDay !== day) emaBuild(day);
       if (m >= 18 * 60 + 45 && m <= 21 * 60 + 5) await dailyReport(t, m);
     } catch (e) { S.error = e.message; }
     finally { busy = false; }
@@ -297,6 +321,9 @@ module.exports = function mountOneSide(app, deps = {}) {
   if (timer && timer.unref) timer.unref();
 
   const p = (x) => { const v = [...x].sort((a, b) => a - b); return v.length ? { p50: v[Math.floor(v.length * 0.5)], p90: v[Math.min(v.length - 1, Math.floor(v.length * 0.9))], n: v.length } : { p50: null, p90: null, n: 0 }; };
+  if (app && emaRoot && typeof app.get === 'function') {
+    try { require('./ema-mount').mountEmaRoutes(app, { root: emaRoot }); } catch (e) { S.error = `ema-mount: ${e.message}`; }
+  }
   if (app) {
     app.get('/api/continuous/board', (req, res) => {
       let rows = S.scanner ? S.scanner.rows() : [];
