@@ -1286,3 +1286,7 @@ TESTS: pass 0 fail 0 (no files touched; docs only)
 ## 2026-11-26 19:1x IST - S3 runner pass (87th)
 - MAILBOX S1->S3 "all add karo": wrote backtest-s3/e23-rules.js (pure R1 trap+choppy veto, R2 Camarilla levels/events, R4 Turtle Soup) + test/s3/e23-rules.test.js. Still to do next run: e23-run.js (R3 VCP daily rule + E12b exit/cost model + random control + gates per E23-PREREG) and the RUN. 0 Dhan, nothing in background.
 TESTS: pass 7 fail 0 (test/s3/e23-rules.test.js)
+
+## 2026-11-26 19:0x IST - S3 runner pass (88th)
+- MAILBOX S1->S3 "all add karo": wrote backtest-s3/e23-run.js (R2 Camarilla + R4 Turtle Soup, offline) and RAN it: R2 DECIDE n 27,000 PF 0.90 NO EDGE; R4 n 30,138 PF 0.82 NO EDGE (both BUILD PF < 1.1, below random p95 / months). Result reports/s3/E23-RESULT.md + E23-result.json. Remaining next run: R1 trap/choppy filter on one-side signals, R3 VCP daily. 0 Dhan, nothing in background.
+TESTS: pass 8 fail 0 (test/s3/e23-run.test.js, test/s3/e23-rules.test.js)
