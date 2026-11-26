@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const O = require('./optflow');
 const RES = require('./optflow-results');
+const BU = require('./optflow-buildup');
 const { istDay, istMinute } = require('./store');
 
 module.exports = function mountOptFlow(app, deps = {}) {
@@ -48,7 +49,7 @@ module.exports = function mountOptFlow(app, deps = {}) {
   app.get('/api/optflow/unusual', (_q, res) => reply(res, S.unusual));
   app.get('/api/optflow/premium', (_q, res) => reply(res, S.premium));
   app.get('/api/optflow/contracts', (_q, res) => reply(res, [], { note: 'needs 5 days of optflow files (recording starts the first trading day OPTFLOW_RECORD=1)' }));
-  app.get('/api/optflow/buildup', (_q, res) => reply(res, [], { note: 'futures OI source not wired yet' }));
+  app.get('/api/optflow/buildup', (_q, res) => { const b = BU.load(deps.root); reply(res, b.rows, { source: 'held NSE F&O bhavcopy (end of day), largest-OI stock future vs same contract previous file; big price jumps may be corporate actions (not checked)', bhavDay: b.day, file: b.file, error: b.error }); });
   app.get('/api/optflow/results', (_q, res) => reply(res, RES.rows(deps.filingsDir || path.join(deps.root, '..', 'nse-filings')), { source: 'held NSE filings (last 3 days), board meeting / results only' }));
   app.get('/api/optflow/status', (_q, res) => res.json({ ok: true, enabled, day: S.day, sweeps: S.sweeps, symbolsSeen: S.latest.size, errors: S.errors, last: S.last }));
 
