@@ -42,3 +42,23 @@ test('stageReport: the day itself is never used for state; no prior session -> s
   assert.strictEqual(rep.events.length, 0);
   for (const tf of [3, 5, 15]) { assert.strictEqual(rep.byTf[tf].candles, 0); assert.strictEqual(rep.byTf[tf].noState, 1); }
 });
+
+test('STEP 5 check: incremental EmaTracker after a replayed day == batch EMA over prior+day candles (exact)', () => {
+  const ES = require('../oneside/ema-state');
+  const { aggregate, buildFromStore } = require('../tools/ema-state-build');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ema-stage-'));
+  const st = new Store(root);
+  const wave = (n, base, amp, f) => Array.from({ length: n }, (_, i) => Math.round((base + amp * Math.sin(i / f) + i * 0.01) * 100) / 100);
+  st.writeDay('CCC', '2026-11-25', dayBars('2026-11-25', wave(360, 200, 5, 17)));
+  st.writeDay('CCC', '2026-11-26', dayBars('2026-11-26', wave(360, 203, 7, 11)));
+  const s = buildFromStore(st, '2026-11-26', { symbols: ['CCC'] });
+  for (const tf of ES.TFS) {
+    const tr = new ES.EmaTracker(s.symbols.CCC[tf]);
+    const today = aggregate(st.readDay('CCC', '2026-11-26'), tf);
+    today.forEach((k) => tr.onClosedBar(k));
+    const all = st.priorSessions('CCC', '2026-11-26', 5).flatMap((b) => aggregate(b, tf)).concat(today).map((k) => k.c);
+    assert.strictEqual(tr.e9.value, ES.emaBatch(9, all), `tf ${tf} ema9`);
+    assert.strictEqual(tr.e21.value, ES.emaBatch(21, all), `tf ${tf} ema21`);
+    assert.strictEqual(tr.e50.value, ES.emaBatch(50, all), `tf ${tf} ema50`);
+  }
+});
