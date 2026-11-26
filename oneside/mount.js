@@ -43,6 +43,9 @@ module.exports = function mountOneSide(app, deps = {}) {
   const S0 = () => ({ day: null, ctxBy: null, scanner: null, bars: new Map(), syms: [], lastWrite: 0, lastNews: 0, newsSeen: new Set(),
     sent: new Set(), capSummary: new Set(), eventKeys: new Set(), alerts: [], report: null, reportTries: 0, lastReportTry: 0, error: null, lastTick: null, delays: [] });
   let S = S0();
+  /* 26-11: read-only in-process view for alerts-engine (stock track next to a 2940 alert) — no HTTP, copies only */
+  module.exports.peek = () => ({ day: S.day, row: (sym) => (S.scanner ? S.scanner.row(String(sym).toUpperCase()) : null),
+    bars: (sym) => { const b = S.bars.get(String(sym).toUpperCase()); return b ? b.slice() : null; } });
   const tradingDay = (d) => { const wd = new Date(d + 'T00:00:00Z').getUTCDay(); return wd !== 0 && wd !== 6 && !isHoliday(d); };
   const evFile = (d) => path.join(contDir, `${d}.jsonl`);
   const alFile = (d) => path.join(contDir, `${d}-alerts.jsonl`);

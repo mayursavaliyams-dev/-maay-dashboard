@@ -167,6 +167,37 @@ function mount(app, deps = {}) {
   });
   app.get('/api/alerts-engine/status', (_req, res) => res.json(E.status()));
 
+  /* 26-11 (docs/ALERT-2940-TIMING-RESEARCH-2026-11-26.md steps 3–4): shadow tick milestones + the timeliness report */
+  const tmCfg = (() => { try { return readJsonSync(deps.tickMilestonesConfig || require('path').join(__dirname, 'config', 'tick-milestones.json'), { fallback: null }) || {}; } catch (e) { warnOnce('tick-milestones config', e); return {}; } })();
+  if (tmCfg.enabled === true && !deps.noTimer) {
+    try {
+      const TM = require('./tick-milestones.js');
+      let idx = null;
+      const ms = () => (E.cfg && E.cfg.rules && E.cfg.rules.milestone) || {};
+      E.tickMs = new TM.TickMilestones({ dir: E.dir, levels: () => ms().levels || [2, 3, 5], minLow: () => (typeof ms().minLow === 'number' ? ms().minLow : 0),
+        maxKeys: typeof tmCfg.maxKeys === 'number' ? tmCfg.maxKeys : 40000, contractOf: (k) => (idx ? idx.get(k) || null : null) });
+      let attached = null, masterMtime = null;
+      const master = () => { try { return require('fs').statSync(require('./dhan-contracts').CSV()).mtimeMs; } catch (e) { warnOnce('tick-milestones master stat', e); return null; } };
+      const check = () => {
+        try {
+          const mt = master();
+          if (mt !== null && mt !== masterMtime) { idx = TM.masterIndex(); masterMtime = mt; }      // rebuilt only when the master file changes
+          const feed = require('./dhan-tick-feed').peek();
+          if (feed && feed !== attached && typeof feed.on === 'function') { feed.on('tick', (k, q) => { try { E.tickMs.onTick(k, q); } catch (e) { warnOnce('tick-milestones onTick', e); } }); attached = feed; }
+        } catch (e) { warnOnce('tick-milestones attach', e); }
+      };
+      const t0 = setTimeout(check, 30e3); if (t0.unref) t0.unref();
+      const iv = setInterval(check, 60e3); if (iv.unref) iv.unref();
+    } catch (e) { console.error('[alerts-engine] tick-milestones unavailable:', e.message); }
+  }
+  app.get('/api/alerts-engine/timeliness', (req, res) => {
+    try {
+      const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+      const r = require('./alert-timeliness.js').report({ dir: E.dir, day });
+      res.status(r.ok ? 200 : 404).json({ ...r, tickMilestones: E.tickMs ? E.tickMs.status() : { enabled: false } });
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+
   if (!deps.noBuild) E.ensureTable();
   /* config-guard (2026-10-11): a config file changed with no change-log entry → startup warning + P5 alert
      configUnlogged through THIS engine. Runs once, where the bot's engine starts (the timers below are the same

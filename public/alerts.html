@@ -97,6 +97,12 @@
   @media (min-width:601px){ [data-fit]{ overflow-x:auto; overflow-y:hidden; max-width:100%; } }
   .sum-nf{ font-weight:800; } .nocandle{ font-size:var(--fs-xs); white-space:nowrap; }
   .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
+  /* 26-11 timing + stock track next to each alert (docs/ALERT-2940-TIMING-RESEARCH-2026-11-26.md) */
+  .tmx{ display:flex; flex-wrap:wrap; gap:3px 5px; margin-top:4px; font-size:var(--fs-xs); line-height:1.5; }
+  .tmx .tc{ border:1px solid var(--border2); border-radius:6px; padding:0 5px; white-space:nowrap; color:var(--muted); }
+  .tmx .d-ok{ color:var(--up-text); border-color:var(--up-text); } .tmx .d-warn{ color:var(--amber); border-color:var(--amber); }
+  .tmx .d-late{ color:var(--down-text); border-color:var(--down-text); font-weight:800; }
+  .tmx .tk-up{ color:var(--up-text); } .tmx .tk-dn{ color:var(--down-text); } .tmx a.tl{ white-space:nowrap; font-weight:700; }
   .lock{ font-size:.85em; cursor:help; } input.mTog:disabled{ cursor:not-allowed; }
   .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 16px; margin:4px 0 10px; font-size:var(--fs-sm); }
   .grid2 label{ display:flex; gap:8px; align-items:center; justify-content:space-between; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
@@ -352,7 +358,7 @@
       var unread = !READ[a.id];
       h += '<tr class="row' + (a.held ? ' held' : '') + (unread ? ' unread' : '') + '" data-id="' + esc(a.id) + '" tabindex="0" aria-expanded="' + (OPEN[a.id] ? 'true' : 'false') + '">'
         + '<td class="num">' + (unread ? '<span class="ur" title="unread" aria-label="unread">●</span>' : '') + esc(a.hm) + '</td><td><span class="pri ' + esc(a.priority) + '">' + esc(a.priority) + '</span></td><td class="tag">' + tagCell(a) + '</td>'
-        + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + BarsChip.html(a.bars, null, { compact: true }) + '</div></td>'
+        + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + BarsChip.html(a.bars, null, { compact: true }) + '</div>' + timingHtml(a) + '</td>'
         + '<td>' + cName(a) + '</td><td class="num">' + (f.premium != null ? '₹' + fx(f.premium) : '—') + '</td>'
         + '<td class="num">' + (f.potential != null ? esc(f.potential) + 'X' : '—') + '</td><td>' + probCell(f) + '</td><td>' + sideCell(f.side) + '</td><td>' + outCell(a) + '</td>'
         + '<td>' + (a.held ? '<span class="muted">' + esc(a.held) + '</span>' : (dl || '—')) + (a.soundMuted ? ' <span class="muted" title="shown without sound — Sound is OFF for this type (owner)" aria-label="sound muted">🔕</span>' : '') + '</td>'
@@ -363,7 +369,7 @@
   }
   /* Step 4 (docs/231): 'candle ↗' opens the shared chart drawer at that candle (Ctrl/middle-click: the full page) */
   $('tb').addEventListener('click', function (e) {
-    var a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0 || !(window.UIKit && UIKit.chartLink)) return;
+    var a = e.target.closest('a'); if (!a || a.classList.contains('tl') || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0 || !(window.UIKit && UIKit.chartLink)) return;
     var tr = a.closest('tr.row'), al = tr && ALERTS.find(function (x) { return String(x.id) === tr.getAttribute('data-id'); });
     var spec = UIKit.chartLink(a.getAttribute('href')); if (!spec) return;
     e.preventDefault(); e.stopPropagation();
@@ -732,6 +738,34 @@
   /* the engine names a channel per delivery; only the ones this program has are shown (inbox, toast, sound) */
   function shownChannel(d) { return !!d && !/^tele/i.test(String(d.ch || '')); }
   function tagCell(a) { var t = String((a && a.tag) || '').toUpperCase(); return t === 'STOCK' || t === 'INDEX' ? '[' + t + ']' : '<span class="dim" title="the backend sent no STOCK/INDEX tag">[—]</span>'; }
+  /* 26-11 (docs/ALERT-2940-TIMING-RESEARCH-2026-11-26.md step 2): ⏱ when the condition became true · 🔔 when the alert
+     came · the delay (≤10 s green, ≤60 s amber, more = red LATE), the stock's one-side track, VWAP side, whether the
+     option side agrees with the stock, and two new-tab links: the contract's chart and its strike / option chain.
+     A field the backend did not send stays out (an old alert shows nothing new) — never a guessed value. */
+  function hms(ms) { return typeof ms === 'number' && isFinite(ms) ? new Date(ms + 5.5 * 3600e3).toISOString().slice(11, 19) : null; }
+  function timingHtml(a) {
+    if (!a) return '';
+    var h = [], s = a.ctx && a.ctx.stock, al = hms(a.at), d = a.delaySec;
+    if (a.eventAt != null && typeof d === 'number') {
+      var cls = d <= 10 ? 'd-ok' : d <= 60 ? 'd-warn' : 'd-late';
+      h.push('<span class="tc" title="when the condition became true (' + esc(a.eventSource || 'rule') + ') · શરત ક્યારે સાચી થઈ">⏱ event ' + esc(hms(a.eventAt)) + '</span>');
+      h.push('<span class="tc" title="when the alert was raised · alert ક્યારે આવ્યો">🔔 alert ' + esc(al) + '</span>');
+      h.push('<span class="tc ' + cls + '" title="alert time − event time · મોડું કેટલું">delay ' + esc(d) + 's' + (d > 60 ? ' · LATE — પાછળ ન દોડો' : '') + '</span>');
+    } else if (a.contract && a.eventAt === null) {
+      h.push('<span class="tc" title="the rule gave no event time — the delay is unknown, not zero">⏱ event — · 🔔 alert ' + esc(al) + '</span>');
+    }
+    if (s) {
+      var ar = s.dir > 0 ? '▲' : s.dir < 0 ? '▼' : '';
+      h.push('<span class="tc ' + (s.dir > 0 ? 'tk-up' : s.dir < 0 ? 'tk-dn' : '') + '" title="the one-side state of the stock (board) · શેરની ચાલ">' + esc(s.state || '—') + ' ' + ar + (s.sinceHHMM ? ' since ' + esc(s.sinceHHMM) : '') + (s.score != null ? ' · ' + esc(s.score) : '') + '</span>');
+      if (s.path) h.push('<span class="tc" title="last closed 3-min stock candles, oldest → newest · છેલ્લી 3-મિનિટ candles">' + esc(s.path) + '</span>');
+      if (s.aboveVwap != null) h.push('<span class="tc ' + (s.aboveVwap ? 'tk-up' : 'tk-dn') + '" title="last stock close vs session VWAP' + (s.vwap != null ? ' ' + esc(s.vwap) : '') + (s.vwapSidePct != null ? ' · ' + esc(s.vwapSidePct) + '% of the last 30 bars on the move side' : '') + '">' + (s.aboveVwap ? 'VWAP ઉપર' : 'VWAP નીચે') + '</span>');
+      if (s.aligned != null) h.push('<span class="tc ' + (s.aligned ? 'd-ok' : 'd-warn') + '" title="option side vs the move of the stock">' + (s.aligned ? '✅ શેર સાથે' : '⚠ શેરની વિરુદ્ધ') + '</span>');
+    }
+    var ch = chartHref(a);
+    if (a.contract && ch) h.push('<a class="tl" href="' + esc(ch) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="the chart of this contract (new tab)">📈 chart ↗</a>');
+    if (a.chainUrl && /^\/[a-z0-9-]+\.html(\?q=[A-Z0-9%&-]+)?$/i.test(String(a.chainUrl))) h.push('<a class="tl" href="' + esc(a.chainUrl) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="strike price / option chain (new tab)">⛓ strike ↗</a>');
+    return h.length ? '<div class="tmx">' + h.join('') + '</div>' : '';
+  }
   function chartHref(a) { var c = a && a.chart; return c && /^\/[a-z0-9-]+\.html\?/i.test(String(c)) ? String(c) : null; }
   function chartCell(a) {
     var h = chartHref(a);
