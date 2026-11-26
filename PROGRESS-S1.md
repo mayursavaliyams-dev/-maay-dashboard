@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 06:4x IST - S1 runner: all inbox orders (newest ORDER-20261125-1640) have S1 done markers; no new owner answers. T293 (08:30 token check) and T287 wait for the clock; restart to load E18/E19 + shutdown-endpoint still pending (PowerShell auto-denied again, not retried; health not re-measured). No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 04:30 IST - S1 runner: health OK 04:30 (paper). Inbox orders: all S1 sections have done markers (ORDER-1140 is S3-only). No new owner answers seen. T293 (08:30 token check) and T287 wait for the clock; restart to load E18/E19 + shutdown-endpoint still pending (no approval surface in this run; PowerShell was auto-denied, not retried). No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -2261,4 +2264,13 @@ TESTS: pass 0 fail 0 (no code touched)
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 06:2x IST S1 runner: no new ORDER (newest 1640, S1 marker present; older unmarked already reported in outbox), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30, T294-T296 after 15:30 / done-live, rest on owner A25/A28/A30/A31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 06:2x IST S1 runner (2nd): no new ORDER (newest 1640, S1 marker present), no new MAILBOX request since 25-11 22:4x. Nothing startable (T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 06:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 06:5x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. T296 re-checked: E18_ORB/E19_NOISE generators (oneside/tracker.js orb/noise) and config rows already exist; nothing left. Nothing startable (T293 08:30, T294-T295 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
