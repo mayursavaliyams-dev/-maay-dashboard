@@ -1250,3 +1250,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-26 16:4x (S2 runner, unattended, 7th): started 16:40 after stop-new-work time; inbox unchanged (newest ORDER-20261126-1455, done). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-26 16:5x (S2 runner, unattended, 8th): inbox re-read; only unmarked S2 sections are old 11-24 orders already covered by later done markers; no new order. /api/optflow/status still 404 (S1 restart pending). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
