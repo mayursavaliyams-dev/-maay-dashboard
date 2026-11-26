@@ -1,7 +1,7 @@
 {
   "rule": "LOWER ONLY. test/perf-budget.test.js fails if a count goes above this baseline, if this baseline is above the committed one (git HEAD), or if a count drops below it without the baseline being lowered in the same commit. Never raise a number here; never raise the hard limits in the test (writes 10, reads 13, catches 112). Sites: PERF-DEBT.md (node tools/perf-debt-report.js).",
   "scope": "server.js require graph + public/js (test/perf-scan.js)",
-  "writes": 59,
+  "writes": 54,
   "reads": 65,
   "catches": 237,
   "updatedAt": "2026-10-25",

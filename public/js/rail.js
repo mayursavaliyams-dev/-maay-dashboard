@@ -122,6 +122,7 @@
     { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options', hub: 'scanners' },
     { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI', hub: 'scanners' },
     { h: '/big-move-watch.html',   i: '💥', t: 'Big Move Watch', k: 'options', s: 'D1 context · info only', hub: 'scanners' },   // T255 part 3 (docs/261 §3)
+    { h: '/scorecard.html',        i: '🎯', t: 'Scanner Scorecard', k: 'research', s: 'પહેલી વાર · ✅ / ❌ / ➖ %', hub: 'evidence' },   // owner 26-11: every scanner's first-seen + verified outcome
     { h: '/verify-panel.html',     i: '✅', t: 'Single-Verify',  k: 'research', s: 'Accuracy · data · OI span', hub: 'evidence' },
     { h: '/best-of-best.html',     i: '🏆', t: 'Best of Best',   k: 'research', s: 'Top evidence · research', hub: 'evidence' },
     { h: '/fo-lots-display.html',  i: '▦',  t: 'F&O Lots 213',   k: 'options', s: 'Lot sizes · OCT/NOV/DEC 26', hub: 'tables' },

@@ -14974,6 +14974,7 @@ try {
   console.log('[oneside] mounted — /api/continuous/{board,sectors,status,alerts,:symbol} + /api/edge/* (INFO_ONLY)');
 } catch (e) { console.error('[oneside] mount failed:', e.message); }
 /* <<< oneside mount <<< */
+try { require('./signal-ledger/mount')(app); console.log('[scorecard] mounted — /api/scorecard, /api/scorecard/first-seen (INFO_ONLY, read-only)'); } catch (e) { console.error('[scorecard] mount failed:', e.message); }
 /* >>> rss-feeds mount (S1 2026-11-24, Claude chat "RSS FEEDS") — owner RSS/Atom/RDF feeds → verified → polled → matched F&O
    news into data/oneside-store/news/<date>.jsonl (ONE-SIDE NEWS tag). INFO_ONLY, no AI, no order code. See rss-feeds/mount.js. */
 try {

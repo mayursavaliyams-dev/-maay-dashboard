@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scanner Scorecard | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+/* Scanner Scorecard (owner 26-11-2026): every scanner's signals — when each first came (🟢 first / 🔴 repeat) and how many
+   were right (✅ સાચા / ❌ ખોટા / ➖ break-even) at 15 / 30 / 60 min and 15:15. Read-only, INFO_ONLY. signal-ledger/. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{padding:14px 16px 30px;max-width:100%}
+h1{margin:0;font-size:18px;font-weight:900}
+.sub{color:var(--muted);font-size:12px;margin:4px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+select,button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+button{cursor:pointer;font-weight:700}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:14px}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:13px}
+th{color:var(--muted);font-weight:800;font-size:12px;text-align:right}
+th.l,td.l{text-align:left}
+.ok{color:var(--green)} .bad{color:var(--red)} .mut{color:var(--muted)}
+.pbar{display:inline-flex;width:140px;height:9px;border-radius:5px;overflow:hidden;background:var(--line);vertical-align:middle;margin-left:6px}
+.pbar i{display:block;height:100%}
+.pbar .c{background:var(--green)} .pbar .w{background:var(--red)} .pbar .b{background:var(--muted)}
+.chip{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800;border:1px solid var(--line)}
+.first{color:var(--green);border-color:var(--green)} .rep{color:var(--red);border-color:var(--red)}
+.k{color:var(--muted);font-size:12px}
+h2{font-size:14px;margin:16px 0 8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎯 Scanner Scorecard</h1>
+  <div class="sub">દરેક scanner નો alert ક્યારે <b>પહેલી વાર</b> આવ્યો, અને કેટલા <b>સાચા / ખોટા / break-even</b> નીકળ્યા. Entry = alert પછીની પહેલી 1-min candle નો open (આગળનો ભાવ જોઈને નહીં). Option alert ની તપાસ તેના stock (CALL = ઉપર) પર. ±<span id="band">0.30</span>% ની અંદર = break-even. માહિતી માટે — ખરીદ/વેચાણ સલાહ નથી.</div>
+  <div class="bar">
+    <label class="k">દિવસ <select id="days"><option value="1">આજે / છેલ્લો દિવસ</option><option value="5" selected>છેલ્લા 5 દિવસ</option><option value="20">છેલ્લા 20 દિવસ</option><option value="60">બધા દિવસ</option></select></label>
+    <label class="k">સમય <select id="hz"><option value="15">15 મિનિટ</option><option value="30">30 મિનિટ</option><option value="60">60 મિનિટ</option><option value="close" selected>15:15 સુધી</option></select></label>
+    <button id="ref" type="button">↻ Refresh</button>
+    <span class="k" id="meta">—</span>
+  </div>
+  <div class="tw"><table><thead><tr><th class="l">Scanner</th><th>Signals</th><th>🟢 પહેલી વાર</th><th>ગણાયા</th><th>✅ સાચા</th><th>❌ ખોટા</th><th>➖ Break-even</th><th class="l">%</th><th>ડેટા મળ્યો નથી</th><th>ગણાય નહીં</th></tr></thead><tbody id="sum"><tr><td class="l mut" colspan="10">loading…</td></tr></tbody></table></div>
+  <h2>આજના signals — પહેલી વાર કે ફરી</h2>
+  <div class="bar"><label class="k">Scanner <select id="src"><option value="">બધા</option></select></label><label class="k"><input type="checkbox" id="onlyFirst"> ફક્ત 🟢 પહેલી વાર</label></div>
+  <div class="tw"><table><thead><tr><th class="l">સમય</th><th class="l">Scanner</th><th class="l">Stock / contract</th><th class="l">દિશા</th><th class="l">પહેલી વાર?</th><th class="l">સૌથી પહેલું ક્યાં</th><th>15m</th><th>30m</th><th>60m</th><th>15:15</th><th class="l">વિગત</th></tr></thead><tbody id="feed"><tr><td class="l mut" colspan="11">loading…</td></tr></tbody></table></div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var OUT = { CORRECT: ['✅', 'ok'], WRONG: ['❌', 'bad'], BREAKEVEN: ['➖', 'mut'], NO_DATA: ['ડેટા નથી', 'mut'], NA: ['—', 'mut'], INFO: ['માહિતી', 'mut'] };
+  var FEED = [];
+  function cell(h) {
+    if (!h) return '<td class="mut">—</td>';
+    var o = OUT[h.outcome] || ['—', 'mut'];
+    return '<td class="' + o[1] + '" title="' + esc(h.outcome) + '">' + o[0] + (h.pct != null ? ' ' + (h.pct > 0 ? '+' : '') + h.pct.toFixed(2) + '%' : '') + '</td>';
+  }
+  function loadSum() {
+    var hz = $('hz').value;
+    fetch('/api/scorecard?days=' + $('days').value, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || 'failed');
+      if (j.cfg && j.cfg.bandPct) $('band').textContent = Number(j.cfg.bandPct.stock).toFixed(2);
+      $('meta').textContent = j.days.length ? (j.days[0] + ' … ' + j.days[j.days.length - 1] + ' · ' + j.days.length + ' દિવસ') : 'કોઈ દિવસ નથી';
+      $('sum').innerHTML = j.summary.map(function (s) {
+        var c = s.h[hz] || {}; var p = c.pct;
+        var pb = p ? '<span class="pbar"><i class="c" style="width:' + p.correct + '%"></i><i class="w" style="width:' + p.wrong + '%"></i><i class="b" style="width:' + p.breakeven + '%"></i></span>' : '';
+        return '<tr><td class="l"><b>' + esc(s.source) + '</b></td><td>' + s.n + '</td><td>' + s.first + '</td><td>' + (c.scored || 0) + '</td><td class="ok">' + (c.CORRECT || 0) + '</td><td class="bad">' + (c.WRONG || 0) + '</td><td class="mut">' + (c.BREAKEVEN || 0) + '</td>'
+          + '<td class="l">' + (p ? '<b class="ok">' + p.correct + '%</b> / <b class="bad">' + p.wrong + '%</b> / ' + p.breakeven + '%' + pb : '<span class="mut">ગણાય તેવો signal નથી</span>') + '</td><td class="mut">' + (c.NO_DATA || 0) + '</td><td class="mut">' + ((c.NA || 0) + (c.INFO || 0)) + '</td></tr>';
+      }).join('') || '<tr><td class="l mut" colspan="10">કોઈ signal નથી</td></tr>';
+    }).catch(function (e) { $('sum').innerHTML = '<tr><td class="l bad" colspan="10">load failed: ' + esc(e.message) + '</td></tr>'; });
+  }
+  function drawFeed() {
+    var src = $('src').value, only = $('onlyFirst').checked;
+    var rows = FEED.filter(function (r) { return (!src || r.source === src) && (!only || r.isFirst); }).slice(-400).reverse();
+    $('feed').innerHTML = rows.map(function (r) {
+      var mark = r.isFirst ? '<span class="chip first">🟢 પહેલી વાર ' + esc(r.hm) + '</span>' : '<span class="chip rep">🔴 ફરી · પહેલી ' + esc(r.firstHM) + ' · ' + r.n + '-મી વાર</span>';
+      var dir = r.dir > 0 ? '<b class="ok">▲ ઉપર</b>' : r.dir < 0 ? '<b class="bad">▼ નીચે</b>' : '<span class="mut">માહિતી</span>';
+      return '<tr><td class="l">' + esc(r.hm) + '</td><td class="l">' + esc(r.source) + '</td><td class="l"><b>' + esc(r.key) + '</b></td><td class="l">' + dir + '</td><td class="l">' + mark + '</td><td class="l k">' + esc(r.firstAnySource) + ' ' + esc(r.firstAnyHM) + '</td>'
+        + cell(r.h && r.h['15']) + cell(r.h && r.h['30']) + cell(r.h && r.h['60']) + cell(r.h && r.h.close) + '<td class="l k">' + esc(r.detail) + '</td></tr>';
+    }).join('') || '<tr><td class="l mut" colspan="11">આજે કોઈ signal નથી</td></tr>';
+  }
+  function loadFeed() {
+    fetch('/api/scorecard/first-seen', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || 'failed');
+      FEED = j.rows || [];
+      var srcs = {}; FEED.forEach(function (r) { srcs[r.source] = 1; });
+      var cur = $('src').value;
+      $('src').innerHTML = '<option value="">બધા</option>' + Object.keys(srcs).sort().map(function (s) { return '<option' + (s === cur ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
+      drawFeed();
+    }).catch(function (e) { $('feed').innerHTML = '<tr><td class="l bad" colspan="11">load failed: ' + esc(e.message) + '</td></tr>'; });
+  }
+  $('days').onchange = loadSum; $('hz').onchange = loadSum; $('src').onchange = drawFeed; $('onlyFirst').onchange = drawFeed;
+  $('ref').onclick = function () { loadSum(); loadFeed(); };
+  loadSum(); loadFeed();
+  setInterval(function () { loadSum(); loadFeed(); }, 120000);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>
