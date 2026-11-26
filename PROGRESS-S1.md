@@ -1,4 +1,9 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-27 00:5x IST - S1 runner: every inbox order (newest ORDER-20261126-1455) now has an S1 done marker; no newer order. APPROVALS A30/A31/A32 still have no owner answer. Next S1 TODO would be T22 (P2, quote shim), but PowerShell was auto-denied at the start of the run (no approval surface) and was not retried, so no tests or commit could run; code was left unchanged by rule. T287 (live-day GET checks) waits for market hours.
+> TESTS: pass 0 fail 0 (no code touched)
+> 2026-11-26 21:xx IST - S1 runner: unchanged. Newest inbox order is still ORDER-20261126-1455 (S1 part: restart + APPROVALS A32 pending, REPORT-S1-1625 already written). No newer order or owner answer. PowerShell denied at start (script-block rule, no approval surface), not retried, so no tests or commit possible. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 20:4x IST - S1 runner (2nd entry): unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 still unanswered). No newer order. Dedicated tools worked; the test run (cd + git in PowerShell) was denied (no approval surface), not retried. No code change, no commit.
 > TESTS: pass 0 fail 0 (no code touched)
 > 2026-11-26 20:4x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending). No newer order. PowerShell denied at start (script-block rule, no approval surface), not retried; no tests/commit possible. No code change.
@@ -2465,3 +2470,74 @@ TESTS: pass 0 fail 0 (no code touched)
 2026-11-26 21:05 IST (S1 loop): ORDER-20261126-1455 (option-flow) NOT started - only 19 min before hard stop 21:28; outbox REPORT-S1-20261126-2105.md written, no code, no commit. TESTS: pass 0 fail 0 (no files touched)
 
 PushGate 2026-11-26 21:02 IST (S1): STOP at step 1 - origin is github.com/mayursavaliyams-dev/-maay-dashboard, not github.com/ajaysavaliya8; current branch gate1-openai-audit (not main). No remote change, no snapshot, no tests, NO PUSH. Owner must confirm the correct remote.
+
+2026-11-26 21:0x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new owner answer, health OK paper. Under 20 min to hard stop; same blockers (A32, foreign server.js hunks). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 21:1x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new owner answer (A30/A31/A32 open). /api/optflow/buildup still answers the empty stub (enabled:false, bhavDay null); same blockers (A32 OPTFLOW_RECORD no answer; server.js foreign uncommitted hunks; restart not retried). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 21:3x IST S1 runner: no new ORDER (newest 1455, S1 partial; only ~20 min to hard stop), no new owner answer (A30/A31/A32 open), health OK paper. Same blockers (A32 OPTFLOW_RECORD; foreign server.js hunks). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 21:3x IST S1 runner (2nd): no new ORDER (newest 1455, S1 partial, report 2105 exists), no new owner answer (A30/A31/A32 open), health OK paper. Same blockers. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+Nightly plan 2026-11-26 22:30 (usage-limited: local summary, Claude not called; limit until 2026-11-26T23:30:00): no new TASKS rows tonight; sessions continue their existing TODO rows by priority.
+- S1: TODO 5, DOING 7, BLOCKED 1, WAITING-OWNER 3, WAITING-MARKET 0, REVIEW 32
+- S2: TODO 2, DOING 0, BLOCKED 1, WAITING-OWNER 0, WAITING-MARKET 0, REVIEW 97
+- S3: TODO 0, DOING 0, BLOCKED 0, WAITING-OWNER 3, WAITING-MARKET 0, REVIEW 7
+
+2026-11-26 23:3x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, no new owner answer (A30/A31/A32 open), health OK paper. Same blockers (A32 OPTFLOW_RECORD; foreign server.js hunks; restart not retried). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+2026-11-26 23:40 IST (S1 runner): ORDER-1455 S1 verified done, report REPORT-S1-20261126-2340. TESTS: pass 12 fail 0 (optflow, optflow-buildup)
+2026-11-26 23:4x IST S1 runner (2nd): no new ORDER (older unmarked 24-11 S1 sections superseded in earlier REPORT-S1 files; 1455 verified done 23:40), no new MAILBOX/owner answer (A30/A31/A32 open). Nothing startable in ~20 min (T293 08:30, T294-T296 after 15:30, rest owner-blocked). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 23:5x IST S1 runner: no new ORDER, no new MAILBOX/owner answer (A30/A31/A32 open), health checked. Same blockers; nothing startable before hard stop. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-27 00:0x IST S1 runner: no new ORDER (newest 1455, S1 done), no new MAILBOX/owner answer (A30/A31/A32 open), health OK paper. Nothing startable before hard stop. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-27 00:1x IST S1 runner (2nd): no new ORDER (newest 1455, S1 done), no new MAILBOX request to S1 (newest 11-26 16:5x, handled), no new owner answer (A30/A31/A32 open). Open S1 TODOs: T22 blocked on A29, T21/T63 owner/network-gated, T287/T127 market-time GETs (next session 09:15). Shell commands with $() / multi-statement were denied by the unattended permission guard; read via file tools only. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-27 00:1x IST S1 runner (3rd): no new ORDER (newest 1455, S1 done), only new MAILBOX line = S2 rail-merge review OK (info, no S1 action), no new owner answer (A29-A32 open). Open S1 TODOs still blocked: T22 (server.js foreign hunks + live Dhan/A29), T21/T63 owner/network-gated, T127/T287 market-time GETs (next 09:15). Shell $() commands denied by unattended guard. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-27 00:2x IST S1 runner (4th): no new ORDER (newest 1455, S1 done), no new MAILBOX request to S1 or 11-27 IDEAS/APPROVALS line (A29-A32 open). Same blockers (T22 foreign server.js hunks + A29; T21/T63 owner/network; T127/T287 market-time 09:15). Multi-statement shell commands denied by unattended guard. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-27 00:3x IST S1 runner (5th): no new ORDER (newest 1455, S1 done), only new MAILBOX line = S2 hub.html app.css fix (info, no S1 action), no new IDEAS/APPROVALS line (A29-A32 open). Same blockers (T22 foreign server.js hunks + A29; T21/T63 owner/network; T127/T287 market-time 09:15). Shell $() command denied by unattended guard. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-27 00:3x IST S1 runner (6th): no new ORDER (newest 1455, S1 done), no new MAILBOX request to S1 (newest = S2 hub.html fix, info), no new IDEAS/APPROVALS answer (A29-A32 open). Same blockers (T22 foreign server.js hunks + A29; T21/T63 owner/network; T127/T287 market-time 09:15). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-27 00:5x IST S1 runner (7th): no new ORDER/MAILBOX request/owner answer (A29-A32 open). Runner step (3): MASTER-PROMPT STEP 3b had no code -> new T299. Built oneside/ema-state.js (EMA9/21/50 + ATR14 Wilder + vol per minute state from closed candles, save/load data/ema-state/<day>.json, O(1) EmaTracker with K.crossTrigger, PROVISIONAL/CONFIRMED/VERIFIED/REJECTED helpers) + test/oneside-ema-state.test.js; commit ba454b698. Library only: not mounted, no restart, 0 Dhan. Next: 15:35 build job + /api/ema/triggers mount; combos writer (STEP 4) still open.
+TESTS: pass 6 fail 0 (test/oneside-ema-state.test.js)
+
+2026-11-27 00:5x IST S1 runner (8th): no new ORDER/MAILBOX request/owner answer (A29-A32 open). T299 next step: tools/ema-state-build.js (held data/oneside-store 1m -> complete closed 3/5/15m candles -> oneside/ema-state.buildState, only sessions BEFORE the day, incomplete buckets dropped) + test/ema-state-build.test.js; commit 50b75bff9. Real run: data/ema-state/2026-11-27.json written, 219 symbols, 0 null timeframes, 0 skipped (5 prior sessions). 0 Dhan, not mounted, no restart. Note: data/ema-state/ is not gitignored (not added). Next: 15:35 daily job hook + /api/ema/triggers mount (needs server.js, foreign hunks blocker).
+TESTS: pass 9 fail 0 (test/ema-state-build.test.js, test/oneside-ema-state.test.js)
+2026-11-27 00:5x IST S1 runner (8th, cont.): oneside/ema-mount.js mountEmaRoutes(app,{root}) -> GET /api/ema/triggers?day&tf (404 NO_STATE / 400 BAD_DAY|BAD_TF, rows per stock x tf with EMA9/21/50 + K.crossTrigger) + test/oneside-ema-mount.test.js. Real state 27-11: 657/657 rows OK. NOT wired into server.js (needs a server.js edit + after-close restart; foreign server.js hunks still uncommitted). 0 Dhan, no restart.
+TESTS: pass 10 fail 0 (test/oneside-ema-mount.test.js, test/ema-state-build.test.js, test/oneside-ema-state.test.js)
+
+2026-11-27 01:0x IST S1 runner (9th): no new ORDER/MAILBOX request/owner answer (A29-A32 open). T299 wiring without server.js: oneside/mount.js now (a) after 15:40 builds data/ema-state/<next trading day>.json from the held store (prior sessions only, restart-safe file check, event 'ema-state' in data/continuous/<day>.jsonl) and (b) mounts GET /api/ema/triggers; implicit only for the live wiring (trackerPaths + real timer) or explicit deps.emaRoot. New test in test/oneside.test.js. Commit a63b3cdad. NOT loaded: needs the next after-close restart (not done this run). 0 Dhan, no strategy change.
+TESTS: pass 24 fail 0 (test/oneside.test.js, test/oneside-ema-mount.test.js, test/ema-state-build.test.js, test/oneside-ema-state.test.js)
+
+2026-11-27 01:1x IST S1 runner (10th): no new ORDER (newest 1455, S1 done; 20261125-1140 has no S1 section), no new MAILBOX request to S1, no new owner answer (A29-A32 open). T299 STEP 4 offline part: tools/combos-build.js (held data/oneside-store 1m of <day> -> K.inPlayTop RVOL5 top-20 with 14 prior sessions + K.c1Signal per in-play stock with NIFTY first-candle dir -> data/combos/<day>.jsonl, INFO_ONLY; C3 written as explicit NOT_COMPUTED because the store holds no options confirm) + test/combos-build.test.js; commit e3d6ccc1f. Real run 26-11: universe 216, inPlay 20, C1 fired 6, NIFTY first dir -1. Not wired live (live 09:20 + C3 need mount/options confirm), 0 Dhan, no restart. data/combos/ not gitignored (not added).
+TESTS: pass 3 fail 0 (test/combos-build.test.js)
+
+2026-11-27 01:1x IST S1 runner (11th): no new ORDER/MAILBOX request/owner answer (A29-A32 open). T299 STEP 3b part 4 offline: tools/ema-stage-report.js (state from sessions before <day> -> each closed complete 3/5/15m candle of <day> checked vs the trigger computed BEFORE it -> CONFIRMED + EMA9/21 cross counts and event list -> data/ema-stage/<day>.json; VERIFIED/REJECTED = NOT_COMPUTED, needs live REST queue) + test/ema-stage-report.test.js; commit 19061793b. Real run 26-11: 219 symbols, 0 skipped, 3m CONFIRMED up 537/down 547, 5m 339/349, 15m 145/137, 2054 events; CONFIRMED == cross count on every tf (trigger = cross price, consistent). 0 Dhan, not wired live, no restart. data/ema-stage/ not gitignored (not added). Left in T299: (3) live 1-call REST verify queue (needs live wiring + Dhan, market time).
+TESTS: pass 11 fail 0 (test/ema-stage-report.test.js, test/ema-state-build.test.js, test/oneside-ema-state.test.js)
+2026-11-27 01:1x IST S1 runner (11th, cont.): MASTER STEP 5 check for the EMA path: new test asserts incremental EmaTracker after a replayed day == batch EMA9/21/50 over prior+day candles (strictEqual, 3/5/15m); real 26-11 check RELIANCE/HDFCBANK/INFY/NIFTY x 3 tf max diff 0. Test-only commit (id in git log, after 19061793b). 0 Dhan, no restart.
+TESTS: pass 12 fail 0 (test/ema-stage-report.test.js, test/ema-state-build.test.js, test/oneside-ema-state.test.js)
+2026-11-27 01:2x IST S1 runner (11th, cont. 2): oneside/mount.js emaBuild now also writes today's evening stage report data/ema-stage/<day>.json once after 15:40 (restart-safe, event 'ema-stage' in data/continuous/<day>.jsonl), test extended in test/oneside.test.js. NOT loaded: needs the next after-close restart (none done this run). 0 Dhan, no strategy change. Commits this run: 19061793b, 336224be5 + this one (git log).
+TESTS: pass 27 fail 0 (test/oneside.test.js, test/ema-stage-report.test.js, test/oneside-ema-mount.test.js, test/ema-state-build.test.js, test/oneside-ema-state.test.js)
+
+2026-11-27 01:3x IST S1 runner (12th): no new ORDER (newest 1455, S1 done), no new MAILBOX request to S1, no new owner answer (A29-A32 open). T299 STEP 4 wiring: oneside/mount.js emaBuild now also writes today's combos file data/combos/<day>.jsonl once after 15:40 from the held store (INFO_ONLY, C3 NOT_COMPUTED, restart-safe file check, event 'combos' in data/continuous/<day>.jsonl); test extended in test/oneside.test.js. Commit cc2e9f0df. NOT loaded: needs the next after-close restart (none done; foreign server.js hunks still uncommitted). Left in T299: live 1-call REST verify queue + live 09:20 combos/C3 (market time + Dhan). 0 Dhan, no restart, no strategy change.
+TESTS: pass 17 fail 0 (test/oneside.test.js, test/combos-build.test.js)
+
+2026-11-27 01:3x IST S1 runner (13th): no new ORDER (newest 20261126-1455, S1 done), no new MAILBOX request to S1 (newest = S2 hub.html fix, info), no new IDEAS line, no new owner answer (A29-A32 open). Re-ran all T299 test files: green. What is left in T299 (live 1-call REST verify queue, live 09:20 combos/C3) needs market time + Dhan, so it was not started. No restart: the T299 wiring loads only at an after-close restart, and server.js still has another session's uncommitted hunks. No code change; only this PROGRESS line committed. 0 Dhan.
+TESTS: pass 30 fail 0 (test/oneside.test.js, test/combos-build.test.js, test/ema-stage-report.test.js, test/oneside-ema-mount.test.js, test/ema-state-build.test.js, test/oneside-ema-state.test.js)
