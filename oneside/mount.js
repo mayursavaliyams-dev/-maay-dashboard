@@ -286,6 +286,15 @@ module.exports = function mountOneSide(app, deps = {}) {
         append(evFile(day), { type: 'ema-stage', at: new Date(now()).toISOString(), day, symbols: rep.symbols, events: rep.events.length });
       }
     } catch (e) { S.error = `ema-stage: ${e.message}`; }
+    // T299 STEP 4: evening combos file of TODAY from the held store (offline, INFO_ONLY, C3 NOT_COMPUTED), once per day.
+    try {
+      const CB = require('../tools/combos-build');
+      if (!fs.existsSync(path.join(emaRoot, 'data', 'combos', `${day}.jsonl`))) {
+        const rows = CB.buildCombos(store, day);
+        CB.save(emaRoot, day, rows);
+        append(evFile(day), { type: 'combos', at: new Date(now()).toISOString(), day, inPlay: rows[0].top.length, c1: rows.filter((r) => r.type === 'C1').length });
+      }
+    } catch (e) { S.error = `combos: ${e.message}`; }
     const target = nextTradingDay(day);
     if (!target) return;
     try {

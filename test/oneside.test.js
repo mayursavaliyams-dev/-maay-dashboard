@@ -159,6 +159,16 @@ test('T299: after 15:40 the mount writes ema-state for the NEXT trading day (tod
   assert.strictEqual(sr.infoOnly, true);
   assert.match(sr.verified, /NOT_COMPUTED/);
   assert.match(fs.readFileSync(path.join(contDir, `${day}.jsonl`), 'utf8'), /"type":"ema-stage"/);
+  const cf = path.join(emaRoot, 'data', 'combos', `${day}.jsonl`);
+  assert.ok(fs.existsSync(cf), 'evening combos file for today written');
+  const cl = fs.readFileSync(cf, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.strictEqual(cl[0].type, 'inPlayTop');
+  assert.ok(cl.every((r) => r.infoOnly === true), 'combos rows INFO_ONLY');
+  assert.ok(cl.some((r) => r.type === 'C3' && r.status === 'NOT_COMPUTED'));
+  const c0 = fs.statSync(cf).mtimeMs;
+  await m.tick();
+  assert.strictEqual(fs.statSync(cf).mtimeMs, c0, 'combos written once per day (no rewrite)');
+  assert.match(fs.readFileSync(path.join(contDir, `${day}.jsonl`), 'utf8'), /"type":"combos"/);
   const noEma = []; mountF({ get: (p) => noEma.push(p) }, { root, contDir, levelsDir, noTimer: true, universe: async () => [], sectorOf: () => null });
   assert.ok(!noEma.includes('/api/ema/triggers'), 'no ema route in test wiring without emaRoot');
 });
