@@ -1329,3 +1329,7 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-26 20:5x IST - S3 runner pass (96th)
 - No open inbox order with an S3 section; no night job. Started S1->S3 ask (a) LATE ONE-SIDE relVolume compare: reports/s3/E24-PREREG.md written BEFORE results (variants rv>=3 live / >=2 / >=1.5 / STARTING|RUNNING any; frozen E14 gate, random seed 2401). backtest-s3/e24-collect.js has only the nested variant selector so far; the day loop (collect all 10:00-15:00 events with relVolume + simTrade, resumable checkpoint like e23-r1) is NOT written yet - next run. No result yet. Asks (b) 4 rules and the 2940-alert buy-window table (step 5) still queued. 0 Dhan, nothing in background.
   TESTS: pass 1 fail 0 (test/s3/e24-collect.test.js)
+
+## 2026-11-26 20:5x IST - S3 runner pass (97th)
+- No open inbox order with an S3 section; no night job. E24 (LATE ONE-SIDE relVolume compare): wrote the day loop in backtest-s3/e24-collect.js (replayDay, every 10:00-15:00 STARTING/RUNNING event with relVolume + E14 simTrade, resumable checkpoint data-s3/e24-ckpt.json after every day, --budget-sec). Real run: 5/247 days done (startup ~150 s, ~85-110 s/day) -> ~5 h of foreground chunks left (rerun `node backtest-s3/e24-collect.js --budget-sec 330`; then aggregate step: variants V3/V2/V15/VRUN, gate frozen in E24-PREREG, NOT written yet). No result yet. Asks (b) 4 rules and the 2940-alert step 5 still queued. 0 Dhan, nothing in background.
+  TESTS: pass 1 fail 0 (test/s3/e24-collect.test.js)
