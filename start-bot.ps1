@@ -128,6 +128,9 @@ function Start-IfMissing {
 $banner = "`r`n" + ('=' * 60) + "`r`nLAUNCH " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " reason=" + ($Reason -replace '[\r\n]', ' ') + "`r`n" + ('=' * 60)
 Add-Content -Path (Join-Path $LogDir 'launcher.log') -Value $banner
 
+# 26-11 OOM (docs: oneside opt1m build 3.1 GB on top of a 1.3 GB bot hit V8's ~4 GB default). 8 GB = safety margin
+# only (machine 31.7 GB); set as NODE_OPTIONS so the 'node server.js' command line every guard matches stays identical.
+$env:NODE_OPTIONS = '--max-old-space-size=8192'
 Start-IfMissing -Match 'server.js'            -Title 'antigravity-server' `
                 -Command 'node server.js'                       -Log 'server.log'
 
