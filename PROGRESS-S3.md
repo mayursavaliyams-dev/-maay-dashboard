@@ -1302,3 +1302,5 @@ TESTS: pass 2 fail 0 (test/s3/e23-r1.test.js)
 ## 2026-11-26 19:3x IST - S3 runner pass (90th)
 - E23 R1: added --budget-sec + per-day checkpoint (data-s3/e23-r1-ckpt.json) to backtest-s3/e23-r1.js. Foreground run: only 4/247 days in 300 s (~75 s/day + long startup) -> full R1 would need ~5 h of foreground chunks. Next run: profile the day loop (bhav re-read / 'earlier' m1 concat per symbol are the suspects), cache per-symbol day prep, then continue chunks. R1 verdict still missing; R2/R3/R4 = NO EDGE. 0 Dhan, nothing in background.
 TESTS: pass 2 fail 0 (test/s3/e23-r1.test.js)
+- 2026-11-26 19:46 S3 run: no open inbox order for S3 (all ORDER-* have S3.done or no S3 section); night job ALL DONE (02:49 25-11). E23 R1 chunk (--budget-sec 480) ended with 0 new days (checkpoint still 4/247): startup alone exceeds the budget, so the day-loop/startup profiling is still the blocker (bhav re-read / per-symbol m1 concat). R2/R3/R4 = NO EDGE already. No code change, 0 Dhan, nothing in background.
+  TESTS: pass 0 fail 0 (no code touched)
