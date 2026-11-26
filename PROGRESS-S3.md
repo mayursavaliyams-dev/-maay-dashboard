@@ -1320,3 +1320,8 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-26 20:3x IST - S3 runner pass (94th)
 - No open inbox order with an S3 section; no night job. MASTER-PROMPT STEP 2A done: backtest-s3/strategy-status.js writes reports/s3/strategy-status.json (11 strategies from config/strategies.json, completed studies only): ONE-SIDE/LATE ONE-SIDE/EARLY 9:15/E18/E19/E20 = NO EDGE, LATE3 = MIXED, LATE11 = PROMISING (1 of 18 lanes, n 362, unconfirmed), C1/C3 NOT TESTED. Nothing wired live (config/strategies.json is S1's). 0 Dhan, nothing in background.
 TESTS: pass 1 fail 0 (test/s3/strategy-status.test.js)
+
+## 2026-11-26 20:4x IST - S3 runner pass (95th)
+- No open inbox order with an S3 section; no night job. Nightly audit for 11-26 (MASTER-PROMPT STEP 2A): replayed today's recorded bars through the live scanner path (tools/oneside-replay.js --day 2026-11-26, 216 stocks, identicalTwice true, 70 s, 13 dataGap). Replay phone alerts 21 (ONE-SIDE 15, LATE ONE-SIDE 6) vs live alerts file 21 real phone alerts (+1 cap-summary row, not an alert): all live symbol|lane keys found in replay, 0 live-only, 0 replay-only -> mismatch 0 % (limit 1 %). No MAILBOX to S1 needed.
+- NEW open asks seen in MAILBOX (S1 -> S3 20:2x and 21:0x: LATE ONE-SIDE relVolume threshold compare; 2940-alerts timing research step 5) - offline, PREREG first; not started (hard stop too close), queue for next run. 0 Dhan, nothing in background.
+TESTS: pass 0 fail 0 (no code touched)
