@@ -1170,3 +1170,7 @@ TESTS: pass 0 fail 0 (no files touched)
 ## 2026-11-26 14:5x IST - S3 runner pass (offline, 60th)
 - ORDER-20261126-1455 S3: E22 PREREG frozen (reports/s3/E22-PREREG.md), RUN waits for >=20 optflow days / expired-options history. Report in outbox. Market open: 0 Dhan, no code change.
 TESTS: pass 0 fail 0 (no files touched)
+
+## 2026-11-26 15:2x IST - S3 runner pass (offline, 61st)
+- No inbox order with an open "## S3" section (ORDER-20261126-1455 done); no new MAILBOX request to S3; no night job. E17-E21 RUN gated >= 15:45 (after this run's hard stop 15:44); T286B weekly Sun 11-29; E22 RUN waits for data. Market open: 0 Dhan, no code change.
+TESTS: pass 0 fail 0 (no files touched)
