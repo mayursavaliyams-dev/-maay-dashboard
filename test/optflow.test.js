@@ -65,3 +65,14 @@ test('optflow-mount: records one symbol per step and flags unusual OI', async ()
   let body; routes['/api/optflow/unusual']({}, { json: (b) => { body = b; } });
   assert.strictEqual(body.rows.length, 1); assert.strictEqual(body.rows[0].strike, 4);
 });
+
+test('optflow-results: board meeting / results rows from filings, deduped, WAIT', () => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const R = require('../oneside/optflow-results');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ofr-'));
+  const a = { symbol: 'abc', subject: 'Board Meeting Intimation', detail: 'x', sortTime: '2026-11-26 10:00:00', file: 'u1' };
+  fs.writeFileSync(path.join(d, '2026-11-26.jsonl'), [a, a, { symbol: 'ABC', subject: 'Press Release', detail: 'new AC' }, { symbol: 'ZZZ', subject: 'Financial Results', detail: 'q2', file: 'u2' }].map((x) => JSON.stringify(x)).join('\n') + '\nbad\n');
+  const out = R.rows(d, 3, new Set(['ABC']));
+  assert.strictEqual(out.length, 1); assert.strictEqual(out[0].symbol, 'ABC'); assert.strictEqual(out[0].side, 'WAIT');
+  assert.strictEqual(R.rows(d, 3).length, 2);
+});
