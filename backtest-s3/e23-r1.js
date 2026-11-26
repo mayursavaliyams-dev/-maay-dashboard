@@ -29,7 +29,7 @@ function main() {
   const dailyOf = (s, upto) => { const rows = []; for (const d of sessions.filter((x) => x < upto).slice(-90)) { const r = (bhav(d) || {})[s]; if (r && [r.high, r.low, r.close].every(isNum)) rows.push({ day: d, high: r.high, low: r.low, close: r.close }); else { const bs = byDay[s][d]; if (bs && bs.length >= 300) rows.push({ day: d, high: Math.max(...bs.map((b) => b.h)), low: Math.min(...bs.map((b) => b.l)), close: bs[bs.length - 1].c }); } } return rows; };
   const days = sessions.filter((d) => d >= FROM && d <= TO), warm = sessions.filter((d) => d < FROM).length;
   if (!days.length || warm < 20) { console.log('data missing', warm, days.length); process.exitCode = 2; return; }
-  const BUDGET = Number(opt('--budget-sec', 0)) * 1000, T0 = Date.now(), CK = path.join(ROOT, 'data-s3', 'e23-r1-ckpt.json'); let ck = { days: {} }; try { ck = JSON.parse(fs.readFileSync(CK, 'utf8')); } catch (e) { /* fresh */ }
+  const BUDGET = Number(opt('--budget-sec', 0)) * 1000, T0 = Date.now(); console.log('startup done', Math.round(process.uptime()) + 's'); const CK0 = 1, CK = path.join(ROOT, 'data-s3', 'e23-r1-ckpt.json'); let ck = { days: {} }; try { ck = JSON.parse(fs.readFileSync(CK, 'utf8')); } catch (e) { /* fresh */ }
   const split = days[Math.floor(days.length / 2)], exitT0 = E.FROZEN.exitMin, trades = { ALL: [], KEPT: [], VETOED: [] }, pool = {}, vc = { TRAP: 0, CHOPPY: 0, unknown: 0 };
   for (const day of days) {
     if (ck.days[day]) { const c = ck.days[day]; pool[day] = c.pool; for (const t of c.trades) { trades.ALL.push(t); if (t.veto) { vc[t.veto]++; trades.VETOED.push(t); } else trades.KEPT.push(t); } vc.unknown += c.unknown; continue; }
@@ -54,7 +54,7 @@ function main() {
       t.veto = c.veto || null; dayRec.trades.push(t); trades.ALL.push(t); if (!c.known) { vc.unknown++; dayRec.unknown++; }
       if (c.veto) { vc[c.veto]++; trades.VETOED.push(t); } else trades.KEPT.push(t);
     }
-    ck.days[day] = dayRec;
+    ck.days[day] = dayRec; fs.mkdirSync(path.dirname(CK), { recursive: true }); fs.writeFileSync(CK, JSON.stringify(ck)); console.log('day', day, Math.round((Date.now() - T0) / 1000) + 's');
   }
   const g = E.FROZEN.gate, rows = [];
   for (const id of ['ALL', 'KEPT', 'VETOED']) {
