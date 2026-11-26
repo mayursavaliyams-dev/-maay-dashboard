@@ -56,6 +56,15 @@ const APP = pages.filter(f => f !== 'login.html');
   // A page the rail does not list is only acceptable if it is deliberately
   // superseded. Anything else is unreachable — the defect this file was written for.
   const SUPERSEDED = ['command.html', 'command-pro.html', 'login.html', 'ami-export-panel.html' /* AmiBroker temporarily detached 2026-11-08: hidden on purpose */];
+  // HUBS (owner 26-11-2026, docs/RAIL-MERGE-RESEARCH-2026-11-26.md): the rail shows one entry per hub and
+  // /hub.html?h=<id> shows the members as tabs. Members keep their PAGES row (with a `hub` field), so the
+  // list above stays the single source; hub.html is reached through the generated hub entries.
+  const hubIds = [...rail.matchAll(/\{\s*id:\s*'([a-z0-9-]+)'/g)].map(m => m[1]);
+  const memberHubs = [...rail.matchAll(/hub:\s*'([a-z0-9-]+)'/g)].map(m => m[1]);
+  ok(hubIds.length >= 10 && /x\.h = '\/hub\.html\?h=' \+ x\.id/.test(rail), `rail defines ${hubIds.length} hubs, each opening /hub.html?h=<id>`);
+  ok(memberHubs.every(h => hubIds.includes(h)) && hubIds.every(h => memberHubs.includes(h)),
+    'every hub has at least one member page and every member names a defined hub');
+  if (hubIds.length) entries.push('/hub.html');
   const orphans = APP.filter(f => !entries.includes('/' + f) && !SUPERSEDED.includes(f));
   ok(orphans.length === 0,
     `no page is unreachable${orphans.length ? ': ' + orphans.join(', ') : ''}`);
