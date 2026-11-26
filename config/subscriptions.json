@@ -28,5 +28,16 @@
   "alertRequiredMissingMin": 2,
   "resyncCheckSec": 30,
   "protectAlertMin": 30,
-  "_rollback": "ONE SWITCH: set dryRun true (and restart, or wait for the next 60 s plan) = back to plan + log only. Live since 2026-11-24 (Claude chat holiday order; offline 23-11 replay PASS: tools/subs-replay.js, data/_probe/subs-replay/2026-11-23.json). Never > 1 connection (allowExtraConnections false); budget 90 % = 4,500 ids."
+  "_rollback": "ONE SWITCH: set dryRun true (and restart, or wait for the next 60 s plan) = back to plan + log only. Live since 2026-11-24 (Claude chat holiday order; offline 23-11 replay PASS: tools/subs-replay.js, data/_probe/subs-replay/2026-11-23.json). Never > 1 connection (allowExtraConnections false); budget 90 % = 4,500 ids.",
+  "feedPool": {
+    "enabled": false,
+    "connections": 5,
+    "staggerMs": 3000,
+    "_doc": "dhan-feed-pool.js (owner 26-11-2026): enabled true = N Dhan WebSocket shards (2..5, each <= perConnection x budgetPct = 4,500 ids; Dhan: 5 sockets per user, 5,000 ids each), shard 0 = today's primary, fills first. Read once when the feed is created -> needs a restart. ROLLBACK: enabled false + restart = the single feed exactly as before. Activate only after the close, staged 2 -> 3 -> 5, after the owner confirms no other API WebSocket client uses this Dhan account (a 6th socket makes Dhan evict the OLDEST with 805). See docs/DHAN-FEED-POOL-2026-11-26.md."
+  },
+  "nextMonth": {
+    "enabled": false,
+    "strikesEachSide": 5,
+    "_doc": "subscription-manager: true = every F&O STOCK also streams the next monthly expiry at ATM +/- strikesEachSide (current month keeps stockStrikesEachSide). Needs feedPool capacity. Live config, no restart."
+  }
 }

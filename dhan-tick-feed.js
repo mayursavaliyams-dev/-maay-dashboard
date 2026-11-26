@@ -207,9 +207,13 @@ class DhanTickFeed extends EventEmitter {
   async _connect() {
     if (this.connecting || this.open || !ENABLED()) return;
     if (this.pausedUntil > this.now()) { this._later(this.pausedUntil - this.now()); return; }
+    /* dhan-feed-pool.js: an extra shard waits for the previous shard to be open + staggerMs (undefined on the single feed) */
+    if (this._gate) { const w = this._gate(); if (w === Infinity) return; if (w > 0) { this._later(w); return; } }
     this.connecting = true; this._closing = false;
     let tok = null;
     try { tok = this.tokenProvider ? await this.tokenProvider() : null; } catch (e) { tok = { ok: false, message: e.message }; }
+    /* a pool shard stopped (805) while its token was being read must not open a socket after all */
+    if (this._gate && this._gate() === Infinity) { this.connecting = false; return; }
     const client = CLIENT();
     if (!tok || !tok.ok || !tok.token || !client) {
       this.connecting = false;
@@ -320,6 +324,7 @@ class DhanTickFeed extends EventEmitter {
         this.stats.lastDisconnect = { code: dc, why: DISCONNECT[dc] || 'feed disconnected', at: new Date(this.now()).toISOString() };
         if (dc >= 806 && dc <= 810) this.pausedUntil = this.now() + AUTH_RETRY_MS;   // token / subscription: do not hammer
         else if (dc === 805) this.pausedUntil = this.now() + 60e3;
+        this.emit('disconnect', dc);                                  // dhan-feed-pool.js listens (805 → stop newest extra shard)
       } else if (seg) {
         const k = `${seg}:${id}`;
         const q = this.last.get(k) || { last_price: null, volume: null, ohlc: { open: null, close: null, high: null, low: null }, prevClose: null };
@@ -369,12 +374,26 @@ class DhanTickFeed extends EventEmitter {
   }
 }
 
-/* one feed per process — one account, one socket (like dhan-rate's one queue) */
+/* one feed per process — one account, one socket (like dhan-rate's one queue).
+   26-11-2026: config/subscriptions.json feedPool { enabled: true, connections: N } → dhan-feed-pool.js (N shards, same
+   surface). enabled false / absent / unreadable → the single feed exactly as before. Read once, when the feed is created. */
+function poolConfig() {
+  try {
+    const c = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'config', 'subscriptions.json'), 'utf8'));
+    const p = c && c.feedPool;
+    if (!p || p.enabled !== true) return null;
+    const n = Math.floor(Number(p.connections));
+    if (!(n >= 2)) return null;
+    const perConn = Number(c.perConnection) || MAX_PER_CONN, pct = Number(c.budgetPct) || 90;
+    return { connections: Math.min(5, n), perShardCap: Math.min(MAX_PER_CONN, Math.floor(perConn * pct / 100)), staggerMs: Number(p.staggerMs) || 3000 };
+  } catch (e) { console.warn(`[dhan-tick-feed] feedPool config unreadable, single feed: ${e.message}`); return null; }
+}
 let _feed = null;
 function shared(opts = {}) {
   if (!ENABLED()) return null;
   if (!_feed) {
-    _feed = new DhanTickFeed(opts);
+    const pc = opts.pool === undefined ? poolConfig() : opts.pool;
+    _feed = pc ? new (require('./dhan-feed-pool').DhanFeedPool)({ ...opts, ...pc }) : new DhanTickFeed(opts);
     /* T85 (docs/243): the raw tick archive taps this one feed — every price packet, buffered, off the live path */
     try { require('./tick-archive').attach(_feed); } catch (e) { console.warn(`[dhan-tick-feed] tick archive not attached: ${e.message}`); }
     /* T152 (docs/247): depth snapshots + per-contract OI / IV minutes for the A8 liquid-25 + 5 indices — chained on feed.tap,
@@ -386,4 +405,4 @@ function shared(opts = {}) {
 function peek() { return _feed; }
 function _resetShared() { if (_feed) _feed.stop(); _feed = null; }
 
-module.exports = { DhanTickFeed, shared, peek, _resetShared, SEG_CODE };
+module.exports = { DhanTickFeed, shared, peek, _resetShared, SEG_CODE, poolConfig };

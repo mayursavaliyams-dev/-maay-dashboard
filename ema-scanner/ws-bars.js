@@ -52,7 +52,9 @@ class WsBars {
     this.attached = null;
     /* the feed calls this synchronously inside its packet loop: a throw here would drop the rest of that socket frame */
     this._onTick = (k, q) => { try { this.onPacket(k, q); } catch (e) { this._err('packet', e); } };
-    this._onClose = () => this.breakAll('feed closed');
+    /* dhan-feed-pool.js: a shard close carries { shard, keys } → only that shard's candles break; the single feed's
+       'close' has no argument → every candle breaks, exactly as before */
+    this._onClose = (info) => (info && info.keys && typeof info.keys.has === 'function' ? this.breakKeys(info.keys, `feed shard ${info.shard} closed`) : this.breakAll('feed closed'));
     this.day = null;
     this.series = new Map();          // option key → { p, v, st, lastM } (FINAL 1-min closes; st 1 traded, 2 untraded)
     this.subs = { lastWantAt: 0, wanted: 0, refused: 0, reason: null, indexRefused: null };
@@ -145,6 +147,12 @@ class WsBars {
     const res = r.builder.wsTick({ exch, recv, ltp: q.last_price, cum: r.kind === 'INDEX' ? null : q.volume });
     this.stats.results[res] = (this.stats.results[res] || 0) + 1;
     return res;
+  }
+  breakKeys(keys, why) {
+    const at = this.now(); let n = 0;
+    for (const [k, r] of this.routes) if (keys.has(k)) { r.builder.wsBreak(at, why); n++; }
+    if (n) { this.stats.breaks++; this.stats.lastBreak = { at: new Date(at).toISOString(), why, keys: n }; }
+    return n;
   }
   breakAll(why) {
     const at = this.now();

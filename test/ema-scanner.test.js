@@ -403,6 +403,8 @@ console.log('\nrollback');
     [path.join('tools', 'phase2-verify-day.js')]: 14,   // + T78 (2026-10-12): --only ws-bars reads data/ema-scanner/ws-bars/<day>-1m.jsonl.gz (read only)
     /* T79 (2026-10-12): /api/feed/index-chains READS ws-bars peek().segmentCoverage() (per-segment WS option coverage); the
        T78 / T79 tests check that read and the ws-bars router with a fake feed — read only, never register */
+    /* dhan-feed-pool (26-11): checks ws-bars breaks only a closed shard's candles — read only, never registers */
+    [path.join('test', 'dhan-feed-pool.test.js')]: 1,
     [path.join('test', 'chain-arrival-recorder.test.js')]: 3, [path.join('test', 'bars-labels.test.js')]: 1,
     /* T77 (2026-10-12): ema-cross decides its stock crosses on the scanner's FINAL bars — it READS the scanner's
        finalize lag (config) and its peek() door (candles.finalAt on the scanner's own builders); never registers.

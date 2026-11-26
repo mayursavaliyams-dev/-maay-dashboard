@@ -34,6 +34,8 @@ const IST = 5.5 * 3600e3;
 const dayOf = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
 const minOf = (ms) => Math.floor(((ms + IST) % 864e5) / 60e3);
 const BSE_U = new Set(['SENSEX', 'BANKEX']);
+/* dhan-feed-pool.js (26-11): a pooled feed has N shards → capacity N × perShardCap; a single feed (or none) → 1 */
+const poolN = (F) => (F && F.isPool && Number.isInteger(F.connections) ? Math.max(1, F.connections - (F.disabled ? F.disabled.size : 0)) : 0);
 const TIER = { INDEX: 0, RESULTS: 1, A8: 2, PRIO: 3, STOCK: 4 };   // PRIO (kit STEP 4 T2): one-side RUNNING/STARTING, alerted in 30 min, held — trimmed after plain stocks
 
 class SubscriptionManager {
@@ -102,14 +104,16 @@ class SubscriptionManager {
     if (!this._cache.map.has(key)) this._cache.map.set(key, fn());
     return this._cache.map.get(key);
   }
-  expiriesFor(u, day) { return this._cached(`${day}|exp|${u.symbol}|${this.cfg().nextExpiryIfDaysLeftLe}`, () => this._expiriesFor(u, day)); }
+  expiriesFor(u, day) { const c = this._pc || this.cfg(); const nm = this._nextMonth(u, c) ? 1 : 0; return this._cached(`${day}|exp|${u.symbol}|${c.nextExpiryIfDaysLeftLe}|${nm}`, () => this._expiriesFor(u, day)); }
+  /* nextMonth (26-11, default off): every F&O STOCK also streams the next expiry at ± nextMonth.strikesEachSide */
+  _nextMonth(u, c) { return !!(u.kind === 'STOCK' && c.nextMonth && c.nextMonth.enabled === true && Number.isInteger(c.nextMonth.strikesEachSide) && c.nextMonth.strikesEachSide >= 0); }
   _expiriesFor(u, day) {
     const c = this.cfg(); const out = [];
     for (const e of this.cn.expiriesOf(u.symbol)) {
       if (e < day) continue;
       if (!this.cn.contractsOf(u.symbol, e).some((x) => x.exchange === u.exch)) continue;
       out.push(e);
-      if (out.length === 1) { const days = (Date.parse(e) - Date.parse(day)) / 864e5; if (days > c.nextExpiryIfDaysLeftLe) break; }
+      if (out.length === 1) { const days = (Date.parse(e) - Date.parse(day)) / 864e5; if (days > c.nextExpiryIfDaysLeftLe && !this._nextMonth(u, c)) break; }
       else break;
     }
     return out;
@@ -118,11 +122,16 @@ class SubscriptionManager {
   /** the required set for one underlying at ±n: Map feedKey → contract */
   band(u, ltp, n, day, liveLtp = null) {
     const out = new Map(); const bands = [];
-    for (const exp of this.expiriesFor(u, day)) {
+    const c = this._pc || this.cfg(); const nm = this._nextMonth(u, c);
+    const exps = this.expiriesFor(u, day);
+    for (let ei = 0; ei < exps.length; ei++) {
+      const exp = exps[ei];
+      /* next-month expiry under nextMonth: its own width; a budget trim (n below stockStrikesEachSide) narrows it too */
+      const nE = nm && ei > 0 ? (n >= c.stockStrikesEachSide ? c.nextMonth.strikesEachSide : Math.min(n, c.nextMonth.strikesEachSide)) : n;
       const { cs, ks } = this._cached(`${day}|cs|${u.symbol}|${exp}`, () => { const cs0 = this.cn.contractsOf(u.symbol, exp).filter((x) => x.exchange === u.exch); return { cs: cs0, ks: [...new Set(cs0.map((x) => x.strike))].sort((a, b) => a - b) }; });
       if (!ks.length) continue;
       let i = 0; for (let j = 1; j < ks.length; j++) if (Math.abs(ks[j] - ltp) < Math.abs(ks[i] - ltp)) i = j;
-      let lo = Math.max(0, i - n), hi = Math.min(ks.length - 1, i + n);
+      let lo = Math.max(0, i - nE), hi = Math.min(ks.length - 1, i + nE);
       /* RE-CENTRE RULE (ORDER-1845 C): the band stays on the anchored price; the live ATM±1 (T0/T1) is always added */
       if (isNum(liveLtp) && liveLtp !== ltp) { let j = 0; for (let q = 1; q < ks.length; q++) if (Math.abs(ks[q] - liveLtp) < Math.abs(ks[j] - liveLtp)) j = q; lo = Math.min(lo, Math.max(0, j - 1)); hi = Math.max(hi, Math.min(ks.length - 1, j + 1)); }
       bands.push({ expiry: exp, atm: ks[i], strikes: ks, lo: ks[lo], hi: ks[hi], loIdx: lo, hiIdx: hi });
@@ -142,7 +151,7 @@ class SubscriptionManager {
     const t0 = Date.now();
     const beyondSince = preview ? new Map(this.beyondSince) : this.beyondSince;
     const missingSince = preview ? new Map(this.missingSince) : this.missingSince;
-    const c = this.cfg(); const day = dayOf(t);
+    const c = this.cfg(); const day = dayOf(t); this._pc = c;   // one config read per plan (band / expiriesFor reuse it)
     const feed = this.feedFn(); const W = this.wsBarsFn();
     const a8 = this.a8Fn() || new Set(); const results = this.resultsFn(day);
     let prio = null; try { prio = this.prioFn(); } catch (e) { this._err('prio', e); prio = null; }
@@ -170,7 +179,7 @@ class SubscriptionManager {
     if (W && W.opts) for (const o of W.opts.values()) if (managed.has(o.meta && o.meta.sym)) ownKeys.add(`${o.seg}:${o.id}`);
     const other = [...wanted.keys()].filter((k) => !ownKeys.has(k)).length;
     const perConn = Math.floor((c.perConnection * c.budgetPct) / 100);
-    const conns = c.allowExtraConnections ? c.maxConnections : 1;
+    const conns = poolN(feed) || (c.allowExtraConnections ? c.maxConnections : 1);
     const budget = perConn * conns - other;
     let { req, bands } = build();
     if (req.size > budget && per.some((p) => p.anchorLtp !== p.ltp)) { useLive = true; ({ req, bands } = build()); }   // pressure: the live centre wins (T1 never starved)
@@ -187,7 +196,7 @@ class SubscriptionManager {
     // Manual paper interests never expand the budget or create a connection.
     // Existing streams are always protected, even when new interests cannot fit.
     const interestKeys = new Set(), interestDenied = [];
-    const actualCap = Math.min(perConn, c.perConnection); // this implementation still owns ONE connection
+    const actualCap = Math.min(perConn, c.perConnection) * (poolN(feed) || 1); // one connection, or every active pool shard
     let extra = 0;
     for (const set of this.interests.values()) for (const [k, v] of set) {
       interestKeys.add(k);
@@ -292,7 +301,7 @@ class SubscriptionManager {
     const F = this.feedFn();
     // A queued add must still fit when sent; subscriptions may have changed
     // since the plan. This never raises the connection/budget configuration.
-    const cap = Math.min(c.perConnection, Math.floor(c.perConnection * c.budgetPct / 100));
+    const cap = Math.min(c.perConnection, Math.floor(c.perConnection * c.budgetPct / 100)) * (poolN(F) || 1);
     let slots = Math.max(0, cap - (F && F.wanted ? F.wanted.size : cap));
     const batch = batch0.filter((a) => F && F.wanted && F.wanted.has(a.key) || slots-- > 0);
     const list = batch.map((a) => ({ key: a.kind === 'INDEX' && a.expiry === this._idxExpiry(a.sym) ? `${a.sym}|${a.type}|${a.strike}` : `${a.sym}|${a.type}|${a.strike}|${a.expiry}`, seg: a.seg, id: a.id, sym: a.sym, type: a.type, strike: a.strike, expiry: a.expiry, src: a.kind === 'INDEX' ? 'INDEX' : 'STOCK' }));
@@ -304,14 +313,17 @@ class SubscriptionManager {
 
   alerts(t, dry) {
     const c = this.cfg(); const F = this.feedFn();
-    const count = F && F.wanted ? F.wanted.size : 0;
+    const shards = poolN(F) && typeof F.status === 'function' ? (F.status(t).shards || []).filter((x) => !x.disabled) : null;
+    const fullest = shards && shards.length ? shards.reduce((a, b) => (b.wanted > a.wanted ? b : a)) : null;
+    const count = fullest ? fullest.wanted : F && F.wanted ? F.wanted.size : 0;
+    const connName = fullest ? `connection ${fullest.id}` : 'connection 1';
     const pct = Math.round((count / c.perConnection) * 1000) / 10;
     const fire = (title, detail, key) => {
       if (dry) return;
       const cand = { rule: 'dataHealth', title, subject: 'WebSocket subscriptions', critical: true, onceKey: `subs|${key}|${dayOf(t)}|${Math.floor(minOf(t) / 30)}`, fields: { extra2: [detail] }, gu: detail };
       const a = this.emitFn(cand); if (a) this.stats.alerts++;
     };
-    if (pct > c.alertConnectionPct) fire(`WS connection ${pct}% full`, `connection 1: ${count} of ${c.perConnection} instruments (alert line ${c.alertConnectionPct} %)`, 'conn');
+    if (pct > c.alertConnectionPct) fire(`WS connection ${pct}% full`, `${connName}: ${count} of ${c.perConnection} instruments (alert line ${c.alertConnectionPct} %)`, 'conn');
     if (this.last && this.last.oldestMissingMin > c.alertRequiredMissingMin) fire(`${this.last.missingRequired} required contracts unsubscribed`, `oldest unsubscribed for ${this.last.oldestMissingMin} min (line ${c.alertRequiredMissingMin} min)`, 'missing');
   }
 
@@ -357,7 +369,10 @@ class SubscriptionManager {
     const t = this.now(); const hour = this.events.filter((e) => t - e.at <= 3600e3);
     const sum = (k) => hour.filter((e) => e.kind === k).reduce((s, e) => s + e.n, 0);
     return { ok: true, mode: { enabled: !!c.enabled, dryRun: c.dryRun !== false, killSwitch: !!c.killSwitch },
-      connections: [{ id: 1, count, cap: c.perConnection, pct: count === null ? null : Math.round((count / c.perConnection) * 1000) / 10, subscribed: F && F.sent ? F.sent.size : null }],
+      connections: poolN(F) && typeof F.status === 'function'
+        ? (F.status(t).shards || []).map((x) => ({ id: x.id, count: x.wanted, cap: c.perConnection, pct: Math.round((x.wanted / c.perConnection) * 1000) / 10, subscribed: x.sent, open: x.open, disabled: x.disabled }))
+        : [{ id: 1, count, cap: c.perConnection, pct: count === null ? null : Math.round((count / c.perConnection) * 1000) / 10, subscribed: F && F.sent ? F.sent.size : null }],
+      pool: poolN(F) && typeof F.status === 'function' ? F.status(t).pool : null,
       lastHour: { adds: sum('add'), drops: sum('drop'), trims: sum('trim'), dryRun: c.dryRun !== false }, lastResync: this.resync, plan: this.last, queue: this.queue.length, stats: { ...this.stats } };
   }
 }
