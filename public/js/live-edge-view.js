@@ -35,7 +35,7 @@
   var TABS = [
     { id: 'oneside', label: 'ONE-SIDE' }, { id: 'options', label: 'OPTIONS' }, { id: 'movers', label: 'MOVERS' },
     { id: 'strategies', label: 'STRATEGIES' }, { id: 'analysis', label: 'ANALYSIS' }, { id: 'verify', label: 'VERIFY' },
-    { id: 'daily', label: 'DAILY' }, { id: 'early', label: 'EARLY 9:15' }
+    { id: 'daily', label: 'DAILY' }, { id: 'early', label: 'EARLY 9:15' }, { id: 'optflow', label: 'OPTION FLOW' }
   ];
 
   /* ---- shared chips ---- */
@@ -473,12 +473,53 @@
       }).join('') + '</tbody></table>';
   }
 
+
+  /* ---- OPTION FLOW: INFO_ONLY sub-tables from /api/optflow/* (rows follow oneside/optflow.js; every Side is WAIT) ---- */
+  var OF = [
+    { id: 'unusual', title: 'UNUSUAL OI', rule: 'OI up >= 50 % vs previous OI and >= 3x the median change of that symbol',
+      cols: [['Symbol', 's', 'symbol'], ['Expiry', 's', 'expiry'], ['Strike', 'n', 'strike'], ['Type', 's', 'side'], ['LTP', 'n', 'ltp'], ['OI change', 'i', 'oiChange'], ['OI change %', 'p', 'oiChangePct'], ['Time', 't', 't']] },
+    { id: 'premium', title: 'PREMIUM SPIKE', rule: 'Premium up >= 30 % since the 09:20 base while the underlying moved < 1 %',
+      cols: [['Symbol', 's', 'symbol'], ['Strike', 'n', 'strike'], ['Type', 's', 'side'], ['Base LTP', 'n', 'baseLtp'], ['LTP', 'n', 'ltp'], ['Premium %', 'p', 'premiumChangePct'], ['Underlying %', 'p', 'underlyingMovePct'], ['Time', 't', 't']] },
+    { id: 'contracts', title: 'CONTRACT VOLUME SPIKE', rule: 'Volume >= 5x the contract own 5-day average at the same time (needs 5 days of recording)',
+      cols: [['Symbol', 's', 'symbol'], ['Strike', 'n', 'strike'], ['Type', 's', 'side'], ['Volume', 'i', 'vol'], ['5-day avg', 'i', 'avgVol'], ['Ratio', 'n', 'ratio'], ['Time', 't', 't']] },
+    { id: 'buildup', title: 'BUILD-UP', rule: 'Price and OI direction: LONG BUILDUP, SHORT BUILDUP, SHORT COVERING, LONG UNWINDING',
+      cols: [['Symbol', 's', 'symbol'], ['Label', 's', 'label'], ['Price %', 'p', 'priceChgPct'], ['OI %', 'p', 'oiChgPct'], ['Time', 't', 't']] },
+    { id: 'results', title: 'RESULTS TODAY', rule: 'Stocks with a results announcement today (NSE announcements)',
+      cols: [['Symbol', 's', 'symbol'], ['Event', 's', 'event'], ['Time', 't', 't']] }
+  ];
+  function optflowCell(kind, v) {
+    if (v == null || v === '') return DASH;
+    if (kind === 'n') return num(v);
+    if (kind === 'i') return int(v);
+    if (kind === 'p') return isNum(v) ? signed(v, 2) + ' %' : DASH;
+    if (kind === 't') { var m = tsMs(v); return m == null ? DASH : istHm(m); }
+    return esc(String(v).replace(/_/g, ' '));
+  }
+  /** one sub-table; res = { status, body }; unavailable / empty answers are named, never shown as zero */
+  function optflowSection(def, res) {
+    var h = '<h2 class="le-md-h">' + esc(def.title) + '</h2><p class="sub">' + esc(def.rule) + '. Side = WAIT (info only).</p>';
+    if (!res || res.status !== 200 || !res.body || !Array.isArray(res.body.rows))
+      return h + '<div class="le-empty">Not available: /api/optflow/' + def.id + ' did not answer' + (res && res.status ? ' (HTTP ' + int(res.status) + ')' : '') + '. S1 routes load at the next bot restart.</div>';
+    var rows = res.body.rows;
+    if (!rows.length) return h + '<div class="le-empty">No rows' + (res.body.note ? ' — ' + esc(res.body.note) : '') + (res.body.enabled === false ? ' · recorder is OFF (OPTFLOW_RECORD not set)' : '') + '.</div>';
+    return h + '<div class="wrap"><table class="le-tbl"><thead><tr>' + def.cols.map(function (c) { return '<th' + (c[1] === 's' ? '' : ' class="n"') + '>' + esc(c[0]) + '</th>'; }).join('') + '<th>Side</th></tr></thead><tbody>'
+      + rows.map(function (r) {
+        return '<tr class="le-row wait">' + def.cols.map(function (c) { return '<td' + (c[1] === 's' ? '' : ' class="n"') + ' data-l="' + esc(c[0]) + '">' + optflowCell(c[1], r[c[2]]) + '</td>'; }).join('')
+          + '<td data-l="Side"><span class="le-chip wt">WAIT</span></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function optflowHtml(map, status) {
+    var s = status && status.status === 200 && status.body ? status.body : null;
+    return '<div class="le-bar">Recorder: <b>' + (s ? (s.enabled ? 'ON' : 'OFF') : DASH) + '</b> · sweeps ' + (s ? int(s.sweeps) : DASH) + ' · symbols seen ' + (s ? int(s.symbolsSeen) : DASH) + ' · errors ' + (s ? int(s.errors) : DASH) + ' · last ' + (s ? optflowCell('t', s.last) : DASH) + '</div>'
+      + OF.map(function (d) { return optflowSection(d, map && map[d.id]); }).join('');
+  }
+
   return {
     DASH: DASH, STALE_MS: STALE_MS, TABS: TABS, esc: esc, num: num, pct: pct, int: int, istHm: istHm, istDayHm: istDayHm,
     staleInfo: staleInfo, ageText: ageText, metaHtml: metaHtml, verifiedCell: verifiedCell, sideChip: sideChip, stateChip: stateChip,
     sortContinuous: sortContinuous, filterContinuous: filterContinuous, stateCounts: stateCounts, continuousRowHtml: continuousRowHtml,
     continuousTable: continuousTable, newsChip: newsChip, alertIndex: alertIndex, laneChip: laneChip, sectorStrip: sectorStrip, timelineSvg: timelineSvg, alertsList: alertsList, alertTime: alertTime,
     rowsOf: rowsOf, optionsTable: optionsTable, ladderSource: ladderSource, moversTable: moversTable, strategiesTable: strategiesTable, scoreboardTable: scoreboardTable, timeBucket: timeBucket, bestOf: bestOf, whenBox: whenBox,
-    sortAnalysis: sortAnalysis, analysisTable: analysisTable, verifyTable: verifyTable, mdToHtml: mdToHtml, topFromMd: topFromMd, topTable: topTable
+    sortAnalysis: sortAnalysis, analysisTable: analysisTable, verifyTable: verifyTable, mdToHtml: mdToHtml, topFromMd: topFromMd, topTable: topTable, optflowHtml: optflowHtml, optflowSection: optflowSection, OPTFLOW: OF
   };
 }));

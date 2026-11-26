@@ -22,8 +22,8 @@ const BOARD = fx('continuous-board-2026-11-23.json');
 const PAGE = read('live-edge.html');
 const T0 = 1795427100000;  // 23-11 15:15 IST, the replay's last bar
 
-ok('eight tabs in order: ONE-SIDE · OPTIONS · MOVERS · STRATEGIES · ANALYSIS · VERIFY · DAILY · EARLY 9:15 (English)', () => {
-  assert.deepStrictEqual(V.TABS.map((t) => t.label), ['ONE-SIDE', 'OPTIONS', 'MOVERS', 'STRATEGIES', 'ANALYSIS', 'VERIFY', 'DAILY', 'EARLY 9:15']);
+ok('nine tabs in order: ONE-SIDE · OPTIONS · MOVERS · STRATEGIES · ANALYSIS · VERIFY · DAILY · EARLY 9:15 · OPTION FLOW (English)', () => {
+  assert.deepStrictEqual(V.TABS.map((t) => t.label), ['ONE-SIDE', 'OPTIONS', 'MOVERS', 'STRATEGIES', 'ANALYSIS', 'VERIFY', 'DAILY', 'EARLY 9:15', 'OPTION FLOW']);
   assert.ok(/<html lang="en" data-ui="v2">/.test(PAGE) && /INFO_ONLY/.test(PAGE));
   assert.ok(/\/live-edge\.html/.test(read('js/rail.js')) && /js\/rail\.js/.test(PAGE), 'listed in the rail and loads it');
 });
@@ -325,4 +325,13 @@ ok('live-edge.html inline script parses (syntax check)', () => {
   const scripts = PAGE.split(/<script(?:\s[^>]*)?>/).slice(1).map((s) => s.split('</script>')[0]).filter((s) => s.trim());
   assert.ok(scripts.length >= 1 && m);
   scripts.forEach((s) => new vm.Script(s));
+});
+
+ok('OPTION FLOW: 404 is named not zero; rows show "—" for null, Side WAIT, phone labels; page asks /api/optflow/*', () => {
+  ['unusual', 'premium', 'contracts', 'buildup', 'results', 'status'].forEach((r) => assert.ok(PAGE.indexOf('/api/optflow/') >= 0 && V.OPTFLOW.concat([{ id: 'status' }]).some((d) => d.id === r), r));
+  const down = V.optflowHtml({}, { status: 404 });
+  assert.ok(down.indexOf('did not answer') >= 0 && down.indexOf('Recorder: <b>—</b>') >= 0 && down.indexOf('<td') < 0);
+  const rows = [{ symbol: 'SBIN', expiry: '2026-12-29', strike: 800, side: 'CE', ltp: null, oiChange: 12000, oiChangePct: 80.5, t: '2026-11-26T04:50:00.000Z' }];
+  const h = V.optflowHtml({ unusual: { status: 200, body: { rows } }, premium: { status: 200, body: { rows: [], enabled: false } } }, { status: 200, body: { enabled: true, sweeps: 2, symbolsSeen: 5, errors: 0, last: null } });
+  assert.ok(h.indexOf('data-l="LTP">—<') >= 0 && h.indexOf('+80.50 %') >= 0 && h.indexOf('WAIT') >= 0 && h.indexOf('data-l="Time">10:20<') >= 0 && h.indexOf('recorder is OFF') >= 0);
 });
