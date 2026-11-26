@@ -2377,3 +2377,6 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 17:0x IST S1 runner (REPORT-1700): DAILY-REPORT.md 2026-11-26 section written (8 sections; kit-usage, Dhan budget, WS gate B FAIL). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 17:1x IST S1 runner: no new ORDER (newest 1455, partial), no new MAILBOX request to S1, health OK paper. Same blockers: optflow routes need a closed-market restart (server.js holds another session uncommitted hunks; no owner OK for OPTFLOW_RECORD), contracts/buildup need 5-day history + futures OI source. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
