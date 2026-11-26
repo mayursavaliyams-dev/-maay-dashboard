@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 18:5x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending). No newer order. PowerShell denied at start (script-block rule, no approval surface), not retried. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 17:4x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending, no approval surface). PowerShell denied again at start (script-block rule), not retried; no newer order. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -2410,3 +2413,13 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 18:3x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, health OK paper. Same blockers as 18:2x (optflow routes need a closed-market restart while server.js holds another session's uncommitted hunks; A32 OPTFLOW_RECORD no owner answer). No code touched, no commit.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 18:4x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, health checked. Same blockers (optflow routes need closed-market restart with server.js holding another session uncommitted hunks; A32 OPTFLOW_RECORD no owner answer). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 18:5x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, health OK paper. Same blockers (optflow routes need closed-market restart with server.js holding another session uncommitted hunks; A32 OPTFLOW_RECORD no owner answer). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+## 2026-11-26 19:0x IST — S1 runner: optflow BUILD-UP wired (12ea10770)
+oneside/optflow-buildup.js: largest-OI stock future per symbol from the 2 newest held NSE F&O bhav zips (bt-data/fo-bhav-raw), price change vs the SAME contract's previous close (file's PrvsClsgPric not used: equals close on some days), OI change from ChngInOpnIntrst -> 4 labels, Side WAIT. /api/optflow/buildup now serves it (218 rows on 23-11 data; loads at next restart; large price jumps e.g. APLAPOLLO -21 % may be corporate actions, unchecked). Restart NOT done this run (not retried: earlier run's shell restart was denied). Still open: A32 OPTFLOW_RECORD=1 (owner), restart to load routes, contracts table needs 5 days of files.
+TESTS: pass 25 fail 0 (test/optflow-buildup.test.js test/optflow.test.js test/oneside.test.js)
