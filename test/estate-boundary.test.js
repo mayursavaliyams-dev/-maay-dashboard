@@ -59,7 +59,10 @@ console.log('1 · the estate is enumerated, and the count is exact');
      package.json alone cannot see them. One of these — warehouse-api — was
      found RUNNING on port 3100 by a port scan while the census reported two
      deployables. The list is now exact for the same reason as above. */
-  const EXPECTED_STANDALONE = ['option-warehouse.js', 'warehouse-api.js', 'warehouse-capture.js', 'warehouse-derive.js'];
+  /* rss-feeds/engine.js (owner 26-11-2026, Feeder-scale RSS, 5,000–15,000 feeds): a CHILD process forked by
+     rss-feeds/mount.js so feed polling/parsing never shares the bot's event loop. Minimal env (no broker / AI
+     credentials), no listening port, INFO_ONLY, gated by config/rss-engine.json enabled (rollback: false + restart). */
+  const EXPECTED_STANDALONE = ['option-warehouse.js', 'rss-feeds/engine.js', 'warehouse-api.js', 'warehouse-capture.js', 'warehouse-derive.js'];
   const st = C.standalone.map(s => s.file).sort();
   ok(st.length === EXPECTED_STANDALONE.length,
     `exactly ${EXPECTED_STANDALONE.length} standalone processes (found ${st.length}: ${st.join(', ')})`);

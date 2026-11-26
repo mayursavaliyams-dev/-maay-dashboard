@@ -95,5 +95,49 @@
         + (r.lateFeed ? ' <span class="rs-chip a">late feed</span>' : '') + '</li>';
     }).join('') + '</ul>';
   }
-  return { esc: esc, ist: ist, ago: ago, safeUrl: safeUrl, statusChip: statusChip, reasonsText: reasonsText, feedRow: feedRow, feedsTable: feedsTable, verifyChecks: verifyChecks, itemsList: itemsList };
+  /* ── v2 engine (owner 26-11, Feeder-scale): GET /api/rss/engine/status → health tiles + per-tier table ── */
+  var TIER_GU = { T0: 'T0 એક્સચેન્જ / ફાઇલિંગ (~2 મિ.)', T1: 'T1 મુખ્ય સમાચાર (~5 મિ.)', T2: 'T2 Google News ઝડપી', T3: 'T3 સામાન્ય (~30 મિ.)', T4: 'T4 Google News બાકી', T5: 'T5 NAV / શાંત (દૈનિક)' };
+  function n(x) { return isNum(x) ? String(x) : DASH; }
+  function engineSummary(r) {
+    if (!r || !r.ok) return '<div class="rs-empty">Engine status not available. Nothing is shown rather than a guess.</div>';
+    if (!r.enabled) return '<div class="rs-empty">Engine v2 is OFF (config/rss-engine.json) — the v1 poller is running.</div>';
+    var s = r.stats || {}, sc = s.scheduler || {}, pm = sc.perMin10 || {}, an = s.analysis || {}, mem = s.memoryMB || {}, el = s.eventLoopMs || {};
+    var chip = !r.running ? '<span class="rs-chip r">not running</span>' : r.stale ? '<span class="rs-chip a">stale ' + esc(n(r.statsAgeSec)) + ' s</span>' : '<span class="rs-chip g">running</span>';
+    var t = function (v, l) { return '<div class="tile"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; };
+    var tiles = '<div class="tiles">' + t(n(sc.feeds), 'Feeds') + t(n(sc.enabled), 'Polling') + t(n(sc.due), 'Due now') + t(n(sc.running), 'Fetching')
+      + t(n(pm.fetch), 'Fetch / min') + t(n(pm.notModified), '304 / min') + t(n(pm.newItems), 'New items / min') + t(n(pm.errors), 'Errors / min')
+      + t(n(sc.parked), 'Parked') + t(n((sc.coolingHosts || []).length), 'Hosts cooling') + '</div>';
+    var rows = Object.keys(sc.byTier || {}).sort().map(function (k) {
+      var b = sc.byTier[k];
+      return '<tr><td>' + esc(TIER_GU[k] || k) + '</td><td class="n">' + n(b.feeds) + '</td><td class="n">' + n(b.enabled) + '</td><td class="n">' + n(b.due) + '</td><td class="n">' + n(b.parked) + '</td><td class="n">' + n(b.newItems) + '</td><td class="n">' + n(b.err) + '</td></tr>';
+    }).join('');
+    var spec = an.bySpec || {};
+    return '<div>' + chip + ' <span class="sub">pid ' + esc(n(r.pid)) + ' · stats ' + esc(ist(s.at)) + ' · memory ' + esc(n(mem.rss)) + ' MB · event-loop p99 ' + esc(n(el.p99)) + ' ms</span></div>' + tiles
+      + '<div class="wrap"><table class="rs-tbl"><thead><tr><th>Tier</th><th class="n">Feeds</th><th class="n">On</th><th class="n">Due</th><th class="n">Parked</th><th class="n">New items</th><th class="n">Errors</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7">' + DASH + '</td></tr>') + '</tbody></table></div>'
+      + '<div class="sub" style="margin-top:6px">Articles: new ' + esc(n(an.newItems)) + ' · duplicate ' + esc(n(an.dupArticles)) + ' · same story again ' + esc(n(an.clusterRepeats)) + ' · issuer in title (EXACT) ' + esc(n(spec.EXACT))
+      + ' · description only ' + esc(n(spec.DESC)) + ' · query only ' + esc(n(spec.HINT)) + ' · rows to ONE-SIDE news ' + esc(n(an.rows)) + ' (backlog ' + esc(n(an.backlogRows)) + ')</div>';
+  }
+  /* ── research doc (markdown) → searchable sections. No HTML from the doc is trusted: everything is escaped. ── */
+  function researchSections(md) {
+    var out = [], cur = null;
+    String(md || '').split(/\r?\n/).forEach(function (line) {
+      var h = line.match(/^(#{1,3})\s+(.*)$/);
+      if (h) { cur = { level: h[1].length, title: h[2], body: [] }; out.push(cur); return; }
+      if (!cur) { cur = { level: 1, title: '', body: [] }; out.push(cur); }
+      cur.body.push(line);
+    });
+    return out.map(function (s) { return { level: s.level, title: s.title, text: s.body.join('\n').trim() }; }).filter(function (s) { return s.title || s.text; });
+  }
+  function researchHtml(sections, q) {
+    q = String(q || '').trim().toLowerCase();
+    var hit = (sections || []).filter(function (s) { return !q || (s.title + '\n' + s.text).toLowerCase().indexOf(q) >= 0; });
+    if (!hit.length) return '<div class="rs-empty">' + (sections && sections.length ? 'No section matches “' + esc(q) + '”.' : 'Research document not available.') + '</div>';
+    var qe = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var mark = function (t) { var e = esc(t); return q ? e.replace(new RegExp('(' + qe + ')', 'gi'), '<mark>$1</mark>') : e; };
+    return '<div class="sub">' + hit.length + ' of ' + sections.length + ' sections</div>' + hit.map(function (s) {
+      return '<details class="rs-doc"' + (q || s.level <= 2 ? ' open' : '') + '><summary>' + mark(s.title || DASH) + '</summary><pre class="rs-pre">' + mark(s.text) + '</pre></details>';
+    }).join('');
+  }
+  return { esc: esc, ist: ist, ago: ago, safeUrl: safeUrl, statusChip: statusChip, reasonsText: reasonsText, feedRow: feedRow, feedsTable: feedsTable, verifyChecks: verifyChecks, itemsList: itemsList,
+    engineSummary: engineSummary, researchSections: researchSections, researchHtml: researchHtml };
 }));

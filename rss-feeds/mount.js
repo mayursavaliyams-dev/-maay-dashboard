@@ -154,8 +154,38 @@ function mountRss(app, deps = {}) {
       for (const f of feeds.filter((y) => y.enabled && !y.archived && (!y.lastVerify || t - Date.parse(y.lastVerify) > 6 * 3600e3)).slice(0, 2)) await verify(f);
     } catch (e) { S.errors++; S.lastError = e.message; } finally { busy = false; }
   }
+  /* v2 engine (owner 26-11: Feeder-scale, 5,000–15,000 feeds): when config/rss-engine.json says enabled, a separate child
+     process (rss-feeds/engine.js) polls every feed and the v1 30-s poller below stays OFF (no double polling). The child
+     gets a minimal environment (no broker / AI credentials) and is restarted with back-off if it exits. */
+  /* the real engine config is used only by the live mount (its v1 list is the real config/rss-feeds.json); tests that mount
+     with a temporary list never start a child unless they pass engineConfigFile themselves */
+  const liveMount = path.resolve(String(cfgFile || '')) === path.resolve(path.join(__dirname, '..', 'config', 'rss-feeds.json'));
+  const engineCfgFile = deps.engineConfigFile || (liveMount ? path.join(__dirname, '..', 'config', 'rss-engine.json') : null);
+  const engineDir = deps.engineDir || path.join(__dirname, '..', 'data', 'rss-feeds', 'engine');
+  const engCfg = (() => { if (!engineCfgFile) return {}; try { return JSON.parse(fs.readFileSync(engineCfgFile, 'utf8')); } catch (_) { return {}; } })();
+  const ENG = { enabled: !!engCfg.enabled && !deps.noEngine, child: null, starts: 0, lastExit: null, stopping: false, backoffMs: 5000 };
+  function startEngine() {
+    if (!ENG.enabled || ENG.stopping) return;
+    const env = {};
+    for (const k of ['PATH', 'Path', 'SystemRoot', 'SYSTEMROOT', 'windir', 'TEMP', 'TMP', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'HOME', 'NODE_EXTRA_CA_CERTS']) if (process.env[k]) env[k] = process.env[k];
+    env.RSS_ENGINE_OPTS = JSON.stringify({ newsDir, v1File: cfgFile, aliasesFile: deps.aliasesFile, engineDir });
+    const cp = require('child_process').fork(path.join(__dirname, 'engine.js'), [], { env, execArgv: ['--max-old-space-size=1024'], stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
+    ENG.child = cp; ENG.starts++; ENG.startedAt = new Date(now()).toISOString();
+    const pipe = (s) => s && s.on('data', (b) => { for (const l of String(b).split('\n')) if (l.trim()) log(`[rss-engine] ${l.slice(0, 300)}`); });
+    pipe(cp.stdout); pipe(cp.stderr);
+    cp.on('exit', (code, sig) => {
+      ENG.child = null; ENG.lastExit = { at: new Date(now()).toISOString(), code, sig };
+      if (ENG.stopping) return;
+      const wait = ENG.backoffMs; ENG.backoffMs = Math.min(5 * 60e3, ENG.backoffMs * 2);
+      log(`[rss-engine] exited (code ${code}, ${sig || 'no signal'}) — restart in ${Math.round(wait / 1000)} s`);
+      const h = setTimeout(startEngine, wait); if (h.unref) h.unref();
+    });
+    const rs = setTimeout(() => { if (ENG.child === cp) ENG.backoffMs = 5000; }, 10 * 60e3); if (rs.unref) rs.unref();   // ran 10 min → reset back-off
+  }
+  if (ENG.enabled) startEngine();
+
   let timer = null;
-  if (!deps.noTimer) { timer = setInterval(() => { tick(); }, 30e3); if (timer.unref) timer.unref(); }
+  if (!deps.noTimer && !ENG.enabled) { timer = setInterval(() => { tick(); }, 30e3); if (timer.unref) timer.unref(); }
 
   if (app) {
     const express = require('express');
@@ -236,6 +266,43 @@ function mountRss(app, deps = {}) {
     app.get('/api/rss/status', (_req, res) => res.json({ ok: true, infoOnly: true, feeds: feeds.filter((f) => !f.archived).length, enabled: feeds.filter((f) => f.enabled && !f.archived).length,
       byStatus: feeds.filter((f) => !f.archived).reduce((m, f) => { m[f.status] = (m[f.status] || 0) + 1; return m; }, {}), ...S }));
   }
-  return { tick, poll, verify, add, feeds: () => feeds, stop: () => timer && clearInterval(timer) };
+  if (app) mountEngineRoutes(app, { ENG, engineDir, now });
+  return { tick, poll, verify, add, feeds: () => feeds, engine: ENG,
+    stop: () => { if (timer) clearInterval(timer); ENG.stopping = true; if (ENG.child) ENG.child.kill(); } };
+}
+/* v2 engine routes: status (stats.json written by the child every 10 s), feed list by tier / folder, owner on/off
+   (writes feeds.json with ownerSet so a re-import keeps the choice; the child reloads it within 60 s), research doc. */
+function mountEngineRoutes(app, { ENG, engineDir, now }) {
+  const express = require('express');
+  const sw = require('../safe-write');
+  const feedsFile = path.join(engineDir, 'feeds.json');
+  const readFeeds = () => { try { return JSON.parse(fs.readFileSync(feedsFile, 'utf8')); } catch (_) { return []; } };
+  app.get('/api/rss/engine/status', (_req, res) => {
+    let s = null; try { s = JSON.parse(fs.readFileSync(path.join(engineDir, 'stats.json'), 'utf8')); } catch (_) { s = null; }
+    const age = s && s.at ? Math.round((now() - Date.parse(s.at)) / 1000) : null;
+    let rep = null; try { rep = JSON.parse(fs.readFileSync(path.join(engineDir, 'import-report.json'), 'utf8')); } catch (_) { rep = null; }
+    res.json({ ok: true, infoOnly: true, enabled: ENG.enabled, running: !!ENG.child, pid: ENG.child ? ENG.child.pid : null, starts: ENG.starts, startedAt: ENG.startedAt || null,
+      lastExit: ENG.lastExit, statsAgeSec: age, stale: age == null || age > 60, stats: s, import: rep });
+  });
+  app.get('/api/rss/engine/feeds', (req, res) => {
+    const q = String(req.query.q || '').toLowerCase(), tier = String(req.query.tier || ''), folder = String(req.query.folder || '');
+    let st = {}; try { st = JSON.parse(fs.readFileSync(path.join(engineDir, 'state.json'), 'utf8')); } catch (_) { st = {}; }
+    const all = readFeeds();
+    const rows = all.filter((f) => (!tier || f.tier === tier) && (!folder || f.category === folder) && (!q || `${f.name} ${f.url} ${f.category || ''} ${f.hintSym || ''}`.toLowerCase().includes(q)));
+    const folders = {}; for (const f of all) if (f.origin === 'opml-v3') { const x = folders[f.category] || (folders[f.category] = { feeds: 0, enabled: 0 }); x.feeds++; if (f.enabled) x.enabled++; }
+    res.json({ ok: true, total: all.length, count: rows.length, folders, rows: rows.slice(0, Math.min(500, Number(req.query.limit) || 200)).map((f) => ({ ...f, state: st[f.id] || null })) });
+  });
+  app.post('/api/rss/engine/enable', express.json(), (req, res) => {
+    const b = req.body || {}; if (typeof b.enabled !== 'boolean' || (!b.id && !b.folder)) return res.status(400).json({ ok: false, error: '{id | folder, enabled: true|false}' });
+    const all = readFeeds(); let n = 0;
+    for (const f of all) if ((b.id && f.id === b.id) || (b.folder && f.category === b.folder)) { f.enabled = b.enabled; f.ownerSet = true; n++; }
+    if (!n) return res.status(404).json({ ok: false, error: 'no such feed / folder' });
+    sw.writeFileAtomicSync(feedsFile, JSON.stringify(all));
+    res.json({ ok: true, changed: n, note: 'the engine reloads within 60 s' });
+  });
+  app.get('/api/rss/engine/research', (_req, res) => {
+    const f = path.join(__dirname, '..', 'docs', 'RSS-SCALE-RESEARCH-2026-11-26.md');
+    fs.readFile(f, 'utf8', (e, t) => (e ? res.status(404).json({ ok: false, error: 'research doc missing' }) : res.type('text/markdown; charset=utf-8').send(t)));
+  });
 }
 module.exports = mountRss;

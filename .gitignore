@@ -319,3 +319,7 @@ bt-data/nse-pr/
 bt-data/nse-fo-contract/
 bt-data/sec-bhav-full/
 bt-data/nse-daily-archives-manifest.json
+
+# RSS engine v2 state + owner import copies (26-11), data not code
+data/rss-feeds/
+data/rss/

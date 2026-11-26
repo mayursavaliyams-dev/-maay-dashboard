@@ -1,0 +1,9 @@
+{
+  "_doc": "rss-feeds/engine.js (owner 26-11-2026: Feeder-scale RSS, 5,000-15,000 feeds, no Feeder subscription). enabled true = the bot starts the engine as a separate child process at boot and the v1 30-s poller stays off. concurrency = feeds fetched at once (all hosts). hostRules: per-host {concurrency, gapMs}; news.google.com is 1 at a time, 5 s apart (the 26-11 audit saw 429 from Google). nightFactor: tiers T0-T2 poll this many times slower 23:30-07:30 IST. ROLLBACK: enabled false + restart = the v1 poller exactly as before. Research: docs/RSS-SCALE-RESEARCH-2026-11-26.md.",
+  "enabled": true,
+  "concurrency": 32,
+  "nightFactor": 2,
+  "hostRules": {
+    "news.google.com": { "concurrency": 1, "gapMs": 5000 }
+  }
+}

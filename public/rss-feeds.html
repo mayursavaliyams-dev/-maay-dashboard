@@ -49,6 +49,11 @@ button.btn:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid 
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:10px 12px;margin:10px 0}
 .okc{color:var(--up-text)}.noc{color:var(--down-text)}.mu{color:var(--muted)}
 label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
+.rs-doc{border-bottom:1px solid var(--line);padding:4px 0}
+.rs-doc summary{cursor:pointer;font-weight:600}
+.rs-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--font-ui,system-ui,sans-serif);margin:6px 0 4px;color:var(--text)}
+.rs-doc mark{background:var(--amber-line,#a77d1a);color:var(--text)}
+#rq{flex:1 1 300px;min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}
 @media(min-width:1920px){main{max-width:1700px}}
 @media(max-width:640px){
   main{padding:10px 12px 32px}
@@ -75,6 +80,10 @@ label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
   <div id="checks" class="panel" hidden></div>
   <div id="list" class="wrap"><div class="rs-empty">Loading…</div></div>
   <div id="detail" class="panel" hidden></div>
+  <h2>Engine v2 — Feeder-scale (5,000–15,000 feeds)</h2>
+  <div id="eng" class="panel"><div class="rs-empty">Loading…</div></div>
+  <h2>Research / માર્ગદર્શિકા — કેટલી લિંક, કેવી રીતે અપડેટ કરવી</h2>
+  <div class="panel"><div class="add"><input type="text" id="rq" placeholder="શોધો: Google, 304, tier, retire, 15000…" aria-label="Search the research" autocomplete="off"></div><div id="rdoc"><div class="rs-empty">Loading…</div></div></div>
 </main>
 <script src="/js/rss-feeds-view.js?v=20261124"></script>
 <script>
@@ -171,8 +180,22 @@ label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
     rd.readAsText(f);
     this.value = '';
   });
-  load();
-  setInterval(function () { if (document.visibilityState === 'visible') load(); }, 60000);
+  /* v2 engine health + searchable research doc (route first; the static copy works before the bot restarts) */
+  function loadEngine() {
+    return api('GET', '/api/rss/engine/status').then(function (r) { $('eng').innerHTML = V.engineSummary(r.status === 200 ? r.body : null); })
+      .catch(function (e) { $('eng').innerHTML = V.engineSummary(null); say('Engine status failed: ' + e.message, true); });
+  }
+  var DOC = null;
+  function showDoc() { $('rdoc').innerHTML = V.researchHtml(DOC, $('rq').value); }
+  function loadDoc() {
+    var get = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); };
+    return get('/api/rss/engine/research').catch(function () { return get('/docs/rss-scale-research.md'); })
+      .then(function (t) { DOC = V.researchSections(t); showDoc(); })
+      .catch(function (e) { DOC = []; $('rdoc').innerHTML = V.researchHtml(DOC, ''); say('Research document failed: ' + e.message, true); });
+  }
+  $('rq').addEventListener('input', function () { if (DOC) showDoc(); });
+  load(); loadEngine(); loadDoc();
+  setInterval(function () { if (document.visibilityState === 'visible') { load(); loadEngine(); } }, 60000);
 })();
 </script>
 <script src="/js/ui-kit.js?v=20261013f"></script>
