@@ -1,4 +1,9 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 20:4x IST - S1 runner (2nd entry): unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 still unanswered). No newer order. Dedicated tools worked; the test run (cd + git in PowerShell) was denied (no approval surface), not retried. No code change, no commit.
+> TESTS: pass 0 fail 0 (no code touched)
+> 2026-11-26 20:4x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending). No newer order. PowerShell denied at start (script-block rule, no approval surface), not retried; no tests/commit possible. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 19:3x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 still unanswered). No newer order. PowerShell denied at start (command-substitution rule, no approval surface), not retried; so no tests/commit possible. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -2444,3 +2449,19 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 20:1x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, health OK paper. Same blockers (optflow routes need closed-market restart, server.js holds another session uncommitted hunks, restart earlier denied; A32 OPTFLOW_RECORD no owner answer). No code touched, no commit.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 20:1x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX/owner answer, health OK paper. Observed: GET /api/optflow/buildup already answers (enabled:false, rows empty, day null) - route loaded; recorder stays off until A32 answer. Remaining blockers unchanged (A32; server.js foreign uncommitted hunks). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 20:2x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX/owner answer (A30/A31/A32 open), health OK paper. Same blockers (A32 OPTFLOW_RECORD no owner answer; server.js foreign uncommitted hunks). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 20:3x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new owner answer (A30/A31/A32 open), health OK paper. Rail-merge (hub.js + rail.js step 1, MAILBOX 20:2x S1→S2) is being edited right now by another session (hub.js/rail.js mtime 20:25, uncommitted) - not touched to avoid a collision. Same blockers otherwise. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 20:5x IST S1 runner: stop-new-work reached 20:49; no new ORDER/owner answer, same blockers (A30/A31/A32, foreign server.js hunks). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 21:05 IST (S1 loop): ORDER-20261126-1455 (option-flow) NOT started - only 19 min before hard stop 21:28; outbox REPORT-S1-20261126-2105.md written, no code, no commit. TESTS: pass 0 fail 0 (no files touched)
+
+PushGate 2026-11-26 21:02 IST (S1): STOP at step 1 - origin is github.com/mayursavaliyams-dev/-maay-dashboard, not github.com/ajaysavaliya8; current branch gate1-openai-audit (not main). No remote change, no snapshot, no tests, NO PUSH. Owner must confirm the correct remote.
