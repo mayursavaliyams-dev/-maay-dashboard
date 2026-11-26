@@ -315,3 +315,9 @@ bt-data/one-side-1m/
 
 # NSE F&O bhavcopy raw zips (from NSE-FNO-Data-bank, 2020-04..), data not code - 26-11
 bt-data/fo-bhav-raw/
+
+# NSE public daily archives (tools/nse-daily-archives.js, 26-11) - data, not code
+bt-data/nse-pr/
+bt-data/nse-fo-contract/
+bt-data/sec-bhav-full/
+bt-data/nse-daily-archives-manifest.json
