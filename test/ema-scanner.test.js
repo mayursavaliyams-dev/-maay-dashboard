@@ -460,11 +460,6 @@ console.log('\nrollback');
     'stock-paper-alerts.js': 1, 'stock-paper-engine.js': 1,
     // Held scanner status/summary only; the readiness report never starts it.
     'bot-readiness.js': 5,
-    // Existing Ami detachment regression only checks that the scanner HTTP route survives.
-    [path.join('test', 'ami-integration-detach.test.js')]: 1,
-    // Existing optional exporter: held routes/metadata + candle utilities/cache paths only.
-    // These entries register dependencies, not exporter activation or subscriptions.
-    'ami-export.js': 8, [path.join('tools', 'ami-backfill.js')]: 1,
     /* S3 backtest tools read the scanner's indicators module by path (read-only, never registers) */
     [path.join('tools', 'bt-ema-st-12y.js')]: 3, [path.join('tools', 'bt-ema-vix-split.js')]: 1,
     /* perf-debt tool (2026-10-15): converts unvalidated reads to safe-write in named runtime files; the PLAN strings name ema-scanner/ modules — tooling only, never registers */

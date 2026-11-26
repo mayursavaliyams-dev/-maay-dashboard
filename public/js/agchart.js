@@ -2,7 +2,7 @@
  *
  * WHY THIS FILE EXISTS
  * The chart had been written inline in stock.html. Copying those ~200 lines
- * into ami-signals.html and option-chains.html would have meant three copies of
+ * into option-chains.html would have meant two copies of
  * the aggregation rules and three places for them to drift apart — and the
  * rules are the part that has to stay honest. One module, one set of rules.
  *
@@ -12,7 +12,7 @@
  *
  * THE ONE THING IT WILL NOT DO
  * Candles come from /api/stock/candles at whatever resolution the source holds:
- * 5-minute from AmiBroker's export, or daily from the fallback. Higher
+ * daily (the only source since AmiBroker was removed, 26-11-2026). Higher
  * timeframes are built by exact roll-up — first open, highest high, lowest low,
  * last close, summed volume.
  *

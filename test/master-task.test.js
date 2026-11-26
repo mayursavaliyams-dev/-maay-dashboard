@@ -14,18 +14,18 @@ ok(MT.TASKS.every((t) => MT.GROUPS.some(([g]) => g === t.group) && ['bot', 'owne
 const pub = path.join(__dirname, '..', 'public');
 const missing = MT.TASKS.filter((t) => t.page && !fs.existsSync(path.join(pub, t.page.split('?')[0])));
 ok(!missing.length, `every page link points at a page that exists${missing.length ? ': ' + missing.map((t) => t.page).join(', ') : ''}`);
-M.set('afl-v4', { done: true, note: 'put on the 5-min chart' });
-const t = M.view().tasks.find((x) => x.id === 'afl-v4');
+M.set('news-0600', { done: true, note: 'put on the 5-min chart' });
+const t = M.view().tasks.find((x) => x.id === 'news-0600');
 ok(t.done && t.doneAt === '2026-10-05' && t.note === 'put on the 5-min chart', 'a tick is saved with its day and a note');
-M.set('afl-v4', { done: false });
-ok(!M.view().tasks.find((x) => x.id === 'afl-v4').done, 'and can be taken back');
+M.set('news-0600', { done: false });
+ok(!M.view().tasks.find((x) => x.id === 'news-0600').done, 'and can be taken back');
 let threw = false; try { M.set('nope', { done: true }); } catch (_) { threw = true; }
 ok(threw, 'an unknown task id is refused');
 /* the route: only this PC / the same Wi-Fi may tick */
 const routes = {}; const app = { get: (p, f) => { routes['GET ' + p] = f; }, post: (p, f) => { routes['POST ' + p] = f; } };
 MT(app, { dir, isLocalNet: (req) => req.local });
 let out = null, code = 200; const res = { json: (x) => { out = x; return res; }, status: (c) => { code = c; return res; } };
-routes['POST /api/master-task/set']({ local: false, body: { id: 'afl-v4', done: true } }, res);
+routes['POST /api/master-task/set']({ local: false, body: { id: 'news-0600', done: true } }, res);
 ok(code === 403 && out.ok === false, 'a tick from outside the home network is refused (403)');
 const src = fs.readFileSync(path.join(__dirname, '..', 'master-task.js'), 'utf8');
 ok(!/placeOrder|\/orders/i.test(src), 'no order code');

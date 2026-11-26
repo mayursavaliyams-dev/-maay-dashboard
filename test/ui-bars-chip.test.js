@@ -77,7 +77,7 @@ ok(BC.pick([null, { ok: false }, FIX.optAtLow]) === FIX.optAtLow && BC.pick([nul
 /* docs/198 §60 table (S1 T78) → the public/ files that read each route (grep 2026-10-13). */
 const ROUTES = {
   '/api/opt-at-low': ['capture.html'],
-  '/api/hl-alerts': ['ami-heatmap.html', 'dashboard.html'],
+  '/api/hl-alerts': ['dashboard.html'],
   '/api/early-signals': [],
   '/api/strike-chart': ['strike-history.html'],
   '/api/multiconfirm/': ['dashboard.html'],

@@ -155,7 +155,6 @@
     h+='<div class="note">દિશા '+f(v.direction,2)+' = OI 5m '+f(d.oiFlow5m,2)+' · OI દિવસ '+f(d.oiDay,2)+' · spot 5m '+pct(d.spotMove5mPct)+' · PCR '+f(v.pcrOI,2)+' · ΔOI PCR '+f(v.pcrChgOI,2)+'</div>';
     var wl=v.walls||{};
     h+='<div class="note">OI દીવાલ: ઉપર call '+(wl.call?wl.call.strike+' ('+big(wl.call.oi)+')':'—')+' · નીચે put '+(wl.put?wl.put.strike+' ('+big(wl.put.oi)+')':'—')+'</div>';
-    if(v.ami) h+='<div class="note '+(v.ami.usable?'':'warn')+'">AmiBroker: '+(v.ami.usable?('દિશા '+f(v.ami.bias,2)+' ('+(v.ami.bias>0?'BUY':v.ami.bias<0?'SELL':'—')+')'):('વપરાયો નથી — '+esc(v.ami.reason||'')))+'</div>';
     if(v.isExpiryToday) h+='<div class="note">સમયનું વજન '+f(v.timeWeight,2)+(v.timeWeight>=1?' · blast સમય':'')+'</div>';
     if(v.warming) h+='<div class="note warn">શરૂઆત: '+f(v.historyMin,1)+' મિનિટનો જ data છે. 2 મિનિટ પછી પૂરો score મળશે.</div>';
     var es=(st.entryState||{})[name]; if(es) h+='<div class="note">Paper engine: '+esc(es)+'</div>';

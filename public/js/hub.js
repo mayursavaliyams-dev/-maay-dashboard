@@ -19,8 +19,7 @@
     $('hubNote').innerHTML = 'Unknown hub "' + esc(id) + '". Hubs: ' + D.hubs.map(function (x) { return '<a href="' + esc(x.h) + '">' + esc(x.t) + '</a>'; }).join(' · ');
     return;
   }
-  var amiOn = document.documentElement.getAttribute('data-ami-enabled') === 'true';
-  var members = D.pages.filter(function (p) { return p.hub === id && (id === 'old' || amiOn || !/^\/ami(?:-|\.)/.test(p.h)); });
+  var members = D.pages.filter(function (p) { return p.hub === id; });
   document.title = hub.t + ' | Antigravity Pro';
   $('hubTitle').innerHTML = '<i>' + hub.i + '</i>' + esc(hub.t);
 

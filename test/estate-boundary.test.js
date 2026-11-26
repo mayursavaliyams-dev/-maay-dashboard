@@ -261,16 +261,9 @@ console.log('\n7 · the scanner is not fooled by the real file it must read');
    ═══════════════════════════════════════════════════════════════════════════ */
 console.log('\n8 · python deployables');
 {
-  /* app.py REGISTERED 2026-10-10 (PROGRESS-S1), the way this list asks a new one to
-     be: by name, with what it can do. It arrived in fa2b1d0d — a FastAPI "Signal
-     Dashboard" (uvicorn app:app, 127.0.0.1:8787) that reads AmiBroker's export
-     folder and serves it. The census finds no order call and no arming variable in
-     it, and that is asserted below, so the day it grows either one this fails again.
-     Owner to confirm it is meant to exist (PROGRESS-S1.md). */
   const EXPECTED_PY = [
     'antigravity-py/app/config.py',
     'antigravity-py/app/main.py',
-    'app.py',
     'deploy/fastapi_logging_snippet.py',
     'options_algo_api.py',
     'options_algo_dashboard.py',
@@ -279,9 +272,6 @@ console.log('\n8 · python deployables');
   ok(py.length === EXPECTED_PY.length,
     `exactly ${EXPECTED_PY.length} python deployables/support modules (found ${py.length}: ${py.join(', ')})`);
   for (const e of EXPECTED_PY) ok(py.includes(e), `${e} is registered`);
-  const sig = C.python.find(p => p.file === 'app.py');
-  ok(sig && sig.orderCapability === 'none' && sig.arming.length === 0,
-    'app.py (AmiBroker signal dashboard) has NO order path and reads NO arming flag — registered as read-only');
 
   const api = C.python.find(p => p.file === 'options_algo_api.py');
   ok(api && api.orderCapability === 'IMPLEMENTED',
@@ -387,7 +377,6 @@ console.log('\n11 · two keys for every live path');
   /* Every deployable's two keys are DISTINCT variables, read from real source. */
   const PAIRS = [
     ['antigravity-stock-bot', 'STOCK_TRADE_MODE', 'STOCK_ALLOW_LIVE', 'stock/arming.js'],
-    ['amibroker bridge', 'AMIBROKER_AUTO_TRADE', 'AMIBROKER_ALLOW_LIVE', 'amibroker-bridge.js'],
   ];
   for (const [who, k1, k2, file] of PAIRS) {
     ok(k1 !== k2, `${who}: key 1 (${k1}) and key 2 (${k2}) are different variables`);

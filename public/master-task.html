@@ -48,9 +48,6 @@
   const ist = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const hm = (iso) => iso ? new Date(Date.parse(iso) + 5.5 * 3600e3).toISOString().slice(11, 16) : '—';
   const get = async (u) => { const r = await fetch(u, { cache: 'no-store' }); return r.json(); };
-  let amiEnabled = false;
-  const amiReady = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', {cache:'no-store'})
-    .then(r => r.ok ? r.json() : null).then(s => !!(s && s.ok === true && s.enabled === true)).catch(() => false));
   /* each check → { s: 'OK' | 'NO' | 'WAIT', t: text } — WAIT = not due yet / market shut */
   const CHECKS = {
     async newsReport() {
@@ -93,12 +90,6 @@
       const j = await get('/api/expiry-roll');
       return { s: j.expiry && j.expiry > '2026-10-27' ? 'OK' : 'WAIT', t: `list expiry ${esc(j.expiry || '—')} · ${j.sessionsLeft == null ? '?' : j.sessionsLeft} session(s) left${j.lastError ? ' · ' + esc(j.lastError) : ''}` };
     },
-    async amiV4() {
-      if (!amiEnabled) return { s: 'SKIP', t: 'AmiBroker temporarily excluded by owner' };
-      const s = await get('/api/ami-feed/status');
-      if (!s.writtenAt) return { s: 'NO', t: 'signals.json not found' };
-      return { s: s.v4 && s.writing ? 'OK' : s.v4 ? 'WAIT' : 'NO', t: `last write ${s.ageMin} min ago · build ${esc(String(s.build || '?').slice(0, 24))}${s.v4 ? '' : ' (old v3)'}` };
-    },
   };
   let V = null;
   /* Telegram removed (owner 2026-09-14, re-confirmed 2026-10-12). The task list comes from master-task.js (S1)
@@ -107,7 +98,7 @@
   const GONE = /tele\s?gram/i;
   const scrub = (x) => x == null ? x : String(x).replace(/,?\s*tele\s?gram[^,;)]*[;,]?\s*/ig, '').trim();
   const keepTask = (t) => !(t.check && !CHECKS[t.check]) && !(!t.done && GONE.test(String(t.title || '')));
-  const cleanTasks = (list) => (list || []).filter(keepTask).map((t) => ({ ...t, title: scrub(t.title), how: !amiEnabled && t.check === 'amiV4' ? 'AmiBroker temporarily excluded by owner; no action needed.' : scrub(t.how), note: scrub(t.note), excluded: !amiEnabled && t.check === 'amiV4', page: !amiEnabled && t.check === 'amiV4' ? null : t.page }));
+  const cleanTasks = (list) => (list || []).filter(keepTask).map((t) => ({ ...t, title: scrub(t.title), how: scrub(t.how), note: scrub(t.note) }));
   const dueCls = (t) => { if (!t.due || t.done) return ''; const d = ist(); return t.due < d ? 'late' : t.due === d ? 'soon' : ''; };
   function draw() {
     const open = V.tasks.filter((t) => !t.done && !t.excluded), d = ist();
@@ -137,7 +128,6 @@
     }
   }
   async function load() {
-    amiEnabled = (await amiReady) === true;
     try { V = await get('/api/master-task'); } catch (_) { $('cards').innerHTML = '<div class="card hot"><span>bot not reachable</span></div>'; return; }
     if (!V.ok) { $('cards').innerHTML = `<div class="card hot"><span>${esc(V.error)}</span></div>`; return; }
     V.tasks = cleanTasks(V.tasks);

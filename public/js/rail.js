@@ -107,8 +107,6 @@
     { h: '/pop.html',              i: '🎲', t: 'PoP Seller',     k: 'options', hub: 'tools' },
     { h: '/payoff.html',           i: '📐', t: 'Payoff',         k: 'options', hub: 'tools' },
     { h: '/heatmap.html',          i: '🗺️', t: 'Index Option Chain', k: 'options', s: 'Nifty · BankNifty', hub: 'chain' },
-    { h: '/ami-signals.html',      i: '📶', t: 'AMI Signals',    k: 'old', s: 'Live', hub: 'old' },
-    { h: '/ami-feed.html',         i: '🤝', t: 'AMI × Bot',      k: 'old', s: 'Agree score', hub: 'old' },
     { h: '/fno-2x.html',           i: '📈', t: 'F&O 2X Scanner', k: 'options', hub: 'scanners' },
     { h: '/two-side.html',         i: '⚖️', t: 'Two-Side Buy', k: 'options', hub: 'scanners' },
     { h: '/option-watchlist.html', i: '👁', t: 'My Contracts',   k: 'options', s: 'Hand-picked', hub: 'tables' },
@@ -176,15 +174,12 @@
        deleted: the owner can still reach every one, they are simply out of the
        main list so two pages doing the same job are not mistaken for two answers.
          Connections     → Data Panel (feeds, broker speed, sources)
-         Signal / AMI Heatmap → AMI Signals + AMI × Bot
          Chart / 4 Charts / Free Chart → Any Chart
          4 Engines       → ORB · EMA-X · BTST and the scanners
          Command / Command Pro → Command (dashboard.html)
        RETIRED 2026-10-11 (owner's decision, OLD-PAGES.md): the six entries labelled
        "(retired)" now open a red banner and run no script — no fetch, no timer. */
     { h: '/health-dashboard.html', i: '🩺', t: 'Connections (retired)',   k: 'old', hub: 'old' },
-    { h: '/signal-heatmap.html',   i: '🔥', t: 'Signal Heatmap (old)', k: 'old', hub: 'old' },
-    { h: '/ami-heatmap.html',      i: '🧭', t: 'AMI Heatmap (old)',   k: 'old', hub: 'old' },
     { h: '/chart.html',            i: '📈', t: 'Chart (retired)',         k: 'old', hub: 'old' },
     { h: '/charts4.html',          i: '▦',  t: '4 Charts (retired)',      k: 'old', hub: 'old' },
     { h: '/freechart.html',        i: '🌐', t: 'Free Chart (old)',    k: 'old', s: 'FX', hub: 'old' },
@@ -213,7 +208,7 @@
     { id: 'evidence', i: '🏆', t: 'Evidence',          k: 'research', s: 'Strategy · best of best · backtests' },
     { id: 'data',     i: '🗄️', t: 'Data',              k: 'data',     s: 'Lake · backfill · index diagram' },
     { id: 'help',     i: '📖', t: 'Help',              k: 'learn',    s: 'Manual · glossary · what is inside' },
-    { id: 'old',      i: '🗃', t: 'Old pages',         k: 'old',      s: 'Retired / superseded · AMI (off)' }
+    { id: 'old',      i: '🗃', t: 'Old pages',         k: 'old',      s: 'Retired / superseded' }
   ];
   HUBS.forEach(function (x) { x.h = '/hub.html?h=' + x.id; });
   /* hub.js reads the same lists — one source of truth */
@@ -362,22 +357,7 @@
 
   var tabKeys = TABS.map(function (x) { return x.k; });
   function tabOf(p) { return tabKeys.indexOf(p.k) >= 0 ? p.k : 'live'; }
-  // AmiBroker is hidden until the server explicitly enables the integration.
-  var amiEnabled = false;
-  function isAmiPage(p) { return /^\/ami(?:-|\.)/.test(p.h); }
-  function pagesIn(k) { return PAGES.filter(function (p) { return tabOf(p) === k && (amiEnabled || !isAmiPage(p)); }); }
-  function loadAmiIntegration() {
-    if (document.documentElement.hasAttribute('data-retired')) return;
-    var ready = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (s) { return !!(s && s.ok === true && s.enabled === true); })
-      .catch(function (e) { agCatch('rail.amibroker-status', e, 'AmiBroker stays hidden when integration status is unavailable'); return false; }));
-    ready.then(function (enabled) {
-      amiEnabled = enabled === true;
-      document.documentElement.setAttribute('data-ami-enabled', String(amiEnabled));
-      paint();
-    });
-  }
+  function pagesIn(k) { return PAGES.filter(function (p) { return tabOf(p) === k; }); }
 
   /* ★ pins (owner's favourites, top of the rail) and the search box. Storage can fail (private window): the rail
      still works, pins simply do not persist. */
@@ -385,7 +365,7 @@
   try { pins = JSON.parse(localStorage.getItem('ag-rail-pins') || '[]') || []; } catch (e) { pins = []; storageOk = false; }
   var query = '';
   function savePins() { if (!storageOk) return; try { localStorage.setItem('ag-rail-pins', JSON.stringify(pins)); } catch (e) { storageOk = false; } }
-  function visible(p) { return amiEnabled || !isAmiPage(p) || p.k === 'old'; }
+  function visible(p) { return !!p; }   // every listed page is shown (the AmiBroker gate was removed with the integration, 26-11-2026)
   function membersOf(id) { return PAGES.filter(function (p) { return p.hub === id && visible(p); }); }
   function hubOfHere() {
     if (location.pathname === '/hub.html') { var m = /[?&]h=([a-z0-9-]+)/.exec(location.search); return m ? m[1] : null; }
@@ -571,7 +551,6 @@
     } catch (e) { storageOk = false; }        // no persistence available — rail still works
     injectCss();
     build();
-    loadAmiIntegration();
     window.addEventListener('resize', applyOffset);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { closePhoneRail(); return; }

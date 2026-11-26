@@ -1190,16 +1190,11 @@ module.exports = function mountOrbScanner(app, deps) {
       /* 2026-10-03: Big Multiplier study — how often a stock option made +400 % / +2500 % (NSE bhavcopy), read only */
       try { require('./bt-big-multiplier').mount(app); }
       catch (e) { console.error('[orb-scanner] big-multiplier mount failed:', e.message); }
-      /* 2026-10-03: AmiBroker signals into the bot — beside the bot's own EMA state, 1–10 score, CALL/PUT/WAIT,
-         page alert at 8+ (Telegram removed by owner). Read only, alert only. Mounted before the Data Panel, which reports its freshness. */
-      let AF = null;
-      try { if (require('./ami-integration').enabled) AF = require('./ami-feed')(app, { EX, notify, noTimer: deps.noTimer }); }
-      catch (e) { console.error('[orb-scanner] ami-feed mount failed:', e.message); }
       /* 2026-10-03: Blast Watch — the 2940 contracts minute by minute: premium ×2 in 15 min scored 1–10, page alert at 7+ (Telegram removed by owner)
          and at 3x / 5x of the day's first price; every minute recorded to learn the hour of the big moves. Alert only. */
       try { require('./blast-watch')(app, { EX, notify, dir: path.join(dir, '..', 'blast-watch'), noTimer: deps.noTimer }); }
       catch (e) { console.error('[orb-scanner] blast-watch mount failed:', e.message); }
-      try { DP = require('./data-panel')(app, { EX, dir: path.join(dir, '..', 'data-panel'), originStatus: () => (OFX ? OFX.status() : []), ami: AF ? () => AF.status() : null, noTimer: deps.noTimer }); }
+      try { DP = require('./data-panel')(app, { EX, dir: path.join(dir, '..', 'data-panel'), originStatus: () => (OFX ? OFX.status() : []), noTimer: deps.noTimer }); }
       catch (e) { console.error('[orb-scanner] data-panel mount failed:', e.message); }
       /* 2026-10-02: one NSE holiday list for the pages (/api/market-calendar, config/market-holidays.json) */
       try { require('./market-calendar').mount(app); } catch (e) { console.error('[orb-scanner] market-calendar mount failed:', e.message); }

@@ -29,7 +29,7 @@ const BATCH = 25;
 
 const TIER_NAME = { 1: 'order path', 2: 'risk engine', 3: 'alerts', 4: 'data writers', 5: 'everything else' };
 const FILE_TIER = [
-  [1, /^(place-guarded|live-connector|live-supervisor|live-supervisor-wiring|live-permission|stop-loss|execution-engine|execution-config|limit-order-engine|order-breaker|flatten|broker-connector|connector-select|dhan-connector|upstox-connector|amibroker-bridge|afternoon-engine)\.js$/],
+  [1, /^(place-guarded|live-connector|live-supervisor|live-supervisor-wiring|live-permission|stop-loss|execution-engine|execution-config|limit-order-engine|order-breaker|flatten|broker-connector|connector-select|dhan-connector|upstox-connector|afternoon-engine)\.js$/],
   [2, /^(risk-[a-z-]+|margin-[a-z-]+|capital[a-z-]*|positions-book|event-risk-filter)\.js$/],
   [3, /^(alerts|alerts-engine|alerts-engine\.mount|alerts-prob|public\/js\/(gb2-alert|notify))\.js$/],
   [4, /^(safe-write|opt-candles-archive|iv-snapshot|[a-z-]*ledger|forward-test-logger|option-warehouse|warehouse-[a-z]+|[a-z-]*-store|blast-watch|daily-candles|upstox-candles|dhan-history|[a-z-]+\/candles)\.js$/],

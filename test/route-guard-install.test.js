@@ -82,10 +82,9 @@ console.log('\n§2 — the allowlist is the MEASURED one, and every entry is arg
    plus a scan of every page and shared script for fetch(..., method:'POST').
    Both, because the browser misses click-only calls and the scan misses computed
    URLs. Result on 2026-08-10: the whole UI calls seven mutating routes. */
+/* 26-11-2026: the three /api/amibroker/* senders were removed with the AmiBroker integration — the
+   unauthenticated surface SHRANK by three routes (owner decision). */
 const EXPECTED_ALLOWLIST = [
-  '/api/amibroker/order',
-  '/api/amibroker/signal',
-  '/api/amibroker/webhook',
   '/api/auth/login',
   '/api/auth/logout',
   '/api/engine/halt-all',
@@ -138,15 +137,7 @@ t('nothing that ARMS anything is exempt', () => {
 t('the external senders that ARE exempt really do authenticate themselves', () => {
   /* Asserted at the PROVIDER, not from the allowlist's own claim. A reason that
      says "it authenticates itself" is a sentence; this checks the code. */
-  const bridge = fs.readFileSync(path.join(ROOT, 'amibroker-bridge.js'), 'utf8');
-  const routes = [...bridge.matchAll(/app\.post\('(\/api\/amibroker\/[^']+)'/g)].map((m) => m[1]);
-  assert.ok(routes.length >= 3, `expected the bridge to register 3 routes, found ${routes.length}`);
-  for (const r of routes) {
-    const i = bridge.indexOf(`'${r}'`);
-    const body = bridge.slice(i, i + 600);
-    assert.ok(/self\.authenticate\(req\)/.test(body),
-      `${r} is allowlisted on the grounds that it authenticates itself, and it does not`);
-  }
+  /* the AmiBroker bridge routes were removed 26-11-2026; the TradingView receiver is the only external sender left */
   assert.ok(/Rejected — bad key/.test(SRC),
     'the TradingView receiver is allowlisted on the grounds that it checks its own key');
 });

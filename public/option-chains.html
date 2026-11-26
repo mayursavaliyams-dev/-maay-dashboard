@@ -569,7 +569,7 @@
       /* The stock name is a way out of this page, not just a label. Until
          2026-09-18 this table linked to nothing at all: you could see that
          ITC's chain had moved and had no route to the signals on it. */
-      case 'symbol': return `<td class="l sym"><a class="xlink" href="${document.documentElement.getAttribute('data-ami-enabled') === 'true' ? '/ami-signals.html?underlying=' : '/stock.html?q='}${encodeURIComponent(r.symbol)}" title="${document.documentElement.getAttribute('data-ami-enabled') === 'true' ? 'AmiBroker signals on ' : 'Stock view: '}${esc(r.symbol)}">${esc(r.symbol)}</a>${r.ban ? '<span class="tag ban">BAN</span>' : ''}${r.meeting ? `<span class="tag mt" title="${esc(r.meeting.kind || '')}">BM ${esc(String(r.meeting.date).slice(5))}</span>` : ''}</td>`;
+      case 'symbol': return `<td class="l sym"><a class="xlink" href="/stock.html?q=${encodeURIComponent(r.symbol)}" title="Stock view: ${esc(r.symbol)}">${esc(r.symbol)}</a>${r.ban ? '<span class="tag ban">BAN</span>' : ''}${r.meeting ? `<span class="tag mt" title="${esc(r.meeting.kind || '')}">BM ${esc(String(r.meeting.date).slice(5))}</span>` : ''}</td>`;
       case 'spot': case 'atmStrike': case 'ce': case 'pe': case 'straddlePct': case 'atmIv': case 'pcrOi': case 'ceSpreadPct': return `<td>${dash(r[k])}</td>`;
       case 'dte': return `<td>${dash(r.dte, 0)}</td>`;
       case 'openCe': return `<td class="${isBig(so.ce) ? 'big' : ''}"${why}>${sgn(so.ce)}${mark}</td>`;

@@ -43,10 +43,6 @@ ok(s.slowest === 'Dhan feed' && s.feeds.length === 2 && s.lanes.quote.calls === 
 /* closed market: no "down" alarms */
 const Q = DP(null, { dir: fs.mkdtempSync(path.join(os.tmpdir(), 'dp2-')), now: () => clock, noTimer: true, dhanFeed: mkFeed({ live: false, wanted: 0, withData: 0 }, new Map()), upstoxFeed: null, fivepaisa: null, lanes: () => ({}), isMarket: () => false });
 Q.tick(); ok(!Q.view().issues.some((i) => i.sev === 'high' || i.sev === 'mid'), 'market closed: an idle feed is not an alarm');
-/* 03-10: AmiBroker's signal file — stale in market hours is flagged with its rule */
-const A1 = DP(null, { dir: fs.mkdtempSync(path.join(os.tmpdir(), 'dp3-')), now: () => clock, noTimer: true, dhanFeed: null, upstoxFeed: null, fivepaisa: null, lanes: () => ({}), isMarket: () => true, ami: () => ({ writing: false, writtenAt: '2026-09-18T08:04:00Z', ageMin: 21000, build: 'v3', v4: false, amiError: null }) });
-A1.tick(); const ai = A1.view().issues.filter((i) => /AmiBroker/.test(i.source));
-ok(ai.some((i) => i.sev === 'mid' && i.rule && /21000 min/.test(i.what)) && ai.some((i) => /old engine/.test(i.what)), 'AmiBroker not writing in market hours → flagged, old v3 output noted');
 const src = fs.readFileSync(path.join(__dirname, '..', 'data-panel.js'), 'utf8');
 ok(!/placeOrder|\/orders/i.test(src), 'no order code (read only)');
 console.log(`\n${n} assertions passed`);

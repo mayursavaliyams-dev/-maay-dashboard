@@ -55,7 +55,6 @@ const RULES = {
   rest: 'more than 10% of the 2940 prices had to be asked over REST (feeds missing them)',
   polls: '2940 scanner: fewer than 6 price rounds a minute',
   auth: 'login / token refused by the feed',
-  ami: 'AmiBroker signals.json older than 20 min during market hours',
 };
 
 module.exports = function mountDataPanel(app, deps = {}) {
@@ -85,8 +84,7 @@ module.exports = function mountDataPanel(app, deps = {}) {
     const ex = EX && EX.S ? { day: EX.S.day, items: EX.S.items ? EX.S.items.size : 0, priced: EX.S.items ? [...EX.S.items.values()].filter((x) => x.ltp !== null).length : 0,
       polls: EX.S.polls || 0, fromFeeds: EX.S.fromFeeds || 0, restAsked: EX.S.restAsked || 0, restSkipped: EX.S.restSkipped || 0, restError: EX.S.restError || null, lastPollAt: EX.S.lastPollAt || null, bySrc: { ...(EX.S.bySrc || {}) } } : null;
     const candleCache = deps.candleCache ? deps.candleCache() : (() => { try { return require('./candle-day-cache').shared().stats(); } catch (_) { return null; } })();
-    const ami = deps.ami ? (() => { try { return deps.ami(); } catch (_) { return null; } })() : null;
-    return { t, hm: hm(t), market, feeds: [feed('Dhan feed', D), feed('Upstox feed', U)], fivepaisa: F, lanes, ex, origin: origin(), candleCache, ami };
+    return { t, hm: hm(t), market, feeds: [feed('Dhan feed', D), feed('Upstox feed', U)], fivepaisa: F, lanes, ex, origin: origin(), candleCache };
   }
 
   /* per-minute deltas from two snapshots */
@@ -120,12 +118,6 @@ module.exports = function mountDataPanel(app, deps = {}) {
     if (s.ex && s.market && d && d.ex) {
       if (d.ex.restShare != null && d.ex.restShare > 10) add('mid', '2940 scanner', `${d.ex.restShare}% of prices came over REST in the last minute`, RULES.rest, 'feeds are missing contracts — see feed coverage above');
       if (d.ex.pollsPerMin != null && d.ex.pollsPerMin < 6) add('mid', '2940 scanner', `${d.ex.pollsPerMin} price rounds a minute`, RULES.polls, 'the loop is slow — usually REST waiting; fix the feed coverage first');
-    }
-    /* 03-10-2026: AmiBroker's signal file (ami-feed.js) — the bot cannot see AmiBroker's signals if it stops writing */
-    if (s.ami) {
-      if (s.market && !s.ami.writing) add('mid', 'AmiBroker · signals.json', s.ami.writtenAt ? `last written ${s.ami.ageMin} min ago (${s.ami.build || 'build ?'})` : 'file not found', RULES.ami, 'open AmiBroker and keep LIVE_DASHBOARD.afl (v4) on a chart — it rewrites the file on every new bar');
-      if (s.ami.amiError) add('mid', 'AmiBroker · signals.json', String(s.ami.amiError).slice(0, 160), null, 'AmiBroker says why it wrote no signals — see the message');
-      else if (s.ami.writtenAt && !s.ami.v4) add('low', 'AmiBroker · signals.json', `old engine output (${String(s.ami.build || '').slice(0, 40)})`, null, 'run LIVE_DASHBOARD.afl v4 once; v3 rows carried the chart symbol\'s prices');
     }
     if (s.fivepaisa && !s.fivepaisa.enabled) add('info', '5paisa feed', 'third backup feed is off (keys not in .env)', null, 'optional: add the 5paisa keys to .env yourself for a third live feed');
     for (const o of s.origin || []) if (o.ok === false) add('low', `News · ${o.name}`, String(o.error || 'refused'), null, 'the site refused or timed out; the next read retries');
