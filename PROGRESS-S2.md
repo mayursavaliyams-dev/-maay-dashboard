@@ -1388,3 +1388,9 @@ TESTS: pass 2 fail 0 (test/ui-shell.test.js, test/ui-tokens.test.js)
 
 2026-11-27 00:4x (S2 runner, unattended, 52nd): no new inbox/MAILBOX/APPROVALS for S2. Traced the one 404 left from the 51st run's hub shots: GET of every hub.html resource (tokens.css, app.css, rail.js, ui-kit.js, hub.js) = 200; only the browser's automatic /favicon.ico = 404 (first shot only, then cached). Fix: added `<link rel="icon" href="data:,">` to public/hub.html (same pattern 21 pages already use). Static, no restart. rail.js/hub.js untouched. T291/T297 need market hours (27-11 after 09:30); T147 blocked; A30/A32 wait owner. 0 Dhan, no push.
 TESTS: pass 2 fail 0 (test/ui-shell.test.js, test/ui-tokens.test.js; ℹ tests 2, ℹ pass 2, ℹ fail 0)
+
+2026-11-27 00:4x (S2 runner, unattended, 53rd): no new inbox/MAILBOX/APPROVALS for S2 (newest ORDER-20261126-1455, S2 done; last MAILBOX line is the S2 hub.html note; A29-A32 unanswered). T291/T297 need market hours (27-11 after 09:30); T147 blocked; A30/A32 wait owner; rail.js untouched. Market closed, no latency check. Harness blocked compound shell commands this run (single-command reads only; `git add` also denied, so this entry is left uncommitted for the next run). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-27 00:5x (S2 runner, unattended, 54th): no new inbox/MAILBOX/APPROVALS for S2 (newest ORDER-20261126-1455, S2 done; last MAILBOX line is the S2 hub.html note). MASTER-PROMPT S2 part (STEP 2B LIVE EDGE) already done in earlier runs. T291/T297 need market hours (27-11 after 09:30); T147 blocked; A30/A32 wait owner; rail.js untouched. Market closed, no latency check. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
