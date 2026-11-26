@@ -2292,3 +2292,31 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 07:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
+
+## Morning note 2026-11-26 (07:30 IST, S1 unattended)
+- Bot: UP (boot 1795615233456, uptime ~12 h, /healthz ok, paper, autoTrading sensex on / nifty off). Tick age 2 s; barLagSec value is meaningless pre-open (not read as a fault).
+- Dhan token: valid, 8.16 h left, expires 26-11 15:40 IST (INSIDE market hours; fingerprint matches served token).
+- WS subscriptions: 876/5000 (17.5 %), dryRun false, kill switch off, missing 0 at last resync; 1 stat error "positions read timeout" (old).
+- Trading day: Thu 26-11, not a known holiday (24-11 was the holiday) -> trading day.
+- Overnight S2/S3 MAILBOX items: none since 25-11 22:4x nightly plan (last S2/S3 items 25-11 16:5x/17:0x: scoreboard UI done db26b1a7c; E17-E21 gated >= 15:45, numpy missing).
+- Owner answers waiting: none new. Open: A25, A28, A30 (OPML), A31 (numpy). IDEAS.md empty.
+- Today's S1 plan (market-hours-safe first):
+  1. T293 P0 - 08:30 token check; confirm renewal/mint before 14:40, else P3 alert + MAILBOX note.
+  2. T287 - first live-day checks (subscriptions count <= 4,500, missingRequired 0, early915/oneside lanes) read-only GETs.
+  3. T294 - WS gate B FAIL analysis, after 15:30, Gujarati note (WS switch decision stays with owner).
+  4. T295 - Dhan bot share top callers per lane, after 15:30; propose cuts toward < 35,000, no budget raise.
+  5. T296 / nightly plan - after 15:30; no restart during market hours unless P0.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 07:4x IST S1 runner: no new ORDER (newest 1640), no new MAILBOX request, health OK paper. Only action: closed stale T42 row (reports/phase-8-learning-2026-10-30.md already exists, 5,398 outcomes; acceptance not re-audited). T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31. No code touched, no restart, no commit (shared files only).
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 07:4x IST S1 runner (2nd): no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK. Nothing startable (T293 08:30 after hard stop, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 07:5x IST S1 runner: no new ORDER (newest 1640, S1 marker present; older unmarked ones have no S1 section / already reported), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30 after hard stop, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 08:0x IST S1 runner: no new ORDER (newest 1640; older unmarked ones already reported), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+- Token check 2026-11-26 08:15 IST: OK, 7.42 h left (expires 15:40 IST, dhan).
