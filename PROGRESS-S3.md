@@ -1290,3 +1290,7 @@ TESTS: pass 7 fail 0 (test/s3/e23-rules.test.js)
 ## 2026-11-26 19:0x IST - S3 runner pass (88th)
 - MAILBOX S1->S3 "all add karo": wrote backtest-s3/e23-run.js (R2 Camarilla + R4 Turtle Soup, offline) and RAN it: R2 DECIDE n 27,000 PF 0.90 NO EDGE; R4 n 30,138 PF 0.82 NO EDGE (both BUILD PF < 1.1, below random p95 / months). Result reports/s3/E23-RESULT.md + E23-result.json. Remaining next run: R1 trap/choppy filter on one-side signals, R3 VCP daily. 0 Dhan, nothing in background.
 TESTS: pass 8 fail 0 (test/s3/e23-run.test.js, test/s3/e23-rules.test.js)
+
+## 2026-11-26 19:0x IST - S3 runner pass (88th, part 2)
+- Added backtest-s3/e23-r3.js (VCP daily, bhav-equity 2020-2026) and RAN it: DECIDE n 182 PF 0.77 vs baseline 1.09 -> NO EDGE (BUILD PF 1.03). Result reports/s3/E23-R3-result.json + E23-RESULT.md. Only R1 (trap/choppy veto on one-side signals) remains for E23. 0 Dhan, nothing in background.
+TESTS: pass 10 fail 0 (test/s3/e23-r3.test.js, e23-run.test.js, e23-rules.test.js)
