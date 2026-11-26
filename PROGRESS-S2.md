@@ -1229,3 +1229,6 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-26 15:5x (S2 runner, unattended, 2nd): ORDER-20261126-1455 S2 (OPTION FLOW tab) still BLOCKED - GET /api/optflow/status = 404 (S1 routes not built). T291/T297 partial live check after close, GET only, 0 Dhan: /api/edge/{strategies,movers,analysis,verify/stats,scoreboard?days=20}, /api/early915/board, /api/continuous/sectors all 200 with real payloads; live-edge-view.js rowsOf() accepts both array and {rows} shapes, so no render mismatch found. edge/options needs ?symbol= (400 without = expected). Market-hours rendering (STALE/live rows) still unverified. No code change, no restart, no push.
 TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
+
+2026-11-26 16:1x (S2 runner, unattended): ORDER-20261126-1455 S2 built - LIVE EDGE tab OPTION FLOW (5 optflow tables + recorder status; 404/empty named, "—" for null, Side WAIT, phone labels). Commit d56b3482e. Live routes still 404 until S1 restart; not live-verified. No restart, 0 Dhan, no push.
+TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
