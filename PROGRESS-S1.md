@@ -2323,3 +2323,33 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 08:2x IST S1 runner: T293 check (GET only). Health OK, paper. Token valid, expires 15:40 IST (7.37 h left, dhan, sameAsServed). /api/subscriptions/status: count 876/5000, missing 0, dryRun false, lastResync 07:40 IST ok; one old stat error "positions read timeout" (not blocking). Token expiry is INSIDE market hours: renewal must be re-checked before 14:40 (P3 alert is armed at <=1 h). No code touched, no restart. T293 stays TODO for the 14:40 re-check.
 TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 08:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper, token valid (exp 15:40 IST). Nothing startable (T293 re-check 14:40, T287 09:16-09:35, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 08:3x IST S1 runner (2nd): no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (T293 re-check 14:40, T287 09:16-09:35, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 08:4x IST S1 runner: no new ORDER (newest 1640; older unmarked ones have no S1 work left, already reported), no new MAILBOX request, health OK paper, token valid (exp 15:40 IST). Nothing startable (T293 re-check 14:40, T287 09:16-09:35, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 08:5x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (T293 re-check 14:40, T287 09:16-09:35, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 09:0x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper, subscriptions 876/5000 missing 0. Nothing startable (T287 live checks 09:16-09:35 fall past the 09:19 stop-new-work time, T293 re-check 14:40, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 15:4x IST S1 runner: T293 DONE - health OK paper, Dhan token renewed (expires 2026-11-27 15:10 IST, 23.5 h left, sameAsServed), subs 4,492/5,000 conn, lastResync missing 0, dryRun false. T296 found already committed (499f793c9 E18/E19 generators, 898878ab1 scoreboard write; edge.js passes scoreboardDir) -> REVIEW, loads at next closed-market restart (not done). No code touched, no restart, no commit.
+TESTS: pass 13 fail 0 (test/oneside.test.js)
+
+2026-11-26 16:0x IST S1 runner: ORDER-20261126-1455 (OPTION FLOW) part 1 DONE+committed: oneside/optflow.js pure rules (UNUSUAL OI, PREMIUM SPIKE, CONTRACT VOLUME SPIKE, BUILD-UP, flatten of dhan-chain getFull rows) + test/optflow.test.js. NOT done: sweep recorder -> data/oneside-store/optflow/<date>.jsonl, /api/optflow/* routes, server.js mount (shared file, other session's hunks uncommitted), results table; needs restart after 15:40 and a chain-rotation budget check (218 x 3.1 s = ~11 min/sweep). Expired-options history: Dhan rollingoption (1 trading day per request since 10-29, see AGENTS.md) - docs URL not re-verified this run. Next run: recorder + routes.
+TESTS: pass 6 fail 0 (test/optflow.test.js)
+
+2026-11-26 16:0x IST S1 runner (cont.): optflow recorder + /api/optflow/{unusual,premium,contracts,buildup,results,status} committed (oneside/optflow-mount.js, wired from oneside/mount.js; no server.js edit). Recorder OFF unless env OPTFLOW_RECORD=1 (shares the Dhan chain queue 1/3.1 s; budget check + owner OK needed before enabling). Routes load at next closed-market restart (not done). contracts/buildup/results return empty with a note (5-day history, futures OI source, NSE announcements not wired).
+TESTS: pass 21 fail 0 (test/optflow.test.js, test/oneside.test.js)
+
+2026-11-26 16:1x IST S1 runner: verified optflow work (21/21), wrote outbox REPORT-S1-20261126-1610. Nothing else startable (restart after 15:40 not done this run: no owner OK for OPTFLOW_RECORD, routes load at next closed-market restart). No new code.
+TESTS: pass 21 fail 0 (test/optflow.test.js, test/oneside.test.js)
+
+2026-11-26 16:2x IST S1 runner: ORDER-20261126-1455 RESULT NEWS wired: oneside/optflow-results.js (held NSE filings, last 3 days, board meeting/results only) -> /api/optflow/results; loads at next closed-market restart (not done: recorder OFF, no owner OK for OPTFLOW_RECORD). contracts/buildup still empty (5-day history, futures OI source). Order stays unmarked (partial).
+TESTS: pass 22 fail 0 (test/optflow.test.js, test/oneside.test.js)
