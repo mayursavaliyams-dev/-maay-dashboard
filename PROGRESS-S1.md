@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 16:5x IST - S1 runner: only open S1 order is ORDER-20261126-1455 (REPORT-S1-1625 already written, no done marker: restart + APPROVALS A32 pending; PowerShell denied, no approval surface). No new orders/owner answers seen. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 16:2x IST - S1 runner: ORDER-1455 S1 remaining: answered expired-options question (yes, rollingoption, 1 day/request) in REPORT-S1-20261126-1625, APPROVALS A32 (OPTFLOW_RECORD). Restart still pending.
 > TESTS: pass 22 fail 0 (test/optflow.test.js, test/oneside.test.js)
 
@@ -2359,3 +2362,6 @@ TESTS: pass 22 fail 0 (test/optflow.test.js, test/oneside.test.js)
 
 2026-11-26 16:3x IST S1 runner: no new ORDER (1455 stays partial: contracts/buildup need 5-day history + futures OI source; routes load at next closed-market restart, not done), no new MAILBOX request, health OK paper. T294/T295 already REVIEW. Nothing startable. No code touched, no restart, no commit.
 TESTS: pass 22 fail 0 (test/optflow.test.js, test/oneside.test.js)
+
+2026-11-26 16:4x IST S1 runner: no new ORDER (1455 stays partial), no new MAILBOX request, health OK paper, token valid 22.6 h. /api/optflow/status still 404 (routes not loaded; S2 waiting). Restart NOT done: server.js carries another session's uncommitted hunks that a restart would load untested; needs owner/that session to commit first. Nothing else startable. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
