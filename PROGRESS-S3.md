@@ -1325,3 +1325,7 @@ TESTS: pass 1 fail 0 (test/s3/strategy-status.test.js)
 - No open inbox order with an S3 section; no night job. Nightly audit for 11-26 (MASTER-PROMPT STEP 2A): replayed today's recorded bars through the live scanner path (tools/oneside-replay.js --day 2026-11-26, 216 stocks, identicalTwice true, 70 s, 13 dataGap). Replay phone alerts 21 (ONE-SIDE 15, LATE ONE-SIDE 6) vs live alerts file 21 real phone alerts (+1 cap-summary row, not an alert): all live symbol|lane keys found in replay, 0 live-only, 0 replay-only -> mismatch 0 % (limit 1 %). No MAILBOX to S1 needed.
 - NEW open asks seen in MAILBOX (S1 -> S3 20:2x and 21:0x: LATE ONE-SIDE relVolume threshold compare; 2940-alerts timing research step 5) - offline, PREREG first; not started (hard stop too close), queue for next run. 0 Dhan, nothing in background.
 TESTS: pass 0 fail 0 (no code touched)
+
+## 2026-11-26 20:5x IST - S3 runner pass (96th)
+- No open inbox order with an S3 section; no night job. Started S1->S3 ask (a) LATE ONE-SIDE relVolume compare: reports/s3/E24-PREREG.md written BEFORE results (variants rv>=3 live / >=2 / >=1.5 / STARTING|RUNNING any; frozen E14 gate, random seed 2401). backtest-s3/e24-collect.js has only the nested variant selector so far; the day loop (collect all 10:00-15:00 events with relVolume + simTrade, resumable checkpoint like e23-r1) is NOT written yet - next run. No result yet. Asks (b) 4 rules and the 2940-alert buy-window table (step 5) still queued. 0 Dhan, nothing in background.
+  TESTS: pass 1 fail 0 (test/s3/e24-collect.test.js)
