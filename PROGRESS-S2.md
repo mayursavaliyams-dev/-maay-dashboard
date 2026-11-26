@@ -1352,3 +1352,9 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-26 21:1x (S2 runner, unattended, 41st): no new inbox/MAILBOX/APPROVALS for S2 (newest ORDER-20261126-1455, S2 done). Older unmarked orders unchanged (live session / A30 OPML); T291/T297 need market hours; T147 blocked; A32 waits owner; rail.js untouched (S1 rail merge). Health 200. No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-26 21:1x (S2 runner, unattended, 33rd): no new inbox order for S2 (newest 1455 done; unmarked ones are old 11-24 or S1-only). MAILBOX: S1 asks S2 NOT to edit public/js/rail.js tonight (rail merge) - respected, review tomorrow. Health OK paper. T291/T297 need a live session; T147 blocked; A30/A32 wait owner. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-26 21:2x (S2 runner, unattended, 42nd): no new inbox/MAILBOX/APPROVALS for S2 (newest ORDER-20261126-1455, S2 done). Four older unmarked S2 orders (1215/1340/1420/1715) still need a live session or A30 OPML; T291/T297 need market hours; T147 blocked; A32 waits owner; rail.js untouched (S1 rail merge). Health 200. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
