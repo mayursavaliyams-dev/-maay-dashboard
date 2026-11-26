@@ -30,11 +30,22 @@ function main() {
   const days = sessions.filter((d) => d >= FROM && d <= TO), warm = sessions.filter((d) => d < FROM).length;
   if (!days.length || warm < 20) { console.log('data missing', warm, days.length); process.exitCode = 2; return; }
   const BUDGET = Number(opt('--budget-sec', 0)) * 1000, T0 = Date.now(); console.log('startup done', Math.round(process.uptime()) + 's'); const CK0 = 1, CK = path.join(ROOT, 'data-s3', 'e23-r1-ckpt.json'); let ck = { days: {} }; try { ck = JSON.parse(fs.readFileSync(CK, 'utf8')); } catch (e) { /* fresh */ }
+  const E12B = {}; if (opt('--from-e12b', '')) for (const ln of fs.readFileSync(path.resolve(ROOT, opt('--from-e12b', '')), 'utf8').split('\n')) { if (!ln) continue; const r = JSON.parse(ln); if (r.k === 'day') E12B[r.day] = r; }
   const split = days[Math.floor(days.length / 2)], exitT0 = E.FROZEN.exitMin, trades = { ALL: [], KEPT: [], VETOED: [] }, pool = {}, vc = { TRAP: 0, CHOPPY: 0, unknown: 0 };
   for (const day of days) {
     if (ck.days[day]) { const c = ck.days[day]; pool[day] = c.pool; for (const t of c.trades) { trades.ALL.push(t); if (t.veto) { vc[t.veto]++; trades.VETOED.push(t); } else trades.KEPT.push(t); } vc.unknown += c.unknown; continue; }
     if (BUDGET && Date.now() - T0 > BUDGET) { fs.mkdirSync(path.dirname(CK), { recursive: true }); fs.writeFileSync(CK, JSON.stringify(ck)); console.log('PARTIAL', Object.keys(ck.days).length + '/' + days.length, 'days done; rerun to continue'); return; }
     const dayRec = { trades: [], unknown: 0, pool: null };
+    if (E12B[day]) { // fast path: reuse E12b per-day ckpt (same pipeline: E12-15 + E12-17 deduped per symbol, same atr14/exit), no replayDay
+      const rec = E12B[day], b3c = {}, seen = new Set(); pool[day] = rec.pool.map((s) => ({ s, atr: rec.atr[s] })); dayRec.pool = pool[day];
+      for (const e of [...(rec.trades['E12-15'] || []), ...(rec.trades['E12-17'] || [])].sort((x, y) => x.entryT - y.entryT)) {
+        if (seen.has(e.s)) continue; seen.add(e.s); const bs = byDay[e.s] && byDay[e.s][day]; if (!bs) continue;
+        const b3 = (b3c[e.s] = b3c[e.s] || to3m(bs)), c = classify(b3, e.entryT, e.side, bs[0].o, rec.atr[e.s]);
+        const t = { ...e, half: day < split ? 'BUILD' : 'DECIDE', veto: c.veto || null }; dayRec.trades.push(t); trades.ALL.push(t); if (!c.known) { vc.unknown++; dayRec.unknown++; }
+        if (c.veto) { vc[c.veto]++; trades.VETOED.push(t); } else trades.KEPT.push(t);
+      }
+      ck.days[day] = dayRec; continue;
+    }
     const ban = banFor(day), prior = sessions.filter((d) => d < day).slice(-21), levels = {}, bars = {}, ctxBy = {}, exitT = R.istMs(day, exitT0);
     for (const s of syms) {
       const bs = byDay[s][day]; if (!bs || !bs.length || R.istMinute(bs[0].t) !== R.OPEN_MIN) continue;
