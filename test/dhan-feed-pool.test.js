@@ -178,8 +178,10 @@ const sizes = (p) => p.shards.map((s) => s.wanted.size);
   /* 8. the switch: feedPool off (today's config) → shared() is the single DhanTickFeed */
   {
     TF._resetShared();
-    ok(TF.poolConfig() === null, 'config/subscriptions.json feedPool.enabled false → poolConfig null');
-    const f = TF.shared({ tokenProvider: async () => ({ ok: true, token: 'tok' }), WebSocketImpl: FakeWS });
+    /* 26-11 20:13 the live config turned the pool ON (owner order): check the live config is either off or a valid pool, then test the OFF path explicitly */
+    const live = TF.poolConfig();
+    ok(live === null || (live.connections >= 2 && live.connections <= 5 && live.perShardCap <= 5000), 'config/subscriptions.json feedPool → null (off) or a valid pool (2..5 sockets, <= 5,000 per socket)');
+    const f = TF.shared({ pool: null, tokenProvider: async () => ({ ok: true, token: 'tok' }), WebSocketImpl: FakeWS });
     ok(f instanceof TF.DhanTickFeed && !f.isPool, 'shared() returns the single DhanTickFeed exactly as before');
     TF._resetShared();
     const g = TF.shared({ pool: { connections: 2, perShardCap: 10, staggerMs: 3000 }, tokenProvider: async () => ({ ok: true, token: 'tok' }), WebSocketImpl: FakeWS });
