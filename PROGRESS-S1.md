@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 19:3x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 still unanswered). No newer order. PowerShell denied at start (command-substitution rule, no approval surface), not retried; so no tests/commit possible. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 18:5x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending). No newer order. PowerShell denied at start (script-block rule, no approval surface), not retried. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -2425,4 +2428,16 @@ oneside/optflow-buildup.js: largest-OI stock future per symbol from the 2 newest
 TESTS: pass 25 fail 0 (test/optflow-buildup.test.js test/optflow.test.js test/oneside.test.js)
 
 2026-11-26 19:1x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1. Live check: /api/optflow/* answer 200 but /buildup returns an empty stub (bhavDay null) = bot still runs the pre-12ea10770 mount; source loader gives 218 rows. Restart still NOT done (server.js holds another session's uncommitted hunks + open paper positions; A32 OPTFLOW_RECORD no owner answer). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 19:3x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, health OK paper. /api/optflow/buildup still pre-12ea10770 stub; restart not done (server.js holds another session uncommitted hunks; A32 OPTFLOW_RECORD no owner answer). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 19:4x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, no new owner answer (A30/A31/A32 open), health OK paper. Same blockers: optflow routes need closed-market restart (server.js holds another session uncommitted hunks); A32 OPTFLOW_RECORD no owner answer. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 19:5x IST S1 runner: no new ORDER (newest 1455, S1 partial; expired-options answer already in REPORT-S1-20261126-1625), no new MAILBOX request to S1, no new owner answer (A30/A31/A32 open). Remaining S1 work (optflow routes load, T296 wiring) needs a bot restart; server.js holds another session uncommitted hunks and the earlier shell restart was denied, so not retried. No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 20:0x IST S1 runner: no new ORDER (newest 1455, S1 partial), no new MAILBOX request to S1, no new owner answer (A30/A31/A32 open), health OK paper. Same blockers: optflow routes need a closed-market restart (server.js holds another session uncommitted hunks, restart earlier denied, not retried); A32 OPTFLOW_RECORD no owner answer. No code touched, no commit.
 TESTS: pass 0 fail 0 (no code touched)
