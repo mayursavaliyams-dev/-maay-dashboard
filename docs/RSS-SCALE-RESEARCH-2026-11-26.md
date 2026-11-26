@@ -97,3 +97,21 @@ Feeds and enabled counts by tier:
 
 ## 6. Rollback
 `config/rss-engine.json` `"enabled": false`, then restart. The v1 30-s poller over `config/rss-feeds.json` runs exactly as before.
+
+## 7. Offline load test: 15,000 synthetic feeds (`node tools/rss-loadtest.js --feeds 15000 --concurrency 32`, 26-11)
+
+Setup: 150 hosts, 20 items per feed, a local server only, and a mix of 200 / 304 / slow / HTTP 500 / empty responses.
+
+| Pass | Wall time | Feeds/s | CPU per feed | New items | Engine event loop p50 / p99 | Heap |
+|---|---|---|---|---|---|---|
+| Cold (every item new) | 6,352 s (106 min) | 2 | 424 ms | 255,840 | 1.1 s / 12.5 s | 193 MB |
+| Warm (2 new per feed) | 745 s (12.4 min) | 20 | 50 ms | 32,510 | 0.17 s / 11.0 s | 216 MB |
+
+Peak process RSS was 1,113 MB. That figure includes the test's own local HTTP server, which runs in the same process.
+
+**Reading:**
+- Fetching and parsing are cheap. The cost is per-article analysis: issuer matching plus story clustering, about 20 ms per article on a cold pass.
+- That cost blocks only the engine's own process. The bot is isolated from it.
+- At today's scale (~1,550 enabled feeds), live measurement is healthy: engine event loop p99 81 ms, 127 MB.
+- With all 15,000 feeds enabled and a cold start, the backlog takes ~1.75 h to clear. After that, steady state is ~12 min per full sweep.
+- Before enabling thousands more feeds, optimise the per-article matcher (pre-filter candidates by token index) and the cluster lookup.
