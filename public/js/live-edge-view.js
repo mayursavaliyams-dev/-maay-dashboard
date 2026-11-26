@@ -485,7 +485,7 @@
     { id: 'buildup', title: 'BUILD-UP', rule: 'Price and OI direction: LONG BUILDUP, SHORT BUILDUP, SHORT COVERING, LONG UNWINDING',
       cols: [['Symbol', 's', 'symbol'], ['Label', 's', 'label'], ['Price %', 'p', 'priceChgPct'], ['OI %', 'p', 'oiChgPct'], ['Time', 't', 't']] },
     { id: 'results', title: 'RESULTS TODAY', rule: 'Stocks with a results announcement today (NSE announcements)',
-      cols: [['Symbol', 's', 'symbol'], ['Event', 's', 'event'], ['Time', 't', 't']] }
+      cols: [['Symbol', 's', 'symbol'], ['Purpose', 's', 'purpose'], ['Detail', 's', 'detail'], ['Date', 's', 'date']] }
   ];
   function optflowCell(kind, v) {
     if (v == null || v === '') return DASH;
