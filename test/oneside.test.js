@@ -152,6 +152,13 @@ test('T299: after 15:40 the mount writes ema-state for the NEXT trading day (tod
   await m.tick();
   assert.strictEqual(fs.statSync(f).mtimeMs, t0, 'built once per day (no rewrite)');
   assert.match(fs.readFileSync(path.join(contDir, `${day}.jsonl`), 'utf8'), /"type":"ema-state"/);
+  const sf = path.join(emaRoot, 'data', 'ema-stage', `${day}.json`);
+  assert.ok(fs.existsSync(sf), 'evening stage report for today written');
+  const sr = JSON.parse(fs.readFileSync(sf, 'utf8'));
+  assert.strictEqual(sr.day, day);
+  assert.strictEqual(sr.infoOnly, true);
+  assert.match(sr.verified, /NOT_COMPUTED/);
+  assert.match(fs.readFileSync(path.join(contDir, `${day}.jsonl`), 'utf8'), /"type":"ema-stage"/);
   const noEma = []; mountF({ get: (p) => noEma.push(p) }, { root, contDir, levelsDir, noTimer: true, universe: async () => [], sectorOf: () => null });
   assert.ok(!noEma.includes('/api/ema/triggers'), 'no ema route in test wiring without emaRoot');
 });

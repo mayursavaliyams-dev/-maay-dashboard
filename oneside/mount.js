@@ -277,6 +277,15 @@ module.exports = function mountOneSide(app, deps = {}) {
   };
   function emaBuild(day) {
     S.emaDay = day;
+    // T299 part 4: evening stage report of TODAY from the held store (offline, VERIFIED NOT_COMPUTED), once per day.
+    try {
+      const SR = require('../tools/ema-stage-report');
+      if (!fs.existsSync(path.join(emaRoot, 'data', 'ema-stage', `${day}.json`))) {
+        const rep = SR.stageReport(store, day, { sessions: 5 });
+        SR.save(emaRoot, rep);
+        append(evFile(day), { type: 'ema-stage', at: new Date(now()).toISOString(), day, symbols: rep.symbols, events: rep.events.length });
+      }
+    } catch (e) { S.error = `ema-stage: ${e.message}`; }
     const target = nextTradingDay(day);
     if (!target) return;
     try {
