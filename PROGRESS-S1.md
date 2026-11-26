@@ -1,4 +1,10 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 17:4x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending, no approval surface). PowerShell denied again at start (script-block rule), not retried; no newer order. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
+> 2026-11-26 17:5x IST - S1 runner: unchanged. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending). No newer order. PowerShell was denied at start (script-block rule, no approval surface), not retried. No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 17:2x IST - S1 runner: same state as 16:5x. Only open S1 order ORDER-20261126-1455 (REPORT-S1-1625 written; restart + APPROVALS A32 pending, no approval surface). No newer order/owner answer. Shell (PowerShell) was denied at start of run, not retried. No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -2385,4 +2391,13 @@ TESTS: pass 0 fail 0 (no code touched)
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 17:3x IST S1 runner: no new ORDER (newest 1455, partial), no new MAILBOX request to S1, health OK paper. optflow routes still 404; restart not done (server.js still holds another session uncommitted hunks; no owner OK for OPTFLOW_RECORD). Nothing startable. No code touched.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 17:5x IST S1 runner: no new ORDER (newest 1455, partial), no new MAILBOX request to S1, health OK paper. Same blockers: optflow routes need closed-market restart (server.js holds another session uncommitted hunks; no owner OK for OPTFLOW_RECORD). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 18:0x IST S1 runner: no new ORDER (newest 1455, partial), no new MAILBOX request to S1, health OK paper. Same blockers: optflow routes need closed-market restart (server.js holds another session uncommitted hunks; no owner OK for OPTFLOW_RECORD). No code touched, no commit.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 18:0x IST S1 runner (2nd): no new ORDER (newest 1455, partial), no new MAILBOX/APPROVALS/IDEAS change, health OK paper. Same blockers: optflow routes need closed-market restart (server.js holds another session uncommitted hunks; A32 OPTFLOW_RECORD no owner answer). No code touched, no commit.
 TESTS: pass 0 fail 0 (no code touched)
