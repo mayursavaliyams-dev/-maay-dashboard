@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 07:2x IST - S1 runner: no inbox order dated 26-11 or later; all earlier orders have S1 done markers. T293 (08:30 token check) and T287 wait for the clock; restart to load E18/E19 + shutdown-endpoint still pending (PowerShell denied again, no approval surface; not retried). No code change.
+> TESTS: pass 0 fail 0 (no code touched)
+
 > 2026-11-26 06:4x IST - S1 runner: all inbox orders (newest ORDER-20261125-1640) have S1 done markers; no new owner answers. T293 (08:30 token check) and T287 wait for the clock; restart to load E18/E19 + shutdown-endpoint still pending (PowerShell auto-denied again, not retried; health not re-measured). No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
@@ -2285,4 +2288,7 @@ TESTS: pass 0 fail 0 (no code touched)
 TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-26 07:2x IST S1 runner: no new ORDER (newest 1640; older unmarked ones already reported), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
+TESTS: pass 0 fail 0 (no code touched)
+
+2026-11-26 07:3x IST S1 runner: no new ORDER (newest 1640, S1 marker present), no new MAILBOX request, health OK paper. Nothing startable (T293 08:30, T294-T296 after 15:30, rest on owner A25/A28/A30/A31). No code touched, no restart.
 TESTS: pass 0 fail 0 (no code touched)
