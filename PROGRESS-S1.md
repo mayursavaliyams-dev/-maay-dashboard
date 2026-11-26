@@ -1,4 +1,7 @@
 # PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+> 2026-11-26 16:2x IST - S1 runner: ORDER-1455 S1 remaining: answered expired-options question (yes, rollingoption, 1 day/request) in REPORT-S1-20261126-1625, APPROVALS A32 (OPTFLOW_RECORD). Restart still pending.
+> TESTS: pass 22 fail 0 (test/optflow.test.js, test/oneside.test.js)
+
 > 2026-11-26 07:2x IST - S1 runner: no inbox order dated 26-11 or later; all earlier orders have S1 done markers. T293 (08:30 token check) and T287 wait for the clock; restart to load E18/E19 + shutdown-endpoint still pending (PowerShell denied again, no approval surface; not retried). No code change.
 > TESTS: pass 0 fail 0 (no code touched)
 
