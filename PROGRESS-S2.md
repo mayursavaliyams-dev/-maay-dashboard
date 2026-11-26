@@ -1232,3 +1232,9 @@ TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
 
 2026-11-26 16:1x (S2 runner, unattended): ORDER-20261126-1455 S2 built - LIVE EDGE tab OPTION FLOW (5 optflow tables + recorder status; 404/empty named, "—" for null, Side WAIT, phone labels). Commit d56b3482e. Live routes still 404 until S1 restart; not live-verified. No restart, 0 Dhan, no push.
 TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
+
+2026-11-26 16:1x (S2 runner, unattended, 2nd): T291/T297 after-close GET check, 0 Dhan: edge/{strategies,movers,analysis,verify/stats,scoreboard},early915/board,continuous/sectors all 200. optflow routes still 404 (S1 restart pending). Fixed RESULTS TODAY columns to S1's real row shape (symbol/purpose/detail/date, was event/t) in public/js/live-edge-view.js. Market-hours live render still unverified. No restart, no push.
+TESTS: pass 2 fail 0 (test/ui-live-edge.test.js, test/ui-early915.test.js)
+
+2026-11-26 16:1x (S2 runner, unattended, 3rd): inbox re-read; no new S2 order (ORDER-20261125-1640 is S1-only; 1455 done). /api/optflow/status still 404 (S1 restart pending). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
