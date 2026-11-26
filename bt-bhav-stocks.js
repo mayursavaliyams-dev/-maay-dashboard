@@ -39,6 +39,12 @@ const OUTDIR = path.join(__dirname, 'bt-data', 'bhav-stocks');
 const MANIFEST = path.join(__dirname, 'bt-data', 'bhav-stocks-manifest.json');
 const BAND = Number(process.env.STK_BAND || 0.10);
 const PAUSE_MS = Number(process.env.BHAV_PAUSE_MS || 150);
+/* 26-11 owner "all add karo": read NSE's own zips from a local store first (bt-data/fo-bhav-raw/YYYY/MM/<NSE file name>,
+   copied from the NSE-FNO-Data-bank repo, 2020-04-13 onwards) → 0 NSE calls for those days. BHAV_LOCAL_ONLY=1 never
+   touches the network: a day with no local zip is reported 'nolocal' (not guessed as a holiday). */
+const LOCAL_DIR = process.env.BHAV_LOCAL_DIR || path.join(__dirname, 'bt-data', 'fo-bhav-raw');
+const LOCAL_ONLY = process.env.BHAV_LOCAL_ONLY === '1';
+let netCalls = 0;
 const H = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
   'Accept': 'text/csv,application/zip,*/*', 'Accept-Language': 'en-US,en;q=0.9', 'Referer': 'https://www.nseindia.com/',
@@ -61,6 +67,14 @@ function unzipFirst(buf) {
   const nlen = buf.readUInt16LE(lho + 26), elen = buf.readUInt16LE(lho + 28);
   const data = buf.slice(lho + 30 + nlen + elen, lho + 30 + nlen + elen + csize);
   return (method === 8 ? zlib.inflateRawSync(data) : data).toString('utf8');
+}
+function localOf(url, d) { return path.join(LOCAL_DIR, String(d.getUTCFullYear()), pad(d.getUTCMonth() + 1), url.slice(url.lastIndexOf('/') + 1)); }
+async function getDay(url, d) {
+  const lf = localOf(url, d);
+  if (fs.existsSync(lf)) return { buf: fs.readFileSync(lf), local: true };
+  if (LOCAL_ONLY) return { buf: null, local: true, missing: true };
+  netCalls++;
+  return { buf: await get(url), local: false };
 }
 async function get(url) {
   for (let a = 0; a < 3; a++) {
@@ -99,7 +113,8 @@ async function fetchDay(d) {
   if (fs.existsSync(file)) return { status: 'cached' };
 
   /* 1. UDiFF — the underlying is on every option row */
-  const ud = await get(`https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_${stamp}_F_0000.csv.zip`);
+  const g1 = await getDay(`https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_${stamp}_F_0000.csv.zip`, d);
+  const ud = g1.buf;
   if (ud && ud[0] === 0x50) {
     const opts = [], underBy = new Map();
     for (const line of unzipFirst(ud).split(/\r?\n/)) {
@@ -113,13 +128,14 @@ async function fetchDay(d) {
     if (opts.length) {
       const k = keep(opts, underBy, iso);
       fs.writeFileSync(file, zlib.gzipSync(HEADER + '\n' + k.lines.join('\n')));
-      return { status: 'udiff', rows: k.lines.length, stocks: k.stocks, noUnder: k.noUnder };
+      return { status: 'udiff', local: g1.local, rows: k.lines.length, stocks: k.stocks, noUnder: k.noUnder };
     }
   }
 
   /* 2. legacy — underlying from the near-month stock FUTURE in the same file */
-  const lg = await get(`https://nsearchives.nseindia.com/content/historical/DERIVATIVES/${d.getUTCFullYear()}/${MONTHS[d.getUTCMonth()]}/fo${pad(d.getUTCDate())}${MONTHS[d.getUTCMonth()]}${d.getUTCFullYear()}bhav.csv.zip`);
-  if (!lg || lg[0] !== 0x50) return { status: 'holiday' };
+  const g2 = await getDay(`https://nsearchives.nseindia.com/content/historical/DERIVATIVES/${d.getUTCFullYear()}/${MONTHS[d.getUTCMonth()]}/fo${pad(d.getUTCDate())}${MONTHS[d.getUTCMonth()]}${d.getUTCFullYear()}bhav.csv.zip`, d);
+  const lg = g2.buf;
+  if (!lg || lg[0] !== 0x50) return { status: g1.missing && g2.missing ? 'nolocal' : 'holiday', local: g1.local && g2.local };
   const isoOf = (s) => { const x = new Date(s + ' UTC'); return isNaN(x) ? null : `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}`; };
   const opts = [], futs = new Map();
   for (const line of unzipFirst(lg).split(/\r?\n/)) {
@@ -139,7 +155,7 @@ async function fetchDay(d) {
   const underBy = new Map([...futs].map(([s, f]) => [s, { v: f.v, src: 'future' }]));
   const k = keep(opts, underBy, iso);
   fs.writeFileSync(file, zlib.gzipSync(HEADER + '\n' + k.lines.join('\n')));
-  return { status: 'legacy', rows: k.lines.length, stocks: k.stocks, noUnder: k.noUnder };
+  return { status: 'legacy', local: g2.local, rows: k.lines.length, stocks: k.stocks, noUnder: k.noUnder };
 }
 
 (async () => {
@@ -147,7 +163,7 @@ async function fetchDay(d) {
   const from = new Date((process.argv[2] || '2014-09-01') + 'T00:00:00Z');
   const yday = new Date(Date.now() + 5.5 * 3600e3 - 86400e3).toISOString().slice(0, 10);
   const to = new Date((process.argv[3] || yday) + 'T00:00:00Z');
-  const tally = { udiff: 0, legacy: 0, cached: 0, holiday: 0, err: 0, rows: 0, noUnder: 0 };
+  const tally = { udiff: 0, legacy: 0, cached: 0, holiday: 0, nolocal: 0, err: 0, rows: 0, noUnder: 0, fromLocal: 0 };
   let total = 0, done = 0;
   for (const d = new Date(from); d <= to; d.setUTCDate(d.getUTCDate() + 1)) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) total++; }
   console.log(`bhav-stocks — ${from.toISOString().slice(0, 10)} → ${to.toISOString().slice(0, 10)}, ${total} weekdays, band ±${BAND * 100}%`);
@@ -156,12 +172,12 @@ async function fetchDay(d) {
     let r;
     try { r = await fetchDay(new Date(d)); } catch (e) { r = { status: 'err', why: e.message }; }
     tally[r.status] = (tally[r.status] || 0) + 1;
-    tally.rows += r.rows || 0; tally.noUnder += r.noUnder || 0;
+    tally.rows += r.rows || 0; if (r.local && r.status !== 'nolocal') tally.fromLocal++; tally.noUnder += r.noUnder || 0;
     done++;
-    if (done % 100 === 0 || done === total) console.log(`  ${String(done).padStart(4)}/${total}  udiff ${tally.udiff}  legacy ${tally.legacy}  cached ${tally.cached}  holiday ${tally.holiday}  err ${tally.err}  rows ${tally.rows}  stocks-without-underlying ${tally.noUnder}`);
-    if (r.status !== 'cached') await sleep(PAUSE_MS);
+    if (done % 100 === 0 || done === total) console.log(`  ${String(done).padStart(4)}/${total}  udiff ${tally.udiff}  legacy ${tally.legacy}  cached ${tally.cached}  holiday ${tally.holiday}  err ${tally.err}  nolocal ${tally.nolocal}  fromLocal ${tally.fromLocal}  netCalls ${netCalls}  rows ${tally.rows}  stocks-without-underlying ${tally.noUnder}`);
+    if (r.status !== 'cached' && !r.local) await sleep(PAUSE_MS);
   }
-  fs.writeFileSync(MANIFEST, JSON.stringify({ builtAt: new Date().toISOString(), range: [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)], band: BAND, tally,
+  fs.writeFileSync(MANIFEST, JSON.stringify({ builtAt: new Date().toISOString(), range: [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)], band: BAND, tally, netCalls, localDir: LOCAL_DIR, localOnly: LOCAL_ONLY,
     note: 'Stock options only. Legacy-era underlying = near-month stock FUTURE close (underSrc=future); UDiFF era = UndrlygPric (underSrc=udiff). Volume kept: drop zero-volume rows before using a close.' }, null, 2));
   console.log('done');
 })();

@@ -312,3 +312,6 @@ data/one-side/
 
 # one-side backtest: fetched vendor 1-minute bars (regenerable data, never commit)
 bt-data/one-side-1m/
+
+# NSE F&O bhavcopy raw zips (from NSE-FNO-Data-bank, 2020-04..), data not code - 26-11
+bt-data/fo-bhav-raw/
