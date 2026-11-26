@@ -323,3 +323,8 @@ bt-data/nse-daily-archives-manifest.json
 # RSS engine v2 state + owner import copies (26-11), data not code
 data/rss-feeds/
 data/rss/
+
+# T299 generated state/reports (S1 oneside EMA path, 27-11), data not code
+data/ema-state/
+data/ema-stage/
+data/combos/
