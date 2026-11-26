@@ -42,3 +42,26 @@ test('flatten keeps ATM window and nulls missing fields', () => {
   assert.strictEqual(f.find((r) => r.side === 'PE').ltp, null);
   assert.deepStrictEqual(O.flatten({ ok: false }, 'X', 't'), []);
 });
+
+test('optflow-mount: disabled by default -> routes answer, no recording', async () => {
+  const routes = {};
+  const app = { get: (p, h) => { routes[p] = h; } };
+  const M = require('../oneside/optflow-mount')(app, { root: require('os').tmpdir(), enabled: false });
+  let body; routes['/api/optflow/unusual']({}, { json: (b) => { body = b; } });
+  assert.strictEqual(body.enabled, false); assert.deepStrictEqual(body.rows, []);
+  await M.step(); M.stop();
+});
+test('optflow-mount: records one symbol per step and flags unusual OI', async () => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'of-'));
+  const rows = [1, 2, 3, 4, 5].map((k) => ({ strike_price: k, underlying_spot_price: 3,
+    call_options: { market_data: { ltp: 5, oi: k === 4 ? 1600 : 1000 + k, prev_oi: 1000, volume: 1 } }, put_options: { market_data: {} } }));
+  const routes = {}; const app = { get: (p, h) => { routes[p] = h; } };
+  const at = Date.parse('2026-11-27T10:00:00+05:30');
+  const M = require('../oneside/optflow-mount')(app, { root, enabled: true, now: () => at, isTradingDay: () => true,
+    universe: async () => ['X'], chain: { getFull: async () => ({ ok: true, expiry: 'E', rows }) } });
+  await M.step(); M.stop();
+  assert.ok(fs.existsSync(path.join(root, 'optflow', '2026-11-27.jsonl')));
+  let body; routes['/api/optflow/unusual']({}, { json: (b) => { body = b; } });
+  assert.strictEqual(body.rows.length, 1); assert.strictEqual(body.rows[0].strike, 4);
+});

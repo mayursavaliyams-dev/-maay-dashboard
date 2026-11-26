@@ -348,5 +348,9 @@ module.exports = function mountOneSide(app, deps = {}) {
   /* LIVE EDGE read-only routes (/api/edge/*, kit STEP 4 MVP-1 subset) — see oneside/edge.js */
   const edge = require('./edge')(app, { state: () => S, deps, now });
 
-  return { tick, state: () => S, edge, stop: () => { if (timer) clearInterval(timer); }, _resetDay: resetDay };
+  /* OPTION FLOW recorder + /api/optflow/* (ORDER 26-11 14:55; recorder OFF unless OPTFLOW_RECORD=1) */
+  let optflow = null;
+  try { optflow = require('./optflow-mount')(app, { root, universe: deps.universe, chain: deps.chain, now, isTradingDay: tradingDay }); } catch (e) { log('[optflow] mount failed: ' + e.message); }
+
+  return { tick, state: () => S, edge, optflow, stop: () => { if (timer) clearInterval(timer); if (optflow) optflow.stop(); }, _resetDay: resetDay };
 };
