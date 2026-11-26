@@ -1353,3 +1353,7 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-26 23:58 IST - S3 runner pass (102nd)
 - No inbox order with an S3 section. Collector chunk was cut by the foreground timeout (stopped, resumable); checkpoint data-s3/e24-ckpt.json holds the days done. Rerun with a smaller `--budget-sec 240`. 0 Dhan, nothing left in background.
   TESTS: pass 1 fail 0 (test/s3/e24-collect.test.js)
+
+## 2026-11-27 00:02 IST - S3 runner pass (103rd)
+- No S3 inbox order. E24 collector: a stray --help call started it (stopped at once, nothing left running); one 60 s foreground chunk hit startup only (76 s). Checkpoint data-s3/e24-ckpt.json now 30 days. 0 Dhan beyond collector window. NOTE: collect.js has no --help; do not call it that way.
+  TESTS: pass 1 fail 0 (test/s3/e24-collect.test.js)
