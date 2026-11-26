@@ -1083,6 +1083,10 @@ TESTS: pass 0 fail 0 (no files touched)
 - No ORDER-20261126 in inbox; all S3-section orders have .S3.done; no new MAILBOX request to S3; no night job; E9-E21 done; T286B weekly Sun 11-29 not due. 0 Dhan (outside window), no code change.
 TESTS: pass 0 fail 0 (no files touched)
 
+## 2026-11-26 08:0x IST - S3 runner pass (offline, 41st)
+- All 10 inbox orders with a "## S3" section have .S3.done; newest order 20261125-1640 is S1-only; night log last = night-20261124-2253 (ALL DONE); E9-E21 done; T286B weekly Sun 11-29 not due. A PowerShell status command was auto-denied (script block), so MAILBOX/TASKS were not re-read this pass. 0 Dhan, no code change.
+TESTS: pass 0 fail 0 (no files touched)
+
 ## 2026-11-26 07:3x IST - S3 runner pass (offline, 41st)
 - No open "## S3" order (all have .S3.done); no new MAILBOX request to S3; no night job; E9-E21 done; T286B weekly Sun 11-29 not due. 0 Dhan (outside window), no code change.
 TESTS: pass 0 fail 0 (no files touched)
@@ -1097,4 +1101,8 @@ TESTS: pass 0 fail 0 (no files touched)
 
 ## 2026-11-26 08:0x IST - S3 runner pass (offline, 44th)
 - No new ORDER; no UNDONE S3-section order; no new MAILBOX request to S3; no night job running (last night-20261124-2253 ALL DONE); T298 waits for market data after 15:45; T286B weekly Sun 11-29 not due. 0 Dhan (outside window), no code change.
+TESTS: pass 0 fail 0 (no files touched)
+
+## 2026-11-26 08:2x IST - S3 runner pass (offline, 45th)
+- Inbox: the 5 orders without .S3.done (1850, 1905, 1125, 1140b, 1640) have no "## S3" section; no new MAILBOX request to S3; night job none (night-20261124-2253 ALL DONE); T298/T292 done, T286B weekly Sun 11-29 not due. 0 Dhan (outside window), no code change.
 TESTS: pass 0 fail 0 (no files touched)
