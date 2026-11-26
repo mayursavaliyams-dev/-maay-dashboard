@@ -45,6 +45,8 @@
     .kpi{font-size:.8rem;color:var(--muted,var(--muted))} .kpi b{color:var(--text)}
     /* 09-10: price time per row; a cell flashes when its price changes; a price older than 2 min in a live market is grey */
     td.tm{font-size:.76rem;color:var(--muted)} td.tm.fresh{color:var(--text)}
+    .fr{display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;font-size:.66rem;font-weight:800;line-height:1.5}
+    .fr.f{color:var(--green,#22c55e)} .fr.q{color:var(--amber,#f5a524);background:rgba(245,165,36,.12)} .fr.s{color:var(--red,#ef4444);background:rgba(239,68,68,.12)}
     td.flu{animation:flu 1.4s ease-out} td.fld{animation:fld 1.4s ease-out}
     @keyframes flu{from{background:rgba(34,197,94,.30)}to{background:transparent}}
     @keyframes fld{from{background:rgba(239,68,68,.30)}to{background:transparent}}
@@ -200,9 +202,13 @@
     const age = r.at ? Math.round((Date.now() - r.at) / 1000) : null, fresh = LIVE && age != null && age <= 120;
     const tt = r.at ? (LIVE && age != null && age > 120 ? `no new price for ${Math.round(age / 60)} min` : 'time of this price (IST)') : 'no price time';
     return [['', nm], [c, inr(r.ltp) + (r.chg > 0 ? ' ▲' : r.chg < 0 ? ' ▼' : '')], [c, sgn(r.chg, inr)], [c, r.chgPct == null ? '—' : sgn(r.chgPct, (v) => v.toFixed(2)) + '%'], osCell(r),
-      ['tm' + (fresh ? ' fresh' : ''), tm(r.at), tt], ['', inr(r.bid)], ['', inr(r.ask)], ['', big(r.vol)], ['', big(r.oi)], ['', inr(r.open)], ['', inr(r.prevClose)], ['', inr(r.high)], ['', inr(r.low)],
+      ['tm' + (fresh ? ' fresh' : ''), tm(r.at) + frChip(r), frTitle(r, tt)], ['', inr(r.bid)], ['', inr(r.ask)], ['', big(r.vol)], ['', big(r.oi)], ['', inr(r.open)], ['', inr(r.prevClose)], ['', inr(r.high)], ['', inr(r.low)],
       ['', inr(r.ucl)], ['', inr(r.lcl)], ['', inr(r.w52h)], ['', inr(r.w52l)], ['', inr(r.avg)]];
   }
+  /* 26-11 owner: price freshness from /api/opt-watch (option-freshness.js). FRESH = live trade; QUOTE = packets arrive but the last
+     trade is old (bid/ask mid is the live reference); STALE = no packet for 30 s. Saved / bhavcopy rows carry no state. */
+  const frChip = (r) => r.fresh === 'FRESH' ? '<span class="fr f">●</span>' : r.fresh === 'QUOTE_ONLY' ? '<span class="fr q">QUOTE</span>' : r.fresh === 'STALE' ? '<span class="fr s">STALE</span>' : '';
+  const frTitle = (r, tt) => !r.fresh ? tt : `${tt} · ${r.fresh === 'QUOTE_ONLY' ? 'QUOTE ONLY' : r.fresh}: ${r.freshWhy || ''}${r.lttAgeS != null ? ' · last trade ' + r.lttAgeS + ' s ago' : ''}${r.fresh === 'QUOTE_ONLY' && r.ref != null ? ' · bid/ask mid ' + r.ref : ''}`;
   const tdHtml = (x, fl) => `<td${x[0] || fl ? ` class="${x[0]}${fl ? ' ' + fl : ''}"` : ''}${x[2] ? ` title="${esc(x[2])}"` : ''}>${x[1]}</td>`;
   /* a cell's text for the CSV, as shown ("—" stays "—"): tags dropped, the NSE/NFO tag kept after a space */
   const textOf = (html) => String(html).replace(/<small>([^<]*)<\/small>/g, ' $1').replace(/<[^>]+>/g, '')

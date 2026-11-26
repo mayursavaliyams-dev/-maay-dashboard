@@ -382,7 +382,9 @@ module.exports = function mountEmaCross(app, deps) {
     /* 02-10: the full quote row for the Option Watchlist page (opt-watch.js) — read only, nothing decides on it */
     const d0 = (side) => (q.depth && Array.isArray(q.depth[side]) && q.depth[side][0] ? pos(q.depth[side][0].price) : null);
     it.q = { o: pos(q.ohlc && q.ohlc.open), h: pos(q.ohlc && q.ohlc.high), l: pos(q.ohlc && q.ohlc.low), v: num(q.volume), oi: num(q.oi), atp: pos(q.atp || q.average_price),
-             bid: d0('buy'), ask: d0('sell'), ucl: pos(q.upper_circuit_limit), lcl: pos(q.lower_circuit_limit), src: q._src || null };
+             bid: d0('buy'), ask: d0('sell'), ucl: pos(q.upper_circuit_limit), lcl: pos(q.lower_circuit_limit), src: q._src || null,
+             /* 26-11 owner: when this price was traded / received (option-freshness.js), so a page never shows an old trade as current */
+             lttAt: isNum(q.lttAt) ? q.lttAt : null, recvAt: isNum(q.priceAt) ? q.priceAt : isNum(q.feedAt) ? q.feedAt : t };
     if (it.kind !== 'STOCK' && isNum(it.q.oi) && it.q.oi > 0 && !isNum(it.oi0)) it.oi0 = it.q.oi;   // OI at the first price of the day (writer trap)
     const m = minIST(t); if (m < OPEN_MIN || m >= CLOSE_MIN) return;
     if (it.kind === 'STOCK' && SAC.earlyAlert) { try { early(it, ltp, t, day); } catch (e) { S.lastError = `early: ${e.message}`; } }

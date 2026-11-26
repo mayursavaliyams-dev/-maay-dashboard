@@ -49,6 +49,7 @@ class SubscriptionManager {
     this.a8Fn = o.a8Fn || (() => { try { const j = readJsonSync(path.join(__dirname, 'config', 'collect.json'), { fallback: null }); return new Set(((j && j.scope && j.scope.stocks) || []).map(String)); } catch (e) { this._err('a8', e); return new Set(); } });
     this.resultsFn = o.resultsFn || ((day) => { try { const RL = require('./reaction-ladder'); const r = new RL.ReactionLadder({ log: { log() {}, warn() {} } }); return new Set(r.active(day).map((x) => x.symbol)); } catch (e) { this._err('results', e); return null; } });
     /* protection inputs: each returns a Set of 'SYM|TYPE|STRIKE' or null = could not read (→ no drop this tick) */
+    this.futKeys = new Set();   // stockFutures (26-11): FUTSTK feed keys this manager asked the feed for (not ws-bars options)
     this.prioFn = o.prioFn || (() => null);   // Set of underlying symbols ranked above plain stocks, or null (unknown → no ranking)
     this.positionsFn = o.positionsFn || null;
     this.alertsFn = o.alertsFn || null;
@@ -119,6 +120,10 @@ class SubscriptionManager {
     return out;
   }
 
+  /* stockFutures (26-11, default off): each F&O STOCK's near-month FUTSTK as a plain feed id (never a ws-bars option) */
+  _futures(c) { return !!(c.stockFutures && c.stockFutures.enabled === true && typeof this.cn.futureOf === 'function'); }
+  futureFor(u, day) { if (u.kind !== 'STOCK') return null; return this._cached(`${day}|fut|${u.symbol}`, () => { const f = this.cn.futureOf(u.symbol, day); return f && f.securityId ? { seg: 'NSE_FNO', id: Number(f.securityId), sym: u.symbol, type: 'FUT', strike: null, expiry: f.expiry, kind: 'STOCK', fut: true } : null; }); }
+
   /** the required set for one underlying at ±n: Map feedKey → contract */
   band(u, ltp, n, day, liveLtp = null) {
     const out = new Map(); const bands = [];
@@ -172,11 +177,13 @@ class SubscriptionManager {
     }
     const managed = new Set(us.map((x) => x.symbol));
     let useLive = false;
-    const build = () => { const req = new Map(); const bands = new Map(); for (const p of per) { if (p.ltp === null) continue; const b = useLive ? this.band(p.u, p.ltp, p.n, day) : this.band(p.u, p.anchorLtp, p.n, day, p.ltp); bands.set(p.u.symbol, b.bands); for (const [k, v] of b.set) req.set(k, { ...v, tier: p.tier }); } return { req, bands }; };
+    const futOn = this._futures(c);
+    const build = () => { const req = new Map(); const bands = new Map(); if (futOn) for (const p of per) { const fu = this.futureFor(p.u, day); if (fu) req.set(`${fu.seg}:${fu.id}`, { ...fu, tier: p.tier }); } for (const p of per) { if (p.ltp === null) continue; const b = useLive ? this.band(p.u, p.ltp, p.n, day) : this.band(p.u, p.anchorLtp, p.n, day, p.ltp); bands.set(p.u.symbol, b.bands); for (const [k, v] of b.set) req.set(k, { ...v, tier: p.tier }); } return { req, bands }; };
     /* ids other modules want (not ws-bars options of a managed underlying) — they share the connection */
     const wanted = feed && feed.wanted ? feed.wanted : new Map();
     const ownKeys = new Set();
     if (W && W.opts) for (const o of W.opts.values()) if (managed.has(o.meta && o.meta.sym)) ownKeys.add(`${o.seg}:${o.id}`);
+    for (const k of this.futKeys) ownKeys.add(k);   // our own futures are not another module's ids
     const other = [...wanted.keys()].filter((k) => !ownKeys.has(k)).length;
     const perConn = Math.floor((c.perConnection * c.budgetPct) / 100);
     const conns = poolN(feed) || (c.allowExtraConnections ? c.maxConnections : 1);
@@ -209,7 +216,7 @@ class SubscriptionManager {
     const needConnections = Math.ceil((other + req.size) / perConn);
     /* adds: required, nobody streams it */
     const atmOf = new Map(); for (const [sym, bs] of bands) for (const b of bs) atmOf.set(`${sym}|${b.expiry}`, b);
-    const rankAdd = (v) => { const b = atmOf.get(`${v.sym}|${v.expiry}`); const i = b ? b.strikes.indexOf(v.strike) : -1; const atmI = b ? b.strikes.indexOf(b.atm) : -1; return (i < 0 || atmI < 0 ? 99 : Math.abs(i - atmI)) * 10 + (v.tier === undefined ? 9 : v.tier); };
+    const rankAdd = (v) => { if (v.fut) return v.tier === undefined ? 9 : v.tier; const b = atmOf.get(`${v.sym}|${v.expiry}`); const i = b ? b.strikes.indexOf(v.strike) : -1; const atmI = b ? b.strikes.indexOf(b.atm) : -1; return (i < 0 || atmI < 0 ? 99 : Math.abs(i - atmI)) * 10 + (v.tier === undefined ? 9 : v.tier); };
     const adds = [...req.entries()].filter(([k]) => !wanted.has(k)).map(([k, v]) => ({ key: k, ...v })).sort((a, b) => rankAdd(a) - rankAdd(b));
     /* drops: ws-bars options of managed underlyings outside the band */
     const prot = this.protection(day, results);
@@ -236,6 +243,7 @@ class SubscriptionManager {
       }
     }
     for (const k of [...beyondSince.keys()]) if (!W || !W.opts || !W.opts.has(k)) beyondSince.delete(k);
+    const futDrops = [...this.futKeys].filter((k) => !req.has(k));   // stockFutures off / contract rolled → unwant (no grace: not an option band)
     /* required-but-unsubscribed age (feed.sent = actually subscribed on the open connection) */
     const sent = feed && feed.sent ? feed.sent : new Set();
     for (const k of req.keys()) { if (sent.has(k)) missingSince.delete(k); else if (!missingSince.has(k)) missingSince.set(k, t); }
@@ -248,12 +256,13 @@ class SubscriptionManager {
       budget: { perConnection: c.perConnection, budgetPct: c.budgetPct, perConnBudget: perConn, connectionsAllowed: conns, otherIds: other, available: budget, required: req.size, over, needConnections,
         report: over ? `required ${req.size} + other ${other} need ${needConnections} connection(s) of ${perConn}; ${c.allowExtraConnections ? `allowed up to ${c.maxConnections}` : 'extra connections are OFF (allowExtraConnections false) — owner decision after this report'}` : null },
       trims, missingRequired: missingSince.size, oldestMissingMin,
+      futures: { enabled: futOn, required: [...req.values()].filter((v) => v.fut).length, held: this.futKeys.size, toDrop: futDrops.length },
       manualInterests: interestKeys.size, manualInterestDenied: interestDenied,
       protection: { positions: prot.positions.size, alerts: prot.alerts.size, running: prot.running.size, resultsDay: prot.symbols.size, unknown: prot.unknown },
       ...(preview ? { preview: true } : {}),
     };
     if (!preview) this.last = summary;
-    return { req, adds, drops, dropCandidates, trims, summary };
+    return { req, adds, drops, dropCandidates, trims, summary, futDrops };
   }
 
   protection(day, results) {
@@ -291,6 +300,11 @@ class SubscriptionManager {
       if (F && typeof F.unwant === 'function') for (const [seg, ids] of bySeg) for (let i = 0; i < ids.length; i += c.batchSize) F.unwant(seg, ids.slice(i, i + c.batchSize));
       for (const d of P.drops) this.beyondSince.delete(d.key);
     }
+    if (P.futDrops && P.futDrops.length && F && typeof F.unwant === 'function') {
+      const ids = P.futDrops.map((k) => Number(k.split(':')[1]));
+      for (let i = 0; i < ids.length; i += c.batchSize) F.unwant('NSE_FNO', ids.slice(i, i + c.batchSize));
+      for (const k of P.futDrops) this.futKeys.delete(k);
+    }
   }
   /** one paced batch (timer every 1000 / maxMsgPerSec ms) → ws-bars → the feed subscribes it */
   flush() {
@@ -303,7 +317,11 @@ class SubscriptionManager {
     // since the plan. This never raises the connection/budget configuration.
     const cap = Math.min(c.perConnection, Math.floor(c.perConnection * c.budgetPct / 100)) * (poolN(F) || 1);
     let slots = Math.max(0, cap - (F && F.wanted ? F.wanted.size : cap));
-    const batch = batch0.filter((a) => F && F.wanted && F.wanted.has(a.key) || slots-- > 0);
+    const batch1 = batch0.filter((a) => F && F.wanted && F.wanted.has(a.key) || slots-- > 0);
+    /* stockFutures: a FUTSTK is a plain feed id (F.want), never registered into ws-bars as an option */
+    const futs = batch1.filter((a) => a.fut), batch = batch1.filter((a) => !a.fut);
+    if (futs.length && F && typeof F.want === 'function') { try { F.want('NSE_FNO', futs.map((a) => a.id)); for (const a of futs) this.futKeys.add(a.key); } catch (e) { this._err('want futures', e); } }
+    if (!batch.length) { this.stats.sentBatches++; return futs.length; }
     const list = batch.map((a) => ({ key: a.kind === 'INDEX' && a.expiry === this._idxExpiry(a.sym) ? `${a.sym}|${a.type}|${a.strike}` : `${a.sym}|${a.type}|${a.strike}|${a.expiry}`, seg: a.seg, id: a.id, sym: a.sym, type: a.type, strike: a.strike, expiry: a.expiry, src: a.kind === 'INDEX' ? 'INDEX' : 'STOCK' }));
     let n = 0; try { n = W.registerOptions(list); } catch (e) { this._err('registerOptions', e); }
     this.stats.sentBatches++;

@@ -122,6 +122,7 @@ function stub(n, rowH) {
   const src = [
     grab(/const esc = [^\n]+/, 'esc'), grab(/const inr = [^\n]+/, 'inr'), grab(/const big = [^\n]+/, 'big'), grab(/const istOf = [^\n]+/, 'istOf'), grab(/const tm = [^\n]+/, 'tm'), grab(/const sgn = [^\n]+/, 'sgn'),
     grab(/function osCell\(r\) \{[\s\S]*?\n {2}\}/, 'osCell'),
+    grab(/const frChip = [^\n]+/, 'frChip'), grab(/const frTitle = [^\n]+/, 'frTitle'),
     grab(/function cells\(r\) \{[\s\S]*?\n {2}\}/, 'cells'), grab(/const tdHtml = [^\n]+/, 'tdHtml'), grab(/const textOf = [^\n]+\n[^\n]+/, 'textOf'),
   ].join('\n');
   const sb = { LIVE: true, Date, Number, String, Math, encodeURIComponent };
@@ -136,6 +137,11 @@ function stub(n, rowH) {
     const st = td({ ...base, osState: 'STARTING', osDir: -1, osScore: 7.8, osSince: Date.parse('2026-11-26T10:49:00+05:30') });
     ok(/class="up"/.test(run) && /RUNNING<\/b> ▲ 13:45/.test(run) && /class="osst"/.test(st) && /STARTING<\/b> ▼ 10:49/.test(st) && />—</.test(td({ ...base, osState: 'IDLE' })) && />—</.test(td(base)),
       'One-side cell (26-11 owner): RUNNING ▲ 13:45 green, STARTING ▼ 10:49 amber, IDLE / not tracked → —'); }
+  { const base = { kind: 'CE', sym: 'AAA', name: 'AAA DEC 100 CE', strike: 100, type: 'CE', expiry: '2026-12-29', ltp: 5, chg: 0, chgPct: 0, at: Date.now() };
+    const tmc = (r) => sb.tdHtml(sb.cells(r)[5], '');
+    ok(/fr f/.test(tmc({ ...base, fresh: 'FRESH', freshWhy: 'trade 1 s ago', lttAgeS: 1 })) && /fr q">QUOTE/.test(tmc({ ...base, fresh: 'QUOTE_ONLY', freshWhy: 'last trade 40 s ago', lttAgeS: 40, ref: 5.1 }))
+      && /bid\/ask mid 5.1/.test(tmc({ ...base, fresh: 'QUOTE_ONLY', freshWhy: 'x', ref: 5.1 })) && /fr s">STALE/.test(tmc({ ...base, fresh: 'STALE', freshWhy: 'no packet for 40 s' })) && !/class="fr/.test(tmc(base)),
+      'Time cell (26-11 owner): FRESH dot / QUOTE (mid in title) / STALE chip; saved rows carry no chip'); }
   ok(sb.esc(`a'b"c<d>&`) === 'a&#39;b&quot;c&lt;d&gt;&amp;', 'esc covers & < > " and \'');
   ok(sb.textOf('<a class="lk">HDFCBANK <u>720</u> <span class="ce">CE</span></a><small>NFO</small>') === 'HDFCBANK 720 CE NFO' && sb.textOf('—') === '—', 'CSV text = the cell as shown ("—" stays "—")');
 }

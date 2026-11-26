@@ -40,5 +40,9 @@
     "strikesEachSide": 5,
     "_doc": "subscription-manager: true = every F&O STOCK also streams the next monthly expiry at ATM +/- strikesEachSide (current month keeps stockStrikesEachSide). Needs feedPool capacity. Live config, no restart."
   },
-  "_activation": "26-11-2026 20:1x owner order (\"do not wait, start now\"): feedPool ON 5 sockets, stock ATM+-10 current month, next month +-5. Rollback: feedPool.enabled false, stockStrikesEachSide 3, nextMonth.enabled false, restart. Backup backups/claude-optwatch-oneside-20261126/subscriptions.json.pre-pool-on"
+  "_activation": "26-11-2026 20:1x owner order (\"do not wait, start now\"): feedPool ON 5 sockets, stock ATM+-10 current month, next month +-5. Rollback: feedPool.enabled false, stockStrikesEachSide 3, nextMonth.enabled false, restart. Backup backups/claude-optwatch-oneside-20261126/subscriptions.json.pre-pool-on",
+  "stockFutures": {
+    "enabled": false,
+    "_doc": "subscription-manager (26-11): true = each F&O STOCK near-month FUTSTK is streamed as a plain feed id (not a ws-bars option), counted in capacity, tier STOCK, unwanted when switched off. Live config, no restart (needs the feedPool capacity)."
+  }
 }
