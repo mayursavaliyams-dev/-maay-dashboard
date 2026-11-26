@@ -1370,3 +1370,9 @@ TESTS: pass 0 fail 0 (no files touched)
 
 2026-11-26 23:4x (S2 runner, unattended, 46th): no new inbox/MAILBOX/APPROVALS for S2 (newest ORDER-20261126-1455 already reported by S2). Open S2 items need a live session or A30 OPML; T291/T297 need market hours; T147 blocked; A32 waits owner; rail.js untouched (S1 rail merge). No code change, 0 Dhan, no restart, no push.
 TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-26 23:5x (S2 runner, unattended, 47th): no new inbox/MAILBOX/APPROVALS for S2 (newest ORDER-20261126-1455 done). Open S2 items need a live session or A30 OPML; T291/T297 need market hours; T147 blocked; A32 waits owner; rail.js untouched (S1 rail merge). No code change, 0 Dhan, no restart, no push.
+TESTS: pass 0 fail 0 (no files touched)
+
+2026-11-27 00:1x (S2 runner, unattended, 48th): no new inbox/APPROVALS for S2 (newest ORDER-20261126-1455 done). Did the S1-requested rail-merge review (9a084d27c) read-only: 16 hubs/94 rows/89 in hubs, all member files exist, /hub.html 200, frame inner-scroll design accepted (fixed drawers stay right) -> MAILBOX S2 → S1. T291/T297 need market hours (27-11 after 09:30); T147 blocked; A30/A32 wait owner. No code change, 0 Dhan, no restart, no push.
+TESTS: pass 1 fail 0 (test/ui-shell.test.js, 99 assertions)
