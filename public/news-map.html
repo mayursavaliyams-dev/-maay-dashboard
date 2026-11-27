@@ -116,6 +116,9 @@ a:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
       eng += grp('Stock સાથે જોડવું · ચકાસવું', node(aiSt, 'News → Stock (AI tagging)', ai ? (ai.totalTagged || 0) + ' tagged · ' + hm(ai.lastRunAt) : '—', '/news-ai.html') +
         node('ok', 'Paste verify (NSE filing / Dhan / RSS)', 'તરત', '/dhan-news.html') +
         node(nd && !nd.lastError ? 'ok' : 'warn', 'News Diagram builder', nd ? 'runs ' + nd.runs + ' · ' + hm(nd.lastRunAt) : '—', '/news-diagram.html'));
+      var made = dn ? dn.rows.filter(function (r) { return r.v === 'bot-made'; }) : [];
+      var madeToday = made.filter(function (r) { return String(r.d).slice(0, 10) === new Date(Date.now() + 330 * 60e3).toISOString().slice(0, 10); }).length;
+      eng += grp('🧠 News making (indirect)', node('ok', 'World move → F&O stock (ઇતિહાસથી ચકાસેલા 22 સંબંધ)', madeToday + ' આજે · દર 15 મિનિટ 06:00–15:30', '/dhan-news.html?q=🧠'));
       eng += grp('ઇતિહાસ · અસર', node('ok', 'Event DB (3/5 દિવસની ચાલ)', 'રોજ 19:30', '/event-board.html'));
 
       /* outputs */
