@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scanner Scorecard | Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
 /* Scanner Scorecard (owner 26-11-2026): every scanner's signals — when each first came (🟢 first / 🔴 repeat) and how many
    were right (✅ સાચા / ❌ ખોટા / ➖ break-even) at 15 / 30 / 60 min and 15:15. Read-only, INFO_ONLY. signal-ledger/. */
@@ -53,22 +54,31 @@ h2{font-size:14px;margin:16px 0 8px}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var OUT = { CORRECT: ['✅', 'ok'], WRONG: ['❌', 'bad'], BREAKEVEN: ['➖', 'mut'], NO_DATA: ['ડેટા નથી', 'mut'], NA: ['—', 'mut'], INFO: ['માહિતી', 'mut'] };
   var FEED = [];
+  // S2 27-11: a missing number shows "—", never 0 / "undefined" / NaN (owner UI rule).
+  var fin = function (v) { return v != null && v !== '' && isFinite(Number(v)); };
+  var num = function (v) { return fin(v) ? String(Number(v)) : '—'; };
+  var pctTxt = function (v) { return fin(v) ? Number(v) + '%' : '—'; };
+  var w = function (v) { return fin(v) ? Math.max(0, Math.min(100, Number(v))) : 0; };
   function cell(h) {
     if (!h) return '<td class="mut">—</td>';
     var o = OUT[h.outcome] || ['—', 'mut'];
-    return '<td class="' + o[1] + '" title="' + esc(h.outcome) + '">' + o[0] + (h.pct != null ? ' ' + (h.pct > 0 ? '+' : '') + h.pct.toFixed(2) + '%' : '') + '</td>';
+    var p = fin(h.pct) ? Number(h.pct) : null;
+    return '<td class="' + o[1] + '" title="' + esc(h.outcome) + '">' + o[0] + (p != null ? ' ' + (p > 0 ? '+' : '') + p.toFixed(2) + '%' : '') + '</td>';
   }
   function loadSum() {
     var hz = $('hz').value;
     fetch('/api/scorecard?days=' + $('days').value, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'failed');
-      if (j.cfg && j.cfg.bandPct) $('band').textContent = Number(j.cfg.bandPct.stock).toFixed(2);
-      $('meta').textContent = j.days.length ? (j.days[0] + ' … ' + j.days[j.days.length - 1] + ' · ' + j.days.length + ' દિવસ') : 'કોઈ દિવસ નથી';
-      $('sum').innerHTML = j.summary.map(function (s) {
-        var c = s.h[hz] || {}; var p = c.pct;
-        var pb = p ? '<span class="pbar"><i class="c" style="width:' + p.correct + '%"></i><i class="w" style="width:' + p.wrong + '%"></i><i class="b" style="width:' + p.breakeven + '%"></i></span>' : '';
-        return '<tr><td class="l"><b>' + esc(s.source) + '</b></td><td>' + s.n + '</td><td>' + s.first + '</td><td>' + (c.scored || 0) + '</td><td class="ok">' + (c.CORRECT || 0) + '</td><td class="bad">' + (c.WRONG || 0) + '</td><td class="mut">' + (c.BREAKEVEN || 0) + '</td>'
-          + '<td class="l">' + (p ? '<b class="ok">' + p.correct + '%</b> / <b class="bad">' + p.wrong + '%</b> / ' + p.breakeven + '%' + pb : '<span class="mut">ગણાય તેવો signal નથી</span>') + '</td><td class="mut">' + (c.NO_DATA || 0) + '</td><td class="mut">' + ((c.NA || 0) + (c.INFO || 0)) + '</td></tr>';
+      if (j.cfg && j.cfg.bandPct && fin(j.cfg.bandPct.stock)) $('band').textContent = Number(j.cfg.bandPct.stock).toFixed(2);
+      var days = Array.isArray(j.days) ? j.days : [];
+      $('meta').textContent = days.length ? (days[0] + ' … ' + days[days.length - 1] + ' · ' + days.length + ' દિવસ') : 'કોઈ દિવસ નથી';
+      $('sum').innerHTML = (Array.isArray(j.summary) ? j.summary : []).map(function (s) {
+        var c = (s.h && s.h[hz]) || null; var p = c && c.pct;
+        var g = function (k) { return c ? num(c[k]) : '—'; };
+        var skip = c && (fin(c.NA) || fin(c.INFO)) ? String((fin(c.NA) ? Number(c.NA) : 0) + (fin(c.INFO) ? Number(c.INFO) : 0)) : '—';
+        var pb = p ? '<span class="pbar"><i class="c" style="width:' + w(p.correct) + '%"></i><i class="w" style="width:' + w(p.wrong) + '%"></i><i class="b" style="width:' + w(p.breakeven) + '%"></i></span>' : '';
+        return '<tr><td class="l"><b>' + esc(s.source) + '</b></td><td>' + num(s.n) + '</td><td>' + num(s.first) + '</td><td>' + g('scored') + '</td><td class="ok">' + g('CORRECT') + '</td><td class="bad">' + g('WRONG') + '</td><td class="mut">' + g('BREAKEVEN') + '</td>'
+          + '<td class="l">' + (p ? '<b class="ok">' + pctTxt(p.correct) + '</b> / <b class="bad">' + pctTxt(p.wrong) + '</b> / ' + pctTxt(p.breakeven) + pb : '<span class="mut">ગણાય તેવો signal નથી</span>') + '</td><td class="mut">' + g('NO_DATA') + '</td><td class="mut">' + skip + '</td></tr>';
       }).join('') || '<tr><td class="l mut" colspan="10">કોઈ signal નથી</td></tr>';
     }).catch(function (e) { $('sum').innerHTML = '<tr><td class="l bad" colspan="10">load failed: ' + esc(e.message) + '</td></tr>'; });
   }
@@ -76,7 +86,7 @@ h2{font-size:14px;margin:16px 0 8px}
     var src = $('src').value, only = $('onlyFirst').checked;
     var rows = FEED.filter(function (r) { return (!src || r.source === src) && (!only || r.isFirst); }).slice(-400).reverse();
     $('feed').innerHTML = rows.map(function (r) {
-      var mark = r.isFirst ? '<span class="chip first">🟢 પહેલી વાર ' + esc(r.hm) + '</span>' : '<span class="chip rep">🔴 ફરી · પહેલી ' + esc(r.firstHM) + ' · ' + r.n + '-મી વાર</span>';
+      var mark = r.isFirst ? '<span class="chip first">🟢 પહેલી વાર ' + esc(r.hm) + '</span>' : '<span class="chip rep">🔴 ફરી · પહેલી ' + esc(r.firstHM || '—') + (fin(r.n) ? ' · ' + Number(r.n) + '-મી વાર' : '') + '</span>';
       var dir = r.dir > 0 ? '<b class="ok">▲ ઉપર</b>' : r.dir < 0 ? '<b class="bad">▼ નીચે</b>' : '<span class="mut">માહિતી</span>';
       return '<tr><td class="l">' + esc(r.hm) + '</td><td class="l">' + esc(r.source) + '</td><td class="l"><b>' + esc(r.key) + '</b></td><td class="l">' + dir + '</td><td class="l">' + mark + '</td><td class="l k">' + esc(r.firstAnySource) + ' ' + esc(r.firstAnyHM) + '</td>'
         + cell(r.h && r.h['15']) + cell(r.h && r.h['30']) + cell(r.h && r.h['60']) + cell(r.h && r.h.close) + '<td class="l k">' + esc(r.detail) + '</td></tr>';
