@@ -183,6 +183,8 @@ const WS = { ...HEALTH.health.ws, feed: { ...HEALTH.health.ws.feed, wanted: 4300
   ok(f2.includes("function nw(sym){ return window.agNews && typeof window.agNews.chip==='function'") && (f2.match(/nw\((s|r)\.symbol\)/g) || []).length === 2, 'fno-2x: guarded news chip on the stock summary and the 2x contract rows');
   const scripts = [...f2.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   ok(scripts.length > 0 && scripts.every((js) => { new vm.Script(js); return true; }), 'fno-2x inline script(s) still parse');
+  const iv = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'iv-oi-ema-view.js'), 'utf8');
+  ok(iv.includes("typeof g.agNews.chip === 'function'") && iv.includes("INDEX</span>' : dhanNews(r.symbol))"), 'IV-OI-EMA: guarded news chip on stock symbol cells, indices keep the INDEX chip only');
 }
 
 console.log(`\nui-ema-latency: ${pass} passed`);
