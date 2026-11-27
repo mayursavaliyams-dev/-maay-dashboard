@@ -347,3 +347,15 @@ ok('ONE-SIDE after close: default Active filter with 0 active rows names the sta
   assert.ok(V.continuousTable([], {}, {}, []).indexOf('No stock matches this filter.') >= 0);
   assert.ok(V.continuousTable(rows, { state: 'ALL' }, {}, []).indexOf('<td') >= 0);
 });
+
+ok('T302 Dhan news 📰 chip next to every board / alert symbol (UI-REORG step 2): empty without agNews, chip HTML with it', () => {
+  assert.strictEqual(V.dhanNews('SBIN'), '', 'node / no news-chip.js → nothing');
+  const saved = global.window;
+  global.window = { agNews: { chip: (s) => s === 'SBIN' ? '<a class="ag-news p" data-agnews="SBIN">📰</a>' : '' } };
+  try {
+    assert.ok(V.dhanNews('SBIN').indexOf('data-agnews="SBIN"') >= 0);
+    assert.strictEqual(V.dhanNews('TCS'), '', 'no fresh news → no chip');
+    const row = V.continuousRowHtml ? V.continuousRowHtml({ symbol: 'SBIN', state: 'RUNNING', dir: 1 }, {}) : '';
+    if (row) assert.ok(row.indexOf('data-agnews="SBIN"') >= 0, 'board row carries the chip');
+  } finally { if (saved === undefined) delete global.window; else global.window = saved; }
+});

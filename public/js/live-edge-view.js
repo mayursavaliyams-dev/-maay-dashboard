@@ -31,6 +31,10 @@
   function tsMs(v) { if (isNum(v)) return v; var t = v ? Date.parse(v) : NaN; return isFinite(t) ? t : null; }
   function istHm(ms) { if (!isNum(ms)) return DASH; var t = new Date(ms + 19800000); return ('0' + t.getUTCHours()).slice(-2) + ':' + ('0' + t.getUTCMinutes()).slice(-2); }
   function istDayHm(ms) { if (!isNum(ms)) return DASH; return new Date(ms + 19800000).toISOString().slice(5, 10) + ' ' + istHm(ms) + ' IST'; }
+  /** Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' when absent (node tests, no snapshot, no fresh news). */
+  function dhanNews(sym) {
+    var g = typeof window !== 'undefined' ? window : null; return g && g.agNews && typeof g.agNews.chip === 'function' ? (g.agNews.chip(sym) || '') : '';
+  }
 
   var TABS = [
     { id: 'oneside', label: 'ONE-SIDE' }, { id: 'options', label: 'OPTIONS' }, { id: 'movers', label: 'MOVERS' },
@@ -151,7 +155,7 @@
     var opt = o ? contract(o.name, deps) + '<div class="le-q">LTP <b>' + num(o.ltp) + '</b>' + (isNum(o.multipleFromLow) ? ' · X <b>' + num(o.multipleFromLow) + '×</b>' : '') + '</div>' : DASH;
     var det = 'Pullback ' + pct(r.pullbackPct) + ' · KER30 ' + num(r.ker30) + ' · VWAP side ' + pct(r.vwapSidePct, 0) + ' · R²30 ' + num(r.r2_30) + ' · sector running ' + (isNum(r.sectorRunning) ? r.sectorRunning : DASH);
     return '<tr class="le-row ' + dirCls + '" data-sym="' + esc(r.symbol) + '">'
-      + '<td data-l="Stock"><button type="button" class="le-sym" data-drawer="' + esc(r.symbol) + '" title="' + esc(det + ' — click: timeline with VWAP + state markers') + '">' + esc(r.symbol) + '</button>'
+      + '<td data-l="Stock"><button type="button" class="le-sym" data-drawer="' + esc(r.symbol) + '" title="' + esc(det + ' — click: timeline with VWAP + state markers') + '">' + esc(r.symbol) + '</button>' + dhanNews(r.symbol)
       + (A && A.sent ? ' <span class="le-chip up" title="Sent to the phone' + (A.at ? ' at ' + esc(A.at) : '') + '">phone sent</span>' : '')
       + (r.partial ? ' <span class="le-chip a" title="Some features were missing on this bar">PARTIAL</span>' : '')
       + (r.sector ? '<div class="le-q" data-sector>' + esc(r.sector) + '</div>' : '') + '</td>'
@@ -233,7 +237,7 @@
     list = list.slice().sort(function (a, b) { return alertTime(b) < alertTime(a) ? -1 : alertTime(b) > alertTime(a) ? 1 : 0; });
     return '<ul class="le-alerts">' + list.map(function (a) {
       var o = a.option;
-      return '<li class="le-al ' + (a.dir > 0 ? 'up' : a.dir < 0 ? 'dn' : 'wait') + '"><div><span class="le-chip ' + (a.lane === 'LATE ONE-SIDE' ? 'a' : 'wt') + '">' + esc(a.lane) + '</span> <b>' + esc(a.symbol) + '</b> '
+      return '<li class="le-al ' + (a.dir > 0 ? 'up' : a.dir < 0 ? 'dn' : 'wait') + '"><div><span class="le-chip ' + (a.lane === 'LATE ONE-SIDE' ? 'a' : 'wt') + '">' + esc(a.lane) + '</span> <b>' + esc(a.symbol) + '</b>' + dhanNews(a.symbol) + ' '
         + stateChip(a.state, a.dir) + ' <span class="mu">' + esc(alertTime(a)) + '</span>' + (a.sent === true ? ' <span class="le-chip up">phone sent</span>' : '') + '</div>'
         + '<div class="le-q">score ' + (isNum(a.score) ? num(a.score, 1) : DASH) + ' ' + signOf(a.dir) + ' · RVOL ' + (isNum(a.relVolume) ? num(a.relVolume) + '×' : DASH) + ' · ' + newsChip(a.news) + '</div>'
         + (o && o.name ? '<div class="le-q">' + contract(o.name, deps) + ' LTP <b>' + num(o.ltp) + '</b></div>' : '') + '</li>';
@@ -528,7 +532,7 @@
     DASH: DASH, STALE_MS: STALE_MS, TABS: TABS, esc: esc, num: num, pct: pct, int: int, istHm: istHm, istDayHm: istDayHm,
     staleInfo: staleInfo, ageText: ageText, metaHtml: metaHtml, verifiedCell: verifiedCell, sideChip: sideChip, stateChip: stateChip,
     sortContinuous: sortContinuous, filterContinuous: filterContinuous, stateCounts: stateCounts, continuousRowHtml: continuousRowHtml,
-    continuousTable: continuousTable, newsChip: newsChip, alertIndex: alertIndex, laneChip: laneChip, sectorStrip: sectorStrip, timelineSvg: timelineSvg, alertsList: alertsList, alertTime: alertTime,
+    continuousTable: continuousTable, newsChip: newsChip, dhanNews: dhanNews, alertIndex: alertIndex, laneChip: laneChip, sectorStrip: sectorStrip, timelineSvg: timelineSvg, alertsList: alertsList, alertTime: alertTime,
     rowsOf: rowsOf, optionsTable: optionsTable, ladderSource: ladderSource, moversTable: moversTable, strategiesTable: strategiesTable, scoreboardTable: scoreboardTable, timeBucket: timeBucket, bestOf: bestOf, whenBox: whenBox,
     sortAnalysis: sortAnalysis, analysisTable: analysisTable, verifyTable: verifyTable, mdToHtml: mdToHtml, topFromMd: topFromMd, topTable: topTable, optflowHtml: optflowHtml, optflowSection: optflowSection, OPTFLOW: OF
   };

@@ -69,7 +69,7 @@
   window.agNews = { chip: chip, latest: latest, refresh: load };
   function start() {
     css(); load();
-    try { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* old browser: chips only on first paint */ }
+    try { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true }); } catch (e) { if (window.console) console.warn('news-chip: no MutationObserver, chips only on first paint', e); }
     setInterval(function () { if (!document.hidden) load(); }, 120e3);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
