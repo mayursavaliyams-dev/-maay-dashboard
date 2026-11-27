@@ -1811,3 +1811,9 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 15 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - T284K-E10 data check part 3 (20:39, file listing only, no outcome read): underlying 1m = data-s3/e13-store-v2 (220 stocks, 2025-10-13..2026-11-23, 274 sessions); 2021-2024 stock 1m NOT FOUND locally -> NO DATA. Written as STRATEGY-S3-E10.md section 11 (sections 1-10 unchanged). Proposed OOS split in section 11 (learn ..2026-06-30, OOS 07-01..11-23) - a proposal recorded before any run. Next run: E10 runner V0 + V1 (reuse emaCross5m). Stopped new work (new-work stop 20:50 near).
   TESTS: pass 15 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 20:4x IST - S3 runner pass (211th, hard stop 21:07, new-work stop 20:59)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no night job / chain.lock; MAILBOX 421 has no new request to S3 (only S1 T301 lots FYI), APPROVALS 38 unchanged.
+- T284K-E10 runner step 1: new backtest-s3/e10-run.js = V0 (EMA 9/21 5-min cross, reuses e11-run.js emaCross5m, 20-session warm-up) SIGNAL EXTRACTION ONLY on data-s3/e13-store-v2 (no outcome/precision/PF read). Found the store's 222 folders include NIFTY + BANKNIFTY -> indices excluded (prereg section 2), first 43 checkpoints MOVED to data-s3/e10/_superseded-index-included/ (not deleted). Checkpoints data-s3/e10/v0-<day>.json: 60 days 2025-11-03..2026-01-29, 220 stocks, 52 fully warmed days, 38,686 V0 events (first 8 days = warm-up, noWarm stated). Dated F&O membership filter NOT applied yet (store universe = BUILD 220). Next run: continue extraction to 2026-11-23, then V1 (K.crossTrigger), then outcomes per frozen exits.
+- 0 Dhan calls, nothing in background.
+  TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)

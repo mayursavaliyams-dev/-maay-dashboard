@@ -1,0 +1,73 @@
+'use strict';
+/* E10 runner, step 1 (S3 2026-11-27 20:4x IST): V0 = current EMA 9/21 5-min cross, SIGNAL EXTRACTION ONLY.
+   Pre-registration: backtest-s3/STRATEGY-S3-E10.md (frozen; sections 1-11). No outcome, precision or PF is read here;
+   later steps add V1..V6 and the frozen metrics/gate. Source = data-s3/e13-store-v2/bars1m/<SYM>/<YYYY-MM-DD>.json
+   (UNDERLYING 1m, 2025-10-13..2026-11-23). EMA warm-up = 20 prior sessions of the same stock (same as E11 B3).
+   V0 reuses e11-run.js emaCross5m (kit Ema, read-only). Output: data-s3/e10/v0-<day>.json checkpoint per day
+   (rerun skips a day whose checkpoint exists). 0 Dhan calls, no network. */
+const fs = require('fs');
+const path = require('path');
+const K = require('../vendor/oneside-kit');
+const { emaCross5m } = require('./e11-run');
+
+const ROOT = path.join(__dirname, '..');
+const STORE = path.join(ROOT, 'data-s3', 'e13-store-v2', 'bars1m');
+const OUT = path.join(ROOT, 'data-s3', 'e10');
+const WARM = 20;
+// F&O STOCKS ONLY (prereg section 2): the store also holds index folders (BUILD.json index NIFTY/BANKNIFTY) -> excluded.
+const INDICES = new Set(['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'SENSEX', 'BANKEX', 'NIFTYNXT50']);
+
+function sessionBars(raw) {
+  return (raw || []).filter((b) => K.istHHMM(b.t) >= 915 && K.istHHMM(b.t) < 1530).sort((a, b) => a.t - b.t);
+}
+function stockDays(store, sym) {
+  return fs.readdirSync(path.join(store, sym)).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10)).sort();
+}
+function readDay(store, sym, day) {
+  return sessionBars(JSON.parse(fs.readFileSync(path.join(store, sym, day + '.json'), 'utf8')));
+}
+/* V0 events of one stock-day; null when fewer than WARM prior sessions exist (stated, not filled). */
+function v0StockDay(store, sym, day, daysOfSym) {
+  const idx = daysOfSym.indexOf(day);
+  if (idx < WARM) return null;
+  const prior = daysOfSym.slice(idx - WARM, idx).map((d) => readDay(store, sym, d));
+  const bars = readDay(store, sym, day);
+  return emaCross5m(prior, bars).map((e) => {
+    const b = bars.find((x) => x.t === e.t);
+    return { symbol: sym, t: e.t, hhmm: K.istHHMM(e.t), dir: e.dir, entry: b ? b.c : null };
+  });
+}
+function runDay(day, store = STORE) {
+  const syms = fs.readdirSync(store).filter((s) => !INDICES.has(s) && fs.statSync(path.join(store, s)).isDirectory()).sort();
+  const rows = [];
+  let stocks = 0, noWarm = 0;
+  for (const s of syms) {
+    const ds = stockDays(store, s);
+    if (!ds.includes(day)) continue;
+    stocks++;
+    const ev = v0StockDay(store, s, day, ds);
+    if (ev === null) { noWarm++; continue; }
+    rows.push(...ev);
+  }
+  return { day, variant: 'V0', kitVersion: K.VERSION, stocks, noWarm, events: rows.length, rows };
+}
+function main() {
+  const args = process.argv.slice(2);
+  const from = args[0], to = args[1] || args[0], maxDays = Number(args[2] || 5);
+  if (!from) { console.log('usage: node backtest-s3/e10-run.js <from YYYY-MM-DD> [to] [maxDays=5]'); return; }
+  fs.mkdirSync(OUT, { recursive: true });
+  const all = stockDays(STORE, '360ONE').filter((d) => d >= from && d <= to);
+  let done = 0;
+  for (const d of all) {
+    const f = path.join(OUT, 'v0-' + d + '.json');
+    if (fs.existsSync(f)) continue;
+    if (done >= maxDays) break;
+    const t0 = Date.now();
+    const r = runDay(d);
+    fs.writeFileSync(f, JSON.stringify(r));
+    console.log(d, 'stocks', r.stocks, 'noWarm', r.noWarm, 'events', r.events, ((Date.now() - t0) / 1000).toFixed(1) + 's');
+    done++;
+  }
+}
+if (require.main === module) main();
+module.exports = { sessionBars, stockDays, v0StockDay, runDay, WARM, INDICES };
