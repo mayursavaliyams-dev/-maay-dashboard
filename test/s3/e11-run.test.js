@@ -60,3 +60,16 @@ test('CHECKS: C-d needs same dir and vwapSide >= 0.9', () => {
   assert.equal(CHECKS['C-d'].pass({ dir: -1, fdir: -1, vwapSide: 0.89 }), false);
   assert.equal(CHECKS['C-d'].pass({ dir: 1, fdir: 1, vwapSide: null }), false);
 });
+
+test('CHECKS: C-b NIFTY first-30-min dir, known only from 09:45 IST; niftyFirst30Dir', () => {
+  const { CHECKS, niftyFirst30Dir } = require('../../backtest-s3/e11-run.js');
+  const ist = (hh, mm) => Date.UTC(2026, 10, 20, hh, mm) - 330 * 60e3;
+  assert.equal(CHECKS['C-b'].pass({ t: ist(9, 44), dir: 1, niftyDir: 1 }), true);    // closes 09:45
+  assert.equal(CHECKS['C-b'].pass({ t: ist(9, 43), dir: 1, niftyDir: 1 }), false);   // not known yet
+  assert.equal(CHECKS['C-b'].pass({ t: ist(10, 0), dir: -1, niftyDir: 1 }), false);
+  assert.equal(CHECKS['C-b'].pass({ t: ist(10, 0), dir: 1, niftyDir: 0 }), false);
+  assert.equal(CHECKS['C-b'].pass({ t: ist(10, 0), dir: 1, niftyDir: null }), false);
+  const bars = [{ t: ist(9, 44), o: 1, c: 99 }, { t: ist(9, 15), o: 100, c: 101 }];
+  assert.equal(niftyFirst30Dir(bars), -1);
+  assert.equal(niftyFirst30Dir([{ t: ist(9, 15), o: 100, c: 101 }]), null);
+});

@@ -28,4 +28,11 @@ Window: 2026-11-20, 2026-11-23 (section-4 window માં C-a માટે મ�
 | B1 STARTING | 166 | 65.7% | 128 (+232 unres.) | 64.8% (56.3–72.6) | −0.8 pts | 70.3% | NOT KEPT |
 | B2 RUNNING | 93 | 65.6% | 93 (+148 unres.) | 65.6% | 0 | 73.2% | NOT KEPT |
 - RUNNING events બધા પહેલેથી જ VWAP ની સાચી બાજુ પર છે, એટલે C-d કંઈ ફિલ્ટર કરતું નથી.
-## E11 અત્યાર સુધી: C-a, C-d, C-h = NOT KEPT. બાકી: B3 base, C-b, C-c. C-e/C-f/C-g = NOT TESTABLE.
+## C-b — NIFTY પહેલા 30 મિનિટની દિશા સાથે (09:45 પછી જ ખબર પડે, reports/s3/E11-Cb-result.json)
+NIFTY દિશા: 11-20 = ઉપર (+1), 11-23 = નીચે (−1). 09:45 પહેલાંના events = check fail (look-ahead નહીં).
+| Base | n base | base | n C-b | C-b | ફેરફાર | random mean / p95 | ચુકાદો |
+|---|---|---|---|---|---|---|---|
+| B1 STARTING | 166 | 65.7% | 61 (+173 unres.) | 78.7% (66.9–87.1) | +13.0 pts | 76.3% / 85.5% | NOT KEPT |
+| B2 RUNNING | 93 | 65.6% | 40 (+114 unres.) | 75.0% (59.8–85.8) | +9.4 pts | 75.8% / 88.0% | NOT KEPT |
+- precision વધે છે, પણ એ જ મિનિટ + એ જ દિશાના random stock પણ ~76% આપે છે → વધારો બજારની દિશાથી છે, stock પસંદગીથી નહીં. n < 100, ફક્ત 2 દિવસ (1 ઉપર, 1 નીચે).
+## E11 અત્યાર સુધી: C-a, C-b, C-d, C-h = NOT KEPT. બાકી: B3 base, C-c. C-e/C-f/C-g = NOT TESTABLE.

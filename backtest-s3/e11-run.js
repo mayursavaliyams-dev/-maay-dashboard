@@ -100,7 +100,26 @@ const CHECKS = {
   /* kit vwapSide = share of the last min(30, n) bars on the VWAP side of the open-to-now direction (kit read-only) */
   'C-d': { label: 'C-d price on VWAP side >= 90 % of last 30 bars (kit vwapSide, same dir)', needsVwap: true,
     pass: (r) => r.fdir === r.dir && typeof r.vwapSide === 'number' && r.vwapSide >= 0.9 },
+  /* NIFTY dir = sign(close of the 09:44 bar (closes 09:45) - open of the 09:15 bar). No look-ahead: an event whose
+     bar closes before 09:45 IST cannot know it -> fails the check. Flat NIFTY (0) agrees with nothing. */
+  'C-b': { label: 'C-b NIFTY first-30-min direction agrees (known only from 09:45 IST)', needsNifty: true,
+    pass: (r) => K.istHHMM(r.t + 60e3) >= 945 && (r.niftyDir === 1 || r.niftyDir === -1) && r.niftyDir === r.dir },
 };
+/** NIFTY first-30-min direction from 1m bars (t = bar open ms); null when 09:15 or 09:44 bar is missing */
+function niftyFirst30Dir(bars) {
+  const b = (bars || []).slice().sort((x, y) => x.t - y.t);
+  const o = b.find((x) => K.istHHMM(x.t) === 915), c = b.find((x) => K.istHHMM(x.t) === 944);
+  if (!o || !c || !(o.o > 0) || !(c.c > 0)) return null;
+  return Math.sign(c.c - o.o);
+}
+function enrichNifty(rows, days) {
+  const { Store } = require('../oneside/store');
+  const store = new Store(path.join(ROOT, 'data', 'oneside-store'));
+  const dirBy = {};
+  for (const d of days) dirBy[d] = niftyFirst30Dir(store.readDay('NIFTY', d));
+  for (const r of rows) r.niftyDir = dirBy[r.day];
+  return dirBy;
+}
 /** event-bar kit features for C-d (atr only matters for moveATR; vwapSide uses bars alone) */
 function enrichVwap(rows, ld) {
   for (const r of rows) {
@@ -121,7 +140,8 @@ function report(days, checkId = 'C-a') {
     ld[d] = loadDay(d);
   }
   if (CK.needsVwap) enrichVwap(ev, ld);
-  const out = { exp: 'E11', check: CK.label, days, kitVersion: K.VERSION, bases: {} };
+  const niftyDir = CK.needsNifty ? enrichNifty(ev, days) : undefined;
+  const out = { exp: 'E11', check: CK.label, days, kitVersion: K.VERSION, niftyDir, bases: {} };
   for (const [id, state] of [['B1', 'STARTING'], ['B2', 'RUNNING']]) {
     const base = ev.filter((r) => r.state === state);
     const ca = base.filter(CK.pass);
@@ -190,4 +210,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report, CHECKS };
+module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report, CHECKS, niftyFirst30Dir };

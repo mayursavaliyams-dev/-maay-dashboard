@@ -1799,3 +1799,9 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 11 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - E11 C-d (20:29, kit vwapSide >= 0.9 + same dir, event-bar features recomputed from held bars; C-a re-run still byte-identical): B1 n 128 64.8% (CI 56.3-72.6) vs base 65.7%, random p95 70.3% -> NOT KEPT; B2 93/93 unchanged (every RUNNING already on the VWAP side) -> NOT KEPT. E11 so far: C-a, C-d, C-h NOT KEPT; left B3 base, C-b, C-c (next run). Stopped new work here (new-work stop 20:40).
   TESTS: pass 12 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 20:3x IST - S3 runner pass (210th, hard stop 20:58, new-work stop 20:50)
+- No inbox order with an open S3 part (every "## S3" order has S3.done), no live night job (night-20261124-2253.log is the only night log, ALL DONE earlier), no chain.lock; no new request to S3 / owner answer seen. PowerShell script-block command auto-denied; used Glob/bash.
+- T284K-E11 C-b (NIFTY first-30-min direction, sign(09:44 close - 09:15 open), event must close >= 09:45 IST - no look-ahead) added to backtest-s3/e11-run.js (+ niftyFirst30Dir) + test. Window 11-20 (NIFTY +1) + 11-23 (-1). B1 n 166 65.7% -> C-b n 61 78.7% (CI 66.9-87.1), random same-minute/same-dir mean 76.3% p95 85.5% -> NOT KEPT; B2 n 93 65.6% -> n 40 75.0%, random mean 75.8% p95 88.0% -> NOT KEPT. Lift = market direction, not stock pick; n < 100, 2 days. C-a re-run after the edit IDENTICAL. reports/s3/E11-Cb-result.json + section in E11-result.md. E11 left: B3 EMA base, C-c sector (next run).
+- 0 Dhan calls, nothing in background.
+  TESTS: pass 13 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
