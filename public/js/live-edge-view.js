@@ -322,7 +322,8 @@
   function sbSide(x) { return x && typeof x === 'object' ? (isNum(x.n) ? int(x.n) : DASH) : isNum(x) ? int(x) : DASH; }
   function sbSpark(arr) {
     var pts = (Array.isArray(arr) ? arr : []).filter(function (p) { return p && isNum(p.pf); });
-    if (pts.length < 2) return DASH;
+    if (!pts.length) return DASH;
+    if (pts.length === 1) return '<span class="mu" title="the 20-day line starts after 2 days">1 day · PF ' + num(pts[0].pf) + '</span>';
     var W = 90, H = 22, hi = Math.max.apply(null, pts.map(function (p) { return p.pf; }).concat([1.2])), lo = Math.min.apply(null, pts.map(function (p) { return p.pf; }).concat([0.8]));
     var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + (i / (pts.length - 1) * W).toFixed(1) + ' ' + (H - (p.pf - lo) / (hi - lo) * H).toFixed(1); }).join('');
     var y1 = (H - (1 - lo) / (hi - lo) * H).toFixed(1);

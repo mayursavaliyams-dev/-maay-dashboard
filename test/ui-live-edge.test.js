@@ -318,6 +318,9 @@ ok('scoreboard table (ORDER-1635): live-route shape renders, null shows —, INF
   assert.ok(/\/api\/edge\/scoreboard/.test(PAGE) && /scoreboard\.json/.test(PAGE));
   assert.ok(/le-spark/.test(V.scoreboardTable({ rows: [{ id: 'X', n: 3, rolling20: [{ pf: 1.1 }, { pf: 0.9 }, { pf: 1.4 }] }] })));
   assert.ok(/No scoreboard rows/.test(V.scoreboardTable({})));
+  const one = V.scoreboardTable({ rows: [{ id: 'Y', n: 5, pf: 1.47, rolling20: [{ date: '2026-11-27', pf: 1.47, n: 5 }] }] });
+  assert.ok(/1 day · PF 1\.47/.test(one) && !/le-spark/.test(one), 'one rolling20 point names the day, no line yet');
+  assert.ok(/data-l="20-day PF">—/.test(V.scoreboardTable({ rows: [{ id: 'Z', n: 0, rolling20: [{ pf: null, n: 0 }] }] })), 'null-only history stays —');
 });
 
 ok('live-edge.html inline script parses (syntax check)', () => {
