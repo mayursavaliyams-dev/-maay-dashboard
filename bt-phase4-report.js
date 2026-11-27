@@ -8,7 +8,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = __dirname;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const f1 = (v) => (isNum(v) ? v.toFixed(1) : '—');
 const f2 = (v) => (isNum(v) ? v.toFixed(2) : '—');

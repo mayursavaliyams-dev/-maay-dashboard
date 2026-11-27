@@ -44,9 +44,9 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const V = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-validate.js');
+const V = require(path.join(__dirname, 'bt-validate.js'));
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = __dirname;
 const MIN_DIR = path.join(ROOT, 'bt-data', 'stock-1min');
 const ST_DIR = path.join(ROOT, 'bt-data', 'bhav-stocks');
 const OUT = process.env.OD_OUT || path.join(ROOT, 'bt-data', 'opening-drive-result.json');
