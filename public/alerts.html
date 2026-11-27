@@ -336,7 +336,9 @@
   /* ctrHtml/ctrText: window.agContract (contract-name.js, loaded in <head>); null when it is absent (node test sandboxes) → the caller's old form */
   function ctrHtml(o) { return typeof agContract === 'function' ? agContract.html(o) : null; }
   function ctrText(o) { return typeof agContract === 'function' ? agContract.text(o) : null; }
-  function cName(a) { var c = a.contract; if (!c) return esc(a.subject || ''); var s = c.type && ctrHtml(c) || esc(c.sym + (c.strike != null ? ' ' + c.strike : '') + (c.type ? ' ' + c.type : '') + (c.expiry ? ' · ' + c.expiry : '')); return s + (a.subject ? '<div class="why">' + esc(a.subject) + '</div>' : ''); }
+  /* T302 Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' when absent (node tests, no snapshot, no fresh news) */
+  function dhanNews(sym) { var g = typeof window !== 'undefined' ? window : null; return sym && g && g.agNews && typeof g.agNews.chip === 'function' ? (g.agNews.chip(sym) || '') : ''; }
+  function cName(a) { var c = a.contract; if (!c) return esc(a.subject || ''); var s = c.type && ctrHtml(c) || esc(c.sym + (c.strike != null ? ' ' + c.strike : '') + (c.type ? ' ' + c.type : '') + (c.expiry ? ' · ' + c.expiry : '')); return s + dhanNews(c.sym ? String(c.sym).toUpperCase() : '') + (a.subject ? '<div class="why">' + esc(a.subject) + '</div>' : ''); }
   function drawLog() {
     var pri = $('fPri').value, tag = $('fTag').value, rule = $('fRule').value, q = $('fQ').value.trim().toUpperCase(), held = $('fHeld').checked;
     var sym = $('fSym').value.trim().toUpperCase(), unreadOnly = $('fUnread').checked, audit = $('fMuted').checked;
