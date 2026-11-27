@@ -103,6 +103,7 @@
     { h: '/capture.html',          i: '🎯', t: 'Buy Low → Sell High', k: 'options', hub: 'tools' },
     { h: '/buylow-research.html',  i: '🧪', t: 'Buy Low — measured', k: 'options', s: 'Not wired', hub: 'tools' },
     { h: '/stock-hl.html',         i: '📈', t: 'Stock High Low', k: 'options', s: 'Stock options · day low→high', hub: 'scanners' },
+    { h: '/market-movers.html',    i: '🚀', t: 'Market Movers', k: 'options', s: 'Dhan Pro · top volume / OI / price · first seen', hub: 'scanners' },
     { h: '/greeks.html',           i: 'Δ',  t: 'Greeks → P&L',   k: 'options', hub: 'tools' },
     { h: '/oi.html',               i: '🧱', t: 'OI Analysis',    k: 'options', hub: 'chain' },
     { h: '/option-chains.html',    i: '⛓️', t: 'Option Chains 210', k: 'options', s: 'Live', hub: 'chain' },
