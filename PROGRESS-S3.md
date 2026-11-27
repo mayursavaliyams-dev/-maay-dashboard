@@ -1672,3 +1672,7 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-27 15:5x IST - S3 runner pass (180th, hard stop 16:18, new-work stop 16:10)
 - After close, Dhan window opens 16:00 but only ~10 min before new-work stop -> no fetch started (no resumable S3 fetch due; T286B is Sun 11-29). No new inbox order (latest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log, ALL DONE), no new MAILBOX request to S3 (398 lines; 11-27 audit MATCH already replied in 179th pass), no new owner answer. Open S3 rows unchanged: T286B Sun 11-29; E22 waits on optflow days; T222/T254/T269 WAITING-OWNER. 0 Dhan, nothing in background. PowerShell script-block command auto-denied; used Glob/bash.
   TESTS: pass 5 fail 0 (test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 15:5x IST - S3 runner pass (181st, hard stop 16:27, new-work stop 16:19)
+- After close; Dhan window open from 16:00, but no S3 fetch is due or resumable (T286B weekly E12 opt rerun = Sun 11-29), so no fetch was started with ~20 min left. No inbox order with an open S3 section (latest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log, ALL DONE), no new MAILBOX request to S3 (399 lines; last S1->S3 = 11-27 replay, audit MATCH already sent in the 179th pass), no new owner answer (A21/A24/A26/A31/A32 still empty). Open S3 rows unchanged: E22 waits on >=20 optflow recorder days; T222/T254/T269 WAITING-OWNER. 0 Dhan calls, nothing in background.
+  TESTS: pass 5 fail 0 (test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
