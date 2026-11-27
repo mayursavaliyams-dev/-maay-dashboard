@@ -335,3 +335,12 @@ ok('OPTION FLOW: 404 is named not zero; rows show "—" for null, Side WAIT, pho
   const h = V.optflowHtml({ unusual: { status: 200, body: { rows } }, premium: { status: 200, body: { rows: [], enabled: false } } }, { status: 200, body: { enabled: true, sweeps: 2, symbolsSeen: 5, errors: 0, last: null } });
   assert.ok(h.indexOf('data-l="LTP">—<') >= 0 && h.indexOf('+80.50 %') >= 0 && h.indexOf('WAIT') >= 0 && h.indexOf('data-l="Time">10:20<') >= 0 && h.indexOf('recorder is OFF') >= 0);
 });
+
+ok('ONE-SIDE after close: default Active filter with 0 active rows names the state counts and the ALL hint (live 27-11 shape)', () => {
+  const rows = [{ symbol: 'A', state: 'ENDED', dir: 1 }, { symbol: 'B', state: 'ENDED', dir: -1 }, { symbol: 'C', state: 'DATA_GAP', dir: 0, score: null }, { symbol: 'D', state: 'IDLE' }];
+  const h = V.continuousTable(rows, { state: '', sector: '', q: '' }, {}, []);
+  assert.ok(h.indexOf('data-no-active') >= 0 && h.indexOf('4 stocks on the board: DATA_GAP 1 · ENDED 2 · IDLE 1') >= 0 && h.indexOf('State: ALL') >= 0 && h.indexOf('<td') < 0);
+  assert.ok(V.continuousTable(rows, { state: 'RUNNING' }, {}, []).indexOf('No stock matches this filter.') >= 0);
+  assert.ok(V.continuousTable([], {}, {}, []).indexOf('No stock matches this filter.') >= 0);
+  assert.ok(V.continuousTable(rows, { state: 'ALL' }, {}, []).indexOf('<td') >= 0);
+});

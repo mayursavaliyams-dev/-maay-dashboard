@@ -171,7 +171,16 @@
   }
   function continuousTable(rows, f, deps, alerts) {
     var list = sortContinuous(filterContinuous(rows, f)), al = alertIndex(alerts);
-    if (!list.length) return '<div class="le-empty">No stock matches this filter.</div>';
+    if (!list.length) {
+      var all = rows || [];
+      if (!(f && f.state) && all.length) {
+        /* default view = active states only; after close nothing is active — say so instead of a bare "no match" */
+        var cnt = {}; all.forEach(function (r) { var k = r && r.state ? String(r.state) : '—'; cnt[k] = (cnt[k] || 0) + 1; });
+        var parts = Object.keys(cnt).sort().map(function (k) { return esc(k) + ' ' + cnt[k]; }).join(' · ');
+        return '<div class="le-empty" data-no-active>No stock is RUNNING, STARTING or TIRING right now.' + all.length + ' stocks on the board: ' + parts + '. Pick State: ALL to see them.</div>';
+      }
+      return '<div class="le-empty">No stock matches this filter.</div>';
+    }
     return '<table class="le-tbl"><thead><tr><th>Stock</th><th class="n" title="Continuous score 0–10 as sent">Score 1–10</th><th class="n">±</th><th title="CALL / PUT only on a verified row">CALL/PUT/WAIT</th><th>State</th><th class="n" title="Minutes RUNNING">Since</th><th class="n">Move ATR</th><th class="n" title="Relative volume, same time of day">RVOL</th><th title="ONE-SIDE 09:30–10:00 · LATE 10:00–15:00 · watch = screen only">Lane</th><th title="News before the alert (minutes) / after / none">NEWS</th><th>ATM contract</th><th>✓</th><th class="n">as of</th></tr></thead><tbody>'
       + list.map(function (r) { return continuousRowHtml(r, deps, al); }).join('') + '</tbody></table>';
   }
