@@ -65,3 +65,21 @@ test('createGetBars fails closed on bad window / bad response / missing history'
   const lateIst = Date.parse('2026-11-27T18:29:00Z'); // 23:59 IST
   await assert.rejects(g('ABB', lateIst, lateIst + 120e3), /spans IST days/);
 });
+
+test('createLiveVerifier: queue + fetchClose + getBars end to end; missing bars stay CONFIRMED/ERROR', async () => {
+  const { createLiveVerifier } = require('../oneside/ema-verify-fetch');
+  let t = S + 10 * 60e3;
+  const calls = [];
+  const history = { intraday: async (sym) => { calls.push(sym); return sym === 'GAP' ? [] : [0, 1, 2].map(i => ({ ts: S + i * 60e3, close: 101 })); } };
+  const v = createLiveVerifier({ history, now: () => t, sleep: async ms => { t += ms; } });
+  const UP = { side: 'UP', price: 100 };
+  assert.strictEqual(v.enqueue({ symbol: 'ABB', tf: '3m', candleStart: S, trigger: UP, wsClose: 101 }).ok, true);
+  v.enqueue({ symbol: 'GAP', tf: '3m', candleStart: S, trigger: UP, wsClose: 101 });
+  const out = await v.drain();
+  assert.deepStrictEqual(calls, ['ABB', 'GAP']);
+  assert.strictEqual(out[0].stage, 'VERIFIED');
+  assert.strictEqual(out[1].stage, 'CONFIRMED');
+  assert.strictEqual(out[1].verify, 'ERROR');
+  assert.strictEqual(v.status().callsToday, 2);
+  assert.throws(() => createLiveVerifier({}), /history.intraday required/);
+});

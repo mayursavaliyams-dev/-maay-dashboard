@@ -73,4 +73,15 @@ function createGetBars(opts = {}) {
   };
 }
 
-module.exports = { createFetchClose, createGetBars, closeFromBars, tfMinutes };
+// One-call factory for the future server.js mount: verify queue + fetchClose + DhanHistory getBars.
+// Still library only (NOT wired). Queue options (minGapMs, maxPerDay, maxQueue, tol, now, sleep) pass through.
+function createLiveVerifier(opts = {}) {
+  const { createVerifyQueue } = require('./ema-verify-queue');
+  const getBars = createGetBars({ history: opts.history });
+  const fetchClose = createFetchClose({ getBars });
+  const q = { ...opts };
+  delete q.history;
+  return createVerifyQueue({ ...q, fetchClose });
+}
+
+module.exports = { createFetchClose, createGetBars, createLiveVerifier, closeFromBars, tfMinutes };
