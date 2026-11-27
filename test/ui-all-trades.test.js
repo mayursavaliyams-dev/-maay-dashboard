@@ -1,3 +1,4 @@
+// @test:unit @test:regression
 'use strict';
 /* P0 TASK A — /all-trades.html + /js/all-trades.js: the ALL TRADES master dashboard.
    The page's JS documents its own test contract: everything between
