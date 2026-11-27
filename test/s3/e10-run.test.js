@@ -82,3 +82,22 @@ test('V1 intrabar trigger: fires at a 1m close on the trigger side, not later th
   assert.deepStrictEqual(E10.v1Cross5m(prior, cut)[0], E10.v1Cross5m(prior, bars)[0]);
   assert.strictEqual(E10.runDay(d, dir, 'V1').variant, 'V1');
 });
+
+test('trailMinutes: only 5-min closes after entry that close beyond EMA21 against the trade', () => {
+  const prior = [mkDay(0, Array.from({ length: 375 }, () => 100))];
+  // flat 100 then a drop to 95 from the 60th minute (10:15 IST) on
+  const closes = Array.from({ length: 375 }, (_, i) => (i < 60 ? 100 : 95));
+  const day = mkDay(1, closes);
+  const entryT = day[20].t; // 09:35 IST
+  const longM = E10.trailMinutes(prior, day, 1, entryT);
+  assert.ok(longM.length > 0);
+  assert.ok(longM.every((m) => m >= 10 * 60 + 15 && m <= 15 * 60 + 29), 'only after the drop');
+  assert.strictEqual(longM[0], 10 * 60 + 19, 'first = last 1m of the 10:15 bucket');
+  const shortM = E10.trailMinutes(prior, day, -1, entryT);
+  assert.strictEqual(shortM.length, 0, 'a SHORT is never trailed out by a drop');
+  // no look-ahead: truncating the day after 10:19 keeps the same first value
+  const cut = E10.trailMinutes(prior, day.slice(0, 65), 1, entryT);
+  assert.deepStrictEqual(cut, [10 * 60 + 19]);
+  // nothing at or before entry
+  assert.ok(E10.trailMinutes(prior, day, 1, day[200].t).every((m) => m > 9 * 60 + 15 + 200));
+});

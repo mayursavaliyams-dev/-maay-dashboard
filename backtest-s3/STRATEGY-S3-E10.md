@@ -70,3 +70,10 @@ RESULT: underlying 5-min history for E10 = ~13.5 months (2025-10-13 .. 2026-11-2
 NOT FOUND locally -> those years are NO DATA (not UNDERLYING). "Positive in >= 70 % of years" can use 2025 + 2026 only.
 Stated before any run; the gate is unchanged. V0 = same EMA 9/21 5-min cross as E11 B3 (backtest-s3/e11-run.js emaCross5m) - reuse it.
 Next S3 step: E10 runner (V0 + V1 first) on e13-store-v2, learn 2025-10-13..2026-06-30, OOS 2026-07-01..11-23.
+
+## 12. Operational reading of section 4 "trail the rest" (2026-11-27 21:4x IST, BEFORE any outcome read)
+Section 4 does not define the trail. Reading used (not tuned, copied from the already-frozen E5 section 4 convention coded in
+backtest-s3/e5opt-sim.js optionTrade): SL -30 % of fill, 50 % booked at +40 %, the REST exits at the close of the first later
+5-min close (entry timeframe) of the UNDERLYING that closes beyond EMA21 against the trade; no such close -> square-off 15:15.
+Same 1 % slippage + charges.js as E5. Trail minutes = backtest-s3/e10-run.js trailMinutes (EMA21 warmed on the same 20 prior sessions).
+Option exits apply only where 1-min option premiums exist (section 10: 2026 partial); every other year stays UNDERLYING.

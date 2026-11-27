@@ -1843,3 +1843,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - Next run: outcomes per frozen exits for V0 and V1 (learn ..2026-06-30 / OOS 07-01..11-23), with costs + random baseline; dated F&O membership filter still to apply.
 - 0 Dhan calls, nothing in background.
   TESTS: pass 20 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 21:4x IST - S3 runner pass (215th, hard stop 22:07, new-work stop 21:59)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log), no chain.lock. PowerShell $() command auto-denied; used Glob/bash.
+- T284K-E10 outcome prep: section 4 "trail the rest" was undefined -> STRATEGY-S3-E10 section 12 records the operational reading BEFORE any outcome read (E5 section 4 convention, reuse e5opt-sim.optionTrade: SL -30 %, 50 % at +40 %, rest on first underlying 5-min close beyond EMA21 against, 15:15 square-off). New e10-run.js trailMinutes (no look-ahead test). No outcome/precision/PF read yet.
+- Next run: join V0/V1 events to option 1m premiums (bt-data/stock-paper-1m-20261020 cache, 2026 only) + underlying-only outcome tables, learn ..06-30 / OOS 07-01..11-23, costs + random baseline.
+- 0 Dhan calls, nothing in background.
+  TESTS: pass 21 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)

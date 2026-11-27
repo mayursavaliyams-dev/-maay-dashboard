@@ -72,6 +72,26 @@ function v1StockDay(store, sym, day, daysOfSym) {
   const prior = daysOfSym.slice(idx - WARM, idx).map((d) => readDay(store, sym, d));
   return v1Cross5m(prior, readDay(store, sym, day)).map((e) => ({ symbol: sym, t: e.t, hhmm: K.istHHMM(e.t), dir: e.dir, trigger: e.trigger, entry: e.entry }));
 }
+/* Exit helper (prereg section 4 + section 12 operational reading, S3 2026-11-27 21:4x, written BEFORE any outcome read):
+   "trail the rest" = the E5 section 4 convention already coded in e5opt-sim.optionTrade: the rest exits at the first
+   later 5-min close (entry timeframe) that closes beyond EMA21 against the position. Returns those IST minute-of-day
+   values (the minute of the bucket's last 1m bar) strictly AFTER entryT, for optionTrade's e21x list. EMA21 warmed on
+   the same prior sessions as the signal. No look-ahead: each value uses closes up to that bucket only. */
+function trailMinutes(priorSessions, dayBars, dir, entryT) {
+  const { fiveMinCloses } = require('./e11-run');
+  const e21 = new K.Ema(21);
+  for (const s of priorSessions || []) for (const x of fiveMinCloses(s)) e21.update(x.c);
+  const out = [];
+  for (const x of fiveMinCloses(dayBars)) {
+    e21.update(x.c);
+    if (x.t <= entryT || e21.value === null) continue;
+    if (dir > 0 ? x.c < e21.value : x.c > e21.value) {
+      const hm = K.istHHMM(x.t);
+      out.push(Math.floor(hm / 100) * 60 + (hm % 100));
+    }
+  }
+  return out;
+}
 function runDay(day, store = STORE, variant = 'V0') {
   const syms = fs.readdirSync(store).filter((s) => !INDICES.has(s) && fs.statSync(path.join(store, s)).isDirectory()).sort();
   const rows = [];
@@ -106,4 +126,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, runDay, WARM, INDICES };
+module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, runDay, WARM, INDICES };
