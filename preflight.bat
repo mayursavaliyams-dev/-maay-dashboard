@@ -5,7 +5,7 @@ REM
 REM Verifies: server up, token fresh, NIFTY engine armed, paper mode,
 REM no halts, capital sane.
 
-cd /d "C:\Users\Admin\Downloads\Expiry-Friday-5x"
+cd /d "%~dp0"
 node preflight.js
 echo.
 pause
