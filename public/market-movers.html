@@ -65,8 +65,11 @@ a{color:var(--info-text,var(--info))}
   }
   function load() {
     fetch('/market-movers.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
-      D = j; var t = new Date(Date.parse(j.generatedAt) + 330 * 60e3).toISOString().slice(11, 16);
-      $('meta').textContent = 'અપડેટ ' + t + ' IST · ' + j.day + ' · expiry ' + (j.expiry || '—') + (j.status && j.status.code ? ' · ⚠️ ' + j.status.code : '');
+      D = j; var gen = Date.parse(j.generatedAt), t = isFinite(gen) ? new Date(gen + 330 * 60e3).toISOString().slice(11, 16) : '—';
+      /* S2 27-11: name an old snapshot (collector writes every minute in market hours) instead of hiding it */
+      var age = isFinite(gen) ? Math.floor((Date.now() - gen) / 60e3) : null;
+      var stale = age == null ? ' · STALE (સમય મળ્યો નથી)' : age > 5 ? ' · STALE (' + age + ' min જૂનું)' : '';
+      $('meta').textContent = 'અપડેટ ' + t + ' IST · ' + (j.day || '—') + ' · expiry ' + (j.expiry || '—') + (j.status && j.status.code ? ' · ⚠️ ' + j.status.code : '') + stale;
       render();
     }).catch(function () { $('meta').textContent = 'ડેટા મળ્યો નથી — market ચાલુ થાય ત્યારે 09:15 થી આવશે.'; });
   }
