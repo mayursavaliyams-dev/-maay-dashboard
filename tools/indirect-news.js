@@ -12,7 +12,7 @@
  * It is an INFERENCE from history, labelled as such — not a reported fact, not advice, no order.
  *
  *   node tools/indirect-news.js            one run
- *   node tools/indirect-news.js --loop     every 15 min, Mon-Fri 06:00-15:30 IST
+ *   node tools/indirect-news.js --loop     every 15 min, Mon-Fri 07:30-15:30 IST
  */
 const fs = require('fs');
 const path = require('path');
@@ -81,7 +81,7 @@ if (require.main === module) {
     (async () => {
       for (;;) {
         const t = Date.now(); const d = new Date(t + IST), m = d.getUTCHours() * 60 + d.getUTCMinutes(), wd = d.getUTCDay();
-        if (wd >= 1 && wd <= 5 && m >= 360 && m <= 930) { try { console.log(JSON.stringify(await run())); } catch (e) { console.log('error', e.message); } }
+        if (wd >= 1 && wd <= 5 && m >= 450 && m <= 930) {   /* 07:30-15:30 (owner 27-11) */ try { console.log(JSON.stringify(await run())); } catch (e) { console.log('error', e.message); } }
         else if (m > 930) break;
         await new Promise((r) => setTimeout(r, 15 * 60e3));
       }

@@ -83,8 +83,8 @@ test('backfill: one call per stock, dedup, live row wins in export', async () =>
   assert.ok(!('raw' in snap.rows[0]));
 });
 
-test('market window: weekdays 08:45-16:00 IST only', () => {
+test('market window: weekdays 07:30-16:00 IST only', () => {
   assert.ok(N.inWindow(T));
   assert.ok(!N.inWindow(Date.parse('2026-11-28T10:00:00+05:30'))); // Saturday
-  assert.ok(!N.inWindow(Date.parse('2026-11-30T08:30:00+05:30')));
+  assert.ok(N.inWindow(Date.parse('2026-11-30T07:30:00+05:30'))); assert.ok(!N.inWindow(Date.parse('2026-11-30T07:20:00+05:30')));
 });

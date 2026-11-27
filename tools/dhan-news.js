@@ -3,7 +3,7 @@
  * INFO_ONLY. No orders. Needs the Dhan "Pro Traders" data plan; on the lower plan Dhan answers
  * DH-902 and the collector records PLAN_REQUIRED and backs off (30 min) instead of retrying.
  *
- * Per poll (every 60 s, Mon-Fri 08:45-16:00 IST in --loop):
+ * Per poll (every 60 s, Mon-Fri 07:30-16:00 IST in --loop):
  *   1) POST /v2/data/newsheadline {categories:["ALL"], limit:50}
  *   2) POST /v2/data/newsheadline {stockList:[218 F&O equity security ids], limit:50}
  * New headlines (dedup by headline + news time) are appended to data/dhan-news/YYYY-MM-DD.jsonl
@@ -30,7 +30,7 @@ const PLAN_BACKOFF_MS = 30 * 60e3;
 
 function istDay(t) { return new Date(t + IST).toISOString().slice(0, 10); }
 function istMin(t) { const d = new Date(t + IST); return d.getUTCHours() * 60 + d.getUTCMinutes(); }
-function inWindow(t) { const wd = new Date(t + IST).getUTCDay(); const m = istMin(t); return wd >= 1 && wd <= 5 && m >= 8 * 60 + 45 && m <= 16 * 60; }
+function inWindow(t) { const wd = new Date(t + IST).getUTCDay(); const m = istMin(t); return wd >= 1 && wd <= 5 && m >= 7 * 60 + 30 && m <= 16 * 60; }   // owner 27-11: auto run from 07:30
 
 /** 218 F&O stocks from data/dhan/instrument-map.json → equity security ids */
 function buildUniverse(mapJson) {
