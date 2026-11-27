@@ -116,6 +116,11 @@ function main() {
         return out;
       });
     }
+    /* T306 (owner order 27-11): rebuild the Bot Guide from the live system inside this daily job (no new task) */
+    step('bot-guide', () => {
+      const out = require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'bot-guide-build.js')], { cwd: ROOT, encoding: 'utf8', timeout: 180e3 });
+      return JSON.parse(out.trim().split('\n').pop());
+    });
     run.counts = { events: after.event, prices: after.price_daily, sourceItems: after.source_item };
   } finally {
     db.close();

@@ -165,7 +165,8 @@ const suite = async () => {
     assert.match(await body('#guide-state'), /Bot Guide API/);
     assert.equal(await count('#guide-sections section'), 4);
     assert.equal(await count('#guide-seeds button'), 20);
-    await ask(preview.seedQuestions[1].question, preview.seedQuestions[1].answer.slice(0, 12));
+    /* S1 27-11: guide.js now loads the LIVE-built data/bot-guide/guide.json first, so the real answer comes from it */
+    await ask(realLoaded.data.seedQuestions[1].question, realLoaded.data.seedQuestions[1].answer.slice(0, 12));
     assert.equal(await body('#guide-mode'), 'SEARCH');
     assert.ok(await count('#guide-answer-sources li') >= 1);
     await ask('https://unrelated.invalid/no-such-topic', 'guide માં નથી');

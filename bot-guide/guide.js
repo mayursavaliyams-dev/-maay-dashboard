@@ -56,6 +56,7 @@ function validate(raw) {
     timeline: arr(raw.timeline).map(cleanFact).filter(Boolean),
     off: arr(raw.off).map(cleanFact).filter(Boolean),
     seedQuestions: arr(raw.seedQuestions).map(cleanSeed).filter(Boolean),
+    builtAt: typeof raw.builtAt === 'string' ? raw.builtAt : null,
   };
 }
 
@@ -76,28 +77,41 @@ function summary(loaded, now = new Date()) {
 }
 
 const norm = (s) => tidy(s).toLowerCase().replace(/[?？!.,।]/g, '').trim();
-const words = (s) => norm(s).split(' ').filter((w) => w.length >= 2);
+/* 27-11: Gujarati/English function words never count as a match ('છે', 'પર', 'કેવું' made any question match) */
+const STOP = new Set('છે શું કેવું કેવી કેવો પર માં નો ની નું ના ને થી તો એ આ અને કે કયું કયો કઈ કોણ ક્યાં ક્યારે કેમ થાય થયું હોય શકે જોવું જોવી the a an is are what where when how does do to of in on for it'.split(' '));
+const words = (s) => norm(s).split(' ').filter((w) => w.length >= 2 && !STOP.has(w));
 
 // Exact seed question -> its answer; else best word overlap over seed questions and
 // facts (min 2 shared words); else NOT_FOUND. Never invents text.
-function ask(loaded, q) {
+/* T306 v2 (27-11, live-built guide): each answer also carries the flat fields the owner's order names —
+   { q, lang, answer, mode, sources:[{file,line,heading}], builtAt } — next to the S2 contract's data{} (unchanged). */
+const NOT_FOUND_TEXT = { gu: 'guide માં નથી', en: 'Not in the guide' };
+function srcObj(s, heading) { const m = /^(.+?):(d+)$/.exec(String(s)); return m && !/^(task|route):/.test(s) ? { file: m[1], line: Number(m[2]), heading } : { file: String(s), line: null, heading }; }
+function flat(out, q, opts, heading) {
+  const lang = opts.lang === 'en' ? 'en' : 'gu', d = out.data || {};
+  if (!out.ok) return out;
+  const found = d.found !== false;
+  return { ...out, q: tidy(q), lang, answer: found ? d.answerGu : NOT_FOUND_TEXT[lang], mode: d.mode || 'SEARCH', sources: found ? (d.sources || []).map((s) => srcObj(s, heading)) : [], builtAt: opts.builtAt || null };
+}
+function ask(loaded, q, opts = {}) { const r = askCore(loaded, q); return flat(r.out, q, { builtAt: loaded && loaded.data && loaded.data.builtAt, ...opts }, r.heading); }
+function askCore(loaded, q) {
   const query = tidy(q);
-  if (!query) return { ok: false, code: 'EMPTY_QUESTION', error: 'પહેલાં તમારો સવાલ લખો.' };
-  if (query.length > 300) return { ok: false, code: 'QUESTION_TOO_LONG', error: 'સવાલ 300 અક્ષરથી ટૂંકો લખો.' };
-  if (!loaded || !loaded.data) return { ok: false, code: 'NO_GUIDE_DATA', error: 'ડેટા મળ્યો નથી' };
+  if (!query) return { out: { ok: false, code: 'EMPTY_QUESTION', error: 'પહેલાં તમારો સવાલ લખો.' } };
+  if (query.length > 300) return { out: { ok: false, code: 'QUESTION_TOO_LONG', error: 'સવાલ 300 અક્ષરથી ટૂંકો લખો.' } };
+  if (!loaded || !loaded.data) return { out: { ok: false, code: 'NO_GUIDE_DATA', error: 'ડેટા મળ્યો નથી' } };
   const d = loaded.data;
   const exact = d.seedQuestions.find((s) => norm(s.question) === norm(query));
-  if (exact) return { ok: true, infoOnly: true, data: { answerGu: exact.answer, mode: 'SEARCH', sources: exact.sources, match: 'EXACT' } };
+  if (exact) return { out: { ok: true, infoOnly: true, data: { answerGu: exact.answer, mode: 'SEARCH', sources: exact.sources, match: 'EXACT' } }, heading: exact.question };
   const qw = new Set(words(query));
   let best = null;
-  const consider = (text, answer, sources) => {
+  const consider = (text, answer, sources, heading) => {
     const score = words(text).filter((w) => qw.has(w)).length;
-    if (score >= 2 && (!best || score > best.score)) best = { score, answer, sources };
+    if (score >= 2 && (!best || score > best.score)) best = { score, answer, sources, heading };
   };
-  for (const s of d.seedQuestions) consider(s.question + ' ' + s.answer, s.answer, s.sources);
-  for (const sec of d.sections) for (const f of sec.facts) consider(f.text, f.text, f.sources);
-  if (!best) return { ok: true, infoOnly: true, data: { found: false, code: 'NOT_FOUND', mode: 'SEARCH', answerGu: '', sources: [] } };
-  return { ok: true, infoOnly: true, data: { answerGu: best.answer, mode: 'SEARCH', sources: best.sources, match: 'WORDS', score: best.score } };
+  for (const s of d.seedQuestions) consider(s.question + ' ' + s.answer, s.answer, s.sources, s.question);
+  for (const sec of d.sections) for (const f of sec.facts) consider(f.text, f.text, f.sources, sec.id);
+  if (!best) return { out: { ok: true, infoOnly: true, data: { found: false, code: 'NOT_FOUND', mode: 'SEARCH', answerGu: '', sources: [] } }, heading: null };
+  return { out: { ok: true, infoOnly: true, data: { answerGu: best.answer, mode: 'SEARCH', sources: best.sources, match: 'WORDS', score: best.score } }, heading: best.heading };
 }
 
 module.exports = { load, validate, summary, ask, DEFAULT_FILES };
