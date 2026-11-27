@@ -87,3 +87,18 @@ test('CHECKS: C-c sector same-side count >= 5 at the event minute (self included
   assert.equal(sectorSameCount({ symbol: 'A', t: 2, dir: -1 }, { barsBySym, idx }, sec), 1);
   assert.equal(sectorSameCount({ symbol: 'Z', t: 2, dir: 1 }, { barsBySym, idx }, () => null), null);
 });
+
+test('B3: 5-min buckets aligned to 09:15 IST; EMA 9/21 cross only on a sign flip after warm-up', () => {
+  const { fiveMinCloses, emaCross5m } = require('../../backtest-s3/e11-run.js');
+  const ist = (hh, mm) => Date.UTC(2026, 10, 20, hh, mm) - 330 * 60e3;
+  const b = (hh, mm, c) => ({ t: ist(hh, mm), o: c, h: c, l: c, c });
+  const f = fiveMinCloses([b(9, 14, 1), b(9, 15, 10), b(9, 19, 11), b(9, 20, 12)]);
+  assert.deepEqual(f.map((x) => [x.k, x.c]), [[0, 11], [1, 12]]);   // 09:14 dropped; 09:19 closes bucket 0
+  const prior = [Array.from({ length: 60 }, (_, i) => b(9 + Math.floor((15 + i) / 60), (15 + i) % 60, 100 - i * 0.1))];  // falling -> fast < slow
+  const day = Array.from({ length: 60 }, (_, i) => b(9 + Math.floor((15 + i) / 60), (15 + i) % 60, 100 + i));           // rising -> one UP cross
+  const ev = emaCross5m(prior, day);
+  assert.equal(ev.length, 1);
+  assert.equal(ev[0].dir, 1);
+  assert.deepEqual(emaCross5m(prior, day), ev);   // deterministic
+  assert.equal(emaCross5m([], [b(9, 15, 5)]).length, 0);   // no prior, no flip -> no event
+});

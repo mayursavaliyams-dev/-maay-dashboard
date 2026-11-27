@@ -156,7 +156,7 @@ function enrichVwap(rows, ld) {
     r.vwapSide = f ? f.vwapSide : null; r.fdir = f ? f.dir : null;
   }
 }
-function report(days, checkId = 'C-a') {
+function report(days, checkId = 'C-a', withB3 = false) {
   const CK = CHECKS[checkId];
   if (!CK) throw new Error(`unknown check ${checkId}`);
   const ev = [], ld = {};
@@ -164,13 +164,18 @@ function report(days, checkId = 'C-a') {
     const f = path.join(OUT, `events-${d}.json`);
     if (!fs.existsSync(f)) throw new Error(`missing checkpoint ${f} - run --day ${d} first`);
     ev.push(...JSON.parse(fs.readFileSync(f, 'utf8')).rows);
+    if (withB3) {
+      const f3 = path.join(OUT, `events-b3-${d}.json`);
+      if (!fs.existsSync(f3)) throw new Error(`missing checkpoint ${f3} - run --day ${d} --b3 first`);
+      ev.push(...JSON.parse(fs.readFileSync(f3, 'utf8')).rows);
+    }
     ld[d] = loadDay(d);
   }
   if (CK.needsVwap) enrichVwap(ev, ld);
   if (CK.needsSector) enrichSector(ev, ld);
   const niftyDir = CK.needsNifty ? enrichNifty(ev, days) : undefined;
   const out = { exp: 'E11', check: CK.label, days, kitVersion: K.VERSION, niftyDir, bases: {} };
-  for (const [id, state] of [['B1', 'STARTING'], ['B2', 'RUNNING']]) {
+  for (const [id, state] of [['B1', 'STARTING'], ['B2', 'RUNNING'], ...(withB3 ? [['B3', 'EMA_CROSS']] : [])]) {
     const base = ev.filter((r) => r.state === state);
     const ca = base.filter(CK.pass);
     const bRow = precisionRow(base.map((r) => r.outcome)), cRow = precisionRow(ca.map((r) => r.outcome));
@@ -195,6 +200,50 @@ function report(days, checkId = 'C-a') {
   return out;
 }
 
+/* B3 base (S3 20:3x): EMA 9/21 on 5-min closes (kit lib/ema.js Ema, TradingView alpha, read-only), 5-min buckets
+   aligned to 09:15 IST built from 1m bars (close = last 1m close in the bucket). EMAs are warmed on the prior
+   sessions' 5-min closes, so the first cross of the day is a real cross, not a seed artefact. Event = the bucket
+   close where sign(fast - slow) flips; t = the last 1m bar of that bucket (entry = its close); dir = new sign. */
+function fiveMinCloses(bars) {
+  const out = [];
+  for (const b of bars) {
+    const hm = K.istHHMM(b.t), m = Math.floor(hm / 100) * 60 + (hm % 100);
+    if (m < 555) continue;
+    const k = Math.floor((m - 555) / 5);
+    const last = out[out.length - 1];
+    if (last && last.k === k) { last.c = b.c; last.t = b.t; } else out.push({ k, c: b.c, t: b.t });
+  }
+  return out;
+}
+function emaCross5m(priorSessions, dayBars) {
+  const fast = new K.Ema(9), slow = new K.Ema(21);
+  for (const s of priorSessions || []) for (const x of fiveMinCloses(s)) { fast.update(x.c); slow.update(x.c); }
+  let prev = fast.value === null ? 0 : Math.sign(fast.value - slow.value);
+  const ev = [];
+  for (const x of fiveMinCloses(dayBars)) {
+    fast.update(x.c); slow.update(x.c);
+    const sg = Math.sign(fast.value - slow.value);
+    if (sg !== 0 && prev !== 0 && sg !== prev) ev.push({ t: x.t, dir: sg });
+    if (sg !== 0) prev = sg;
+  }
+  return ev;
+}
+function replayB3(day) {
+  const { Store } = require('../oneside/store');
+  const store = new Store(path.join(ROOT, 'data', 'oneside-store'));
+  const { ctxBy, barsBySym, atrBy } = loadDay(day);
+  const rows = [];
+  for (const s of Object.keys(barsBySym).sort()) {
+    const bars = barsBySym[s];
+    const prior = store.priorSessions(s, day, 20).map((p) => p.filter((b) => K.istHHMM(b.t) >= 915).sort((a, b) => a.t - b.t));
+    for (const e of emaCross5m(prior, bars)) {
+      const i = bars.findIndex((b) => b.t === e.t);
+      rows.push({ day, symbol: s, state: 'EMA_CROSS', dir: e.dir, t: e.t, relVolume: null, outcome: i < 0 ? null : firstTouch(bars, i, e.dir, atrBy[s]) });
+    }
+  }
+  return { day, kitVersion: K.VERSION, base: 'B3', stocks: Object.keys(ctxBy).length, rows };
+}
+
 function replayOne(day) {
   const SC = require('../oneside/scanner');
   const { syms, ctxBy, barsBySym, atrBy } = loadDay(day);
@@ -213,6 +262,18 @@ function replayOne(day) {
 function main() {
   const a = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
   const day = a('--day');
+  if (day && process.argv.includes('--b3')) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('bad --day');
+    const f = path.join(OUT, `events-b3-${day}.json`);
+    if (fs.existsSync(f)) { console.log(`checkpoint: ${f} exists, skipped`); return; }
+    const t0 = Date.now();
+    const r = replayB3(day);
+    fs.mkdirSync(OUT, { recursive: true });
+    fs.writeFileSync(f, JSON.stringify(r));
+    const res = r.rows.filter((x) => x.outcome === 0 || x.outcome === 1);
+    console.log(`${day} B3: ${r.rows.length} cross events, resolved ${res.length}, target-first ${res.filter((x) => x.outcome === 1).length}, ${Math.round((Date.now() - t0) / 1000)} s -> ${f}`);
+    return;
+  }
   if (day) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('bad --day');
     const f = path.join(OUT, `events-${day}.json`);
@@ -227,7 +288,7 @@ function main() {
   if (process.argv.includes('--report')) {
     const days = String(a('--days') || '').split(',').filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
     if (!days.length) throw new Error('need --days d1,d2');
-    const r = report(days, a('--check') || 'C-a');
+    const r = report(days, a('--check') || 'C-a', process.argv.includes('--b3'));
     const tag = a('--tag') || 'result';
     fs.mkdirSync(path.join(ROOT, 'reports', 's3'), { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'reports', 's3', `E11-${tag}.json`), JSON.stringify(r, null, 1));
@@ -238,4 +299,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report, CHECKS, niftyFirst30Dir, sectorSameCount };
+module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report, CHECKS, niftyFirst30Dir, sectorSameCount, fiveMinCloses, emaCross5m };
