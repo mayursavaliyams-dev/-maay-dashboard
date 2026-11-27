@@ -15241,6 +15241,9 @@ try {
     console.log('[ema-vix-forward] not installed (ema-vix-forward.js absent) — PAPER gate stays OFF');
   }
 } catch (e) { console.error('[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON):', e.message); }
+/* T306 (S1) Bot Guide — GET-only /api/bot-guide/{summary,ask}, INFO_ONLY, no AI/network/Dhan */
+try { require('./bot-guide/mount')(app); console.log('[bot-guide] mounted — /api/bot-guide/summary · /api/bot-guide/ask (INFO_ONLY)'); }
+catch (e) { console.error('[bot-guide] mount failed (page keeps its preview fallback):', e.message); }
 /* >>> master-trades (TASK A, owner 2026-10-27) — ONE read-only view of every PAPER trade across all
    engines, on top of paper-books.js (T44). No broker call, no write; strangle/condor stay ONE position
    (legs[]), open rows carry their last saved mark (null when unknown, never 0); gate refusals listed as

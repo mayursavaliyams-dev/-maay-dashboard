@@ -59,6 +59,27 @@ test('ask: exact seed, word match, not found, bad input', () => {
   assert.equal(g.ask(null, 'q').code, 'NO_GUIDE_DATA');
 });
 
+test('mount: GET routes, status codes, cache', () => {
+  const mount = require('../bot-guide/mount.js');
+  const routes = {};
+  const app = { get: (p, fn) => { routes[p] = fn; } };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'botguide-m-'));
+  const file = path.join(dir, 'g.json'); fs.writeFileSync(file, JSON.stringify(SAMPLE));
+  mount(app, { files: [file] });
+  assert.deepEqual(Object.keys(routes).sort(), ['/api/bot-guide/ask', '/api/bot-guide/summary']);
+  const call = (p, query) => { const r = { code: 0, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; } }; routes[p]({ query }, r); return r; };
+  assert.equal(call('/api/bot-guide/summary', {}).code, 200);
+  const a = call('/api/bot-guide/ask', { q: 'બોટ ક્યારે ચાલુ થાય છે?', lang: 'gu' });
+  assert.equal(a.code, 200); assert.equal(a.body.data.match, 'EXACT');
+  assert.equal(call('/api/bot-guide/ask', {}).code, 400);
+  assert.equal(call('/api/bot-guide/ask', { q: ['a', 'b'] }).code, 400);
+  const routes2 = {};
+  mount({ get: (p, fn) => { routes2[p] = fn; } }, { files: [path.join(dir, 'none.json')] });
+  const r = { code: 0, status(c) { this.code = c; return this; }, json() {} };
+  routes2['/api/bot-guide/summary']({ query: {} }, r);
+  assert.equal(r.code, 503);
+});
+
 test('held S2 preview file validates (contract match)', () => {
   const l = g.load([path.join(__dirname, '..', 'public', 'bot-guide-preview.json')]);
   assert.ok(l, 'preview must validate');

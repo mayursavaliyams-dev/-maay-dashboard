@@ -5,8 +5,8 @@
 // timeline, off, seedQuestions:[{question,answer,mode,sources}] }.
 // NOT mounted in server.js yet (mount + restart is a separate step, outside the loop).
 
-const fs = require('fs');
 const path = require('path');
+const { readJsonSync } = require('../safe-write');
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_FILES = [
@@ -63,7 +63,7 @@ function validate(raw) {
 function load(files = DEFAULT_FILES) {
   for (const file of files) {
     let raw;
-    try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { continue; }
+    try { raw = readJsonSync(file, { fallback: null }); } catch (_) { continue; }
     const data = validate(raw);
     if (data) return { data, file: path.relative(ROOT, file).split(path.sep).join('/') };
   }
