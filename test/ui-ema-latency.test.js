@@ -174,4 +174,11 @@ const WS = { ...HEALTH.health.ws, feed: { ...HEALTH.health.ws.feed, wanted: 4300
   ok(!/daily-report|DAILY-REPORT\.md/i.test(orb), 'no markdown DAILY-REPORT parsing in the page');
 }
 
+// T302 (UI-REORG step 2): stock cells carry the Dhan news 📰 chip from js/news-chip.js; indices do not; guarded when absent
+{
+  const es = fs.readFileSync(path.join(__dirname, '..', 'public', 'ema-scanner.html'), 'utf8');
+  const sc = es.slice(es.indexOf('function symCell('), es.indexOf('function symCell(') + 700);
+  ok(sc.includes("(idx ? '' : (window.agNews && typeof window.agNews.chip === 'function' ? window.agNews.chip(sym) || '' : ''))"),'symCell adds the Dhan news chip for stocks only, guarded when news-chip.js is absent');
+}
+
 console.log(`\nui-ema-latency: ${pass} passed`);
