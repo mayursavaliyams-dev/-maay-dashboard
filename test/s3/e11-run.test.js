@@ -52,3 +52,11 @@ test('CHECKS: C-a threshold 1.5 inclusive; C-h keeps bar close <= 15:00 IST', ()
   assert.equal(CHECKS['C-h'].pass({ t: ist(14, 59) }), true);    // closes 15:00
   assert.equal(CHECKS['C-h'].pass({ t: ist(15, 0) }), false);    // closes 15:01
 });
+
+test('CHECKS: C-d needs same dir and vwapSide >= 0.9', () => {
+  const { CHECKS } = require('../../backtest-s3/e11-run.js');
+  assert.equal(CHECKS['C-d'].pass({ dir: 1, fdir: 1, vwapSide: 0.9 }), true);
+  assert.equal(CHECKS['C-d'].pass({ dir: 1, fdir: -1, vwapSide: 1 }), false);
+  assert.equal(CHECKS['C-d'].pass({ dir: -1, fdir: -1, vwapSide: 0.89 }), false);
+  assert.equal(CHECKS['C-d'].pass({ dir: 1, fdir: 1, vwapSide: null }), false);
+});

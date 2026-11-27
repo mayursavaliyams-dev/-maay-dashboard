@@ -97,7 +97,19 @@ function loadDay(day) {
 const CHECKS = {
   'C-a': { label: 'C-a relVolume >= 1.5', pass: (r) => typeof r.relVolume === 'number' && r.relVolume >= 1.5 },
   'C-h': { label: 'C-h no entry after 15:00 (bar close <= 15:00 IST)', pass: (r) => K.istHHMM(r.t + 60e3) <= 1500 },
+  /* kit vwapSide = share of the last min(30, n) bars on the VWAP side of the open-to-now direction (kit read-only) */
+  'C-d': { label: 'C-d price on VWAP side >= 90 % of last 30 bars (kit vwapSide, same dir)', needsVwap: true,
+    pass: (r) => r.fdir === r.dir && typeof r.vwapSide === 'number' && r.vwapSide >= 0.9 },
 };
+/** event-bar kit features for C-d (atr only matters for moveATR; vwapSide uses bars alone) */
+function enrichVwap(rows, ld) {
+  for (const r of rows) {
+    const bars = ld[r.day].barsBySym[r.symbol] || [];
+    const i = bars.findIndex((b) => b.t === r.t);
+    const f = i < 1 ? null : K.computeFeatures(bars.slice(0, i + 1), { atr: ld[r.day].atrBy[r.symbol], sigma: null, priorSessions: [] });
+    r.vwapSide = f ? f.vwapSide : null; r.fdir = f ? f.dir : null;
+  }
+}
 function report(days, checkId = 'C-a') {
   const CK = CHECKS[checkId];
   if (!CK) throw new Error(`unknown check ${checkId}`);
@@ -108,6 +120,7 @@ function report(days, checkId = 'C-a') {
     ev.push(...JSON.parse(fs.readFileSync(f, 'utf8')).rows);
     ld[d] = loadDay(d);
   }
+  if (CK.needsVwap) enrichVwap(ev, ld);
   const out = { exp: 'E11', check: CK.label, days, kitVersion: K.VERSION, bases: {} };
   for (const [id, state] of [['B1', 'STARTING'], ['B2', 'RUNNING']]) {
     const base = ev.filter((r) => r.state === state);

@@ -21,3 +21,11 @@ Window: 2026-11-20, 2026-11-23 (section-4 window માં C-a માટે મ�
 | B1 STARTING | 166 | 65.7% | 166 (+280 unres.) | 65.7% | 0 | 70.1% | NOT KEPT |
 | B2 RUNNING | 93 | 65.6% | 93 (+140 unres.) | 65.6% | 0 | 72.6% | NOT KEPT |
 - 15:00 પછીના બધા events (B1 7, B2 8) UNRESOLVED હતા, એટલે precision બદલાતું નથી. CI low base થી ઉપર નથી.
+
+## C-d — VWAP ની સાચી બાજુ >= 90% (છેલ્લા 30 bars, kit vwapSide, reports/s3/E11-Cd-result.json)
+| Base | n base | base | n C-d | C-d | ફેરફાર | random p95 | ચુકાદો |
+|---|---|---|---|---|---|---|---|
+| B1 STARTING | 166 | 65.7% | 128 (+232 unres.) | 64.8% (56.3–72.6) | −0.8 pts | 70.3% | NOT KEPT |
+| B2 RUNNING | 93 | 65.6% | 93 (+148 unres.) | 65.6% | 0 | 73.2% | NOT KEPT |
+- RUNNING events બધા પહેલેથી જ VWAP ની સાચી બાજુ પર છે, એટલે C-d કંઈ ફિલ્ટર કરતું નથી.
+## E11 અત્યાર સુધી: C-a, C-d, C-h = NOT KEPT. બાકી: B3 base, C-b, C-c. C-e/C-f/C-g = NOT TESTABLE.

@@ -1797,3 +1797,5 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 10 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - E11 C-h (20:28, --check option; C-a re-run byte-identical after the refactor): B1 166/166, B2 93/93 resolved events unchanged (all 15 post-15:00 events were UNRESOLVED), precision unchanged 65.7%/65.6%, below random p95 70.1%/72.6% -> NOT KEPT. reports/s3/E11-Ch-result.json + section in E11-result.md. Left: B3 base, C-b, C-c, C-d.
   TESTS: pass 11 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+- E11 C-d (20:29, kit vwapSide >= 0.9 + same dir, event-bar features recomputed from held bars; C-a re-run still byte-identical): B1 n 128 64.8% (CI 56.3-72.6) vs base 65.7%, random p95 70.3% -> NOT KEPT; B2 93/93 unchanged (every RUNNING already on the VWAP side) -> NOT KEPT. E11 so far: C-a, C-d, C-h NOT KEPT; left B3 base, C-b, C-c (next run). Stopped new work here (new-work stop 20:40).
+  TESTS: pass 12 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
