@@ -179,6 +179,10 @@ const WS = { ...HEALTH.health.ws, feed: { ...HEALTH.health.ws.feed, wanted: 4300
   const es = fs.readFileSync(path.join(__dirname, '..', 'public', 'ema-scanner.html'), 'utf8');
   const sc = es.slice(es.indexOf('function symCell('), es.indexOf('function symCell(') + 700);
   ok(sc.includes("(idx ? '' : (window.agNews && typeof window.agNews.chip === 'function' ? window.agNews.chip(sym) || '' : ''))"),'symCell adds the Dhan news chip for stocks only, guarded when news-chip.js is absent');
+  const f2 = fs.readFileSync(path.join(__dirname, '..', 'public', 'fno-2x.html'), 'utf8');
+  ok(f2.includes("function nw(sym){ return window.agNews && typeof window.agNews.chip==='function'") && (f2.match(/nw\((s|r)\.symbol\)/g) || []).length === 2, 'fno-2x: guarded news chip on the stock summary and the 2x contract rows');
+  const scripts = [...f2.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  ok(scripts.length > 0 && scripts.every((js) => { new vm.Script(js); return true; }), 'fno-2x inline script(s) still parse');
 }
 
 console.log(`\nui-ema-latency: ${pass} passed`);

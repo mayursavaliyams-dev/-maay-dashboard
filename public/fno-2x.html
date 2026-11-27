@@ -71,6 +71,8 @@
 <script>
 (function(){
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  /* T302 Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' when absent */
+  function nw(sym){ return window.agNews && typeof window.agNews.chip==='function' ? (window.agNews.chip(sym)||'') : ''; }
   function f(n,d){ return n==null||!isFinite(n)?'—':Number(n).toFixed(d==null?2:d); }
   /* T111: a multiple from a 0 / missing previous premium is not a number — it printed "InfinityX"/"nullX". */
   function mx(r){ var m=Number(r&&r.multiple), p=Number(r&&r.prev); return (r&&r.multiple!=null&&isFinite(m)&&p>0)?m+'X':'—X'; }
@@ -99,7 +101,7 @@
       (s.deals||[]).forEach(function(d){ src.push('<span class="chip">'+esc(d.kind)+' '+esc(d.side)+' '+big(d.qty)+' @'+esc(d.price)+' · '+esc(d.client)+'</span>'); });
       (s.research||[]).slice(0,2).forEach(function(r){ src.push('<span class="chip">'+esc(r.broker)+': '+esc(r.rating)+' '+esc(r.target)+' ('+esc(r.date)+')</span>'); });
       if(!src.length) src.push('<span class="muted">કારણ મળ્યું નથી (આ sources માં)</span>');
-      return '<tr><td><b><a href="/stock.html?q='+encodeURIComponent(s.symbol)+'">'+esc(s.symbol)+'</a></b><div class="muted" style="font-size:.7rem">'+esc(s.sector||'')+' · '+s.contracts+' contracts</div></td>'
+      return '<tr><td><b><a href="/stock.html?q='+encodeURIComponent(s.symbol)+'">'+esc(s.symbol)+'</a></b>'+nw(s.symbol)+'<div class="muted" style="font-size:.7rem">'+esc(s.sector||'')+' · '+s.contracts+' contracts</div></td>'
         +'<td>'+b.type+'</td><td>'+agContract.html({symbol:s.symbol,expiry:b.expiry,type:b.type,strike:b.strike})+'</td><td class="n">'+f(b.prev)+' → '+f(b.now)+'</td><td class="n"><b>'+mx(b)+'</b> '+band(b.band)+'</td>'
         +'<td class="n '+(s.spotPct>=0?'ok':'bad')+'">'+(s.spotPct>=0?'+':'')+f(s.spotPct)+'%</td><td>'+esc(b.buildup)+'</td>'
         +'<td class="n">'+esc(b.first2||'—')+'<div class="muted" style="font-size:.68rem">1.5X '+esc(b.first15||'—')+' · gap '+f(s.gapPct)+'%</div></td>'
@@ -108,7 +110,7 @@
     }).join('')||'<tr><td colspan="10" class="muted">આજે કોઈ 2X+ option નથી.</td></tr>';
     document.getElementById('sector').innerHTML=v.sectorMoves.length?v.sectorMoves.map(function(x){return '<span class="chip">'+esc(x.sector)+': '+esc(x.stocks.join(', '))+'</span>';}).join(' '):'કોઈ sector માં 3+ stocks એક દિશામાં નથી.';
     document.getElementById('all').innerHTML=v.contracts.map(function(r){
-      return '<tr><td>'+esc(r.symbol)+'</td><td>'+r.type+'</td><td>'+agContract.html(r)+'</td><td class="mono">'+esc(r.expiry)+'</td><td class="n">'+f(r.prev)+' → '+f(r.now)+'</td><td class="n">'+mx(r)+'</td><td class="n">'+esc(r.volContracts)+'</td><td class="n">'+big(r.oiPrev)+'→'+big(r.oiNow)+'</td><td>'+esc(r.buildup)+'</td><td class="n">'+esc(r.first15||'—')+' / '+esc(r.first2||'—')+'</td></tr>';
+      return '<tr><td>'+esc(r.symbol)+nw(r.symbol)+'</td><td>'+r.type+'</td><td>'+agContract.html(r)+'</td><td class="mono">'+esc(r.expiry)+'</td><td class="n">'+f(r.prev)+' → '+f(r.now)+'</td><td class="n">'+mx(r)+'</td><td class="n">'+esc(r.volContracts)+'</td><td class="n">'+big(r.oiPrev)+'→'+big(r.oiNow)+'</td><td>'+esc(r.buildup)+'</td><td class="n">'+esc(r.first15||'—')+' / '+esc(r.first2||'—')+'</td></tr>';
     }).join('');
     document.getElementById('suspect').innerHTML=v.suspect.length?v.suspect.map(function(r){return '<span class="chip">'+agContract.html(r)+' · '+esc(r.why)+' → ખરો ~'+r.realMultiple+'X</span>';}).join(' '):'કોઈ નહીં';
     document.getElementById('outSum').textContent=v.filteredOut.length+' contracts 2X+ છે પણ ફિલ્ટર પાસ નથી કરતા (volume < 100, prev < 0.50, strike 15%+ દૂર, અથવા આજે trade નથી). જોવા ક્લિક કરો';
