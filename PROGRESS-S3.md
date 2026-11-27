@@ -1835,3 +1835,4 @@ TESTS: pass 0 fail 0 (no code touched)
 - V1 extraction from checkpoint: 163 days 2025-11-03..2026-07-02, 149,857 V1 events vs V0 110,522 on the same 163 days (+36% events - more false triggers expected; precision NOT read yet). Next run: V1 to 2026-11-23, then outcomes per frozen exits (learn ..06-30 / OOS 07-01..11-23).
 - 0 Dhan calls, nothing in background.
   TESTS: pass 20 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+- 21:31 continuation (same code, checkpoint): V1 extraction now 197 days 2025-11-03..2026-08-19. Next run resumes 2026-08-20. Stopped at new-work stop.
