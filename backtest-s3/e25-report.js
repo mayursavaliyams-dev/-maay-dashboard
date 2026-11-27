@@ -3,7 +3,8 @@
 /* E25 step 3a (PREREG reports/s3/E25-PREREG.md): per-rule buy-window table from data-s3/e25/ckpt.json.
    Measured = ticksAfter > 0. CLEAN = day with no truncated tick file (truncated days reported apart, PREREG: unmeasured after cut).
    Buy window N = floor(p25 fallMin) over CLEAN measured alerts, "never fell" ranks as +Infinity; n < 30 -> null INSUFFICIENT_N.
-   Random control (seed 2501) NOT done yet -> status PRELIMINARY.  node backtest-s3/e25-report.js */
+   Random control (seed 2501, step 3b backtest-s3/e25-random.js -> data-s3/e25/random-ckpt.json) shown per rule as `control`;
+   status MEASURED when that file exists, else PRELIMINARY.  node backtest-s3/e25-report.js */
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), MIN_N = 30;
 const q = (xs, p) => { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); const v = s[lo] + (s[hi] - s[lo]) * (i - lo); return Number.isFinite(v) ? v : (v > 0 ? Infinity : null); };
@@ -25,10 +26,12 @@ function table(ckDays) {
 }
 function main() {
   const ck = JSON.parse(fs.readFileSync(path.join(ROOT, 'data-s3', 'e25', 'ckpt.json'), 'utf8')), days = Object.keys(ck.days).sort(), rows = table(ck.days);
-  const out = { schema: 1, generatedAt: new Date().toISOString(), status: 'PRELIMINARY - random control not done', window: { from: days[0], to: days[days.length - 1], days: days.length }, infoOnly: true, rules: rows };
+  let rc = null; try { rc = JSON.parse(fs.readFileSync(path.join(ROOT, 'data-s3', 'e25', 'random-ckpt.json'), 'utf8')); } catch (e) { /* not run */ }
+  const ctl = rc ? table(rc.days) : null; if (ctl) for (const k of Object.keys(rows)) rows[k].control = ctl[k] ? { n: ctl[k].n, neverFellPct: ctl[k].neverFellPct, fallMin: ctl[k].fallMin, hit50Pct: ctl[k].hit50Pct, buyWindowMin: ctl[k].buyWindowMin } : null;
+  const out = { schema: 1, generatedAt: new Date().toISOString(), status: ctl ? 'MEASURED - random control seed 2501 included (short window, INFO_ONLY)' : 'PRELIMINARY - random control not done', window: { from: days[0], to: days[days.length - 1], days: days.length }, infoOnly: true, rules: rows };
   const f = path.join(ROOT, 'outputs', 'alert-buy-window', 'buy-window.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(out, null, 1));
   const r1 = (x) => (x === null ? '-' : typeof x === 'number' ? (Number.isFinite(x) ? x.toFixed(1) : 'inf') : x);
-  for (const [k, v] of Object.entries(rows)) console.log(k, 'alerts', v.alerts, 'n', v.n, 'trunc', v.truncatedDayExcluded, 'fall p25/med/p75', r1(v.fallMin.p25), r1(v.fallMin.median), r1(v.fallMin.p75), 'never%', r1(v.neverFellPct), 'hit50%', r1(v.hit50Pct), 'N', v.buyWindowMin, v.label);
+  for (const [k, v] of Object.entries(rows)) console.log(k, 'alerts', v.alerts, 'n', v.n, 'trunc', v.truncatedDayExcluded, 'fall p25/med/p75', r1(v.fallMin.p25), r1(v.fallMin.median), r1(v.fallMin.p75), 'never%', r1(v.neverFellPct), 'hit50%', r1(v.hit50Pct), 'N', v.buyWindowMin, v.label, v.control ? `| CONTROL n ${v.control.n} fall med ${r1(v.control.fallMin.median)} never% ${r1(v.control.neverFellPct)} hit50% ${r1(v.control.hit50Pct)} N ${v.control.buyWindowMin}` : '');
 }
 if (require.main === module) { try { main(); } catch (e) { console.error(e.stack); process.exitCode = 1; } }
 module.exports = { table, q };

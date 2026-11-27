@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "generatedAt": "2026-11-27T02:00:24.848Z",
- "status": "PRELIMINARY - random control not done",
+ "generatedAt": "2026-11-27T02:04:38.005Z",
+ "status": "MEASURED - random control seed 2501 included (short window, INFO_ONLY)",
  "window": {
   "from": "2026-11-05",
   "to": "2026-11-26",
@@ -23,7 +23,8 @@
    "hit50Pct": null,
    "hit50MedianMin": null,
    "buyWindowMin": null,
-   "label": "INSUFFICIENT_N"
+   "label": "INSUFFICIENT_N",
+   "control": null
   },
   "cand5x": {
    "alerts": 131,
@@ -39,7 +40,8 @@
    "hit50Pct": null,
    "hit50MedianMin": null,
    "buyWindowMin": null,
-   "label": "INSUFFICIENT_N"
+   "label": "INSUFFICIENT_N",
+   "control": null
   },
   "milestone-1.5": {
    "alerts": 1333,
@@ -55,7 +57,18 @@
    "hit50Pct": 39.81042654028436,
    "hit50MedianMin": 149.39988333333332,
    "buyWindowMin": 0,
-   "label": "PRELIMINARY"
+   "label": "PRELIMINARY",
+   "control": {
+    "n": 186,
+    "neverFellPct": 21.50537634408602,
+    "fallMin": {
+     "p25": 0.1875,
+     "median": 1.3333333333333335,
+     "p75": 8.433333333333334
+    },
+    "hit50Pct": 33.33333333333333,
+    "buyWindowMin": 0
+   }
   },
   "milestone-10": {
    "alerts": 53,
@@ -71,7 +84,18 @@
    "hit50Pct": 7.142857142857142,
    "hit50MedianMin": 67.26954166666667,
    "buyWindowMin": null,
-   "label": "INSUFFICIENT_N"
+   "label": "INSUFFICIENT_N",
+   "control": {
+    "n": 28,
+    "neverFellPct": 17.857142857142858,
+    "fallMin": {
+     "p25": 1.7166666666666666,
+     "median": 5.2,
+     "p75": 22.366666666666667
+    },
+    "hit50Pct": 17.857142857142858,
+    "buyWindowMin": null
+   }
   },
   "milestone-2": {
    "alerts": 715,
@@ -87,7 +111,18 @@
    "hit50Pct": 31.137724550898206,
    "hit50MedianMin": 60.34258333333334,
    "buyWindowMin": 0,
-   "label": "PRELIMINARY"
+   "label": "PRELIMINARY",
+   "control": {
+    "n": 145,
+    "neverFellPct": 20,
+    "fallMin": {
+     "p25": 0.21666666666666667,
+     "median": 1.1083333333333334,
+     "p75": 10.954166666666667
+    },
+    "hit50Pct": 41.37931034482759,
+    "buyWindowMin": 0
+   }
   },
   "milestone-25": {
    "alerts": 13,
@@ -103,7 +138,18 @@
    "hit50Pct": 36.36363636363637,
    "hit50MedianMin": 107.97076666666666,
    "buyWindowMin": null,
-   "label": "INSUFFICIENT_N"
+   "label": "INSUFFICIENT_N",
+   "control": {
+    "n": 11,
+    "neverFellPct": 0,
+    "fallMin": {
+     "p25": 0.8083333333333333,
+     "median": 1.5333333333333334,
+     "p75": 26.125
+    },
+    "hit50Pct": 18.181818181818183,
+    "buyWindowMin": null
+   }
   },
   "milestone-3": {
    "alerts": 308,
@@ -119,7 +165,18 @@
    "hit50Pct": 21.73913043478261,
    "hit50MedianMin": 72.52756666666667,
    "buyWindowMin": 0,
-   "label": "PRELIMINARY"
+   "label": "PRELIMINARY",
+   "control": {
+    "n": 57,
+    "neverFellPct": 14.035087719298245,
+    "fallMin": {
+     "p25": 0.13333333333333333,
+     "median": 0.75,
+     "p75": 3.1666666666666665
+    },
+    "hit50Pct": 47.368421052631575,
+    "buyWindowMin": 0
+   }
   },
   "milestone-5": {
    "alerts": 93,
@@ -135,7 +192,18 @@
    "hit50Pct": 27.27272727272727,
    "hit50MedianMin": 87.26945,
    "buyWindowMin": 1,
-   "label": "PRELIMINARY"
+   "label": "PRELIMINARY",
+   "control": {
+    "n": 31,
+    "neverFellPct": 16.129032258064516,
+    "fallMin": {
+     "p25": 0.8916666666666666,
+     "median": 5.633333333333333,
+     "p75": 23.254166666666666
+    },
+    "hit50Pct": 35.483870967741936,
+    "buyWindowMin": 1
+   }
   }
  }
 }
