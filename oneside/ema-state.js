@@ -83,16 +83,15 @@ function statePath(root, day) { return path.join(root, 'data', 'ema-state', `${d
 function save(root, state) {
   const p = statePath(root, state.day);
   fs.mkdirSync(path.dirname(p), { recursive: true });
-  const tmp = p + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(state));
-  fs.renameSync(tmp, p);
+  // atomic via the shared helper (temp -> fsync -> rename with Windows retry); perf-budget "All writes atomic"
+  require('../safe-write').writeFileAtomicSync(p, JSON.stringify(state));
   return p;
 }
 
 function load(root, day) {
   const p = statePath(root, day);
-  if (!fs.existsSync(p)) return null;
-  const s = JSON.parse(fs.readFileSync(p, 'utf8'));
+  // validated read (missing -> null; corrupt -> .bak recovery or a clear error), perf-budget "All reads validated"
+  const s = require('../safe-write').readJsonSync(p, { fallback: null });
   return s && s.version === 1 && s.symbols ? s : null;
 }
 

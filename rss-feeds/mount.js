@@ -162,7 +162,7 @@ function mountRss(app, deps = {}) {
   const liveMount = path.resolve(String(cfgFile || '')) === path.resolve(path.join(__dirname, '..', 'config', 'rss-feeds.json'));
   const engineCfgFile = deps.engineConfigFile || (liveMount ? path.join(__dirname, '..', 'config', 'rss-engine.json') : null);
   const engineDir = deps.engineDir || path.join(__dirname, '..', 'data', 'rss-feeds', 'engine');
-  const engCfg = (() => { if (!engineCfgFile) return {}; try { return JSON.parse(fs.readFileSync(engineCfgFile, 'utf8')); } catch (_) { return {}; } })();
+  const engCfg = (() => { if (!engineCfgFile) return {}; try { return require('../safe-write').readJsonSync(engineCfgFile, { fallback: {} }) || {}; } catch (_) { return {}; } })();
   const ENG = { enabled: !!engCfg.enabled && !deps.noEngine, child: null, starts: 0, lastExit: null, stopping: false, backoffMs: 5000 };
   function startEngine() {
     if (!ENG.enabled || ENG.stopping) return;
@@ -276,17 +276,17 @@ function mountEngineRoutes(app, { ENG, engineDir, now }) {
   const express = require('express');
   const sw = require('../safe-write');
   const feedsFile = path.join(engineDir, 'feeds.json');
-  const readFeeds = () => { try { return JSON.parse(fs.readFileSync(feedsFile, 'utf8')); } catch (_) { return []; } };
+  const readFeeds = () => { try { return sw.readJsonSync(feedsFile, { fallback: [] }); } catch (_) { return []; } };
   app.get('/api/rss/engine/status', (_req, res) => {
-    let s = null; try { s = JSON.parse(fs.readFileSync(path.join(engineDir, 'stats.json'), 'utf8')); } catch (_) { s = null; }
+    let s = null; try { s = sw.readJsonSync(path.join(engineDir, 'stats.json'), { fallback: null }); } catch (_) { s = null; }
     const age = s && s.at ? Math.round((now() - Date.parse(s.at)) / 1000) : null;
-    let rep = null; try { rep = JSON.parse(fs.readFileSync(path.join(engineDir, 'import-report.json'), 'utf8')); } catch (_) { rep = null; }
+    let rep = null; try { rep = sw.readJsonSync(path.join(engineDir, 'import-report.json'), { fallback: null }); } catch (_) { rep = null; }
     res.json({ ok: true, infoOnly: true, enabled: ENG.enabled, running: !!ENG.child, pid: ENG.child ? ENG.child.pid : null, starts: ENG.starts, startedAt: ENG.startedAt || null,
       lastExit: ENG.lastExit, statsAgeSec: age, stale: age == null || age > 60, stats: s, import: rep });
   });
   app.get('/api/rss/engine/feeds', (req, res) => {
     const q = String(req.query.q || '').toLowerCase(), tier = String(req.query.tier || ''), folder = String(req.query.folder || '');
-    let st = {}; try { st = JSON.parse(fs.readFileSync(path.join(engineDir, 'state.json'), 'utf8')); } catch (_) { st = {}; }
+    let st = {}; try { st = sw.readJsonSync(path.join(engineDir, 'state.json'), { fallback: {} }) || {}; } catch (_) { st = {}; }
     const all = readFeeds();
     const rows = all.filter((f) => (!tier || f.tier === tier) && (!folder || f.category === folder) && (!q || `${f.name} ${f.url} ${f.category || ''} ${f.hintSym || ''}`.toLowerCase().includes(q)));
     const folders = {}; for (const f of all) if (f.origin === 'opml-v3') { const x = folders[f.category] || (folders[f.category] = { feeds: 0, enabled: 0 }); x.feeds++; if (f.enabled) x.enabled++; }
