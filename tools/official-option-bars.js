@@ -33,7 +33,7 @@
  *     missing: { key: reason }, fetchedAt, calls }
  * Resumable: a key already in legs / missing for the day is not asked again. Saved every 20 calls.
  */
-require('dotenv').config({ path: 'C:/Users/Admin/Downloads/Expiry-Friday-5x/.env', quiet: true });
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env'), quiet: true });
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
