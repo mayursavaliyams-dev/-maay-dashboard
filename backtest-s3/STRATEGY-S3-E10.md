@@ -58,3 +58,15 @@ Until those are checked, every year before 2026 is "UNDERLYING" for E10, and the
 RESULT of the data check: intraday stock-option history = 2026 only (backfill 07-28..10-19 partial + 4 recorder days).
 So 2021-2025 are "UNDERLYING" in every E10 table; the gate's option PF can use 2026 option days only, which cannot
 satisfy "positive in >= 70 % of years" on options. This is stated now, before any run, and is not a reason to change the gate.
+
+## 11. Data check, part 3 — UNDERLYING 1-min stock bars (2026-11-27 20:3x IST, file listing only, no outcome read)
+- data-s3/e13-store-v2/bars1m: 220 stocks (BUILD.json), 2025-10-13 .. 2026-11-23, 274 sessions per stock
+  (e.g. 360ONE 274 files); late starts HINDUNILVR 2025-12-05, TMPV 2025-10-14, VEDL 2026-04-30. Source Dhan (dhan-s3 door) + NSE public.
+- data/oneside-store/bars1m: 218 stocks + NIFTY, 2026-10-22 .. 2026-11-27 (live recorder + backfill).
+- bt-data/ema-st-12m: 24 stocks only, ~91.6k 1m bars each (from 2025-11-14) -> subset, not used as main source.
+- data-s3/min1: indices only (NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY, SENSEX) -> not usable (F&O stocks only).
+- bt-data/stock-paper-1m-20261020/cache/<SYM>/: option files only on this check (360ONE: 2026/ folder, CE/PE ATM+-k).
+RESULT: underlying 5-min history for E10 = ~13.5 months (2025-10-13 .. 2026-11-23) on e13-store-v2; 2021-2024 stock 1-min
+NOT FOUND locally -> those years are NO DATA (not UNDERLYING). "Positive in >= 70 % of years" can use 2025 + 2026 only.
+Stated before any run; the gate is unchanged. V0 = same EMA 9/21 5-min cross as E11 B3 (backtest-s3/e11-run.js emaCross5m) - reuse it.
+Next S3 step: E10 runner (V0 + V1 first) on e13-store-v2, learn 2025-10-13..2026-06-30, OOS 2026-07-01..11-23.
