@@ -28,3 +28,7 @@ Window 2025-11-24 .. 2026-11-23 (247 sessions, 220 stocks), seed 1416. Trade mod
 Skipped: noBars0915 2, noLevels 0, gapOver20 504, banUnknownDays 26, banned 274, noEntryBar 20.
 
 Gate (pre-registered): PF ≥ 1.3, n ≥ 100, beats random p95, ≥ 70 % months positive. Every hypothesis FAILED → NO EDGE; no live rule change proposed.
+
+Count note (traced 2026-11-27 19:0x from data-s3/ckpt/e16-2025-11-24_2026-11-23-r1000.jsonl, read-only): UP 3289 + DOWN 3057 = 6346 vs ALL 6344.
+The "first alert per symbol per day" rule runs per set (e16-run.js lines 50-51). On 2 symbol-days a stock had a ONE-SIDE UP and a later
+DOWN alert (2026-01-21 MUTHOOTFIN, 2026-10-23 SRF): ALL keeps only the first, UP and DOWN each keep theirs. Expected by design; no bug, verdicts unchanged.
