@@ -57,12 +57,49 @@ function make({ stats, moves, now = Date.now() }) {
   return rows;
 }
 
+/* 28-11: HEADLINE before the price moves. The bot's world-news rules (global-market.js) already tag headlines
+   such as "crude rises" / "rupee weak"; a fresh tagged headline (≤ 3 h, not negated) makes an early row for the
+   same measured links — clearly marked "headline, price not moved yet". No AI. */
+const HEADLINE_TAGS = { 'crude rises': ['crude', 1], 'crude falls': ['crude', -1], 'rupee weak': ['usdinr', 1], 'rupee strong': ['usdinr', -1] };
+function fromHeadlines({ stats, news, priceRows = [], now = Date.now() }) {
+  const day = istDay(now), out = [], have = new Set(priceRows.map((r) => r.subCategory + '|' + r.fno + '|' + r.sentiment));
+  for (const n of news || []) {
+    if (!n || !n.at || now - n.at > 3 * 3600e3) continue;
+    for (const raw of n.rules || []) {
+      if (/^NOT /.test(raw)) continue;
+      const tag = Object.keys(HEADLINE_TAGS).find((t) => String(raw).startsWith(t)); if (!tag) continue;
+      const [driver, sign] = HEADLINE_TAGS[tag];
+      for (const l of stats.links || []) {
+        if (l.driver !== driver) continue;
+        const T = l.test || {}; const recentOk = T.n >= 25 && T.hit >= 55 && T.meanC2C > 0;
+        if (!(l.status === 'USABLE' || (l.status === 'WEAK' && recentOk))) continue;
+        const s = sign * l.dir, sent = s > 0 ? 'positive' : 'negative';
+        if (have.has(driver + '|' + l.sym + '|' + sent)) continue;        // the price already moved: that row says more
+        have.add(driver + '|' + l.sym + '|' + sent);
+        out.push({ key: `h-${driver}-${l.sym}-${day}-${s > 0 ? 'u' : 'd'}`,
+          headline: `🧠📰 Headline: "${String(n.title).slice(0, 90)}" → ${l.driverName} ${sign > 0 ? '↑' : '↓'} → ${l.sym} ${s > 0 ? 'માટે સારું' : 'માટે નબળું'} · ભાવ હજી ન ચાલ્યો હોય`,
+          text: `${n.source || ''} ${n.time || ''}: headline નિયમ "${tag}". ઇતિહાસ (ભાવના મોટા move પર): ${l.sym} ${T.hit}% વખત અપેક્ષિત દિશામાં (n ${T.n}, 2023+). કારણ: ${l.why}. Headline પરથી વહેલું અનુમાન — ભાવ ખરેખર ચાલે ત્યારે પાક્કું. INFO_ONLY.`,
+          newsTime: day, sentiment: sent, category: 'INDIRECT', subCategory: driver + '-headline', symbol: l.sym, fno: l.sym,
+          firstSeenAt: new Date(now).toISOString(), via: 'bot-made', driver: { id: driver, headline: n.title, at: n.at }, evidence: { status: l.status, test: T } });
+      }
+    }
+  }
+  return out;
+}
+
+function worldNews() {
+  return new Promise((res) => require('http').get('http://127.0.0.1:3000/api/orb-scanner/global', { timeout: 15e3 }, (r) => {
+    let s = ''; r.on('data', (d) => (s += d)); r.on('end', () => { try { res(JSON.parse(s).news || []); } catch (e) { res([]); } });
+  }).on('error', () => res([])).on('timeout', function () { this.destroy(); res([]); }));
+}
+
 async function run({ now = Date.now(), dir = path.join(ROOT, 'data', 'dhan-news') } = {}) {
   const stats = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'indirect', 'links-stats.json'), 'utf8'));
   const need = new Set(stats.links.filter((l) => l.status === 'USABLE' || l.status === 'WEAK').map((l) => l.driver));
   const moves = {}, errors = [];
   for (const d of stats.drivers) { if (!need.has(d.id)) continue; try { moves[d.id] = await quote(d.sym); } catch (e) { errors.push(d.id + ': ' + e.message); } await new Promise((r) => setTimeout(r, 300)); }
-  const rows = make({ stats, moves, now });
+  const priceRows = make({ stats, moves, now });
+  const rows = priceRows.concat(fromHeadlines({ stats, news: await worldNews(), priceRows, now }));
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'made-' + istDay(now) + '.jsonl');
   const have = new Set(); try { for (const l of fs.readFileSync(file, 'utf8').split('\n')) if (l.trim()) have.add(JSON.parse(l).key); } catch (_) {}
@@ -74,7 +111,7 @@ async function run({ now = Date.now(), dir = path.join(ROOT, 'data', 'dhan-news'
   return status;
 }
 
-module.exports = { make, run };
+module.exports = { make, fromHeadlines, run };
 
 if (require.main === module) {
   if (process.argv.includes('--loop')) {

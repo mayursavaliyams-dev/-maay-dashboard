@@ -22,3 +22,13 @@ test('below threshold → nothing; weak link is labelled weak', () => {
   const w = N.make({ stats, moves: { silver: { pct: -2 } }, now: T });
   assert.strictEqual(w.length, 1); assert.strictEqual(w[0].sentiment, 'negative'); assert.ok(w[0].headline.includes('નબળો સંબંધ'));   // VEDL weak link with a failing recent period is not used
 });
+
+test('headline "crude rises" makes early rows; skipped when the price row exists or the rule is negated', () => {
+  const news = [{ at: T - 30 * 60e3, title: 'Oil jumps as OPEC extends cuts', time: '07:30', source: 'X', rules: ['crude rises −1.5'] },
+    { at: T - 30 * 60e3, title: 'Oil does not rise', rules: ['NOT crude rises'] }, { at: T - 5 * 3600e3, title: 'old', rules: ['crude falls +1.5'] }];
+  const h = N.fromHeadlines({ stats, news, now: T });
+  assert.deepStrictEqual(h.map((x) => [x.fno, x.sentiment]), [['HINDPETRO', 'negative'], ['ONGC', 'positive']]);
+  assert.ok(h[0].headline.includes('ભાવ હજી ન ચાલ્યો'));
+  const priceRows = N.make({ stats, moves: { crude: { pct: 2.5 } }, now: T });
+  assert.strictEqual(N.fromHeadlines({ stats, news, priceRows, now: T }).length, 0);
+});
