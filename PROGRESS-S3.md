@@ -1827,3 +1827,11 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - 21:12 continuation (same step, from checkpoint): V0 extraction now 238 days 2025-11-03..2026-10-19, 162,592 events. Next run resumes at 2026-10-20 (to 2026-11-23), then V1. Stopped at new-work stop.
   TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 21:1x IST - S3 runner pass (213th, hard stop 21:41, new-work stop 21:33)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job, no chain.lock; MAILBOX tail has no new request to S3 (S1/S2 T306/T301 FYIs only). PowerShell $() command auto-denied; used Glob/bash.
+- T284K-E10 V0 extraction DONE: 261 days 2025-11-03..2026-11-23, 220 stocks, 177,588 V0 events (signal only, no outcome read). 2026-10-20 and 2026-11-10 have no files in e13-store-v2 (not filled, stated).
+- T284K-E10 V1 added to backtest-s3/e10-run.js (v1Cross5m, CLI arg V1): after each closed 5-min bucket K.crossTrigger price; first 1m CLOSE inside the next bucket on the trigger side fires (1m high/low not used, no 5-min confirm, max 1 per bucket); V0 code path unchanged. Test: V1 not later than V0, entry = real 1m close on trigger side, truncation (look-ahead) guard identical.
+- V1 extraction from checkpoint: 163 days 2025-11-03..2026-07-02, 149,857 V1 events vs V0 110,522 on the same 163 days (+36% events - more false triggers expected; precision NOT read yet). Next run: V1 to 2026-11-23, then outcomes per frozen exits (learn ..06-30 / OOS 07-01..11-23).
+- 0 Dhan calls, nothing in background.
+  TESTS: pass 20 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)

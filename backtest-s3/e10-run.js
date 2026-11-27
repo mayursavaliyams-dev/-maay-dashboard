@@ -37,7 +37,42 @@ function v0StockDay(store, sym, day, daysOfSym) {
     return { symbol: sym, t: e.t, hhmm: K.istHHMM(e.t), dir: e.dir, entry: b ? b.c : null };
   });
 }
-function runDay(day, store = STORE) {
+/* V1 (prereg section 3, PROVISIONAL, S3 2026-11-27 21:2x): V0 + intrabar trigger price. After each CLOSED 5-min bucket
+   the kit K.crossTrigger(fast, slow) gives the price at which the NEXT 5-min close would flip the EMA 9/21 sign. Inside
+   that next bucket, the first 1m bar whose CLOSE reaches the price on the trigger side fires (observable at that 1m
+   close -> no look-ahead; 1m high/low are NOT used). Max one event per bucket; the bucket's own 5-min close is NOT
+   required to confirm (false triggers stay in, that is what precision will measure). Entry = that 1m close. */
+function v1Cross5m(priorSessions, dayBars) {
+  const { fiveMinCloses } = require('./e11-run');
+  const fast = new K.Ema(9), slow = new K.Ema(21);
+  for (const s of priorSessions || []) for (const x of fiveMinCloses(s)) { fast.update(x.c); slow.update(x.c); }
+  const byK = new Map();
+  for (const b of dayBars) {
+    const hm = K.istHHMM(b.t), m = Math.floor(hm / 100) * 60 + (hm % 100);
+    if (m < 555) continue;
+    const k = Math.floor((m - 555) / 5);
+    if (!byK.has(k)) byK.set(k, []);
+    byK.get(k).push(b);
+  }
+  const ev = [];
+  for (const k of [...byK.keys()].sort((a, b) => a - b)) {
+    const tr = K.crossTrigger(fast, slow);
+    if (tr && tr.side && Number.isFinite(tr.price)) {
+      const hit = byK.get(k).find((b) => (tr.side === 'UP' ? b.c >= tr.price : b.c <= tr.price));
+      if (hit) ev.push({ t: hit.t, dir: tr.side === 'UP' ? 1 : -1, trigger: tr.price, entry: hit.c });
+    }
+    const last = byK.get(k)[byK.get(k).length - 1];
+    fast.update(last.c); slow.update(last.c);
+  }
+  return ev;
+}
+function v1StockDay(store, sym, day, daysOfSym) {
+  const idx = daysOfSym.indexOf(day);
+  if (idx < WARM) return null;
+  const prior = daysOfSym.slice(idx - WARM, idx).map((d) => readDay(store, sym, d));
+  return v1Cross5m(prior, readDay(store, sym, day)).map((e) => ({ symbol: sym, t: e.t, hhmm: K.istHHMM(e.t), dir: e.dir, trigger: e.trigger, entry: e.entry }));
+}
+function runDay(day, store = STORE, variant = 'V0') {
   const syms = fs.readdirSync(store).filter((s) => !INDICES.has(s) && fs.statSync(path.join(store, s)).isDirectory()).sort();
   const rows = [];
   let stocks = 0, noWarm = 0;
@@ -45,29 +80,30 @@ function runDay(day, store = STORE) {
     const ds = stockDays(store, s);
     if (!ds.includes(day)) continue;
     stocks++;
-    const ev = v0StockDay(store, s, day, ds);
+    const ev = (variant === 'V1' ? v1StockDay : v0StockDay)(store, s, day, ds);
     if (ev === null) { noWarm++; continue; }
     rows.push(...ev);
   }
-  return { day, variant: 'V0', kitVersion: K.VERSION, stocks, noWarm, events: rows.length, rows };
+  return { day, variant, kitVersion: K.VERSION, stocks, noWarm, events: rows.length, rows };
 }
 function main() {
   const args = process.argv.slice(2);
   const from = args[0], to = args[1] || args[0], maxDays = Number(args[2] || 5);
-  if (!from) { console.log('usage: node backtest-s3/e10-run.js <from YYYY-MM-DD> [to] [maxDays=5]'); return; }
+  const variant = (args[3] || 'V0').toUpperCase();
+  if (!from || !['V0', 'V1'].includes(variant)) { console.log('usage: node backtest-s3/e10-run.js <from YYYY-MM-DD> [to] [maxDays=5] [V0|V1]'); return; }
   fs.mkdirSync(OUT, { recursive: true });
   const all = stockDays(STORE, '360ONE').filter((d) => d >= from && d <= to);
   let done = 0;
   for (const d of all) {
-    const f = path.join(OUT, 'v0-' + d + '.json');
+    const f = path.join(OUT, variant.toLowerCase() + '-' + d + '.json');
     if (fs.existsSync(f)) continue;
     if (done >= maxDays) break;
     const t0 = Date.now();
-    const r = runDay(d);
+    const r = runDay(d, STORE, variant);
     fs.writeFileSync(f, JSON.stringify(r));
     console.log(d, 'stocks', r.stocks, 'noWarm', r.noWarm, 'events', r.events, ((Date.now() - t0) / 1000).toFixed(1) + 's');
     done++;
   }
 }
 if (require.main === module) main();
-module.exports = { sessionBars, stockDays, v0StockDay, runDay, WARM, INDICES };
+module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, runDay, WARM, INDICES };

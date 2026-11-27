@@ -60,3 +60,25 @@ test('index folders (NIFTY) are excluded - F&O stocks only', () => {
   assert.strictEqual(r.stocks, 1);
   assert.ok(r.rows.every((x) => x.symbol === 'AAA'));
 });
+
+test('V1 intrabar trigger: fires at a 1m close on the trigger side, not later than the V0 cross, no look-ahead', () => {
+  const up = Array.from({ length: 375 }, (_, i) => (i < 60 ? 100 - i * 0.01 : 99.4 + (i - 60) * 0.05));
+  const { dir, days } = mkStore(22, up);
+  const d = days[21];
+  const v0 = E10.v0StockDay(dir, 'AAA', d, days);
+  const v1 = E10.v1StockDay(dir, 'AAA', d, days);
+  assert.ok(v0.length >= 1 && v1.length >= 1);
+  const firstUp0 = v0.find((e) => e.dir === 1), firstUp1 = v1.find((e) => e.dir === 1);
+  assert.ok(firstUp1.t <= firstUp0.t);
+  for (const e of v1) {
+    if (e.dir === 1) assert.ok(e.entry >= e.trigger); else assert.ok(e.entry <= e.trigger);
+    const bar = JSON.parse(fs.readFileSync(path.join(dir, 'AAA', d + '.json'), 'utf8')).find((b) => b.t === e.t);
+    assert.ok(bar && bar.c === e.entry);
+  }
+  // look-ahead guard: truncating the day right after the first V1 event keeps that event identical
+  const bars = E10.sessionBars(JSON.parse(fs.readFileSync(path.join(dir, 'AAA', d + '.json'), 'utf8')));
+  const prior = days.slice(1, 21).map((x) => E10.sessionBars(JSON.parse(fs.readFileSync(path.join(dir, 'AAA', x + '.json'), 'utf8'))));
+  const cut = bars.filter((b) => b.t <= v1[0].t);
+  assert.deepStrictEqual(E10.v1Cross5m(prior, cut)[0], E10.v1Cross5m(prior, bars)[0]);
+  assert.strictEqual(E10.runDay(d, dir, 'V1').variant, 'V1');
+});
