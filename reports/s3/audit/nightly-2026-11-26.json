@@ -1,0 +1,68 @@
+{
+ "createdAt": "2026-11-27T02:29:39.292Z",
+ "note": "live scanner vs held-bar replay; INFO_ONLY, 0 Dhan",
+ "day": "2026-11-26",
+ "kitVersion": "1.0.1-2026-11-19",
+ "identicalTwice": true,
+ "badLines": 0,
+ "limitPct": 1,
+ "liveEvents": 535,
+ "rows": [
+  {
+   "kind": "state",
+   "key": "ENDED",
+   "live": 206,
+   "replay": 206,
+   "diffPct": 0,
+   "flag": false
+  },
+  {
+   "kind": "state",
+   "key": "RUNNING",
+   "live": 82,
+   "replay": 82,
+   "diffPct": 0,
+   "flag": false
+  },
+  {
+   "kind": "state",
+   "key": "STARTING",
+   "live": 206,
+   "replay": 206,
+   "diffPct": 0,
+   "flag": false
+  },
+  {
+   "kind": "state",
+   "key": "TIRING",
+   "live": 41,
+   "replay": 41,
+   "diffPct": 0,
+   "flag": false
+  },
+  {
+   "kind": "lane",
+   "key": "LATE ONE-SIDE",
+   "live": 6,
+   "replay": 6,
+   "diffPct": 0,
+   "flag": false
+  },
+  {
+   "kind": "lane",
+   "key": "ONE-SIDE",
+   "live": 15,
+   "replay": 15,
+   "diffPct": 0,
+   "flag": false
+  }
+ ],
+ "alerts": {
+  "live": 20,
+  "replay": 20,
+  "onlyLive": [],
+  "onlyReplay": [],
+  "mismatchPct": 0
+ },
+ "verdict": "MATCH"
+}
