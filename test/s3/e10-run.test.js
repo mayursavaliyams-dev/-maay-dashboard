@@ -101,3 +101,19 @@ test('trailMinutes: only 5-min closes after entry that close beyond EMA21 agains
   // nothing at or before entry
   assert.ok(E10.trailMinutes(prior, day, 1, day[200].t).every((m) => m > 9 * 60 + 15 + 200));
 });
+
+test('loadOptionDay: columnar ATM file -> minute -> strike map; missing / non-DATA -> null', () => {
+  const zlib = require('zlib');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'e10opt-'));
+  fs.mkdirSync(path.join(root, 'AAA', '2026'), { recursive: true });
+  const t0 = Date.UTC(2026, 6, 28, 3, 45) / 1000; // 09:15 IST
+  const j = { status: 'DATA', t: [t0, t0 + 60], o: [10, 11], h: [12, 13], l: [9, 10], c: [11, 12], strike: [100, 105] };
+  fs.writeFileSync(path.join(root, 'AAA', '2026', 'AAA_CE_ATM_2026-07-28_2026-07-28.json.gz'), zlib.gzipSync(JSON.stringify(j)));
+  const D = E10.loadOptionDay('AAA', 'CE', '2026-07-28', root);
+  assert.deepStrictEqual(D.get(555).get(100), { o: 10, h: 12, l: 9, c: 11 });
+  assert.deepStrictEqual(D.get(556).get(105), { o: 11, h: 13, l: 10, c: 12 });
+  assert.strictEqual(D.get(556).has(100), false);
+  assert.strictEqual(E10.loadOptionDay('AAA', 'PE', '2026-07-28', root), null);
+  fs.writeFileSync(path.join(root, 'AAA', '2026', 'AAA_PE_ATM_2026-07-28_2026-07-28.json.gz'), zlib.gzipSync(JSON.stringify({ status: 'EMPTY' })));
+  assert.strictEqual(E10.loadOptionDay('AAA', 'PE', '2026-07-28', root), null);
+});

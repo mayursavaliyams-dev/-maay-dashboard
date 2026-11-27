@@ -92,6 +92,24 @@ function trailMinutes(priorSessions, dayBars, dir, entryT) {
   }
   return out;
 }
+/* Option premiums for the section 4 exits (2026 only, section 10). Reads the backfill cache single-day ATM file
+   <cacheRoot>/<SYM>/<YYYY>/<SYM>_<CE|PE>_ATM_<day>_<day>.json.gz (columnar t[s]/o/h/l/c/strike, Dhan rollingoption
+   off 0 = rolling ATM) into the optionTrade shape: Map(IST minute-of-day -> Map(strike -> {o,h,l,c})).
+   Missing file / status not DATA -> null (unmeasured, never filled). Multi-day chunk files are not read (stated). */
+const OPT_CACHE = path.join(ROOT, 'bt-data', 'stock-paper-1m-20261020', 'cache');
+function loadOptionDay(sym, type, day, cacheRoot = OPT_CACHE) {
+  const f = path.join(cacheRoot, sym, day.slice(0, 4), `${sym}_${type}_ATM_${day}_${day}.json.gz`);
+  if (!fs.existsSync(f)) return null;
+  const j = JSON.parse(require('zlib').gunzipSync(fs.readFileSync(f)).toString('utf8'));
+  if (j.status !== 'DATA' || !Array.isArray(j.t)) return null;
+  const D = new Map();
+  for (let i = 0; i < j.t.length; i++) {
+    const hm = K.istHHMM(j.t[i] * 1000), m = Math.floor(hm / 100) * 60 + (hm % 100);
+    if (!D.has(m)) D.set(m, new Map());
+    D.get(m).set(j.strike[i], { o: j.o[i], h: j.h[i], l: j.l[i], c: j.c[i] });
+  }
+  return D;
+}
 function runDay(day, store = STORE, variant = 'V0') {
   const syms = fs.readdirSync(store).filter((s) => !INDICES.has(s) && fs.statSync(path.join(store, s)).isDirectory()).sort();
   const rows = [];
@@ -126,4 +144,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, runDay, WARM, INDICES };
+module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, loadOptionDay, runDay, WARM, INDICES };
