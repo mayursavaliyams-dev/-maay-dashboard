@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = path.resolve(__dirname, '..'); // was old-PC hardcoded path
 const P4 = path.join(ROOT, 'bt-data', 'phase4');
 const SRC_OUT = path.join(P4, 'out-2026-10-11-confirm');
 const SRC_RESULT = path.join(P4, 'result-2026-10-11-confirm.json');

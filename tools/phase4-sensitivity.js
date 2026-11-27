@@ -9,9 +9,9 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
-const R = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-run.js');
-const H = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4.js');
+const ROOT = path.resolve(__dirname, '..'); // was old-PC hardcoded path
+const R = require('../bt-phase4-run.js');
+const H = require('../bt-phase4.js');
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 function run({ outDir, check }) {
