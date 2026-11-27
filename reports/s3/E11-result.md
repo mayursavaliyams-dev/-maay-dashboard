@@ -35,4 +35,11 @@ NIFTY દિશા: 11-20 = ઉપર (+1), 11-23 = નીચે (−1). 09:45 �
 | B1 STARTING | 166 | 65.7% | 61 (+173 unres.) | 78.7% (66.9–87.1) | +13.0 pts | 76.3% / 85.5% | NOT KEPT |
 | B2 RUNNING | 93 | 65.6% | 40 (+114 unres.) | 75.0% (59.8–85.8) | +9.4 pts | 75.8% / 88.0% | NOT KEPT |
 - precision વધે છે, પણ એ જ મિનિટ + એ જ દિશાના random stock પણ ~76% આપે છે → વધારો બજારની દિશાથી છે, stock પસંદગીથી નહીં. n < 100, ફક્ત 2 દિવસ (1 ઉપર, 1 નીચે).
-## E11 અત્યાર સુધી: C-a, C-b, C-d, C-h = NOT KEPT. બાકી: B3 base, C-c. C-e/C-f/C-g = NOT TESTABLE.
+## C-c — એ જ sector ના >= 5 stock એ જ બાજુ (event ની મિનિટે, પોતાના 09:15 open સામે; reports/s3/E11-Cc-result.json)
+અર્થ (S3 એ નક્કી કર્યો, tune નથી કર્યો): sector = oneside/sector.js, event stock ગણાય છે. 5 થી ઓછા stock વાળા sector કદી pass ન થાય.
+| Base | n base | base | n C-c | C-c | ફેરફાર | random p95 | ચુકાદો |
+|---|---|---|---|---|---|---|---|
+| B1 STARTING | 166 | 65.7% | 145 (+248 unres.) | 65.5% (57.5–72.8) | −0.2 pts | 70.7% | NOT KEPT |
+| B2 RUNNING | 93 | 65.6% | 83 (+127 unres.) | 65.1% (54.3–74.4) | −0.5 pts | 75.8% | NOT KEPT |
+- મોટા ભાગના events પહેલેથી જ sector સાથે છે (B1 87%), એટલે C-c લગભગ કંઈ ફિલ્ટર કરતું નથી.
+## E11 અત્યાર સુધી: C-a, C-b, C-c, C-d, C-h = NOT KEPT. બાકી: B3 EMA 9/21 base. C-e/C-f/C-g = NOT TESTABLE.

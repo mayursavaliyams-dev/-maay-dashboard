@@ -112,6 +112,33 @@ function niftyFirst30Dir(bars) {
   if (!o || !c || !(o.o > 0) || !(c.c > 0)) return null;
   return Math.sign(c.c - o.o);
 }
+/* C-c operational reading (S3 20:3x, stated not tuned): at the event bar, count stocks of the SAME NSE sector
+   (oneside/sector.js, event stock included) whose close at that same minute is on the event's side of their own
+   09:15 open (sign(c - open) === dir). Pass when count >= 5. Bars of that minute only -> no look-ahead.
+   Sectors with < 5 stocks in the store can never pass (stated). */
+CHECKS['C-c'] = { label: 'C-c sector >= 5 stocks on the same side of their open at the event minute', needsSector: true,
+  pass: (r) => typeof r.sectorSame === 'number' && r.sectorSame >= 5 };
+function sectorSameCount(ev, dayLd, sectorOf) {
+  const sec = sectorOf(ev.symbol);
+  if (!sec) return null;
+  let n = 0;
+  for (const [s, bars] of Object.entries(dayLd.barsBySym)) {
+    if (sectorOf(s) !== sec || !bars.length) continue;
+    const b = dayLd.idx[s].get(ev.t);
+    if (b === undefined) continue;
+    const open = bars[0].o, c = bars[b].c;
+    if (open > 0 && c > 0 && Math.sign(c - open) === ev.dir) n++;
+  }
+  return n;
+}
+function enrichSector(rows, ld) {
+  const { sectorOf } = require('../oneside/sector');
+  for (const d of Object.keys(ld)) {
+    ld[d].idx = {};
+    for (const [s, bars] of Object.entries(ld[d].barsBySym)) { ld[d].idx[s] = new Map(); bars.forEach((b, i) => ld[d].idx[s].set(b.t, i)); }
+  }
+  for (const r of rows) r.sectorSame = sectorSameCount(r, ld[r.day], sectorOf);
+}
 function enrichNifty(rows, days) {
   const { Store } = require('../oneside/store');
   const store = new Store(path.join(ROOT, 'data', 'oneside-store'));
@@ -140,6 +167,7 @@ function report(days, checkId = 'C-a') {
     ld[d] = loadDay(d);
   }
   if (CK.needsVwap) enrichVwap(ev, ld);
+  if (CK.needsSector) enrichSector(ev, ld);
   const niftyDir = CK.needsNifty ? enrichNifty(ev, days) : undefined;
   const out = { exp: 'E11', check: CK.label, days, kitVersion: K.VERSION, niftyDir, bases: {} };
   for (const [id, state] of [['B1', 'STARTING'], ['B2', 'RUNNING']]) {
@@ -210,4 +238,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report, CHECKS, niftyFirst30Dir };
+module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report, CHECKS, niftyFirst30Dir, sectorSameCount };

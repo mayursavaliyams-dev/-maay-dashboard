@@ -73,3 +73,17 @@ test('CHECKS: C-b NIFTY first-30-min dir, known only from 09:45 IST; niftyFirst3
   assert.equal(niftyFirst30Dir(bars), -1);
   assert.equal(niftyFirst30Dir([{ t: ist(9, 15), o: 100, c: 101 }]), null);
 });
+
+test('CHECKS: C-c sector same-side count >= 5 at the event minute (self included, no look-ahead)', () => {
+  const { CHECKS, sectorSameCount } = require('../../backtest-s3/e11-run.js');
+  assert.equal(CHECKS['C-c'].pass({ sectorSame: 5 }), true);
+  assert.equal(CHECKS['C-c'].pass({ sectorSame: 4 }), false);
+  assert.equal(CHECKS['C-c'].pass({ sectorSame: null }), false);
+  const mk = (o, c) => [{ t: 1, o, c: o }, { t: 2, o: c, c }, { t: 3, o: c, c: o - 50 }];
+  const barsBySym = { A: mk(100, 110), B: mk(100, 101), C: mk(100, 90), D: mk(100, 120) };
+  const idx = {}; for (const [s, b] of Object.entries(barsBySym)) { idx[s] = new Map(); b.forEach((x, i) => idx[s].set(x.t, i)); }
+  const sec = (s) => (s === 'D' ? 'OTHER' : 'X');
+  assert.equal(sectorSameCount({ symbol: 'A', t: 2, dir: 1 }, { barsBySym, idx }, sec), 2);   // A, B up; C down; D other sector; t=3 ignored
+  assert.equal(sectorSameCount({ symbol: 'A', t: 2, dir: -1 }, { barsBySym, idx }, sec), 1);
+  assert.equal(sectorSameCount({ symbol: 'Z', t: 2, dir: 1 }, { barsBySym, idx }, () => null), null);
+});
