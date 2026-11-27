@@ -77,3 +77,9 @@ backtest-s3/e5opt-sim.js optionTrade): SL -30 % of fill, 50 % booked at +40 %, t
 5-min close (entry timeframe) of the UNDERLYING that closes beyond EMA21 against the trade; no such close -> square-off 15:15.
 Same 1 % slippage + charges.js as E5. Trail minutes = backtest-s3/e10-run.js trailMinutes (EMA21 warmed on the same 20 prior sessions).
 Option exits apply only where 1-min option premiums exist (section 10: 2026 partial); every other year stays UNDERLYING.
+
+## 13. Option coverage of extracted events (2026-11-27 21:4x IST, file existence only, no outcome read)
+Single-day ATM file (CE for LONG, PE for SHORT) in bt-data/stock-paper-1m-20261020/cache for the event's stock-day:
+V0 2026 events 152,489 -> 39,208 with a file; V1 207,193 -> 53,605; both on 58 days 2026-07-28..2026-10-19.
+All option days are inside the OOS window (07-01..11-23); the learn window (..06-30) has NO option data -> option PF is
+OOS-only, learn side is UNDERLYING only. Backfill still downloading (more days may appear). Stated before any outcome; gate unchanged.

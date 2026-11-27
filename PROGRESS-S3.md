@@ -1854,3 +1854,5 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 22 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - 21:42 same pass: new e10-run.js eventOptionTrade (event 1m close -> fill next-minute open, LONG CE / SHORT PE, rolling-ATM strike at fill held fixed, reuses e5opt-sim.optionTrade = section 4/12 exits, slippage + charges.js; no file / no premium / >=15:15 -> unmeasured). Still no outcome read on real events.
   TESTS: pass 23 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+- 21:45 data check (file existence only): option files cover V0 39,208 / 152,489 and V1 53,605 / 207,193 of 2026 events, 58 days 07-28..10-19, all OOS; learn window has no option data -> STRATEGY-S3-E10 section 13. Next run: underlying outcome definition check + option outcomes OOS with random baseline. Stopped new work (21:59 near).
+  TESTS: pass 23 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
