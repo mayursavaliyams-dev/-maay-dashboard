@@ -49,3 +49,12 @@ cursor 19,438 / 428,370 per status.json at 2026-11-27 14:47 UTC). Stocks with an
 2026 = 218; 2021-2025 = 0 on this source. File dates span 2026-07-28 .. 2026-10-19.
 Not yet checked: S3 lake (data-s3/lake), E5 option fetches (data-s3/e5opt-*), the live opt1m recorder days.
 Until those are checked, every year before 2026 is "UNDERLYING" for E10, and the option-PF gate has only part of 2026.
+
+## 10. Data check, part 2 (2026-11-27 20:2x IST, file listing only, no outcome read)
+- data/oneside-store/opt1m (live recorder): 4 days only — 2026-11-23, 11-25, 11-26, 11-27; 12,463 contract files;
+  ~224-273 underlying prefixes per day (rough prefix count, includes indices; not a membership check).
+- data-s3/lake/parquet opt_daily / opt_summary: DAILY (EOD) option data, not 1-min/5-min -> not usable for E10 option exits.
+- data-s3/e5opt-plan.json / fetch-spec-e5.json: fetch PLANS only; no E5 option 1-min bar store found under data-s3/.
+RESULT of the data check: intraday stock-option history = 2026 only (backfill 07-28..10-19 partial + 4 recorder days).
+So 2021-2025 are "UNDERLYING" in every E10 table; the gate's option PF can use 2026 option days only, which cannot
+satisfy "positive in >= 70 % of years" on options. This is stated now, before any run, and is not a reason to change the gate.
