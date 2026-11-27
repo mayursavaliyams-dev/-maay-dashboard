@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* oneside/opt1m streaming build (26-11-2026 OOM fix): build() must write exactly what the old hold-every-tick build wrote
    (barsFromTicks over all of a contract's ticks) while keeping only per-minute state. Synthetic gzip tick files; 0 network. */
 const test = require('node:test');

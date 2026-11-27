@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* Scanner Scorecard (signal-ledger/): first-seen marks, no-look-ahead verification, missing data, NA, INFO. 0 network. */
 const test = require('node:test');
 const assert = require('node:assert');

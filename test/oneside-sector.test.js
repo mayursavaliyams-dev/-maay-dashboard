@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* sector on every ONE-SIDE board row + /api/continuous/sectors counts (S2 sector strip). 0 network. */
 const test = require('node:test');
 const assert = require('node:assert');

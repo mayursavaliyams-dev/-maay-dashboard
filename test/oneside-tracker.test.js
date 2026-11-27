@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* MVP-2 live paper tracker: entry next bar, stop 0.5 daily ATR, exit 15:15, cost, one trade per symbol, option from
    opt1m, random baseline, StrategyRow labels via K.stats.strategyLabel. 0 network. */
 const test = require('node:test');

@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* oneside — STEP 3 scanner + STEP 3c alert rules + store. Offline, kit fixtures, no network. */
 const test = require('node:test');
 const assert = require('node:assert');

@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 const test = require('node:test');
 const assert = require('node:assert');
 const H = require('../oneside/health-extras');

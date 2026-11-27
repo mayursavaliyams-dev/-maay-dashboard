@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* kit STEP 4 SUBSCRIPTION TIERS on subscription-manager.js: PRIO stocks (one-side RUNNING/STARTING, alerted, held) are
    trimmed after plain stocks; under budget pressure an own option outside the trimmed band is dropped at once (no
    3-strike / 15-min grace) so ATM±1 (T1) is never starved; adds go ATM-first. Synthetic master/feed, 0 network. */

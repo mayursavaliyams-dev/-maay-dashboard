@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* stockFutures (26-11): each F&O STOCK's near-month FUTSTK is a plain feed id (F.want), never a ws-bars option; counted in
    capacity, sent first, unwanted when switched off; default off = plan unchanged. Synthetic master/feed, 0 network. */
 const test = require('node:test');

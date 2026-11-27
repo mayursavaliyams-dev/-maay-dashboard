@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* LIVE EDGE /api/edge/* — shapes as vendor/oneside-kit/docs/API.yaml, nulls stay null, side always WAIT (no WORKING
    strategy), verifier on every row, options from one fake chain read cached 60 s. 0 network. */
 const test = require('node:test');

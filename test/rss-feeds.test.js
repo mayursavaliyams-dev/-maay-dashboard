@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* rss-feeds: unsafe URLs refused, RSS 2.0 / Atom / RDF parse, dates → epoch (IST when zoneless), dedupe, alias match,
    STALE warn, OPML import (Feeder export), poll → news archive with published + received time. 0 network. */
 const test = require('node:test');

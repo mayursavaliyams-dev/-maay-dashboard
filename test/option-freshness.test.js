@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* option-freshness (26-11 owner): FRESH / QUOTE_ONLY / STALE + ages carried by the Dhan tick feed. 0 network. */
 const test = require('node:test');
 const assert = require('node:assert');

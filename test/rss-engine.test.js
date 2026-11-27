@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit  (S1 new-module contract suite; Testing Rule marker added 2026-11-27)
 /* v2 RSS engine (owner 26-11: Feeder-scale 5,000–15,000 feeds): scheduler budgets/adaptive interval/back-off/park,
    analysis (article key, story clusters, issuer specificity), import precedence + tiers, engine end-to-end with a fake
    fetch. 0 network. */
