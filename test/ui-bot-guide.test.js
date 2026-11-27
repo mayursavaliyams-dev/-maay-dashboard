@@ -35,6 +35,9 @@ const suite = async () => {
   const markdown = ['# BOT GUIDE', '## Data', '- Exchange feed — server.js:42', '## Engines',
     '- Engine fact', '## Alerts / Paper / Reports', '- Paper only', '## Pages', '- Home', '## Timeline',
     '- 08:50 Launch — server.js:44', '## OFF', '- No live orders — TEAM-PROTOCOL.md:72'].join('\n');
+  const realGuide = require(path.join(root, 'bot-guide', 'guide.js'));
+  const realLoaded = realGuide.load();
+  assert.ok(realLoaded, 'S1 bot-guide/guide.js load() must validate the preview file');
   const files = ['docs/BOT-GUIDE.md', 'data/bot-guide/sample-ask.json'].map((name) => path.join(repo, name));
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -42,6 +45,9 @@ const suite = async () => {
       res.writeHead(status, { 'Content-Type': mime[type] + '; charset=utf-8' });
       res.end(type === '.json' ? JSON.stringify(data) : data);
     }
+    // mode 'real' = S1 T306 contract: bot-guide/guide.js summary()/ask() answers, unchanged.
+    if (mode === 'real' && url.pathname === '/api/bot-guide/summary') return respond(200, realGuide.summary(realLoaded));
+    if (mode === 'real' && url.pathname === '/api/bot-guide/ask') return respond(200, realGuide.ask(realLoaded, url.searchParams.get('q')));
     if (url.pathname === '/api/bot-guide/summary') {
       return mode === 'api' ? respond(200, { ok: true, markdown, questions: preview.seedQuestions.map((s) => s.question) }) : respond(404, {});
     }
@@ -153,6 +159,16 @@ const suite = async () => {
     await ask('NO SOURCE', 'જવાબ મેળવી શક્યો નથી');
     await ask('ERROR', 'જવાબ મેળવી શક્યો નથી');
     await ask('EMPTY', 'જવાબ મળ્યો નથી');
+    assert.equal(await count('#guide-answer-sources li'), 0);
+    mode = 'real';
+    await open();
+    assert.match(await body('#guide-state'), /Bot Guide API/);
+    assert.equal(await count('#guide-sections section'), 4);
+    assert.equal(await count('#guide-seeds button'), 20);
+    await ask(preview.seedQuestions[1].question, preview.seedQuestions[1].answer.slice(0, 12));
+    assert.equal(await body('#guide-mode'), 'SEARCH');
+    assert.ok(await count('#guide-answer-sources li') >= 1);
+    await ask('https://unrelated.invalid/no-such-topic', 'guide માં નથી');
     assert.equal(await count('#guide-answer-sources li'), 0);
     assert.deepEqual(exceptions, []);
     console.log('Bot Guide browser checks passed: API / Markdown / preview, ASK states and citations, rail, tokens, 1440px and 390px.');
