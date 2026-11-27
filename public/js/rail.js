@@ -584,6 +584,15 @@
     document.head.appendChild(s);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); });
-  else { init(); loadTicker(); }
+  /* 27-11 owner: Dhan F&O News on every panel that shows a stock — one loader, here (news-chip.js
+     reads the static /dhan-news.json only). Loaded inside hub tabs too; not on retired pages. */
+  function loadNewsChip() {
+    if (document.getElementById('agnews-js') || document.documentElement.hasAttribute('data-retired')) return;
+    var s = document.createElement('script');
+    s.id = 'agnews-js'; s.src = '/js/news-chip.js?v=20261127'; s.defer = true;
+    document.head.appendChild(s);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); loadNewsChip(); });
+  else { init(); loadTicker(); loadNewsChip(); }
 })();
