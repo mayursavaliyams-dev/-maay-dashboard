@@ -9,7 +9,7 @@ if (!from || !to || !out) { console.error('usage: fetch-nse-news.js FROM TO OUTD
 fs.mkdirSync(out, { recursive: true });
 let cookie = '';
 const H = () => ({ 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
-  Accept: 'application/json,text/plain,*/*', 'Accept-Language': 'en-US,en;q=0.9', Referer: 'https://www.nseindia.com/companies-listing/corporate-filings-announcements', Cookie: cookie });
+  Accept: 'application/json,text/plain,*/*', 'Accept-Language': 'en-US,en;q=0.9', Referer: 'https://www.nseindia.in/companies-listing/corporate-filings-announcements', Cookie: cookie });
 const get = url => new Promise(res => https.get(url, { headers: H() }, r => {
   const sc = r.headers['set-cookie']; if (sc) cookie = [...new Set([...cookie.split('; ').filter(Boolean), ...sc.map(c => c.split(';')[0])])].join('; ');
   const b = []; r.on('data', c => b.push(c)); r.on('end', () => res({ code: r.statusCode, body: Buffer.concat(b).toString('utf8') }));
@@ -23,14 +23,14 @@ function toMs(x) { // "18-Nov-2026 10:15:32" (IST) or "2026-11-18 10:15:32"
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - 19800000 : null;
 }
 (async () => {
-  await get('https://www.nseindia.com/');
-  await get('https://www.nseindia.com/companies-listing/corporate-filings-announcements');
+  await get('https://www.nseindia.in/');
+  await get('https://www.nseindia.in/companies-listing/corporate-filings-announcements');
   const sum = { days: 0, items: 0, failed: [] };
   for (let d = new Date(from + 'T00:00:00Z'); d <= new Date(to + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
     const day = d.toISOString().slice(0, 10);
-    const url = `https://www.nseindia.com/api/corporate-announcements?index=equities&from_date=${ddmmyyyy(day)}&to_date=${ddmmyyyy(day)}`;
+    const url = `https://www.nseindia.in/api/corporate-announcements?index=equities&from_date=${ddmmyyyy(day)}&to_date=${ddmmyyyy(day)}`;
     let r = await get(url);
-    if (r.code === 401 || r.code === 403) { await get('https://www.nseindia.com/'); r = await get(url); }
+    if (r.code === 401 || r.code === 403) { await get('https://www.nseindia.in/'); r = await get(url); }
     if (r.code !== 200) { sum.failed.push(day + ':' + r.code); continue; }
     let arr; try { arr = JSON.parse(r.body); } catch { sum.failed.push(day + ':json'); continue; }
     if (!Array.isArray(arr)) arr = arr.data || [];
