@@ -73,6 +73,8 @@
     { h: '/news-diagram.html',     i: '🕸️', t: 'News Diagram',   k: 'live', s: 'Live · context, not a signal', hub: 'news' },
     { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked', hub: 'status' },
         { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed', hub: 'status' },
+    { h: '/morning-brief.html',    i: '☀️', t: 'Morning Brief', k: 'live', s: '09:15 પહેલાં · દુનિયા · gap · news', hub: 'world' },
+    { h: '/day-report.html',       i: '🌇', t: 'Day Report', k: 'live', s: 'સાંજે · scorecard · alert→high · movers', hub: 'home' },
     { h: '/market-clock.html',     i: '🌍', t: 'World Clock & Markets', k: 'live', s: 'Live world · news · ⟳ update', hub: 'world' },
     { h: '/bot-guide.html', i: '◇', t: 'Bot Guide', k: 'live', s: 'How the bot works · INFO_ONLY' },
     { h: '/trade.html',            i: '💼', t: 'Trade',          k: 'live', s: 'Paper' },

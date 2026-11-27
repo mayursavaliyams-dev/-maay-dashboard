@@ -343,3 +343,5 @@ bt-data/world-daily/
 public/market-movers.json
 data/market-movers/
 public/preopen-gap.json
+# generated daily PDFs (tools/page-pdf.js)
+reports/daily-pdf/
