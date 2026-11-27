@@ -74,6 +74,7 @@
     { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked', hub: 'status' },
         { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed', hub: 'status' },
     { h: '/market-clock.html',     i: '🌍', t: 'World Clock & Markets', k: 'live', s: 'Live world · news · ⟳ update', hub: 'world' },
+    { h: '/bot-guide.html', i: '◇', t: 'Bot Guide', k: 'live', s: 'How the bot works · INFO_ONLY' },
     { h: '/trade.html',            i: '💼', t: 'Trade',          k: 'live', s: 'Paper' },
 
     /* STOCK — the equity side, kept apart from the index-option side because the

@@ -1,0 +1,268 @@
+{
+  "preview": true,
+  "sections": [
+    {
+      "id": "data",
+      "facts": [
+        {
+          "text": "Chain & Quotes માં option chain, OI અને બજારના ભાવ દેખાય છે.",
+          "source": "docs/056-USER-MANUAL.md:157"
+        },
+        {
+          "text": "માહિતી ન હોય ત્યાં ખાલી નિશાની દેખાય છે, શૂન્ય નહીં.",
+          "source": "docs/056-USER-MANUAL.md:28"
+        }
+      ]
+    },
+    {
+      "id": "engines",
+      "facts": [
+        {
+          "text": "Stock-impact તપાસ પછી fusion અને risk gate આવે છે. આ પ્રવાહ paper માટે છે.",
+          "source": "docs/056-USER-MANUAL.md:275"
+        },
+        {
+          "text": "જેનું માપન થયું નથી તેને Unknown બતાવવાનો નિયમ છે.",
+          "source": "docs/056-USER-MANUAL.md:37"
+        }
+      ]
+    },
+    {
+      "id": "outputs",
+      "facts": [
+        {
+          "text": "Live યાદીમાં Alerts એટલે /alerts.html.",
+          "source": "public/js/rail.js:70"
+        },
+        {
+          "text": "Quant Center માં paper P&L, win rate અને trade count છે.",
+          "source": "docs/056-USER-MANUAL.md:298"
+        },
+        {
+          "text": "Stock Backtest Report નું પાનું /stock-weekly-backtest.html છે.",
+          "source": "public/js/rail.js:97"
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "facts": [
+        {
+          "text": "Live યાદીમાં Home એટલે /home.html.",
+          "source": "public/js/rail.js:63"
+        },
+        {
+          "text": "Stock યાદીમાં /stock-paper.html છે.",
+          "source": "public/js/rail.js:83"
+        },
+        {
+          "text": "Trade માં પેપર પોઝિશન અને option chains દેખાય છે.",
+          "source": "docs/056-USER-MANUAL.md:304"
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "time": "08:50",
+      "text": "08:50 IST માટે Antigravity-Bot-Auto-Start રાખેલું છે.",
+      "source": "docs/056-USER-MANUAL.md:104"
+    },
+    {
+      "time": "09:15",
+      "text": "માર્ગદર્શિકા મુજબ સામાન્ય બજાર 09:15 IST એ ખૂલે છે.",
+      "source": "docs/056-USER-MANUAL.md:104"
+    },
+    {
+      "time": "15:30",
+      "text": "ટીમનું સામાન્ય સત્ર 15:30 IST સુધી દર્શાવેલું છે.",
+      "source": "TEAM-PROTOCOL.md:40"
+    },
+    {
+      "time": "16:30",
+      "text": "S1 નો સાંજનો DAILY-REPORT નિર્ધારિત છે.",
+      "source": "TEAM-PROTOCOL.md:42"
+    },
+    {
+      "time": "18:30",
+      "text": "Stock Backtest Report માટે દર્શાવેલો સમય.",
+      "source": "public/js/rail.js:97"
+    }
+  ],
+  "off": [
+    {
+      "text": "UI સંશોધન નોંધ મુજબ AmiBroker બંધ છે.",
+      "source": "docs/RAIL-MERGE-RESEARCH-2026-11-26.md:21"
+    },
+    {
+      "text": "Claude key expired · કામના આદેશમાં OFF તરીકે નોંધ્યું છે; કીને તપાસી નથી.",
+      "source": "S2 Work Order:6"
+    },
+    {
+      "text": "ના. ટીમના નિયમ પ્રમાણે live orders કરવાની મનાઈ છે.",
+      "source": "TEAM-PROTOCOL.md:72"
+    }
+  ],
+  "seedQuestions": [
+    {
+      "question": "બોટ ક્યારે ચાલુ થાય છે?",
+      "answer": "08:50 IST માટે Antigravity-Bot-Auto-Start રાખેલું છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:104"
+      ]
+    },
+    {
+      "question": "PC મોડું ચાલુ થાય તો શું થાય?",
+      "answer": "AntigravityBot-Server logon સમયે શરૂ થવાનો નિયમ છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:105"
+      ]
+    },
+    {
+      "question": "બજાર ક્યારે ખૂલે છે?",
+      "answer": "માર્ગદર્શિકા મુજબ સામાન્ય બજાર 09:15 IST એ ખૂલે છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:104"
+      ]
+    },
+    {
+      "question": "સામાન્ય સત્ર ક્યારે પૂરું થાય છે?",
+      "answer": "ટીમનું સામાન્ય સત્ર 15:30 IST સુધી દર્શાવેલું છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "TEAM-PROTOCOL.md:40"
+      ]
+    },
+    {
+      "question": "સાચા ઓર્ડર જાય છે?",
+      "answer": "ના. ટીમના નિયમ પ્રમાણે live orders કરવાની મનાઈ છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "TEAM-PROTOCOL.md:72"
+      ]
+    },
+    {
+      "question": "PAPER એટલે શું?",
+      "answer": "PAPER એટલે વાસ્તવિક ઓર્ડર વગરની કસોટી.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:43"
+      ]
+    },
+    {
+      "question": "ભાવનો આંકડો ન મળે તો શું દેખાય?",
+      "answer": "માહિતી ન હોય ત્યાં ખાલી નિશાની દેખાય છે, શૂન્ય નહીં.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:28"
+      ]
+    },
+    {
+      "question": "પાછલા ભાવ જોઈને ગણેલો મહત્તમ નફો સાચો નફો ગણાય?",
+      "answer": "ના. મહત્તમ પાછળથી ગણાય છે; વાસ્તવમાં મળેલો નફો નથી.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:33"
+      ]
+    },
+    {
+      "question": "તપાસ ન થઈ હોય તો બોટ શું બતાવે?",
+      "answer": "જેનું માપન થયું નથી તેને Unknown બતાવવાનો નિયમ છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:37"
+      ]
+    },
+    {
+      "question": "બોટ ખાતરીથી ભાવની આગાહી કરે છે?",
+      "answer": "ના. માર્ગદર્શિકા કહે છે કે બોટ આગળ શું થશે તે ખાતરીથી કહેતો નથી.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:44"
+      ]
+    },
+    {
+      "question": "Option chain ક્યાં જોવી?",
+      "answer": "Command માં Chain & Quotes વિભાગમાં જુઓ.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:157"
+      ]
+    },
+    {
+      "question": "પેપર નફો અને નુકસાન ક્યાં જોવું?",
+      "answer": "Command માં Book & P&L વિભાગ છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:159"
+      ]
+    },
+    {
+      "question": "એન્જિનની હાલત ક્યાં જોવી?",
+      "answer": "Command નો Health વિભાગ સિગ્નલ એન્જિનની હાલત બતાવે છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:160"
+      ]
+    },
+    {
+      "question": "Quant Center શું બતાવે છે?",
+      "answer": "Quant Center માં paper P&L, win rate અને trade count છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:298"
+      ]
+    },
+    {
+      "question": "Trade પાનું શું બતાવે છે?",
+      "answer": "Trade માં પેપર પોઝિશન અને option chains દેખાય છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/056-USER-MANUAL.md:304"
+      ]
+    },
+    {
+      "question": "હોમ પાનું કયું છે?",
+      "answer": "Live યાદીમાં Home એટલે /home.html.",
+      "mode": "SEARCH",
+      "sources": [
+        "public/js/rail.js:63"
+      ]
+    },
+    {
+      "question": "Alerts ક્યાં જોવી?",
+      "answer": "Live યાદીમાં Alerts એટલે /alerts.html.",
+      "mode": "SEARCH",
+      "sources": [
+        "public/js/rail.js:70"
+      ]
+    },
+    {
+      "question": "Stock Paper ક્યાં છે?",
+      "answer": "Stock યાદીમાં /stock-paper.html છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "public/js/rail.js:83"
+      ]
+    },
+    {
+      "question": "સ્ટોકનો બેકટેસ્ટ રિપોર્ટ ક્યાં છે?",
+      "answer": "Stock Backtest Report નું પાનું /stock-weekly-backtest.html છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "public/js/rail.js:97"
+      ]
+    },
+    {
+      "question": "AmiBroker ચાલુ છે?",
+      "answer": "UI સંશોધન નોંધ મુજબ AmiBroker બંધ છે.",
+      "mode": "SEARCH",
+      "sources": [
+        "docs/RAIL-MERGE-RESEARCH-2026-11-26.md:21"
+      ]
+    }
+  ]
+}
