@@ -91,7 +91,25 @@ function emaScanner(dataDir, day) {
   return [...best.values()];
 }
 
-const ADAPTERS = { oneSide, early915, alertsEngine, supertrendEma, emaScanner };
+/* 6. NEWS (28-11): data/dhan-news/*.jsonl — Dhan News with sentiment, bot-made indirect news (price move or headline) and
+   owner-pasted news, on the 218 F&O stocks. at = when the bot FIRST had it (firstSeenAt); a pre-market item is scored from
+   the 09:15 open (the scorecard enters on the first bar at/after the signal). Backfilled rows (firstSeenAt ≠ news day) skipped. */
+function news(dataDir, day) {
+  const dir = path.join(dataDir, 'dhan-news'); let files = [];
+  try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')); } catch (e) { if (e.code !== 'ENOENT') throw e; return []; }
+  const out = [], seen = new Set();
+  for (const f of files) for (const r of readLines(path.join(dir, f))) {
+    if (!r.fno || !r.firstSeenAt || r.via === 'backfill' || seen.has(r.key)) continue;
+    const at = Date.parse(r.firstSeenAt); if (!Number.isFinite(at) || new Date(at + 330 * 60e3).toISOString().slice(0, 10) !== day) continue;
+    const dir1 = r.sentiment === 'positive' ? 1 : r.sentiment === 'negative' ? -1 : 0; if (!dir1) continue;
+    seen.add(r.key);
+    const src = r.via === 'owner-paste' ? 'NEWS paste' : r.via === 'bot-made' ? (String(r.subCategory || '').endsWith('-headline') ? 'NEWS 🧠 headline' : 'NEWS 🧠 indirect') : 'NEWS Dhan';
+    out.push({ source: src, key: r.fno, symbol: r.fno, kind: kindOf(r.fno), dir: dir1, at, detail: String(r.headline || '').slice(0, 120) });
+  }
+  return out;
+}
+
+const ADAPTERS = { oneSide, early915, alertsEngine, supertrendEma, emaScanner, news };
 
 /** every signal of one day, sorted by time */
 function collect(dataDir, day, enabled) {
@@ -112,6 +130,7 @@ function heldDays(dataDir) {
   add('early915', /^(\d{4}-\d{2}-\d{2})\.jsonl$/);
   add('alerts-engine', /^alerts-(\d{4}-\d{2}-\d{2})\.jsonl$/);
   add('ema-scanner', /^cards-(\d{4}-\d{2}-\d{2})\.jsonl$/);
+  add('dhan-news', /^(?:made-)?(\d{4}-\d{2}-\d{2})\.jsonl$/);
   return [...s].sort();
 }
 

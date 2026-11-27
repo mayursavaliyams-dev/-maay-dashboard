@@ -85,3 +85,18 @@ test('mount: /api/scorecard and /api/scorecard/first-seen answer from held files
   assert.ok(f.ok && f.rows.length >= 7 && f.rows.some((x) => x.isFirst) && f.rows.some((x) => !x.isFirst));
   assert.ok(S.heldDays(d).includes(DAY));
 });
+
+test('news adapter: Dhan / bot-made / paste rows with sentiment, live first-seen only', () => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-news-')); fs.mkdirSync(path.join(d, 'dhan-news'));
+  const rows = [
+    { key: 'a', fno: 'HAL', sentiment: 'positive', via: 'all', firstSeenAt: '2026-11-30T04:00:00Z', headline: 'h1' },
+    { key: 'b', fno: 'VEDL', sentiment: 'negative', via: 'bot-made', subCategory: 'crude-headline', firstSeenAt: '2026-11-30T02:00:00Z' },
+    { key: 'c', fno: 'TCS', sentiment: 'neutral', via: 'all', firstSeenAt: '2026-11-30T04:00:00Z' },
+    { key: 'd', fno: 'INFY', sentiment: 'positive', via: 'backfill', firstSeenAt: '2026-11-30T04:00:00Z' },
+    { key: 'e', fno: 'ONGC', sentiment: 'positive', via: 'all', firstSeenAt: '2026-11-29T04:00:00Z' }];
+  fs.writeFileSync(path.join(d, 'dhan-news', '2026-11-30.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  const S = require('../signal-ledger/sources');
+  const out = S.ADAPTERS.news(d, '2026-11-30');
+  assert.deepStrictEqual(out.map((x) => [x.source, x.symbol, x.dir]), [['NEWS Dhan', 'HAL', 1], ['NEWS 🧠 headline', 'VEDL', -1]]);
+});
