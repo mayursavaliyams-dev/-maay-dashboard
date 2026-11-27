@@ -67,6 +67,11 @@
     }
     return out;
   }
+  /* T304 Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' in node tests / when absent */
+  function newsChip(sym) {
+    var g = typeof window !== 'undefined' ? window : null;
+    return g && g.agNews && typeof g.agNews.chip === 'function' && sym ? (g.agNews.chip(sym) || '') : '';
+  }
   function flag(v) { return v === true ? 'yes' : v === false ? 'no' : '—'; }
   function reasonsHtml(list) {
     var a = Array.isArray(list) ? list.slice(0, 3) : [];
@@ -103,7 +108,7 @@
       + '<th scope="col">ATM contracts</th></tr></thead><tbody>';
     list.forEach(function (x, k) {
       var r = x.r;
-      h += '<tr data-sym="' + esc(r.symbol) + '"><td class="num">' + (k + 1) + '</td><td><b>' + esc(dash(r.symbol)) + '</b>'
+      h += '<tr data-sym="' + esc(r.symbol) + '"><td class="num">' + (k + 1) + '</td><td><b>' + esc(dash(r.symbol)) + '</b>' + newsChip(r.symbol)
         + (r.atm && isNum(r.atm.strike) ? '<div class="muted sm nw">ATM ' + esc(r.atm.strike) + ' · ' + esc(dash(r.atm.expiry)) + '</div>' : '') + '</td>'
         + '<td class="num">' + scoreHtml(r.score) + '</td><td>' + sideHtml(r.side) + '</td><td>' + reasonsHtml(r.reasons) + '</td>'
         + '<td class="num">' + volumeHtml(r) + '</td><td class="num">' + f1(r.delivPct) + '</td><td>' + oiHtml(r) + '</td>'
@@ -114,7 +119,7 @@
   function cardsHtml(body, contract) {
     return ranked(body).map(function (x, k) {
       var r = x.r;
-      return '<article class="bc" data-sym="' + esc(r.symbol) + '"><div class="bh"><b class="num">' + (k + 1) + '.</b> <b>' + esc(dash(r.symbol)) + '</b> ' + scoreHtml(r.score) + ' ' + sideHtml(r.side) + '</div>'
+      return '<article class="bc" data-sym="' + esc(r.symbol) + '"><div class="bh"><b class="num">' + (k + 1) + '.</b> <b>' + esc(dash(r.symbol)) + '</b>' + newsChip(r.symbol) + ' ' + scoreHtml(r.score) + ' ' + sideHtml(r.side) + '</div>'
         + '<div class="kv"><span>Vol × <b class="num">' + volumeHtml(r) + '</b></span><span>Deliv % <b class="num">' + f1(r.delivPct) + '</b></span><span>Futures OI ' + oiHtml(r) + '</span>'
         + '<span>NR7 <b>' + flag(r.nr7) + '</b></span><span>Results <b>' + flag(r.resultsFlag) + '</b></span></div>'
         + reasonsHtml(r.reasons) + '<div class="atm">' + atmHtml(r.atm, contract) + '</div></article>';
