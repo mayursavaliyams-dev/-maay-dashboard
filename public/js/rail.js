@@ -605,6 +605,12 @@
       x.id = 'agexport-js'; x.src = '/js/export-kit.js?v=20261128'; x.defer = true;
       document.head.appendChild(x);
     }
+    /* 27-11 owner: up / down buttons on every long page (scanner, one-side, options ...) - same one-loader rule */
+    if (!document.getElementById('agsj-js')) {
+      var j = document.createElement('script');
+      j.id = 'agsj-js'; j.src = '/js/scroll-jump.js?v=20261127'; j.defer = true;
+      document.head.appendChild(j);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); loadNewsChip(); });
