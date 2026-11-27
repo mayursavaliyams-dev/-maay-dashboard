@@ -162,3 +162,24 @@ test('underlyingOutcome: +0.5 ATR target first -> 1, stop first -> 0, later bars
   assert.strictEqual(E10.underlyingOutcome({ t: base, dir: 1 }, prior, up.slice(0, 1)), null, 'no later bar');
   assert.strictEqual(E10.underlyingOutcome({ t: base + 5, dir: 1 }, prior, up), null, 'event bar not found');
 });
+
+test('outcomesDay: joins checkpoint events to underlying outcome, minutesEarlier and unmeasured option', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'e10out-'));
+  const store = path.join(root, 'bars1m'), outDir = path.join(root, 'e10'), cache = path.join(root, 'cache');
+  fs.mkdirSync(path.join(store, 'AAA'), { recursive: true }); fs.mkdirSync(outDir); fs.mkdirSync(cache);
+  const day = (d) => new Date(Date.UTC(2026, 0, 1 + d)).toISOString().slice(0, 10);
+  for (let d = 0; d < 21; d++) {
+    const t0 = Date.UTC(2026, 0, 1 + d, 3, 45);
+    const bars = Array.from({ length: 30 }, (_, i) => ({ t: t0 + i * 60e3, o: 100, h: 101, l: 99, c: 100, v: 1000 }));
+    if (d === 20) { bars[1] = { t: t0 + 60e3, o: 100, h: 100, l: 100, c: 100, v: 1 }; bars[2] = { t: t0 + 120e3, o: 100, h: 103, l: 99.9, c: 102, v: 1 }; }
+    fs.writeFileSync(path.join(store, 'AAA', day(d) + '.json'), JSON.stringify(bars));
+  }
+  const D = day(20), t1 = Date.UTC(2026, 0, 21, 3, 46);
+  fs.writeFileSync(path.join(outDir, 'v1-' + D + '.json'), JSON.stringify({ rows: [{ symbol: 'AAA', t: t1, hhmm: 916, dir: 1 }] }));
+  fs.writeFileSync(path.join(outDir, 'v0-' + D + '.json'), JSON.stringify({ rows: [{ symbol: 'AAA', t: t1 + 5 * 60e3, dir: 1 }] }));
+  const r = E10.outcomesDay(D, 'V1', store, outDir, cache);
+  assert.strictEqual(r.events, 1);
+  assert.strictEqual(r.rows[0].out, 1);
+  assert.strictEqual(r.rows[0].minEarlier, 5);
+  assert.ok(r.rows[0].opt.unmeasured);
+});

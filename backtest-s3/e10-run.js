@@ -146,6 +146,28 @@ function minutesEarlier(ev, v0Rows) {
   }
   return best === null ? null : (best.t - ev.t) / 60e3;
 }
+/* Outcomes of one day's checkpointed events (section 14 underlying + section 4/12 option where a file exists).
+   Reads data-s3/e10/<v>-<day>.json (and v0-<day>.json for minutesEarlier when variant != V0). Pure join, no tuning. */
+function outcomesDay(day, variant = 'V0', store = STORE, outDir = OUT, cacheRoot = OPT_CACHE) {
+  const ck = (v) => JSON.parse(fs.readFileSync(path.join(outDir, v.toLowerCase() + '-' + day + '.json'), 'utf8'));
+  const evs = ck(variant).rows;
+  const v0 = variant === 'V0' ? null : ck('V0').rows;
+  const bySym = new Map();
+  for (const e of evs) { if (!bySym.has(e.symbol)) bySym.set(e.symbol, []); bySym.get(e.symbol).push(e); }
+  const rows = [];
+  for (const [sym, list] of bySym) {
+    const ds = stockDays(store, sym), idx = ds.indexOf(day);
+    const prior = ds.slice(idx - WARM, idx).map((d) => readDay(store, sym, d));
+    const bars = readDay(store, sym, day);
+    for (const e of list) {
+      const o = eventOptionTrade(e, prior, bars, day, cacheRoot);
+      rows.push({ symbol: sym, t: e.t, hhmm: e.hhmm, dir: e.dir, out: underlyingOutcome(e, prior, bars),
+        minEarlier: v0 ? minutesEarlier(e, v0) : null,
+        opt: o.unmeasured ? { unmeasured: o.unmeasured } : { pnlRs: o.pnlRs, why: o.why } });
+    }
+  }
+  return { day, variant, events: rows.length, rows };
+}
 function runDay(day, store = STORE, variant = 'V0') {
   const syms = fs.readdirSync(store).filter((s) => !INDICES.has(s) && fs.statSync(path.join(store, s)).isDirectory()).sort();
   const rows = [];
@@ -164,20 +186,22 @@ function main() {
   const args = process.argv.slice(2);
   const from = args[0], to = args[1] || args[0], maxDays = Number(args[2] || 5);
   const variant = (args[3] || 'V0').toUpperCase();
-  if (!from || !['V0', 'V1'].includes(variant)) { console.log('usage: node backtest-s3/e10-run.js <from YYYY-MM-DD> [to] [maxDays=5] [V0|V1]'); return; }
+  const outMode = args[4] === 'OUT';
+  if (!from || !['V0', 'V1'].includes(variant)) { console.log('usage: node backtest-s3/e10-run.js <from YYYY-MM-DD> [to] [maxDays=5] [V0|V1] [OUT]'); return; }
   fs.mkdirSync(OUT, { recursive: true });
   const all = stockDays(STORE, '360ONE').filter((d) => d >= from && d <= to);
   let done = 0;
   for (const d of all) {
-    const f = path.join(OUT, variant.toLowerCase() + '-' + d + '.json');
+    const f = path.join(OUT, (outMode ? 'out-' : '') + variant.toLowerCase() + '-' + d + '.json');
     if (fs.existsSync(f)) continue;
+    if (outMode && !fs.existsSync(path.join(OUT, variant.toLowerCase() + '-' + d + '.json'))) continue;
     if (done >= maxDays) break;
     const t0 = Date.now();
-    const r = runDay(d, STORE, variant);
+    const r = outMode ? outcomesDay(d, variant) : runDay(d, STORE, variant);
     fs.writeFileSync(f, JSON.stringify(r));
-    console.log(d, 'stocks', r.stocks, 'noWarm', r.noWarm, 'events', r.events, ((Date.now() - t0) / 1000).toFixed(1) + 's');
+    console.log(d, variant, outMode ? 'OUT' : '', 'stocks', r.stocks, 'noWarm', r.noWarm, 'events', r.events, ((Date.now() - t0) / 1000).toFixed(1) + 's');
     done++;
   }
 }
 if (require.main === module) main();
-module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, loadOptionDay, eventOptionTrade, underlyingOutcome, minutesEarlier, runDay, WARM, INDICES };
+module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, loadOptionDay, eventOptionTrade, underlyingOutcome, minutesEarlier, outcomesDay, runDay, WARM, INDICES };
