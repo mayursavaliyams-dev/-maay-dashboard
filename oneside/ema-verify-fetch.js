@@ -48,4 +48,29 @@ function createFetchClose(opts = {}) {
   };
 }
 
-module.exports = { createFetchClose, closeFromBars, tfMinutes };
+// getBars for createFetchClose, on the paced Dhan REST door: a DhanHistory instance (dhan-history.js). Its _post runs
+// through dhan-rate lane 'data', which reserves every call in the shared data/api-calls/<IST day>.json counter
+// (endpoint 'lane:data') — this adapter adds no counting of its own and makes exactly ONE intraday() call per job.
+// Window must sit inside one IST day (a candle never spans days); anything else throws.
+const IST_MS = 5.5 * 3600e3;
+function istDay(ms) { return new Date(ms + IST_MS).toISOString().slice(0, 10); }
+
+function createGetBars(opts = {}) {
+  const history = opts.history;
+  if (!history || typeof history.intraday !== 'function') throw new Error('history.intraday required');
+  return async function getBars(symbol, fromMs, toMs) {
+    if (!Number.isFinite(fromMs) || !Number.isFinite(toMs) || toMs <= fromMs) throw new Error('BAD_WINDOW');
+    const day = istDay(fromMs);
+    if (istDay(toMs - 1) !== day) throw new Error('BAD_WINDOW spans IST days');
+    const rows = await history.intraday(symbol, { interval: '1', from: day, to: day });
+    if (!Array.isArray(rows)) throw new Error('REST_BAD_RESPONSE');
+    const out = [];
+    for (const r of rows) {
+      if (!r || !Number.isFinite(r.ts) || r.ts < fromMs || r.ts >= toMs) continue;
+      out.push({ t: r.ts, close: r.close });
+    }
+    return out;
+  };
+}
+
+module.exports = { createFetchClose, createGetBars, closeFromBars, tfMinutes };

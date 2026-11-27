@@ -42,3 +42,26 @@ test('with the queue: incomplete REST stays CONFIRMED/ERROR (not REJECTED)', asy
   assert.strictEqual(r.verify, 'ERROR');
   assert.match(r.error, /REST_INCOMPLETE/);
 });
+
+test('createGetBars: one intraday 1-min call for the IST day, rows trimmed to the window', async () => {
+  const { createGetBars } = require('../oneside/ema-verify-fetch');
+  const calls = [];
+  const history = { intraday: async (sym, o) => { calls.push([sym, o]); return [-1, 0, 1, 2, 3].map(i => ({ ts: S + i * 60e3, close: 100 + i, day: '2026-11-27' })); } };
+  const getBars = createGetBars({ history });
+  const bars = await getBars('ABB', S, S + 180e3);
+  assert.deepStrictEqual(calls, [['ABB', { interval: '1', from: '2026-11-27', to: '2026-11-27' }]]);
+  assert.deepStrictEqual(bars, [{ t: S, close: 100 }, { t: S + 60e3, close: 101 }, { t: S + 120e3, close: 102 }]);
+  // end to end with fetchClose
+  const f = createFetchClose({ getBars });
+  assert.strictEqual(await f({ symbol: 'ABB', tf: '3m', candleStart: S }), 102);
+});
+
+test('createGetBars fails closed on bad window / bad response / missing history', async () => {
+  const { createGetBars } = require('../oneside/ema-verify-fetch');
+  assert.throws(() => createGetBars({}), /history.intraday required/);
+  const g = createGetBars({ history: { intraday: async () => null } });
+  await assert.rejects(g('ABB', S, S + 180e3), /REST_BAD_RESPONSE/);
+  await assert.rejects(g('ABB', S, S), /BAD_WINDOW/);
+  const lateIst = Date.parse('2026-11-27T18:29:00Z'); // 23:59 IST
+  await assert.rejects(g('ABB', lateIst, lateIst + 120e3), /spans IST days/);
+});
