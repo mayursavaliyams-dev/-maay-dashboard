@@ -122,3 +122,11 @@ test('inventory + guide: secret scan clean, no source cites a prompt or work ord
   assert.ok(all.length > 50);
   for (const s of all) assert.ok(!/work order|prompt|ORDER-d|Sd Work Order/i.test(s), 'source cites a prompt/work order: ' + s);
 });
+
+test('sources become {file,line,heading}; task/route sources keep line null', () => {
+  const l = { data: { sections: [{ id: 'pages', facts: [{ text: 'x', sources: ['a'] }] }], timeline: [], off: [], seedQuestions: [
+    { question: 'Option chain ક્યાં જોવી?', answer: 'Option Chains 210', sources: ['public/js/rail.js:113', 'task:Claude-Dhan-News', 'route:/api/health'] }] } };
+  const r = g.ask(l, 'Option chain ક્યાં જોવી?');
+  assert.deepEqual(r.sources, [{ file: 'public/js/rail.js', line: 113, heading: 'Option chain ક્યાં જોવી?' },
+    { file: 'task:Claude-Dhan-News', line: null, heading: 'Option chain ક્યાં જોવી?' }, { file: 'route:/api/health', line: null, heading: 'Option chain ક્યાં જોવી?' }]);
+});

@@ -86,7 +86,7 @@ const words = (s) => norm(s).split(' ').filter((w) => w.length >= 2 && !STOP.has
 /* T306 v2 (27-11, live-built guide): each answer also carries the flat fields the owner's order names —
    { q, lang, answer, mode, sources:[{file,line,heading}], builtAt } — next to the S2 contract's data{} (unchanged). */
 const NOT_FOUND_TEXT = { gu: 'guide માં નથી', en: 'Not in the guide' };
-function srcObj(s, heading) { const m = /^(.+?):(d+)$/.exec(String(s)); return m && !/^(task|route):/.test(s) ? { file: m[1], line: Number(m[2]), heading } : { file: String(s), line: null, heading }; }
+function srcObj(s, heading) { const m = /^(.+?):(\d+)$/.exec(String(s)); return m && !/^(task|route):/.test(s) ? { file: m[1], line: Number(m[2]), heading } : { file: String(s), line: null, heading }; }
 function flat(out, q, opts, heading) {
   const lang = opts.lang === 'en' ? 'en' : 'gu', d = out.data || {};
   if (!out.ok) return out;
