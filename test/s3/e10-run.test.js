@@ -134,3 +134,31 @@ test('eventOptionTrade: next-minute fill, CE for LONG, SL -30 % hit, unmeasured 
   assert.ok(r.pnlRs < 0);
   assert.ok(E10.eventOptionTrade({ ...ev, dir: -1 }, [], [], '2026-07-28', root).unmeasured, 'no PE file -> unmeasured');
 });
+
+test('minutesEarlier: first same-stock same-dir V0 event within 30 min, else null', () => {
+  const t = 1e12;
+  const v0 = [
+    { symbol: 'AAA', dir: 1, t: t + 20 * 60e3 },
+    { symbol: 'AAA', dir: 1, t: t + 10 * 60e3 },
+    { symbol: 'AAA', dir: -1, t: t + 5 * 60e3 },
+    { symbol: 'BBB', dir: 1, t: t + 1 * 60e3 },
+  ];
+  assert.strictEqual(E10.minutesEarlier({ symbol: 'AAA', dir: 1, t }, v0), 10);
+  assert.strictEqual(E10.minutesEarlier({ symbol: 'AAA', dir: 1, t: t + 10 * 60e3 }, v0), 0);
+  assert.strictEqual(E10.minutesEarlier({ symbol: 'AAA', dir: 1, t: t - 31 * 60e3 }, v0), null, 'beyond 30 min');
+  assert.strictEqual(E10.minutesEarlier({ symbol: 'AAA', dir: 1, t: t + 21 * 60e3 }, v0), null, 'V0 before event');
+});
+
+test('underlyingOutcome: +0.5 ATR target first -> 1, stop first -> 0, later bars only', () => {
+  const day0 = Date.UTC(2026, 0, 1, 3, 45);
+  const sess = (d) => Array.from({ length: 30 }, (_, i) => ({ t: day0 + d * 864e5 + i * 60e3, o: 100, h: 101, l: 99, c: 100, v: 1000 }));
+  const prior = Array.from({ length: 20 }, (_, d) => sess(d));
+  const base = day0 + 25 * 864e5;
+  const up = [{ t: base, o: 100, h: 100, l: 100, c: 100 }, { t: base + 60e3, o: 100, h: 102, l: 99.9, c: 101.5 }];
+  const dn = [{ t: base, o: 100, h: 100, l: 100, c: 100 }, { t: base + 60e3, o: 100, h: 100.1, l: 98, c: 98.5 }];
+  assert.strictEqual(E10.underlyingOutcome({ t: base, dir: 1 }, prior, up), 1);
+  assert.strictEqual(E10.underlyingOutcome({ t: base, dir: 1 }, prior, dn), 0);
+  assert.strictEqual(E10.underlyingOutcome({ t: base, dir: -1 }, prior, dn), 1);
+  assert.strictEqual(E10.underlyingOutcome({ t: base, dir: 1 }, prior, up.slice(0, 1)), null, 'no later bar');
+  assert.strictEqual(E10.underlyingOutcome({ t: base + 5, dir: 1 }, prior, up), null, 'event bar not found');
+});

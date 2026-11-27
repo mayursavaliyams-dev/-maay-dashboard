@@ -83,3 +83,14 @@ Single-day ATM file (CE for LONG, PE for SHORT) in bt-data/stock-paper-1m-202610
 V0 2026 events 152,489 -> 39,208 with a file; V1 207,193 -> 53,605; both on 58 days 2026-07-28..2026-10-19.
 All option days are inside the OOS window (07-01..11-23); the learn window (..06-30) has NO option data -> option PF is
 OOS-only, learn side is UNDERLYING only. Backfill still downloading (more days may appear). Stated before any outcome; gate unchanged.
+
+## 14. Operational reading of section 6 "precision / false-signal / same move" (2026-11-27 21:5x IST, BEFORE any outcome read)
+Section 6 names the metrics but does not define them. Reading used (copied, not tuned, from the sibling E11 of the same
+MASTER-PROMPT STEP 2, coded in backtest-s3/e11-run.js): precision = share of RESOLVED events where the underlying touches
+entry +0.5 ATR (trade side) before -0.5 ATR, later 1m bars of the same day only, a bar touching both = stop (conservative);
+neither by day end = UNRESOLVED (counted, shown, excluded). ATR = oneside/scanner buildCtx atr on 15 prior daily rows built
+from the same 20 prior 1m sessions (E11 convention). False-signal % = stop-first share of resolved events (= 1 - precision),
+unresolved share shown next to it. Same move (minutes earlier): a variant event is matched to the FIRST V0 event of the same
+stock, day and direction at or after it within 30 minutes (6 five-min bars, the V4 confirm span); minutes earlier = V0 time -
+variant time; unmatched events counted, not dropped. Random baseline = e11-run randomBaseline (same count, same bar time,
+same dir, seeded 42, 1000 draws).

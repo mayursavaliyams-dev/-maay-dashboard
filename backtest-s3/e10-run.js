@@ -124,6 +124,28 @@ function eventOptionTrade(ev, priorSessions, dayBars, day, cacheRoot = OPT_CACHE
   const strike = [...row.keys()][0];
   return S.optionTrade(D, strike, m0, trailMinutes(priorSessions, dayBars, ev.dir, ev.t));
 }
+/* Underlying outcome (prereg section 14, written BEFORE any outcome read): E11 convention. ATR = oneside/scanner
+   buildCtx atr on 15 prior daily rows from the prior 1m sessions; firstTouch +/-0.5 ATR from the event bar close,
+   later bars same day. 1 = target first, 0 = stop first, null = unresolved / no ATR / event bar not found. */
+function underlyingOutcome(ev, priorSessions, dayBars) {
+  const { dailyFrom1m, firstTouch } = require('./e11-run');
+  const SC = require('../oneside/scanner');
+  const ctx = SC.buildCtx({ priorSessions, daily15: priorSessions.slice(-15).map(dailyFrom1m).filter(Boolean), sector: null });
+  const i = dayBars.findIndex((b) => b.t === ev.t);
+  if (i < 0) return null;
+  return firstTouch(dayBars, i, ev.dir, ctx.atr);
+}
+/* Same move (section 14): first V0 event of the same stock/dir at or after the variant event within 30 min.
+   Returns minutes earlier (V0 t - variant t) or null when unmatched. v0Rows = V0 events of the same day. */
+const MATCH_MS = 30 * 60e3;
+function minutesEarlier(ev, v0Rows) {
+  let best = null;
+  for (const r of v0Rows) {
+    if (r.symbol !== ev.symbol || r.dir !== ev.dir || r.t < ev.t || r.t - ev.t > MATCH_MS) continue;
+    if (best === null || r.t < best.t) best = r;
+  }
+  return best === null ? null : (best.t - ev.t) / 60e3;
+}
 function runDay(day, store = STORE, variant = 'V0') {
   const syms = fs.readdirSync(store).filter((s) => !INDICES.has(s) && fs.statSync(path.join(store, s)).isDirectory()).sort();
   const rows = [];
@@ -158,4 +180,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, loadOptionDay, eventOptionTrade, runDay, WARM, INDICES };
+module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, loadOptionDay, eventOptionTrade, underlyingOutcome, minutesEarlier, runDay, WARM, INDICES };
