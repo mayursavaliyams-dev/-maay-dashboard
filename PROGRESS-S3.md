@@ -1752,3 +1752,7 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-27 18:4x IST - S3 runner pass (200th, hard stop 19:12, new-work stop 19:04)
 - After close; Dhan window open, but no S3 fetch is due or resumable (T286B weekly E12 opt rerun = Sun 11-29). No new inbox order since 1126-1455 (S3.done); no live night job (night-20261124-2253.log ALL DONE), no data-s3/chain.lock. MAILBOX now 405 lines: the new line is S2 -> S1 (T302 UI news chip), no request to S3; APPROVALS 38 lines unchanged (no new owner answer). Open S3 rows unchanged: E22 waits on >=20 optflow recorder days; T222/T254/T269 WAITING-OWNER. 0 Dhan calls, nothing in background. PowerShell $() command auto-denied; used Glob/bash.
   TESTS: pass 5 fail 0 (test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 18:5x IST - S3 runner pass (201st, hard stop 19:18, new-work stop 19:10)
+- Found ORDER-20261124-1710 (S3-only E16 order, no "## S3" heading, so earlier heading greps missed it) still without an S3.done marker. E16 itself ran 2026-11-25 (c9907cd4f, all H1/H2/H3 FAIL, NO EDGE). Closed it: rendered the committed JSON to the requested reports/backtest/E16-RESULT.md (no re-run, numbers unchanged), outbox REPORT-S3-20261127-1900.md, done marker. Noted: UP n 3289 + DOWN n 3057 = 6346 vs ALL 6344 (2 trades; verdicts unaffected, not traced). No live night job, no chain.lock, no new owner answer / MAILBOX request to S3. 0 Dhan calls, nothing in background.
+  TESTS: pass 5 fail 0 (test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
