@@ -41,6 +41,11 @@ a{color:var(--info-text,var(--info))}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
 .sym{font-weight:600;white-space:nowrap}
 .links a{margin-right:6px;font-size:12px}
+.paste{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:8px 12px}
+.paste summary{cursor:pointer;font-weight:600}
+.paste textarea{width:100%;margin-top:8px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;resize:vertical}
+.prow{display:flex;gap:8px;margin:6px 0;flex-wrap:wrap}.prow input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+.prow button{background:var(--panel-2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font:inherit;font-weight:600;cursor:pointer}
 @media (max-width:640px){main{padding:12px 16px 32px}input[type=search]{min-width:0;flex:1}}
 @media(min-width:1920px){main{max-width:1700px}}
 </style>
@@ -55,6 +60,14 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
 
   <div class="tiles" id="tiles"></div>
   <div class="note" id="note" hidden></div>
+
+  <details class="paste" id="pasteBox">
+    <summary>📋 News paste કરો — bot stock શોધશે, ચકાસશે અને અહીં બતાવશે</summary>
+    <textarea id="pText" rows="4" placeholder="News નું headline / લખાણ અહીં paste કરો (WhatsApp, Twitter, website…)"></textarea>
+    <div class="prow"><input type="url" id="pUrl" placeholder="link (હોય તો)"><button id="pGo">ચકાસો અને ઉમેરો</button></div>
+    <div id="pOut" class="sub"></div>
+    <div class="sub">ચકાસણી: NSE filing કે Dhan News માં મળે = ✅ VERIFIED · ફક્ત બીજા media માં = 🟡 MEDIA_ONLY · ક્યાંય નહીં = ⚠️ UNVERIFIED (દેખાશે, પણ નિશાન સાથે). મળવું એટલે ટેકો, સાબિતી નહીં.</div>
+  </details>
 
   <div class="filters">
     <select id="period" aria-label="સમયગાળો">
@@ -104,6 +117,10 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
     return '<span class="' + cls + '">' + esc(b.state) + ' ' + arrow + (typeof b.score === 'number' ? ' · ' + b.score.toFixed(1) : '') + '</span>';
   }
 
+  function vfBadge(r) {
+    var t = r.vf === 'VERIFIED' ? '✅ VERIFIED' : r.vf === 'MEDIA_ONLY' ? '🟡 MEDIA_ONLY' : '⚠️ UNVERIFIED';
+    return '<span class="pill' + (r.vf === 'VERIFIED' ? ' p' : r.vf === 'UNVERIFIED' ? ' warn' : '') + '" title="' + esc((r.vm || []).join('\n') || 'held sources માં મળ્યું નથી') + '">' + t + '</span>';
+  }
   function rowsInView() {
     if (!DATA) return [];
     var p = $('period').value, fo = $('fnoOnly').checked, s = $('sent').value, c = $('cat').value, q = $('q').value.trim().toLowerCase();
@@ -141,7 +158,8 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
     var shown = rows.slice(0, 600);
     $('news').innerHTML = shown.length ? shown.map(function (r) {
       var stock = r.fno ? '<span class="sym">' + esc(r.fno) + '</span>' : '<span class="mu">' + esc(r.sym || '—') + '</span>';
-      var seen = r.v === 'backfill' ? '<span class="mu">પાછલા</span>' : hm(r.f);
+      var seen = r.v === 'backfill' ? '<span class="mu">પાછલા</span>' : r.v === 'owner-paste' ? '📋 ' + hm(r.f) : hm(r.f);
+      if (r.vf) seen += '<br>' + vfBadge(r);
       return '<tr><td class="n">' + dmy(r.d) + '</td><td class="n">' + seen + '</td><td>' + stock + '</td><td>' + chip(r.s) + '</td><td class="mu">' + esc(r.c || '') + (r.sc ? '<br>' + esc(r.sc) : '') + '</td><td><button class="lnk" data-k="' + esc(r.k) + '">' + esc(r.h) + '</button>' + (OPEN[r.k] && r.x ? '<div class="txt">' + esc(r.x) + '</div>' : '') + '</td></tr>';
     }).join('') + (rows.length > shown.length ? '<tr><td colspan="6" class="mu">પહેલા 600 બતાવ્યા — filter કે શોધથી ઓછા કરો.</td></tr>' : '') : '<tr><td colspan="6" class="mu">આ filter માં news નથી.</td></tr>';
   }
@@ -178,6 +196,22 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
     SORT = { k: k, dir: SORT.k === k ? -SORT.dir : (k === 'sym' ? 1 : -1) }; render();
   });
   $('news').addEventListener('click', function (e) { var b = e.target.closest('button.lnk'); if (!b) return; var k = b.getAttribute('data-k'); OPEN[k] = !OPEN[k]; render(); });
+  $('pGo').addEventListener('click', function () {
+    var b = $('pGo'), out = $('pOut'), text = $('pText').value.trim();
+    if (text.length < 15) { out.textContent = 'ઓછામાં ઓછા 15 અક્ષર paste કરો.'; return; }
+    b.disabled = true; out.textContent = 'ચકાસે છે…';
+    fetch('/api/news-paste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text, url: $('pUrl').value.trim() || null }) })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.s === 403) { out.textContent = 'Paste ફક્ત bot વાળા PC પરથી ચાલે છે.'; return; }
+        if (!x.j.ok) { out.textContent = 'ભૂલ: ' + x.j.error; return; }
+        var it = x.j.item, v = it.verify;
+        out.innerHTML = vfBadge({ vf: v.status, vm: v.matches.map(function (m) { return m.src + ': ' + m.title; }) }) + ' · stock: <b>' + esc((it.stocks || []).join(', ') || 'F&O stock મળ્યો નથી') + '</b>' +
+          (v.matches.length ? '<br>' + v.matches.slice(0, 3).map(function (m) { return esc(m.src) + ' — ' + esc(String(m.title).slice(0, 140)); }).join('<br>') : '');
+        $('pText').value = ''; $('pUrl').value = ''; $('period').value = 'all'; load();
+      }).catch(function () { out.textContent = 'Bot જવાબ આપતો નથી — ફરી પ્રયત્ન કરો.'; })
+      .then(function () { b.disabled = false; });
+  });
   try { var q0 = new URLSearchParams(location.search).get('q'); if (q0) { $('q').value = q0; $('period').value = 'all'; } } catch (e) { /* no URLSearchParams: plain page */ }
   load(); setInterval(load, 60e3);
 })();

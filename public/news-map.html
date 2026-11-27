@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>News Map</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+@media(min-width:1920px){main{max-width:1800px}}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:20px 0 8px}
+.sub{color:var(--muted);font-size:12px}
+.flow{display:grid;grid-template-columns:minmax(0,1.3fr) 28px minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:start;margin-top:12px}
+.arrow{align-self:center;text-align:center;color:var(--muted);font-size:22px}
+@media (max-width:900px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+.col h3{font-size:12px;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.grp{border:1px solid var(--line);border-radius:var(--radius,8px);background:var(--panel);padding:8px;margin-bottom:8px}
+.grp > b{display:block;font-size:12px;margin-bottom:4px}
+.node{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px dashed var(--line)}
+.node:first-of-type{border-top:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;background:var(--muted);align-self:center}
+.dot.ok{background:var(--up)}.dot.warn{background:var(--amber,orange)}.dot.bad{background:var(--down)}
+.node .nm{flex:1;min-width:0}
+.node .mt{color:var(--muted);font-size:11px;white-space:nowrap;font-family:var(--font-num,inherit)}
+.miss{border:1px solid var(--line);border-left:3px solid var(--down);border-radius:var(--radius-sm,6px);background:var(--panel);padding:8px 12px}
+.miss li{margin:2px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:8px 10px}
+.tile b{display:block;font:600 18px/1.2 var(--font-num,inherit)}
+.tile span{color:var(--muted);font-size:12px}
+a{color:var(--info-text,var(--info))}
+a:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
+</style>
+</head>
+<body>
+<main>
+  <h1>🗺 News Map — દરેક news ક્યાંથી આવે છે અને ક્યાં જાય છે</h1>
+  <div class="sub" id="meta">લોડ થાય છે…</div>
+  <div class="sub">🟢 ચાલુ અને તાજું · 🟡 મોડું / ઓછું · 🔴 બંધ કે ભૂલ — લાલ હોય ત્યાં news ચૂકાઈ શકે છે. દર 60 સેકન્ડે refresh. 0 broker call.</div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2>⚠️ જ્યાં news ચૂકાઈ શકે છે</h2>
+  <div class="miss"><ul id="miss"><li class="sub">ચકાસે છે…</li></ul></div>
+
+  <div class="flow">
+    <div class="col"><h3>1 · Sources (ક્યાંથી)</h3><div id="src"></div></div>
+    <div class="arrow">→</div>
+    <div class="col"><h3>2 · Bot engines (શું કરે)</h3><div id="eng"></div></div>
+    <div class="arrow">→</div>
+    <div class="col"><h3>3 · ક્યાં દેખાય</h3><div id="out"></div></div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var hm = function (t) { if (!t) return '—'; var n = typeof t === 'number' ? t : Date.parse(t); if (!n) return '—'; var d = new Date(n + 330 * 60e3); return d.toISOString().slice(11, 16); };
+  var ageMin = function (t) { var n = typeof t === 'number' ? t : Date.parse(t || ''); return n ? Math.round((Date.now() - n) / 60e3) : null; };
+  function get(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function node(state, name, meta, href) {
+    var c = state === 'ok' ? 'ok' : state === 'warn' ? 'warn' : state === 'bad' ? 'bad' : '';
+    return '<div class="node"><span class="dot ' + c + '"></span><span class="nm">' + (href ? '<a href="' + href + '">' + esc(name) + '</a>' : esc(name)) + '</span><span class="mt">' + esc(meta) + '</span></div>';
+  }
+  function grp(title, inner) { return '<div class="grp"><b>' + title + '</b>' + inner + '</div>'; }
+  function fresh(t, okMin, warnMin) { var a = ageMin(t); return a === null ? 'bad' : a <= okMin ? 'ok' : a <= warnMin ? 'warn' : 'bad'; }
+
+  function load() {
+    Promise.all([get('/api/news-panel/sources'), get('/api/rss/engine/status'), get('/dhan-news.json'), get('/api/orb-scanner/global'),
+      get('/api/nse-official/status'), get('/api/news-ai/status'), get('/api/news-diagram/status'), get('/api/news-paste?limit=200')])
+    .then(function (a) {
+      var np = a[0], rss = a[1], dn = a[2], gl = a[3], nse = a[4], ai = a[5], nd = a[6], pp = a[7], miss = [];
+      var src = '', eng = '';
+
+      /* Exchange & regulator + media (news-panel) */
+      var groups = { FILING: [], RESULT: [], INSIDER: [], 'CORP ACTION': [], REGULATOR: [], DEAL: [], MEDIA: [], GLOBAL: [], 'YOUR SOURCE': [] };
+      ((np && np.sources) || []).forEach(function (s) {
+        var st = s.state === 'OK' ? fresh(s.lastOkAt, Math.max(10, (s.everySec || 60) / 60 * 5), 120) : 'bad';
+        if (st === 'bad') miss.push(s.name + ' — ' + (s.state || 'FAIL') + (s.reason ? ' (' + s.reason + ')' : ''));
+        (groups[s.kind] || (groups[s.kind] = [])).push(node(st, s.name, (s.newToday || 0) + ' આજે · ' + hm(s.lastOkAt)));
+      });
+      src += grp('🏛 Exchange · Regulator (NSE, SEBI, RBI)', [].concat(groups.FILING, groups.RESULT, groups.INSIDER, groups['CORP ACTION'], groups.REGULATOR, groups.DEAL).join('') || node('bad', 'News Panel', 'જવાબ નથી'));
+      if (nse && nse.sources) {
+        var ns = Object.keys(nse.sources).map(function (k) { var s = nse.sources[k]; var st = s.ok ? fresh(s.at, 45, 180) : 'bad'; if (st === 'bad') miss.push('NSE official ' + k + ' — ' + (s.error || 'stale')); return node(st, 'NSE official · ' + k, (s.rows != null ? s.rows + ' rows · ' : '') + hm(s.at)); }).join('');
+        src += grp('📜 NSE official (board meetings, SAST…)', ns);
+      }
+      /* Dhan */
+      var dst = dn && dn.status ? (dn.status.ok ? fresh(dn.status.at, 5, 60) : 'bad') : 'bad';
+      var marketHours = (function () { var d = new Date(Date.now() + 330 * 60e3), m = d.getUTCHours() * 60 + d.getUTCMinutes(), wd = d.getUTCDay(); return wd >= 1 && wd <= 5 && m >= 525 && m <= 960; })();
+      if (!marketHours && dst !== 'bad' && dn.status.ok) dst = 'ok';
+      if (dst === 'bad') miss.push('Dhan News — ' + (dn && dn.status ? (dn.status.code || 'stale') : 'snapshot નથી'));
+      src += grp('📰 Broker — Dhan News (Pro)', node(dst, 'Dhan News Headlines API', (dn ? dn.counts.fno + ' F&O · ' + hm(dn.status && dn.status.at) : '—') + (marketHours ? '' : ' · market બંધ'), '/dhan-news.html'));
+      /* Media */
+      var st2 = rss && rss.stats && rss.stats.scheduler ? rss.stats.scheduler : null;
+      var rssState = rss && rss.running && !rss.stale ? 'ok' : 'bad'; if (rssState === 'bad') miss.push('RSS engine v2 — બંધ / stale');
+      src += grp('🗞 Media (RSS)', [].concat(groups.MEDIA).join('') + node(rssState, 'RSS engine v2', st2 ? st2.enabled + ' / ' + st2.feeds + ' feeds · ' + st2.lastHour.newItems + ' new/કલાક' : '—', '/rss-feeds.html'));
+      /* World */
+      var gst = gl && gl.lastNews ? fresh(gl.lastNews.at, 15, 90) : 'bad'; if (gst === 'bad') miss.push('World news (global market) — stale');
+      src += grp('🌐 World', [].concat(groups.GLOBAL).join('') + node(gst, 'World markets news (7 feeds)', gl && gl.lastNews ? gl.lastNews.feedsOk + '/' + gl.lastNews.feeds + ' feeds · ' + gl.lastNews.items + ' items · ' + hm(gl.lastNews.at) : '—', '/market-clock.html'));
+      /* Owner */
+      var pcount = pp && pp.items ? pp.items.length : 0, pv = pp && pp.items ? pp.items.filter(function (x) { return x.verify && x.verify.status === 'VERIFIED'; }).length : 0;
+      src += grp('📋 તમે paste કરેલા', node('ok', 'Owner paste → verify', pcount + ' items · ' + pv + ' verified', '/dhan-news.html') + [].concat(groups['YOUR SOURCE']).join(''));
+
+      /* engines */
+      eng += grp('Collectors', node(np ? 'ok' : 'bad', 'News Panel collector', np ? (np.sources || []).length + ' sources' : 'જવાબ નથી') +
+        node(rssState, 'RSS v2 (અલગ process)', rss && rss.pid ? 'pid ' + rss.pid : '—') +
+        node(dst, 'tools/dhan-news.js', 'દર 60 સેકન્ડ, 08:44–16:00') +
+        node(gst, 'global-market.js', 'ભાવ + news દર 5 મિનિટ'));
+      var aiSt = ai ? (ai.lastResult && ai.lastResult.status === 'FAILED' ? 'bad' : 'ok') : 'bad';
+      if (aiSt === 'bad') miss.push('News → Stock AI — છેલ્લો run ' + (ai && ai.lastResult ? ai.lastResult.status + ', pending ' + ai.lastResult.pending : 'જવાબ નથી'));
+      eng += grp('Stock સાથે જોડવું · ચકાસવું', node(aiSt, 'News → Stock (AI tagging)', ai ? (ai.totalTagged || 0) + ' tagged · ' + hm(ai.lastRunAt) : '—', '/news-ai.html') +
+        node('ok', 'Paste verify (NSE filing / Dhan / RSS)', 'તરત', '/dhan-news.html') +
+        node(nd && !nd.lastError ? 'ok' : 'warn', 'News Diagram builder', nd ? 'runs ' + nd.runs + ' · ' + hm(nd.lastRunAt) : '—', '/news-diagram.html'));
+      eng += grp('ઇતિહાસ · અસર', node('ok', 'Event DB (3/5 દિવસની ચાલ)', 'રોજ 19:30', '/event-board.html'));
+
+      /* outputs */
+      $('out').innerHTML = grp('News lane', node('ok', 'Dhan F&O News + paste', '', '/dhan-news.html') + node('ok', 'News Panel', '', '/news-panel.html') + node('ok', 'News Radar', '', '/news-radar.html') +
+        node('ok', 'All Stock News', '', '/all-stock-news.html') + node('ok', 'News → Stock (AI)', '', '/news-ai.html') + node('ok', 'Event Board', '', '/event-board.html') + node('ok', 'Results Watch', '', '/results-watch.html')) +
+        grp('બીજા panel માં', node('ok', '📰 chip — દરેક stock link બાજુમાં', 'બધા panel') + node('ok', 'World Clock & Markets', 'world news', '/market-clock.html') + node('ok', 'Notifications', 'inbox', '/notifications.html'));
+      $('src').innerHTML = src; $('eng').innerHTML = eng;
+
+      var newToday = ((np && np.sources) || []).reduce(function (s, x) { return s + (x.newToday || 0); }, 0);
+      $('tiles').innerHTML = [
+        ['Sources (news panel)', np ? np.sources.length : '—'], ['RSS feeds ચાલુ', st2 ? st2.enabled.toLocaleString('en-IN') : '—'], ['આજે નવા (news panel)', newToday],
+        ['Dhan F&O news', dn ? dn.counts.fno : '—'], ['World headlines', gl && gl.news ? gl.news.length : '—'], ['🔴 ધ્યાન માંગે', miss.length]
+      ].map(function (t) { return '<div class="tile"><b>' + t[1] + '</b><span>' + t[0] + '</span></div>'; }).join('');
+      $('miss').innerHTML = miss.length ? miss.map(function (m) { return '<li>🔴 ' + esc(m) + '</li>'; }).join('') : '<li>🟢 બધા source ચાલુ છે</li>';
+      $('meta').textContent = 'અપડેટ ' + hm(Date.now()) + ' IST';
+    });
+  }
+  load(); setInterval(function () { if (!document.hidden) load(); }, 60e3);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

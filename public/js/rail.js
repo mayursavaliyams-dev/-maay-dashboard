@@ -61,7 +61,7 @@
        is the first thing you need when the dashboard looks wrong: the question
        "is this number stale?" is answered by the feed, not by the number. */
     { h: '/home.html',             i: '🏠', t: 'Home',           k: 'live', s: 'Overview', hub: 'home' },      // UI Step 3 (docs/232): market, signals, hits, news, buzz, health, paper P&L, risk, events
-    { h: '/outlook.html',          i: '🌏', t: 'Outlook',        k: 'live', s: 'Next session · info only', hub: 'home' }, // docs/227 + docs/234: overnight world → NIFTY gap lean, measured record
+    { h: '/outlook.html',          i: '🌏', t: 'Outlook',        k: 'live', s: 'Overnight world → NIFTY · info only', hub: 'world' }, // docs/227 + docs/234: overnight world → NIFTY gap lean, measured record
     { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs', hub: 'status' },
     { h: '/bot-readiness.html',    i: '📋', t: 'Bot Progress Report', k: 'live', s: 'સ્થિતિ · ડેટા · બાકી કામ', hub: 'status' },
     { h: '/bot-audit.html',        i: '🩺', t: 'Bot Health Audit (AI)', k: 'live', s: 'રોજ 18:30 · 🔴🟡🟢', hub: 'status' },
@@ -73,7 +73,7 @@
     { h: '/news-diagram.html',     i: '🕸️', t: 'News Diagram',   k: 'live', s: 'Live · context, not a signal', hub: 'news' },
     { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked', hub: 'status' },
         { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed', hub: 'status' },
-    { h: '/market-clock.html',     i: '🕐', t: 'Market Clock',   k: 'live', s: 'Global sessions in IST', hub: 'home' },
+    { h: '/market-clock.html',     i: '🌍', t: 'World Clock & Markets', k: 'live', s: 'Live world · news · ⟳ update', hub: 'world' },
     { h: '/trade.html',            i: '💼', t: 'Trade',          k: 'live', s: 'Paper' },
 
     /* STOCK — the equity side, kept apart from the index-option side because the
@@ -83,7 +83,8 @@
     { h: '/live-edge.html',         i: '⚡', t: 'LIVE EDGE', k: 'stock', s: 'One-side · options · movers · strategies', hub: 'oneside' },
     { h: '/early915.html',           i: '⏱', t: 'EARLY 9:15', k: 'stock', s: '09:15–09:30 · WATCH · info only', hub: 'oneside' },
     { h: '/one-side-coverage.html', i: '🎯', t: 'One-Side Tracking', k: 'stock', s: 'દરેક F&O શેર · ભાવ ચકાસણી', hub: 'oneside' },
-    { h: '/dhan-news.html',       i: '📰', t: 'Dhan F&O News', k: 'stock', s: 'Dhan · sentiment · આ expiry', hub: 'news' },
+    { h: '/dhan-news.html',       i: '📰', t: 'Dhan F&O News', k: 'stock', s: 'Dhan · sentiment · paste + verify', hub: 'news' },
+    { h: '/news-map.html',        i: '🗺', t: 'News Map', k: 'stock', s: 'Sources → engines → panels · missed?', hub: 'news' },
     { h: '/news-radar.html',      i: '📡', t: 'News Radar', k: 'stock', s: 'F&O RSS · score 1-10', hub: 'news' },
     { h: '/rss-feeds.html',       i: '📰', t: 'RSS Feeds', k: 'stock', s: 'Add · verify · F&O matches', hub: 'news' },
     { h: '/event-board.html',      i: '🗂', t: 'Event Board', k: 'stock', s: 'મોટા સમાચાર · 3/5 દિવસની ચાલ', hub: 'news' },
@@ -194,11 +195,13 @@
         The rail shows the hub; /hub.html?h=<id> shows the member pages as tabs (each page unchanged, in a frame).
         Membership is the `hub` field on the PAGES rows above — that list stays the single source of truth, so
         every page is still listed (test/ui-shell.test.js) and every old URL still opens directly. ─────────── */
+  /* 27-11 owner order: World on top → News → Market → Scanners (news moves the market, scanners follow) */
   var HUBS = [
-    { id: 'home',     i: '🏠', t: 'Home',              k: 'live',     s: 'Overview · Command · Outlook · Clock' },
-    { id: 'status',   i: '📋', t: 'Bot Status',        k: 'live',     s: 'Tasks · progress · health · readiness' },
+    { id: 'world',    i: '🌍', t: 'World',             k: 'live',     s: 'World clock · markets · world news' },
+    { id: 'news',     i: '📰', t: 'News',              k: 'live',     s: 'Dhan F&O · map · panel · radar · RSS · events' },
+    { id: 'home',     i: '🏠', t: 'Market',            k: 'live',     s: 'Home · Command' },
     { id: 'alerts',   i: '🔔', t: 'Alerts',            k: 'live',     s: 'Alerts · inbox' },
-    { id: 'news',     i: '📰', t: 'News',              k: 'live',     s: 'Panel · radar · RSS · events · results' },
+    { id: 'status',   i: '📋', t: 'Bot Status',        k: 'live',     s: 'Tasks · progress · health · readiness' },
     { id: 'oneside',  i: '⚡', t: 'One-Side',          k: 'stock',    s: 'LIVE EDGE · 9:15 · tracking' },
     { id: 'stock',    i: '📊', t: 'Stock',             k: 'stock',    s: 'View · paper · universe · picks' },
     { id: 'chain',    i: '⛓️', t: 'Option Chain & OI', k: 'options',  s: 'Chains · OI · strike history' },

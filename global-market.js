@@ -68,6 +68,20 @@ const MARKETS = Object.freeze([
   { sym: '^INDIAVIX', name: 'India VIX', group: 'India', sign: 0, typ: 1, w: 0, wb: 0 },
   { sym: '^GSPC', name: 'S&P 500 (last close)', group: 'US cash', sign: 0, typ: 1, w: 0, wb: 0 },
   { sym: '^IXIC', name: 'Nasdaq (last close)', group: 'US cash', sign: 0, typ: 1, w: 0, wb: 0 },
+  /* 27-11 owner: every market on the World Clock dial shows its own move — shown only, NOT counted
+     (w 0), so the NIFTY lean is unchanged. typ = usual daily move, used only for the ⚠️ "big move" flag. */
+  { sym: '^BSESN', name: 'SENSEX', group: 'India', sign: 0, typ: 1, w: 0, wb: 0 },
+  { sym: '^FCHI', name: 'CAC 40 (Paris)', group: 'World (shown)', sign: 0, typ: 1.0, w: 0, wb: 0 },
+  { sym: '^TWII', name: 'Taiwan TAIEX', group: 'World (shown)', sign: 0, typ: 1.3, w: 0, wb: 0 },
+  { sym: '^STI', name: 'Singapore STI', group: 'World (shown)', sign: 0, typ: 0.8, w: 0, wb: 0 },
+  { sym: '^JKSE', name: 'Jakarta Composite', group: 'World (shown)', sign: 0, typ: 1.0, w: 0, wb: 0 },
+  { sym: '^KLSE', name: 'Kuala Lumpur KLCI', group: 'World (shown)', sign: 0, typ: 0.7, w: 0, wb: 0 },
+  { sym: '^AXJO', name: 'ASX 200 (Sydney)', group: 'World (shown)', sign: 0, typ: 0.9, w: 0, wb: 0 },
+  { sym: '^TASI.SR', name: 'Saudi TASI', group: 'World (shown)', sign: 0, typ: 0.9, w: 0, wb: 0 },
+  { sym: 'DFMGI.AE', name: 'Dubai DFM', group: 'World (shown)', sign: 0, typ: 1.0, w: 0, wb: 0 },
+  { sym: '^BVSP', name: 'Brazil Bovespa', group: 'World (shown)', sign: 0, typ: 1.2, w: 0, wb: 0 },
+  { sym: '^MXX', name: 'Mexico IPC', group: 'World (shown)', sign: 0, typ: 1.0, w: 0, wb: 0 },
+  { sym: '^MERV', name: 'Argentina Merval', group: 'World (shown)', sign: 0, typ: 2.5, w: 0, wb: 0 },
 ]);
 
 const FEEDS = Object.freeze([
@@ -278,7 +292,7 @@ module.exports = function mountGlobalMarket(app, deps = {}) {
       const eff = m.sign && isNum(move) ? r2(clip((m.sign * move) / m.typ, -2, 2)) : null;
       return { sym: m.sym, name: m.name, group: m.group, last: q ? q.last : null, chg: q ? q.chg : null, chgPct: q ? q.chgPct : null, chgBp: m.kind === 'bp' && q ? q.chgBp : null,
                asOf: q && q.at ? new Date(q.at).toISOString() : null, ageMin: age, counted: !!(m.w && q && age !== null && age <= 30), half: !!(m.w && age !== null && age > 30 && age <= 30 * 60),
-               upIs: m.sign > 0 ? 'good for India' : m.sign < 0 ? 'bad for India' : 'shown only', effect: eff, weight: m.w, weightBank: m.wb };
+               upIs: m.sign > 0 ? 'good for India' : m.sign < 0 ? 'bad for India' : 'shown only', effect: eff, weight: m.w, weightBank: m.wb, typ: m.typ, kind: m.kind || null };
     });
     const news = S.news.filter((x) => x.hits.length && x.at && t - x.at <= 12 * 3600e3).slice(0, 120)
       .map((x) => ({ at: x.at, time: hmOf(x.at), ageMin: Math.round((t - x.at) / 60e3), source: x.source, title: x.title, link: x.link,

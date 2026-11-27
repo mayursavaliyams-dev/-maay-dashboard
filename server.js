@@ -15153,6 +15153,11 @@ catch (e) { console.error('[fo-lots] mount failed:', e.message); }
 try { require('./earnings-calendar.mount.js').mount(app); }
 catch (e) { console.error('[earnings-calendar] mount failed:', e.message); }
 /* <<< fo-lots + earnings-calendar <<< */
+/* >>> news-paste (owner 27-11): POST /api/news-paste (loopback) — pasted news → F&O stock → verified against held
+   NSE filings / Dhan News / RSS archive → shown on /dhan-news.html. INFO_ONLY, no broker call, no order code. >>> */
+try { require('./news-paste.js').mount(app, { port: PORT }); console.log('[news-paste] mounted — /api/news-paste'); }
+catch (e) { console.error('[news-paste] mount failed:', e.message); }
+/* <<< news-paste <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }

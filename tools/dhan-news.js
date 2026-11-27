@@ -171,7 +171,8 @@ function exportSnapshot({ dir = DIR(), outFile = path.join(ROOT, 'public', 'dhan
     }
   }
   const rows = [...by.values()].map((r) => ({ k: r.key, h: r.headline, x: r.text || null, d: r.newsTime, s: r.sentiment || null,
-    c: r.category || null, sc: r.subCategory || null, sym: r.symbol || null, fno: r.fno || null, f: r.firstSeenAt, v: r.via }))
+    c: r.category || null, sc: r.subCategory || null, sym: r.symbol || null, fno: r.fno || null, f: r.firstSeenAt, v: r.via,
+    ...(r.verify ? { vf: r.verify.status, vm: (r.verify.matches || []).slice(0, 3).map((m) => m.src + ': ' + String(m.title || '').slice(0, 120)), u: r.url || null } : {}) }))
     .sort((a, b) => String(b.d).localeCompare(String(a.d)) || String(b.f).localeCompare(String(a.f)));
   let status = null; try { status = JSON.parse(fs.readFileSync(path.join(dir, 'status.json'), 'utf8')); } catch (_) {}
   /* owner 27-11: "till date" = the running expiry series → seriesStart = day after the last stock-option expiry before today */
