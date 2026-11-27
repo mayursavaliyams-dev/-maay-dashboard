@@ -1819,3 +1819,9 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - 20:54 continuation (same step, from checkpoint): V0 extraction now 96 days 2025-11-03..2026-03-20 (per-day time rose 4 s -> 27 s, disk reads; cause not measured). Next run resumes at 2026-03-23. Stopped at new-work stop.
   TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 20:5x IST - S3 runner pass (212th, hard stop 21:23, new-work stop 21:15)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log, ALL DONE), no data-s3/chain.lock; MAILBOX tail has no new request to S3, APPROVALS 38 lines unchanged. PowerShell $() command auto-denied; used Glob/bash.
+- T284K-E10 runner step 1 continued from checkpoint (same code, no edit): V0 extraction now 218 days 2025-11-03..2026-09-18, 220 stocks, 149,199 V0 events total (signal only, no outcome/precision/PF read). Per-day time 3-31 s (disk reads, cause not measured). Next run resumes at 2026-09-21 to 2026-11-23, then V1 (K.crossTrigger), then outcomes per frozen exits. Checkpoints data-s3/e10/ stay local (not committed, data).
+- 0 Dhan calls, nothing in background.
+  TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
