@@ -17,6 +17,10 @@
   var MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /** Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' when absent (node tests, no snapshot, no fresh news). */
+  function dhanNews(sym) {
+    var g = typeof window !== 'undefined' ? window : null; return g && g.agNews && typeof g.agNews.chip === 'function' ? (g.agNews.chip(sym) || '') : '';
+  }
   function isNum(x) { return typeof x === 'number' && isFinite(x); }
   function num(x, d) { return isNum(x) ? x.toFixed(d == null ? 2 : d) : DASH; }
 
@@ -169,7 +173,7 @@
     var cls = isWatch(r) ? 'w ' + (r.call === 'PUT' ? 'put' : 'call') : (r.result === 'WATCH-CANDIDATE' ? 'cand' : 'wait');
     var sign = r.sign === '+' || r.sign === '−' || r.sign === '±' ? r.sign : DASH;
     return '<tr class="e9-row ' + cls + '" data-sym="' + esc(r.symbol) + '" data-result="' + esc(r.result || '') + '">'
-      + '<td class="sym" data-l="Stock"><b>' + esc(r.symbol) + '</b> ' + flagChips(r) + '</td>'
+      + '<td class="sym" data-l="Stock"><b>' + esc(r.symbol) + '</b>' + dhanNews(r.symbol) + ' ' + flagChips(r) + '</td>'
       + '<td class="n" data-l="Score 1–10">' + (isNum(r.score) ? r.score : DASH) + '</td>'
       + '<td class="n sg" data-l="±">' + esc(sign) + '</td>'
       + '<td data-l="Side">' + callChip(r) + '</td>'
@@ -204,6 +208,6 @@
     candidateDays: candidateDays, phase: phase, refreshMs: refreshMs, istParts: istParts, hm: hm,
     sortRows: sortRows, isWatch: isWatch, isInteresting: isInteresting, counts: counts,
     aChips: aChips, tabsCell: tabsCell, buildupCell: buildupCell, optionCell: optionCell, oneSideCell: oneSideCell,
-    flagChips: flagChips, callChip: callChip, contractText: contractText, rowHtml: rowHtml, tableHtml: tableHtml, headerModel: headerModel
+    flagChips: flagChips, callChip: callChip, contractText: contractText, rowHtml: rowHtml, dhanNews: dhanNews, tableHtml: tableHtml, headerModel: headerModel
   };
 }));

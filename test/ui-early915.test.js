@@ -188,4 +188,14 @@ ok('no recompute: score, ± and side are printed as sent', () => {
   assert.ok(/data-l="Score 1–10">4</.test(h) && /data-l="±">\+</.test(h));
 });
 
+ok('T302 Dhan news 📰 chip next to the stock (UI-REORG step 2): empty without agNews, chip HTML with it', () => {
+  assert.strictEqual(V.dhanNews('SBIN'), '', 'node / no news-chip.js → nothing');
+  const saved = global.window;
+  global.window = { agNews: { chip: (s) => s === 'SBIN' ? '<a class="ag-news n" data-agnews="SBIN">📰</a>' : '' } };
+  try {
+    assert.ok(V.dhanNews('SBIN').indexOf('data-agnews="SBIN"') >= 0);
+    assert.strictEqual(V.dhanNews('TCS'), '');
+  } finally { if (saved === undefined) delete global.window; else global.window = saved; }
+});
+
 console.log(`ui-early915: ${n} tests` + (process.exitCode ? ' — FAILED' : ' — all passed'));
