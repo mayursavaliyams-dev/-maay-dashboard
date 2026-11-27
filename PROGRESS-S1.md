@@ -2712,3 +2712,4 @@ TESTS: pass 0 fail 0 (no code touched this run)
 TESTS: pass 0 fail 0 (no code touched this run)
 2026-11-27 08:06 IST S1 runner (65th): started 08:05, after the stop-new-work time -> no new step started. No new ORDER for S1 since 20261126-1455 (S1 done), no new MAILBOX request to S1, no A33+ owner answer. Next runs: old-PC path -> __dirname in remaining tools/* (phase4-dhan.js only in a closed-market run), 2 test files. T299 part 3 / T22 / T21 / T63 / T127 / T287 unchanged (blocked); T294/T295/T296 in REVIEW. One PowerShell call (script block) auto-denied, not retried. No code change, no restart, 0 Dhan.
 TESTS: pass 0 fail 0 (no code touched this run)
+Token check 2026-11-27: OK, 6.91 h left (valid, connector dhan, expires 2026-11-27 15:10:06 IST - before the 15:30 close; bot refreshes its own token, no action taken). Read-only, 0 Dhan, no restart. One PowerShell call (.NET method) auto-denied, not retried; curl used.
