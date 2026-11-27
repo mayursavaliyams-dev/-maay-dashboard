@@ -39,7 +39,10 @@
         o.n++; if (r.s === 'positive') o.p++; else if (r.s === 'negative') o.ng++;
         if (!o.last || String(r.d) + String(r.f) > String(o.last.d) + String(o.last.f)) o.last = r;
       });
-      BY = m; LOADED = true; AT = Date.now(); decorate(true);
+      BY = m; LOADED = true; AT = Date.now();
+      var old = document.querySelectorAll('td > [data-agnews], .sym > [data-agnews], [data-sym] > [data-agnews]');
+      for (var k = 0; k < old.length; k++) old[k].parentNode.removeChild(old[k]);   // fresh news → redraw cell chips
+      decorate(true);
     }).catch(function () { LOADED = true; });
   }
 
@@ -63,8 +66,26 @@
       if (has) next.parentNode.removeChild(next);
       var h = chip(sym); if (h) a.insertAdjacentHTML('afterend', h);
     }
+    cells();
   }
-  function schedule() { if (pending) return; pending = true; setTimeout(function () { pending = false; decorate(false); }, 250); }
+  /* 28-11: pages that print the symbol as plain text (LIVE EDGE, Watchlist 2940, EMA, IV·OI·EMA, 2X, Blast,
+     Alerts…). Only the first three cells of a table row and elements marked .sym/[data-sym] are looked at;
+     the cell's FIRST word must be a stock that has fresh news, and the cell must be short (a symbol or a
+     contract name, not a sentence). News pages themselves are skipped. */
+  var SKIP = /\/(dhan-news|news-map|news-panel|news-radar|all-stock-news|news-ai|event-board)\.html$/;
+  function cells() {
+    if (SKIP.test(location.pathname) || !Object.keys(BY).length) return;
+    var els = document.querySelectorAll('tr > td:nth-child(-n+3), .sym, [data-sym]');
+    for (var i = 0; i < els.length && i < 6000; i++) {
+      var el = els[i];
+      if (el.querySelector('[data-agnews]') || el.closest('[data-agnews]')) continue;
+      var t = (el.textContent || '').trim(); if (!t || t.length > 60) continue;
+      var w = t.split(/[\s·|,]+/)[0].toUpperCase().replace(/[^A-Z0-9&-]/g, '');
+      if (!w || !BY[w]) continue;
+      var h = chip(w); if (h) el.insertAdjacentHTML('beforeend', h);
+    }
+  }
+  function schedule() { if (pending) return; pending = true; setTimeout(function () { pending = false; decorate(false); }, 600); }
 
   window.agNews = { chip: chip, latest: latest, refresh: load };
   function start() {

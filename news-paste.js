@@ -21,6 +21,9 @@ const http = require('http');
 
 const ROOT = __dirname;
 const IST = 330 * 60e3;
+/* every swallowed failure is counted and kept (GET /api/news-paste shows NOTES) — no silent catch */
+const NOTES = { counts: {}, last: null };
+function note(tag, e) { NOTES.counts[tag] = (NOTES.counts[tag] || 0) + 1; NOTES.last = tag + ': ' + String((e && e.message) || e).slice(0, 160); }
 const STOP = new Set('the and for with from that this has have was were will its into over under after before about than more less said says its ltd limited india company share shares stock stocks group inc corp plc per cent percent crore lakh rs inr nse bse news today on of in to a an by at as is be or are not'.split(' '));
 const istDay = (t) => new Date(t + IST).toISOString().slice(0, 10);
 const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9.₹%\s-]/g, ' ').split(/\s+/).map((w) => w.replace(/^[.-]+|[.-]+$/g, '')).filter((w) => w.length >= 3 && !STOP.has(w));
@@ -38,7 +41,8 @@ const isMatch = (s, sameStock) => (s.minLen >= 4 && s.shared >= 3 && s.score >= 
 
 /** 218 F&O names → aliases (symbol + company words) from the Dhan instrument map and master */
 function loadAliases(root = ROOT) {
-  const map = JSON.parse(fs.readFileSync(path.join(root, 'data', 'dhan', 'instrument-map.json'), 'utf8')).map || {};
+  const im = require('./safe-write').readJsonSync(path.join(root, 'data', 'dhan', 'instrument-map.json'), { fallback: null });
+  const map = (im && typeof im === 'object' && im.map && typeof im.map === 'object') ? im.map : {};
   const bySec = {}; for (const [sym, v] of Object.entries(map)) if (v && v.equity && v.equity.securityId) bySec[String(v.equity.securityId)] = sym;
   const names = {};
   try {
@@ -49,7 +53,7 @@ function loadAliases(root = ROOT) {
       const c = lines[i].split(','); if (c[iE] !== 'NSE' || c[iS] !== 'E') continue;
       const sym = bySec[c[iId]]; if (sym) names[sym] = [c[iN], c[iD]].filter(Boolean);
     }
-  } catch (_) { /* master missing: symbols only */ }
+  } catch (e) { note('scrip-master (symbols only)', e); }
   const out = [];
   for (const sym of Object.keys(map)) {
     const nm = (names[sym] || []).map((n) => n.toLowerCase().replace(/\b(limited|ltd|india|industries|corporation|company|co|the|of|and|&)\b/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()).filter((n) => n.length >= 4);
@@ -81,7 +85,7 @@ async function verify({ text, stocks, now = Date.now(), root = ROOT, rss = null 
     const s = similar(text, (r.subject || '') + ' ' + (r.detail || ''));
     if (isMatch(s, true)) matches.push({ src: 'NSE filing', title: (r.subject || '') + ' — ' + String(r.detail || '').slice(0, 160), at: r.sortTime || r.seenAt, url: r.file || null, score: +s.score.toFixed(2) });
   }
-  const dn = path.join(root, 'data', 'dhan-news'); let files = []; try { files = fs.readdirSync(dn).filter((f) => f.endsWith('.jsonl') && f !== 'pasted.jsonl'); } catch (_) {}
+  const dn = path.join(root, 'data', 'dhan-news'); let files = []; try { files = fs.readdirSync(dn).filter((f) => f.endsWith('.jsonl') && f !== 'pasted.jsonl'); } catch (e) { note('dhan-news dir', e); }
   const seen = new Set(); let sentiment = null;
   for (const f of files) for (const r of readJsonl(path.join(dn, f))) {
     if (seen.has(r.key)) continue; seen.add(r.key);
@@ -90,7 +94,7 @@ async function verify({ text, stocks, now = Date.now(), root = ROOT, rss = null 
     if (isMatch(s, same) && (same || !stocks.length)) { matches.push({ src: 'Dhan News', title: r.headline, at: r.newsTime, sentiment: r.sentiment || null, score: +s.score.toFixed(2) }); if (!sentiment && r.sentiment) sentiment = r.sentiment; }
   }
   if (rss) for (const sym of stocks.slice(0, 3)) {
-    let rows = []; try { rows = await rss(sym); } catch (_) {}
+    let rows = []; try { rows = await rss(sym); } catch (e) { note('rss ' + sym, e); }
     for (const r of rows) { const s = similar(text, r.title); if (isMatch(s, true)) matches.push({ src: 'Media (RSS)', title: r.title, at: r.t ? new Date(r.t).toISOString() : null, url: r.url || null, score: +s.score.toFixed(2) }); }
   }
   matches.sort((a, b) => b.score - a.score);
@@ -128,13 +132,13 @@ function mount(app, deps = {}) {
     try {
       if (!aliases) aliases = loadAliases();
       const row = await paste({ text: req.body && req.body.text, url: req.body && req.body.url, aliases, rss });
-      try { require('./tools/dhan-news.js').exportSnapshot(); } catch (_) { /* page refresh picks it up next export */ }
+      try { require('./tools/dhan-news.js').exportSnapshot(); } catch (e) { note('export', e); }
       res.json({ ok: true, item: row });
     } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
   });
   app.get('/api/news-paste', (req, res) => {
     const n = Math.max(1, Math.min(200, Number(req.query.limit) || 50));
-    res.json({ ok: true, items: readJsonl(path.join(ROOT, 'data', 'dhan-news', 'pasted.jsonl')).slice(-n).reverse() });
+    res.json({ ok: true, items: readJsonl(path.join(ROOT, 'data', 'dhan-news', 'pasted.jsonl')).slice(-n).reverse(), notes: NOTES });
   });
 }
 
