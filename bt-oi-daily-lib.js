@@ -22,9 +22,9 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const V = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-validate.js');
+const V = require(path.join(__dirname, 'bt-validate.js'));
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = __dirname; // was the old-PC hardcoded path C:/Users/Admin/Downloads/Expiry-Friday-5x
 const EQ_DIR = path.join(ROOT, 'bt-data', 'bhav-equity');
 const ST_DIR = path.join(ROOT, 'bt-data', 'bhav-stocks');
 const START = process.env.BT_START || '2014-09-01';     // env overrides: smoke tests only
