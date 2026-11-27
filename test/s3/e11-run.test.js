@@ -42,3 +42,13 @@ test('keepVerdict: n < 100 never kept; CI low must beat base; never "EDGE"', () 
   assert.equal(keepVerdict(base, { n: 200, precision: 0.7, ci: { lo: 0.63 } }, { p95: 0.72 }), 'NOT KEPT');
   assert.equal(keepVerdict(base, { n: 200, precision: 0.7, ci: { lo: 0.63 } }, { p95: 0.6 }), 'PROMISING, INSUFFICIENT SPAN');
 });
+
+test('CHECKS: C-a threshold 1.5 inclusive; C-h keeps bar close <= 15:00 IST', () => {
+  const { CHECKS } = require('../../backtest-s3/e11-run.js');
+  assert.equal(CHECKS['C-a'].pass({ relVolume: 1.5 }), true);
+  assert.equal(CHECKS['C-a'].pass({ relVolume: 1.49 }), false);
+  assert.equal(CHECKS['C-a'].pass({ relVolume: null }), false);
+  const ist = (hh, mm) => Date.UTC(2026, 10, 20, hh, mm) - 330 * 60e3;   // IST wall time -> epoch
+  assert.equal(CHECKS['C-h'].pass({ t: ist(14, 59) }), true);    // closes 15:00
+  assert.equal(CHECKS['C-h'].pass({ t: ist(15, 0) }), false);    // closes 15:01
+});

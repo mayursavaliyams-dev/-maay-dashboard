@@ -94,7 +94,13 @@ function loadDay(day) {
 }
 
 /** section-5 table per base event: base, C-a (relVolume >= 1.5), random baseline for the C-a count */
-function report(days) {
+const CHECKS = {
+  'C-a': { label: 'C-a relVolume >= 1.5', pass: (r) => typeof r.relVolume === 'number' && r.relVolume >= 1.5 },
+  'C-h': { label: 'C-h no entry after 15:00 (bar close <= 15:00 IST)', pass: (r) => K.istHHMM(r.t + 60e3) <= 1500 },
+};
+function report(days, checkId = 'C-a') {
+  const CK = CHECKS[checkId];
+  if (!CK) throw new Error(`unknown check ${checkId}`);
   const ev = [], ld = {};
   for (const d of days) {
     const f = path.join(OUT, `events-${d}.json`);
@@ -102,10 +108,10 @@ function report(days) {
     ev.push(...JSON.parse(fs.readFileSync(f, 'utf8')).rows);
     ld[d] = loadDay(d);
   }
-  const out = { exp: 'E11', check: 'C-a relVolume >= 1.5', days, kitVersion: K.VERSION, bases: {} };
+  const out = { exp: 'E11', check: CK.label, days, kitVersion: K.VERSION, bases: {} };
   for (const [id, state] of [['B1', 'STARTING'], ['B2', 'RUNNING']]) {
     const base = ev.filter((r) => r.state === state);
-    const ca = base.filter((r) => typeof r.relVolume === 'number' && r.relVolume >= 1.5);
+    const ca = base.filter(CK.pass);
     const bRow = precisionRow(base.map((r) => r.outcome)), cRow = precisionRow(ca.map((r) => r.outcome));
     // random: per day, same count + same minute + same dir; draws pooled by summing per-draw k/n across days
     const sims = [];
@@ -160,7 +166,7 @@ function main() {
   if (process.argv.includes('--report')) {
     const days = String(a('--days') || '').split(',').filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
     if (!days.length) throw new Error('need --days d1,d2');
-    const r = report(days);
+    const r = report(days, a('--check') || 'C-a');
     const tag = a('--tag') || 'result';
     fs.mkdirSync(path.join(ROOT, 'reports', 's3'), { recursive: true });
     fs.writeFileSync(path.join(ROOT, 'reports', 's3', `E11-${tag}.json`), JSON.stringify(r, null, 1));
@@ -171,4 +177,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report };
+module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report, CHECKS };

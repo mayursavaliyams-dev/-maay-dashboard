@@ -14,3 +14,10 @@ Window: 2026-11-20, 2026-11-23 (section-4 window માં C-a માટે મ�
 - B3 (EMA 9/21 5-min cross) અને C-b..C-h હજુ ચલાવ્યા નથી. C-e/C-f/C-g = NOT TESTABLE (no data).
 - Option PF: ગણ્યું નથી (opt1m 4 દિવસ જ). 2 દિવસ = ખૂબ ટૂંકો span; આ "EDGE" નથી, માત્ર "NO EDGE for C-a".
 - UNRESOLVED મોટું છે (~63%): ઘણા events માં દિવસના અંત સુધી ±0.5 ATR માંથી કોઈ સ્પર્શ્યું નહીં. Rule બદલ્યો નથી (no re-tuning).
+
+## C-h — 15:00 પછી entry નહીં (same window, reports/s3/E11-Ch-result.json)
+| Base | n base | base | n C-h | C-h | ફેરફાર | random p95 | ચુકાદો |
+|---|---|---|---|---|---|---|---|
+| B1 STARTING | 166 | 65.7% | 166 (+280 unres.) | 65.7% | 0 | 70.1% | NOT KEPT |
+| B2 RUNNING | 93 | 65.6% | 93 (+140 unres.) | 65.6% | 0 | 72.6% | NOT KEPT |
+- 15:00 પછીના બધા events (B1 7, B2 8) UNRESOLVED હતા, એટલે precision બદલાતું નથી. CI low base થી ઉપર નથી.
