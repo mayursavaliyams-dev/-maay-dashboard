@@ -1836,3 +1836,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - 0 Dhan calls, nothing in background.
   TESTS: pass 20 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - 21:31 continuation (same code, checkpoint): V1 extraction now 197 days 2025-11-03..2026-08-19. Next run resumes 2026-08-20. Stopped at new-work stop.
+
+## 2026-11-27 21:3x IST - S3 runner pass (214th, hard stop 22:00, new-work stop 21:52)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log), no chain.lock. PowerShell script-block command auto-denied; used Glob/bash.
+- T284K-E10 V1 extraction DONE (same code, from checkpoint, no edit): 261 days 2025-11-03..2026-11-23, 220 stocks, 241,318 V1 events vs V0 177,588 (+36%, signal only, no outcome/precision/PF read). 2026-10-20 and 2026-11-10 still have no store files (not filled).
+- Next run: outcomes per frozen exits for V0 and V1 (learn ..2026-06-30 / OOS 07-01..11-23), with costs + random baseline; dated F&O membership filter still to apply.
+- 0 Dhan calls, nothing in background.
+  TESTS: pass 20 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
