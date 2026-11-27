@@ -222,6 +222,9 @@ const COLS = {
     { k: 'buyAt', t: 'Buy low', tip: 'The lowest print BEFORE the sell — click for the chart at that minute.' },
     { k: 'sellAt', t: 'Sell high', tip: 'The highest print after that low — click for the chart there.' },
     { k: 'capX', t: 'Capture ×', tip: 'Sell ÷ buy, in time order. Hindsight: nobody times both ends.' },
+    { k: 'alertM', t: '🔔 Bot alert', dir: 1, tip: 'The FIRST live bot entry alert in this contract\'s direction (CE = up, PE = down) — scanner, source and time from the Scorecard first-seen ledger. "+N min after low" = how late it came; "before low" = it came early.' },
+    { k: 'alertBuy', t: 'Buy @ alert', tip: 'The contract\'s first traded price AT or AFTER the alert minute — the price you could have bought at when the bot told you. % = how far above the day low.' },
+    { k: 'alertX', t: 'Alert→High ×', tip: 'Best later price ÷ buy @ alert (and when). This is the real, tradeable capture — still the best case, since the exit is the later high.' },
     { k: 'capMin', t: 'Low→High', tip: 'Minutes from the buy print to the sell print.' },
     { k: 'x2', t: '≥2× contracts', tip: 'Contracts whose high ÷ low reached 2× — of them, how many made the low FIRST.' },
     { k: 'maxXv', t: 'Max high÷low', tip: 'The biggest high ÷ low on this stock, in either order.' },
@@ -265,13 +268,27 @@ $('head').addEventListener('click', (e) => {
 function flat(r) {
   if (VIEW === 'stocks') {
     const c = r.best && r.best.cap;
+    const al = alertOf(r);
     return { ...r, spotLtp: r.spot.ltp, spotLowAt: r.spot.lowAt, spotHighAt: r.spot.highAt,
-      buyAt: c ? c.buyAt : null, sellAt: c ? c.sellAt : null, capMin: c ? c.min : null };
+      buyAt: c ? c.buyAt : null, sellAt: c ? c.sellAt : null, capMin: c ? c.min : null,
+      alertM: al ? al.m : null, alertBuy: al && al.b ? al.b.entry : null, alertX: al && al.b ? al.b.x : null };
   }
   return { ...r, capX: r.cap ? r.cap.x : null, lowFirstN: r.lowFirst === true ? 1 : r.lowFirst === false ? 0 : null,
     spotLtp: (SPOT[r.sym] || {}).ltp };
 }
 let SPOT = {};
+/* 27-11 owner: "alert ક્યારે મળી?" — /alert-capture.json (tools/alert-capture.js, every 3 min in market hours) */
+let AC = null;
+function alertOf(r) {
+  if (!AC || !DATA || AC.day !== DATA.day || !r.best) return null;
+  const row = AC.byS[r.sym]; const a = row && row[r.best.type]; if (!a) return null;
+  const mm = /^(\d\d):(\d\d)/.exec(a.alertHm || '');
+  return { m: mm ? +mm[1] * 60 + +mm[2] : null, hm: a.alertHm, src: a.source, b: a.board, top: a.top };
+}
+async function loadAlerts() {
+  try { const j = await (await fetch('/alert-capture.json', { cache: 'no-store' })).json();
+    const byS = {}; for (const x of j.rows || []) byS[x.sym] = x; AC = { day: j.day, builtAt: j.builtAt, byS }; } catch (_) { AC = null; }
+}
 function sorted(rows) {
   const s = SORT[VIEW];
   return rows.map(flat).sort((a, b) => {
@@ -319,6 +336,11 @@ function render(force) {
         <td data-at="${c ? c.buyAt : ''}">${c ? `<span class="buy">${px(c.buy)}</span>${tm(c.buyHm)}` : DASH}</td>
         <td data-at="${c ? c.sellAt : ''}">${c ? `<span class="sell">${px(c.sell)}</span>${tm(c.sellHm)}` : DASH}</td>
         <td class="${c && c.x >= 2 ? 'gain' : ''}">${c ? xx(c.x) : DASH}</td>
+        ${(() => { const al = alertOf(r); if (!al) return `<td>${DASH}</td><td>${DASH}</td><td>${DASH}</td>`; const ab = al.b;
+          const late = ab && has(ab.lateMin) ? (ab.lateMin <= 0 ? '<span class="t buy">low પહેલાં</span>' : `<span class="t ${ab.lateMin > 30 ? 'sell' : ''}">low પછી +${ab.lateMin} min</span>`) : '';
+          return `<td title="${esc(al.src)}"><b>${esc(al.hm)}</b><span class="t">${esc(al.src)}</span>${late}</td>`
+            + `<td data-at="">${ab ? `<span class="buy">${px(ab.entry)}</span>${tm(ab.entryHm)}<span class="t">low થી +${ab.aboveLowPct}%</span>` : DASH}</td>`
+            + `<td class="${ab && ab.x >= 2 ? 'gain' : ''}">${ab && has(ab.x) ? xx(ab.x) + tm(ab.exitHm) : DASH}</td>`; })()}
         <td>${c && has(c.min) ? c.min + ' min' : DASH}</td>
         <td title="${r.x2LowFirst} of ${r.x2} made the low first">${r.x2 ? `<b>${r.x2LowFirst}</b><span class="t">of ${r.x2}</span>` : (r.traded ? '0' : DASH)}</td>
         <td>${r.maxX ? xx(r.maxX.x) + `<span class="t">${r.maxX.type}${r.maxX.lowFirst === false ? ' · high first' : ''}</span>` : DASH}</td>
@@ -541,7 +563,7 @@ async function load(opts) {
   if (LOADING) return; LOADING = true;
   if (!silent) $('tb').innerHTML = `<tr><td colspan="${COLS[VIEW].length}"><div class="tok-loading"><b>Reading the recording…</b></div></td></tr>`;
   try {
-    const r = await fetch('/api/stock-hl?' + query(), { cache: 'no-store' });
+    const [r] = await Promise.all([fetch('/api/stock-hl?' + query(), { cache: 'no-store' }), loadAlerts()]);
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || 'no answer');
     LAST_ERR = null; LAST_OK = Date.now();
@@ -553,7 +575,7 @@ async function load(opts) {
     paintBar();
     /* repaint only when something moved — a poll that rebuilds an identical table costs a scroll jump */
     const sig = VIEW + '|' + JSON.stringify(j.counts) + '|' + (VIEW === 'stocks'
-      ? (j.stocks || []).map((s) => s.sym + (s.capX || '') + (s.spot.ltp || '') + s.nearLow).join(',')
+      ? (AC ? AC.builtAt : '') + (j.stocks || []).map((s) => s.sym + (s.capX || '') + (s.spot.ltp || '') + s.nearLow).join(',')
       : (j.contracts || []).map((c) => c.key + c.ltp + c.low + c.high).join(','));
     if (sig !== SIG || !silent) { SIG = sig; render(); }
   } catch (e) {
