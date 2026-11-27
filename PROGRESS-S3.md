@@ -1500,3 +1500,7 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-27 08:2x IST - S3 runner pass (137th, hard stop 08:49, new-work stop 08:41)
 - Re-check minutes after the 136th pass: no new S3 inbox order (latest 1126-1455 has S3.done), no live night job (only log 1124-2253), no new MAILBOX request to S3 after 08:1x, no new owner answer. Only open S3 row T286B = weekly rerun Sun 11-29; E22 waits on >=20 optflow days; T222/T254/T269 WAITING-OWNER. Nothing started, 0 Dhan (outside 16:00-08:00), nothing in background. Note: a PowerShell script-block command was auto-denied (no approval surface); used Glob/Grep/bash instead.
   TESTS: pass 3 fail 0 (test/s3/nightly-audit.test.js)
+
+## 2026-11-27 08:3x IST - S3 runner pass (138th, hard stop 09:00, new-work stop 08:52)
+- No new S3 inbox order (latest 1126-1455 has S3.done); no live night job (only log 1124-2253). MAILBOX S1->S3 08:3x: replay-2026-11-25.json written (end-of-day DATA_GAP = 15:15-15:18 flat-bar artifact, intraday unaffected). Reran backtest-s3/nightly-audit.js --day 2026-11-25: MATCH - STARTING 225/225, RUNNING 119/119, TIRING 58/58, ENDED 131/131, ONE-SIDE 21/21, LATE ONE-SIDE 9/9, alerts 28/28, mismatch 0 % -> reports/s3/audit/nightly-2026-11-25.json. Audited days now 11-25 + 11-26 MATCH, 11-23 NO DATA. Open S3 rows unchanged (T286B Sun 11-29; E22 waits on optflow days; T222/T254/T269 WAITING-OWNER). 0 Dhan, nothing in background.
+  TESTS: pass 3 fail 0 (test/s3/nightly-audit.test.js)
