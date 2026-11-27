@@ -1825,3 +1825,5 @@ TESTS: pass 0 fail 0 (no code touched)
 - T284K-E10 runner step 1 continued from checkpoint (same code, no edit): V0 extraction now 218 days 2025-11-03..2026-09-18, 220 stocks, 149,199 V0 events total (signal only, no outcome/precision/PF read). Per-day time 3-31 s (disk reads, cause not measured). Next run resumes at 2026-09-21 to 2026-11-23, then V1 (K.crossTrigger), then outcomes per frozen exits. Checkpoints data-s3/e10/ stay local (not committed, data).
 - 0 Dhan calls, nothing in background.
   TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+- 21:12 continuation (same step, from checkpoint): V0 extraction now 238 days 2025-11-03..2026-10-19, 162,592 events. Next run resumes at 2026-10-20 (to 2026-11-23), then V1. Stopped at new-work stop.
+  TESTS: pass 19 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
