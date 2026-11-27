@@ -39,6 +39,17 @@ Scanners + alerts ─► Scorecard first-seen ledger ─► alert-capture.json �
 RSS 8,891 feeds · NSE filings ─► news-radar · all-stock-news · event-db
 ```
 
+## Owner additions (27-11 evening)
+- Rail order follows how the market moves: **World (top) → News → Market (index + stock one-side) → Scanners → Alerts → option tables/tools → Paper → Evidence → Status → Help**.
+- **World lane at the very top**: World Clock + new "World Analysis" tab (what the US / Europe / Asia did overnight, and what it means for NIFTY). Source already in the bot: `/api/orb-scanner/global` (global-market.js, Yahoo public prices every 5 min + news rules).
+- **World Clock dial**: every world market drawn on the dial; OPEN markets glow with live % change; a CLOSED market shows its final result for the day; while open, an "important" flag when the move exceeds its usual daily move or a matching headline arrives.
+- **Import / export on every panel**: one shared button in the rail: PDF (print layout of the current page), CSV per table, JSON; import where lists exist (watchlists, contracts, RSS feeds).
+
+## Extra ideas (Claude)
+1. 08:55 **Morning Brief** page + auto PDF: world overnight, CAS gap list, Dhan news for F&O stocks, one-side candidates — one screen before 09:15.
+2. **Per-stock day timeline**: news → bot alerts → price/option move on one time axis (shows news → market → scanner in order).
+3. 15:45 **End-of-day PDF**: what fired, buy @ alert vs high, scorecard correct / wrong / break-even.
+
 ## Order of work (2 market-closed days)
 1. DONE today: Dhan news collector + page + chip on all shared stock links; Stock High Low alert time / buy @ alert.
 2. News chip on the ~18 plain-text stock pages (live-edge, early915, opt-watch, ema-scanner, iv-oi-ema, fno-2x, blast-watch, alerts, home cards…).
