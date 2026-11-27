@@ -178,6 +178,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
     SORT = { k: k, dir: SORT.k === k ? -SORT.dir : (k === 'sym' ? 1 : -1) }; render();
   });
   $('news').addEventListener('click', function (e) { var b = e.target.closest('button.lnk'); if (!b) return; var k = b.getAttribute('data-k'); OPEN[k] = !OPEN[k]; render(); });
+  try { var q0 = new URLSearchParams(location.search).get('q'); if (q0) { $('q').value = q0; $('period').value = 'all'; } } catch (e) { /* no URLSearchParams: plain page */ }
   load(); setInterval(load, 60e3);
 })();
 </script>
