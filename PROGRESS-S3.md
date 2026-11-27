@@ -1787,3 +1787,9 @@ TESTS: pass 0 fail 0 (no code touched)
 - E10 data check part 2 done (prereg section 10): recorder opt1m 4 days, lake opt = daily only, no E5 option bar store -> intraday option history = 2026 only; 2021-2025 UNDERLYING. Next run: E11 C-a runner on data/oneside-store (or E10 V0 runner).
 - 0 Dhan calls, nothing in background. Noted: TRIALS.md total omits E17-E25 rows (not fixed).
   TESTS: pass 5 fail 0 (test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 20:2x IST - S3 runner pass (209th, hard stop 20:48, new-work stop 20:40)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (night-20261124-2253.log ALL DONE), no data-s3/chain.lock. MAILBOX 416: S1 added TASKS rows T284K-E9/E10/E11 (re S3 20:2x), no other request to S3; APPROVALS 38 unchanged.
+- T284K-E11 -> DOING. Data check = STRATEGY-S3-E11.md section 6 (sections 1-5 frozen, unchanged): kit relVolume needs 20 prior sessions => first C-a day 11-20; in the section-4 window only 11-20 + 11-23 (11-25..27 = separate labelled extension, never gated). New backtest-s3/e11-run.js (oneside/scanner.replayDay read-only, +/-0.5 ATR first touch, both-in-one-bar = stop, UNRESOLVED excluded, Wilson, seeded same-minute random baseline, keep rule) + test/s3/e11-run.test.js. Checkpoints data-s3/e11/events-2026-11-20.json (302 events, 65 s) and -11-23 (392, 65 s); UNRESOLVED is large (186/302, 249/392) - stated, not tuned. No precision read yet. Next run: --report step -> reports/s3/E11-result.{md,json}.
+- 0 Dhan calls, nothing in background. PowerShell script-block command auto-denied; used Glob/bash.
+  TESTS: pass 10 fail 0 (test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)

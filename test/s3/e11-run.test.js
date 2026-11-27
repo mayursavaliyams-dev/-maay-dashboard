@@ -1,0 +1,44 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert');
+const { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict } = require('../../backtest-s3/e11-run.js');
+
+const bar = (t, o, h, l, c) => ({ t, o, h, l, c, v: 1 });
+
+test('dailyFrom1m: high/low/last close; empty -> null', () => {
+  assert.deepEqual(dailyFrom1m([bar(1, 10, 12, 9, 11), bar(2, 11, 13, 10, 10.5)]), { h: 13, l: 9, c: 10.5 });
+  assert.equal(dailyFrom1m([]), null);
+});
+
+test('firstTouch: up target first, stop first, both in one bar = stop, neither = null', () => {
+  const up = [bar(1, 100, 100, 100, 100), bar(2, 100, 101, 99.8, 100.6), bar(3, 100, 100, 99, 99)];
+  assert.equal(firstTouch(up, 0, 1, 2), 1);          // +1 reached on bar 2 before -1 on bar 3
+  assert.equal(firstTouch(up, 0, -1, 2), 0);         // short: +1 hit first = stop
+  const both = [bar(1, 100, 100, 100, 100), bar(2, 100, 102, 98, 100)];
+  assert.equal(firstTouch(both, 0, 1, 2), 0);
+  assert.equal(firstTouch([bar(1, 100, 100, 100, 100), bar(2, 100, 100.5, 99.5, 100)], 0, 1, 2), null);
+  assert.equal(firstTouch(up, 0, 1, null), null);
+});
+
+test('precisionRow: unresolved excluded, Wilson CI present', () => {
+  const r = precisionRow([1, 0, 1, null]);
+  assert.equal(r.n, 3); assert.equal(r.k, 2); assert.equal(r.unresolved, 1);
+  assert.ok(Math.abs(r.precision - 2 / 3) < 1e-12);
+  assert.ok(r.ci.lo < r.precision && r.ci.hi > r.precision);
+  assert.equal(precisionRow([]).precision, null);
+});
+
+test('randomBaseline: seeded -> identical twice', () => {
+  const bars = { A: [bar(1, 100, 100, 100, 100), bar(2, 100, 102, 100, 101)], B: [bar(1, 50, 50, 50, 50), bar(2, 50, 50, 48, 49)] };
+  const ev = [{ t: 1, dir: 1 }, { t: 1, dir: -1 }];
+  const a = randomBaseline(ev, bars, { A: 2, B: 2 }, 50, 7), b = randomBaseline(ev, bars, { A: 2, B: 2 }, 50, 7);
+  assert.deepEqual(a, b);
+  assert.ok(a.p95 >= 0 && a.p95 <= 1);
+});
+
+test('keepVerdict: n < 100 never kept; CI low must beat base; never "EDGE"', () => {
+  const base = { precision: 0.5 };
+  assert.equal(keepVerdict(base, { n: 99, precision: 0.9, ci: { lo: 0.8 } }, null), 'NOT KEPT');
+  assert.equal(keepVerdict(base, { n: 200, precision: 0.55, ci: { lo: 0.48 } }, null), 'NOT KEPT');
+  assert.equal(keepVerdict(base, { n: 200, precision: 0.7, ci: { lo: 0.63 } }, { p95: 0.72 }), 'NOT KEPT');
+  assert.equal(keepVerdict(base, { n: 200, precision: 0.7, ci: { lo: 0.63 } }, { p95: 0.6 }), 'PROMISING, INSUFFICIENT SPAN');
+});
