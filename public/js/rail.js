@@ -592,8 +592,14 @@
   function loadNewsChip() {
     if (document.getElementById('agnews-js') || document.documentElement.hasAttribute('data-retired')) return;
     var s = document.createElement('script');
-    s.id = 'agnews-js'; s.src = '/js/news-chip.js?v=20261127'; s.defer = true;
+    s.id = 'agnews-js'; s.src = '/js/news-chip.js?v=20261128c'; s.defer = true;
     document.head.appendChild(s);
+    /* 28-11 owner: export every panel (PDF / CSV / JSON) — same one-loader rule */
+    if (!document.getElementById('agexport-js')) {
+      var x = document.createElement('script');
+      x.id = 'agexport-js'; x.src = '/js/export-kit.js?v=20261128'; x.defer = true;
+      document.head.appendChild(x);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); loadNewsChip(); });

@@ -78,9 +78,14 @@
     var els = document.querySelectorAll('tr > td:nth-child(-n+3), .sym, [data-sym]');
     for (var i = 0; i < els.length && i < 6000; i++) {
       var el = els[i];
-      if (el.querySelector('[data-agnews]') || el.closest('[data-agnews]')) continue;
-      var t = (el.textContent || '').trim(); if (!t || t.length > 60) continue;
-      var w = t.split(/[\s·|,]+/)[0].toUpperCase().replace(/[^A-Z0-9&-]/g, '');
+      if (/^(TR|TBODY|THEAD|TABLE)$/.test(el.tagName)) continue;     // a row carrying data-sym: its cell gets the chip
+      var host = el.closest('td') || el;                              // a .sym inside a td: one chip per cell
+      if (host.querySelector('[data-agnews]') || el.closest('[data-agnews]')) continue;
+      var t = (el.textContent || '').trim(); if (!t || t.length > 80) continue;
+      /* the first TEXT NODE, not textContent: "APLAPOLLO" + "Capital Goods" in two spans read as one word otherwise */
+      var tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), tn, first = '';
+      while ((tn = tw.nextNode())) { if (tn.nodeValue.trim()) { first = tn.nodeValue.trim(); break; } }
+      var w = first.split(/[\s·|,]+/)[0].toUpperCase().replace(/[^A-Z0-9&-]/g, '');
       if (!w || !BY[w]) continue;
       var h = chip(w); if (h) el.insertAdjacentHTML('beforeend', h);
     }
