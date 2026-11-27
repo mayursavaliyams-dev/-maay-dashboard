@@ -2673,3 +2673,19 @@ TESTS: pass 0 fail 0 (no code touched)
 
 2026-11-27 07:3x IST S1 runner (57th): no new ORDER (newest 20261126-1455, S1 done), no A33+ owner answer, IDEAS table empty. New MAILBOX 07:2x S3 → S1 E24 (LATE ONE-SIDE relVolume): all 4 variants NO EDGE → keep live >=3, no live change needed (read, info only). T299 part 3 / T22 / T21 / T63 / T127 / T287 unchanged (blocked: market/Dhan share/owner/other session hunks); T294/T295/T296 in REVIEW. One PowerShell call (subexpression) auto-denied, not retried. Started 07:30 with 20 min to stop-new-work: no new code step. No restart, 0 Dhan, no code touched.
 TESTS: pass 0 fail 0 (no code touched)
+
+## Morning note 2026-11-27 (Fri, 07:3x IST, S1-NOTE-0730)
+- Bot: UP. /healthz ok, bootId 1795716183192 (uptime ~8.0 h, booted ~23:3x IST 11-26), /api/health OK, mode DATA (dhan), tradeMode paper. Running build gitHead f2a3fff1f (dirty 24) vs repo HEAD c98573dca → newer commits (optflow routes, T296, T299 wiring) NOT loaded yet.
+- Feed: /api/health/extras lastTickAgeSec 3, barLagSec = no bar yet (pre-market), alertDelay n 0, wsSockets null.
+- Token: valid, hoursLeft 7.64, expires 2026-11-27 15:10 IST = INSIDE market hours (before 15:30 close). Needs renewal/mint before ~14:10 or the P3 alert (≤ 1 h) fires.
+- Trading day: YES (Friday; market-holidays.json lists 11-24 and 12-25, not 11-27).
+- Overnight MAILBOX (since 11-26 21:00): S2 00:1x rail-merge review OK (16 hubs/94 rows, ui-shell pass); S2 00:2x hub.html app.css fix (static); S3 07:2x E24 LATE ONE-SIDE relVolume: all 4 variants NO EDGE → keep >= 3, no live change. 11-26 22:30 nightly plan was usage-limited (no new rows).
+- Owner answers waiting: A30 (RSS OPML), A31 (numpy), A32 (OPTFLOW_RECORD=1), A29 (Feeder tunnel), A25/A28 (push gate), plus older A2/A3/A5-A7/A13-A15/A18/A19/A21-A24/A26/A27. IDEAS empty. No new owner answer.
+- Today's S1 plan (market-hours-safe first):
+  1. Token watch (P0, GET only): confirm a new token before 14:10 IST (expiry 15:10 is in market hours); else P3 alert + MAILBOX note. Same pattern as T293.
+  2. T287 live GET checks 09:16-09:35: /api/subscriptions/status (count <= 4,500, missingRequired 0), /api/early915/status, /api/continuous/board, one-side lanes fire once, no re-send.
+  3. T295 (REVIEW): after 15:30 measure the Dhan bot share again (11-26 49,791/50,000); cuts proposal only, no budget raise.
+  4. Closed-market restart after 15:30 (<= 1/h, paper, 0 open memory positions) to load optflow routes + T296 + T299 wiring — only if the other session's server.js hunks are committed/resolved; else skip and note.
+  5. T299 part 3 (live 1-call REST verify queue + 09:20 combos): after close only; stays DOING.
+- Run: read-only, 0 Dhan, no restart, no code touched.
+TESTS: pass 0 fail 0 (no code touched)
