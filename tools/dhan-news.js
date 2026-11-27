@@ -42,9 +42,16 @@ function buildUniverse(mapJson) {
 
 const pick = (o, keys) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; return null; };
 
-function normalize(item, uni) {
+function normalize(item0, uni) {
+  /* measured 27-11-2026: {newsObject:{title,text,overallSentiment}, category, subCategory, publishDate (DATE ONLY, no time),
+     stockName, isinCode, smSymbol, nseScripCode (= NSE security id, 0 if BSE-only), bseScripCode} */
+  const no = (item0 && item0.newsObject) || {};
+  const item = { ...no, ...item0,
+    securityId: item0 && item0.nseScripCode ? item0.nseScripCode : (item0 && item0.securityId),
+    isin: item0 && (item0.isinCode || item0.isin), symbol: item0 && (item0.smSymbol || item0.symbol),
+    sentiment: no.overallSentiment || (item0 && item0.sentiment) };
   const headline = pick(item, ['headline', 'newsHeadline', 'title', 'heading', 'news', 'summary']);
-  const newsTime = pick(item, ['publishedAt', 'publishTime', 'newsTime', 'dateTime', 'datetime', 'time', 'date', 'createdAt']);
+  const newsTime = pick(item, ['publishDate', 'publishedAt', 'publishTime', 'newsTime', 'dateTime', 'datetime', 'time', 'date', 'createdAt']);
   const sentiment = pick(item, ['sentiment', 'newsSentiment', 'sentimentTag']);
   const category = pick(item, ['category', 'newsCategory', 'categories']);
   let securityId = pick(item, ['securityId', 'security_id', 'secId', 'nseSecurityId']);
@@ -54,7 +61,8 @@ function normalize(item, uni) {
   const mapped = (securityId && uni.bySec[securityId]) || (isin && uni.byIsin[isin]) || (symbol && uni.bySym[String(symbol).toUpperCase()] ? String(symbol).toUpperCase() : null);
   if (!symbol && mapped) symbol = mapped;
   const key = crypto.createHash('sha1').update(String(headline || JSON.stringify(item)) + '|' + String(newsTime || '')).digest('hex').slice(0, 16);
-  return { key, headline, newsTime, sentiment, category, symbol, securityId, isin, fno: mapped || null, raw: item };
+  return { key, headline, text: no.text || null, newsTime, sentiment, category, subCategory: (item0 && item0.subCategory) || null,
+    symbol, securityId, isin, fno: mapped || null, raw: item0 };
 }
 
 function extractItems(j) {
@@ -100,7 +108,7 @@ async function pollOnce({ now = Date.now(), fetchImpl = fetch, creds = credentia
   if (!uni) uni = buildUniverse(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dhan', 'instrument-map.json'), 'utf8')));
   const file = path.join(dir, istDay(now) + '.jsonl');
   const seen = loadSeen(file); const out = [];
-  for (const body of [{ categories: ['ALL'], limit: 50 }, { stockList: uni.secIds, limit: 50 }]) {
+  for (const body of [{ categories: ['ALL'], limit: 50 }, { categories: ['ALL'], stockList: uni.secIds, limit: 50 }]) {
     const r = await fetchNews({ fetchImpl, creds, body }); sum.calls++;
     if (!r.ok) { sum.code = r.code; sum.message = r.message; break; }
     sum.ok = true; sum.received += r.items.length;

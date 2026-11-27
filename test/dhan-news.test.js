@@ -21,6 +21,14 @@ test('universe maps security id, isin and symbol', () => {
   assert.strictEqual(N.normalize({ headline: 'd', symbol: 'ZOMATO' }, uni).fno, null);
 });
 
+test('real Dhan shape (measured 27-11): newsObject + nseScripCode + isinCode', () => {
+  const n = N.normalize({ newsObject: { overallSentiment: 'positive', title: 'Reliance Q2 up', text: 't' }, category: 'COMPANIES', subCategory: 'earnings-financial-results', publishDate: '2026-11-27', isinCode: 'INE002A01018', smSymbol: 'RELIANCE', nseScripCode: 2885, bseScripCode: 500325 }, uni);
+  assert.strictEqual(n.headline, 'Reliance Q2 up'); assert.strictEqual(n.sentiment, 'positive'); assert.strictEqual(n.newsTime, '2026-11-27');
+  assert.strictEqual(n.fno, 'RELIANCE'); assert.strictEqual(n.securityId, '2885'); assert.strictEqual(n.subCategory, 'earnings-financial-results');
+  const b = N.normalize({ newsObject: { title: 'BSE only' }, isinCode: 'INE000X', smSymbol: 'TIRUFOAM', nseScripCode: 0 }, uni);
+  assert.strictEqual(b.fno, null);
+});
+
 test('extractItems tolerates latestNews and plain arrays', () => {
   assert.strictEqual(N.extractItems({ data: { latestNews: [1, 2] } }).length, 2);
   assert.strictEqual(N.extractItems({ data: [1] }).length, 1);
