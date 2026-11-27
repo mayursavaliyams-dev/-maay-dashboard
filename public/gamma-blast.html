@@ -253,7 +253,7 @@
       var syms=(P.symbols||[]).filter(function(x){return I[x];});
       document.getElementById('stkBody').innerHTML = syms.length ? syms.map(function(n){
         var v=I[n], b=v.best||{}, cap=v.lot&&b.ask?Math.round(b.ask*v.lot):null;
-        return '<tr><td class="mono"><a href="/stock.html?q='+encodeURIComponent(n)+'" style="color:inherit">'+esc(n)+'</a></td><td><span class="chip '+v.bias+'">'+v.bias+'</span></td>'
+        return '<tr><td class="mono"><a data-aglink href="/stock.html?q='+encodeURIComponent(n)+'" style="color:inherit">'+esc(n)+'</a></td><td><span class="chip '+v.bias+'">'+v.bias+'</span></td>'
           +'<td class="mono cn">'+(b.strike!=null?agContract.html({symbol:n,expiry:v.expiry,type:b.side,strike:b.strike}):'—')+'</td><td><span class="sc '+scc(b.score||0)+'">'+(b.score||'—')+'</span></td>'
           +'<td class="mono">'+f(b.ltp)+'</td><td class="mono">'+(b.spreadPct==null?'—':f(b.spreadPct,1)+'%')+'</td><td class="mono">'+(v.lot||'—')+'</td><td class="mono">'+inr(cap)+'</td>'
           +'<td class="muted" style="text-align:left;font-size:.72rem">'+(v.news?'<b class="'+(v.news.dir==='+'?'ok':v.news.dir==='−'?'bad':'')+'">સમાચાર '+v.news.score+' '+esc(v.news.dir)+'</b> '+esc(String(v.news.headline||'').slice(0,90))+' ('+esc(v.news.source)+' '+esc(v.news.time)+')<br>':'<span>સમાચાર મળ્યા નથી</span><br>')+esc((b.adj||[]).concat(b.why||[]).concat(b.caps||[]).slice(0,6).join(' · '))+'</td></tr>';
