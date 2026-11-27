@@ -76,7 +76,7 @@ function keepVerdict(base, withCheck, rand) {
   return 'PROMISING, INSUFFICIENT SPAN';
 }
 
-function replayOne(day) {
+function loadDay(day) {
   const SC = require('../oneside/scanner');
   const { Store } = require('../oneside/store');
   const store = new Store(path.join(ROOT, 'data', 'oneside-store'));
@@ -86,11 +86,51 @@ function replayOne(day) {
     const bars = store.readDay(s, day);
     if (!bars) continue;
     const prior = store.priorSessions(s, day, 20);
-    const daily15 = prior.slice(-15).map(dailyFrom1m).filter(Boolean);
-    ctxBy[s] = SC.buildCtx({ priorSessions: prior, daily15, sector: null });
+    ctxBy[s] = SC.buildCtx({ priorSessions: prior, daily15: prior.slice(-15).map(dailyFrom1m).filter(Boolean), sector: null });
     barsBySym[s] = bars.filter((b) => K.istHHMM(b.t) >= 915).sort((a, b) => a.t - b.t);
     atrBy[s] = ctxBy[s].atr;
   }
+  return { syms, ctxBy, barsBySym, atrBy };
+}
+
+/** section-5 table per base event: base, C-a (relVolume >= 1.5), random baseline for the C-a count */
+function report(days) {
+  const ev = [], ld = {};
+  for (const d of days) {
+    const f = path.join(OUT, `events-${d}.json`);
+    if (!fs.existsSync(f)) throw new Error(`missing checkpoint ${f} - run --day ${d} first`);
+    ev.push(...JSON.parse(fs.readFileSync(f, 'utf8')).rows);
+    ld[d] = loadDay(d);
+  }
+  const out = { exp: 'E11', check: 'C-a relVolume >= 1.5', days, kitVersion: K.VERSION, bases: {} };
+  for (const [id, state] of [['B1', 'STARTING'], ['B2', 'RUNNING']]) {
+    const base = ev.filter((r) => r.state === state);
+    const ca = base.filter((r) => typeof r.relVolume === 'number' && r.relVolume >= 1.5);
+    const bRow = precisionRow(base.map((r) => r.outcome)), cRow = precisionRow(ca.map((r) => r.outcome));
+    // random: per day, same count + same minute + same dir; draws pooled by summing per-draw k/n across days
+    const sims = [];
+    for (let s = 0; s < 1000; s++) sims.push({ k: 0, n: 0 });
+    for (const d of days) {
+      const evd = ca.filter((r) => r.day === d);
+      const rnd = K.stats.rng(42 + days.indexOf(d));
+      const syms = Object.keys(ld[d].barsBySym).filter((x) => ld[d].atrBy[x] > 0).sort();
+      const idx = {}; for (const x of syms) { idx[x] = new Map(); ld[d].barsBySym[x].forEach((b, i) => idx[x].set(b.t, i)); }
+      for (let s = 0; s < 1000; s++) for (const e of evd) {
+        const x = syms[Math.floor(rnd() * syms.length)], i = idx[x].get(e.t);
+        const o = i === undefined ? null : firstTouch(ld[d].barsBySym[x], i, e.dir, ld[d].atrBy[x]);
+        if (o === 0 || o === 1) { sims[s].k += o; sims[s].n++; }
+      }
+    }
+    const ps = sims.filter((x) => x.n).map((x) => x.k / x.n).sort((a, b) => a - b);
+    const rand = { draws: 1000, p95: ps.length ? ps[Math.min(ps.length - 1, Math.floor(0.95 * ps.length))] : null, mean: ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null };
+    out.bases[id] = { state, base: bRow, withCheck: cRow, delta: bRow.precision !== null && cRow.precision !== null ? cRow.precision - bRow.precision : null, random: rand, verdict: keepVerdict(bRow, cRow, rand) };
+  }
+  return out;
+}
+
+function replayOne(day) {
+  const SC = require('../oneside/scanner');
+  const { syms, ctxBy, barsBySym, atrBy } = loadDay(day);
   const { events } = SC.replayDay(day, ctxBy, barsBySym);
   const rows = [];
   for (const e of events) {
@@ -117,8 +157,18 @@ function main() {
     console.log(`${day}: ${r.rows.length} base events, ${r.stocks} stocks, ${Math.round((Date.now() - t0) / 1000)} s -> ${f}`);
     return;
   }
-  console.log('usage: --day YYYY-MM-DD  (report step: next run)');
+  if (process.argv.includes('--report')) {
+    const days = String(a('--days') || '').split(',').filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    if (!days.length) throw new Error('need --days d1,d2');
+    const r = report(days);
+    const tag = a('--tag') || 'result';
+    fs.mkdirSync(path.join(ROOT, 'reports', 's3'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'reports', 's3', `E11-${tag}.json`), JSON.stringify(r, null, 1));
+    console.log(JSON.stringify(r.bases, (k, v) => (typeof v === 'number' ? Math.round(v * 10000) / 10000 : v)));
+    return;
+  }
+  console.log('usage: --day YYYY-MM-DD | --report --days d1,d2 [--tag result]');
 }
 
 if (require.main === module) main();
-module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict };
+module.exports = { dailyFrom1m, firstTouch, precisionRow, randomBaseline, keepVerdict, report };

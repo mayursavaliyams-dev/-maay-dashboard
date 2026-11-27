@@ -1,0 +1,16 @@
+# E11 C-a પરિણામ — RVOL >= 1.5 trend ને વધુ સાચો બનાવે છે? (backtest only)
+
+Pre-registration: backtest-s3/STRATEGY-S3-E11.md (frozen 11-24, data check section 6). Runner: backtest-s3/e11-run.js.
+Window: 2026-11-20, 2026-11-23 (section-4 window માં C-a માટે માત્ર 2 દિવસ; relVolume ને 20 પાછલા sessions જોઈએ). 218 F&O stocks, held data/oneside-store, 0 Dhan, 0 AI.
+માપ: event bar close થી +0.5 ATR પહેલાં -0.5 ATR પહેલાં (side પ્રમાણે). બંને નહીં = UNRESOLVED (precision માં નથી ગણ્યું).
+
+| Base | n base | base precision (95% CI) | n C-a | C-a precision (95% CI) | ફેરફાર | random p95 | ચુકાદો |
+|---|---|---|---|---|---|---|---|
+| B1 STARTING | 166 (+287 unres.) | 65.7% (58.2–72.5) | 50 (+59) | 56.0% (42.3–68.8) | −9.7 pts | 74.4% | NOT KEPT |
+| B2 RUNNING | 93 (+148 unres.) | 65.6% (55.5–74.5) | 39 (+30) | 56.4% (41.0–70.7) | −9.2 pts | 76.9% | NOT KEPT |
+
+- C-a (RVOL >= 1.5) precision વધારતું નથી, ઘટાડે છે; n < 100; random p95 થી નીચે. Keep rule ના ત્રણેય ભાગ fail.
+- Base પોતે પણ random mean (~63%) કરતાં ખાસ ઉપર નથી અને random p95 થી નીચે છે.
+- B3 (EMA 9/21 5-min cross) અને C-b..C-h હજુ ચલાવ્યા નથી. C-e/C-f/C-g = NOT TESTABLE (no data).
+- Option PF: ગણ્યું નથી (opt1m 4 દિવસ જ). 2 દિવસ = ખૂબ ટૂંકો span; આ "EDGE" નથી, માત્ર "NO EDGE for C-a".
+- UNRESOLVED મોટું છે (~63%): ઘણા events માં દિવસના અંત સુધી ±0.5 ATR માંથી કોઈ સ્પર્શ્યું નહીં. Rule બદલ્યો નથી (no re-tuning).
