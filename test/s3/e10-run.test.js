@@ -117,3 +117,20 @@ test('loadOptionDay: columnar ATM file -> minute -> strike map; missing / non-DA
   fs.writeFileSync(path.join(root, 'AAA', '2026', 'AAA_PE_ATM_2026-07-28_2026-07-28.json.gz'), zlib.gzipSync(JSON.stringify({ status: 'EMPTY' })));
   assert.strictEqual(E10.loadOptionDay('AAA', 'PE', '2026-07-28', root), null);
 });
+
+test('eventOptionTrade: next-minute fill, CE for LONG, SL -30 % hit, unmeasured without file', () => {
+  const zlib = require('zlib');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'e10ev-'));
+  fs.mkdirSync(path.join(root, 'AAA', '2026'), { recursive: true });
+  const t0 = Date.UTC(2026, 6, 28, 3, 45) / 1000; // 09:15 IST
+  const n = 30, t = [], o = [], h = [], l = [], c = [], strike = [];
+  for (let i = 0; i < n; i++) { t.push(t0 + i * 60); const p = i < 12 ? 10 : 6; o.push(p); h.push(p); l.push(p); c.push(p); strike.push(100); }
+  fs.writeFileSync(path.join(root, 'AAA', '2026', 'AAA_CE_ATM_2026-07-28_2026-07-28.json.gz'), zlib.gzipSync(JSON.stringify({ status: 'DATA', t, o, h, l, c, strike })));
+  const ev = { symbol: 'AAA', dir: 1, t: t0 * 1000 + 5 * 60000 }; // 09:20 bar -> fill 09:21 open
+  const r = E10.eventOptionTrade(ev, [], [], '2026-07-28', root);
+  assert.strictEqual(r.fill, 10 * 1.01);
+  assert.strictEqual(r.K, 100);
+  assert.ok(r.why.startsWith('sl'), r.why);
+  assert.ok(r.pnlRs < 0);
+  assert.ok(E10.eventOptionTrade({ ...ev, dir: -1 }, [], [], '2026-07-28', root).unmeasured, 'no PE file -> unmeasured');
+});

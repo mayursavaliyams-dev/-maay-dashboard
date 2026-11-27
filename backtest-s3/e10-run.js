@@ -110,6 +110,20 @@ function loadOptionDay(sym, type, day, cacheRoot = OPT_CACHE) {
   }
   return D;
 }
+/* One event through the section 4 exits on real option premiums. Signal = 1m bar starting at ev.t, known at its CLOSE ->
+   fill at the OPEN of the next minute (m0 = event minute + 1; no look-ahead). LONG -> CE, SHORT -> PE, contract = the
+   rolling-ATM strike printed at m0, held fixed (E5 convention). Returns optionTrade's result or { unmeasured }. */
+function eventOptionTrade(ev, priorSessions, dayBars, day, cacheRoot = OPT_CACHE) {
+  const S = require('./e5opt-sim');
+  const D = loadOptionDay(ev.symbol, ev.dir > 0 ? 'CE' : 'PE', day, cacheRoot);
+  if (!D) return { unmeasured: 'no option 1m file for that stock-day' };
+  const hm = K.istHHMM(ev.t), m0 = Math.floor(hm / 100) * 60 + (hm % 100) + 1;
+  if (m0 >= S.SQ) return { unmeasured: 'entry at/after 15:15 square-off' };
+  const row = D.get(m0);
+  if (!row || row.size === 0) return { unmeasured: 'no premium at the fill minute' };
+  const strike = [...row.keys()][0];
+  return S.optionTrade(D, strike, m0, trailMinutes(priorSessions, dayBars, ev.dir, ev.t));
+}
 function runDay(day, store = STORE, variant = 'V0') {
   const syms = fs.readdirSync(store).filter((s) => !INDICES.has(s) && fs.statSync(path.join(store, s)).isDirectory()).sort();
   const rows = [];
@@ -144,4 +158,4 @@ function main() {
   }
 }
 if (require.main === module) main();
-module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, loadOptionDay, runDay, WARM, INDICES };
+module.exports = { sessionBars, stockDays, v0StockDay, v1Cross5m, v1StockDay, trailMinutes, loadOptionDay, eventOptionTrade, runDay, WARM, INDICES };

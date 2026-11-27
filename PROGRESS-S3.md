@@ -1852,3 +1852,5 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 21 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - 21:42 same pass: new e10-run.js loadOptionDay (backfill cache single-day ATM CE/PE file -> optionTrade minute->strike map; missing/non-DATA -> null = unmeasured; multi-day chunk files not read, stated). Real 360ONE CE 2026-07-28 loads 371 minutes. Still no outcome read.
   TESTS: pass 22 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+- 21:42 same pass: new e10-run.js eventOptionTrade (event 1m close -> fill next-minute open, LONG CE / SHORT PE, rolling-ATM strike at fill held fixed, reuses e5opt-sim.optionTrade = section 4/12 exits, slippage + charges.js; no file / no premium / >=15:15 -> unmeasured). Still no outcome read on real events.
+  TESTS: pass 23 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
