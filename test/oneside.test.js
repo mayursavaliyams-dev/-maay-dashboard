@@ -81,6 +81,11 @@ test('store: no-trade minutes inside the served range become v:0 flat bars; the 
   const n = normalizeDay(bars, day);
   assert.strictEqual(n.length, 4);
   assert.deepStrictEqual(n[1], { t: t0 + 60e3, o: 10.5, h: 10.5, l: 10.5, c: 10.5, v: 0 });
+  // T300: a served no-trade tail (v:0 flat at the last close, 11-25 15:15-15:18) is dropped; a traded or null-volume tail is kept
+  const tail = [...bars, ...[4, 5, 6].map((k) => ({ t: t0 + k * 60e3, o: 10.8, h: 10.8, l: 10.8, c: 10.8, v: 0 }))];
+  assert.strictEqual(normalizeDay(tail, day).length, 4, 'flat v:0 tail after the last traded bar is not a session minute');
+  assert.strictEqual(normalizeDay([...bars, { t: t0 + 4 * 60e3, o: 10.8, h: 10.8, l: 10.8, c: 10.8, v: null }], day).length, 5, 'null volume (DATA_GAP) is kept');
+  assert.strictEqual(normalizeDay([...bars, { t: t0 + 4 * 60e3, o: 10.8, h: 10.9, l: 10.8, c: 10.9, v: 0 }], day).length, 5, 'a moved bar is kept');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'osst-'));
   const st = new Store(dir);
   st.writeDay('A', '2026-11-08', bars.map((b) => ({ ...b, t: b.t - 17 * 86400e3 })));   // short (special) session

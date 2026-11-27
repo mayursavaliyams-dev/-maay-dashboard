@@ -36,6 +36,13 @@ function normalizeDay(bars, day) {
     by.set(b.t, { t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: isNum(b.v) ? b.v : null });
   }
   const xs = [...by.values()].sort((a, b) => a.t - b.t);
+  // T300: a served TAIL of no-trade bars (v:0, flat at the last close — 11-25 had 15:15-15:18 after the real 15:14
+  // end) is not a session minute: drop it so the day ends at the last traded bar (kit noise band has no 15:15+).
+  // Only v === 0 flat bars at the very end are dropped; null volume (DATA_GAP) and any traded bar are kept.
+  while (xs.length > 1) {
+    const z = xs[xs.length - 1], p = xs[xs.length - 2];
+    if (z.v === 0 && z.o === p.c && z.h === p.c && z.l === p.c && z.c === p.c) xs.pop(); else break;
+  }
   if (!xs.length) return [];
   const out = [xs[0]];
   for (let i = 1; i < xs.length; i++) {
