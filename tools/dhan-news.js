@@ -14,6 +14,8 @@
  *   node tools/dhan-news.js once      one poll, print a summary
  *   node tools/dhan-news.js loop      market-hours loop (lock: data/dhan-news/loop.lock)
  *   node tools/dhan-news.js status    print data/dhan-news/status.json
+ *   node tools/dhan-news.js backfill  each F&O stock's last 50 headlines (218 calls, ~4.5 min)
+ *   node tools/dhan-news.js export    rebuild public/dhan-news.json for /dhan-news.html
  */
 const fs = require('fs');
 const path = require('path');
@@ -122,7 +124,67 @@ async function pollOnce({ now = Date.now(), fetchImpl = fetch, creds = credentia
   if (!sum.ok && !sum.code) sum.code = 'UNKNOWN';
   if (sum.ok && sum.code) sum.ok = false;
   fs.writeFileSync(statusFile, JSON.stringify(sum, null, 1));
+  if (out.length && !process.env.DHAN_NEWS_NO_EXPORT) { try { exportSnapshot({ dir }); } catch (_) {} }
   return sum;
+}
+
+/** "till date": Dhan gives the latest 50 per request and no date range, so one request PER STOCK
+ *  (218 calls, ~1.2 s apart) returns each F&O stock's own last 50 headlines. Rows tagged via:'backfill'. */
+async function backfill({ fetchImpl = fetch, creds = credentials(), uni, dir = DIR(), gapMs = 1200, now = () => Date.now(), log = console.log } = {}) {
+  if (!creds) return { ok: false, code: 'NO_TOKEN' };
+  if (!uni) uni = buildUniverse(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dhan', 'instrument-map.json'), 'utf8')));
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'backfill.jsonl'); const seen = loadSeen(file);
+  const res = { ok: true, calls: 0, received: 0, added: 0, failed: [], code: null };
+  for (const id of uni.secIds) {
+    const r = await fetchNews({ fetchImpl, creds, body: { categories: ['ALL'], stockList: [id], limit: 50 } }); res.calls++;
+    if (!r.ok) { if (r.code === 'PLAN_REQUIRED') { res.ok = false; res.code = r.code; break; } res.failed.push(uni.bySec[id] + ':' + r.code); }
+    else {
+      res.received += r.items.length; const out = [];
+      for (const it of r.items) { const n = normalize(it, uni); if (seen.has(n.key)) continue; seen.add(n.key); out.push({ ...n, firstSeenAt: new Date(now()).toISOString(), via: 'backfill' }); }
+      if (out.length) fs.appendFileSync(file, out.map((x) => JSON.stringify(x)).join('\n') + '\n');
+      res.added += out.length;
+    }
+    if (res.calls % 25 === 0) log(`backfill ${res.calls}/${uni.secIds.length} received ${res.received} added ${res.added}`);
+    if (gapMs) await new Promise((r) => setTimeout(r, gapMs));
+  }
+  exportSnapshot({ dir });
+  return res;
+}
+
+/** running monthly series: {start (day after last expiry < today), expiry (next expiry >= today)} */
+function seriesOf(expiries, today) {
+  const s = [...new Set(expiries)].sort(); const past = s.filter((e) => e < today); const next = s.find((e) => e >= today) || null;
+  if (!past.length) return { start: null, expiry: next };
+  const d = new Date(past[past.length - 1] + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1);
+  return { start: d.toISOString().slice(0, 10), expiry: next, lastExpiry: past[past.length - 1] };
+}
+
+/** public/dhan-news.json for /dhan-news.html (static, no server change). raw dropped. */
+function exportSnapshot({ dir = DIR(), outFile = path.join(ROOT, 'public', 'dhan-news.json'), now = Date.now() } = {}) {
+  const by = new Map();
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.jsonl')) : []) {
+    for (const line of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) {
+      if (!line.trim()) continue; let r; try { r = JSON.parse(line); } catch (_) { continue; }
+      const old = by.get(r.key);
+      if (!old || (old.via === 'backfill' && r.via !== 'backfill')) by.set(r.key, r);   // live first-seen beats backfill
+    }
+  }
+  const rows = [...by.values()].map((r) => ({ k: r.key, h: r.headline, x: r.text || null, d: r.newsTime, s: r.sentiment || null,
+    c: r.category || null, sc: r.subCategory || null, sym: r.symbol || null, fno: r.fno || null, f: r.firstSeenAt, v: r.via }))
+    .sort((a, b) => String(b.d).localeCompare(String(a.d)) || String(b.f).localeCompare(String(a.f)));
+  let status = null; try { status = JSON.parse(fs.readFileSync(path.join(dir, 'status.json'), 'utf8')); } catch (_) {}
+  /* owner 27-11: "till date" = the running expiry series → seriesStart = day after the last stock-option expiry before today */
+  let series = null;
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dhan', 'instrument-map.json'), 'utf8'));
+    const ex = new Set(); for (const v of Object.values(m.map || {})) for (const e of ((v && v.options && v.options.expiries) || [])) ex.add(e);
+    series = seriesOf([...ex], istDay(now));
+  } catch (_) {}
+  const snap = { generatedAt: new Date(now).toISOString(), source: 'Dhan News Headlines API (Pro plan)', infoOnly: true, status, series,
+    counts: { rows: rows.length, fno: rows.filter((r) => r.fno).length, fnoStocks: new Set(rows.filter((r) => r.fno).map((r) => r.fno)).size }, rows };
+  const tmp = outFile + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(snap)); fs.renameSync(tmp, outFile);
+  return snap.counts;
 }
 
 async function loop() {
@@ -144,12 +206,14 @@ async function loop() {
   try { fs.unlinkSync(lock); } catch (_) {}
 }
 
-module.exports = { buildUniverse, normalize, extractItems, fetchNews, pollOnce, inWindow, istDay };
+module.exports = { buildUniverse, normalize, extractItems, fetchNews, pollOnce, backfill, exportSnapshot, seriesOf, inWindow, istDay };
 
 if (require.main === module) {
   const cmd = process.argv[2] || 'once';
   if (cmd === 'once') pollOnce().then((s) => console.log(JSON.stringify(s))).catch((e) => { console.error(e.message); process.exit(1); });
   else if (cmd === 'loop') loop();
+  else if (cmd === 'backfill') backfill().then((s) => console.log(JSON.stringify(s))).catch((e) => { console.error(e.message); process.exit(1); });
+  else if (cmd === 'export') console.log(JSON.stringify(exportSnapshot()));
   else if (cmd === 'status') { const f = path.join(DIR(), 'status.json'); console.log(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : 'no status yet'); }
   else { console.log('usage: node tools/dhan-news.js once|loop|status'); process.exit(2); }
 }

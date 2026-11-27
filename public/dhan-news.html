@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dhan F&amp;O News</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:22px 0 8px}
+.sub{color:var(--muted);font-size:12px}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);white-space:nowrap}
+.pill.p{color:var(--up-text);border-color:var(--green-line)}
+.pill.n{color:var(--down-text);border-color:var(--red-line,var(--line))}
+.pill.warn{color:var(--warn-text);border-color:var(--amber-line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:10px 12px}
+.tile b{display:block;font:600 20px/1.2 var(--font-num,inherit)}
+.tile span{color:var(--muted);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--radius-sm,6px);padding:8px 12px;margin-top:12px}
+.wrap{border:1px solid var(--line);border-radius:var(--radius,8px);overflow-x:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap;cursor:pointer;user-select:none}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px}
+select,input[type=search]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+input[type=search]{min-width:200px}
+label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
+button.lnk{background:none;border:0;padding:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+button.lnk:hover{text-decoration:underline}
+.txt{color:var(--muted);margin-top:4px;font-size:12px}
+a{color:var(--info-text,var(--info))}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
+.sym{font-weight:600;white-space:nowrap}
+.links a{margin-right:6px;font-size:12px}
+@media (max-width:640px){main{padding:12px 16px 32px}input[type=search]{min-width:0;flex:1}}
+@media(min-width:1920px){main{max-width:1700px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>📰 Dhan F&amp;O News</h1>
+    <span class="sub" id="meta">લોડ થાય છે…</span>
+  </div>
+  <div class="sub">સ્ત્રોત: Dhan News Headlines API (Pro plan) · દરેક news stock સાથે Dhan એ જોડેલા છે · sentiment Dhan નું · <b>INFO_ONLY — order નથી</b></div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="note" id="note" hidden></div>
+
+  <div class="filters">
+    <select id="period" aria-label="સમયગાળો">
+      <option value="series">આ expiry series</option>
+      <option value="today">આજે</option>
+      <option value="all">બધું</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="fnoOnly" checked> ફક્ત 218 F&amp;O stock</label>
+    <select id="sent" aria-label="Sentiment">
+      <option value="">બધા sentiment</option>
+      <option value="positive">🟢 positive</option>
+      <option value="negative">🔴 negative</option>
+      <option value="neutral">⚪ neutral</option>
+    </select>
+    <select id="cat" aria-label="Category"><option value="">બધી category</option></select>
+    <input type="search" id="q" placeholder="stock કે શબ્દ શોધો…" aria-label="શોધો">
+  </div>
+
+  <h2>Stock પ્રમાણે <span class="sub" id="stockCount"></span></h2>
+  <div class="wrap"><table>
+    <thead><tr><th data-k="sym">Stock</th><th class="n" data-k="n">News</th><th class="n" data-k="p">🟢</th><th class="n" data-k="ng">🔴</th><th class="n" data-k="ne">⚪</th><th data-k="os">One-side</th><th data-k="d">છેલ્લા news</th><th>ખોલો</th></tr></thead>
+    <tbody id="stocks"></tbody>
+  </table></div>
+
+  <h2>બધા news <span class="sub" id="newsCount"></span></h2>
+  <div class="wrap"><table>
+    <thead><tr><th>તારીખ</th><th>અમને મળ્યા</th><th>Stock</th><th>Sentiment</th><th>Category</th><th>Headline (click = વિગત)</th></tr></thead>
+    <tbody id="news"></tbody>
+  </table></div>
+  <p class="sub">Dhan news માં ફક્ત તારીખ આવે છે, સમય નહીં. "અમને મળ્યા" = bot ને પહેલી વાર મળ્યાનો સમય (live poll દર 60 સેકન્ડ, સોમ–શુક્ર 08:44–16:00). "પાછલા" = પાછલા news ભેગા કરતી વખતે મળ્યા. Sentiment એ સંકેત છે, નફાની ગેરંટી નહીં.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var DATA = null, BOARD = {}, SORT = { k: 'n', dir: -1 }, OPEN = {};
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var istDay = function (t) { return new Date(t + 330 * 60e3).toISOString().slice(0, 10); };
+  var hm = function (iso) { if (!iso) return '—'; var d = new Date(Date.parse(iso) + 330 * 60e3); return d.toISOString().slice(5, 10).split('-').reverse().join('-') + ' ' + d.toISOString().slice(11, 16); };
+  var dmy = function (d) { return d ? String(d).slice(0, 10).split('-').reverse().join('-') : '—'; };
+  var chip = function (s) { return s === 'positive' ? '<span class="pill p">🟢 positive</span>' : s === 'negative' ? '<span class="pill n">🔴 negative</span>' : '<span class="pill">⚪ ' + esc(s || '—') + '</span>'; };
+  var links = function (sym) { var q = encodeURIComponent(sym); return '<span class="links"><a href="/chart-any.html?q=' + q + '" target="_blank" rel="noopener">chart</a><a href="/option-chains.html?q=' + q + '" target="_blank" rel="noopener">chain</a></span>'; };
+  function osText(b) {
+    if (!b || !b.state) return '<span class="mu">—</span>';
+    var arrow = b.dir === 'UP' || b.dir === 'up' || b.dir === 1 ? '▲' : b.dir === 'DOWN' || b.dir === 'down' || b.dir === -1 ? '▼' : '';
+    var cls = arrow === '▲' ? 'up' : arrow === '▼' ? 'dn' : 'mu';
+    return '<span class="' + cls + '">' + esc(b.state) + ' ' + arrow + (typeof b.score === 'number' ? ' · ' + b.score.toFixed(1) : '') + '</span>';
+  }
+
+  function rowsInView() {
+    if (!DATA) return [];
+    var p = $('period').value, fo = $('fnoOnly').checked, s = $('sent').value, c = $('cat').value, q = $('q').value.trim().toLowerCase();
+    var start = DATA.series && DATA.series.start, today = istDay(Date.now());
+    return DATA.rows.filter(function (r) {
+      var d = String(r.d || '').slice(0, 10);
+      if (p === 'series' && start && d < start) return false;
+      if (p === 'today' && d !== today) return false;
+      if (fo && !r.fno) return false;
+      if (s && r.s !== s) return false;
+      if (c && r.c !== c) return false;
+      if (q && (String(r.h) + ' ' + (r.fno || r.sym || '') + ' ' + (r.x || '')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    var rows = rowsInView();
+    var cnt = { p: 0, ng: 0, ne: 0 }; rows.forEach(function (r) { if (r.s === 'positive') cnt.p++; else if (r.s === 'negative') cnt.ng++; else cnt.ne++; });
+    var by = {};
+    rows.forEach(function (r) { var k = r.fno || r.sym; if (!k) return; var o = by[k] || (by[k] = { sym: k, fno: !!r.fno, n: 0, p: 0, ng: 0, ne: 0, d: '', h: '', s: null }); o.n++;
+      if (r.s === 'positive') o.p++; else if (r.s === 'negative') o.ng++; else o.ne++;
+      var key = String(r.d) + String(r.f); if (key > o.d) { o.d = key; o.h = r.h; o.s = r.s; o.dd = r.d; } });
+    var list = Object.keys(by).map(function (k) { var o = by[k]; var b = BOARD[k]; o.os = b && b.state ? ({ RUNNING: 3, STARTING: 2, TIRING: 1 }[b.state] || 0) * 100 + (b.score || 0) : -1; return o; });
+    list.sort(function (a, b) { var x = a[SORT.k], y = b[SORT.k]; return (x > y ? 1 : x < y ? -1 : 0) * SORT.dir || b.n - a.n; });
+
+    $('tiles').innerHTML = [
+      ['News', rows.length], ['Stock', list.length], ['🟢 positive', cnt.p], ['🔴 negative', cnt.ng], ['⚪ neutral', cnt.ne]
+    ].map(function (t) { return '<div class="tile"><b>' + t[1] + '</b><span>' + t[0] + '</span></div>'; }).join('');
+    $('stockCount').textContent = list.length + ' stock';
+    $('stocks').innerHTML = list.length ? list.map(function (o) {
+      return '<tr><td class="sym">' + esc(o.sym) + '</td><td class="n">' + o.n + '</td><td class="n up">' + (o.p || '') + '</td><td class="n dn">' + (o.ng || '') + '</td><td class="n mu">' + (o.ne || '') + '</td><td>' + osText(BOARD[o.sym]) + '</td><td>' + chip(o.s) + ' <span class="mu">' + dmy(o.dd) + '</span> ' + esc(o.h) + '</td><td>' + (o.fno ? links(o.sym) : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="mu">આ filter માં news નથી.</td></tr>';
+    $('newsCount').textContent = rows.length + ' news';
+    var shown = rows.slice(0, 600);
+    $('news').innerHTML = shown.length ? shown.map(function (r) {
+      var stock = r.fno ? '<span class="sym">' + esc(r.fno) + '</span>' : '<span class="mu">' + esc(r.sym || '—') + '</span>';
+      var seen = r.v === 'backfill' ? '<span class="mu">પાછલા</span>' : hm(r.f);
+      return '<tr><td class="n">' + dmy(r.d) + '</td><td class="n">' + seen + '</td><td>' + stock + '</td><td>' + chip(r.s) + '</td><td class="mu">' + esc(r.c || '') + (r.sc ? '<br>' + esc(r.sc) : '') + '</td><td><button class="lnk" data-k="' + esc(r.k) + '">' + esc(r.h) + '</button>' + (OPEN[r.k] && r.x ? '<div class="txt">' + esc(r.x) + '</div>' : '') + '</td></tr>';
+    }).join('') + (rows.length > shown.length ? '<tr><td colspan="6" class="mu">પહેલા 600 બતાવ્યા — filter કે શોધથી ઓછા કરો.</td></tr>' : '') : '<tr><td colspan="6" class="mu">આ filter માં news નથી.</td></tr>';
+  }
+
+  function meta() {
+    var st = DATA.status || {}, se = DATA.series || {};
+    var parts = ['અપડેટ ' + hm(DATA.generatedAt)];
+    if (se.start) parts.push('Series ' + dmy(se.start) + ' → expiry ' + dmy(se.expiry));
+    parts.push(DATA.counts.fnoStocks + ' F&O stock માં news');
+    $('meta').textContent = parts.join(' · ');
+    var note = $('note');
+    if (st.code === 'PLAN_REQUIRED') { note.hidden = false; note.textContent = 'Dhan Pro plan સક્રિય નથી (DH-902) — નવા news આવતા નથી.'; }
+    else if (st.code) { note.hidden = false; note.textContent = 'છેલ્લા poll માં ભૂલ: ' + st.code + (st.message ? ' — ' + st.message : ''); }
+    else note.hidden = true;
+  }
+
+  function load() {
+    fetch('/dhan-news.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      DATA = j;
+      var cats = {}; j.rows.forEach(function (r) { if (r.c) cats[r.c] = 1; });
+      var sel = $('cat'), cur = sel.value;
+      sel.innerHTML = '<option value="">બધી category</option>' + Object.keys(cats).sort().map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+      sel.value = cur; meta(); render();
+    }).catch(function () { $('meta').textContent = 'ડેટા મળ્યો નથી — `node tools/dhan-news.js export` ચલાવો.'; });
+    fetch('/api/continuous/board', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (b) {
+      var m = {}; (b && b.rows || []).forEach(function (x) { if (x && x.symbol) m[x.symbol] = x; }); BOARD = m; if (DATA) render();
+    }).catch(function () {});
+  }
+
+  ['period', 'fnoOnly', 'sent', 'cat'].forEach(function (id) { $(id).addEventListener('change', render); });
+  $('q').addEventListener('input', render);
+  $('stocks').parentNode.querySelector('thead').addEventListener('click', function (e) {
+    var k = e.target.getAttribute('data-k'); if (!k) return;
+    SORT = { k: k, dir: SORT.k === k ? -SORT.dir : (k === 'sym' ? 1 : -1) }; render();
+  });
+  $('news').addEventListener('click', function (e) { var b = e.target.closest('button.lnk'); if (!b) return; var k = b.getAttribute('data-k'); OPEN[k] = !OPEN[k]; render(); });
+  load(); setInterval(load, 60e3);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

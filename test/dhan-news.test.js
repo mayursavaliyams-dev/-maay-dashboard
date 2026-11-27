@@ -61,6 +61,28 @@ test('no token → NO_TOKEN without any call', async () => {
   assert.strictEqual(s.code, 'NO_TOKEN'); assert.strictEqual(called, 0);
 });
 
+test('seriesOf: running series starts the day after the last expiry', () => {
+  assert.deepStrictEqual(N.seriesOf(['2026-11-23', '2026-12-29', '2027-01-25'], '2026-11-27'), { start: '2026-11-24', expiry: '2026-12-29', lastExpiry: '2026-11-23' });
+  assert.deepStrictEqual(N.seriesOf(['2026-12-29'], '2026-11-27'), { start: null, expiry: '2026-12-29' });
+});
+
+test('backfill: one call per stock, dedup, live row wins in export', async () => {
+  const dir = tmp(); const out = path.join(dir, 'snap.json'); const bodies = [];
+  const f = async (url, o) => { const b = JSON.parse(o.body); bodies.push(b); const id = b.stockList[0];
+    return { ok: true, status: 200, text: async () => JSON.stringify({ data: { latestNews: [{ newsObject: { title: 'N' + id, overallSentiment: 'positive' }, publishDate: '2026-11-25', nseScripCode: Number(id) }, { newsObject: { title: 'shared' }, publishDate: '2026-11-26', nseScripCode: 2885 }] } }) }; };
+  process.env.DHAN_NEWS_NO_EXPORT = '1';
+  await N.pollOnce({ now: T, fetchImpl: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ data: { latestNews: [{ newsObject: { title: 'shared' }, publishDate: '2026-11-26', nseScripCode: 2885 }] } }) }), creds, uni, dir });
+  const r = await N.backfill({ fetchImpl: f, creds, uni, dir, gapMs: 0, log: () => {} });
+  delete process.env.DHAN_NEWS_NO_EXPORT;
+  assert.strictEqual(r.calls, 2); assert.ok(bodies.every((b) => b.stockList.length === 1 && b.categories[0] === 'ALL' && b.limit === 50));
+  assert.strictEqual(r.added, 3);                       // N2885, N11536, shared (once)
+  const c = N.exportSnapshot({ dir, outFile: out, now: T });
+  const snap = JSON.parse(fs.readFileSync(out, 'utf8'));
+  assert.strictEqual(c.rows, 3); assert.strictEqual(c.fnoStocks, 2);
+  assert.strictEqual(snap.rows.find((x) => x.h === 'shared').v, 'all');   // live first-seen beats backfill
+  assert.ok(!('raw' in snap.rows[0]));
+});
+
 test('market window: weekdays 08:45-16:00 IST only', () => {
   assert.ok(N.inWindow(T));
   assert.ok(!N.inWindow(Date.parse('2026-11-28T10:00:00+05:30'))); // Saturday
