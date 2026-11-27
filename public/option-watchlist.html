@@ -59,7 +59,7 @@
         return '<h2>'+esc(n)+' · '+L.length+' contracts · વધ્યા '+up+' · '+totalLabel+' <span class="'+(priced.length?(tot>=0?'ok':'bad'):'muted')+'">'+totalValue+'</span>'+(unpriced?' <span class="muted">· '+unpriced+' unpriced</span>':'')+'</h2>'
           +'<div class="tw"><table><thead><tr><th>Stock</th><th>Contract</th><th>Expiry</th><th>બાકી</th><th>Score</th><th>ઉમેર્યો ત્યારે</th><th>અત્યારે</th><th>ફેરફાર</th><th>1 lot P&amp;L</th><th>Bid / Ask</th><th>Spot</th><th>Read</th><th>નોંધ</th><th></th></tr></thead><tbody>'
           +L.map(function(x){
-            return '<tr><td><b><a href="/stock.html?q='+encodeURIComponent(x.symbol)+'">'+esc(x.symbol)+'</a></b></td>'
+            return '<tr><td><b><a data-aglink href="/stock.html?q='+encodeURIComponent(x.symbol)+'">'+esc(x.symbol)+'</a></b></td>'
               +'<td class="l">'+agContract.html({symbol:x.symbol,expiry:x.expiry,type:x.type,strike:x.strike})+'</td><td>'+esc(x.expiry)+(x.expiryMatches===false?' <span class="chip warn">sweep expiry અલગ</span>':'')+'</td><td>'+dte(x.expiry)+'</td>'
               +'<td>'+(x.score==null?'—':'<span class="chip">'+x.score+'</span>')+'</td><td>'+f(x.addedLtp)+'<div class="muted" style="font-size:.66rem">'+esc((x.addedAt||'').replace('T',' ').slice(5,16))+' UTC</div></td>'
               +'<td><b>'+f(x.ltp)+'</b></td><td class="'+(x.chgPct>0?'ok':x.chgPct<0?'bad':'')+'">'+(x.chgPct==null?'—':(x.chgPct>0?'+':'')+x.chgPct+'%')+'</td>'
