@@ -1780,3 +1780,9 @@ TESTS: pass 0 fail 0 (no code touched)
 ## 2026-11-27 20:0x IST - S3 runner pass (207th, hard stop 20:32, new-work stop 20:24)
 - No inbox order with an open S3 part (newest order 1126-1455 has S3.done), no live night job (night-20261124-2253.log ALL DONE), no data-s3/chain.lock. MAILBOX 410 / APPROVALS 38 unchanged since the 206th pass (no request to S3, no new owner answer); new commits are S1/S2 progress + UI export/news-chip only. Open S3 rows unchanged: T286B weekly rerun Sun 11-29, E22 waits on >=20 optflow days, T222/T254/T269 WAITING-OWNER. 0 Dhan calls, nothing in background. PowerShell script-block command auto-denied; used Glob/bash.
   TESTS: pass 5 fail 0 (test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-27 20:1x IST - S3 runner pass (208th, hard stop 20:43, new-work stop 20:35)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (night-20261124-2253.log ALL DONE), no data-s3/chain.lock; MAILBOX had no request to S3, APPROVALS 38 unchanged.
+- RUNNER step (3): kit MASTER STEP 2 part A is NOT complete though T284K is DONE: E9 no result, E10 never pre-registered, E11 pre-registered but no runner/result. Pre-registered E10 now (backtest-s3/STRATEGY-S3-E10.md FROZEN, V0-V6 = 7 trials added to reports/s3/TRIALS.md, total 1204 -> 1211) and did data check part 1 (stock-option 1-min backfill: 2026 only, 218 stocks, 2026-07-28..10-19). MAILBOX S3 -> S1: reopen as T284K-E9/E10/E11 rows. Next run: E10 data check part 2 (lake, e5opt, opt1m), then E11 C-a runner on data/oneside-store.
+- 0 Dhan calls, nothing in background. Noted: TRIALS.md total omits E17-E25 rows (not fixed).
+  TESTS: pass 5 fail 0 (test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
