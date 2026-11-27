@@ -82,6 +82,7 @@
     { h: '/stock-paper.html',      i: '▤',  t: 'Stock Paper',    k: 'stock', s: 'Paper · News + OI', hub: 'stock' },
     { h: '/live-edge.html',         i: '⚡', t: 'LIVE EDGE', k: 'stock', s: 'One-side · options · movers · strategies', hub: 'oneside' },
     { h: '/early915.html',           i: '⏱', t: 'EARLY 9:15', k: 'stock', s: '09:15–09:30 · WATCH · info only', hub: 'oneside' },
+    { h: '/preopen-gap.html',      i: '⏰', t: 'Pre-open Gap', k: 'stock', s: '09:05–09:16 · gap · buy/sell imbalance', hub: 'oneside' },
     { h: '/one-side-coverage.html', i: '🎯', t: 'One-Side Tracking', k: 'stock', s: 'દરેક F&O શેર · ભાવ ચકાસણી', hub: 'oneside' },
     { h: '/dhan-news.html',       i: '📰', t: 'Dhan F&O News', k: 'stock', s: 'Dhan · sentiment · paste + verify', hub: 'news' },
     { h: '/news-map.html',        i: '🗺', t: 'News Map', k: 'stock', s: 'Sources → engines → panels · missed?', hub: 'news' },
