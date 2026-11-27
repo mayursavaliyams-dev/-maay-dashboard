@@ -101,7 +101,7 @@
     switch (k) {
       case 'score': return r.score == null ? '<td>—</td>' : `<td title="${esc(r.why)}"><span class="sc ${scCls(r.score)}">${r.score}</span></td>`;
       case 'dir': return `<td class="${r.dir==='+'?'up':r.dir==='−'?'dn':'warn'}" style="font-weight:900">${esc(r.dir||'—')}</td>`;
-      case 'symbol': return `<td class="l"><span class="sym">${esc(r.symbol)}</span><span class="exch">NSE</span>${r.ban?'<span class="chip ban">BAN</span>':''}${r.status!=='OK'?`<span class="chip" style="color:var(--amber)">${esc(r.status)}</span>`:''}</td>`;
+      case 'symbol': return `<td class="l"><span class="sym">${esc(r.symbol)}</span>${window.agNews && typeof window.agNews.chip === 'function' ? (window.agNews.chip(r.symbol) || '') : ''}<span class="exch">NSE</span>${r.ban?'<span class="chip ban">BAN</span>':''}${r.status!=='OK'?`<span class="chip" style="color:var(--amber)">${esc(r.status)}</span>`:''}</td>`;
       case 'ltp': return `<td class="${cls(r.chg)}">${f2(r.ltp)} ${r.chg>0?'▲':r.chg<0?'▼':''}</td>`;
       case 'chg': return `<td class="${cls(r.chg)}">${sgn(r.chg, f2(r.chg))}</td>`;
       case 'chgPct': return `<td class="${cls(r.chgPct)}">${sgn(r.chgPct, f2(r.chgPct)+'%')}</td>`;
@@ -165,6 +165,7 @@
       $('notes').innerHTML = j.notes.map(esc).join('<br>') + (j.notRead.length ? `<br><span class="warn">હજુ read નથી: ${esc(j.notRead.join(', '))}</span>` : '');
       $('upd').textContent = new Date().toLocaleTimeString('en-IN');
       render();
+      if (!window.__agNewsRerender) { window.__agNewsRerender = true; setTimeout(render, 2500); } /* T304: once, after news-chip.js has its data */
     } catch (e) { $('tb').innerHTML = `<tr><td class="l warn" colspan="30">load failed: ${esc(e.message)}</td></tr>`; }
   }
   async function loadWl(){
