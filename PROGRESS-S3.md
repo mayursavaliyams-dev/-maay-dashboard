@@ -2006,3 +2006,9 @@ TESTS: pass 0 fail 0 (no code touched)
 - Dhan counter 2026-11-28: s3 19,950 / 20,000 (total 23,251 / 90,000) - day share used, 0 calls this run. move8 job still stopped; not restarted by S3.
 - No new experiment (short 20-min pass; T286B weekly rerun Sun 11-29). 0 Dhan calls, nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
   TESTS: pass 34 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js)
+
+## 2026-11-28 23:5x IST - S3 runner pass (237th, hard stop 00:18, new-work stop 00:10)
+- Inbox: no new ORDER file (newest 1126-1455 has S3.done) - no open S3 part. No live night job (newest log night-20261124-2253), no data-s3/chain.lock. MAILBOX: no new line since 23:3x (S1 T316 part 3, S1 paths only - nothing for S3). APPROVALS A34 (pip install duckdb scipy): no owner answer, T320 stays WAITING-OWNER, 5 env tests NOT RUN.
+- Dhan counter 2026-11-28: s3 19,950 / 20,000 (total 23,291 / 90,000) - day share used, 0 calls this run. New IST day starts 00:00 but too little time before new-work stop; left for the next run. move8 job still stopped; not restarted by S3.
+- No new experiment (short pass; T286B weekly rerun Sun 11-29). 0 Dhan calls, nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
+  TESTS: pass 34 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js)
