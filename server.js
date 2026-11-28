@@ -199,6 +199,7 @@ try { require('./contract-name.mount').installJsonHook(app); } catch (e) { conso
 try { const _ls = require('./last-session.js'); _ls.installHook(app); _ls.mount(app); } catch (e) { console.error('[last-session] not mounted:', e.message); }
 // Owner 28-11-2026: Dhan Data page — GET /api/dhan-data/lanes (dhan-rate lane stats, read only, 0 Dhan).
 try { require('./dhan-data-map.js').mount(app); } catch (e) { console.error('[dhan-data-map] not mounted:', e.message); }
+try { require('./process-memory.js').mount(app); console.log('[process-memory] mounted — GET /api/process/memory, 15-min heap log data/logs/server-heap-YYYYMM.log'); } catch (e) { console.error('[process-memory] not mounted:', e.message); }
 
 // ── AUTH (opt-in · no-op unless AUTH_ENABLED=true) ───────────────────────────
 const auth = require('./auth');
@@ -10497,7 +10498,7 @@ app.post('/api/stock-agents/run', express.json(), async (req, res) => {
   try {
     const mod = require('yahoo-finance2');
     const YF = mod.default || mod;
-    const yf = (typeof YF === 'function') ? new YF() : YF;
+    const yf = (typeof YF === 'function') ? new YF({ suppressNotices: ['yahooSurvey', 'ripHistorical'] }) : YF;
     try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (e) { _noteCatch('yahoo-suppress', e); }
     /* Required here rather than relying on the const declared ~1,100 lines below.
        It only ever runs at request time so the ordering is fine today, but a
@@ -11890,7 +11891,7 @@ app.get('/api/agents/stock', async (req, res) => {
     if (!q) return res.status(400).json({ ok: false, error: 'pass ?q=<stock name or symbol>' });
     const mod = require('yahoo-finance2');
     const YF = mod.default || mod;
-    const yf = (typeof YF === 'function') ? new YF() : YF;
+    const yf = (typeof YF === 'function') ? new YF({ suppressNotices: ['yahooSurvey', 'ripHistorical'] }) : YF;
     try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (e) { _noteCatch('yahoo-suppress', e); }
     // ?deep=1 adds the broker-page panels: company profile, next earnings and
     // ex-dividend dates, the analyst rating distribution, shareholding, insider

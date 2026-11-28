@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* ui-scroll-jump — ▲ Top / ▼ Bottom buttons (public/js/scroll-jump.js, loaded by rail.js on every app page).
    Runs the script in a tiny fake DOM: page height, scroll position and the phone bottom bar are set by the test. */
 const assert = require('assert');

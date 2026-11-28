@@ -53,6 +53,7 @@ async function boardWith(row) {
     if (name==='./big-move-facts') return require(path.join(root,'big-move-facts.js'));
     if (name==='./move-watch.js') return {build:async()=>({session:'2026-11-06',rows:[{sym:'TEST',...row}]})};
     if (name==='./contract-name.js') return {foStocks:()=>[{symbol:'TEST'}],expiriesOf:()=>[],resolveContract:()=>null};
+    if (name==='./safe-write') return {readJsonSync:(f)=>JSON.parse(fakeFs.readFileSync(f,'utf8'))}; // data-explorer-mount reads reports via safe-write since 430d30496 (harness follows, 2026-11-29)
     throw Error(`Unexpected dependency ${name}`);
   };
   const context={module,exports:module.exports,require:req,__dirname:root,console};

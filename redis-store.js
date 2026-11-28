@@ -25,7 +25,12 @@ function connect() {
         resolve(true);
       });
       client.on('error', e => {
-        if (!ready) { console.warn('[redis] connect failed:', e.message); resolve(false); }
+        // redis@3 retries for ever; log the first failure, then at most once per 30 min (2026-11-29 log-spam fix)
+        if (!ready) {
+          const now = Date.now();
+          if (!connect._lastWarn || now - connect._lastWarn > 30 * 60 * 1000) { connect._lastWarn = now; console.warn('[redis] connect failed:', e.message, '(retrying quietly; next note in 30 min)'); }
+          resolve(false);
+        }
       });
       client.on('end', () => { ready = false; });
     } catch(e) {

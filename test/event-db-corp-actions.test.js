@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* event-db/corp-actions.js — NSE cases ported from tej-bazaar tests/test_actions_parse.py + test_actions_factors.py (MIT).
    BSE-only and polars cases are not ported. 0 network. */
 const test = require('node:test');

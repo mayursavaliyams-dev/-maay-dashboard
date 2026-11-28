@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* tools/alert-capture.js — offline, no network. */
 const test = require('node:test');
 const assert = require('node:assert');

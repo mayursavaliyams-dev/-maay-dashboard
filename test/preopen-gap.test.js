@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 const test = require('node:test');
 const assert = require('node:assert');
 const P = require('../tools/preopen-gap');

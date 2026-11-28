@@ -35,7 +35,8 @@ function runtimeFiles() {
       if (hit && !/^(tools|scripts|test|deprecated|vendor)\//.test(hit)) stack.push(hit);
     }
   }
-  _cache = [...tracked].filter((f) => seen.has(f) || /^public\/js\//.test(f)).sort();
+  // a tracked file that is missing on disk cannot run (the 11-26 Ami/slow-trend removal, archived under archive/) - 2026-11-29
+  _cache = [...tracked].filter((f) => (seen.has(f) || /^public\/js\//.test(f)) && isFile(f)).sort();
   return _cache;
 }
 

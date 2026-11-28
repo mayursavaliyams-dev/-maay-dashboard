@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* tools/one-side-coverage.js — offline: fake bot, temp folders, no network, no broker. */
 const test = require('node:test');
 const assert = require('node:assert');

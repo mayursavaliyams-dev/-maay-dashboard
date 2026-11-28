@@ -53,7 +53,7 @@ class EventEngine {
     try {
       const mod = require('yahoo-finance2');
       const YF = mod.default || mod;
-      const yf = (typeof YF === 'function') ? new YF() : YF;
+      const yf = (typeof YF === 'function') ? new YF({ suppressNotices: ['yahooSurvey', 'ripHistorical'] }) : YF;
       try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey', 'ripHistorical']); } catch (_) {}
       const period1 = new Date(Date.now() - days * 86400000);
       const r = await yf.chart(process.env.VIX_SYMBOL || '^INDIAVIX', { period1, interval: '1d' });
@@ -69,7 +69,7 @@ class EventEngine {
     try {
       const mod = require('yahoo-finance2');
       const YF = mod.default || mod;
-      const yf = (typeof YF === 'function') ? new YF() : YF;   // newer versions require instantiation
+      const yf = (typeof YF === 'function') ? new YF({ suppressNotices: ['yahooSurvey', 'ripHistorical'] }) : YF;   // newer versions require instantiation
       try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (_) {}
       const sym = process.env.VIX_SYMBOL || '^INDIAVIX';
       const q = await yf.quote(sym);

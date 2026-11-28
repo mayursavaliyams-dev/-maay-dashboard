@@ -91,6 +91,12 @@ function Start-IfMissing {
     # ShowWindow 0 = hidden. Pass the existing OpenAI key in memory only to the
     # server child: WMI does not inherit this shell's process environment.
     $line = 'cmd.exe /c set "PATH={2};%PATH%" && {0} >> "{1}" 2>&1' -f $Command, $logPath, $NodeDir
+    # MEASURED 2026-11-29: the server ran with V8's default ~4 GB heap (heap_size_limit 4192 MB), not the
+    # 8 GB set below as $env:NODE_OPTIONS - WMI does not pass this shell's environment unless the OpenAI
+    # branch builds EnvironmentVariables. So NODE_OPTIONS is put on the server's own cmd line, like PATH.
+    if ($Match -eq 'server.js' -and -not [string]::IsNullOrWhiteSpace($env:NODE_OPTIONS)) {
+        $line = 'cmd.exe /c set "PATH={2};%PATH%" && set "NODE_OPTIONS={3}" && {0} >> "{1}" 2>&1' -f $Command, $logPath, $NodeDir, $env:NODE_OPTIONS
+    }
     $how = 'detached'
     try {
         $startupProperties = @{ ShowWindow = [uint16]0 }

@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /**
  * test/event-db-import.test.js — event-db/import-stores.js on a scratch database and scratch store folders.
  * No network, never the real database, never the real stores.

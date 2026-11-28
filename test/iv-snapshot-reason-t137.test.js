@@ -57,7 +57,7 @@ try {
   // the 4-call IV line now runs first, so a killed long forward fetch cannot skip it (the forward job keeps its own order)
   ok(bat.indexOf(line) < bat.indexOf('opening-drive-forward.js --fetch'), 'bat line runs BEFORE the long forward fetch');
   ok(bat.indexOf('dhan-contracts') < bat.indexOf('opening-drive-forward.js --fetch'), 'contract master refresh still runs before the forward fetch');
-  const tool = fs.readFileSync(path.join(__dirname, '..', 'tools', 'iv-backfill-dhan.js'), 'utf8');
+  const tool = fs.readFileSync(path.join(__dirname, '..', 'tools', 'iv-backfill-dhan.js'), 'utf8').replace(/\r\n/g, '\n'); // CRLF-safe (core.autocrlf=true), 2026-11-29
   ok(/if \(marketWindow\(\)\) \{[^}]*NOT calling/.test(tool) && tool.indexOf('if (marketWindow())') < tool.indexOf('new DhanHistory();\n  h.noUpstoxFallback'), 'tool refuses 08:55-15:35 before any Dhan client exists');
 } finally {
   fs.rmSync(TMP, { recursive: true, force: true });

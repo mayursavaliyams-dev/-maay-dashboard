@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* tools/indirect-news.js make() — offline. */
 const test = require('node:test');
 const assert = require('node:assert');

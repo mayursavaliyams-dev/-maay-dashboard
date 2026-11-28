@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* tools/dhan-news.js — offline: fake fetch, temp folder, no network, no token. */
 const test = require('node:test');
 const assert = require('node:assert');

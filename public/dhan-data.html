@@ -88,8 +88,8 @@ a:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
   function load() {
     Promise.all([get('/api/api-calls/today'), get('/api/subscriptions/status'), get('/api/feed/index-chains'), get('/api/dhan-data/lanes'),
       get('/api/broker/token-status'), get('/api/stock-options/table'), get('/dhan-news.json'), get('/market-movers.json'),
-      get('/preopen-gap.json'), get('/api/dhan-pool/status')]).then(function (a) {
-      var C = a[0], W = a[1], IC = a[2], L = a[3], T = a[4], SO = a[5], DN = a[6], MM = a[7], PG = a[8], DP = a[9];
+      get('/preopen-gap.json'), get('/api/dhan-pool/status'), get('/api/contract-name/status')]).then(function (a) {
+      var C = a[0], W = a[1], IC = a[2], L = a[3], T = a[4], SO = a[5], DN = a[6], MM = a[7], PG = a[8], DP = a[9], CN = a[10];
       var open = mkt(), todo = [];
 
       /* ── live state per source ── */
@@ -108,8 +108,11 @@ a:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
       var dnSt = DN && DN.status ? (DN.status.ok ? fresh(DN.status.at, 5, 60, true) : 'bad') : 'bad';
       var mmSt = MM ? fresh(MM.generatedAt, 5, 30, true) : 'bad';
       var pgSt = PG ? (open ? 'ok' : 'off') : 'warn';
-      var cat = DP && DP.catalog || {}, catAge = ageMin(cat.fetchedAt);
+      /* the master the bot actually uses is data/dhan/api-scrip-master-detailed.csv (contract-name);
+         the dhan-pool catalog is a separate, dormant copy - shown only as a note (fixed 2026-11-29) */
+      var cnm = CN && CN.master || {}, cat = { fetchedAt: cnm.builtAt || null }, catAge = ageMin(cat.fetchedAt);
       var catSt = !cat.fetchedAt ? 'warn' : catAge > 3 * 1440 ? 'warn' : 'ok';
+      var poolCat = DP && DP.catalog || {}, poolCatAge = ageMin(poolCat.fetchedAt);
       var total = C ? C.total : null, limit = C ? C.limit : null;
       var bySrc = C && C.bySource ? Object.keys(C.bySource).map(function (k) { return k + ' ' + num(C.bySource[k]); }).join(' · ') : '—';
 
@@ -161,7 +164,8 @@ a:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
       if (T && T.legacyEnvSet) todo.push('🟡 .env માં જૂનો DHAN_ACCESS_TOKEN હજી છે (વપરાતો નથી, token file વપરાય છે). તમે .env માંથી એ લીટી કાઢી નાખો — હું .env ખોલતો નથી.');
       if (!L) todo.push('🟡 Lane ના આંકડા (/api/dhan-data/lanes) હજી load નથી — bot restart પછી દેખાશે.');
       if (lc && lc.byCaller && lc.byCaller.some(function (b) { return b.who === 'unknown'; })) todo.push('🟡 Chain lane માં "unknown" caller — કોણ chain માંગે છે તે નામ વગર છે; caller નું નામ ઉમેરવું જોઈએ.');
-      if (catSt === 'warn') todo.push('🟡 Dhan scrip master catalog ' + Math.round((catAge || 0) / 1440) + ' દિવસ જૂનું — રોજ તાજું કરવું (નવા lot / expiry / listing ચૂકાય નહીં).');
+      if (catSt === 'warn') todo.push(cat.fetchedAt ? '🟡 Dhan scrip master (' + esc(cnm.file || 'csv') + ') ' + Math.round((catAge || 0) / 1440) + ' દિવસ જૂનું — રોજ તાજું કરવું (નવા lot / expiry / listing ચૂકાય નહીં).' : '🟡 Dhan scrip master નો સમય મળ્યો નથી (/api/contract-name/status).');
+      if (poolCat.fetchedAt && poolCatAge > 7 * 1440) todo.push('ℹ️ dhan-pool નું અલગ catalog ' + Math.round(poolCatAge / 1440) + ' દિવસ જૂનું — pool હજી બંધ (PASSIVE) છે, એટલે live data પર અસર નથી.');
       if (C && limit && total > limit * 0.75) todo.push('🟡 આજે Dhan calls ' + num(total) + ' / ' + num(limit) + ' — મર્યાદાની નજીક.');
       if (open && swSt !== 'ok') todo.push('🔴 Stock chain sweep તાજો નથી (છેલ્લો ' + hm(swDone) + ').');
       if (open && chainSt !== 'ok') todo.push('🔴 Index chain 10 મિનિટથી જૂની: ' + idxAges.join(', '));

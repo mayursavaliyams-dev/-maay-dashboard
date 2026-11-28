@@ -14,7 +14,7 @@
 */
 const fs = require('fs');
 const path = require('path');
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = path.join(__dirname, '..'); // was the old-PC path C:/Users/Admin/Downloads (fixed 2026-11-29)
 const OI_DIR = path.join(ROOT, 'data/ema-scanner/iv-history');
 const OUT_DIR = path.join(ROOT, 'data/daily-oi-archive');
 

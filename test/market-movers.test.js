@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* tools/market-movers.js — offline: fake fetch, temp dir. */
 const test = require('node:test');
 const assert = require('node:assert');

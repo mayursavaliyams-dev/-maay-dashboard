@@ -126,7 +126,7 @@ for (const f of ['bt-strategies.js', 'bt-strangle-costs.js']) {
    the next reader deletes as noise. */
 console.log('\n  the banners are arguments, not labels:');
 for (const f of [...marked].sort()) {
-  const raw = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const raw = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n'); // CRLF-safe (core.autocrlf=true), 2026-11-29
   const banner = raw.slice(0, raw.indexOf('====\n', raw.indexOf('VOID — LOOK-AHEAD')) + 5);
   ok(banner.length > 600,
     `${f}: the banner explains the defect at length (${banner.length} chars), rather than just naming it`);

@@ -163,7 +163,11 @@ for (const [mod, { suite, kind }] of Object.entries(GOVERNED)) {
      orb-live-loop, orb-source, no-repaint) declared nothing. Each now declares what it
      actually contains, which leaves the 35 genuine pre-rule suites — so the ceiling
      follows the count down rather than sitting one above it. */
-  const UNMARKED_SUITES = 35;
+  /* 35 -> 25 on 2026-11-29 (Claude full-bot audit): the count had risen to 37; twelve
+     Claude-owned offline suites (dhan-news, market-movers, preopen-gap, alert-capture,
+     one-side-*, indirect-news, ui-scroll-jump, ui-table-standard, event-db-import/-corp-actions/-participant-oi)
+     now declare unit + regression, so the ceiling follows the count down again. */
+  const UNMARKED_SUITES = 25;
   const unmarked = suites.length - withMarkers.length;
   ok(unmarked <= UNMARKED_SUITES,
     `${unmarked} suites predate the Testing Rule and declare no categories. ` +

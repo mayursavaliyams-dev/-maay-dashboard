@@ -349,7 +349,7 @@ const shift = (ch, days) => ({ ...ch, at: ch.at + days * DAYMS });          // t
   ok(['wfOn', 'wfProf', 'wfZones', 'wfWalls', 'wfMarks', 'wfFlow', 'wfSRon'].every((id) => ca.includes(`id="${id}"`)) && /data-v="total"[^>]*>Total</.test(ca) && />Change today</.test(ca) && />Change 15m</.test(ca) && /WRITING FLOW/.test(ca), 'a toggle for each overlay; Total | Change today | Change 15m; the WRITING FLOW pane');
   ok(/p\.get\('tf'\)/.test(ca) && /p\.get\('at'\)/.test(ca) && /__agChartFocus/.test(ca) && /setMarkers/.test(ca), 'the ?tf= / ?at= deep link of the alerts still works (marker + scroll kept)');
   const wb = fs.readFileSync(path.join(PUB, 'writing-board.html'), 'utf8'), rail = fs.readFileSync(path.join(PUB, 'js', 'rail.js'), 'utf8');
-  ok(/h: '\/writing-board\.html'/.test(rail) && (wb.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1 && /js\/fit\.js/.test(wb) && /js\/rail\.js/.test(wb) && wb.indexOf('/js/links.js') < wb.indexOf('<script>\n'), 'writing-board.html: in the rail, one data-fit region, fit.js, rail.js, links.js before the first inline script');
+  ok(/h: '\/writing-board\.html'/.test(rail) && (wb.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1 && /js\/fit\.js/.test(wb) && /js\/rail\.js/.test(wb) && wb.indexOf('/js/links.js') < wb.search(/<script>\r?\n/) /* CRLF-safe: core.autocrlf=true on this PC (2026-11-29) */,'writing-board.html: in the rail, one data-fit region, fit.js, rail.js, links.js before the first inline script');
   ok(/@media \(min-width:1900px\)/.test(wb) && /\/api\/writing-flow\/board/.test(wb) && /estimated from OI \+ premium/.test(wb), 'it lifts its width cap on a wide display, reads the board API, carries the label');
 
   fs.rmSync(tmp, { recursive: true, force: true });

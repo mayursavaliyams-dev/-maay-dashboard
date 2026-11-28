@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* tools/one-side-backtest.js — pure helpers only (no network, no project data). */
 const test = require('node:test');
 const assert = require('node:assert');

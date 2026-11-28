@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* ui-table-standard — guards from the 28-11 table work (docs/UI-TABLE-STANDARD-2026-11-28.md).
    1. No HTML attribute written with typographic quotes (=”…”): on 24-11 all-stock-news.html got id=”rows”, the
       script could not find its table and the page stayed on "Loading…" for four days.

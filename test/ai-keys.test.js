@@ -64,6 +64,7 @@ ok(audit.includes('giz-…-000'), 'audit carries the MASKED gemini key');
 ok(!audit.includes('sk-ant-test-abc123'), 'audit NEVER contains the plaintext anthropic key');
 ok(!audit.includes('giz-gemini-key-000'), 'audit NEVER contains the plaintext gemini key');
 
+(async () => {   // opening of the async block closed at section 8 (restored 2026-11-29: it had been lost, the suite did not parse)
 /* ── 5. wrong KEK (fresh process) → safe, no crash, no leak ─���──────────── */
 fs.writeFileSync(secretFile, '00'.repeat(32) + '\n');
 const MX = AK({ dir: tmp, now: NOW, testProvider: NO_NET });
@@ -189,6 +190,5 @@ function pureParts() {
   eq(AK.PROVIDERS.includes('gemini'), true, 'gemini is a known provider');
 }
 
-}).then(() => { httpParts(); pureParts(); }).catch((e) => { console.error(e); process.exit(1); });
-
-console.log(`PASS ai-keys (${n} checks)`);
+httpParts(); pureParts();   // called inside the block that declares them (2026-11-29 fix)
+}).then(() => { console.log(`PASS ai-keys (${n} checks)`); }).catch((e) => { console.error(e); process.exit(1); });

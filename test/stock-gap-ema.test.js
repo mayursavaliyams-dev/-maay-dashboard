@@ -3,7 +3,7 @@
 const assert=require('assert'), path=require('path');
 const {study,firstComparison,referenceReason}=require('../tools/stock-gap-ema');
 const {SOURCE}=require('../tools/stock-gap-reference');
-const root=process.env.STOCK_GAP_TEST_ROOT || 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const root=process.env.STOCK_GAP_TEST_ROOT || path.join(__dirname, '..'); // was the old-PC path C:/Users/Admin/Downloads (fixed 2026-11-29)
 const calendar=require(path.join(root,'market-calendar')).create({coverage:[{year:2026,complete:true,segments:['NSE_CASH','NSE_FNO']}],regular:{NSE_CASH:{open:'09:15',close:'15:15',verified:true,source:'SYNTHETIC_TEST'}}});
 const weekly=require(path.join(root,'tools/stock-weekly-replay'));
 const MIN=60000, day='2026-11-02', open=Date.parse(day+'T09:15:00+05:30');
@@ -20,7 +20,7 @@ function fixture(sign=1){
   }
  }
  return {projectRoot:root,calendar,config,days:[day],symbols:{AAA:{rows,provenance:{vendor:'dhan',kind:'OFFICIAL_1M'},eligibilityByDay:{[day]:{asOf:day+'T08:30:00+05:30',eligible:true,banned:false}}}},
-  references:{[day]:{AAA:{day,referenceDay:day,previousDay:'2026-10-30',previousDayBasis:'INFERRED_NSE_PREVCLOSE_AND_CALENDAR',prevClose:100,availableAt:day+'T08:45:00+05:30',source:'https://www.nseindia.com/api/market-data-pre-open?key=FO'}}},baselineSignals:[],baselineOutcomes:[]};
+  references:{[day]:{AAA:{day,referenceDay:day,previousDay:'2026-10-30',previousDayBasis:'INFERRED_NSE_PREVCLOSE_AND_CALENDAR',prevClose:100,availableAt:day+'T08:45:00+05:30',source:SOURCE /* NSE live host moved to nseindia.in (docs/DR-SESSION-RECORD-2026-11-16.md); fixture follows the loader, 2026-11-29 */}}},baselineSignals:[],baselineOutcomes:[]};
 }
 function makeBaseline(input,t,direction='UP',id='base'){
  const b={signalId:id,symbol:'AAA',day,kind:'SUPERTREND_EMA',direction,decisionMs:t,decisionAt:new Date(t).toISOString()};

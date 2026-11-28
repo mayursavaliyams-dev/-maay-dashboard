@@ -42,7 +42,9 @@ try {
 const tracked = new Set(trackedList.split('\n').filter(Boolean));
 const SKIP = /^(node_modules|deprecated|backups|stock|antigravity-py)\//;
 
-const sources = [...tracked].filter((f) => f.endsWith('.js') && !SKIP.test(f));
+// a tracked file missing on disk (the 11-26 Ami/slow-trend removal, archived under archive/) is not scanned
+// as a source; a require() that still NAMES one is caught below as resolving to nothing - 2026-11-29
+const sources = [...tracked].filter((f) => f.endsWith('.js') && !SKIP.test(f) && fs.existsSync(path.join(ROOT, f)));
 ok(sources.length > 20, `scanning ${sources.length} tracked .js files`);
 
 /* ── comment stripping, done right (2026-10-28) ───────────────────────────────

@@ -83,8 +83,7 @@
       "fileMissingIsNormal": {
         "why": "a per-day archive file that does not exist yet. ENOENT is the expected state on the first run of any day.",
         "keys": [
-          "dd965432d97f#0",
-          "cd309641a5d7#0"
+          "dd965432d97f#0"
         ]
       },
       "numericDerivation": {
@@ -92,8 +91,7 @@
         "keys": [
           "bd674fce85be#0",
           "0c3ae623948d#0",
-          "825502b87a4d#0",
-          "825502b87a4d#1"
+          "825502b87a4d#0"
         ]
       },
       "bestEffortCacheWrite": {
@@ -108,6 +106,14 @@
         "why": "the EMA scanner's registryLot(): an instrument the registry does not know returns null, and the scanner treats null as \"lot unknown\" beside the NSE lot — never as a lot of 0. Placed 2026-10-10 (PROGRESS-S1).",
         "keys": [
           "e22d85a10ab3#0"
+        ]
+      },
+      "optionalDiagnosticRead": {
+        "why": "reads an optional file only to decorate an answer (health-build stamp, stock-universe display names, the backfill status mirror); a missing or unreadable file leaves that field null/empty and nothing else depends on it. Placed 2026-11-29 (Claude full-bot audit).",
+        "keys": [
+          "73b9c15c5323#0",
+          "2ee2358a0a03#0",
+          "b41db0e40f79#0"
         ]
       }
     },
@@ -556,6 +562,18 @@
       "was": "LOGGED/persistedStateSilentlyReverts",
       "retiredOn": "2026-10-30",
       "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was LOGGED/persistedStateSilentlyReverts)"
+    },
+    {
+      "key": "cd309641a5d7#0",
+      "was": "EXPECTED-OPTIONAL/fileMissingIsNormal",
+      "retiredOn": "2026-11-29",
+      "reason": "DRIFT: the catch it described changed or moved out of server.js (T316 repo repair / later edits); no silent catch has this fingerprint any more. Found by the Claude full-bot audit 2026-11-29."
+    },
+    {
+      "key": "825502b87a4d#1",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-11-29",
+      "reason": "DRIFT: the catch it described changed or moved out of server.js (T316 repo repair / later edits); no silent catch has this fingerprint any more. Found by the Claude full-bot audit 2026-11-29."
     }
   ],
   "_retiredReadme": "Keys that no longer match a silent catch. Never deleted: each says what happened to the catch it described (FIXED = now logs; DRIFT = code changed). scripts/catch-triage.js reads only `categories`."

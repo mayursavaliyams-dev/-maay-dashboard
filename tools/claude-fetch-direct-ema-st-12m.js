@@ -4,7 +4,7 @@ require(ROOT+'/node_modules/dotenv').config({path:ROOT+'/.env'});
 const fs=require('fs'),zlib=require('zlib');
 const D=require(ROOT+'/dhan-history.js'); const h=new D({});   // used ONLY for symbol->securityId (local file)
 const BASE=(process.env.DHAN_BASE_URL||'https://api.dhan.co').replace(/\/$/,'');
-const HDR={'Content-Type':'application/json','access-token':process.env.DHAN_ACCESS_TOKEN,'client-id':process.env.DHAN_CLIENT_ID};
+const HDR={'Content-Type':'application/json','access-token':null /* filled from dhan-auth.ensureValid() below; the legacy env token is never read */,'client-id':process.env.DHAN_CLIENT_ID};
 const OUT=ROOT+'/bt-data/ema-st-12m';
 const SYMS=["RELIANCE","HDFCBANK","ICICIBANK","SBIN","INFY","TCS","AXISBANK","BAJFINANCE","LT","KOTAKBANK","BHARTIARTL","ITC","HINDUNILVR","MARUTI","SUNPHARMA","WIPRO","NTPC","POWERGRID","TATASTEEL","TATACONSUM"];
 const FROM='2025-11-14',TO='2026-11-13',T0=Date.now(),BUDGET=150e3;
