@@ -1964,3 +1964,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - No new experiment started (short pass; T286B weekly rerun Sun 11-29; E9 still has no option history).
 - 0 Dhan calls by this run, nothing in background.
   TESTS: pass 34 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js)
+
+## 2026-11-28 20:5x IST - S3 runner pass (231st, hard stop 21:18, new-work stop 21:10)
+- Inbox: unmarked ORDER files are the old 11-24/11-25 ones already handled in earlier passes (newest 1126-1455 has S3.done) - no open S3 part. No live night job, no data-s3/chain.lock. MAILBOX (last write 20:41, S2 perf-budget note, not S3) / APPROVALS (11-27 21:50): nothing new open for S3.
+- move8 negative-controls Dhan job (from another session): node part still stopped since 18:53 (S3 day cap); counter 2026-11-28 s3 19,950 / 20,000 (total 23,139 / 90,000); data-s3/move8/dhan/ 205 dirs; bash wrapper PIDs 13924/21792 still alive. Not touched, no second job started; resumes from its checkpoint after the IST day change.
+- No new experiment started (short pass; T286B weekly rerun Sun 11-29; E9 still has no option history).
+- 0 Dhan calls by this run, nothing in background. Commit = PROGRESS-S3.md path only (shared index still has other sessions' staged rows, not touched).
+  TESTS: pass 34 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js)
