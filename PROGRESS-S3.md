@@ -1863,3 +1863,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - Next run: V0 learn 2026-03-13..06-30, V1 learn window, then aggregate per sections 6/13/14 (costs + random baseline, OOS once).
 - 0 Dhan calls (Saturday daytime, outside window anyway), nothing in background.
   TESTS: pass 26 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 13:2x IST - S3 runner pass (217th, hard stop 13:48, new-work stop 13:40)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job, no chain.lock. PowerShell $()/script-block commands auto-denied; used Glob/bash.
+- T284K-E10 outcomes (same code as 1161f4bc6, no edit, OUT mode from checkpoint): V0 learn 2026-03-13..06-30 DONE and V1 learn 2025-11-03..2026-06-30 DONE. All 261 days now have out-v0 and out-v1 files (learn + OOS). NO aggregate read yet (precision / PF / random baseline not computed).
+- Next run: aggregate per sections 6/13/14 (costs + random baseline; read learn first, OOS once).
+- 0 Dhan calls (Saturday daytime, outside window), nothing in background.
+  TESTS: pass 26 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
