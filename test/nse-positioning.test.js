@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* tools/nse-positioning.js parsers — offline, real file shapes from NSE (27-11-2026). */
 const test = require('node:test');
 const assert = require('node:assert');

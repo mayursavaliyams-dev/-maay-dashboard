@@ -76,7 +76,7 @@ ul{margin:4px 0;padding-left:18px}li{margin:3px 0}
     return card('💹 ભાવ <span class="mu">(છેલ્લો વાંચેલો ' + hm(r.at) + ')</span>',
       '<div class="big">₹' + num(r.spot) + ' ' + pct(r.chgPct) + '</div>' +
       '<div class="kv"><b>Prev close</b><span>₹' + num(r.prevClose) + '</span><b>ATM / expiry</b><span>' + num(r.atm) + ' · ' + esc(r.expiry || '—') + '</span>' +
-      '<b>ATM CE / PE</b><span>₹' + num(r.ce) + ' / ₹' + num(r.pe) + ' <span class="mu">(spread ' + num(r.spreadCe) + '% / ' + num(r.spreadPe) + '%)</span></span>' +
+      '<b>ATM call / put ભાવ</b><span>₹' + num(r.ce) + ' · ₹' + num(r.pe) + ' <span class="mu">(spread ' + num(r.spreadCe) + '% / ' + num(r.spreadPe) + '%)</span></span>' +
       '<b>IV</b><span>' + num(r.iv) + '% <span class="mu">· percentile ' + num(r.ivPct, 0) + (r.ivStale ? ' · STALE' : '') + '</span></span>' +
       '<b>OI ફેરફાર</b><span>' + pct(r.oiChgPct) + '</span><b>સમય</b><span>' + hm(r.at) + ' IST</span></div>' +
       '<div class="links" style="margin-top:6px"><a href="/chart-any.html?q=' + encodeURIComponent(sym) + '" target="_blank" rel="noopener">📈 Chart</a>' +

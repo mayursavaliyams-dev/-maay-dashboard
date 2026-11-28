@@ -9,7 +9,7 @@
         whose cells carry a sign (+ / − / ▲ / ▼, or the page's up / dn colour class).
    A column counts only when ≥ 50 % of its rows read a direction and it has at least one signed value,
    so an always-positive "Move %" column is never treated as "all up".
-   A page that already has its own side filter (ema-scanner, big-move-watch …) is left alone.
+   A page that already has its own side filter (EMA Scanner, Big Move Watch …) is left alone.
    Hides rows with a class only — no fetch, no write to the server; choice remembered per page/table. */
 (function () {
   'use strict';

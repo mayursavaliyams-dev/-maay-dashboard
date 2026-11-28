@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* test/stock-360.test.js — owner 28-11-2026 feature #4 "એક stock = એક page": static checks (no server) */
 const assert = require('assert');
 const fs = require('fs');

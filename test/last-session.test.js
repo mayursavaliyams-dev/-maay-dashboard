@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression @test:failure
 /* test/last-session.test.js — owner 28-11-2026 feature #1: keep the last market-session answer (offline, temp dir) */
 const assert = require('assert');
 const fs = require('fs');
