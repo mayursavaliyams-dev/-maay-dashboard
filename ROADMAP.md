@@ -1,3 +1,112 @@
+# ROADMAP — week view (updated Sat 2026-11-28 22:3x IST, nightly plan)
+
+Goal unchanged: catch 4–20 % stock/option moves early and honestly (PF after costs, n, vs random). Everything INFO_ONLY + paper.
+New rule 28-11 (owner): TEAM-PROTOCOL §0 — any session may edit any file and restart when needed; safety rules unchanged.
+
+## What moved Thu 26 – Sat 28-11
+| Area | Result |
+|---|---|
+| S1 | T309 NSE participant OI + MWPL near-ban DONE (dfdc35ef9, 19:30 daily); strategies.json S3 verdicts fixed (025ccaa56); S3 Dhan all day on weekends/NSE holidays (c51b77281, 8f4fa78f7); T301 map dry run 210/210 (lot diff only TECHM). **Accident: 25726f8a5 committed the whole shared index (3,149 files) and rolled HEAD back for ~2,900 paths incl. server.js / api-calls.js** → T316 P0 |
+| S2 | nse-positioning page, save-ai-key, AI summaries (247b5a93c), restored its 53 paths after the sweep (5f99b1b43); T291/T297/T304 REVIEW |
+| S3 | E10 one-side V0/V1 OOS option PF 0.565 / 0.545 → NO EDGE; TRIALS 1,244; move8 98 news events; restored its 191 paths (fc49c7c4e); Dhan s3 share used 28-11 |
+| Paper 25–27-11 | ONE-SIDE n 57 PF 1.20, LATE n 17 PF 0.70 — n small, S3 verdict NO EDGE, no edge claim |
+
+## Next days
+| Day | S1 | S2 | S3 |
+|---|---|---|---|
+| Sun 29-11 | **T316 P0 repo repair** (git commit -o, no revert/push); **T317** token (expires 12:43 IST) confirm renewal; T301 `--write` additive-merge test + backup | T319 stock-360 contract name fix | T286B weekly E12 rerun; T320 env-dependent s3 tests; Dhan all day allowed |
+| Mon 30-11 (market) | T317 08:15 recheck → **T318** live checks 08:30 / 09:16 / 09:35 / 15:30+ / 15:40 (GET only in market) | live pass of REVIEW rows (T291/T297/T304) in s2-market worktree | night per queue; T284K-E9 backfill continues |
+| Tue 1-12 – Fri 4-12 | standard slots; T299 EMA fast path continues after close | per queue | per queue |
+
+Ready now (deps met): S1 T316, T317, T301 · S2 T319 · S3 T286B, T320.
+
+## Waits on the owner
+| Item | Needed | Safe default |
+|---|---|---|
+| T307 Gemini key / T310–T314 free-API keys | owner saves keys | rows wait, no key read |
+| A33 Telegram rule | હા/ના | Telegram stays removed (T308 BLOCKED) |
+| A31 numpy/duckdb · A32 OPTFLOW_RECORD · A30 RSS list · A29 tunnel | હા/ના | each "ના" |
+| A25 / A28 push gate | private ajaysavaliya8 remote + tests | push stays blocked |
+
+## Risks
+1. HEAD is inconsistent with the working tree after 25726f8a5: a fresh clone would boot old server.js / api-calls.js (T316).
+2. Dhan token expires Sun 12:43 IST; no renewal = no data Mon 09:15 (T317).
+3. WS gate B still FAIL (27-11: option tf1 close-miss 11.99 %, stock tf5 4.95 % vs 0.5 %): WS switch stays NO.
+4. All S3 strategies NO EDGE after costs (E10 latest): alerts stay INFO_ONLY.
+5. Dhan bot share near 50,000 on trading days (27-11: 45,136); target < 35,000 not met.
+
+---
+# ROADMAP — week view (updated Wed 2026-11-25 22:3x IST, nightly plan)
+
+Goal unchanged: catch 4–20 % stock/option moves early and honestly (PF after costs, n, vs random). Everything INFO_ONLY + paper.
+
+## What moved on Wed 25-11 (first live day)
+| Area | Result |
+|---|---|
+| S1 | Scoreboard route (/api/edge/scoreboard) + rolling20/LATE3 committed; /api/health/extras live; PC rebooted 15:44/16:30/16:41, watchdog restarted bot each time. WS gate B FAIL (option tf1 close-miss 32.55 %, stock tf5 5.42 % vs 0.5 %): WS switch stays NO. Dhan bot share 50,713/50,000 |
+| S2 | Scoreboard UI done (db26b1a7c); T291 live check did not run (no market-hours run) |
+| S3 | Nothing new; E17–E21 runners ready, run gated to ≥ 15:45, numpy missing (A31) |
+| Paper 1 day | ONE-SIDE n=21 PF 1.48 (NO EDGE per S3), LATE ONE-SIDE n=7 PF 0.28; n too small to claim anything |
+
+## Next days
+| Day | S1 | S2 | S3 |
+|---|---|---|---|
+| Thu 26-11 | T293 P0 token check (expires 15:40 IST in market), after 15:30: T294, T295, T296 | T291 + T297 live checks after 09:30 (s2-market worktree) | T298 after 15:45 (A31 for numpy) |
+| Fri 27-11 | standard slots; restart to load scoreboard changes only after close | fixes from T291 | per queue |
+| Sun 29-11 | weekly research | buffer | T286B weekly E12 option rerun |
+
+## Waits on the owner
+| Item | Needed | Safe default |
+|---|---|---|
+| A31 numpy install | हा/ना | numpy-free parts only |
+| A30 RSS feed list | OPML / list | 0 feeds |
+| WS switch | after gate B passes | stays off |
+| A25 / A28 push gate | private remote + tests | push stays blocked |
+| Older A2–A27 | unchanged | safe defaults |
+
+## Risks
+1. Dhan token expiry 26-11 15:40 IST falls inside market hours: a missed renewal stops data (T293).
+2. Dhan bot calls over the 50,000 share; enforcement off (T295).
+3. PC reboots during market hours (3 on 25-11); watchdog recovers but gaps in data remain.
+4. All S3 strategies NO EDGE after costs: alerts stay INFO_ONLY.
+5. perf-budget catches over limit keeps the gate red.
+
+---
+# ROADMAP — week view (updated Tue 2026-11-24 22:3x IST, nightly plan)
+
+Goal unchanged: catch 4–20 % stock/option moves early and honestly (PF after costs, n, vs random). Everything INFO_ONLY + paper.
+
+## What moved on Tue 24-11 (NSE holiday)
+| Area | Result |
+|---|---|
+| S1 | oneside-kit installed; /api/edge/*, /api/oneside/report, /api/continuous/*, tracker MVP-2, token-expiry alert, WS subscription tiers LIVE (dryRun false), RSS feeds API; restarts 10:3x/11:32/12:33 healthy |
+| S2 | EARLY 9:15 page, LIVE EDGE tabs T283K + T285A-G, RSS Feeds page: all REVIEW, waiting for real market payloads |
+| S3 | E14 EARLY 9:15 NO EDGE; E12 one-side+news NO EDGE; expiry-week rule rejected; E13 13/13 NO EDGE. Nothing to wire live; EARLY 9:15 stays INFO_ONLY |
+
+## Next days
+| Day | S1 | S2 | S3 |
+|---|---|---|---|
+| Wed 25-11 (first live day) | T287 checks 08:30/09:16/09:20/09:35; T288 15:40 tracker + 18:30 token; T290 perf catches after 15:30 | T291 live check after 09:30 (s2-market worktree only until 15:40) | night 16:00–08:00 only; T292 housekeeping |
+| Thu 26 – Fri 27-11 | standard slots; T127-style 10:20 live check | fixes from T291 | per queue |
+| Sun 29-11 | weekly research | buffer | T286B first weekly E12 option rerun |
+
+## Waits on the owner
+| Item | Needed | Safe default |
+|---|---|---|
+| A30 RSS feed list | OPML / list | 0 feeds |
+| ORDER-1905 restart | owner click | no restart in market hours |
+| A25 / A28 push gate | private remote + tests | push stays blocked |
+| Older A2–A27 | unchanged | each at its safe default |
+
+## Risks
+1. perf-budget catches 269 > 247 (pre-existing, other files) keeps the gate red.
+2. All S3 strategies (E8 index rows aside) NO EDGE after costs: alerts must stay INFO_ONLY.
+3. Subscriptions LIVE for the first time on 25-11: verify count ≤ 4,500 and missingRequired 0; rollback = dryRun true.
+4. No Dhan token auto-renew confirmation yet (18:30 check).
+
+---
+(Older plan below, history)
+
 # ROADMAP — next 7 days (Sat 2026-10-24 → Fri 2026-10-30)
 
 Written by the S1 nightly plan job, Sat 2026-10-24 ~22:3x IST. Task IDs are rows in TASKS.md.
