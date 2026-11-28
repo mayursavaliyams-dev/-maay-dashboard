@@ -350,3 +350,4 @@ bt-data/nse-positioning/
 
 # owner 28-11 feature #1: last market-session answers (last-session.js), runtime data
 data/last-session/
+public/ai-intraday-latest.json

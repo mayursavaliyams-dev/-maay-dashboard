@@ -40,7 +40,7 @@
         },
         {
           "text": "Stock Backtest Report નું પાનું /stock-weekly-backtest.html છે.",
-          "source": "public/js/rail.js:97"
+          "source": "public/js/rail.js:102"
         }
       ]
     },
@@ -53,7 +53,7 @@
         },
         {
           "text": "Stock યાદીમાં /stock-paper.html છે.",
-          "source": "public/js/rail.js:83"
+          "source": "public/js/rail.js:88"
         },
         {
           "text": "Trade માં પેપર પોઝિશન અને option chains દેખાય છે.",
@@ -76,17 +76,17 @@
     {
       "time": "15:30",
       "text": "ટીમનું સામાન્ય સત્ર 15:30 IST સુધી દર્શાવેલું છે.",
-      "source": "TEAM-PROTOCOL.md:40"
+      "source": "TEAM-PROTOCOL.md:54"
     },
     {
       "time": "16:30",
       "text": "S1 નો સાંજનો DAILY-REPORT નિર્ધારિત છે.",
-      "source": "TEAM-PROTOCOL.md:42"
+      "source": "TEAM-PROTOCOL.md:56"
     },
     {
       "time": "18:30",
       "text": "Stock Backtest Report માટે દર્શાવેલો સમય.",
-      "source": "public/js/rail.js:97"
+      "source": "public/js/rail.js:102"
     }
   ],
   "off": [
@@ -100,7 +100,7 @@
     },
     {
       "text": "ના. ટીમના નિયમ પ્રમાણે live orders કરવાની મનાઈ છે.",
-      "source": "TEAM-PROTOCOL.md:72"
+      "source": "TEAM-PROTOCOL.md:88"
     }
   ],
   "seedQuestions": [
@@ -133,7 +133,7 @@
       "answer": "ટીમનું સામાન્ય સત્ર 15:30 IST સુધી દર્શાવેલું છે.",
       "mode": "SEARCH",
       "sources": [
-        "TEAM-PROTOCOL.md:40"
+        "TEAM-PROTOCOL.md:54"
       ]
     },
     {
@@ -141,7 +141,7 @@
       "answer": "ના. ટીમના નિયમ પ્રમાણે live orders કરવાની મનાઈ છે.",
       "mode": "SEARCH",
       "sources": [
-        "TEAM-PROTOCOL.md:72"
+        "TEAM-PROTOCOL.md:88"
       ]
     },
     {
@@ -245,7 +245,7 @@
       "answer": "Stock યાદીમાં /stock-paper.html છે.",
       "mode": "SEARCH",
       "sources": [
-        "public/js/rail.js:83"
+        "public/js/rail.js:88"
       ]
     },
     {
@@ -253,7 +253,7 @@
       "answer": "Stock Backtest Report નું પાનું /stock-weekly-backtest.html છે.",
       "mode": "SEARCH",
       "sources": [
-        "public/js/rail.js:97"
+        "public/js/rail.js:102"
       ]
     },
     {

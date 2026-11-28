@@ -8,7 +8,7 @@ You are **S2** (UI). This is an unattended scheduled run (no human is watching; 
    shorter when a same-session fixed job is due, capped = due − 2 min)**, for S2 only:
    owner answers first → MAILBOX requests to S2 → highest-priority S2 TODO whose dependencies are DONE →
    DOING → small steps → ui-* tests + perf-budget → local commit (never the six shared files — TEAM-PROTOCOL §2) of S2's own files (selective
-   `git add <file>`) → DONE/REVIEW. Needs a backend change → MAILBOX "S2 → S1" + BLOCKED.
+   `git add <file>`) → DONE/REVIEW. Needs a backend change → make it yourself (TEAM-PROTOCOL §0 owner freedom rule), tests, restart if needed, FYI in MAILBOX.
    **The kit's hard-stop and stop-starting-new-work times are INJECTED at the end of this prompt by
    run-session.ps1 (WrapUpMin 8) — the number here is only the default cap; the injected times win.
    At the stop-starting-new-work time: finish the current step, run the tests, commit own files, update
