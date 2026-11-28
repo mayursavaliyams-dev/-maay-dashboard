@@ -612,6 +612,12 @@
       j.id = 'agsj-js'; j.src = '/js/scroll-jump.js?v=20261127'; j.defer = true;
       document.head.appendChild(j);
     }
+    /* 28-11 owner: બધા / ▲ ઉપર / ▼ નીચે filter on every table with a direction column - same one-loader rule */
+    if (!document.getElementById('agud-js')) {
+      var u = document.createElement('script');
+      u.id = 'agud-js'; u.src = '/js/updown-filter.js?v=20261128'; u.defer = true;
+      document.head.appendChild(u);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); loadNewsChip(); });
