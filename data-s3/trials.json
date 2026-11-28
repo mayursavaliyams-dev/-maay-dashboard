@@ -298,6 +298,69 @@
    "rows": 7,
    "note": "H1 11:00 LATE (1), H2 UP/DOWN (2), H3 ranks a-d (4); E16-PREREG.md cde6ea496",
    "at": "2026-11-25 00:03 IST"
+  },
+  {
+   "study": "S3-E17 exits",
+   "run": "e17-2026-11-25 pre-registered",
+   "rows": 12,
+   "note": "X1-X4 exits x 3 fixed entry lanes (E12-02/03/11); E17-PREREG.md, E17-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E10 earlier EMA",
+   "run": "prereg-2026-11-27",
+   "rows": 7,
+   "note": "V0-V6 registered before run (backtest-s3/STRATEGY-S3-E10.md); V0/V1 run 2026-11-28, reports/s3/E10-result.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E18 ORB",
+   "run": "e18 run",
+   "rows": 1,
+   "note": "1 gated cell per E18-PREREG.md; E18-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E19 noise band",
+   "run": "e19 run",
+   "rows": 2,
+   "note": "2 cells per E19-PREREG.md; E19-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E20 NIFTY momentum",
+   "run": "e20 run",
+   "rows": 1,
+   "note": "1 cell per E20-PREREG.md; E20-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E21 initial balance",
+   "run": "e21 run",
+   "rows": 1,
+   "note": "1 filtered cell per E21-PREREG.md; E21-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E23 repo rules",
+   "run": "e23 run R1-R4",
+   "rows": 4,
+   "note": "4 rules, each own verdict per E23-PREREG.md; E23-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E24 late threshold",
+   "run": "e24 run",
+   "rows": 4,
+   "note": "V3/V2/V15/VRUN per E24-PREREG.md; E24-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E25 alert buy window",
+   "run": "e25 run",
+   "rows": 8,
+   "note": "8 rule rows (6 milestones + cand2x/cand5x), descriptive; E25-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
+   "at": "2026-11-28 14:21 IST"
   }
  ]
 }

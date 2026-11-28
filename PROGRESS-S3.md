@@ -1870,3 +1870,18 @@ TESTS: pass 0 fail 0 (no code touched)
 - Next run: aggregate per sections 6/13/14 (costs + random baseline; read learn first, OOS once).
 - 0 Dhan calls (Saturday daytime, outside window), nothing in background.
   TESTS: pass 26 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 13:5x IST - S3 runner pass (218th, hard stop 14:18, new-work stop 14:10)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log), no data-s3/chain.lock. PowerShell Get-ChildItem glob + .NET commands auto-denied; used Glob/Grep/bash.
+- T284K-E10 aggregate: new backtest-s3/e10-agg.js (section 14 reading, pure read of out-*.json) + test/s3/e10-agg.test.js. e10-run.js unchanged (hash = 1161f4bc6). Learn read first, OOS once, no tuning.
+- OOS 2026-07-01..11-23: precision V0 0.520 / V1 0.513; V1 median 4 min earlier than V0; option PF after costs V0 0.565 (n 35,910) / V1 0.545 (n 49,746). Learn (UNDERLYING only) V0 0.514 / V1 0.512. Gate -> **NO EDGE** (PF, precision>=V0, years fail). reports/s3/E10-result.md (Gujarati) + STRATEGY-S3-E10 section 15. Commit 15ef61a11. TASKS T284K-E10 -> REVIEW.
+- Next run: random baseline (e11 randomBaseline, seed 42, 1000 draws) for completeness; then T284K-E9 (blocked on option history).
+- 0 Dhan calls (Saturday daytime, outside window), nothing in background.
+  TESTS: pass 29 fail 0 (test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 14:2x IST - S3 runner pass (219th, hard stop 14:48, new-work stop 14:40)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job, no chain.lock. PowerShell script-block command auto-denied; used Glob/Grep/bash.
+- MAILBOX 11-27 20:2x S1 ask "TRIALS.md E17-E25 omission" FIXED via backtest-s3/trials.js add() (not hand edit): data-s3/trials.json had 1204 (E17 and E10 rows existed only as hand edits in the MD). Added E17 12, E10 7, E18 1, E19 2, E20 1, E21 1, E23 4, E24 4, E25 8 (counts from each PREREG / RESULT) -> **total 1244**. E22 PREREG only, NOT RUN -> 0 (add +1 when run). Backup data-s3/trials.json.bak-20261128-ledgerfix (local).
+- Not done (time): E10 random baseline (e11 randomBaseline needs per-day bars + ATR load) -> next run.
+- 0 Dhan calls (Saturday daytime, outside window), nothing in background.
+  TESTS: pass 29 fail 0 (test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)

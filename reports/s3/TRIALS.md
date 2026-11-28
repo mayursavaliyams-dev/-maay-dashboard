@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1211**
+**Total trials: 1244**
 
 | Study | Trials |
 |---|---|
@@ -22,7 +22,15 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | S3-E11 trend checks | 8 |
 | S3-E15 early915 relaxed | 3 |
 | S3-E16 late/side/top10 | 7 |
+| S3-E17 exits | 12 |
 | S3-E10 earlier EMA | 7 |
+| S3-E18 ORB | 1 |
+| S3-E19 noise band | 2 |
+| S3-E20 NIFTY momentum | 1 |
+| S3-E21 initial balance | 1 |
+| S3-E23 repo rules | 4 |
+| S3-E24 late threshold | 4 |
+| S3-E25 alert buy window | 8 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
@@ -68,5 +76,12 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | S3-E15 early915 relaxed | prereg-2026-11-24 | 3 | V1 A1 tol 0.10%, V2 A4 cap 4.0%, V3 both; build 2025-11-24..2026-05-22, decide 2026-05-25..2026-11-23 (STRATEGY-S3-E15.md) | 2026-11-24 14:05 IST |
 | S3-E12 oneside+news | e12b-2026-11-24 pre-registered | 18 | E12b = same 18 sub-lanes unchanged on the 6/12-month S3 store 2025-11-24..2026-11-23 (STRATEGY-S3-E12.md E12b) | 2026-11-24 14:17 IST |
 | S3-E16 late/side/top10 | e16-2026-11-24 pre-registered | 7 | H1 11:00 LATE (1), H2 UP/DOWN (2), H3 ranks a-d (4); E16-PREREG.md cde6ea496 | 2026-11-25 00:03 IST |
-| S3-E17 exits | e17-2026-11-25 pre-registered | 12 | X1-X4 exits x 3 fixed entry lanes (E12-02/03/11); E17-PREREG.md | 2026-11-25 09:5x IST |
-| S3-E10 earlier EMA | prereg-2026-11-27 | 7 | V0-V6 registered before run (backtest-s3/STRATEGY-S3-E10.md); not run | 2026-11-27 20:2x IST |
+| S3-E17 exits | e17-2026-11-25 pre-registered | 12 | X1-X4 exits x 3 fixed entry lanes (E12-02/03/11); E17-PREREG.md, E17-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E10 earlier EMA | prereg-2026-11-27 | 7 | V0-V6 registered before run (backtest-s3/STRATEGY-S3-E10.md); V0/V1 run 2026-11-28, reports/s3/E10-result.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E18 ORB | e18 run | 1 | 1 gated cell per E18-PREREG.md; E18-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E19 noise band | e19 run | 2 | 2 cells per E19-PREREG.md; E19-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E20 NIFTY momentum | e20 run | 1 | 1 cell per E20-PREREG.md; E20-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E21 initial balance | e21 run | 1 | 1 filtered cell per E21-PREREG.md; E21-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E23 repo rules | e23 run R1-R4 | 4 | 4 rules, each own verdict per E23-PREREG.md; E23-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E24 late threshold | e24 run | 4 | V3/V2/V15/VRUN per E24-PREREG.md; E24-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E25 alert buy window | e25 run | 8 | 8 rule rows (6 milestones + cand2x/cand5x), descriptive; E25-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
