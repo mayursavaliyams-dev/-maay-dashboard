@@ -61,8 +61,8 @@ function create(deps = {}) {
   const getJson = deps.getJson || (async () => null);
   let running = false;
 
-  const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
-  const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.tmp-' + process.pid; fs.writeFileSync(t, JSON.stringify(v, null, 1)); fs.renameSync(t, f); };
+  const readJson = (f, d) => { try { return require('./safe-write').readJsonSync(f); } catch (_) { return d; } };
+  const writeJson = (f, v) => { require('./safe-write').writeJsonSync(f, v, { pretty: 1 }); };   // atomic + mkdir (perf-budget writes)
 
   function readNewLog(state) {
     const f = path.join(logDir, 'server.log');

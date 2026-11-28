@@ -73,14 +73,11 @@ function create(deps = {}) {
   const st = { lastRunAt: null, lastResult: null, lastError: null, runs: 0 };
 
   function load() {
-    try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); if (j && j.tags) return j; } catch (_) { /* first run */ }
+    try { const j = require('./safe-write').readJsonSync(file); if (j && j.tags) return j; } catch (e) { if (!/does not exist/.test(e && e.message)) console.warn('[news-ai-tagger] store unreadable, starting empty: ' + e.message); }   // absent = first run
     return { v: 1, tags: {} };
   }
   function save(store) {
-    fs.mkdirSync(dir, { recursive: true });
-    const tmp = file + '.tmp-' + process.pid;
-    fs.writeFileSync(tmp, JSON.stringify(store));
-    fs.renameSync(tmp, file);
+    require('./safe-write').writeJsonSync(file, store);   // atomic + mkdir (perf-budget writes)
   }
 
   /** F&O list as "SYM — Name" lines + a Set for validation. */

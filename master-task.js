@@ -57,7 +57,7 @@ const GROUPS = [['today', 'Next trading session (05-10)'], ['expiry', 'Expiry we
 function create(deps = {}) {
   const dir = deps.dir || process.env.MASTER_TASK_DIR || path.join(__dirname, 'data', 'master-task');
   const file = path.join(dir, 'state.json'), now = deps.now || Date.now;
-  const read = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return {}; } };
+  const read = () => { try { return require('./safe-write').readJsonSync(file); } catch (_) { return {}; } };
   function view() {
     const st = read();
     const tasks = TASKS.map((t) => { const s = st[t.id] || {}; const done = s.done != null ? !!s.done : t.group === 'done'; return { ...t, done, doneAt: s.doneAt || t.doneAt || null, note: s.note || null }; });
@@ -68,7 +68,7 @@ function create(deps = {}) {
     const st = read(); const s = st[id] || {};
     if (done != null) { s.done = !!done; s.doneAt = done ? new Date(now()).toISOString().slice(0, 10) : null; }
     if (note != null) s.note = String(note).slice(0, 300);
-    st[id] = s; fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file + '.tmp', JSON.stringify(st, null, 1)); fs.renameSync(file + '.tmp', file);
+    st[id] = s; require('./safe-write').writeJsonSync(file, st, { pretty: 1 });   // atomic + mkdir (perf-budget writes)
     return s;
   }
   return { view, set, TASKS, GROUPS };

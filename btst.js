@@ -58,9 +58,12 @@ const SELL_AT = 'Sell at the next session\'s open (09:15–09:20) — measured b
 const hm = (s) => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
 const RULES = ['range', 'vwap', 'volume', 'oi', 'market', 'ban', 'event'];
 
-function readJson(f, dflt) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return dflt; } }
+/* named catch (perf-budget: no silent catch) - warn ONCE per site, then only count, so a dead feed never floods the log */
+const _caught = Object.create(null);
+function noteCatch(where, e) { const n = (_caught[where] = (_caught[where] || 0) + 1); if (n === 1) console.warn('[btst] ' + where + ': ' + (e && e.message)); }
+function readJson(f, dflt) { try { return require('./safe-write').readJsonSync(f); } catch (_) { return dflt; } }
 function writeJson(f, v) {
-  try { fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = f + '.' + process.pid + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(v)); fs.renameSync(tmp, f); } catch (_) {}
+  try { require('./safe-write').writeJsonSync(f, v); } catch (e) { noteCatch('write-json', e); }   // atomic + mkdir (perf-budget writes)
 }
 
 /** the rule set for one contract; pure, so the tests can pin every case */
@@ -146,8 +149,8 @@ module.exports = function mountBtst(app, deps) {
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'btst-events.json');
   const feeds = deps.feeds || (() => {
     const out = [];
-    try { const D = require('./dhan-tick-feed').peek(); if (D) out.push(['dhan', D]); } catch (_) {}
-    try { const U = require('./upstox-tick-feed').peek(); if (U && (!U.enabled || U.enabled())) out.push(['upstox', U]); } catch (_) {}
+    try { const D = require('./dhan-tick-feed').peek(); if (D) out.push(['dhan', D]); } catch (e) { noteCatch('peek-dhan', e); }
+    try { const U = require('./upstox-tick-feed').peek(); if (U && (!U.enabled || U.enabled())) out.push(['upstox', U]); } catch (e) { noteCatch('peek-upstox', e); }
     return out;
   });
   const C = { ...DEFAULTS, ...(deps.cfg || {}) };
@@ -162,7 +165,7 @@ module.exports = function mountBtst(app, deps) {
     const out = {}; let rest = ids;
     for (const [name, F] of feeds()) {
       if (!rest.length) break;
-      try { const r = F.take(seg, rest, { noDepth: true }); for (const [id, q] of Object.entries(r.out || {})) out[id] = { ...q, _src: name }; rest = r.need || []; } catch (_) {}
+      try { const r = F.take(seg, rest, { noDepth: true }); for (const [id, q] of Object.entries(r.out || {})) out[id] = { ...q, _src: name }; rest = r.need || []; } catch (e) { noteCatch('feed-take', e); }
     }
     return out;
   }
@@ -325,7 +328,7 @@ module.exports = function mountBtst(app, deps) {
       const hot = picks.filter((p) => p.side !== 'WAIT');
       if (notify && hot.length && !S.notified.has(day)) {
         S.notified.add(day);
-        try { notify(`BTST ${day} 15:05 — ${hot.length} contract(s) 7/7:\n` + hot.slice(0, 10).map((p) => `${p.side} ${p.sym} ${p.strike}${p.type} ₹${p.ltp} · score ${p.score}/10 · ${p.daysToExpiry} sessions left · ${p.otmPct}% OTM · vol ×${p.volRatio ?? '—'} · OI ${p.oiChgPct ?? '—'}%${p.trades != null ? ' · ' + p.trades + ' trades' : ''}${p.oiCtx && p.oiCtx.why ? ' · OI view (not scored): ' + p.oiCtx.why : ''}`).join('\n') + '\n' + SELL_AT + '\nAlert only — no order.'); } catch (_) {}
+        try { notify(`BTST ${day} 15:05 — ${hot.length} contract(s) 7/7:\n` + hot.slice(0, 10).map((p) => `${p.side} ${p.sym} ${p.strike}${p.type} ₹${p.ltp} · score ${p.score}/10 · ${p.daysToExpiry} sessions left · ${p.otmPct}% OTM · vol ×${p.volRatio ?? '—'} · OI ${p.oiChgPct ?? '—'}%${p.trades != null ? ' · ' + p.trades + ' trades' : ''}${p.oiCtx && p.oiCtx.why ? ' · OI view (not scored): ' + p.oiCtx.why : ''}`).join('\n') + '\n' + SELL_AT + '\nAlert only — no order.'); } catch (e) { noteCatch('notify', e); }
       }
     }
     return S;

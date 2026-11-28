@@ -47,8 +47,8 @@ function create(deps = {}) {
   const staleDays = deps.staleDays || 45;
   const pdfText = deps.pdfText || null;     // optional engine: (bytes, {truncated}) => {ok,text,kind}; null = PDF text stays pending
   const P = (f) => path.join(dir, f);
-  const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return d; } };
-  const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = f + '.tmp-' + process.pid; fs.writeFileSync(t, JSON.stringify(v)); fs.renameSync(t, f); };
+  const readJson = (f, d) => { try { return require('../safe-write').readJsonSync(f); } catch (_) { return d; } };
+  const writeJson = (f, v) => { require('../safe-write').writeJsonSync(f, v); };   // atomic + mkdir (perf-budget writes)
   const appendLine = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.appendFileSync(f, JSON.stringify(v) + '\n'); };
 
   /* ── import: idempotent; a re-import of the same file keeps every existing status ── */
@@ -148,7 +148,7 @@ function create(deps = {}) {
   function takeLock() {
     const l = readJson(lockFile, null);
     if (l && !l.released && now() - l.at < 2 * 3600e3) return false;
-    if (l && !l.released) { try { fs.copyFileSync(lockFile, lockFile + '.stale-' + l.at); } catch (_) { /* keep going */ } }   // archived, not deleted
+    if (l && !l.released) { try { fs.copyFileSync(lockFile, lockFile + '.stale-' + l.at); } catch (e) { console.warn('[source-links] stale lock not archived (keep going): ' + e.message); } }   // archived, not deleted
     writeJson(lockFile, { pid: process.pid, at: now(), released: false });
     return true;
   }
@@ -302,7 +302,7 @@ function loadFoList(root = path.join(__dirname, '..')) {
   let symbols = new Set(), asOf = null, banned = new Set(), indices = new Set();
   try {
     const f = fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().pop();
-    const j = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const j = require('../safe-write').readJsonSync(path.join(dir, f));
     /* the real snapshot keys `symbols` BY symbol ({ADANIENT:{...}}); an array is accepted too. Indices are a
        separate list and are never treated as stocks. */
     const s = j.symbols || [];
@@ -313,7 +313,7 @@ function loadFoList(root = path.join(__dirname, '..')) {
   } catch (_) { /* empty → no relevance, never a guess */ }
   const names = new Map();
   try {
-    const u = JSON.parse(fs.readFileSync(path.join(root, 'data', 'stock-universe.json'), 'utf8'));
+    const u = require('../safe-write').readJsonSync(path.join(root, 'data', 'stock-universe.json'));
     for (const s of u.stocks || []) if (symbols.has(s.s) && s.n) names.set(String(s.n).toLowerCase().replace(/\b(limited|ltd\.?|the)\b/g, '').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim(), s.s);
   } catch (_) { /* names optional */ }
   return { symbols, names, asOf, banned, indices };

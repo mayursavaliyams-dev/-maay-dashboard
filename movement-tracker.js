@@ -34,7 +34,7 @@ function readJsonl(f) {
   try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean); }
   catch (_) { return []; }
 }
-function readJson(f, fb) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return fb; } }
+function readJson(f, fb) { try { return require('./safe-write').readJsonSync(f); } catch (_) { return fb; } }
 function pct(arr, p) { const a = arr.filter((x) => Number.isFinite(x)).sort((x, y) => x - y); if (!a.length) return null; return a[Math.min(a.length - 1, Math.floor(p * (a.length - 1) + 0.5))]; }
 function stat(arr) { const a = arr.filter((x) => Number.isFinite(x)); return { n: a.length, medianSec: pct(a, 0.5), p90Sec: pct(a, 0.9), worstSec: a.length ? Math.max(...a) : null }; }
 
