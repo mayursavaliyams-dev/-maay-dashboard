@@ -5,7 +5,13 @@
    a chevron that unfolds every other column (nothing is dropped). The page keeps its data, sort and filters;
    the helper follows every re-render. Desktop is not touched. Tables a page already enhanced (.uit) are skipped.
    Phone extras: inputs at 16 px (no zoom-on-focus), tap targets ≥ 32 px, images/canvas never wider than the screen.
-   Opt out per browser: localStorage 'ag-mobile-cards' = 'off'. Read only — no fetch, no write. */
+   Opt out per browser: localStorage 'ag-mobile-cards' = 'off'. Read only — no fetch, no write.
+
+   Feature #3 (owner 28-11, "દરેક table માં એકસરખાં સાધનો"): on a DESKTOP the same helper is given to every data
+   table (≥ 4 header cells, ≥ 5 rows) that does not have it yet, so each one carries the same toolbar: quick row
+   filter, column chooser, density, CSV of what is shown, sticky header + first column, and click-to-sort on the
+   headers — sort only when the page does not sort itself (its headers already show a pointer / data-k / data-sort).
+   A table marked data-no-tools is left alone. Opt out per browser: localStorage 'ag-table-tools' = 'off'. */
 (function () {
   'use strict';
   if (window.agMobileFit || location.pathname === '/hub.html' || document.documentElement.hasAttribute('data-retired')) return;
@@ -13,7 +19,8 @@
   var agc = function (tag, e, why) { if (window.agCatch) window.agCatch(tag, e, why); };
   var PHONE = window.matchMedia ? window.matchMedia('(max-width:600px)') : null;
   var off = false;
-  try { off = localStorage.getItem('ag-mobile-cards') === 'off'; } catch (e) { agc('mobile-fit.read', e, 'storage blocked: cards stay on'); }
+  var offDesk = false;
+  try { off = localStorage.getItem('ag-mobile-cards') === 'off'; offDesk = localStorage.getItem('ag-table-tools') === 'off'; } catch (e) { agc('mobile-fit.read', e, 'storage blocked: cards and table tools stay on'); }
 
   function css() {
     if (document.getElementById('ag-mf-css')) return;
@@ -44,24 +51,26 @@
     return cardCss;
   }
 
-  var n = 0;
-  function candidates() {
-    var W = window.innerWidth, out = [], ts = document.querySelectorAll('table:not(.uit):not([data-ag-mf])');
+
+  function candidates(phone) {
+    var W = window.innerWidth, out = [], ts = document.querySelectorAll('table:not(.uit):not([data-ag-mf]):not([data-no-tools])');
     for (var i = 0; i < ts.length; i++) {
       var t = ts[i];
       if (!t.offsetParent || t.closest('.ag-ls,.uit-card')) continue;
       var head = (t.tHead && t.tHead.rows[0]) || null;
       if (!head || head.cells.length < 4) continue;                       // needs real headers for the card labels
       var rows = 0; for (var b = 0; b < t.tBodies.length; b++) rows += t.tBodies[b].rows.length;
-      if (rows < 2) continue;
-      if (t.getBoundingClientRect().width <= W + 4) continue;            // fits: leave it as a table
+      if (rows < (phone ? 2 : 5)) continue;
+      if (phone && t.getBoundingClientRect().width <= W + 4) continue;   // phone: a table that fits stays a table
       out.push(t);
     }
     return out;
   }
   function scan() {
-    if (off || !PHONE || !PHONE.matches || !window.UIKit || !window.UIKit.table) return;
-    var list = candidates();
+    if (!window.UIKit || !window.UIKit.table) return;
+    var phone = !!(PHONE && PHONE.matches);
+    if (phone ? off : offDesk) return;
+    var list = candidates(phone);
     if (!list.length) return;
     ensureCardCss().then(function (ok) { if (ok) enhance(list); });
   }
@@ -85,12 +94,22 @@
     if (side) c.side = [side];
     return c;
   }
+  /* the page sorts by itself when its header cells already look clickable (pointer cursor) or carry sort keys */
+  function ownSort(t) {
+    var hr = t.tHead && t.tHead.rows[t.tHead.rows.length - 1]; if (!hr) return false;
+    for (var i = 0; i < hr.cells.length; i++) {
+      var th = hr.cells[i];
+      if (th.hasAttribute('data-k') || th.hasAttribute('data-sort') || th.hasAttribute('onclick') || /sort/i.test(th.className)) return true;
+      try { if (getComputedStyle(th).cursor === 'pointer') return true; } catch (e) { agc('mobile-fit.sort', e, 'cursor not readable: treated as no own sort'); }
+    }
+    return false;
+  }
   function enhance(list) {
     for (var i = 0; i < list.length; i++) {
       var t = list[i];
       t.setAttribute('data-ag-mf', '1');
       try {
-        window.UIKit.table(t, { key: 'mf' + location.pathname.replace(/\W+/g, '-') + '-' + (n++), sort: false, stick: 1, card: cardOf(t) })
+        window.UIKit.table(t, { key: 'mf' + location.pathname.replace(/\W+/g, '-') + '-' + Array.prototype.indexOf.call(document.querySelectorAll('table'), t), sort: ownSort(t) ? false : 'dom', stick: 1, card: cardOf(t) })
           .catch(function (e) { agc('mobile-fit.table', e, 'table left as it was'); });
       } catch (e) { agc('mobile-fit.table', e, 'table left as it was'); }
     }
