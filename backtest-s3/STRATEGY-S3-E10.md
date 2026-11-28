@@ -94,3 +94,9 @@ unresolved share shown next to it. Same move (minutes earlier): a variant event 
 stock, day and direction at or after it within 30 minutes (6 five-min bars, the V4 confirm span); minutes earlier = V0 time -
 variant time; unmatched events counted, not dropped. Random baseline = e11-run randomBaseline (same count, same bar time,
 same dir, seeded 42, 1000 draws).
+
+## 15. Result (2026-11-28 13:51 IST, aggregate of out-v0/out-v1, learn read first, OOS once, no tuning)
+backtest-s3/e10-agg.js (summarize = section 14 reading). OOS 2026-07-01..11-23: V0 precision 0.520 (resolved 17,522), V1 0.513
+(23,881); V1 median 4 min earlier than V0 (matched 84,981 / unmatched 8,498); option PF after costs V0 0.565 (n 35,910),
+V1 0.545 (n 49,746). Learn (UNDERLYING only): V0 0.514, V1 0.512. Gate: PF FAIL, precision >= V0 FAIL, years FAIL ->
+**NO EDGE**. Random baseline not yet computed (cannot change the verdict). Report: reports/s3/E10-result.md.
