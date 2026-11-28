@@ -1,0 +1,264 @@
+openapi: 3.0.3
+info:
+  title: Expiry-Friday-5x — Continuous Move + LIVE EDGE API
+  version: 1.0.1
+  description: |
+    Read-only APIs served by S1 (server.js). INFO_ONLY: no endpoint places orders.
+    Every row carries `verified`, `checks[]` and `asOf`. Missing values are `null` (UI shows "—").
+    Contract names use broker search format, e.g. "AMBUJACEM 27 OCT 2026 CE 280.00".
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/continuous/board:
+    get:
+      summary: Current continuous-move rows for all F&O stocks
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [STARTING, RUNNING, TIRING, ENDED] } }
+        - { name: minScore, in: query, schema: { type: number } }
+        - { name: sector, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  asOf: { type: integer, description: epoch ms of last closed bar }
+                  kitVersion: { type: string }
+                  rows: { type: array, items: { $ref: '#/components/schemas/ContinuousRow' } }
+  /api/continuous/{symbol}:
+    get:
+      summary: Per-bar timeline for one symbol (features, score, state)
+      parameters:
+        - { name: symbol, in: path, required: true, schema: { type: string } }
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  symbol: { type: string }
+                  bars: { type: array, items: { $ref: '#/components/schemas/TimelinePoint' } }
+                  events: { type: array, items: { $ref: '#/components/schemas/StateEvent' } }
+  /api/continuous/sectors:
+    get:
+      summary: Count of RUNNING stocks per sector and side
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    sector: { type: string }
+                    runningUp: { type: integer }
+                    runningDown: { type: integer }
+                    total: { type: integer }
+  /api/edge/options:
+    get:
+      summary: ATM±3 CE/PE ladder for one stock
+      parameters:
+        - { name: symbol, in: query, required: true, schema: { type: string } }
+        - { name: expiry, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  symbol: { type: string }
+                  spot: { type: number, nullable: true }
+                  expiry: { type: string, format: date }
+                  rows: { type: array, items: { $ref: '#/components/schemas/OptionRow' } }
+  /api/edge/movers:
+    get:
+      summary: Top 30 movers (moveATR, % change, range/ATR, rel. volume, best option X)
+      responses:
+        '200': { description: OK }
+  /api/edge/strategies:
+    get:
+      summary: Strategy Board — live paper stats + S3 status + label
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/StrategyRow' }
+  /api/edge/analysis:
+    get:
+      summary: One row per stock combining strategies, one-side state, movers and best contract
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AnalysisRow' }
+  /api/edge/verify/stats:
+    get:
+      summary: Verifier stats per panel
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  properties:
+                    rows: { type: integer }
+                    verified: { type: integer }
+                    pctVerified: { type: number, nullable: true }
+                    reasons: { type: object, additionalProperties: { type: integer } }
+  /api/ema/triggers:
+    get:
+      summary: EMA 9/21 cross trigger price per stock and timeframe (K.crossTrigger after each closed bar)
+      parameters:
+        - { name: tf, in: query, schema: { type: string, enum: ['3m', '5m', '15m'] } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    symbol: { type: string }
+                    tf: { type: string }
+                    ema9: { type: number, nullable: true }
+                    ema21: { type: number, nullable: true }
+                    triggerPrice: { type: number, nullable: true }
+                    side: { type: string, enum: [UP, DOWN], nullable: true }
+                    ltp: { type: number, nullable: true }
+                    distancePct: { type: number, nullable: true, description: '(triggerPrice - ltp) / ltp * 100' }
+                    stage: { type: string, enum: [NONE, PROVISIONAL, CONFIRMED, VERIFIED, REJECTED, FINAL], nullable: true }
+                    asOf: { type: string, format: date-time }
+components:
+  schemas:
+    Verified:
+      type: object
+      properties:
+        verified: { type: boolean }
+        checks: { type: array, items: { type: string } }
+        asOf: { type: integer }
+    ContinuousRow:
+      allOf:
+        - $ref: '#/components/schemas/Verified'
+        - type: object
+          properties:
+            symbol: { type: string }
+            sector: { type: string, nullable: true }
+            state: { type: string, enum: [IDLE, STARTING, RUNNING, TIRING, ENDED, DATA_GAP] }
+            dir: { type: integer, enum: [-1, 0, 1] }
+            score: { type: number, nullable: true, description: 0–10 }
+            partial: { type: boolean }
+            runningSinceMin: { type: integer, nullable: true }
+            moveATR: { type: number, nullable: true }
+            pullbackPct: { type: number, nullable: true }
+            ker30: { type: number, nullable: true }
+            vwapSidePct: { type: number, nullable: true }
+            r2_30: { type: number, nullable: true }
+            relVolume: { type: number, nullable: true }
+            sectorRunning: { type: integer, nullable: true }
+            option: { $ref: '#/components/schemas/OptionRef' }
+            side: { type: string, enum: [WAIT], description: Always WAIT (INFO_ONLY) until S3 gate passes }
+    OptionRef:
+      type: object
+      nullable: true
+      properties:
+        name: { type: string, example: 'AMBUJACEM 27 OCT 2026 CE 280.00' }
+        ltp: { type: number, nullable: true }
+        multipleFromLow: { type: number, nullable: true }
+    TimelinePoint:
+      type: object
+      properties:
+        t: { type: integer }
+        close: { type: number }
+        vwap: { type: number, nullable: true }
+        score: { type: number, nullable: true }
+        components: { type: object, additionalProperties: { type: number, nullable: true } }
+        state: { type: string }
+    StateEvent:
+      type: object
+      properties:
+        state: { type: string }
+        dir: { type: integer }
+        confirmedAtTime: { type: integer }
+        score: { type: number, nullable: true }
+        moveATR: { type: number, nullable: true }
+        pullback: { type: number, nullable: true }
+        reason: { type: string, nullable: true }
+    OptionRow:
+      allOf:
+        - $ref: '#/components/schemas/Verified'
+        - type: object
+          properties:
+            strike: { type: number }
+            ce: { $ref: '#/components/schemas/OptionLeg' }
+            pe: { $ref: '#/components/schemas/OptionLeg' }
+    OptionLeg:
+      type: object
+      properties:
+        name: { type: string }
+        ltp: { type: number, nullable: true }
+        bid: { type: number, nullable: true }
+        ask: { type: number, nullable: true }
+        spreadPct: { type: number, nullable: true }
+        multipleFromLow: { type: number, nullable: true }
+        volume: { type: number, nullable: true }
+        oi: { type: number, nullable: true }
+        oiChange: { type: number, nullable: true }
+        iv: { type: number, nullable: true, description: ESTIMATED (BSM) }
+        source: { type: string, enum: [LIVE, SNAPSHOT] }
+    StrategyRow:
+      type: object
+      properties:
+        id: { type: string }
+        description: { type: string }
+        label: { type: string, enum: [WORKING, HOT-UNPROVEN, COLD, OFF] }
+        why: { type: string }
+        s3Status: { type: string, enum: [PROMISING, NO EDGE, NOT TESTED] }
+        live:
+          type: object
+          properties:
+            today: { $ref: '#/components/schemas/Perf' }
+            d5: { $ref: '#/components/schemas/Perf' }
+            d20: { $ref: '#/components/schemas/Perf' }
+    Perf:
+      type: object
+      properties:
+        n: { type: integer }
+        winPct: { type: number, nullable: true }
+        pfAfterCosts: { type: number, nullable: true }
+        avgR: { type: number, nullable: true }
+        maxDD: { type: number, nullable: true }
+        randomPct: { type: number, nullable: true }
+    AnalysisRow:
+      allOf:
+        - $ref: '#/components/schemas/Verified'
+        - type: object
+          properties:
+            symbol: { type: string }
+            score: { type: integer, minimum: 1, maximum: 10 }
+            sign: { type: string, enum: ['+', '−', '±'] }
+            side: { type: string, enum: [CALL, PUT, WAIT] }
+            agreeingStrategies: { type: array, items: { type: string } }
+            oneSideState: { type: string }
+            moverRank: { type: integer, nullable: true }
+            contract: { type: string, nullable: true }
+            reasons: { type: array, items: { type: string }, maxItems: 3 }

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Movers</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+@media(min-width:1920px){main{max-width:1800px}}
+h1{font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.tabs button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}
+.tabs button.on{border-color:var(--info);color:var(--info-text,var(--info));font-weight:700}
+.tabs button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
+.wrap{border:1px solid var(--line);border-radius:var(--radius,8px);overflow-x:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-size:12px}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit)}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}
+.new{color:var(--up-text);font-weight:700}
+input[type=search]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit;min-width:180px}
+a{color:var(--info-text,var(--info))}
+</style>
+</head>
+<body>
+<main>
+  <h1>🚀 Market Movers <span class="sub">Dhan Pro · દર મિનિટ 09:15–15:30</span></h1>
+  <div class="sub" id="meta">લોડ થાય છે…</div>
+  <div class="sub">"પહેલી વાર" = આજે આ યાદીમાં પહેલી વાર ક્યારે આવ્યો અને ત્યારે ભાવ · "ત્યારથી" = ત્યાંથી અત્યાર સુધીનો ફેરફાર · 🟢 = છેલ્લી 10 મિનિટમાં નવો · INFO_ONLY, order નહીં</div>
+  <div class="tabs" id="tabs"></div>
+  <input type="search" id="q" placeholder="stock શોધો…" aria-label="stock શોધો">
+  <div class="wrap" style="margin-top:8px"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var D = null, TAB = 'optVolume';
+  try { TAB = localStorage.getItem('mm-tab') || TAB; } catch (e) { TAB = 'optVolume'; }
+  var num = function (v, d) { return v == null ? '—' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: d == null ? 2 : d }); };
+  var pct = function (v) { return v == null ? '—' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toFixed(2) + '%</span>'; };
+  function chart(r) {
+    if (r.strike != null) { var t = /CALL/.test(r.name) ? 'CE' : 'PE'; return '/chart-any.html?q=' + encodeURIComponent(r.sym) + '&type=' + t + '&strike=' + r.strike + (r.expiry ? '&expiry=' + r.expiry : '') + '&tf=1'; }
+    return '/chart-any.html?q=' + encodeURIComponent(r.sym || r.name);
+  }
+  function render() {
+    if (!D) return;
+    $('tabs').innerHTML = D.lists.map(function (l) { return '<button type="button" data-id="' + l.id + '" class="' + (l.id === TAB ? 'on' : '') + '">' + esc(l.title) + ' (' + l.rows.length + ')</button>'; }).join('');
+    var L = D.lists.filter(function (l) { return l.id === TAB; })[0] || D.lists[0]; if (!L) return;
+    var opt = /^opt/.test(L.id), q = $('q').value.trim().toUpperCase(), now = Date.now();
+    $('head').innerHTML = '<tr><th class="n">#</th><th>' + (opt ? 'Contract' : 'Stock') + '</th><th class="n">LTP</th><th class="n">Chg</th><th class="n">Volume</th>' + (opt ? '<th class="n">OI</th><th class="n">OI chg</th><th class="n">Stock</th>' : '') + '<th>પહેલી વાર</th><th class="n">ત્યારથી</th></tr>';
+    $('body').innerHTML = L.rows.filter(function (r) { return !q || String(r.name + ' ' + r.sym).toUpperCase().indexOf(q) >= 0; }).map(function (r) {
+      var f = r.first, since = f && f.ltp > 0 && r.ltp != null ? (r.ltp / f.ltp - 1) * 100 : null, isNew = f && now - f.t < 10 * 60e3;
+      return '<tr><td class="n">' + r.rank + '</td><td><a href="' + chart(r) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>' + (opt && r.sym ? ' <span class="sym mu">' + esc(r.sym) + '</span>' : '') + '</td><td class="n">' + num(r.ltp) + '</td><td class="n">' + pct(r.chg) + '</td><td class="n">' + num(r.vol, 0) + '</td>' +
+        (opt ? '<td class="n">' + num(r.oi, 0) + '</td><td class="n">' + pct(r.oiChg) + '</td><td class="n">' + num(r.und) + '</td>' : '') +
+        '<td>' + (f ? (isNew ? '<span class="new">🟢 ' : '<span>') + esc(f.hm) + '</span> <span class="mu">@ ' + num(f.ltp) + '</span>' : '—') + '</td><td class="n">' + (since == null ? '—' : pct(since)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="10" class="mu">કંઈ નથી</td></tr>';
+  }
+  function load() {
+    fetch('/market-movers.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      D = j; var gen = Date.parse(j.generatedAt), t = isFinite(gen) ? new Date(gen + 330 * 60e3).toISOString().slice(11, 16) : '—';
+      /* S2 27-11: name an old snapshot (collector writes every minute in market hours) instead of hiding it */
+      var age = isFinite(gen) ? Math.floor((Date.now() - gen) / 60e3) : null;
+      var stale = age == null ? ' · STALE (સમય મળ્યો નથી)' : age > 5 ? ' · STALE (' + age + ' min જૂનું)' : '';
+      $('meta').textContent = 'અપડેટ ' + t + ' IST · ' + (j.day || '—') + ' · expiry ' + (j.expiry || '—') + (j.status && j.status.code ? ' · ⚠️ ' + j.status.code : '') + stale;
+      render();
+    }).catch(function () { $('meta').textContent = 'ડેટા મળ્યો નથી — market ચાલુ થાય ત્યારે 09:15 થી આવશે.'; });
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; TAB = b.getAttribute('data-id'); try { localStorage.setItem('mm-tab', TAB); } catch (x) { TAB = b.getAttribute('data-id'); } render(); });
+  $('q').addEventListener('input', render);
+  load(); setInterval(function () { if (!document.hidden) load(); }, 60e3);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

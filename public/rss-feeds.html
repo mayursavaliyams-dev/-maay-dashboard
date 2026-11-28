@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSS Feeds</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1500px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:18px 0 6px}
+.sub{color:var(--muted);font-size:12px}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:8px 12px;min-width:110px}
+.tile b{display:block;font:600 18px/1.2 var(--font-num,inherit)}
+.tile span{color:var(--muted);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--radius-sm,6px);padding:8px 12px;margin:10px 0}
+.note.err{border-left-color:var(--down-text)}
+.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.add input[type=text]{flex:1 1 360px;min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}
+button.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font:inherit;cursor:pointer}
+button.btn:disabled{opacity:.5;cursor:default}
+button.btn:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
+.wrap{border:1px solid var(--line);border-radius:var(--radius,8px);background:var(--panel);overflow-x:auto}
+.rs-tbl{border-collapse:collapse;width:100%}
+.rs-tbl th,.rs-tbl td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rs-tbl th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+.rs-tbl .n{text-align:right;white-space:nowrap}
+.rs-tbl td.u{max-width:260px;overflow-wrap:anywhere;color:var(--muted)}
+.rs-tbl td.why{min-width:140px;max-width:340px;overflow-wrap:anywhere;color:var(--muted)}
+.rs-tbl tr:last-child td{border-bottom:0}
+.rs-row{cursor:pointer}
+.rs-row.open{box-shadow:inset 3px 0 0 var(--info)}
+.rs-chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;font-weight:600;white-space:nowrap}
+.rs-chip.g{color:var(--up-text);border-color:var(--green-line)}
+.rs-chip.a{color:var(--warn-text);border-color:var(--amber-line)}
+.rs-chip.r{color:var(--down-text);border-color:var(--red-line,var(--down-text))}
+.rs-chip.w{color:var(--muted)}
+.rs-tag{font-size:11px;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 4px}
+.rs-empty{padding:16px;color:var(--muted)}
+.rs-checks ul,.rs-items{margin:6px 0 0;padding-left:18px}
+.rs-items{list-style:none;padding:0}
+.rs-items li{padding:4px 0;border-bottom:1px solid var(--line)}
+.rs-sym{font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:10px 12px;margin:10px 0}
+.okc{color:var(--up-text)}.noc{color:var(--down-text)}.mu{color:var(--muted)}
+label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
+.rs-doc{border-bottom:1px solid var(--line);padding:4px 0}
+.rs-doc summary{cursor:pointer;font-weight:600}
+.rs-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--font-ui,system-ui,sans-serif);margin:6px 0 4px;color:var(--text)}
+.rs-doc mark{background:var(--amber-line,#a77d1a);color:var(--text)}
+#rq{flex:1 1 300px;min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit}
+@media(min-width:1920px){main{max-width:1700px}}
+@media(max-width:640px){
+  main{padding:10px 12px 32px}
+  .rs-tbl thead{display:none}
+  .rs-tbl,.rs-tbl tbody,.rs-tbl tr,.rs-tbl td{display:block;width:100%}
+  .rs-tbl tr{padding:8px 10px;border-bottom:1px solid var(--line)}
+  .rs-tbl td{border:0;padding:3px 0;display:flex;gap:8px;justify-content:space-between}
+  .rs-tbl td::before{content:attr(data-l);color:var(--muted);flex:0 0 76px}
+  .rs-tbl td.u,.rs-tbl td.why{max-width:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><h1>RSS Feeds</h1><span class="sub">Paste a feed URL, check it, read what it says about F&amp;O stocks · information only, no orders</span></div>
+  <div id="tiles" class="tiles"></div>
+  <div class="add">
+    <input type="text" id="url" placeholder="https://example.com/feed.xml" aria-label="Feed URL" autocomplete="off">
+    <button class="btn" id="add">Add</button>
+    <label class="btn" for="opml" style="cursor:pointer">Import OPML (Feeder export)</label>
+    <input type="file" id="opml" accept=".opml,.xml,text/xml,application/xml" hidden>
+  </div>
+  <div id="note" class="note" hidden></div>
+  <div id="checks" class="panel" hidden></div>
+  <div id="list" class="wrap"><div class="rs-empty">Loading…</div></div>
+  <div id="detail" class="panel" hidden></div>
+  <h2>Engine v2 — Feeder-scale (5,000–15,000 feeds)</h2>
+  <div id="eng" class="panel"><div class="rs-empty">Loading…</div></div>
+  <h2>Research / માર્ગદર્શિકા — કેટલી લિંક, કેવી રીતે અપડેટ કરવી</h2>
+  <div class="panel"><div class="add"><input type="text" id="rq" placeholder="શોધો: Google, 304, tier, retire, 15000…" aria-label="Search the research" autocomplete="off"></div><div id="rdoc"><div class="rs-empty">Loading…</div></div></div>
+</main>
+<script src="/js/rss-feeds-view.js?v=20261124"></script>
+<script>
+(function () {
+  'use strict';
+  var V = window.RssFeedsView;
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { feeds: null, status: null, open: null, err: null };
+
+  function api(method, url, body, raw) {
+    var o = { method: method, cache: 'no-store', headers: {} };
+    if (body != null) { o.body = raw ? body : JSON.stringify(body); o.headers['Content-Type'] = raw ? 'text/plain' : 'application/json'; }
+    return fetch(url, o).then(function (r) {
+      return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { /* not JSON */ } return { status: r.status, body: j }; });
+    });
+  }
+  function say(msg, err) { var n = $('note'); n.hidden = !msg; n.className = 'note' + (err ? ' err' : ''); n.textContent = msg || ''; }
+  function tile(v, l) { return '<div class="tile"><b>' + V.esc(v) + '</b><span>' + V.esc(l) + '</span></div>'; }
+  function render() {
+    var s = state.status || {}, by = s.byStatus || {};
+    var n = function (x) { return typeof x === 'number' ? String(x) : '—'; };
+    $('tiles').innerHTML = tile(n(s.feeds), 'Feeds') + tile(n(s.enabled), 'Polling') + tile(n(by.VERIFIED), 'Verified') + tile(n(by.WARN), 'Warn')
+      + tile(n(by.FAILED), 'Failed') + tile(s.lastPollAt ? V.ist(s.lastPollAt) : '—', 'Last poll');
+    $('list').innerHTML = state.feeds ? V.feedsTable(state.feeds, Date.now(), state.open) : '<div class="rs-empty">' + V.esc(state.err || 'Loading…') + '</div>';
+  }
+  function load() {
+    return Promise.all([api('GET', '/api/rss/feeds'), api('GET', '/api/rss/status')]).then(function (a) {
+      if (a[0].status === 200 && a[0].body && Array.isArray(a[0].body.feeds)) { state.feeds = a[0].body.feeds; state.err = null; }
+      else { state.feeds = null; state.err = 'RSS service not available (HTTP ' + a[0].status + '). Nothing is shown rather than a guess.'; }
+      state.status = a[1].status === 200 && a[1].body ? a[1].body : null;
+      render();
+    }).catch(function (e) { state.feeds = null; state.err = 'Request failed: ' + e.message; render(); });
+  }
+  function showChecks(v) { var c = $('checks'); c.hidden = !v; c.innerHTML = v ? V.verifyChecks(v) : ''; }
+  function openFeed(id) {
+    state.open = id; render();
+    var d = $('detail'); d.hidden = false; d.innerHTML = '<div class="rs-empty">Loading items…</div>';
+    var f = (state.feeds || []).filter(function (x) { return x.id === id; })[0];
+    if (f && f.verify) showChecks(f.verify);
+    api('GET', '/api/rss/items?since=' + (Date.now() - 7 * 864e5)).then(function (r) {
+      var rows = r.status === 200 && r.body && Array.isArray(r.body.rows) ? r.body.rows.filter(function (x) { return x.feedId === id; }) : null;
+      d.innerHTML = '<b>' + V.esc(f ? (f.name || f.url) : id) + '</b> <span class="sub">last 20 matched items (7 days), IST</span>' + V.itemsList(rows, 20);
+    });
+  }
+  function act(btn) {
+    var id = btn.getAttribute('data-id'), a = btn.getAttribute('data-act');
+    if (a === 'verify') {
+      btn.disabled = true; say('Verifying…');
+      return api('POST', '/api/rss/feeds/' + encodeURIComponent(id) + '/verify').then(function (r) {
+        if (r.status === 200 && r.body && r.body.ok) { say(''); showChecks(r.body.verify); } else say('Verify failed (HTTP ' + r.status + ').', true);
+        return load();
+      });
+    }
+    if (a === 'archive') {
+      if (!window.confirm('Archive this feed? It stops polling; the record is kept.')) return;
+      return api('DELETE', '/api/rss/feeds/' + encodeURIComponent(id)).then(function (r) { say(r.status === 200 ? 'Archived.' : 'Archive failed (HTTP ' + r.status + ').', r.status !== 200); return load(); });
+    }
+  }
+  $('list').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.tagName === 'BUTTON' && t.getAttribute('data-act')) return void act(t);
+    if (t.tagName === 'INPUT' && t.getAttribute('data-act') === 'toggle') {
+      var on = t.checked;
+      return void api('PATCH', '/api/rss/feeds/' + encodeURIComponent(t.getAttribute('data-id')), { enabled: on }).then(function (r) { if (r.status !== 200) say('Could not change (HTTP ' + r.status + ').', true); return load(); });
+    }
+    if (t.tagName === 'LABEL') return;
+    var tr = t.closest ? t.closest('tr.rs-row') : null;
+    if (tr) openFeed(tr.getAttribute('data-id'));
+  });
+  $('list').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var tr = e.target.closest ? e.target.closest('tr.rs-row') : null;
+    if (tr && e.target === tr) openFeed(tr.getAttribute('data-id'));
+  });
+  function afterAdd(r) {
+    var b = r.body;
+    if (r.status !== 200 || !b || !b.ok) { say('Add failed: ' + (b && b.error ? b.error : 'HTTP ' + r.status), true); return load(); }
+    var msg = b.added + ' added, ' + b.duplicates + ' already there' + (b.refused && b.refused.length ? ', ' + b.refused.length + ' refused (' + b.refused.map(function (x) { return x.error; }).join('; ') + ')' : '') + (b.note ? ' — ' + b.note : '');
+    say(msg, !!(b.refused && b.refused.length && !b.added));
+    if (b.added === 1 && b.feeds && b.feeds[0]) showChecks(b.feeds[0].verify);
+    $('url').value = '';
+    return load();
+  }
+  $('add').addEventListener('click', function () {
+    var u = $('url').value.trim();
+    if (!u) return say('Paste a feed URL first.', true);
+    say('Adding and verifying…');
+    api('POST', '/api/rss/feeds', { url: u }).then(afterAdd);
+  });
+  $('opml').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { say('Importing OPML…'); api('POST', '/api/rss/feeds', String(rd.result), true).then(afterAdd); };
+    rd.readAsText(f);
+    this.value = '';
+  });
+  /* v2 engine health + searchable research doc (route first; the static copy works before the bot restarts) */
+  function loadEngine() {
+    return api('GET', '/api/rss/engine/status').then(function (r) { $('eng').innerHTML = V.engineSummary(r.status === 200 ? r.body : null); })
+      .catch(function (e) { $('eng').innerHTML = V.engineSummary(null); say('Engine status failed: ' + e.message, true); });
+  }
+  var DOC = null;
+  function showDoc() { $('rdoc').innerHTML = V.researchHtml(DOC, $('rq').value); }
+  function loadDoc() {
+    var get = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }); };
+    return get('/api/rss/engine/research').catch(function () { return get('/docs/rss-scale-research.md'); })
+      .then(function (t) { DOC = V.researchSections(t); showDoc(); })
+      .catch(function (e) { DOC = []; $('rdoc').innerHTML = V.researchHtml(DOC, ''); say('Research document failed: ' + e.message, true); });
+  }
+  $('rq').addEventListener('input', function () { if (DOC) showDoc(); });
+  load(); loadEngine(); loadDoc();
+  setInterval(function () { if (document.visibilityState === 'visible') { load(); loadEngine(); } }, 60000);
+})();
+</script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

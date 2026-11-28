@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pre-open Gap</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+@media(min-width:1920px){main{max-width:1700px}}
+h1{font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 8px}
+select,input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+select:focus-visible,input:focus-visible,th:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
+.wrap{border:1px solid var(--line);border-radius:var(--radius,8px);overflow-x:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-size:12px}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit)}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}
+.sym{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>⏰ Pre-open Gap — 09:15 પહેલાં</h1>
+  <div class="sub" id="meta">લોડ થાય છે…</div>
+  <div class="sub">09:05 / 09:07 = order ભેગા થાય છે: pending ખરીદ vs વેચાણ (imbalance) · 09:13 = call-auction પછી નક્કી થયેલો open → gap · 09:16 = પહેલી મિનિટ: gap ટકે છે કે ભરાય છે · 📰/🧠 = news · INFO_ONLY</div>
+  <div class="filters">
+    <label class="sub">ઓછામાં ઓછો gap <select id="min"><option value="0">બધા</option><option value="0.5">0.5%</option><option value="1" selected>1%</option><option value="2">2%</option></select></label>
+    <label class="sub">દિશા <select id="dir"><option value="">બંને</option><option value="up">Gap-up</option><option value="dn">Gap-down</option></select></label>
+    <input type="search" id="q" placeholder="stock…" aria-label="stock શોધો">
+  </div>
+  <div class="wrap"><table><thead><tr><th>Stock</th><th class="n">ગઈકાલ close</th><th class="n">09:07 ભાવ</th><th class="n">ખરીદ−વેચ imbalance</th><th class="n">09:13 open</th><th class="n">Gap</th><th class="n">09:16</th><th>ટકે છે?</th></tr></thead><tbody id="body"></tbody></table></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var D = null;
+  var px = function (v) { return v == null ? '—' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+  var pc = function (v) { return v == null ? '—' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + Number(v).toFixed(2) + '%</span>'; };
+  function idx(label) { var s = D && D.snaps && D.snaps[label]; var m = {}; ((s && s.rows) || []).forEach(function (r) { m[r.sym] = r; }); return m; }
+  function render() {
+    if (!D) return;
+    var labels = Object.keys(D.snaps || {}); if (!labels.length) return;
+    var pre = idx('09:07'), pre5 = idx('09:05'), op = idx('09:13'), f16 = idx('09:16'), last = idx(labels[labels.length - 1]);
+    var base = Object.keys(op).length ? op : last;
+    var min = +$('min').value, dir = $('dir').value, q = $('q').value.trim().toUpperCase();
+    var rows = Object.keys(base).map(function (s) { return base[s]; }).filter(function (r) {
+      if (r.gapPct == null || Math.abs(r.gapPct) < min) return false;
+      if (dir === 'up' && r.gapPct <= 0) return false; if (dir === 'dn' && r.gapPct >= 0) return false;
+      return !q || r.sym.indexOf(q) >= 0;
+    }).sort(function (a, b) { return Math.abs(b.gapPct) - Math.abs(a.gapPct); });
+    $('body').innerHTML = rows.map(function (r) {
+      var p = pre[r.sym] || pre5[r.sym], f = f16[r.sym], hold = '—';
+      if (f && f.ltp != null && r.open) { var mv = (f.ltp / r.open - 1) * 100; hold = (r.gapPct > 0) === (mv >= 0) ? '<span class="up">✔ ટકે છે ' + pc(mv) + '</span>' : '<span class="dn">✖ ભરાય છે ' + pc(mv) + '</span>'; }
+      return '<tr><td class="sym">' + esc(r.sym) + '</td><td class="n">' + px(r.prevClose) + '</td><td class="n">' + (p ? px(p.ltp) : '—') + '</td><td class="n">' + (p && p.imb != null ? pc(p.imb).replace('%', '%') : '—') +
+        '</td><td class="n">' + px(r.open) + '</td><td class="n"><b>' + pc(r.gapPct) + '</b></td><td class="n">' + (f ? px(f.ltp) : '—') + '</td><td>' + hold + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="mu">આ filter માં કોઈ stock નથી.</td></tr>';
+  }
+  function load() {
+    fetch('/preopen-gap.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      D = j; var ls = Object.keys(j.snaps || {});
+      $('meta').textContent = j.day + ' · snapshots: ' + (ls.join(', ') || '—') + ' · ' + (j.source || '');
+      render();
+    }).catch(function () { $('meta').textContent = 'ડેટા મળ્યો નથી — સોમ–શુક્ર 09:05 થી આવશે.'; });
+  }
+  ['min', 'dir'].forEach(function (id) { $(id).addEventListener('change', render); }); $('q').addEventListener('input', render);
+  load(); setInterval(function () { if (!document.hidden) load(); }, 30e3);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "oneside-kit",
+  "version": "1.0.0",
+  "description": "Pure-function kit for detecting one-side (continuous) moves in NSE F&O stocks and their options. INFO_ONLY, no broker calls.",
+  "main": "index.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/kit.test.js tools/daily/daily.test.js"
+  }
+}
