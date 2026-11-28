@@ -88,12 +88,15 @@ let _used = null, _checkedAt = 0;
 let _gate = (endpoint) => require(path.join(ROOT, 'api-calls.js')).reserve('s3', 1, { endpoint, mustExist: true, prepay: true });
 /** tests only: replace the shared-counter gate (never touch the real data/api-calls file from a test) */
 function _setGate(fn) { _gate = fn; _used = null; }
+/** tests only: replace the night-count reader (the real one reads this night's S3 log, so a busy night broke the test) */
+let _nightCountFn = null;
+function _setNightCount(fn) { _nightCountFn = fn; _used = null; }
 function init(job, opts = {}) { D.init({ worker: `s3-${job}`, gapMs: opts.gapMs || 1500 }); }
 
 async function post(endpoint, body, meta = {}) {
   if (!inWindow()) throw Object.assign(new Error('S3 window is 16:00–08:00 IST on a trading day (all day on weekends / NSE holidays)'), { code: 'S3_STOP' });
   const now = Date.now();
-  if (_used === null || now - _checkedAt > 60e3) { _used = nightCount(now); _checkedAt = now; }
+  if (_used === null || now - _checkedAt > 60e3) { _used = _nightCountFn ? _nightCountFn(now) : nightCount(now); _checkedAt = now; }
   if (_used >= NIGHT_BUDGET - STOP_MARGIN) throw Object.assign(new Error(`S3 night budget reached (${_used} of ${NIGHT_BUDGET})`), { code: 'S3_STOP' });
   const g = await _gate(endpoint);
   if (!g || !g.ok) throw Object.assign(new Error(`shared counter refused (${g ? g.code : 'NO_ANSWER'}): ${g ? g.reason : 'no answer'}`), { code: 'S3_STOP', budget: g || null });
@@ -116,4 +119,4 @@ function counterWait(st) {
   return null;
 }
 
-module.exports = { init, post, _setGate, _setNonTrading, inWindow, segmentOf, openUntil, nightOf, nightCount, NIGHT_BUDGET, istParts, counterWait, pastStopAt };
+module.exports = { init, post, _setGate, _setNightCount, _setNonTrading, inWindow, segmentOf, openUntil, nightOf, nightCount, NIGHT_BUDGET, istParts, counterWait, pastStopAt };

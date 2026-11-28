@@ -17,6 +17,7 @@ const ok = (c, m) => { n++; assert.ok(c, m); console.log(`  ✓ ${m}`); };
     try { await S.post('/v2/charts/intraday', {}); } catch (x) { e = x; }
     ok(e && e.code === 'S3_STOP' && sent === 0, 'outside 16:00–08:00 IST → S3_STOP, nothing sent (gate cases need the window; run at night)');
   } else {
+    S._setNightCount(() => 0); /* isolate from the real night log (a busy night is ~19,950 and tripped the budget guard first) */
     S._setGate(async (ep) => { asked.push(ep); return { ok: false, code: 'DAY_LIMIT', reason: '48399 + 1 > 36000' }; });
     let e = null;
     try { await S.post('/v2/charts/intraday', {}); } catch (x) { e = x; }
@@ -28,6 +29,13 @@ const ok = (c, m) => { n++; assert.ok(c, m); console.log(`  ✓ ${m}`); };
     e = null;
     try { await S.post('/v2/charts/intraday', {}); } catch (x) { e = x; }
     ok(e && e.code === 'S3_STOP' && sent === 0, 'no answer from the counter → fail closed');
+
+    S._setNightCount(() => S.NIGHT_BUDGET);
+    S._setGate(async () => { throw new Error('gate must not be asked'); });
+    e = null;
+    try { await S.post('/v2/charts/intraday', {}); } catch (x) { e = x; }
+    ok(e && e.code === 'S3_STOP' && /night budget/.test(e.message) && sent === 0, 'night budget reached → S3_STOP before the counter is asked, nothing sent');
+    S._setNightCount(() => 0);
 
     const order = [];
     S._setGate(async () => { order.push('gate'); return { ok: true, counted: true }; });
