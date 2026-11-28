@@ -3,7 +3,7 @@
   "/api/signal": {
     "instruments": ["SENSEX"],
     "byDesign": true,
-    "why": "/api/signal is the AmiBroker AFL poll of the SENSEX expiry engine: its fields (signal, confidence, strike, target, entry, sl, t2, t3, reason) are the SENSEX signal and the SENSEX paper position, read in a fixed order by PollSignalDetail(). Until 2026-10-13 a request with ?inst=NIFTY silently got these SENSEX numbers (wrong index); since T178 (bc2f7a71) it is refused with 400 SENSEX_ONLY.",
+    "why": "/api/signal is the SENSEX expiry-engine signal (its AmiBroker AFL consumer was removed 26-11-2026): its fields (signal, confidence, strike, target, entry, sl, t2, t3, reason) are the SENSEX signal and the SENSEX paper position, read in a fixed order by PollSignalDetail(). Until 2026-10-13 a request with ?inst=NIFTY silently got these SENSEX numbers (wrong index); since T178 (bc2f7a71) it is refused with 400 SENSEX_ONLY.",
     "uiText": "Signal: SENSEX only (by design)",
     "otherIndex": {
       "NIFTY": "/api/signal/nifty",

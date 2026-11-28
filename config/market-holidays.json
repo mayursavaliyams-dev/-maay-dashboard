@@ -3,6 +3,1995 @@
   "source": "Official NSE cash and F&O annual calendars, election amendments, Budget session and Muhurat circulars checked separately on 2026-11-08.",
   "holidays": [
     {
+      "date": "2010-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-02-12",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-03-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-03-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-04-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-09-10",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-11-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2010-12-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-03-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-04-12",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-04-22",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-08-31",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-09-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-10-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-10-27",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-11-07",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-11-10",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2011-12-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-02-20",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-03-08",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-04-05",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-04-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-08-20",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-09-19",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-10-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-11-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-11-28",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2012-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-03-27",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-03-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-04-19",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-04-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-08-09",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-09-09",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-10-16",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-11-04",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-11-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2013-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-02-27",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-03-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-04-08",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-04-18",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-04-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-07-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-08-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-10-03",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-10-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-10-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-10-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-11-04",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-11-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2014-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-02-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-03-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-04-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-04-03",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-09-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-09-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-10-22",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-11-12",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-11-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2015-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-03-07",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-03-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-03-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-04-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-04-19",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-07-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-09-05",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-09-13",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-10-11",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-10-12",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-10-31",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2016-11-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-02-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-03-13",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-04-04",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-06-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-08-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-10-20",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2017-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-02-13",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-03-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-03-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-03-30",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-08-22",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-09-13",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-09-20",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-10-18",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-11-08",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-11-23",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2018-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-03-04",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-03-21",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-04-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-04-19",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-04-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-06-05",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-08-12",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-09-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-09-10",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-10-08",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-10-21",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-10-28",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-11-12",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2019-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-02-21",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-03-10",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-04-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-04-06",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-04-10",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-05-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-11-16",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-11-30",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2020-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-03-11",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-03-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-04-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-04-21",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-05-13",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-07-21",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-08-19",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-09-10",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-10-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-11-05",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2021-11-19",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-03-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-03-18",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-04-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-05-03",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-08-09",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-08-31",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-10-05",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-10-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2022-11-08",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-03-07",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-03-30",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-04-04",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-04-07",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-06-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-09-19",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-10-24",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-11-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-11-27",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2023-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-01-22",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-01-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-03-08",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-03-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-03-29",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-04-11",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-04-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-05-20",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-06-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-07-17",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-11-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-11-20",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2024-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-02-26",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-03-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-03-31",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-04-10",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-04-14",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-04-18",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-05-01",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-08-15",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-08-27",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-10-02",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-10-22",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-11-05",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
+      "date": "2025-12-25",
+      "name": "NSE holiday (historical)",
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "source": "tej-bazaar nse_calendar.py; 2014-09..2025 checked against the bot's own NSE bhavcopy days (bt-data/bhav + bhav-equity) 26-11-2026"
+    },
+    {
       "date": "2026-01-15",
       "name": "Municipal Election Maharashtra"
     },
@@ -159,6 +2148,230 @@
   ],
   "coverage": [
     {
+      "year": 2010,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list NOT checked against bhavcopy; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": false
+    },
+    {
+      "year": 2011,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list NOT checked against bhavcopy; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": false
+    },
+    {
+      "year": 2012,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list NOT checked against bhavcopy; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": false
+    },
+    {
+      "year": 2013,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list NOT checked against bhavcopy; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": false
+    },
+    {
+      "year": 2014,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list NOT checked against bhavcopy; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": false
+    },
+    {
+      "year": 2015,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2016,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2017,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2018,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2019,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2020,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2021,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2022,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2023,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2024,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
+      "year": 2025,
+      "segments": [
+        "NSE_CASH",
+        "NSE_FNO"
+      ],
+      "complete": false,
+      "verifiedAt": "2026-11-26",
+      "sources": [
+        "tej-bazaar pipeline/nse_calendar.py (MIT)"
+      ],
+      "note": "holiday list matched the bot NSE bhavcopy days; complete:false on purpose: session windows (regular[]) for this year are not verified from NSE circulars, so market-calendar keeps the year as historical bounds-only (ema-scanner contract)",
+      "holidayListVerified": true
+    },
+    {
       "year": 2026,
       "segments": [
         "NSE_CASH",
@@ -247,6 +2460,31 @@
         "verifiedAt": "2026-11-08",
         "source": "https://nsearchives.nseindia.com/content/circulars/CMTR74466.zip"
       }
+    ]
+  },
+  "historicalSpecialSessions": {
+    "note": "Weekend/special NSE sessions before 2026 (budget days, Muhurat) from tej-bazaar; dates only, session times NOT verified -> not used by market-calendar.js special[]",
+    "dates": [
+      "2010-02-06",
+      "2010-05-16",
+      "2012-01-07",
+      "2012-03-03",
+      "2012-04-28",
+      "2012-09-08",
+      "2012-11-11",
+      "2013-05-11",
+      "2013-11-03",
+      "2014-03-22",
+      "2015-02-28",
+      "2016-10-30",
+      "2019-10-27",
+      "2020-02-01",
+      "2020-11-14",
+      "2023-11-12",
+      "2024-01-20",
+      "2024-03-02",
+      "2024-05-18",
+      "2025-02-01"
     ]
   }
 }
