@@ -60,3 +60,11 @@ Sources: NN/g "Mobile tables" (nngroup.com/articles/mobile-tables); Chrome "Resp
 (developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/responsive-table); LogRocket "Data table design best
 practices"; uxdesign.cc "How to design data tables for phones"; Morningstar design system "Responsive data tables";
 TanStack Table/Virtual docs; freeCodeCamp forum + taniarascia.com on sticky headers inside overflow boxes.
+
+## 5. Progress
+- **#1 DONE 28-11** all-stock-news, verify-panel, news-ai: 0 px sideways at 390 and 1440 (was +700 / +154 / +13).
+  all-stock-news: 27 HTML attributes had curly quotes since 24-11 (commit 48ae2db52) - the id "rows" was not found,
+  the page stayed on Loading for 4 days; fixed, 154 stocks / 476 stories load again.
+  verify-panel: phone rows = labelled cards; "failed=[object Object]" now lists the stocks (ACUTAAS, APARINDS: no Dhan securityId).
+  news-ai: phone cells wrap long words, headers whole. Guard test: test/ui-table-standard.test.js (no curly-quoted attributes anywhere).
+- Next: #2 option-chains.
