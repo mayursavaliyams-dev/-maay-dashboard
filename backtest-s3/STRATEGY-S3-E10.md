@@ -100,3 +100,13 @@ backtest-s3/e10-agg.js (summarize = section 14 reading). OOS 2026-07-01..11-23: 
 (23,881); V1 median 4 min earlier than V0 (matched 84,981 / unmatched 8,498); option PF after costs V0 0.565 (n 35,910),
 V1 0.545 (n 49,746). Learn (UNDERLYING only): V0 0.514, V1 0.512. Gate: PF FAIL, precision >= V0 FAIL, years FAIL ->
 **NO EDGE**. Random baseline not yet computed (cannot change the verdict). Report: reports/s3/E10-result.md.
+
+## 16. Random baseline operational reading (2026-11-28 14:5x IST, BEFORE any baseline number is read)
+backtest-s3/e10-baseline.js. Same as section 14 (e11 randomBaseline: same count, same bar time, same dir, random F&O stock,
+firstTouch +/-0.5 ATR, 1000 draws) with two stated mechanics: (a) POOLED over the window - per draw the target/stop counts
+of every day are summed, then precision per draw -> mean and p95 (a per-day p95 cannot be averaged); (b) per-day rng seed
+= 42 + yyyymmdd so each day is an independent resumable checkpoint data-s3/e10/base-<v>-<day>.json. Verdict cannot change
+(PF < 1 already fails); baseline is for completeness only.
+Result OOS 2026-07-01..11-23 (2026-11-28 14:59 IST, 100/100 days, 1000 draws pooled): random mean / p95 V0 0.5107 / 0.5166
+(event precision 0.5198 -> beats p95 by 0.003), V1 0.5068 / 0.5117 (event 0.513 -> beats p95 by 0.001). Gate still
+**NO EDGE** (PF after costs 0.565 / 0.545 < 1.3, precision >= V0 fails, years fail). Learn-window baseline not run (time).

@@ -1885,3 +1885,11 @@ TESTS: pass 0 fail 0 (no code touched)
 - Not done (time): E10 random baseline (e11 randomBaseline needs per-day bars + ATR load) -> next run.
 - 0 Dhan calls (Saturday daytime, outside window), nothing in background.
   TESTS: pass 29 fail 0 (test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 14:5x IST - S3 runner pass (220th, hard stop 15:18, new-work stop 15:10)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log), no data-s3/chain.lock; MAILBOX has no new request to S3. PowerShell script-block command auto-denied; used Glob/Grep/bash.
+- T284K-E10 random baseline: new backtest-s3/e10-baseline.js + test/s3/e10-baseline.test.js; reading written to STRATEGY-S3-E10 section 16 BEFORE any number (pooled per draw across days, per-day seed 42+yyyymmdd, 1000 draws, e11 firstTouch/ATR). e10-run.js / e10-agg.js unchanged.
+- OOS 2026-07-01..11-23 (100/100 days): random mean/p95 V0 0.5107/0.5166 (event 0.5198), V1 0.5068/0.5117 (event 0.513) -> both beat p95 only by 0.001-0.003. Verdict unchanged **NO EDGE** (PF after costs < 1). reports/s3/E10-result.md rows updated. Checkpoints data-s3/e10/base-*.json stay local.
+- Not done (time): learn-window baseline (161 days, ~15 min) -> next run: `node backtest-s3/e10-baseline.js window learn`.
+- 0 Dhan calls (Saturday daytime, outside window), nothing in background.
+  TESTS: pass 33 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
