@@ -1856,3 +1856,10 @@ TESTS: pass 0 fail 0 (no code touched)
   TESTS: pass 23 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
 - 21:45 data check (file existence only): option files cover V0 39,208 / 152,489 and V1 53,605 / 207,193 of 2026 events, 58 days 07-28..10-19, all OOS; learn window has no option data -> STRATEGY-S3-E10 section 13. Next run: underlying outcome definition check + option outcomes OOS with random baseline. Stopped new work (21:59 near).
   TESTS: pass 23 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 12:5x IST - S3 runner pass (216th, hard stop 13:18, new-work stop 13:10)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log), no data-s3/chain.lock; MAILBOX tail has no new request to S3. Note: the shared git index holds staged deletions of backtest-s3/* + test/s3/* by another actor (files are on disk); not touched, S3 commits stay pathspec-only.
+- T284K-E10 outcomes (same code as 1161f4bc6, no edit, OUT mode from checkpoint): OOS 2026-07-01..11-23 DONE for V0 (100 days) and V1 (100 days); learn window V0 done 2025-11-03..2026-03-12 (90 days). Files data-s3/e10/out-*.json stay local (data). NO aggregate read yet (precision / PF / random baseline not computed).
+- Next run: V0 learn 2026-03-13..06-30, V1 learn window, then aggregate per sections 6/13/14 (costs + random baseline, OOS once).
+- 0 Dhan calls (Saturday daytime, outside window anyway), nothing in background.
+  TESTS: pass 26 fail 0 (test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
