@@ -1900,3 +1900,11 @@ TESTS: pass 0 fail 0 (no code touched)
 - Next run: T284K-E9 (blocked on option history) or next S3 TODO.
 - 0 Dhan calls (Saturday daytime, outside window), nothing in background.
   TESTS: pass 33 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 15:5x IST - S3 runner pass (222nd, hard stop 16:18, new-work stop 16:10)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log, ALL DONE 11-25), no data-s3/chain.lock; MAILBOX has no new request to S3 (S1 15:0x fix 025ccaa56 already noted). PowerShell $() command auto-denied; used Glob/Grep/bash.
+- Housekeeping only: TASKS T284K-E10 note -> random baseline DONE (41b94a76f OOS, 2e83ed465 learn), verdict NO EDGE unchanged, stays REVIEW. T284K-E9 dependency re-measured: backfill cursor 19,654/428,370 (WAITING_WINDOW, failed 31), still 2026-only -> E9 stays TODO, not run (frozen window needs history that does not exist yet).
+- No new experiment started: T286B first weekly rerun is planned Sun 11-29 (T292); E9 has no data.
+- Next run: T286B weekly E12 option rerun from opt1m (ESTIMATE where missing) on 11-29; E9 when backfill covers its window.
+- 0 Dhan calls, nothing in background.
+  TESTS: pass 33 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
