@@ -37,8 +37,8 @@ async function main() {
     const id = secId(j.sym); if (!id) { st.noId.push(j.sym); log({ sym: j.sym, T: j.T, status: 'NO_SECURITY_ID' }); continue; }
     st.events++;
     const dir = path.join(D, 'dhan', j.sym, j.T);
-    const tasks = [{ f: path.join(dir, 'EQ.json.gz'), ep: '/v2/charts/intraday', body: { securityId: id, exchangeSegment: 'NSE_EQ', instrument: 'EQUITY', interval: '1', oi: false, fromDate: j.prev, toDate: plus1(j.after.length ? j.after[j.after.length - 1] : j.T) }, side: null }];
-    for (const d of [j.T, ...j.after]) for (const side of ['CE', 'PE'])
+    const tasks = j.optOnly ? [] : [{ f: path.join(dir, 'EQ.json.gz'), ep: '/v2/charts/intraday', body: { securityId: id, exchangeSegment: 'NSE_EQ', instrument: 'EQUITY', interval: '1', oi: false, fromDate: j.prev, toDate: plus1(j.after.length ? j.after[j.after.length - 1] : j.T) }, side: null }];   // optOnly jobs (controls): only the T-day CE/PE entry bars; exits come from NSE bhav
+    for (const d of (j.optOnly ? [j.T] : [j.T, ...j.after])) for (const side of ['CE', 'PE'])
       tasks.push({ f: path.join(dir, `${side}_${d}.json.gz`), ep: '/v2/charts/rollingoption', side,
         body: { securityId: id, exchangeSegment: 'NSE_FNO', instrument: 'OPTSTK', interval: '1', expiryFlag: 'MONTH', expiryCode: 1, strike: 'ATM',
           drvOptionType: side === 'CE' ? 'CALL' : 'PUT', requiredData: ['open', 'high', 'low', 'close', 'volume', 'oi', 'iv', 'spot', 'strike'], fromDate: d, toDate: plus1(d) } });
