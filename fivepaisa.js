@@ -96,7 +96,7 @@ class FivePaisa extends EventEmitter {
     const day = istDay(this.now());
     if (this._tok && this._tok.day === day) return this._tok;
     if (env('FIVEPAISA_ACCESS_TOKEN')) { this._tok = { token: env('FIVEPAISA_ACCESS_TOKEN'), clientCode: env('FIVEPAISA_CLIENT_CODE'), day }; return this._tok; }
-    try { const t = JSON.parse(fs.readFileSync(this._tokenFile(), 'utf8')); if (t && t.day === day && t.token) { this._tok = t; return t; } } catch (_) {}
+    try { const t = JSON.parse(fs.readFileSync(this._tokenFile(), 'utf8')); if (t && t.day === day && t.token) { this._tok = t; return t; } } catch (e) { this.lastIoError = `token-read: ${e.message}`; }
     const c = configured(); if (!c.ok) throw Object.assign(new Error(`5paisa not set up: ${c.missing.join(', ')} missing in .env`), { code: 'FP_NO_KEYS' });
     const post = async (url, body) => {
       const r = await this.fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
@@ -110,7 +110,7 @@ class FivePaisa extends EventEmitter {
     if (!at) { this.stats.loginFailed++; throw Object.assign(new Error(`5paisa access token refused: ${(b.j && b.j.body && b.j.body.Message) || b.status}`), { code: 'FP_AUTH' }); }
     this._tok = { token: at, clientCode: (b.j.body.ClientCode || env('FIVEPAISA_CLIENT_CODE')), day };
     this.stats.logins++;
-    try { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(this._tokenFile(), JSON.stringify(this._tok)); } catch (_) {}
+    try { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(this._tokenFile(), JSON.stringify(this._tok)); } catch (e) { this.lastIoError = `token-write: ${e.message}`; }
     return this._tok;
   }
 
@@ -119,7 +119,7 @@ class FivePaisa extends EventEmitter {
     const day = istDay(this.now());
     if (this._master && this._masterDay === day) return this._master;
     const file = path.join(this.dir, `master-${day}.json`);
-    try { const m = JSON.parse(fs.readFileSync(file, 'utf8')); this._master = m; this._masterDay = day; return m; } catch (_) {}
+    try { const m = JSON.parse(fs.readFileSync(file, 'utf8')); this._master = m; this._masterDay = day; return m; } catch (e) { this.lastIoError = `master-read: ${e.message}`; }
     const m = { opt: {}, eq: {} };
     for (const seg of ['nse_fo', 'nse_eq']) {
       const text = this.masterLoader ? await this.masterLoader(seg) : await (await this.fetchImpl(`${LOGIN_URL()}/ScripMaster/segment/${seg}`, { signal: AbortSignal.timeout(60000) })).text();
@@ -133,7 +133,7 @@ class FivePaisa extends EventEmitter {
         else if (r[I.et] === 'C' && (!r[I.series] || r[I.series] === 'EQ')) { const sym = String(r[I.root] || r[I.name]).toUpperCase(); if (!m.eq[sym]) m.eq[sym] = [code, num(r[I.lot])]; }
       }
     }
-    try { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(m)); } catch (_) {}
+    try { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(m)); } catch (e) { this.lastIoError = `master-write: ${e.message}`; }
     this._master = m; this._masterDay = day; return m;
   }
   /* Dhan (segment, securityId) → 5paisa { Exch, ExchType, ScripCode }, or null (never guessed) */
@@ -176,7 +176,7 @@ class FivePaisa extends EventEmitter {
         this.stats.historyCalls++;
         const r = await this.fetchImpl(url, { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t.token}` }, signal: AbortSignal.timeout(20000) });
         const body = await r.json().catch(() => null);
-        if (r.status === 401) { this._tok = null; try { fs.unlinkSync(this._tokenFile()); } catch (_) {} }
+        if (r.status === 401) { this._tok = null; try { fs.unlinkSync(this._tokenFile()); } catch (e) { this.lastIoError = `token-unlink: ${e.message}`; } }
         if (r.status < 200 || r.status >= 300 || !body || body.status !== 'success') { this.stats.historyFailed++; throw Object.assign(new Error(`5paisa history ${r.status}`), { code: r.status === 429 ? 'FP_RATE' : 'FP_HTTP' }); }
         return body;
       });
@@ -222,7 +222,7 @@ class FivePaisa extends EventEmitter {
     ws.on('message', (data) => this._onMessage(data));
     ws.on('error', (e) => { this.stats.lastError = String((e && e.message) || e).replace(/Value1=[^\s&]+/g, 'Value1=***').slice(0, 160); });
     ws.on('close', () => { this.stats.closes++; this.open = false; this.connecting = false; this.ws = null; if (this.wanted.size) this._later(); });
-    const ping = setInterval(() => { if (this.ws !== ws || !this.open) { clearInterval(ping); return; } try { ws.ping(); } catch (_) {} }, 15e3); if (ping.unref) ping.unref();
+    const ping = setInterval(() => { if (this.ws !== ws || !this.open) { clearInterval(ping); return; } try { ws.ping(); } catch (e) { this.lastIoError = `ping: ${e.message}`; } }, 15e3); if (ping.unref) ping.unref();
   }
   _later() { if (this.retryTimer) return; const ms = Math.min(60e3, 2000 * Math.pow(2, this.attempt++)); this.retryTimer = setTimeout(() => { this.retryTimer = null; this._connect(); }, ms); if (this.retryTimer.unref) this.retryTimer.unref(); }
   _onMessage(data) {
@@ -252,7 +252,7 @@ class FivePaisa extends EventEmitter {
     return { enabled: c.ok, missing: c.missing.length && !c.ok ? c.missing : [], loggedIn: !!(this._tok && this._tok.day === istDay(this.now())), live: this.live(), open: this.open,
       wanted: this.wanted.size, withData: this.last.size, max: WS_MAX(), ...this.stats };
   }
-  stop() { clearTimeout(this.retryTimer); this.retryTimer = null; this.wanted.clear(); if (this.ws) { try { this.ws.close(); } catch (_) {} } }
+  stop() { clearTimeout(this.retryTimer); this.retryTimer = null; this.wanted.clear(); if (this.ws) { try { this.ws.close(); } catch (e) { this.lastIoError = `close: ${e.message}`; } } }
 }
 
 let _shared = null;

@@ -52,7 +52,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = __dirname;
 const DIR = ROOT + '/data/stock-options';
 const argv = process.argv.slice(2);
 const arg = (name, dflt) => { const i = argv.indexOf('--' + name); return i >= 0 && i + 1 < argv.length ? argv[i + 1] : dflt; };

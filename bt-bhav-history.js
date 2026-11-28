@@ -74,7 +74,7 @@ const H = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
   'Accept': 'text/csv,application/zip,*/*',
   'Accept-Language': 'en-US,en;q=0.9',
-  'Referer': 'https://www.nseindia.com/',
+  'Referer': 'https://www.nseindia.in/',
 };
 const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const PAUSE_MS = Number(process.env.BHAV_PAUSE_MS || 250);   // polite to a public archive

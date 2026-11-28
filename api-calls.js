@@ -64,6 +64,25 @@ function inWindow(w, now) {
   const m = Math.floor(((now + IST) % 86400e3) / 60000), a = hm(w.from), b = hm(w.to);
   return a <= b ? m >= a && m < b : m >= a || m < b;
 }
+/** owner 2026-11-28: on a day with NO NSE F&O session (weekend or listed holiday) the S3 window is open all day.
+ *  Source = market-calendar.js (config/market-holidays.json), the bot's own holiday list; a listed special session
+ *  (Muhurat, Budget Saturday) IS a session day → normal window. A weekday in a year the calendar does not cover is
+ *  treated as a trading day (fail closed = normal 16:00–08:00 window). */
+let _nonTradingOverride = null;
+function nonTradingDay(day) {
+  try {
+    if (typeof _nonTradingOverride === 'function') return !!_nonTradingOverride(day);
+    const ex = require('./market-calendar.js').isExchangeTradingDay(day, 'NSE_FNO');
+    if (ex === false) return true;
+    if (ex === null) { const w = new Date(day + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6; }   // special sessions are checked first inside
+    return false;
+  } catch (e) { S.ioErrors++; S.lastError = `calendar: ${String((e && e.message) || e).slice(0, 200)}`; return false; }
+}
+/** is group `grp` inside its time window at `now`? (s3: all day on a non-trading day) */
+function windowOpen(grp, w, now) {
+  if (grp === 's3' && w && nonTradingDay(new Date(now + IST).toISOString().slice(0, 10))) return true;
+  return inWindow(w, now);
+}
 const LOCK_WAIT_MS = 2000;
 const STALE_MS = 10000;
 const SRC_RE = /^[a-z0-9][a-z0-9:_.-]{0,39}$/;
@@ -282,7 +301,7 @@ async function _reserve(source, n, opts) {
       if (d.total + n > eff) { code = 'DAY_LIMIT'; reason = `${d.total} + ${n} > ${eff} (limit ${d.limit}${isBot ? '' : ` − ${d.reserveForBot} kept for the bot`})`; }
       else if (cap !== null && used + n > cap) { code = 'SOURCE_CAP'; reason = `${src} ${used} + ${n} > its cap ${cap}`; }
       else if (share !== null && grpUsed + n > share) { code = 'SHARE'; reason = `${grp} share: ${grpUsed} + ${n} > ${share} (owner 2026-10-13: bot ${d.shares.bot} · tools ${d.shares.tools} · s3 ${d.shares.s3})`; }
-      else if (!isBot && d.windows[grp] && !inWindow(d.windows[grp], now)) { code = 'OUTSIDE_WINDOW'; reason = `${grp} may call Dhan only ${d.windows[grp].from}–${d.windows[grp].to} IST`; }
+      else if (!isBot && d.windows[grp] && !windowOpen(grp, d.windows[grp], now)) { code = 'OUTSIDE_WINDOW'; reason = `${grp} may call Dhan only ${d.windows[grp].from}–${d.windows[grp].to} IST${grp === 's3' ? ' on a trading day (all day on weekends / NSE holidays)' : ''}`; }
       const at = new Date(now).toISOString();
       if (code && enforce) {
         d.refused.total = (d.refused.total || 0) + n;
@@ -375,7 +394,7 @@ function status(day = istDay()) {
     const used = Object.entries(d.bySource).reduce((a, [k, v]) => a + (groupOf(k) === g ? v : 0), 0);
     const share = Number.isInteger(d.shares[g]) ? d.shares[g] : null;
     byGroup[g] = { used, share, remaining: share === null ? null : Math.max(0, share - used), pct: share ? Math.round((used / share) * 1000) / 10 : null, over: share !== null && used > share,
-                   window: d.windows[g] || null, enforced: g !== 'bot' || d.enforceBot === true };
+                   window: d.windows[g] || null, ...(g === 's3' && d.windows[g] ? { windowAllDay: nonTradingDay(day) } : {}), enforced: g !== 'bot' || d.enforceBot === true };
   }
   return { ...base, exists: true, ...d, byGroup, toolLimit, remainingForTools: Math.max(0, toolLimit - d.total), remainingForBot: Math.max(0, d.limit - d.total),
            pctUsed: d.limit ? Math.round((d.total / d.limit) * 1000) / 10 : null, botMode: d.enforceBot ? 'ENFORCED' : 'COUNT_ONLY' };
@@ -413,10 +432,11 @@ function mount(app, deps = {}) {
   if (deps.daily !== false) startDaily(deps.log);
 }
 
-function _resetForTests() { _proc = null; _prepaid = 0; _pol = null; _polAt = 0; for (const k of Object.keys(S)) S[k] = typeof S[k] === 'number' ? 0 : null; stopDaily(); }
+function _setNonTradingForTests(fn) { _nonTradingOverride = typeof fn === 'function' ? fn : null; }
+function _resetForTests() { _nonTradingOverride = null; _proc = null; _prepaid = 0; _pol = null; _polAt = 0; for (const k of Object.keys(S)) S[k] = typeof S[k] === 'number' ? 0 : null; stopDaily(); }
 
 module.exports = { reserve, laneGate, setSource, ensureToday, setPolicy, status, mount, startDaily, stopDaily, istDay, fileFor, dir,
-                   msToNext000005, procSource, DEFAULTS, GROUPS, groupOf, inWindow, LOCK_WAIT_MS, STALE_MS, DHAN_LANES, stats: () => ({ ...S, prepaid: _prepaid }), _resetForTests };
+                   msToNext000005, procSource, DEFAULTS, GROUPS, groupOf, inWindow, nonTradingDay, windowOpen, _setNonTradingForTests, LOCK_WAIT_MS, STALE_MS, DHAN_LANES, stats: () => ({ ...S, prepaid: _prepaid }), _resetForTests };
 
 /* CLI: node api-calls.js status [YYYY-MM-DD] | ensure | set <key> <value> [why…] */
 if (require.main === module) {

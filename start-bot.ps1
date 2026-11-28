@@ -22,7 +22,13 @@
 #   file used em dashes in its comments and every one of them became mojibake that
 #   broke the parser, so the launcher failed before it started anything. Keep this
 #   file to plain ASCII.
+#
+# WHY A REASON
+#   Owner 2026-11-23: every restart must say why. The caller passes -Reason (the logon task,
+#   the 08:50 task, the watchdog, a manual start); it goes into the LAUNCH banner, which
+#   boot-reasons.js copies into data\logs\boot-reasons.jsonl.
 
+param([string] $Reason = 'manual start (start-bot.bat / start-bot.ps1)')
 $ErrorActionPreference = 'Stop'
 # Root = the folder this launcher lives in (2026-11-22: bot moved to F:\01 after the
 # PC format; a hardcoded C:\Users\Admin path stopped the launcher on the new machine).
@@ -119,9 +125,12 @@ function Start-IfMissing {
 # server.log open for append, so writing to it from here fails with a sharing
 # violation and, under $ErrorActionPreference = 'Stop', kills the launcher before it
 # starts anything. The banner is about this script; it belongs in this script's log.
-$banner = "`r`n" + ('=' * 60) + "`r`nLAUNCH " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "`r`n" + ('=' * 60)
+$banner = "`r`n" + ('=' * 60) + "`r`nLAUNCH " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " reason=" + ($Reason -replace '[\r\n]', ' ') + "`r`n" + ('=' * 60)
 Add-Content -Path (Join-Path $LogDir 'launcher.log') -Value $banner
 
+# 26-11 OOM (docs: oneside opt1m build 3.1 GB on top of a 1.3 GB bot hit V8's ~4 GB default). 8 GB = safety margin
+# only (machine 31.7 GB); set as NODE_OPTIONS so the 'node server.js' command line every guard matches stays identical.
+$env:NODE_OPTIONS = '--max-old-space-size=8192'
 Start-IfMissing -Match 'server.js'            -Title 'antigravity-server' `
                 -Command 'node server.js'                       -Log 'server.log'
 

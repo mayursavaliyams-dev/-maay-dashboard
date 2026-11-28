@@ -1,6 +1,6 @@
 'use strict';
 /**
- * move-watch.js — "which F&O stock may MOVE next session, and what does AmiBroker say".
+ * move-watch.js — "which F&O stock may MOVE next session".
  *
  * The board behind /move-watch.html, /api/move-watch and tools/move-watch-board.js.
  * It joins only what docs/193 MEASURED (12 years, 2014-09 → 2026-10), nothing else:
@@ -12,8 +12,7 @@
  *   - option OI change % adds ~2x beyond IV (IV-adjusted lift 2.05).
  *   - news does NOT lead moves (docs/160-161: 3 of 187). Shown as context only.
  *
- * Direction is NOT predicted by any of these. The AmiBroker side is the only direction
- * column; it is unmeasured and is shown as-is with its age.
+ * Direction is NOT predicted by any of these.
  *
  * Stale quotes: an IV read off an ATM leg whose bid/ask spread is > 5% is not a price
  * (BANDHANBNK/SAIL/TIINDIA printed IV 100-185 on 60-200% spreads), so such a symbol's IV
@@ -22,8 +21,7 @@
  * READ-ONLY. Sources: data/stock-options/<day>.jsonl (appended live by the server —
  * read incrementally by byte offset, never re-parsed whole), data/news-panel/<day>.jsonl,
  * bt-data/board-meetings.json (+ -symbol-map.json), bt-data/bhav-equity/eq-*.csv.gz
- * (previous close), and an injected `amiFetch` (the running bot's /api/ami-signals).
- * No broker call is made from here. Nothing is written.
+ * (previous close). No broker call is made from here. Nothing is written.
  */
 const fs = require('fs');
 const path = require('path');
@@ -42,7 +40,7 @@ const FACTS = [
   { k: 'oi', lift: 2.05, en: 'Option OI change % adds about 2x beyond IV (IV-adjusted lift 2.05).', gu: 'ઓપ્શન OI ફેરફાર % IV ઉપરાંત લગભગ 2 ગણો ઉમેરે છે.', src: 'docs/193 §3' },
   { k: 'news', lift: null, en: 'News does NOT lead moves (3 of 187). Shown as context only.', gu: 'સમાચાર ચાલ પહેલાં નથી આવતા (187 માંથી 3) — ફક્ત જાણકારી માટે.', src: 'docs/160-161' },
   { k: 'no-edge', lift: null, en: 'Buying the ATM CE+PE on flagged names LOSES: -2.4% gross, -6.4% after a 4% round trip; on the reaction day -2.75% gross. The option market already prices the event.', gu: 'આવા સ્ટોકમાં CE+PE ખરીદવાથી 12 વર્ષમાં સરેરાશ નુકસાન: -2.4% (ખર્ચ પછી -6.4%). ઓપ્શન બજાર આ ઘટના પહેલેથી ભાવમાં ગણે છે.', src: 'docs/193 §3, §6' },
-  { k: 'direction', lift: null, en: 'None of this predicts DIRECTION. The AmiBroker side is the only direction column and it is unmeasured.', gu: 'આમાંથી કંઈ દિશા (ઉપર/નીચે) નથી કહેતું. AmiBroker નું BUY/SELL માપેલું નથી.', src: 'docs/193 §1' },
+  { k: 'direction', lift: null, en: 'None of this predicts DIRECTION.', gu: 'આમાંથી કંઈ દિશા (ઉપર/નીચે) નથી કહેતું.', src: 'docs/193 §1' },
 ];
 
 /* ── dates (IST, trading days: weekends + config/market-holidays.json via market-calendar.js, T19; a year with
@@ -75,14 +73,6 @@ function meetingRelation(meetingDate, session) {
   if (meetingDate === session) return 'meeting-day';
   return null;
 }
-/** "DD-MM-YYYY HH:MM:SS" (AmiBroker export, IST) -> epoch ms, or null. */
-function parseAmiTime(s) {
-  const m = /^(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(String(s || '').trim());
-  if (!m) return null;
-  const t = Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) - IST_MS;
-  return Number.isFinite(t) ? t : null;
-}
-
 /* ── pure helpers ───────────────────────────────────────────────────────────── */
 const num = (ind, k) => (ind && ind[k] && ind[k].v !== null && ind[k].v !== undefined && Number.isFinite(Number(ind[k].v)) ? Number(ind[k].v) : null);
 /** IV counts only when both ATM legs had a real two-sided quote. */
@@ -208,14 +198,13 @@ function createMoveWatch(opts = {}) {
   const newsDir = opts.newsDir || path.join(root, 'data', 'news-panel');
   const btDir = opts.btDir || path.join(root, 'bt-data');
   const cacheMs = opts.cacheMs === undefined ? CACHE_MS : opts.cacheMs;
-  const amiFetchDefault = opts.amiFetch || null;
 
   const optionDays = new Map();     // file -> state
   const newsDays = new Map();
   const closeCache = new Map();     // bhav file -> Map(sym -> close)
   let bmCache = null, mapCache = null;
   const buildCache = new Map();     // key -> { t, board, ctx }
-  const stats = { builds: 0, cacheHits: 0, amiFetches: 0 };
+  const stats = { builds: 0, cacheHits: 0 };
 
   function statKey(f) { try { const s = fs.statSync(f); return s.size + ':' + s.mtimeMs; } catch (_) { return null; } }
   function readJson(f) { return require('./safe-write.js').readJsonSync(f, { fallback: null }); }
@@ -303,36 +292,6 @@ function createMoveWatch(opts = {}) {
     const seen = new Set();
     return out.filter((x) => { const id = x.title + '|' + x.at; if (seen.has(id)) return false; seen.add(id); return true; });
   }
-  async function amiRead(amiFetch, nowMs) {
-    const fn = amiFetch || amiFetchDefault;
-    if (!fn) return { ok: false, error: 'no AmiBroker source configured', bySym: new Map() };
-    stats.amiFetches++;
-    try {
-      const j = await fn();
-      if (j && j.meta && j.meta.disabled) return { ok:false, disabled:true, error:j.meta.reason || 'AMIBROKER_TEMPORARILY_DISABLED', count:0, bySym:new Map() };
-      const bySym = new Map();
-      for (const x of (j && j.rows) || []) {
-        if (x.segment && x.segment !== 'stock') continue;
-        const s = x.symbol || x.underlying; if (!s) continue;
-        const at = parseAmiTime(x.signal_time);
-        const row = { side: x.side || null, tf: x.timeframe || null, at: x.signal_time || null, atMs: at,
-          ageDays: at === null ? null : r2((nowMs - at) / 86400e3), status: x.status || null,
-          entry: x.entry ?? null, stop: x.stop ?? null, target: x.target ?? null };
-        if (!bySym.has(s)) bySym.set(s, []);
-        bySym.get(s).push(row);
-      }
-      for (const l of bySym.values()) l.sort((a, b) => (b.atMs || 0) - (a.atMs || 0));
-      const upd = j && j.meta && j.meta.updated;
-      const updMs = parseAmiTime(upd);
-      return { ok: true, updated: upd || null, updatedMs: updMs, ageDays: updMs === null ? null : r2((nowMs - updMs) / 86400e3), count: (j && j.rows || []).length, bySym };
-    } catch (e) { return { ok: false, error: String((e && e.message) || e).slice(0, 160), bySym: new Map() }; }
-  }
-  function amiView(list) {
-    if (!list || !list.length) return null;
-    const a = list[0];
-    return { side: a.side, tf: a.tf, at: a.at, ageDays: a.ageDays, status: a.status, entry: a.entry, stop: a.stop, target: a.target,
-      others: list.slice(1, 6).map((x) => ({ side: x.side, tf: x.tf, at: x.at })) };
-  }
 
   async function compute(o) {
     const nowMs = Number.isFinite(o.now) ? o.now : (o.now instanceof Date ? o.now.getTime() : Date.now());
@@ -378,7 +337,6 @@ function createMoveWatch(opts = {}) {
     const newsBy = new Map();
     for (const it of newsItems) for (const s of it.symbols) if (foSet.has(s)) { if (!newsBy.has(s)) newsBy.set(s, []); newsBy.get(s).push(it); }
 
-    const ami = await amiRead(o.amiFetch, nowMs);
     const pc = prevCloses(od.day);
 
     const all = new Map();
@@ -401,7 +359,6 @@ function createMoveWatch(opts = {}) {
         iv: r2(iv), ivStale: iv === null && num(ind, 'atmIv') !== null, ivPct: p, oiChgPct: r2(oc),
         expiry: ind.expiry ? ind.expiry.v : null,
         news: n.length, newsTop: n.slice(0, 3).map((x) => ({ title: x.title, src: x.src, at: x.at, link: x.link })),
-        ami: amiView(ami.bySym.get(s)),
         meeting: m || null,
         /* the spot of every sweep today, oldest first — the row's sparkline */
         spark: (od.st.series.get(s) || []).slice().sort((x, y) => x.t - y.t).map((x) => x.spot).filter((x) => x !== null).slice(-60),
@@ -434,12 +391,11 @@ function createMoveWatch(opts = {}) {
         archiveLines: od.st.tail.lines, archiveBadLines: od.st.tail.bad,
         prevCloseDay: pc.day, meetings: meet.size, boardMeetingsOk: bm.ok !== false,
         newsDays: newsDaysList,
-        ami: { ok: ami.ok, disabled:ami.disabled === true, updated: ami.updated || null, ageDays: ami.ageDays ?? null, count: ami.count || 0, error: ami.error || null },
         staleSpreadPct: STALE_SPREAD_PCT, cacheMs,
       },
       facts: FACTS,
     };
-    return { board, ctx: { od, all, newsBy, ami, meetingsOf, session } };
+    return { board, ctx: { od, all, newsBy, meetingsOf, session } };
   }
 
   async function run(o = {}) {
@@ -462,7 +418,7 @@ function createMoveWatch(opts = {}) {
     const s = String(sym || '').trim().toUpperCase();
     const e = await run(o);
     if (!e.ctx) return { ok: false, error: e.board.error || 'no data', sym: s };
-    const { od, all, newsBy, ami, meetingsOf, session } = e.ctx;
+    const { od, all, newsBy, meetingsOf, session } = e.ctx;
     const row = all.get(s);
     if (!row) return { ok: false, error: `${s} is not in the stock-options archive of ${od.day}`, sym: s };
     od.st.tail.sync();                               // the series is read fresh: cheap, only new bytes
@@ -473,12 +429,9 @@ function createMoveWatch(opts = {}) {
     const ahead = ms.filter((r) => r.meetingDate >= session);
     const news = (newsBy.get(s) || []).slice().sort((a, b) => b.at - a.at).slice(0, 10)
       .map((x) => ({ title: x.title, src: x.src, at: x.at, link: x.link }));
-    const amiRows = ami.bySym.get(s) || [];
     return {
       ok: true, sym: s, session, optionSnapshotDay: od.day, row,
       series, news,
-      ami: amiView(amiRows), amiAll: amiRows.slice(0, 10).map((x) => ({ side: x.side, tf: x.tf, at: x.at, ageDays: x.ageDays, status: x.status })),
-      amiExport: { ok: ami.ok, updated: ami.updated || null, ageDays: ami.ageDays ?? null, error: ami.error || null },
       meetings: [...past.map((r) => ({ ...r, when: 'past', reaction: nextWeekday(r.meetingDate) })),
         ...ahead.map((r) => ({ ...r, when: 'upcoming', reaction: nextWeekday(r.meetingDate) }))],
       facts: FACTS,
@@ -501,5 +454,5 @@ function detail(sym, o = {}) { return instance(o).detail(sym, o); }
 
 module.exports = {
   build, detail, createMoveWatch, FACTS, STALE_SPREAD_PCT,
-  _internal: { defaultSession, marketOpen, meetingRelation, nextWeekday, prevWeekday, addWeekdays, parseAmiTime, quoted, oiChgPct, makeBoardSym, JsonlTail, istParts },
+  _internal: { defaultSession, marketOpen, meetingRelation, nextWeekday, prevWeekday, addWeekdays, quoted, oiChgPct, makeBoardSym, JsonlTail, istParts },
 };

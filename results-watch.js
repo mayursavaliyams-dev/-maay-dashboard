@@ -1066,9 +1066,9 @@ function qualityOf(now, prev, { basis = null } = {}) {
 }
 
 /* ── NSE results listings (polite; cookie from the page, as catalyst-calendar does) ── */
-const IF_PAGE = 'https://www.nseindia.com/companies-listing/corporate-integrated-filing';
-const IF_API = 'https://www.nseindia.com/api/integrated-filing-results?index=equities&type=Integrated%20Filing-%20Financials&symbol=';
-const FR_API = 'https://www.nseindia.com/api/corporates-financial-results?index=equities&period=Quarterly&symbol=';
+const IF_PAGE = 'https://www.nseindia.in/companies-listing/corporate-integrated-filing';
+const IF_API = 'https://www.nseindia.in/api/integrated-filing-results?index=equities&type=Integrated%20Filing-%20Financials&symbol=';
+const FR_API = 'https://www.nseindia.in/api/corporates-financial-results?index=equities&period=Quarterly&symbol=';
 const MON3 = { JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06', JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12' };
 /** "30-SEP-2026" / "08-Oct-2026 22:07:33" -> "2026-09-30" / "2026-10-08 22:07:33"; else null */
 function nseDt(s) {
@@ -1218,7 +1218,7 @@ function sideText(m) {
 }
 
 /* ── board assembly (pure: every input injected) ─────────────────────────── */
-const NSE_BM_PAGE = 'https://www.nseindia.com/companies-listing/corporate-filings-board-meetings';
+const NSE_BM_PAGE = 'https://www.nseindia.in/companies-listing/corporate-filings-board-meetings';
 const BOARD_DEFINITIONS = Object.freeze({
   sym: 'NSE symbol (F&O stocks only; universe = the latest bt-data/bhav-stocks file)',
   resultDate: 'the board-meeting date from NSE board-meeting intimations (bt-data/board-meetings.json + the live refresh)',

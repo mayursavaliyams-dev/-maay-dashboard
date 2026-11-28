@@ -20,12 +20,12 @@
 const fetch = require('node-fetch');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-const NSE_H = { 'User-Agent': UA, 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', 'Referer': 'https://www.nseindia.com/' };
+const NSE_H = { 'User-Agent': UA, 'Accept': 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', 'Referer': 'https://www.nseindia.in/' };
 
 let _jar = '', _jarAt = 0;
 async function nseCookies(force) {
   if (!force && _jar && Date.now() - _jarAt < 5 * 60000) return _jar;
-  const r = await fetch('https://www.nseindia.com/', { headers: { ...NSE_H, Accept: 'text/html' }, timeout: 12000 });
+  const r = await fetch('https://www.nseindia.in/', { headers: { ...NSE_H, Accept: 'text/html' }, timeout: 12000 });
   const sc = (r.headers.raw && r.headers.raw()['set-cookie']) || [];
   _jar = sc.map((c) => c.split(';')[0]).join('; ');
   _jarAt = Date.now();
@@ -68,7 +68,7 @@ const ddmmyyyy = (d) => `${String(d.getUTCDate()).padStart(2, '0')}${String(d.ge
 const ymd = (d) => d.toISOString().slice(0, 10);
 async function fetchBanFile(d) {
   const url = `https://nsearchives.nseindia.com/archives/fo/sec_ban/fo_secban_${ddmmyyyy(d)}.csv`;
-  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/csv,*/*', Referer: 'https://www.nseindia.com/' }, timeout: 15000 });
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/csv,*/*', Referer: 'https://www.nseindia.in/' }, timeout: 15000 });
   if (r.status === 404) return { url, missing: true };
   if (r.status === 403) throw Object.assign(new Error('NSE archives 403'), { blocked: true });
   if (!r.ok) throw new Error(`ban file ${r.status}`);
@@ -118,7 +118,7 @@ async function banList() {
 }
 
 /* ── 2. corporate announcements with exact time ── */
-const annRaw = cached(55 * 1000, async () => nseJson('https://www.nseindia.com/api/corporate-announcements?index=equities'));
+const annRaw = cached(55 * 1000, async () => nseJson('https://www.nseindia.in/api/corporate-announcements?index=equities'));
 async function announcements(symbol) {
   try {
     const j = await annRaw();
@@ -138,7 +138,7 @@ async function announcements(symbol) {
 }
 
 /* ── 3. bulk and block deals ── */
-const dealsRaw = cached(15 * 60000, async () => nseJson('https://www.nseindia.com/api/snapshot-capital-market-largedeal'));
+const dealsRaw = cached(15 * 60000, async () => nseJson('https://www.nseindia.in/api/snapshot-capital-market-largedeal'));
 async function deals(symbol) {
   try {
     const j = await dealsRaw();
@@ -295,7 +295,7 @@ function researchFor(rows, symbol, companyName, days = 10) {
 const _lots = new Map(); let _lotsAt = 0;
 async function refreshLots() {
   try {
-    const r = await fetch('https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv', { headers: { 'User-Agent': UA, Referer: 'https://www.nseindia.com/' }, timeout: 15000 });
+    const r = await fetch('https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv', { headers: { 'User-Agent': UA, Referer: 'https://www.nseindia.in/' }, timeout: 15000 });
     if (!r.ok) throw Object.assign(new Error('fo_mktlots ' + r.status), { blocked: r.status === 403 });
     const txt = await r.text();
     let n = 0;
@@ -348,7 +348,7 @@ function mount(app) {
 
 /* ── OI across ALL derivatives of an underlying (futures + options, every expiry),
    the number brokers show in their OI column. NSE "OI spurts – underlyings". ── */
-const _oiU = cached(3 * 60 * 1000, async () => nseJson('https://www.nseindia.com/api/live-analysis-oi-spurts-underlyings'));
+const _oiU = cached(3 * 60 * 1000, async () => nseJson('https://www.nseindia.in/api/live-analysis-oi-spurts-underlyings'));
 async function oiUnderlyings() {
   try {
     const j = await _oiU();

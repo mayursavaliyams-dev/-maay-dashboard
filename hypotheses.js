@@ -60,9 +60,9 @@ const PREREG = deepFreeze({
   },
   H4: { minGap: 0.005, minImb: 0.20, volDays: 20, minVolRatio: 1.5, moveAbs: 0.01, fetchFromHms: [9, 8, 15], fetchToHms: [9, 11, 0], minLastUpdateHms: [9, 7, 0], outcomeFromHms: [9, 45, 5], outcomeToHms: [9, 50, 0], outcomeHm: [9, 45] },
   NSE: { minGapMs: 1500, maxPerDay: 200, attemptEveryMs: 15000,
-         preopenUrl: 'https://www.nseindia.com/api/market-data-pre-open?key=FO',
-         foIndexUrl: 'https://www.nseindia.com/api/equity-stockIndices?index=SECURITIES%20IN%20F%26O',
-         homeUrl: 'https://www.nseindia.com/' },
+         preopenUrl: 'https://www.nseindia.in/api/market-data-pre-open?key=FO',
+         foIndexUrl: 'https://www.nseindia.in/api/equity-stockIndices?index=SECURITIES%20IN%20F%26O',
+         homeUrl: 'https://www.nseindia.in/' },
 });
 
 /* ── small helpers ── */
@@ -535,7 +535,7 @@ function nseClient({ fetch, now = Date.now, sleep = (ms) => new Promise((r) => s
   async function getJson(url) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const c = await cookies(attempt > 0);
-      const r = await polite(url, { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', Referer: 'https://www.nseindia.com/market-data/pre-open-market-cm-and-emerge-market', Cookie: c, 'X-Requested-With': 'XMLHttpRequest' });
+      const r = await polite(url, { 'User-Agent': UA, Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', Referer: 'https://www.nseindia.in/market-data/pre-open-market-cm-and-emerge-market', Cookie: c, 'X-Requested-With': 'XMLHttpRequest' });
       if ((r.status === 401 || r.status === 403) && attempt === 0) continue;
       if (!r.ok) throw new Error(`NSE ${r.status}`);
       const txt = await r.text();

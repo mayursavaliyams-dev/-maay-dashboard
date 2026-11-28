@@ -145,7 +145,7 @@ function create(deps = {}) {
     if (W.has(D)) return W.get(D);
     let doc = null;
     try { doc = readJsonSync(liveFile(D), { fallback: null }); } catch (e) { S.lastError = `${D}-live.json: ${e.message}`; }
-    if (!doc) { try { doc = readJsonSync(finalFile(D), { fallback: null }); } catch (_) {} }
+    if (!doc) { try { doc = readJsonSync(finalFile(D), { fallback: null }); } catch (e) { S.lastIoError = `final: ${e.message}`; } }
     if (!doc) { if (!make) return null; doc = blank(D); }
     const keys = new Map();
     for (const r of doc.rows) { const k = new Set(); for (const it of r.items) { if (it.id) k.add('I|' + it.id); for (const x of NS.itemKeys(it)) k.add(x); } keys.set(r.symbol, k); }
@@ -156,7 +156,7 @@ function create(deps = {}) {
   /** LIVE windows on disk (for freezing after a restart) */
   function liveDays() { try { return fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}-live\.json$/.test(f)).map((f) => f.slice(0, 10)).sort(); } catch (_) { return []; } }
   function days() {
-    let names = []; try { names = fs.readdirSync(dir); } catch (_) {}
+    let names = []; try { names = fs.readdirSync(dir); } catch (e) { S.lastIoError = `readdir: ${e.message}`; }
     const set = new Map();
     for (const f of names) {
       const m = /^(\d{4}-\d{2}-\d{2})-(live|final)\.json$/.exec(f); if (!m) continue;
@@ -267,7 +267,7 @@ function create(deps = {}) {
       if (fs.existsSync(f) && !fs.existsSync(path.join(dir, `${D}-0540.html`)) && !/name="generator" content="news-diagram"/.test(fs.readFileSync(f, 'utf8').slice(0, 600))) fs.copyFileSync(f, path.join(dir, `${D}-0540.html`));
     } catch (_) {}
     const hm = (ms) => new Date(ms + IST).toISOString().slice(11, 16);
-    let DT = null; try { const ds = []; for (let d = ymd(Date.parse(w.doc.window.from)); d <= ymd(Math.min(t, Date.parse(w.doc.window.to) + 6 * 3600e3)); d = plusDays(d, 1)) ds.push(d); DT = NS.detailsOf(ds); } catch (_) {}
+    let DT = null; try { const ds = []; for (let d = ymd(Date.parse(w.doc.window.from)); d <= ymd(Math.min(t, Date.parse(w.doc.window.to) + 6 * 3600e3)); d = plusDays(d, 1)) ds.push(d); DT = NS.detailsOf(ds); } catch (e) { S.lastIoError = `details: ${e.message}`; }
     const rep = { day: D, rule: w.doc.rule || '', counts: w.doc.counts, inputs: null,
       rows: w.doc.rows.map((r) => ({ symbol: r.symbol, score: r.score, sign: r.sign, side: r.side, first: { at: hm(r.first.at), source: r.first.source }, count: r.count,
         items: r.items.slice(0, 8).map((x) => { const dt = DT && x.id ? DT.get(x.id) : null; return { at: hm(x.at), day: ymd(x.at), source: x.source, title: x.title, link: x.link, ...(dt ? { detail: { status: dt.status, chars: dt.chars || 0, note: dt.note || dt.error || null, text: String(dt.text || '').slice(0, 3000) } } : {}) }; }) })) };
@@ -351,12 +351,12 @@ function create(deps = {}) {
       const msg = { type: 'update', channel: 'news-diagram', day: cur, mode, changedSymbols: changed.get(cur) || [], changedDays: [...changed.keys()],
         newItems: [...(fresh.get(cur) || new Map()).entries()].flatMap(([sym, l]) => l.map((x) => ({ id: x.id, symbol: sym, title: String(x.title).slice(0, 160), source: x.source, at: x.at }))).slice(0, 200),
         counts: curW.doc.counts, updatedAt: curW.doc.updatedAt, lastRunAt: end, nextRunAt: nextRunAt(end) };
-      for (const fn of listeners) { try { fn(msg); } catch (_) {} }
+      for (const fn of listeners) { try { fn(msg); } catch (e) { S.lastListenerError = e.message; } }
       return { ...msg, lines };
     } catch (e) {
       S.lastError = String(e && e.message || e).slice(0, 300);
       const ev = { type: 'builder', at: now(), error: S.lastError, mode };
-      try { append(runsFile(windowDayOf(t0)), [{ source: 'builder', mode, start: new Date(start).toISOString(), end: new Date(now()).toISOString(), newItems: null, status: 'ERROR', note: S.lastError }]); append(eventsFile(ymd(now())), [ev]); } catch (_) {}
+      try { append(runsFile(windowDayOf(t0)), [{ source: 'builder', mode, start: new Date(start).toISOString(), end: new Date(now()).toISOString(), newItems: null, status: 'ERROR', note: S.lastError }]); append(eventsFile(ymd(now())), [ev]); } catch (e) { S.lastIoError = `append: ${e.message}`; }
       return null;
     } finally { busy = false; }
   }
@@ -369,7 +369,7 @@ function create(deps = {}) {
     writeJsonSync(finalFile(D), w.doc);
     writeJsonSync(liveFile(D), w.doc);                                   // the live file says FINAL too: no writer touches it again
     try { writeHtml(w, true); saveState(); } catch (e) { S.lastError = `html: ${e.message}`; }
-    for (const fn of listeners) { try { fn({ type: 'final', channel: 'news-diagram', day: D, changedSymbols: [], newItems: [], counts: w.doc.counts, updatedAt: w.doc.updatedAt, lastRunAt: S.lastRunAt, nextRunAt: nextRunAt(now()) }); } catch (_) {} }
+    for (const fn of listeners) { try { fn({ type: 'final', channel: 'news-diagram', day: D, changedSymbols: [], newItems: [], counts: w.doc.counts, updatedAt: w.doc.updatedAt, lastRunAt: S.lastRunAt, nextRunAt: nextRunAt(now()) }); } catch (e) { S.lastListenerError = e.message; } }
     return true;
   }
 

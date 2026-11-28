@@ -56,7 +56,7 @@ const { writeJsonSync, readJsonSync } = require('./safe-write');
 
      execution-engine.js:617 / :804      afternoon-engine.js:604 / :799
      limit-order-engine.js:410           stock/stock-engine.js:440 / :561
-     amibroker-bridge.js:634             server.js  (MANUAL)
+                                         server.js  (MANUAL)
      server.js  (TV_WEBHOOK)
 
    WHAT THIS TABLE FOUND, AND WHAT WAS DONE ABOUT IT.
@@ -136,19 +136,6 @@ const PATHS = [
     note: 'The only path whose connector implements placeOrder against a broker that answers. Uses its own raw connector, not the guarded one.',
   },
   {
-    id: 'amibroker-order-route',
-    name: 'AmiBroker POST /api/amibroker/order',
-    callSite: 'amibroker-bridge.js:634',
-    marker: "strategy: 'AMIBROKER'",
-    capabilityVar: 'TRADE_MODE',
-    capabilityLiveValue: 'live',
-    permissionVar: 'AMIBROKER_ALLOW_LIVE',      // passed as intent.liveFlag to the chokepoint
-    permissionEnforcedAt: 'place-guarded.js',   // centrally, not at the call site
-    credentialVars: [],
-    connectorVar: 'LIVE_CONNECTOR',
-    note: 'The route itself checks only deps.getTradeMode() === "live". Its second key is enforced centrally in place-guarded.js, which it goes through.',
-  },
-  {
     id: 'manual-trade-route',
     name: 'Manual trade route (server.js)',
     callSite: 'server.js:2703',
@@ -176,21 +163,10 @@ const PATHS = [
   },
 ];
 
-/* A trigger is not a path. The AmiBroker SIGNAL route (executeAmiSignal in
-   server.js) does not reach a broker itself — it calls engine.forceEntry(), so
-   its order leaves through options-index above. It is gated by the engine's own
-   paperMode plus AMIBROKER_ALLOW_LIVE, with AMIBROKER_AUTO_TRADE deciding
-   whether a signal is auto-executed at all. Listing it as a separate path would
-   double-count one broker reach; omitting it entirely would hide a way to fire
-   that reach. So it is declared here, as what it is. */
-const TRIGGERS = [
-  {
-    id: 'amibroker-signal',
-    into: 'options-index',
-    callSite: 'server.js:4415 executeAmiSignal',
-    gates: ['TRADE_MODE (via engine paperMode)', 'AMIBROKER_ALLOW_LIVE', 'AMIBROKER_AUTO_TRADE'],
-  },
-];
+/* A trigger is not a path: a route that only calls an engine (which reaches the broker through its own
+   declared path above) is listed here so it is not double-counted. The AmiBroker signal trigger was the only
+   one; it was removed with the AmiBroker integration (owner, 26-11-2026). */
+const TRIGGERS = [];
 
 const VERDICT = {
   ARMED: 'ARMED',           // at least one path can send a real order

@@ -35,8 +35,7 @@
     "validate:strategies": "node scripts/validate-strategies.js",
     "smoke": "node scripts/smoke.js",
     "fixtures:orders": "node scripts/build-order-fixtures.js",
-    "census": "node scripts/estate-census.js",
-    "ami:validate": "node scripts/validate-ami-signals.js"
+    "census": "node scripts/estate-census.js"
   },
   "keywords": [
     "sensex",

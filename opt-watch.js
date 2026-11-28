@@ -20,16 +20,21 @@ const IST = 5.5 * 3600e3;
 const hm = (ms) => (ms ? new Date(ms + IST).toISOString().slice(11, 16) : null);
 const ymd = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
 const r2 = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
+const OF = require('./option-freshness');
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-function rowOf(it) {
+function rowOf(it, t = Date.now()) {
   const q = it.q || {}, ltp = it.ltp, pc = it.prevClose;
+  /* 26-11 owner: FRESH / QUOTE_ONLY / STALE + ages (option-freshness.js); ref = LTP when FRESH, bid/ask mid when QUOTE_ONLY */
+  const lttAgeMs = typeof q.lttAt === 'number' ? Math.max(0, t - q.lttAt) : null, recvAgeMs = typeof q.recvAt === 'number' ? Math.max(0, t - q.recvAt) : null;
+  const fr = OF.classify({ recvAgeMs, lttAgeMs, ltp, bid: q.bid, ask: q.ask });
   const chg = ltp != null && pc != null ? r2(ltp - pc) : null;
   const name = it.kind === 'STOCK' ? it.sym : `${it.sym} ${it.expiry ? MON[+it.expiry.slice(5, 7) - 1] : ''} ${it.strike} ${it.type}`.replace(/\s+/g, ' ');
   return { key: it.key, name, sym: it.sym, list: it.list, kind: it.kind, strike: it.strike ?? null, type: it.type || null, expiry: it.expiry || null,
     ltp: r2(ltp), chg, chgPct: chg != null && pc ? r2((chg / pc) * 100) : null, bid: r2(q.bid), ask: r2(q.ask), vol: q.v ?? null, oi: q.oi ?? null,
     open: r2(q.o), prevClose: r2(pc), high: r2(q.h), low: r2(q.l), ucl: r2(q.ucl), lcl: r2(q.lcl), w52h: null, w52l: null, avg: r2(q.atp),
-    at: it.at || null, src: q.src || null };
+    at: it.at || null, src: q.src || null,
+    fresh: fr.state, freshWhy: fr.why, ref: fr.ref, refSrc: fr.refSrc, lttAt: q.lttAt ?? null, lttAgeS: lttAgeMs === null ? null : Math.round(lttAgeMs / 1000), recvAgeS: recvAgeMs === null ? null : Math.round(recvAgeMs / 1000) };
 }
 
 module.exports = function mountOptWatch(app, deps = {}) {
@@ -70,7 +75,7 @@ module.exports = function mountOptWatch(app, deps = {}) {
 
   function liveRows() {
     if (!EX || !EX.S || !EX.S.items || !EX.S.items.size) return null;
-    return [...EX.S.items.values()].map((it) => { const r = rowOf(it); if (r.kind === 'STOCK' && S.w52 && S.w52[r.sym]) { r.w52h = S.w52[r.sym][0]; r.w52l = S.w52[r.sym][1]; } return r; });
+    const t = now(); return [...EX.S.items.values()].map((it) => { const r = rowOf(it, t); if (r.kind === 'STOCK' && S.w52 && S.w52[r.sym]) { r.w52h = S.w52[r.sym][0]; r.w52l = S.w52[r.sym][1]; } return r; });
   }
   function saved() { try { return JSON.parse(fs.readFileSync(snapFile, 'utf8')); } catch (_) { return null; } }
   function save() {
@@ -88,6 +93,8 @@ module.exports = function mountOptWatch(app, deps = {}) {
     const lists = [...new Set(rows.filter((r) => r.kind !== 'STOCK').map((r) => r.list))];
     const counts = { stocks: rows.filter((r) => r.kind === 'STOCK').length, contracts: rows.filter((r) => r.kind !== 'STOCK').length, priced: rows.filter((r) => r.ltp != null).length };
     let out = rows;
+    /* a saved / bhavcopy price is not a live price: no freshness state (the page says market closed) */
+    if (source !== 'live') out = rows = rows.map((r) => ({ ...r, fresh: null, freshWhy: source === 'bhavcopy' ? 'market closed - NSE closing price' : 'market closed - saved price', ref: null, refSrc: null }));
     if (list === 'COMMON') out = rows.filter((r) => r.kind === 'STOCK');
     else if (list && list !== 'ALL') out = rows.filter((r) => r.kind !== 'STOCK' && r.list === list);
     else if (list === 'ALL') out = rows.filter((r) => r.kind !== 'STOCK');

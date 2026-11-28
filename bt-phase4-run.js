@@ -13,12 +13,12 @@ const path = require('path');
 const zlib = require('zlib');
 const { spawn } = require('child_process');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = __dirname;
 const P4 = path.join(ROOT, 'bt-data', 'phase4');
 const OUTD = process.env.PHASE4_OUT || path.join(P4, 'out');   // override for smoke tests only
-const H = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4.js');
-const SIM = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-sim.js');
-const DATA = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-data.js');
+const H = require(path.join(__dirname, 'bt-phase4.js'));
+const SIM = require(path.join(__dirname, 'bt-phase4-sim.js'));
+const DATA = require(path.join(__dirname, 'bt-phase4-data.js'));
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const r1 = (v) => (isNum(v) ? Math.round(v * 10) / 10 : null);
 const r2 = (v) => (isNum(v) ? Math.round(v * 100) / 100 : null);

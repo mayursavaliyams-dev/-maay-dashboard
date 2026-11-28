@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = path.resolve(__dirname);
 const BT = path.join(ROOT, 'bt-data');
 const P4 = path.join(BT, 'phase4');
 const IST = 330 * 60000;

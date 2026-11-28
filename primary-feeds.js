@@ -146,8 +146,9 @@ class RbiFeed extends Feed {
 class NseDeals extends Feed {
   constructor(opts = {}) {
     super('NSE bulk/block/short deals', opts);
-    this.page = 'https://www.nseindia.com/report-detail/display-bulk-and-block-deals';
-    this.api = 'https://www.nseindia.com/api/snapshot-capital-market-largedeal';
+    /* 28-11: NSE now answers www.nseindia.com with a 301 to www.nseindia.in; the cookie must come from the same host */
+    this.page = 'https://www.nseindia.in/report-detail/display-bulk-and-block-deals';
+    this.api = 'https://www.nseindia.in/api/snapshot-capital-market-largedeal';
     this._cookie = '';
   }
   async _cookies() {

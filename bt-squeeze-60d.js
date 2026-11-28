@@ -49,7 +49,7 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = __dirname; // was hardcoded to the old PC path (C:/Users/Admin/Downloads/...) — S3 MAILBOX 11-27 07:3x
 const IST = 330 * 60000;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const ymd = (ms) => new Date(ms + IST).toISOString().slice(0, 10);

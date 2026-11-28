@@ -36,6 +36,7 @@
 
 const fs = require('fs');
 const path = require('path');
+let lastIoError = null; // last swallowed cache/settings I/O error (kept for diagnosis, never thrown)
 const MC_ = (() => { try { return require('./market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 const IST = 5.5 * 3600e3;
@@ -238,7 +239,7 @@ module.exports = function mountOrbScanner(app, deps) {
       S.prevDay = j.prevDay; let n = 0;
       for (const [s, arr] of Object.entries(j.candles || {})) { sym(s).prev = arr; n++; }
       S.prevLoaded = n; if (n >= (universe() || []).length - 2) return;
-    } catch (_) {}
+    } catch (e) { lastIoError = { at: Date.now(), where: 'prev-cache-load', msg: e.message }; }
     const list = universe() || [];
     for (const pk of [keyOf('RELIANCE'), keyOf(list[0]), keyOf(list[1])].filter(Boolean)) { if (S.prevDay) break; S.prevDay = await findPrevDay(day, pk); }
     if (!S.prevDay) { S.notes.push('previous trading day not found — spike averages start empty'); return; }
@@ -250,7 +251,7 @@ module.exports = function mountOrbScanner(app, deps) {
       catch (e) { S.failed.set(s, `prev-day candles: ${e.message}`); }
     }
     S.prevLoaded = Object.keys(out).length;
-    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(cache, JSON.stringify({ prevDay: S.prevDay, candles: out })); } catch (_) {}
+    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(cache, JSON.stringify({ prevDay: S.prevDay, candles: out })); } catch (e) { lastIoError = { at: Date.now(), where: 'candle-cache', msg: e.message }; }
   }
   /* today's exact 3-min candles for one stock (replaces the sampled ones) */
   async function exact(x, day) {
@@ -305,7 +306,7 @@ module.exports = function mountOrbScanner(app, deps) {
       checked.push('NSE announcements log');
     } catch (e) { errors.push('announcements: ' + e.message); }
     /* 2. bulk/block deals, F&O ban */
-    try { const d = await sources.deals(s); if (d.ok) { for (const r of d.rows) out.push({ kind: 'DEAL', tier: 'A1', headline: `${r.kind} deal: ${r.client || '?'} ${r.side || ''} ${r.qty != null ? r.qty.toLocaleString('en-IN') : '?'} @ ${r.price ?? '?'}`, link: 'https://www.nseindia.com/market-data/large-deals', source: 'NSE bulk/block', at: null, date: r.date, dir: /sell/i.test(r.side || '') ? '−' : /buy/i.test(r.side || '') ? '+' : '?' }); checked.push('NSE bulk/block deals'); } else errors.push('deals: ' + d.error); } catch (e) { errors.push('deals: ' + e.message); }
+    try { const d = await sources.deals(s); if (d.ok) { for (const r of d.rows) out.push({ kind: 'DEAL', tier: 'A1', headline: `${r.kind} deal: ${r.client || '?'} ${r.side || ''} ${r.qty != null ? r.qty.toLocaleString('en-IN') : '?'} @ ${r.price ?? '?'}`, link: 'https://www.nseindia.in/market-data/large-deals', source: 'NSE bulk/block', at: null, date: r.date, dir: /sell/i.test(r.side || '') ? '−' : /buy/i.test(r.side || '') ? '+' : '?' }); checked.push('NSE bulk/block deals'); } else errors.push('deals: ' + d.error); } catch (e) { errors.push('deals: ' + e.message); }
     try { const b = await banList(); if (b && b.ok) { checked.push('F&O ban list'); if ((b.symbols || []).includes(s)) out.push({ kind: 'BAN', tier: 'A1', headline: `F&O ban (${b.tradeDate})${(b.entered || []).includes(s) ? ' — નવો પ્રવેશ' : ''}`, link: b.url || 'https://nsearchives.nseindia.com/content/fo/fo_secban.csv', source: 'NSE ban list', at: null, dir: '−' }); } else if (b) errors.push('ban: ' + b.error); } catch (e) { errors.push('ban: ' + e.message); }
     /* 3. brokerage rating / target (Business Standard), last 24 h by date */
     try {
@@ -351,7 +352,7 @@ module.exports = function mountOrbScanner(app, deps) {
   /* ── settings (inputs) ── */
   const DEF = { capital: 100000, slPct: 30, tgtPct: 60, strike: 'ATM', nextExpiryIfDaysLeft: 2, maxSpreadPct: 3, minVolContracts: 500 };
   let SET = Object.assign({}, DEF);
-  try { Object.assign(SET, JSON.parse(fs.readFileSync(file('settings.json'), 'utf8'))); } catch (_) {}
+  try { Object.assign(SET, JSON.parse(fs.readFileSync(file('settings.json'), 'utf8'))); } catch (e) { lastIoError = { at: Date.now(), where: 'settings', msg: e.message }; }
 
   /* ── option for a signal: strike, expiry, premium, liquidity, rupee amounts ── */
   const contractsCache = new Map();
@@ -409,7 +410,7 @@ module.exports = function mountOrbScanner(app, deps) {
         if (!r || !r.ok || !Array.isArray(r.strikes)) continue;
         if (!by.has(r.symbol)) by.set(r.symbol, []); by.get(r.symbol).push(r);
       }
-    } catch (_) {}
+    } catch (e) { lastIoError = { at: Date.now(), where: 'archive-load', msg: e.message }; }
     archCache.set(day, by); while (archCache.size > 8) archCache.delete(archCache.keys().next().value); return by;
   }
   function optionArchive(s, side, spot, day, atMs) {
@@ -556,7 +557,7 @@ module.exports = function mountOrbScanner(app, deps) {
       if (!_tg) _tg = deps.notifyOrb || ((t) => require('./telegram-notify').shared().send(t, {}));
       const r = _tg(`ORB ${sig.side === 'CE' ? 'CALL BUY ▲' : 'PUT BUY ▼'} — ${sig.symbol} ${sig.time}\nspot ${sig.spot} · ORB ${sig.orbHigh}/${sig.orbLow} · SL ${sig.sl} · target ${sig.target} · vol ×${sig.volRatio}\nlag ${sig.lagSec ?? '—'} s after the candle close · option & news follow on the page\nAlert only — no order.`);
       if (!(r && r.queued === false)) sig.sentAt = Date.now();
-    } catch (_) {}
+    } catch (e) { lastIoError = { at: Date.now(), where: 'alert-send', msg: e.message }; }
   }
   /* paper outcome of each signal on later candles: SL / target / 15:15 */
   function outcomes(day) {
@@ -970,7 +971,7 @@ module.exports = function mountOrbScanner(app, deps) {
     if (d) {
       /* a saved day: the live file when it holds anything, else the replay of that day */
       let best = null;
-      for (const f of [`${d}.json`, `${d}.replay.json`]) { try { const j = JSON.parse(fs.readFileSync(file(f), 'utf8')); if (!best || ((j.spikes || []).length && !(best.j.spikes || []).length)) best = { f, j }; } catch (_) {} }
+      for (const f of [`${d}.json`, `${d}.replay.json`]) { try { const j = JSON.parse(fs.readFileSync(file(f), 'utf8')); if (!best || ((j.spikes || []).length && !(best.j.spikes || []).length)) best = { f, j }; } catch (e) { lastIoError = { at: Date.now(), where: 'spike-cache-read', msg: e.message }; } }
       if (best) return res.json({ ok: true, day: d, from: best.f, prevDay: best.j.prevDay, ...view(best.j) });
       return res.json({ ok: false, error: `no saved scan for ${d}` });
     }
@@ -1010,14 +1011,14 @@ module.exports = function mountOrbScanner(app, deps) {
   const ST = { running: false, progress: null, result: null, error: null };
   async function dayCandles(day) {
     const f = file(`candles-${day}.json`);
-    try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (Object.keys(j).length >= (universe() || []).length - 3) return j; } catch (_) {}
+    try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (Object.keys(j).length >= (universe() || []).length - 3) return j; } catch (e) { lastIoError = { at: Date.now(), where: 'day-cache-read', msg: e.message }; }
     const out = {};
     for (const s of universe() || []) {
       const k = keyOf(s); if (!k) continue;
-      try { out[s] = to3m(await candles1m(k, day)).map((c) => [c.t, c.o, c.h, c.l, c.c, c.v]); } catch (_) {}
+      try { out[s] = to3m(await candles1m(k, day)).map((c) => [c.t, c.o, c.h, c.l, c.c, c.v]); } catch (e) { lastIoError = { at: Date.now(), where: 'day-candles', msg: e.message }; }
       if (ST.progress) ST.progress.calls++;
     }
-    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); } catch (_) {}
+    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); } catch (e) { lastIoError = { at: Date.now(), where: 'day-cache', msg: e.message }; }
     return out;
   }
   function tradingDaysBack(n) {
@@ -1127,7 +1128,7 @@ module.exports = function mountOrbScanner(app, deps) {
                 `option: entry = ask at the first archived chain read after the signal, exit = bid at later reads; +${SET.tgtPct}% / -${SET.slPct}% checked only at reads (~14 min apart); no charges`,
                 'days without a chain archive give spot results only; 17-09 archive has no bid/ask (LTP used, liquidity unknown)',
                 'news is not part of the study'] };
-      try { fs.writeFileSync(file(`study-${ymd(istNow())}.json`), JSON.stringify(ST.result)); } catch (_) {}
+      try { fs.writeFileSync(file(`study-${ymd(istNow())}.json`), JSON.stringify(ST.result)); } catch (e) { lastIoError = { at: Date.now(), where: 'study-write', msg: e.message }; }
     } catch (e) { ST.error = e.message; }
     finally { ST.running = false; }
   }
@@ -1140,7 +1141,7 @@ module.exports = function mountOrbScanner(app, deps) {
   });
   app.get('/api/orb-scanner/study', (_req, res) => {
     if (!ST.result && !ST.running) {
-      try { const f = fs.readdirSync(dir).filter((x) => /^study-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().pop(); if (f) ST.result = JSON.parse(fs.readFileSync(file(f), 'utf8')); } catch (_) {}
+      try { const f = fs.readdirSync(dir).filter((x) => /^study-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().pop(); if (f) ST.result = JSON.parse(fs.readFileSync(file(f), 'utf8')); } catch (e) { lastIoError = { at: Date.now(), where: 'study-load', msg: e.message }; }
     }
     res.json({ ok: true, running: ST.running, progress: ST.progress, error: ST.error, result: ST.result });
   });
@@ -1189,16 +1190,11 @@ module.exports = function mountOrbScanner(app, deps) {
       /* 2026-10-03: Big Multiplier study — how often a stock option made +400 % / +2500 % (NSE bhavcopy), read only */
       try { require('./bt-big-multiplier').mount(app); }
       catch (e) { console.error('[orb-scanner] big-multiplier mount failed:', e.message); }
-      /* 2026-10-03: AmiBroker signals into the bot — beside the bot's own EMA state, 1–10 score, CALL/PUT/WAIT,
-         page alert at 8+ (Telegram removed by owner). Read only, alert only. Mounted before the Data Panel, which reports its freshness. */
-      let AF = null;
-      try { if (require('./ami-integration').enabled) AF = require('./ami-feed')(app, { EX, notify, noTimer: deps.noTimer }); }
-      catch (e) { console.error('[orb-scanner] ami-feed mount failed:', e.message); }
       /* 2026-10-03: Blast Watch — the 2940 contracts minute by minute: premium ×2 in 15 min scored 1–10, page alert at 7+ (Telegram removed by owner)
          and at 3x / 5x of the day's first price; every minute recorded to learn the hour of the big moves. Alert only. */
       try { require('./blast-watch')(app, { EX, notify, dir: path.join(dir, '..', 'blast-watch'), noTimer: deps.noTimer }); }
       catch (e) { console.error('[orb-scanner] blast-watch mount failed:', e.message); }
-      try { DP = require('./data-panel')(app, { EX, dir: path.join(dir, '..', 'data-panel'), originStatus: () => (OFX ? OFX.status() : []), ami: AF ? () => AF.status() : null, noTimer: deps.noTimer }); }
+      try { DP = require('./data-panel')(app, { EX, dir: path.join(dir, '..', 'data-panel'), originStatus: () => (OFX ? OFX.status() : []), noTimer: deps.noTimer }); }
       catch (e) { console.error('[orb-scanner] data-panel mount failed:', e.message); }
       /* 2026-10-02: one NSE holiday list for the pages (/api/market-calendar, config/market-holidays.json) */
       try { require('./market-calendar').mount(app); } catch (e) { console.error('[orb-scanner] market-calendar mount failed:', e.message); }

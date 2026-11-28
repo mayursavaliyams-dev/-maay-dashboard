@@ -19,6 +19,7 @@
 'use strict';
 
 const IST = 5.5 * 3600e3;
+const OF = require('./option-freshness');   // 26-11: chain-leg freshness (a REST read is never FRESH)
 const hm = (ms) => (ms ? new Date(Number(ms) + IST).toISOString().slice(11, 16) : null);
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 const r2 = (v) => (v === null ? null : Math.round(v * 100) / 100);
@@ -207,13 +208,18 @@ module.exports = function mountFnoTable(app, deps) {
       const f = first && Array.isArray(first.strikes) ? first.strikes.find((x) => x && Number(x.k) === k) : null;
       return f && f[side] ? num(f[side].ltp) : null;
     };
+    /* 26-11 owner: a chain leg is a REST read (rec.at), not a live trade — its freshness says so (option-freshness.js);
+       last-trade time is unknown here, so a leg is never FRESH: QUOTE_ONLY while the read is young, STALE after staleRecvMs */
+    const readAgeMs = Number.isFinite(Number(rec.at)) ? Math.max(0, Date.now() - Number(rec.at)) : null;
     const leg = (x, side) => {
       const L = x[side] || {};
+      const fr = OF.classify({ recvAgeMs: readAgeMs, lttAgeMs: null, ltp: num(L.ltp), bid: num(L.bid), ask: num(L.ask) });
       const ltp = num(L.ltp), f0 = firstLeg(Number(x.k), side);
       return { strike: Number(x.k), type: side === 'ce' ? 'CE' : 'PE', ltp, bid: num(L.bid), ask: num(L.ask),
         oi: num(L.oi), oiChg: num(L.oi) !== null && num(L.prevOi) !== null ? num(L.oi) - num(L.prevOi) : null,
         volContracts: num(L.vol) !== null && lot ? Math.round(num(L.vol) / lot) : null, iv: num(L.iv),
-        firstLtp: f0, chgSinceFirstPct: ltp > 0 && f0 > 0 ? r2((ltp - f0) / f0 * 100) : null };
+        firstLtp: f0, chgSinceFirstPct: ltp > 0 && f0 > 0 ? r2((ltp - f0) / f0 * 100) : null,
+        fresh: fr.state, freshWhy: `chain read ${readAgeMs === null ? '?' : Math.round(readAgeMs / 1000)} s ago; ${fr.why}`, ref: fr.ref, refSrc: fr.refSrc };
     };
     res.json({ ok: true, symbol: sym, spot: ind(rec, 'spot'), atmStrike: atmK, lot, readAt: hm(rec.at),
       expiry: rec.ind && rec.ind.expiry ? rec.ind.expiry.v : null,

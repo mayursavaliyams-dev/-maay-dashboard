@@ -40,7 +40,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const V = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-validate.js');
+const V = require(path.join(__dirname, 'bt-validate.js'));
 
 const ROOT = __dirname;
 const EQ_DIR = path.join(ROOT, 'bt-data', 'bhav-equity');
@@ -487,7 +487,7 @@ const CA_KINDS = ['futOI', 'prevClose', 'ratio', 'fingerprint', 'cancelled', 'ea
 function loadCalendar() {
   if (!fs.existsSync(CAL_FILE)) return null;
   let BMH = null;
-  try { BMH = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-board-meetings-history.js'); } catch (e) { BMH = null; }
+  try { BMH = require(path.join(__dirname, 'bt-board-meetings-history.js')); } catch (e) { BMH = null; }
   let toNse = null, mapSrc = '';
   const changes = BMH && BMH.loadSymbolChanges ? BMH.loadSymbolChanges() : null;
   if (BMH && changes) { toNse = BMH.makeMapper(changes); mapSrc = 'toNseSym(bt-board-meetings-history.js) on bt-data/nse-symbolchange.csv'; }

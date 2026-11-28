@@ -36,7 +36,7 @@ const NSE_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
   'Accept': 'application/json, text/plain, */*',
   'Accept-Language': 'en-US,en;q=0.9',
-  'Referer': 'https://www.nseindia.com/option-chain',
+  'Referer': 'https://www.nseindia.in/option-chain',
   'Connection': 'keep-alive'
 };
 
@@ -47,7 +47,7 @@ const NSE_COOKIE_TTL = 5 * 60 * 1000; // 5 min
 async function _ensureNseCookies() {
   if (_nseCookieJar && Date.now() - _nseCookieAt < NSE_COOKIE_TTL) return;
   // Warm-up: hit homepage to receive Set-Cookie headers, then reuse them.
-  const r = await fetch('https://www.nseindia.com/option-chain', {
+  const r = await fetch('https://www.nseindia.in/option-chain', {
     headers: NSE_HEADERS, timeout: 10000
   });
   const setCookies = r.headers.raw()['set-cookie'] || [];
@@ -66,7 +66,7 @@ async function getNiftyChain(spotHint = null) {
   // (always works but lacks IV/bid/ask) when NSE bot-blocks us with empty {}.
   try {
     await _ensureNseCookies();
-    const r = await fetch('https://www.nseindia.com/api/option-chain-indices?symbol=NIFTY', {
+    const r = await fetch('https://www.nseindia.in/api/option-chain-indices?symbol=NIFTY', {
       headers: { ...NSE_HEADERS, Cookie: _nseCookieJar, 'X-Requested-With': 'XMLHttpRequest' },
       timeout: 12000
     });

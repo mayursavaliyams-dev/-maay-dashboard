@@ -6,7 +6,7 @@
  * and reads no price, so it cannot leak a test-period result.
  *
  * SOURCE
- *   https://www.nseindia.com/api/corporate-board-meetings?index=equities
+ *   https://www.nseindia.in/api/corporate-board-meetings?index=equities
  *     &from_date=DD-MM-YYYY&to_date=DD-MM-YYYY
  *   The same endpoint, headers and cookie warm-up catalyst-calendar.js uses
  *   (page GET for the session cookie, then the API with Referer + Cookie; a
@@ -134,8 +134,8 @@ const COVERAGE_OUT = path.join(BT, 'board-meetings-coverage.json');
 const SYMCHG_CSV = path.join(BT, 'nse-symbolchange.csv');
 const STK_DIR = path.join(BT, 'bhav-stocks');
 
-const PAGE = 'https://www.nseindia.com/companies-listing/corporate-filings-board-meetings';
-const API = 'https://www.nseindia.com/api/corporate-board-meetings?index=equities';
+const PAGE = 'https://www.nseindia.in/companies-listing/corporate-filings-board-meetings';
+const API = 'https://www.nseindia.in/api/corporate-board-meetings?index=equities';
 const SYMCHG_URL = 'https://nsearchives.nseindia.com/content/equities/symbolchange.csv';
 const UA = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -252,7 +252,7 @@ class Nse {
   /** One archive file (nsearchives), same gap. */
   async archive(url) {
     try {
-      const r = await this._get(url, { Accept: 'text/csv,*/*', Referer: 'https://www.nseindia.com/' });
+      const r = await this._get(url, { Accept: 'text/csv,*/*', Referer: 'https://www.nseindia.in/' });
       return r.ok ? { ok: true, txt: r.txt } : { ok: false, reason: 'HTTP_' + r.status };
     } catch (e) { return { ok: false, reason: 'UNREACHABLE: ' + (e && e.message) }; }
   }
