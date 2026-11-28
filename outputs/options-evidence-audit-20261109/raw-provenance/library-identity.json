@@ -1,0 +1,26 @@
+{
+  "created": {
+    "operation": "create_library_file",
+    "status": "succeeded",
+    "path": "/FNO-raw-evidence-and-capture-spec-2026-11-09.zip",
+    "file_id": "file_000000007f8881f7b7dc2c1349e0075c",
+    "library_file_id": "libfile_fde3_f-5208a70576c48191b11d2eb097b5e3ad_f9adc66b11d4819184533e7bf2e90dfb",
+    "file_name": "FNO-raw-evidence-and-capture-spec-2026-11-09.zip",
+    "current_version_number": 0,
+    "restored_from_version_number": null,
+    "xattrs": [
+      {
+        "name": "user.library-file-version",
+        "value": "0"
+      }
+    ],
+    "directory_id": "personal-root:v1",
+    "mime_type": "application/zip",
+    "library_artifact_type": "report",
+    "file_size_bytes": 36218,
+    "external_connectors_accessed": false
+  },
+  "localFile": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\raw-provenance\\FNO-raw-evidence-and-capture-spec-2026-11-09.zip",
+  "localXattrsApplied": false,
+  "metadataFailure": "Windows Python os.setxattr unavailable; identity preserved here."
+}

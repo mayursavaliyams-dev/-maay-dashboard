@@ -1,0 +1,113 @@
+{
+ "sym": "TITAN",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TITAN/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:22.721Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 20614,
+   "netProfit": 2393,
+   "opmPct": 14,
+   "eps": 26.95
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 21356,
+   "netProfit": 1777,
+   "opmPct": 14,
+   "eps": 20.02
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 26920,
+   "netProfit": 1179,
+   "opmPct": 7,
+   "eps": 13.28
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 25416,
+   "netProfit": 1684,
+   "opmPct": 11,
+   "eps": 18.97
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 18725,
+   "netProfit": 1120,
+   "opmPct": 10,
+   "eps": 12.62
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 16523,
+   "netProfit": 1091,
+   "opmPct": 11,
+   "eps": 12.29
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 14916,
+   "netProfit": 871,
+   "opmPct": 10,
+   "eps": 9.81
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 17740,
+   "netProfit": 1047,
+   "opmPct": 9,
+   "eps": 11.79
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 14534,
+   "netProfit": 704,
+   "opmPct": 8,
+   "eps": 7.93
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 13266,
+   "netProfit": 715,
+   "opmPct": 9,
+   "eps": 8.05
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 12494,
+   "netProfit": 771,
+   "opmPct": 10,
+   "eps": 8.68
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 14164,
+   "netProfit": 1053,
+   "opmPct": 11,
+   "eps": 11.86
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 12529,
+   "netProfit": 916,
+   "opmPct": 11,
+   "eps": 10.31
+  }
+ ]
+}

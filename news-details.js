@@ -112,7 +112,7 @@ function embeddedPdf(html, base) {
 async function readDetails(item, { fetch: fetchFn = (u, o) => fetch(u, o) } = {}) {
   const url = item.link; if (!url) return { status: 'failed', error: 'no link' };
   const isPdf = /\.pdf(\?|$)/i.test(url), isXbrl = /\/xbrl\/[^?]+\.xml(\?|$)/i.test(url);
-  const r = await fetchFn(url, { headers: { 'User-Agent': UA, Accept: isPdf ? 'application/pdf,*/*' : 'text/html,application/xhtml+xml,*/*', ...(/nseindia\.com/i.test(url) ? { Referer: 'https://www.nseindia.in/' } : {}) }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
+  const r = await fetchFn(url, { headers: { 'User-Agent': UA, Accept: isPdf ? 'application/pdf,*/*' : 'text/html,application/xhtml+xml,*/*', ...(/nseindia\.com/i.test(url) ? { Referer: 'https://www.nseindia.com/' } : {}) }, redirect: 'follow', signal: AbortSignal.timeout(30000) });
   if (!r.ok) return { status: 'failed', error: `HTTP ${r.status}` };
   const type = String((r.headers && r.headers.get && r.headers.get('content-type')) || '');
   if (isPdf || /pdf/i.test(type)) {

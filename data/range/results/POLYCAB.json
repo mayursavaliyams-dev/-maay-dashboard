@@ -1,0 +1,113 @@
+{
+ "sym": "POLYCAB",
+ "standalone": false,
+ "url": "https://www.screener.in/company/POLYCAB/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:59.307Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 9899,
+   "netProfit": 990,
+   "opmPct": 14,
+   "eps": 64.86
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 8210,
+   "netProfit": 797,
+   "opmPct": 14,
+   "eps": 52.07
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 8864,
+   "netProfit": 786,
+   "opmPct": 13,
+   "eps": 51.33
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 7636,
+   "netProfit": 630,
+   "opmPct": 13,
+   "eps": 41.3
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 6477,
+   "netProfit": 693,
+   "opmPct": 16,
+   "eps": 45.54
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5906,
+   "netProfit": 600,
+   "opmPct": 15,
+   "eps": 39.34
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 6986,
+   "netProfit": 734,
+   "opmPct": 15,
+   "eps": 48.31
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 5226,
+   "netProfit": 464,
+   "opmPct": 14,
+   "eps": 30.42
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 5498,
+   "netProfit": 445,
+   "opmPct": 11,
+   "eps": 29.24
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4698,
+   "netProfit": 402,
+   "opmPct": 12,
+   "eps": 26.34
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 5592,
+   "netProfit": 553,
+   "opmPct": 14,
+   "eps": 36.34
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4340,
+   "netProfit": 417,
+   "opmPct": 13,
+   "eps": 27.49
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4218,
+   "netProfit": 430,
+   "opmPct": 14,
+   "eps": 28.37
+  }
+ ]
+}

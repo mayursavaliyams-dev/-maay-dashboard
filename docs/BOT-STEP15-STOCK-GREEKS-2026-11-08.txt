@@ -1,0 +1,37 @@
+INDIVIDUAL STOCK OPTIONS STEP 15: preserve broker-supplied Greeks
+8 November 2026. Stock backend source only; not activated.
+
+Verified defect
+The actual individual-stock path uses DhanChain or StockChain. Both adapters expose delta, gamma, theta and vega, but stock-options.buildRecord previously retained only delta, the compact archive omitted all four, restoration forced delta to null, and stock-option-table.chainOf omitted them. A baseline-source fixture reproduced each loss. Dhan numeric coercion also allowed blank or boolean values to become zero before downstream handling. No live broker response was fetched during this work.
+
+Installed correction
+- New pure stock-option-greeks.js validates finite numeric values and decimal/scientific numeric strings. Genuine zeros and signed values survive; null, blanks, booleans, arrays, malformed strings and non-finite values stay unknown. Explicit model/unresolved markers cannot be attributed to a broker.
+- Dhan stock adapter preserves these four Greeks before permissive numeric conversion. Upstox stock adapter explicitly labels its provider. Both retain local response-processing receivedAt; cache reuse keeps the original receipt time.
+- stock-options.js preserves four Greeks for both CE and PE, with versioned provenance. Eight new archive columns are appended after the unchanged 19-column prefix. Named-column restoration supports new records while old 11/19-column or absent fields stay null. Unnamed extra trailing data is not guessed into Greek fields.
+- stock-option-table.js exposes the four values, per-field Greek source and record provenance through the stock detail data contract.
+- Three regression test files and the dated docs/155 contract addendum complete the scoped change.
+
+Source, timestamp and unit limits
+Known current adapter data is labelled BROKER_SUPPLIED, not exchange-observed or independently verified. Unknown providers are UNVERIFIED_CHAIN; historical records without saved provenance are UNRECORDED. The source fields distinguish Dhan data.oc[strike].ce/pe.greeks from Upstox data[].call_options/put_options.option_greeks.
+recordAt remains the existing sweep request-start time. receivedAt is local adapter response processing, not a quote timestamp or proof of market freshness. The documented responses provide no Greek observation timestamp, so providerAt remains null. Legacy receipt/provider timestamps are not invented.
+Values remain provider-native and are not unit-normalized. Public documentation does not establish a complete shared gamma/theta/vega scaling contract: no theta/365, vega/100 or lot multiplication was introduced. No Black-Scholes fallback or fabricated historical Greeks were added.
+References: https://dhanhq.co/docs/v2/option-chain/ and https://upstox.com/developer/api-documentation/get-pc-option-chain/ .
+
+Verification
+Eleven candidate and installed focused suites passed, 1,441 checks each: Greek preservation592; stock-options29; stock-option-table27; stock-option-movers30; option-flow16; stock-chain23; stock-sweep-universe63; stock-expiry-source425; option-chain-timing-news44; testing-rule156; data-path overrides36. Eight installed syntax checks and the scoped diff check passed. Independent review reran the 592-check Greek suite and approved the scoped change.
+Tests exercise actual adapter/module source with synthetic responses in isolated VMs, block external sockets/provider calls and credential reads, and allow test writes only to temporary/workspace files. Synthetic values do not establish live Greek coverage.
+Read-only held-file restoration read 13,133 archive rows for Nov 2-6. It compared 1,040 latest and 1,040 first records across 208 symbols/day, plus all restored time series and existing API fields. Zero unexpected differences; 284,160 absent historical Greek fields remain null with unknown provenance. The compared API excludes additive Greek metadata and the intentionally corrected restored-data note. This is a restoration parity check, not raw provider replay or contract/lot validation.
+All 13 protected source/data hashes remain unchanged, including five historical archives, execution/payoff/index sources, UI and universe/config files. All nine installed files match tested candidates. Seven originals were backed up and all 20 baseline hashes checked before installation. No historical archive was rewritten.
+
+Scope and runtime
+GET-only checks at 18:06:03 IST: health status ok, unchanged boot1794092203123, paper mode true, execution enabled false, liveOrdersPossible false. The running process has not loaded this source. Explicit restart approval is still required.
+This completes adapter-to-record-to-future-archive-to-stock-detail preservation, not the browser display feature. The existing UI still shows IV; modeled payoff computation, IV/DTE assumptions, trading/risk logic and thresholds are unchanged. No provider endpoint or browser/live UI check, full repository suite, order, credential, account/settings, paid call, schedule/launcher/software change, production rebuild, index or Muhurat change, restart, commit or push occurred.
+
+Files and evidence
+Five source files: stock-option-greeks.js, stock-options.js, stock-option-table.js, dhan-chain.js, stock-chain.js.
+Tests: test/stock-greeks-preservation.test.js, test/stock-option-table.test.js, test/stock-expiry-source.test.js.
+Contract: docs/155-STOCK-OPTIONS-STRUCTURE-AND-MOMENTS.md.
+Report: docs/BOT-STEP15-STOCK-GREEKS-2026-11-08.txt.
+Backups and compact evidence: backups/codex-step15-stock-greeks-20261108/.
+Workspace: C:\Users\Admin\Documents\Codex\2026-11-08\task\step15-stock-greeks-cycle\.
+Key receipts: baseline-proof.log, installed-tests.json, installed-held-restore-parity.json, installed.json, final-verification.json, runtime-readonly.json, source.patch. New source/test artifacts are also included alongside the patch.

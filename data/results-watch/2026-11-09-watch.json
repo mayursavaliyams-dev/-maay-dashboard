@@ -1,0 +1,530 @@
+{
+ "kind": "RESULTS-WATCH",
+ "generatedAt": "2026-11-09T03:10:00.912Z",
+ "today": "2026-11-09",
+ "sessions": [
+  "2026-11-09",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13",
+  "2026-11-16"
+ ],
+ "window": {
+  "from": "2026-11-07",
+  "to": "2026-11-16"
+ },
+ "count": 22,
+ "active": 22,
+ "items": [
+  {
+   "symbol": "DIVISLAB",
+   "meetingDate": "2026-11-07",
+   "weekday": "Sat",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-09",
+   "reactsToday": true,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Divi's Laboratories Limited has informed the Exchange about Board Meeting to be held on 07-Nov-2026 to inter-alia consider and approv",
+   "announcedAt": "2026-10-22T16:58:36+05:30",
+   "noticeDays": 16,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  },
+  {
+   "symbol": "TATASTEEL",
+   "meetingDate": "2026-11-07",
+   "weekday": "Sat",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-09",
+   "reactsToday": true,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": "2026-10-27",
+   "purpose": "Board Meeting Intimation | Tata Steel Limited has informed the Exchange about Board Meeting to be held on 07-Nov-2026 to consider and approve the Quarterly Audi",
+   "announcedAt": "2026-10-24T19:03:03+05:30",
+   "noticeDays": 14,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  },
+  {
+   "symbol": "COCHINSHIP",
+   "meetingDate": "2026-11-10",
+   "weekday": "Tue",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-11",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | COCHIN SHIPYARD LIMITED has informed the Exchange about Board Meeting to be held on 10-Nov-2026 to consider and approve the Quarterly",
+   "announcedAt": "2026-11-04T14:11:34+05:30",
+   "noticeDays": 6,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  },
+  {
+   "symbol": "KALYANKJIL",
+   "meetingDate": "2026-11-10",
+   "weekday": "Tue",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-11",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | KALYAN JEWELLERS INDIA LIMITED has informed the Exchange about Board Meeting to be held on 10-Nov-2026 to inter-alia consider and app",
+   "announcedAt": "2026-10-22T11:41:35+05:30",
+   "noticeDays": 19,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  },
+  {
+   "symbol": "TATAPOWER",
+   "meetingDate": "2026-11-11",
+   "weekday": "Wed",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-12",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Tata Power Company Limited has informed the Exchange about Board Meeting to be held on 11-Nov-2026 to inter-alia consider and approve",
+   "announcedAt": "2026-10-07T14:41:42+05:30",
+   "noticeDays": 35,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "ALKEM",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | ALKEM LABORATORIES LIMITED has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to inter-alia consider and approve",
+   "announcedAt": "2026-11-04T14:07:48+05:30",
+   "noticeDays": 8,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "AMBER",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Amber Enterprises India Limited has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to inter-alia consider and ap",
+   "announcedAt": "2026-11-07T12:07:06+05:30",
+   "noticeDays": 5,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "BDL",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Bharat Dynamics Limited has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to inter-alia consider and approve th",
+   "announcedAt": "2026-11-04T10:11:20+05:30",
+   "noticeDays": 8,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "HAL",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | HINDUSTAN AERONAUTICS LIMITED has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to inter-alia consider and appr",
+   "announcedAt": "2026-10-27T17:29:04+05:30",
+   "noticeDays": 16,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "IDEA",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Vodafone Idea Limited has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to inter-alia consider and approve the ",
+   "announcedAt": "2026-11-03T15:48:31+05:30",
+   "noticeDays": 9,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "MANAPPURAM",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | MANAPPURAM FINANCE LIMITED has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to consider and approve the Half Y",
+   "announcedAt": "2026-11-05T22:06:26+05:30",
+   "noticeDays": 7,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "NMDC",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | NMDC LIMITED has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to inter-alia consider and approve the Unaudited",
+   "announcedAt": "2026-11-05T17:27:05+05:30",
+   "noticeDays": 7,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "OIL",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | OIL INDIA LIMITED has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to consider and approve the Half Yearly Una",
+   "announcedAt": "2026-10-27T17:04:13+05:30",
+   "noticeDays": 16,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "PAGEIND",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | PAGE INDUSTRIES LIMITED has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to consider and approve the Half Year",
+   "announcedAt": "2026-10-30T15:50:07+05:30",
+   "noticeDays": 13,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "POWERINDIA",
+   "meetingDate": "2026-11-12",
+   "weekday": "Thu",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-13",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | HITACHI ENERGY INDIA LIMITED has informed the Exchange about Board Meeting to be held on 12-Nov-2026 to inter-alia consider and appro",
+   "announcedAt": "2026-11-02T16:22:07+05:30",
+   "noticeDays": 10,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "ABB",
+   "meetingDate": "2026-11-13",
+   "weekday": "Fri",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-16",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | ABB INDIA LIMITED has informed the Exchange about Board Meeting to be held on 13-Nov-2026 to inter-alia consider and approve the Unau",
+   "announcedAt": "2026-09-10T17:40:49+05:30",
+   "noticeDays": 64,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "EICHERMOT",
+   "meetingDate": "2026-11-13",
+   "weekday": "Fri",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-16",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | EICHER MOTORS LIMITED has informed the Exchange about Board Meeting to be held on 13-Nov-2026 to inter-alia consider and approve the ",
+   "announcedAt": "2026-11-06T12:10:13+05:30",
+   "noticeDays": 7,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "GRASIM",
+   "meetingDate": "2026-11-13",
+   "weekday": "Fri",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-16",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Grasim Industries Limited has informed the Exchange about Board Meeting to be held on 13-Nov-2026 to inter-alia consider and approve ",
+   "announcedAt": "2026-10-30T11:24:37+05:30",
+   "noticeDays": 14,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "INOXWIND",
+   "meetingDate": "2026-11-13",
+   "weekday": "Fri",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-16",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | INOX WIND LIMITED has informed the Exchange about Board Meeting to be held on 13-Nov-2026 to inter-alia consider and approve the Unau",
+   "announcedAt": "2026-11-06T17:51:36+05:30",
+   "noticeDays": 7,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "RVNL",
+   "meetingDate": "2026-11-13",
+   "weekday": "Fri",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-16",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Rail Vikas Nigam Limited has informed the Exchange about Board Meeting to be held on 13-Nov-2026 to inter-alia consider and approve t",
+   "announcedAt": "2026-11-04T11:43:12+05:30",
+   "noticeDays": 9,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "TMPV",
+   "meetingDate": "2026-11-13",
+   "weekday": "Fri",
+   "meetingIsSession": true,
+   "reactionSession": "2026-11-16",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Tata Motors Passenger Vehicles Limited has informed the Exchange about Board Meeting to be held on 13-Nov-2026 to inter-alia consider",
+   "announcedAt": "2026-10-23T20:14:49+05:30",
+   "noticeDays": 21,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": 2.91,
+    "nextSession": 11.49,
+    "why": "meeting on a session: 2.91x that day, 11.49x the first session after (results mostly come after hours)"
+   }
+  },
+  {
+   "symbol": "ASHOKLEY",
+   "meetingDate": "2026-11-14",
+   "weekday": "Sat",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-16",
+   "reactsToday": false,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | ASHOK LEYLAND LIMITED has informed the Exchange about Board Meeting to be held on 14-Nov-2026 to inter-alia consider and approve the ",
+   "announcedAt": "2026-11-04T11:21:14+05:30",
+   "noticeDays": 10,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  }
+ ],
+ "measured": {
+  "meetingDayLift": 2.91,
+  "nextSessionLift": 11.49,
+  "event": "E1 = |r(t+1) - mkt(t+1)| >= 5%, close to close; mkt = median next-day return across all F&O stocks (docs/191)",
+  "source": "docs/193 section 6 (S4, bt-board-meetings-history.js + bt-premove*), 2014-09..2026-10, NSE board meetings x F&O bhavcopy",
+  "verdict": "CONTEXT, NOT A SIGNAL. The calendar finds the DAY, not the SIZE or the SIDE; buying the ATM straddle into it loses (IV already prices the event). Use it for risk: what not to sell into, which names to watch."
+ },
+ "calendar": {
+  "history": "cannot read C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\bt-data\\board-meetings.json",
+  "live": {
+   "ok": true,
+   "fetchedAt": "2026-11-09T03:10:05.094Z",
+   "window": {
+    "from": "2026-11-06",
+    "to": "2026-11-30"
+   },
+   "rows": 1670,
+   "fromCache": false
+  }
+ },
+ "universe": {
+  "source": "stock-universe.json f=1 (fallback; no bhav-stocks file)",
+  "asOf": "2026-09-01",
+  "size": 210
+ },
+ "paperOnly": true
+}

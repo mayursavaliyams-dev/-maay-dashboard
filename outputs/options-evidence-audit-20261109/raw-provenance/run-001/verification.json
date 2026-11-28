@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "assertions": 11066,
+  "independentJournalFiles": 40,
+  "independentJournalRecords": 2860,
+  "independentJsonBodies": 1406,
+  "independentDepthSourceRows": 167,
+  "sourceHashesMatched": 131,
+  "limitations": [
+    "Not a second full 43,555,334-row normalized tick scan.",
+    "Derived mirror files not independently rescanned; their parse/field findings are main-audit results.",
+    "Historical packet/depth/connection fields cannot be reconstructed by tests."
+  ],
+  "verificationScriptSha256": "0478fa8a70313d9ec7ef786a155bc49ddfe218519d079e021ed4e21e6a41d3f0"
+}

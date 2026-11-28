@@ -1,0 +1,113 @@
+{
+ "sym": "BHARATFORG",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BHARATFORG/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:48.381Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4870,
+   "netProfit": 279,
+   "opmPct": 16,
+   "eps": 5.65
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 4640,
+   "netProfit": -90,
+   "opmPct": 15,
+   "eps": -1.88
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4528,
+   "netProfit": 233,
+   "opmPct": 17,
+   "eps": 4.86
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4343,
+   "netProfit": 273,
+   "opmPct": 17,
+   "eps": 5.53
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4032,
+   "netProfit": 299,
+   "opmPct": 18,
+   "eps": 6.26
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3909,
+   "netProfit": 284,
+   "opmPct": 17,
+   "eps": 5.93
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3853,
+   "netProfit": 283,
+   "opmPct": 18,
+   "eps": 5.9
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3476,
+   "netProfit": 213,
+   "opmPct": 18,
+   "eps": 4.45
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3689,
+   "netProfit": 243,
+   "opmPct": 18,
+   "eps": 5.23
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4106,
+   "netProfit": 175,
+   "opmPct": 18,
+   "eps": 4.36
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4164,
+   "netProfit": 227,
+   "opmPct": 15,
+   "eps": 5.07
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3866,
+   "netProfit": 254,
+   "opmPct": 18,
+   "eps": 5.68
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3774,
+   "netProfit": 215,
+   "opmPct": 16,
+   "eps": 4.88
+  }
+ ]
+}

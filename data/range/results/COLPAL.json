@@ -1,0 +1,113 @@
+{
+ "sym": "COLPAL",
+ "standalone": true,
+ "url": "https://www.screener.in/company/COLPAL/",
+ "fetchedAt": "2026-11-16T14:36:56.329Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1706,
+   "netProfit": 342,
+   "opmPct": 28,
+   "eps": 12.56
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1603,
+   "netProfit": 343,
+   "opmPct": 30,
+   "eps": 12.61
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1595,
+   "netProfit": 353,
+   "opmPct": 32,
+   "eps": 12.99
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1486,
+   "netProfit": 324,
+   "opmPct": 30,
+   "eps": 11.91
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1520,
+   "netProfit": 328,
+   "opmPct": 31,
+   "eps": 12.04
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1434,
+   "netProfit": 321,
+   "opmPct": 32,
+   "eps": 11.79
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1463,
+   "netProfit": 355,
+   "opmPct": 34,
+   "eps": 13.05
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1462,
+   "netProfit": 323,
+   "opmPct": 31,
+   "eps": 11.87
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1619,
+   "netProfit": 395,
+   "opmPct": 31,
+   "eps": 14.52
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1497,
+   "netProfit": 364,
+   "opmPct": 34,
+   "eps": 13.38
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1490,
+   "netProfit": 380,
+   "opmPct": 36,
+   "eps": 13.96
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1396,
+   "netProfit": 330,
+   "opmPct": 34,
+   "eps": 12.14
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1471,
+   "netProfit": 340,
+   "opmPct": 33,
+   "eps": 12.5
+  }
+ ]
+}

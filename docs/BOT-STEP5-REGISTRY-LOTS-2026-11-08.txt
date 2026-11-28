@@ -1,0 +1,45 @@
+GENERAL BOT STEP5: NIFTY registry lot wiring and invalid-lot entry guard
+Completed 2026-11-08T16:10:17.738751+05:30 on DP545.
+Status: source installed and tested. Runtime activation remains PENDING explicit restart approval.
+
+Independently verified defect
+The audit's three hardcoded NIFTY lotSize:65 sites remained in actual server.js (metadata, morning ExecutionEngine and AfternoonEngine), despite the existing instrument registry supporting approved overrides and disabled/null instruments.
+Baseline source in isolated VMs: synthetic NIFTY_LOT_SIZE=75 gave registry75 but all three wiring sites65; synthetic NIFTY_TRADING_ENABLED=false gave registrynull while all three sites stayed65. Directly wiring null alone would introduce a second defect: both engine constructors used lotSize ||20, so null silently became20 and opened a synthetic in-memory paper position. These baseline probes are saved; no real order was involved.
+Prior Step1-4 fixes were inspected and preserved. This is not an expiry/calendar/Muhurat change.
+
+Narrow fix
+- server.js: replace exactly the three NIFTY lot65 literals with instrumentRegistry.lotSize('NIFTY'). The registry import already precedes all three lookups.
+- execution-engine.js and afternoon-engine.js: keep legacy default20 only for omitted/undefined lotSize. Explicit null, zero or another invalid value is retained rather than replaced with a different lot.
+- Both _enter methods refuse unless the lot is a positive safe integer, before option lookup, sizing, position mutation or order logic. The log names the refusal. This applies to manual forceEntry and automatic tick entry paths.
+- No guard was added around whole tick/monitor/exit flows. Existing positions with stored quantity can still be monitored and closed. Reducing-order logic, quantity, risk configuration and strategy parameters were not changed.
+- New test/engine-registry-lot.test.js validates actual startup source fragments and engine bodies using isolated VMs and in-memory fakes.
+
+Verification
+Candidate and installed source each passed 7/7 focused suites:
+ engine-registry-lot: 396 new assertions
+ instrument-registry: 88 assertions
+ engine-broker-wiring: 7 test cases
+ engine-stale-price: 12 assertions
+ halt-invariant: 15 assertions
+ pnl-net-of-charges: 33 assertions
+ paper-risk-characterization: 8 assertions
+Total: 552 assertions plus 7 broker-wiring cases. Four syntax checks and scoped git diff whitespace checks passed. Full repository suite was not run; previously documented unrelated UI/performance-debt failures are not claimed resolved.
+Coverage includes default65, synthetic override75, disabled/null, zero, negative, NaN/infinities, fractional/unsafe integer, numeric-string rejection, undefined-only default20, both manual forceEntry paths, both automatic paths reaching the new refusal, unchanged valid paper sizing, monitoring with missing entry lot, and fake reducing exits preserving stored quantity75 and charge basis.
+All 15 protected file hashes unchanged: registry, expiry diagnostic, prior report/sweep/news fixes, option/calendar/Ami configuration, universe/map/current eligibility, risk guard, Dhan connector, placement chokepoint and perf baseline. Exact pre-step snapshots preserved the existing dirty working tree.
+The session test guard blocked real sockets, external HTTP, credential reads and production writes. Tests used isolated fixtures, not the running bot or actual broker. No production paper ledger was modified by these tests.
+
+Scope limits
+This removes duplicated sizing values; it does not independently verify or update the registry's current exchange contract lot. The registry's shipped NIFTY default remains65. The75 case is synthetic, not a market-data claim.
+Lookup occurs at server startup, not dynamic policy enforcement after construction. Other metadata/report consumers still have alternative lot fallbacks, including1; this is not a global disabled-instrument gate. Existing SENSEX literals and unrelated sizing consumers remain outside scope.
+Explicit numeric-string constructor lots now reject intentionally; the actual registry supplies numbers. Legacy positions lacking stored quantity still depend on the existing engine-lot accounting fallback; if that lot is disabled/null, charge accounting can remain unavailable. No broad legacy-accounting preservation is claimed.
+
+Runtime and activation
+GET-only verification at 2026-11-08T16:09:12.8057092+05:30: health ok; unchanged bootId 1794092203123; uptime 42150 seconds; execution enabled False; paper True; trade mode paper; live orders possible False.
+Source is installed but NOT loaded by the existing server. No stop, restart, launch, hot reload, scheduler operation, order, credential/account change, configuration change, data refresh, commit or push. The existing restart approval block was not retried. A separately explicitly approved guarded restart and post-load verification are still required.
+
+Evidence and recovery
+Original source backup: backups/codex-step5-registry-lots-20261108/; absence of the new test is recorded.
+Baseline probes, failed-before regression, final scoped patch, candidate/installed logs, syntax, hashes and runtime receipts are in its evidence-final/ directory.
+Working evidence: C:/Users/Admin/Documents/Codex/2026-11-08/task/step5-registry-lot-cycle/.
+Any requested rollback must compare current source with installed hashes and preserve later edits before restoring scoped originals. No blanket checkout/reset or data deletion.
+Continuity notes updated and scoped edit lock released. Next general issue not started.

@@ -1,0 +1,113 @@
+{
+ "sym": "KPITTECH",
+ "standalone": false,
+ "url": "https://www.screener.in/company/KPITTECH/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:47.307Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1691,
+   "netProfit": 121,
+   "opmPct": 16,
+   "eps": 4.4
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1675,
+   "netProfit": 116,
+   "opmPct": 15,
+   "eps": 4.27
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1711,
+   "netProfit": 163,
+   "opmPct": 18,
+   "eps": 5.95
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1617,
+   "netProfit": 133,
+   "opmPct": 19,
+   "eps": 4.86
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1588,
+   "netProfit": 169,
+   "opmPct": 19,
+   "eps": 6.17
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1539,
+   "netProfit": 172,
+   "opmPct": 19,
+   "eps": 6.27
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1528,
+   "netProfit": 245,
+   "opmPct": 21,
+   "eps": 8.93
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1478,
+   "netProfit": 187,
+   "opmPct": 21,
+   "eps": 6.82
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1471,
+   "netProfit": 204,
+   "opmPct": 20,
+   "eps": 7.43
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1365,
+   "netProfit": 204,
+   "opmPct": 21,
+   "eps": 7.45
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1318,
+   "netProfit": 166,
+   "opmPct": 21,
+   "eps": 6
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1257,
+   "netProfit": 157,
+   "opmPct": 21,
+   "eps": 5.67
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1199,
+   "netProfit": 141,
+   "opmPct": 20,
+   "eps": 5.14
+  }
+ ]
+}

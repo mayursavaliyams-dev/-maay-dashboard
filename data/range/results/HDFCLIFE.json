@@ -1,0 +1,113 @@
+{
+ "sym": "HDFCLIFE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HDFCLIFE/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:25.795Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 24437,
+   "netProfit": 522,
+   "opmPct": 1.4,
+   "eps": 2.4
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 33759,
+   "netProfit": 611,
+   "opmPct": 1.5,
+   "eps": 2.81
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 19890,
+   "netProfit": 497,
+   "opmPct": 0.6,
+   "eps": 2.31
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 29428,
+   "netProfit": 418,
+   "opmPct": 0.9,
+   "eps": 1.94
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 20651,
+   "netProfit": 448,
+   "opmPct": 1.5,
+   "eps": 2.08
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 29463,
+   "netProfit": 548,
+   "opmPct": 1.5,
+   "eps": 2.54
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 24191,
+   "netProfit": 475,
+   "opmPct": 1.6,
+   "eps": 2.21
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 17300,
+   "netProfit": 421,
+   "opmPct": 2.6,
+   "eps": 1.96
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 28497,
+   "netProfit": 435,
+   "opmPct": -1.1,
+   "eps": 2.02
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 26934,
+   "netProfit": 479,
+   "opmPct": 1.2,
+   "eps": 2.23
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 28041,
+   "netProfit": 412,
+   "opmPct": 1,
+   "eps": 1.91
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 26927,
+   "netProfit": 368,
+   "opmPct": 1,
+   "eps": 1.71
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 23142,
+   "netProfit": 378,
+   "opmPct": -1.8,
+   "eps": 1.76
+  }
+ ]
+}

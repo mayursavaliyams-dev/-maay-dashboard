@@ -1,0 +1,29 @@
+{
+  "day": "2026-11-14",
+  "entries": [],
+  "exits": [
+    {
+      "id": "signal-paper#1794558377849#6f2ce1",
+      "underlying": "SENSEX",
+      "pnl": -27840,
+      "at": 1794639803173,
+      "reason": "STOP",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794465687129#57ee7d",
+      "underlying": "NIFTY",
+      "pnl": 3363.75,
+      "at": 1794642910376,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

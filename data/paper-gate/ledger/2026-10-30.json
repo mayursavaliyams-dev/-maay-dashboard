@@ -1,0 +1,40 @@
+{
+  "day": "2026-10-30",
+  "entries": [
+    {
+      "id": "signal-paper#1793331953726#e49350",
+      "underlying": "NIFTY",
+      "at": 1793331953726,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "ai-agents#1793346970167#b5580f",
+      "underlying": "SENSEX",
+      "at": 1793346970167,
+      "source": "ai-agents",
+      "meta": {
+        "key": "SENSEX|DIR|CE"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "id": "ai-agents#1793346970167#b5580f",
+      "underlying": "SENSEX",
+      "pnl": -2470.69,
+      "at": 1793349051411,
+      "reason": "STOP_LOSS",
+      "source": "ai-agents"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

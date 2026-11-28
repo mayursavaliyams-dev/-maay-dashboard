@@ -33,8 +33,8 @@
  * this whole feature was built to avoid.
  */
 
-const PAGE = 'https://www.nseindia.in/companies-listing/corporate-filings-announcements';
-const API = 'https://www.nseindia.in/api/corporate-announcements?index=equities';
+const PAGE = 'https://www.nseindia.com/companies-listing/corporate-filings-announcements';
+const API = 'https://www.nseindia.com/api/corporate-announcements?index=equities';
 
 const H = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '

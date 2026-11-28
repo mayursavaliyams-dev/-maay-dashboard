@@ -1,0 +1,7499 @@
+{
+ "generatedAt": "2026-11-13T12:11:45.050+05:30",
+ "range": {
+  "from": "2026-10-13",
+  "to": "2026-11-12"
+ },
+ "label": "INFO_ONLY · retrospective, stock price only, no costs, not option P&L",
+ "bigDays": 274,
+ "byWhy": {
+  "CAUGHT": 173,
+  "ALREADY_4PCT_AT_FIRST_DECISION": 30,
+  "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT": 13,
+  "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY": 29,
+  "NO_EVALUATION": 21,
+  "QUALITY_CHECKS_ONLY": 8
+ },
+ "whatIfNoChase": {
+  "both": {
+   "days": 67,
+   "medianAt": 1018,
+   "medianFromOpen": 4.83,
+   "medianLeft": 0.86,
+   "leftPositive": 53
+  },
+  "only4pct": {
+   "days": 60,
+   "medianAt": 1080,
+   "medianFromOpen": 5.24,
+   "medianLeft": 0.28,
+   "leftPositive": 43
+  }
+ },
+ "zoneBlockerTotals": [
+  [
+   "<5/6 closes",
+   1783
+  ],
+  [
+   "<4/6 hi-lo",
+   1706
+  ],
+  [
+   "efficiency<0.65",
+   1666
+  ],
+  [
+   "VWAP side",
+   753
+  ],
+  [
+   "EMA not aligned",
+   736
+  ],
+  [
+   "pullback>35%",
+   696
+  ],
+  [
+   "move<0.5ATR",
+   615
+  ],
+  [
+   "chase:2ATR",
+   98
+  ],
+  [
+   "no net move",
+   12
+  ],
+  [
+   "One-direction stock movement confirmed by completed candles; unmeasured study only",
+   10
+  ]
+ ],
+ "days": [
+  {
+   "sym": "ATHERENERG",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 15.158,
+   "peakPct": 18.849,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:03",
+    "fromOpen": 1.17,
+    "leftToLast": 13.82
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.66,
+    "leftToLast": 15.92
+   },
+   "reached4At": "14:30",
+   "zoneDecisions": 90,
+   "zoneBlockers": "efficiency<0.65 74, <4/6 hi-lo 71, <5/6 closes 71, EMA not aligned 36, VWAP side 35, pullback>35% 31, move<0.5ATR 27, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "YESBANK",
+   "day": "2026-10-15",
+   "dir": "DOWN",
+   "netPct": -14.259,
+   "peakPct": 20.188,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.36,
+    "leftToLast": 13.07
+   },
+   "reached4At": "14:06",
+   "zoneDecisions": 32,
+   "zoneBlockers": "<5/6 closes 32, <4/6 hi-lo 32, efficiency<0.65 28, EMA not aligned 18, VWAP side 17, pullback>35% 14, move<0.5ATR 7, no net move 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "14:15",
+    "fromOpen": 7.44,
+    "leftToLast": 7.37
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "PIIND",
+   "day": "2026-11-05",
+   "dir": "DOWN",
+   "netPct": -14.058,
+   "peakPct": 14.957,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 7.87,
+    "leftToLast": 6.72
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "12:24",
+    "fromOpen": 9.44,
+    "leftToLast": 5.1
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:24",
+    "fromOpen": 9.44,
+    "leftToLast": 5.1
+   }
+  },
+  {
+   "sym": "SWIGGY",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -13.247,
+   "peakPct": 14.638,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 6.86,
+    "leftToLast": 6.86
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 10.78,
+    "leftToLast": 2.76
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:06",
+    "fromOpen": 11.44,
+    "leftToLast": 2.04
+   }
+  },
+  {
+   "sym": "PAGEIND",
+   "day": "2026-11-12",
+   "dir": "DOWN",
+   "netPct": -12.615,
+   "peakPct": 13.026,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:51",
+    "fromOpen": -0.11,
+    "leftToLast": 12.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.59,
+    "leftToLast": 13.13
+   },
+   "reached4At": "14:33",
+   "zoneDecisions": 2,
+   "zoneBlockers": "<4/6 hi-lo 2, efficiency<0.65 1, <5/6 closes 1",
+   "firstOnlyChase": {
+    "at": "11:48",
+    "fromOpen": 0.19,
+    "leftToLast": 12.45
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "DIXON",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 11.462,
+   "peakPct": 12.726,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.03,
+    "leftToLast": 7.15
+   },
+   "reached4At": "09:36",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 5.53,
+    "leftToLast": 5.62
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:03",
+    "fromOpen": 7.4,
+    "leftToLast": 3.78
+   }
+  },
+  {
+   "sym": "DATAPATTNS",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 10.164,
+   "peakPct": 11.284,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.1,
+    "leftToLast": 4.82
+   },
+   "reached4At": "09:27",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 5.1,
+    "leftToLast": 4.82
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:36",
+    "fromOpen": 5.1,
+    "leftToLast": 4.82
+   }
+  },
+  {
+   "sym": "GLENMARK",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 9.491,
+   "peakPct": 13.401,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.26,
+    "leftToLast": 4.02
+   },
+   "reached4At": "09:33",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "09:57",
+    "fromOpen": 7.48,
+    "leftToLast": 1.87
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:57",
+    "fromOpen": 7.48,
+    "leftToLast": 1.87
+   }
+  },
+  {
+   "sym": "UNOMINDA",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 9.18,
+   "peakPct": 9.426,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 1.11,
+    "leftToLast": 7.99
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.82,
+    "leftToLast": 8.29
+   },
+   "reached4At": "12:51",
+   "zoneDecisions": 62,
+   "zoneBlockers": "<4/6 hi-lo 61, <5/6 closes 56, efficiency<0.65 47, EMA not aligned 27, VWAP side 27, pullback>35% 25, move<0.5ATR 16, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "13:30",
+    "fromOpen": 7.82,
+    "leftToLast": 1.26
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:30",
+    "fromOpen": 7.82,
+    "leftToLast": 1.26
+   }
+  },
+  {
+   "sym": "DATAPATTNS",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 8.707,
+   "peakPct": 8.918,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": "09:27",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "NBCC",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 8.68,
+   "peakPct": 9.208,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 2.68,
+    "leftToLast": 5.84
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.68,
+    "leftToLast": 5.84
+   },
+   "reached4At": "09:48",
+   "zoneDecisions": 4,
+   "zoneBlockers": "One-direction stock movement confirmed by completed candles; unmeasured study only 2, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "09:42",
+    "fromOpen": 3.61,
+    "leftToLast": 4.89
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:51",
+    "fromOpen": 8.58,
+    "leftToLast": 0.09
+   }
+  },
+  {
+   "sym": "POLICYBZR",
+   "day": "2026-11-02",
+   "dir": "DOWN",
+   "netPct": -8.671,
+   "peakPct": 9.026,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:06",
+    "fromOpen": 2.84,
+    "leftToLast": 6
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.64,
+    "leftToLast": 7.15
+   },
+   "reached4At": "10:21",
+   "zoneDecisions": 15,
+   "zoneBlockers": "<5/6 closes 10, efficiency<0.65 9, <4/6 hi-lo 9, EMA not aligned 5, One-direction stock movement confirmed by completed candles; unmeasured study only 5, VWAP side 4, pullback>35% 3, move<0.5ATR 1",
+   "firstOnlyChase": {
+    "at": "10:21",
+    "fromOpen": 4.33,
+    "leftToLast": 4.54
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:30",
+    "fromOpen": 4.72,
+    "leftToLast": 4.15
+   }
+  },
+  {
+   "sym": "ASTRAL",
+   "day": "2026-11-06",
+   "dir": "DOWN",
+   "netPct": -8.659,
+   "peakPct": 11.251,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 8.79,
+    "leftToLast": -0.14
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "WIPRO",
+   "day": "2026-10-16",
+   "dir": "UP",
+   "netPct": 8.637,
+   "peakPct": 9.101,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.9,
+    "leftToLast": 2.59
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "10:06",
+    "fromOpen": 7.02,
+    "leftToLast": 1.51
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:06",
+    "fromOpen": 7.02,
+    "leftToLast": 1.51
+   }
+  },
+  {
+   "sym": "COFORGE",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 8.177,
+   "peakPct": 8.318,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.95,
+    "leftToLast": 6.11
+   },
+   "reached4At": "09:57",
+   "zoneDecisions": 15,
+   "zoneBlockers": "<5/6 closes 14, efficiency<0.65 11, EMA not aligned 9, <4/6 hi-lo 7, pullback>35% 4, VWAP side 3, move<0.5ATR 2",
+   "firstOnlyChase": {
+    "at": "09:57",
+    "fromOpen": 4.27,
+    "leftToLast": 3.74
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:24",
+    "fromOpen": 5.74,
+    "leftToLast": 2.3
+   }
+  },
+  {
+   "sym": "PATANJALI",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 8.14,
+   "peakPct": 10.436,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "SUZLON",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -8.025,
+   "peakPct": 8.577,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.06,
+    "leftToLast": 5.12
+   },
+   "reached4At": "09:39",
+   "zoneDecisions": 2,
+   "zoneBlockers": "efficiency<0.65 2, <5/6 closes 2, <4/6 hi-lo 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "10:06",
+    "fromOpen": 6.32,
+    "leftToLast": 1.83
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:06",
+    "fromOpen": 6.32,
+    "leftToLast": 1.83
+   }
+  },
+  {
+   "sym": "VOLTAS",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 7.588,
+   "peakPct": 8.395,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "INOXWIND",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 7.527,
+   "peakPct": 12.832,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.62,
+    "leftToLast": 2.77
+   },
+   "reached4At": "09:24",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "12:06",
+    "fromOpen": 9.21,
+    "leftToLast": -1.54
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:06",
+    "fromOpen": 9.21,
+    "leftToLast": -1.54
+   }
+  },
+  {
+   "sym": "IREDA",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 7.508,
+   "peakPct": 8.135,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 1.42,
+    "leftToLast": 6
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.37,
+    "leftToLast": 7.9
+   },
+   "reached4At": "11:06",
+   "zoneDecisions": 28,
+   "zoneBlockers": "<5/6 closes 24, efficiency<0.65 22, <4/6 hi-lo 20, move<0.5ATR 7, EMA not aligned 7, VWAP side 7, pullback>35% 6, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 2.31,
+    "leftToLast": 5.08
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:09",
+    "fromOpen": 4.19,
+    "leftToLast": 3.18
+   }
+  },
+  {
+   "sym": "MUTHOOTFIN",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 7.486,
+   "peakPct": 7.604,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:51",
+    "fromOpen": 2.72,
+    "leftToLast": 4.64
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.55,
+    "leftToLast": 5.84
+   },
+   "reached4At": "11:57",
+   "zoneDecisions": 47,
+   "zoneBlockers": "efficiency<0.65 35, <4/6 hi-lo 34, <5/6 closes 32, pullback>35% 17, EMA not aligned 15, VWAP side 15, move<0.5ATR 10, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "12:03",
+    "fromOpen": 4.71,
+    "leftToLast": 2.65
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:12",
+    "fromOpen": 5.12,
+    "leftToLast": 2.26
+   }
+  },
+  {
+   "sym": "PAYTM",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 7.374,
+   "peakPct": 7.374,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 2.25,
+    "leftToLast": 5.01
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.06,
+    "leftToLast": 7.31
+   },
+   "reached4At": "11:57",
+   "zoneDecisions": 48,
+   "zoneBlockers": "<5/6 closes 37, efficiency<0.65 32, <4/6 hi-lo 28, pullback>35% 12, EMA not aligned 11, VWAP side 11, move<0.5ATR 7, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 4",
+   "firstOnlyChase": {
+    "at": "09:48",
+    "fromOpen": 1.47,
+    "leftToLast": 5.81
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MAZDOCK",
+   "day": "2026-10-27",
+   "dir": "DOWN",
+   "netPct": -7.143,
+   "peakPct": 10.714,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "14:00",
+    "fromOpen": -0.98,
+    "leftToLast": 8.05
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -1.32,
+    "leftToLast": 8.35
+   },
+   "reached4At": "14:48",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "14:03",
+    "fromOpen": -0.74,
+    "leftToLast": 7.83
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "NESTLEIND",
+   "day": "2026-10-15",
+   "dir": "DOWN",
+   "netPct": -7.101,
+   "peakPct": 8.659,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:03",
+    "fromOpen": 0.6,
+    "leftToLast": 6.54
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.14,
+    "leftToLast": 6.97
+   },
+   "reached4At": "12:27",
+   "zoneDecisions": 28,
+   "zoneBlockers": "efficiency<0.65 25, <4/6 hi-lo 24, <5/6 closes 24, EMA not aligned 12, VWAP side 9, move<0.5ATR 7, pullback>35% 7, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "13:15",
+    "fromOpen": 5.19,
+    "leftToLast": 2.02
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:15",
+    "fromOpen": 5.19,
+    "leftToLast": 2.02
+   }
+  },
+  {
+   "sym": "SYRMA",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 7.095,
+   "peakPct": 7.799,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.78,
+    "leftToLast": 2.21
+   },
+   "reached4At": "09:27",
+   "zoneDecisions": 4,
+   "zoneBlockers": "efficiency<0.65 4, EMA not aligned 4, VWAP side 4, <5/6 closes 3, <4/6 hi-lo 2, move<0.5ATR 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 4.78,
+    "leftToLast": 2.21
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:39",
+    "fromOpen": 4.41,
+    "leftToLast": 2.57
+   }
+  },
+  {
+   "sym": "NAVINFLUOR",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 7.088,
+   "peakPct": 7.599,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": "12:03",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "INOXWIND",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 7.064,
+   "peakPct": 7.318,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.04,
+    "leftToLast": 2.91
+   },
+   "reached4At": "09:36",
+   "zoneDecisions": 25,
+   "zoneBlockers": "<5/6 closes 18, <4/6 hi-lo 16, EMA not aligned 16, efficiency<0.65 15, VWAP side 14, pullback>35% 7, move<0.5ATR 6, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 4.04,
+    "leftToLast": 2.91
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:57",
+    "fromOpen": 5.02,
+    "leftToLast": 1.95
+   }
+  },
+  {
+   "sym": "SYRMA",
+   "day": "2026-11-02",
+   "dir": "DOWN",
+   "netPct": -6.911,
+   "peakPct": 7.462,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:48",
+    "fromOpen": 3.85,
+    "leftToLast": 3.19
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.94,
+    "leftToLast": 3.09
+   },
+   "reached4At": "09:24",
+   "zoneDecisions": 29,
+   "zoneBlockers": "<5/6 closes 27, efficiency<0.65 24, <4/6 hi-lo 23, EMA not aligned 19, move<0.5ATR 12, pullback>35% 12, VWAP side 10, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "14:51",
+    "fromOpen": 6.79,
+    "leftToLast": 0.13
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:51",
+    "fromOpen": 6.79,
+    "leftToLast": 0.13
+   }
+  },
+  {
+   "sym": "ABB",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -6.749,
+   "peakPct": 7.502,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 4,
+    "leftToLast": 2.86
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.59,
+    "leftToLast": 4.27
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 12,
+   "zoneBlockers": "<5/6 closes 6, EMA not aligned 5, efficiency<0.65 5, VWAP side 4, move<0.5ATR 3, <4/6 hi-lo 3, pullback>35% 2, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "11:21",
+    "fromOpen": 5.56,
+    "leftToLast": 1.26
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:21",
+    "fromOpen": 5.56,
+    "leftToLast": 1.26
+   }
+  },
+  {
+   "sym": "BDL",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 6.722,
+   "peakPct": 7.207,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 3.13,
+    "leftToLast": 3.48
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.24,
+    "leftToLast": 4.38
+   },
+   "reached4At": "13:30",
+   "zoneDecisions": 78,
+   "zoneBlockers": "<5/6 closes 57, efficiency<0.65 51, <4/6 hi-lo 48, EMA not aligned 25, VWAP side 23, pullback>35% 21, move<0.5ATR 17, One-direction stock movement confirmed by completed candles; unmeasured study only 8, chase:2ATR 6, no net move 2",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.24,
+    "leftToLast": 4.38
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:27",
+    "fromOpen": 4.75,
+    "leftToLast": 1.89
+   }
+  },
+  {
+   "sym": "PATANJALI",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 6.649,
+   "peakPct": 7.089,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.36,
+    "leftToLast": 7.04
+   },
+   "reached4At": "13:36",
+   "zoneDecisions": 26,
+   "zoneBlockers": "<5/6 closes 15, efficiency<0.65 12, chase:2ATR 11, <4/6 hi-lo 10, pullback>35% 7, EMA not aligned 2, VWAP side 2, move<0.5ATR 1",
+   "firstOnlyChase": {
+    "at": "11:18",
+    "fromOpen": -0.22,
+    "leftToLast": 6.88
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MUTHOOTFIN",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 6.593,
+   "peakPct": 7.058,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.02,
+    "leftToLast": 2.48
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 8,
+   "zoneBlockers": "EMA not aligned 8, VWAP side 8, efficiency<0.65 7, <5/6 closes 6, <4/6 hi-lo 4, move<0.5ATR 3, pullback>35% 2",
+   "firstOnlyChase": {
+    "at": "13:33",
+    "fromOpen": 5.75,
+    "leftToLast": 0.8
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:33",
+    "fromOpen": 5.75,
+    "leftToLast": 0.8
+   }
+  },
+  {
+   "sym": "INOXWIND",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -6.56,
+   "peakPct": 7.083,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.9,
+    "leftToLast": 3.77
+   },
+   "reached4At": "10:03",
+   "zoneDecisions": 9,
+   "zoneBlockers": "<5/6 closes 8, <4/6 hi-lo 8, efficiency<0.65 7, pullback>35% 4, chase:2ATR 1, EMA not aligned 1, VWAP side 1, move<0.5ATR 1",
+   "firstOnlyChase": {
+    "at": "10:09",
+    "fromOpen": 4.96,
+    "leftToLast": 1.69
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:15",
+    "fromOpen": 4.97,
+    "leftToLast": 1.67
+   }
+  },
+  {
+   "sym": "MANKIND",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 6.559,
+   "peakPct": 7.263,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.31,
+    "leftToLast": 2.15
+   },
+   "reached4At": "09:36",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "10:06",
+    "fromOpen": 5.65,
+    "leftToLast": 0.86
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:06",
+    "fromOpen": 5.65,
+    "leftToLast": 0.86
+   }
+  },
+  {
+   "sym": "MCX",
+   "day": "2026-11-03",
+   "dir": "UP",
+   "netPct": 6.509,
+   "peakPct": 7.866,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:18",
+    "fromOpen": 1.34,
+    "leftToLast": 5.1
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.12,
+    "leftToLast": 6.39
+   },
+   "reached4At": "12:27",
+   "zoneDecisions": 56,
+   "zoneBlockers": "<5/6 closes 49, efficiency<0.65 43, <4/6 hi-lo 38, pullback>35% 16, move<0.5ATR 15, VWAP side 12, EMA not aligned 9, chase:2ATR 5, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "12:15",
+    "fromOpen": 3.23,
+    "leftToLast": 3.17
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:42",
+    "fromOpen": 7.8,
+    "leftToLast": -1.19
+   }
+  },
+  {
+   "sym": "HINDZINC",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -6.484,
+   "peakPct": 7.011,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.77,
+    "leftToLast": 4.8
+   },
+   "reached4At": "11:24",
+   "zoneDecisions": 39,
+   "zoneBlockers": "<5/6 closes 34, efficiency<0.65 29, <4/6 hi-lo 29, EMA not aligned 20, move<0.5ATR 14, pullback>35% 10, VWAP side 8, no net move 2",
+   "firstOnlyChase": {
+    "at": "12:54",
+    "fromOpen": 5.8,
+    "leftToLast": 0.73
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:03",
+    "fromOpen": 5.89,
+    "leftToLast": 0.64
+   }
+  },
+  {
+   "sym": "SOLARINDS",
+   "day": "2026-11-05",
+   "dir": "DOWN",
+   "netPct": -6.348,
+   "peakPct": 6.854,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.43,
+    "leftToLast": 3.02
+   },
+   "reached4At": "09:24",
+   "zoneDecisions": 8,
+   "zoneBlockers": "efficiency<0.65 8, <5/6 closes 8, <4/6 hi-lo 8, pullback>35% 7, move<0.5ATR 5, EMA not aligned 2, VWAP side 2",
+   "firstOnlyChase": {
+    "at": "14:21",
+    "fromOpen": 6.38,
+    "leftToLast": -0.04
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:21",
+    "fromOpen": 6.38,
+    "leftToLast": -0.04
+   }
+  },
+  {
+   "sym": "YESBANK",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 6.219,
+   "peakPct": 8.067,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -1.85,
+    "leftToLast": 8.22
+   },
+   "reached4At": "13:00",
+   "zoneDecisions": 8,
+   "zoneBlockers": "<5/6 closes 8, <4/6 hi-lo 8, efficiency<0.65 5, pullback>35% 4, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "11:39",
+    "fromOpen": -0.18,
+    "leftToLast": 6.42
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:42",
+    "fromOpen": 7.76,
+    "leftToLast": -1.43
+   }
+  },
+  {
+   "sym": "BANDHANBNK",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 6.173,
+   "peakPct": 6.79,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.3,
+    "leftToLast": 0.83
+   },
+   "reached4At": "09:33",
+   "zoneDecisions": 3,
+   "zoneBlockers": "<5/6 closes 3, <4/6 hi-lo 3, VWAP side 2, efficiency<0.65 2, pullback>35% 2, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "13:39",
+    "fromOpen": 5.15,
+    "leftToLast": 0.97
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:39",
+    "fromOpen": 5.15,
+    "leftToLast": 0.97
+   }
+  },
+  {
+   "sym": "SHRIRAMFIN",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 6.157,
+   "peakPct": 6.631,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:48",
+    "fromOpen": 0.54,
+    "leftToLast": 5.59
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.19,
+    "leftToLast": 5.95
+   },
+   "reached4At": "14:06",
+   "zoneDecisions": 49,
+   "zoneBlockers": "<5/6 closes 46, efficiency<0.65 45, <4/6 hi-lo 43, pullback>35% 22, move<0.5ATR 20, EMA not aligned 17, VWAP side 14, One-direction stock movement confirmed by completed candles; unmeasured study only 1, no net move 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "14:09",
+    "fromOpen": 5.62,
+    "leftToLast": 0.51
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:36",
+    "fromOpen": 6.15,
+    "leftToLast": 0.01
+   }
+  },
+  {
+   "sym": "JSWENERGY",
+   "day": "2026-10-14",
+   "dir": "UP",
+   "netPct": 6.039,
+   "peakPct": 6.365,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.71,
+    "leftToLast": 3.24
+   },
+   "reached4At": "10:36",
+   "zoneDecisions": 20,
+   "zoneBlockers": "<5/6 closes 18, efficiency<0.65 14, <4/6 hi-lo 7, EMA not aligned 7, VWAP side 7, chase:2ATR 5, pullback>35% 3, move<0.5ATR 2",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 3.59,
+    "leftToLast": 2.37
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "HCLTECH",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 6.006,
+   "peakPct": 6.367,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.52,
+    "leftToLast": 4.42
+   },
+   "reached4At": "11:39",
+   "zoneDecisions": 41,
+   "zoneBlockers": "<5/6 closes 40, efficiency<0.65 35, <4/6 hi-lo 32, pullback>35% 18, move<0.5ATR 17, VWAP side 13, EMA not aligned 10",
+   "firstOnlyChase": {
+    "at": "12:30",
+    "fromOpen": 5.7,
+    "leftToLast": 0.29
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:30",
+    "fromOpen": 5.7,
+    "leftToLast": 0.29
+   }
+  },
+  {
+   "sym": "POWERINDIA",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 5.987,
+   "peakPct": 6.927,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 3.32,
+    "leftToLast": 2.59
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.19,
+    "leftToLast": 3.71
+   },
+   "reached4At": "10:12",
+   "zoneDecisions": 12,
+   "zoneBlockers": "<5/6 closes 8, chase:2ATR 7, efficiency<0.65 3, <4/6 hi-lo 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1, pullback>35% 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.19,
+    "leftToLast": 3.71
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:36",
+    "fromOpen": 6.17,
+    "leftToLast": -0.17
+   }
+  },
+  {
+   "sym": "LODHA",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 5.975,
+   "peakPct": 6.909,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 3.88,
+    "leftToLast": 2.02
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.46,
+    "leftToLast": 2.43
+   },
+   "reached4At": "09:42",
+   "zoneDecisions": 3,
+   "zoneBlockers": "chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 3.46,
+    "leftToLast": 2.43
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:00",
+    "fromOpen": 5.26,
+    "leftToLast": 0.68
+   }
+  },
+  {
+   "sym": "NAVINFLUOR",
+   "day": "2026-11-11",
+   "dir": "UP",
+   "netPct": 5.968,
+   "peakPct": 6.045,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:36",
+    "fromOpen": 2.47,
+    "leftToLast": 3.42
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.42,
+    "leftToLast": 5.53
+   },
+   "reached4At": "11:48",
+   "zoneDecisions": 37,
+   "zoneBlockers": "<4/6 hi-lo 33, efficiency<0.65 28, <5/6 closes 26, pullback>35% 10, move<0.5ATR 10, VWAP side 9, EMA not aligned 7, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "11:39",
+    "fromOpen": 3.01,
+    "leftToLast": 2.87
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:57",
+    "fromOpen": 4.5,
+    "leftToLast": 1.41
+   }
+  },
+  {
+   "sym": "AMBER",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 5.941,
+   "peakPct": 6.665,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 3.12,
+    "leftToLast": 2.73
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.76,
+    "leftToLast": 3.1
+   },
+   "reached4At": "10:00",
+   "zoneDecisions": 8,
+   "zoneBlockers": "One-direction stock movement confirmed by completed candles; unmeasured study only 4, <5/6 closes 3, chase:2ATR 3, <4/6 hi-lo 1",
+   "firstOnlyChase": {
+    "at": "09:51",
+    "fromOpen": 3.86,
+    "leftToLast": 2
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:36",
+    "fromOpen": 5.23,
+    "leftToLast": 0.67
+   }
+  },
+  {
+   "sym": "MOTILALOFS",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -5.919,
+   "peakPct": 6.588,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:09",
+    "fromOpen": 3.41,
+    "leftToLast": 2.6
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.06,
+    "leftToLast": 2.95
+   },
+   "reached4At": "10:48",
+   "zoneDecisions": 24,
+   "zoneBlockers": "<4/6 hi-lo 20, efficiency<0.65 19, <5/6 closes 16, pullback>35% 14, EMA not aligned 9, VWAP side 9, move<0.5ATR 8, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "11:54",
+    "fromOpen": 6.1,
+    "leftToLast": -0.2
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:54",
+    "fromOpen": 6.1,
+    "leftToLast": -0.2
+   }
+  },
+  {
+   "sym": "MOTILALOFS",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.905,
+   "peakPct": 7.278,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.19,
+    "leftToLast": 1.79
+   },
+   "reached4At": "09:36",
+   "zoneDecisions": 1,
+   "zoneBlockers": "efficiency<0.65 1, <5/6 closes 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 4.19,
+    "leftToLast": 1.79
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:00",
+    "fromOpen": 5.24,
+    "leftToLast": 0.7
+   }
+  },
+  {
+   "sym": "AMBER",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -5.904,
+   "peakPct": 6.056,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:24",
+    "fromOpen": 3.6,
+    "leftToLast": 2.39
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.86,
+    "leftToLast": 4.12
+   },
+   "reached4At": "10:45",
+   "zoneDecisions": 23,
+   "zoneBlockers": "efficiency<0.65 18, <5/6 closes 17, <4/6 hi-lo 13, pullback>35% 6, EMA not aligned 4, VWAP side 4, move<0.5ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "15:00",
+    "fromOpen": 5.54,
+    "leftToLast": 0.39
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:00",
+    "fromOpen": 5.54,
+    "leftToLast": 0.39
+   }
+  },
+  {
+   "sym": "ADANIENSOL",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.898,
+   "peakPct": 7.365,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.2,
+    "leftToLast": 2.78
+   },
+   "reached4At": "09:54",
+   "zoneDecisions": 6,
+   "zoneBlockers": "<5/6 closes 6, <4/6 hi-lo 4, efficiency<0.65 3",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 4.27,
+    "leftToLast": 1.7
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:00",
+    "fromOpen": 4.27,
+    "leftToLast": 1.7
+   }
+  },
+  {
+   "sym": "BANDHANBNK",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.897,
+   "peakPct": 6.374,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 2.91,
+    "leftToLast": 3.08
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.4,
+    "leftToLast": 3.59
+   },
+   "reached4At": "10:00",
+   "zoneDecisions": 8,
+   "zoneBlockers": "<5/6 closes 7, efficiency<0.65 4, chase:2ATR 1, move<0.5ATR 1, pullback>35% 1, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 4.27,
+    "leftToLast": 1.7
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:09",
+    "fromOpen": 4.76,
+    "leftToLast": 1.2
+   }
+  },
+  {
+   "sym": "ANGELONE",
+   "day": "2026-11-03",
+   "dir": "UP",
+   "netPct": 5.878,
+   "peakPct": 7.633,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.3,
+    "leftToLast": 3.5
+   },
+   "reached4At": "10:27",
+   "zoneDecisions": 17,
+   "zoneBlockers": "<4/6 hi-lo 16, efficiency<0.65 10, <5/6 closes 10, chase:2ATR 7, EMA not aligned 6, VWAP side 6, move<0.5ATR 5, pullback>35% 4",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 2.85,
+    "leftToLast": 2.95
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:36",
+    "fromOpen": 5.03,
+    "leftToLast": 0.81
+   }
+  },
+  {
+   "sym": "COROMANDEL",
+   "day": "2026-11-11",
+   "dir": "UP",
+   "netPct": 5.831,
+   "peakPct": 9.18,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:12",
+    "fromOpen": 2.77,
+    "leftToLast": 2.97
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.22,
+    "leftToLast": 4.56
+   },
+   "reached4At": "14:24",
+   "zoneDecisions": 96,
+   "zoneBlockers": "<5/6 closes 85, <4/6 hi-lo 81, efficiency<0.65 67, EMA not aligned 37, VWAP side 35, move<0.5ATR 33, pullback>35% 31, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 4",
+   "firstOnlyChase": {
+    "at": "13:15",
+    "fromOpen": 2.91,
+    "leftToLast": 2.84
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ATHERENERG",
+   "day": "2026-10-30",
+   "dir": "UP",
+   "netPct": 5.826,
+   "peakPct": 7.177,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:42",
+    "fromOpen": 2.46,
+    "leftToLast": 3.28
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.05,
+    "leftToLast": 4.73
+   },
+   "reached4At": "11:51",
+   "zoneDecisions": 45,
+   "zoneBlockers": "<4/6 hi-lo 40, <5/6 closes 39, efficiency<0.65 36, move<0.5ATR 19, pullback>35% 15, VWAP side 14, EMA not aligned 14, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "11:45",
+    "fromOpen": 3.12,
+    "leftToLast": 2.62
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:06",
+    "fromOpen": 4.54,
+    "leftToLast": 1.23
+   }
+  },
+  {
+   "sym": "LAURUSLABS",
+   "day": "2026-10-30",
+   "dir": "UP",
+   "netPct": 5.804,
+   "peakPct": 6.294,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.7,
+    "leftToLast": 2.03
+   },
+   "reached4At": "10:03",
+   "zoneDecisions": 19,
+   "zoneBlockers": "efficiency<0.65 19, <5/6 closes 19, <4/6 hi-lo 16, pullback>35% 11, move<0.5ATR 10, EMA not aligned 7, VWAP side 7",
+   "firstOnlyChase": {
+    "at": "10:45",
+    "fromOpen": 4.55,
+    "leftToLast": 1.2
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:45",
+    "fromOpen": 4.55,
+    "leftToLast": 1.2
+   }
+  },
+  {
+   "sym": "PHOENIXLTD",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 5.801,
+   "peakPct": 7.29,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 6.61,
+    "leftToLast": -0.76
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "10:36",
+    "fromOpen": 5.8,
+    "leftToLast": 0
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:36",
+    "fromOpen": 5.8,
+    "leftToLast": 0
+   }
+  },
+  {
+   "sym": "ANGELONE",
+   "day": "2026-10-16",
+   "dir": "DOWN",
+   "netPct": -5.799,
+   "peakPct": 5.925,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:39",
+    "fromOpen": 3.78,
+    "leftToLast": 2.1
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.38,
+    "leftToLast": 1.48
+   },
+   "reached4At": "09:33",
+   "zoneDecisions": 24,
+   "zoneBlockers": "<5/6 closes 23, efficiency<0.65 20, <4/6 hi-lo 19, VWAP side 15, EMA not aligned 11, pullback>35% 8, move<0.5ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 4.38,
+    "leftToLast": 1.48
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:51",
+    "fromOpen": 4.08,
+    "leftToLast": 1.79
+   }
+  },
+  {
+   "sym": "CHOLAFIN",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 5.786,
+   "peakPct": 5.997,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KALYANKJIL",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 5.778,
+   "peakPct": 6.222,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.04,
+    "leftToLast": 2.66
+   },
+   "reached4At": "10:03",
+   "zoneDecisions": 11,
+   "zoneBlockers": "efficiency<0.65 11, <5/6 closes 11, <4/6 hi-lo 10, VWAP side 5, move<0.5ATR 5, EMA not aligned 3, pullback>35% 3",
+   "firstOnlyChase": {
+    "at": "15:03",
+    "fromOpen": 5.56,
+    "leftToLast": 0.2
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:03",
+    "fromOpen": 5.56,
+    "leftToLast": 0.2
+   }
+  },
+  {
+   "sym": "KALYANKJIL",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 5.774,
+   "peakPct": 7.126,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.21,
+    "leftToLast": 3.49
+   },
+   "reached4At": "10:12",
+   "zoneDecisions": 18,
+   "zoneBlockers": "efficiency<0.65 17, <5/6 closes 17, <4/6 hi-lo 17, move<0.5ATR 5, VWAP side 4, pullback>35% 3, EMA not aligned 1",
+   "firstOnlyChase": {
+    "at": "14:39",
+    "fromOpen": 5.66,
+    "leftToLast": 0.11
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:39",
+    "fromOpen": 5.66,
+    "leftToLast": 0.11
+   }
+  },
+  {
+   "sym": "TITAN",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 5.769,
+   "peakPct": 6.031,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 3.49,
+    "leftToLast": 2.2
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.7,
+    "leftToLast": 2.99
+   },
+   "reached4At": "12:24",
+   "zoneDecisions": 57,
+   "zoneBlockers": "<5/6 closes 53, efficiency<0.65 42, <4/6 hi-lo 33, EMA not aligned 17, VWAP side 17, pullback>35% 11, move<0.5ATR 9, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "12:09",
+    "fromOpen": 3.94,
+    "leftToLast": 1.76
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:24",
+    "fromOpen": 4.52,
+    "leftToLast": 1.19
+   }
+  },
+  {
+   "sym": "POLICYBZR",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 5.72,
+   "peakPct": 6.18,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.12,
+    "leftToLast": 4.55
+   },
+   "reached4At": "14:18",
+   "zoneDecisions": 91,
+   "zoneBlockers": "<4/6 hi-lo 69, <5/6 closes 67, efficiency<0.65 62, VWAP side 39, EMA not aligned 34, pullback>35% 24, move<0.5ATR 23, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 2",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 1.61,
+    "leftToLast": 4.04
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KPITTECH",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 5.71,
+   "peakPct": 6.05,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 2.18,
+    "leftToLast": 3.45
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.13,
+    "leftToLast": 4.53
+   },
+   "reached4At": "11:42",
+   "zoneDecisions": 44,
+   "zoneBlockers": "efficiency<0.65 31, <5/6 closes 25, VWAP side 16, EMA not aligned 15, <4/6 hi-lo 13, pullback>35% 7, move<0.5ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 4",
+   "firstOnlyChase": {
+    "at": "11:42",
+    "fromOpen": 4.13,
+    "leftToLast": 1.52
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:42",
+    "fromOpen": 4.13,
+    "leftToLast": 1.52
+   }
+  },
+  {
+   "sym": "KARURVYSYA",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.691,
+   "peakPct": 7.317,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": "09:51",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BRITANNIA",
+   "day": "2026-11-06",
+   "dir": "DOWN",
+   "netPct": -5.689,
+   "peakPct": 6.683,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:18",
+    "fromOpen": 3.41,
+    "leftToLast": 2.36
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.04,
+    "leftToLast": 3.73
+   },
+   "reached4At": "10:36",
+   "zoneDecisions": 24,
+   "zoneBlockers": "efficiency<0.65 20, <5/6 closes 18, <4/6 hi-lo 18, pullback>35% 14, move<0.5ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 4, EMA not aligned 2, VWAP side 2",
+   "firstOnlyChase": {
+    "at": "11:06",
+    "fromOpen": 4.86,
+    "leftToLast": 0.87
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:06",
+    "fromOpen": 4.86,
+    "leftToLast": 0.87
+   }
+  },
+  {
+   "sym": "MCX",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 5.68,
+   "peakPct": 6.129,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:12",
+    "fromOpen": 2.82,
+    "leftToLast": 2.78
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.24,
+    "leftToLast": 3.36
+   },
+   "reached4At": "12:21",
+   "zoneDecisions": 87,
+   "zoneBlockers": "<5/6 closes 74, efficiency<0.65 71, <4/6 hi-lo 58, pullback>35% 38, VWAP side 36, EMA not aligned 34, move<0.5ATR 28, One-direction stock movement confirmed by completed candles; unmeasured study only 5, no net move 1",
+   "firstOnlyChase": {
+    "at": "12:21",
+    "fromOpen": 4.01,
+    "leftToLast": 1.61
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "UJJIVANSFB",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.679,
+   "peakPct": 8.616,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 2.76,
+    "leftToLast": 3
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.76,
+    "leftToLast": 3
+   },
+   "reached4At": "09:54",
+   "zoneDecisions": 13,
+   "zoneBlockers": "<4/6 hi-lo 9, EMA not aligned 7, VWAP side 6, efficiency<0.65 5, <5/6 closes 5, One-direction stock movement confirmed by completed candles; unmeasured study only 3, move<0.5ATR 3, pullback>35% 1",
+   "firstOnlyChase": {
+    "at": "09:54",
+    "fromOpen": 4.13,
+    "leftToLast": 1.62
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:54",
+    "fromOpen": 4.13,
+    "leftToLast": 1.62
+   }
+  },
+  {
+   "sym": "IDEA",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -5.654,
+   "peakPct": 6.139,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 2.02,
+    "leftToLast": 3.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.48,
+    "leftToLast": 5.19
+   },
+   "reached4At": "12:03",
+   "zoneDecisions": 47,
+   "zoneBlockers": "<5/6 closes 38, <4/6 hi-lo 38, efficiency<0.65 34, VWAP side 17, EMA not aligned 16, pullback>35% 13, move<0.5ATR 10, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 4, no net move 3",
+   "firstOnlyChase": {
+    "at": "09:57",
+    "fromOpen": 2.02,
+    "leftToLast": 3.71
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:18",
+    "fromOpen": 4.77,
+    "leftToLast": 0.93
+   }
+  },
+  {
+   "sym": "HINDZINC",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 5.644,
+   "peakPct": 5.866,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:48",
+    "fromOpen": 1.18,
+    "leftToLast": 4.41
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.89,
+    "leftToLast": 4.72
+   },
+   "reached4At": "12:33",
+   "zoneDecisions": 54,
+   "zoneBlockers": "<5/6 closes 37, efficiency<0.65 35, <4/6 hi-lo 29, pullback>35% 16, move<0.5ATR 13, EMA not aligned 7, VWAP side 7, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 4, no net move 1",
+   "firstOnlyChase": {
+    "at": "11:24",
+    "fromOpen": 2.22,
+    "leftToLast": 3.35
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:54",
+    "fromOpen": 5.74,
+    "leftToLast": -0.09
+   }
+  },
+  {
+   "sym": "JUBLFOOD",
+   "day": "2026-11-09",
+   "dir": "DOWN",
+   "netPct": -5.639,
+   "peakPct": 5.903,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.42,
+    "leftToLast": 1.28
+   },
+   "reached4At": "09:30",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "SWIGGY",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 5.625,
+   "peakPct": 8.835,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.01,
+    "leftToLast": 2.54
+   },
+   "reached4At": "10:09",
+   "zoneDecisions": 35,
+   "zoneBlockers": "<5/6 closes 35, <4/6 hi-lo 33, efficiency<0.65 32, EMA not aligned 21, VWAP side 20, pullback>35% 15, move<0.5ATR 15",
+   "firstOnlyChase": {
+    "at": "12:36",
+    "fromOpen": 5.68,
+    "leftToLast": -0.05
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:36",
+    "fromOpen": 5.68,
+    "leftToLast": -0.05
+   }
+  },
+  {
+   "sym": "KEI",
+   "day": "2026-10-22",
+   "dir": "DOWN",
+   "netPct": -5.605,
+   "peakPct": 8.659,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.79,
+    "leftToLast": -0.2
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 5,
+   "zoneBlockers": "<4/6 hi-lo 4, efficiency<0.65 4, pullback>35% 3, <5/6 closes 2, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "15:09",
+    "fromOpen": 5.54,
+    "leftToLast": 0.06
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:09",
+    "fromOpen": 5.54,
+    "leftToLast": 0.06
+   }
+  },
+  {
+   "sym": "UJJIVANSFB",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -5.574,
+   "peakPct": 5.61,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "14:09",
+    "fromOpen": 3.63,
+    "leftToLast": 2.01
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.8,
+    "leftToLast": 3.84
+   },
+   "reached4At": "14:51",
+   "zoneDecisions": 106,
+   "zoneBlockers": "efficiency<0.65 96, <5/6 closes 94, <4/6 hi-lo 91, EMA not aligned 45, VWAP side 45, pullback>35% 38, move<0.5ATR 28, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "14:51",
+    "fromOpen": 4.02,
+    "leftToLast": 1.61
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:51",
+    "fromOpen": 4.02,
+    "leftToLast": 1.61
+   }
+  },
+  {
+   "sym": "UNOMINDA",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 5.573,
+   "peakPct": 5.952,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.65,
+    "leftToLast": 2.85
+   },
+   "reached4At": "10:33",
+   "zoneDecisions": 21,
+   "zoneBlockers": "<4/6 hi-lo 19, efficiency<0.65 15, <5/6 closes 15, move<0.5ATR 6, pullback>35% 5, EMA not aligned 3, VWAP side 3",
+   "firstOnlyChase": {
+    "at": "10:45",
+    "fromOpen": 4.1,
+    "leftToLast": 1.41
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:45",
+    "fromOpen": 4.1,
+    "leftToLast": 1.41
+   }
+  },
+  {
+   "sym": "TIINDIA",
+   "day": "2026-11-06",
+   "dir": "DOWN",
+   "netPct": -5.565,
+   "peakPct": 10.57,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.85,
+    "leftToLast": -0.3
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "10:45",
+    "fromOpen": 8.43,
+    "leftToLast": -3.13
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:45",
+    "fromOpen": 8.43,
+    "leftToLast": -3.13
+   }
+  },
+  {
+   "sym": "VBL",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -5.543,
+   "peakPct": 6.097,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:18",
+    "fromOpen": 0.66,
+    "leftToLast": 4.91
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.28,
+    "leftToLast": 5.28
+   },
+   "reached4At": "13:54",
+   "zoneDecisions": 74,
+   "zoneBlockers": "efficiency<0.65 62, <5/6 closes 60, <4/6 hi-lo 58, move<0.5ATR 30, VWAP side 30, EMA not aligned 28, pullback>35% 27, no net move 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2, chase:2ATR 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MOTILALOFS",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 5.538,
+   "peakPct": 5.629,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.86,
+    "leftToLast": 2.6
+   },
+   "reached4At": "10:18",
+   "zoneDecisions": 14,
+   "zoneBlockers": "efficiency<0.65 13, <4/6 hi-lo 10, <5/6 closes 7, pullback>35% 7, move<0.5ATR 3, chase:2ATR 2, EMA not aligned 1, VWAP side 1",
+   "firstOnlyChase": {
+    "at": "10:18",
+    "fromOpen": 4.5,
+    "leftToLast": 0.99
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:18",
+    "fromOpen": 4.5,
+    "leftToLast": 0.99
+   }
+  },
+  {
+   "sym": "SRF",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -5.514,
+   "peakPct": 6.996,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:21",
+    "fromOpen": 0.89,
+    "leftToLast": 4.66
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.23,
+    "leftToLast": 5.74
+   },
+   "reached4At": "14:57",
+   "zoneDecisions": 84,
+   "zoneBlockers": "<5/6 closes 70, efficiency<0.65 67, <4/6 hi-lo 64, move<0.5ATR 37, pullback>35% 35, VWAP side 24, EMA not aligned 23, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "11:27",
+    "fromOpen": 1.75,
+    "leftToLast": 3.83
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ADANIENSOL",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 5.459,
+   "peakPct": 5.459,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:42",
+    "fromOpen": 2.66,
+    "leftToLast": 2.73
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.58,
+    "leftToLast": 3.82
+   },
+   "reached4At": "12:27",
+   "zoneDecisions": 71,
+   "zoneBlockers": "<4/6 hi-lo 61, <5/6 closes 58, efficiency<0.65 57, pullback>35% 33, move<0.5ATR 25, EMA not aligned 21, VWAP side 21, One-direction stock movement confirmed by completed candles; unmeasured study only 6, no net move 1",
+   "firstOnlyChase": {
+    "at": "14:03",
+    "fromOpen": 4.99,
+    "leftToLast": 0.44
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:03",
+    "fromOpen": 4.99,
+    "leftToLast": 0.44
+   }
+  },
+  {
+   "sym": "KAYNES",
+   "day": "2026-10-28",
+   "dir": "DOWN",
+   "netPct": -5.432,
+   "peakPct": 6.036,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "COCHINSHIP",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -5.431,
+   "peakPct": 6.64,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 1.56,
+    "leftToLast": 3.93
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.43,
+    "leftToLast": 5.02
+   },
+   "reached4At": "12:51",
+   "zoneDecisions": 64,
+   "zoneBlockers": "<5/6 closes 46, efficiency<0.65 41, <4/6 hi-lo 40, pullback>35% 14, EMA not aligned 11, VWAP side 11, One-direction stock movement confirmed by completed candles; unmeasured study only 8, move<0.5ATR 6, chase:2ATR 4",
+   "firstOnlyChase": {
+    "at": "09:54",
+    "fromOpen": 1.54,
+    "leftToLast": 3.95
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:51",
+    "fromOpen": 6.58,
+    "leftToLast": -1.23
+   }
+  },
+  {
+   "sym": "COCHINSHIP",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -5.41,
+   "peakPct": 5.664,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.89,
+    "leftToLast": 1.58
+   },
+   "reached4At": "09:33",
+   "zoneDecisions": 3,
+   "zoneBlockers": "<5/6 closes 3, <4/6 hi-lo 3, efficiency<0.65 2, EMA not aligned 1, VWAP side 1, move<0.5ATR 1",
+   "firstOnlyChase": {
+    "at": "15:12",
+    "fromOpen": 5.33,
+    "leftToLast": 0.09
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:12",
+    "fromOpen": 5.33,
+    "leftToLast": 0.09
+   }
+  },
+  {
+   "sym": "KPITTECH",
+   "day": "2026-10-16",
+   "dir": "UP",
+   "netPct": 5.399,
+   "peakPct": 5.513,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.74,
+    "leftToLast": 3.6
+   },
+   "reached4At": "09:45",
+   "zoneDecisions": 11,
+   "zoneBlockers": "efficiency<0.65 10, <5/6 closes 10, VWAP side 9, <4/6 hi-lo 9, EMA not aligned 7, move<0.5ATR 3, pullback>35% 3, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 4.29,
+    "leftToLast": 1.07
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:54",
+    "fromOpen": 5.23,
+    "leftToLast": 0.16
+   }
+  },
+  {
+   "sym": "NAVINFLUOR",
+   "day": "2026-10-30",
+   "dir": "UP",
+   "netPct": 5.378,
+   "peakPct": 5.693,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.52,
+    "leftToLast": 4.83
+   },
+   "reached4At": "15:06",
+   "zoneDecisions": 110,
+   "zoneBlockers": "<4/6 hi-lo 99, <5/6 closes 93, efficiency<0.65 84, VWAP side 50, EMA not aligned 43, pullback>35% 38, move<0.5ATR 35, chase:2ATR 5, no net move 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "360ONE",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 5.36,
+   "peakPct": 5.909,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:27",
+    "fromOpen": 3.68,
+    "leftToLast": 1.62
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.05,
+    "leftToLast": 2.25
+   },
+   "reached4At": "10:33",
+   "zoneDecisions": 19,
+   "zoneBlockers": "efficiency<0.65 15, <5/6 closes 14, <4/6 hi-lo 13, EMA not aligned 10, VWAP side 10, pullback>35% 8, move<0.5ATR 8, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "10:33",
+    "fromOpen": 4.16,
+    "leftToLast": 1.15
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:33",
+    "fromOpen": 4.16,
+    "leftToLast": 1.15
+   }
+  },
+  {
+   "sym": "FORCEMOT",
+   "day": "2026-11-11",
+   "dir": "UP",
+   "netPct": 5.358,
+   "peakPct": 6.306,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.86,
+    "leftToLast": 4.46
+   },
+   "reached4At": "10:33",
+   "zoneDecisions": 19,
+   "zoneBlockers": "<4/6 hi-lo 14, efficiency<0.65 12, <5/6 closes 10, pullback>35% 5, chase:2ATR 4, VWAP side 3, move<0.5ATR 2, EMA not aligned 1",
+   "firstOnlyChase": {
+    "at": "10:03",
+    "fromOpen": 2.58,
+    "leftToLast": 2.7
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:42",
+    "fromOpen": 4.45,
+    "leftToLast": 0.87
+   }
+  },
+  {
+   "sym": "VMM",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -5.338,
+   "peakPct": 8.76,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:39",
+    "fromOpen": 1.99,
+    "leftToLast": 3.42
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.11,
+    "leftToLast": 5.24
+   },
+   "reached4At": "13:06",
+   "zoneDecisions": 66,
+   "zoneBlockers": "<5/6 closes 56, <4/6 hi-lo 56, efficiency<0.65 51, EMA not aligned 21, pullback>35% 21, VWAP side 17, move<0.5ATR 13, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "13:09",
+    "fromOpen": 7.45,
+    "leftToLast": -2.29
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:00",
+    "fromOpen": 6.21,
+    "leftToLast": -0.93
+   }
+  },
+  {
+   "sym": "CUB",
+   "day": "2026-10-26",
+   "dir": "DOWN",
+   "netPct": -5.313,
+   "peakPct": 5.85,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": "09:51",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ADANIENT",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 5.303,
+   "peakPct": 5.609,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "12:12",
+    "fromOpen": 3.27,
+    "leftToLast": 1.97
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.64,
+    "leftToLast": 4.63
+   },
+   "reached4At": "12:27",
+   "zoneDecisions": 59,
+   "zoneBlockers": "efficiency<0.65 47, <5/6 closes 43, <4/6 hi-lo 40, move<0.5ATR 20, pullback>35% 18, EMA not aligned 13, VWAP side 12, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "12:21",
+    "fromOpen": 3.97,
+    "leftToLast": 1.28
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:03",
+    "fromOpen": 4.88,
+    "leftToLast": 0.41
+   }
+  },
+  {
+   "sym": "PGEL",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 5.294,
+   "peakPct": 6.471,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BHARATFORG",
+   "day": "2026-11-05",
+   "dir": "DOWN",
+   "netPct": -5.289,
+   "peakPct": 5.619,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.7,
+    "leftToLast": 4.62
+   },
+   "reached4At": "13:48",
+   "zoneDecisions": 29,
+   "zoneBlockers": "<5/6 closes 25, <4/6 hi-lo 25, efficiency<0.65 24, VWAP side 6, pullback>35% 6, EMA not aligned 5, move<0.5ATR 5, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "15:00",
+    "fromOpen": 5.03,
+    "leftToLast": 0.27
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:00",
+    "fromOpen": 5.03,
+    "leftToLast": 0.27
+   }
+  },
+  {
+   "sym": "PRESTIGE",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 5.264,
+   "peakPct": 5.475,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:39",
+    "fromOpen": 1.58,
+    "leftToLast": 3.63
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.69,
+    "leftToLast": 3.52
+   },
+   "reached4At": "10:09",
+   "zoneDecisions": 11,
+   "zoneBlockers": "chase:2ATR 7, <5/6 closes 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 1.69,
+    "leftToLast": 3.52
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:45",
+    "fromOpen": 4.65,
+    "leftToLast": 0.59
+   }
+  },
+  {
+   "sym": "HAVELLS",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.263,
+   "peakPct": 7.89,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.39,
+    "leftToLast": -0.14
+   },
+   "reached4At": "09:30",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 5.39,
+    "leftToLast": -0.14
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:39",
+    "fromOpen": 5.12,
+    "leftToLast": 0.15
+   }
+  },
+  {
+   "sym": "CANBK",
+   "day": "2026-10-15",
+   "dir": "DOWN",
+   "netPct": -5.255,
+   "peakPct": 5.651,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.25,
+    "leftToLast": 0
+   },
+   "reached4At": "09:24",
+   "zoneDecisions": 6,
+   "zoneBlockers": "efficiency<0.65 5, <5/6 closes 5, EMA not aligned 3, <4/6 hi-lo 3, pullback>35% 2, VWAP side 1, move<0.5ATR 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "HAVELLS",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 5.249,
+   "peakPct": 5.717,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:24",
+    "fromOpen": -0.05,
+    "leftToLast": 5.3
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.83,
+    "leftToLast": 6.13
+   },
+   "reached4At": "15:00",
+   "zoneDecisions": 80,
+   "zoneBlockers": "<5/6 closes 73, efficiency<0.65 64, <4/6 hi-lo 61, pullback>35% 35, EMA not aligned 25, VWAP side 23, move<0.5ATR 22, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "13:57",
+    "fromOpen": 3.29,
+    "leftToLast": 1.89
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:09",
+    "fromOpen": 5.01,
+    "leftToLast": 0.23
+   }
+  },
+  {
+   "sym": "MANAPPURAM",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -5.236,
+   "peakPct": 6.226,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 3.08,
+    "leftToLast": 2.22
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.37,
+    "leftToLast": 2.93
+   },
+   "reached4At": "10:06",
+   "zoneDecisions": 14,
+   "zoneBlockers": "efficiency<0.65 9, <4/6 hi-lo 8, <5/6 closes 7, pullback>35% 4, move<0.5ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 4, EMA not aligned 3, VWAP side 3, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "09:54",
+    "fromOpen": 3.95,
+    "leftToLast": 1.34
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:39",
+    "fromOpen": 5.3,
+    "leftToLast": -0.07
+   }
+  },
+  {
+   "sym": "SYRMA",
+   "day": "2026-10-16",
+   "dir": "DOWN",
+   "netPct": -5.233,
+   "peakPct": 5.613,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": "15:00",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ADANIPOWER",
+   "day": "2026-10-14",
+   "dir": "UP",
+   "netPct": 5.227,
+   "peakPct": 5.926,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:24",
+    "fromOpen": 0.41,
+    "leftToLast": 4.79
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.15,
+    "leftToLast": 5.38
+   },
+   "reached4At": "13:45",
+   "zoneDecisions": 71,
+   "zoneBlockers": "<5/6 closes 40, efficiency<0.65 39, <4/6 hi-lo 26, EMA not aligned 20, VWAP side 18, One-direction stock movement confirmed by completed candles; unmeasured study only 15, pullback>35% 10, chase:2ATR 5, move<0.5ATR 2",
+   "firstOnlyChase": {
+    "at": "12:18",
+    "fromOpen": 2.41,
+    "leftToLast": 2.75
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:51",
+    "fromOpen": 4.38,
+    "leftToLast": 0.81
+   }
+  },
+  {
+   "sym": "SAGILITY",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.209,
+   "peakPct": 6.988,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:51",
+    "fromOpen": 3.32,
+    "leftToLast": 1.95
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.18,
+    "leftToLast": 4.08
+   },
+   "reached4At": "11:42",
+   "zoneDecisions": 39,
+   "zoneBlockers": "efficiency<0.65 29, <4/6 hi-lo 29, <5/6 closes 25, pullback>35% 17, EMA not aligned 15, VWAP side 12, move<0.5ATR 10, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "10:54",
+    "fromOpen": 3.94,
+    "leftToLast": 1.32
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:06",
+    "fromOpen": 5.12,
+    "leftToLast": 0.09
+   }
+  },
+  {
+   "sym": "DATAPATTNS",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -5.199,
+   "peakPct": 5.917,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:33",
+    "fromOpen": 3.34,
+    "leftToLast": 1.92
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.77,
+    "leftToLast": 3.49
+   },
+   "reached4At": "13:21",
+   "zoneDecisions": 92,
+   "zoneBlockers": "<5/6 closes 87, efficiency<0.65 85, <4/6 hi-lo 82, pullback>35% 35, VWAP side 30, EMA not aligned 27, move<0.5ATR 26, One-direction stock movement confirmed by completed candles; unmeasured study only 4, no net move 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "TATAELXSI",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 5.19,
+   "peakPct": 5.313,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 1.37,
+    "leftToLast": 3.77
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.18,
+    "leftToLast": 5
+   },
+   "reached4At": "11:33",
+   "zoneDecisions": 54,
+   "zoneBlockers": "<5/6 closes 48, efficiency<0.65 41, <4/6 hi-lo 33, VWAP side 21, move<0.5ATR 14, pullback>35% 13, EMA not aligned 11, One-direction stock movement confirmed by completed candles; unmeasured study only 2, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "11:39",
+    "fromOpen": 4.82,
+    "leftToLast": 0.35
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:51",
+    "fromOpen": 4.18,
+    "leftToLast": 0.97
+   }
+  },
+  {
+   "sym": "IEX",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 5.186,
+   "peakPct": 6.509,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.42,
+    "leftToLast": 1.71
+   },
+   "reached4At": "09:42",
+   "zoneDecisions": 2,
+   "zoneBlockers": "<5/6 closes 2, efficiency<0.65 1",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 4.3,
+    "leftToLast": 0.85
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:45",
+    "fromOpen": 4.3,
+    "leftToLast": 0.85
+   }
+  },
+  {
+   "sym": "NAM-INDIA",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 5.148,
+   "peakPct": 5.619,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:33",
+    "fromOpen": 3.38,
+    "leftToLast": 1.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.37,
+    "leftToLast": 3.73
+   },
+   "reached4At": "12:27",
+   "zoneDecisions": 57,
+   "zoneBlockers": "<4/6 hi-lo 51, <5/6 closes 43, efficiency<0.65 39, VWAP side 10, move<0.5ATR 10, EMA not aligned 9, pullback>35% 8, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "14:15",
+    "fromOpen": 5.26,
+    "leftToLast": -0.1
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:15",
+    "fromOpen": 5.26,
+    "leftToLast": -0.1
+   }
+  },
+  {
+   "sym": "BIOCON",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 5.144,
+   "peakPct": 5.612,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "UNIONBANK",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 5.118,
+   "peakPct": 5.374,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:48",
+    "fromOpen": 2.19,
+    "leftToLast": 2.87
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.56,
+    "leftToLast": 3.51
+   },
+   "reached4At": "14:51",
+   "zoneDecisions": 105,
+   "zoneBlockers": "efficiency<0.65 71, <5/6 closes 65, <4/6 hi-lo 56, VWAP side 39, EMA not aligned 35, pullback>35% 27, move<0.5ATR 21, chase:2ATR 10, One-direction stock movement confirmed by completed candles; unmeasured study only 7",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 1.81,
+    "leftToLast": 3.25
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:51",
+    "fromOpen": 4.14,
+    "leftToLast": 0.94
+   }
+  },
+  {
+   "sym": "DELHIVERY",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.116,
+   "peakPct": 6.167,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 3.23,
+    "leftToLast": 1.95
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.71,
+    "leftToLast": 2.48
+   },
+   "reached4At": "10:54",
+   "zoneDecisions": 38,
+   "zoneBlockers": "efficiency<0.65 26, <5/6 closes 23, <4/6 hi-lo 18, VWAP side 14, EMA not aligned 12, pullback>35% 9, move<0.5ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.71,
+    "leftToLast": 2.48
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:00",
+    "fromOpen": 4.14,
+    "leftToLast": 1.02
+   }
+  },
+  {
+   "sym": "SYRMA",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 5.116,
+   "peakPct": 5.333,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": "12:03",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "GVT&D",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 5.091,
+   "peakPct": 5.652,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 1.37,
+    "leftToLast": 3.67
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.83,
+    "leftToLast": 4.22
+   },
+   "reached4At": "11:00",
+   "zoneDecisions": 29,
+   "zoneBlockers": "<5/6 closes 15, efficiency<0.65 13, <4/6 hi-lo 12, One-direction stock movement confirmed by completed candles; unmeasured study only 10, pullback>35% 3, VWAP side 2, EMA not aligned 1, move<0.5ATR 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "10:48",
+    "fromOpen": 3.73,
+    "leftToLast": 1.32
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:21",
+    "fromOpen": 4.75,
+    "leftToLast": 0.33
+   }
+  },
+  {
+   "sym": "INOXWIND",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.088,
+   "peakPct": 6.778,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.91,
+    "leftToLast": 2.24
+   },
+   "reached4At": "10:00",
+   "zoneDecisions": 8,
+   "zoneBlockers": "efficiency<0.65 6, <4/6 hi-lo 6, chase:2ATR 2, <5/6 closes 1",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 4.33,
+    "leftToLast": 0.79
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:00",
+    "fromOpen": 4.33,
+    "leftToLast": 0.79
+   }
+  },
+  {
+   "sym": "ADANIGREEN",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 5.063,
+   "peakPct": 5.367,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 1.38,
+    "leftToLast": 3.64
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.1,
+    "leftToLast": 4.96
+   },
+   "reached4At": "14:09",
+   "zoneDecisions": 89,
+   "zoneBlockers": "<5/6 closes 72, efficiency<0.65 61, <4/6 hi-lo 59, VWAP side 27, move<0.5ATR 26, EMA not aligned 25, pullback>35% 20, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "14:42",
+    "fromOpen": 4.43,
+    "leftToLast": 0.61
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:42",
+    "fromOpen": 4.43,
+    "leftToLast": 0.61
+   }
+  },
+  {
+   "sym": "MOTILALOFS",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 5.057,
+   "peakPct": 6.02,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.08,
+    "leftToLast": 0.94
+   },
+   "reached4At": "09:33",
+   "zoneDecisions": 9,
+   "zoneBlockers": "<4/6 hi-lo 9, <5/6 closes 8, efficiency<0.65 7, EMA not aligned 6, VWAP side 5, move<0.5ATR 3, pullback>35% 3",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 4.08,
+    "leftToLast": 0.94
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:27",
+    "fromOpen": 5.5,
+    "leftToLast": -0.42
+   }
+  },
+  {
+   "sym": "NAM-INDIA",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -5.056,
+   "peakPct": 9.579,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 6.88,
+    "leftToLast": -1.96
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 7.08,
+    "leftToLast": -2.17
+   },
+   "firstOnlyOpenChase": {
+    "at": "09:39",
+    "fromOpen": 7.08,
+    "leftToLast": -2.17
+   }
+  },
+  {
+   "sym": "CAMS",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -5.051,
+   "peakPct": 5.644,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.86,
+    "leftToLast": 1.24
+   },
+   "reached4At": "09:27",
+   "zoneDecisions": 10,
+   "zoneBlockers": "efficiency<0.65 10, <5/6 closes 10, <4/6 hi-lo 10, EMA not aligned 7, VWAP side 6, pullback>35% 3, move<0.5ATR 2",
+   "firstOnlyChase": {
+    "at": "14:12",
+    "fromOpen": 4.93,
+    "leftToLast": 0.13
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:12",
+    "fromOpen": 4.93,
+    "leftToLast": 0.13
+   }
+  },
+  {
+   "sym": "UNITDSPR",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 5.024,
+   "peakPct": 5.317,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.37,
+    "leftToLast": 2.59
+   },
+   "reached4At": "13:12",
+   "zoneDecisions": 75,
+   "zoneBlockers": "<5/6 closes 70, efficiency<0.65 58, <4/6 hi-lo 58, pullback>35% 36, VWAP side 28, EMA not aligned 27, move<0.5ATR 22",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MPHASIS",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 5.006,
+   "peakPct": 5.269,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 2.69,
+    "leftToLast": 2.26
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.91,
+    "leftToLast": 3.04
+   },
+   "reached4At": "13:39",
+   "zoneDecisions": 93,
+   "zoneBlockers": "<4/6 hi-lo 87, <5/6 closes 79, efficiency<0.65 67, EMA not aligned 43, VWAP side 36, pullback>35% 24, move<0.5ATR 24, One-direction stock movement confirmed by completed candles; unmeasured study only 1, chase:2ATR 1, no net move 1",
+   "firstOnlyChase": {
+    "at": "14:48",
+    "fromOpen": 4.51,
+    "leftToLast": 0.47
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:48",
+    "fromOpen": 4.51,
+    "leftToLast": 0.47
+   }
+  },
+  {
+   "sym": "KPITTECH",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 5.005,
+   "peakPct": 8.952,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KALYANKJIL",
+   "day": "2026-11-11",
+   "dir": "UP",
+   "netPct": 4.992,
+   "peakPct": 9.365,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.77,
+    "leftToLast": -0.74
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "11:48",
+    "fromOpen": 6.77,
+    "leftToLast": -1.67
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:48",
+    "fromOpen": 6.77,
+    "leftToLast": -1.67
+   }
+  },
+  {
+   "sym": "KEI",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.984,
+   "peakPct": 5.296,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 1.26,
+    "leftToLast": 3.77
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.46,
+    "leftToLast": 4.54
+   },
+   "reached4At": "12:15",
+   "zoneDecisions": 68,
+   "zoneBlockers": "<5/6 closes 53, efficiency<0.65 51, <4/6 hi-lo 48, EMA not aligned 23, VWAP side 23, pullback>35% 21, move<0.5ATR 19, One-direction stock movement confirmed by completed candles; unmeasured study only 7, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "10:21",
+    "fromOpen": 2.67,
+    "leftToLast": 2.38
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:24",
+    "fromOpen": 4.18,
+    "leftToLast": 0.84
+   }
+  },
+  {
+   "sym": "CROMPTON",
+   "day": "2026-10-19",
+   "dir": "DOWN",
+   "netPct": -4.983,
+   "peakPct": 5.397,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.91,
+    "leftToLast": 2.14
+   },
+   "reached4At": "10:48",
+   "zoneDecisions": 36,
+   "zoneBlockers": "<5/6 closes 34, <4/6 hi-lo 32, efficiency<0.65 29, EMA not aligned 14, VWAP side 14, pullback>35% 9, move<0.5ATR 9",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ENRIN",
+   "day": "2026-10-15",
+   "dir": "DOWN",
+   "netPct": -4.973,
+   "peakPct": 5.304,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.9,
+    "leftToLast": 3.13
+   },
+   "reached4At": "12:12",
+   "zoneDecisions": 65,
+   "zoneBlockers": "efficiency<0.65 57, <4/6 hi-lo 55, <5/6 closes 54, EMA not aligned 29, VWAP side 25, pullback>35% 21, move<0.5ATR 14",
+   "firstOnlyChase": {
+    "at": "12:15",
+    "fromOpen": 4.18,
+    "leftToLast": 0.83
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:15",
+    "fromOpen": 4.18,
+    "leftToLast": 0.83
+   }
+  },
+  {
+   "sym": "PNB",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 4.969,
+   "peakPct": 5.151,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 2.14,
+    "leftToLast": 2.77
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.68,
+    "leftToLast": 3.23
+   },
+   "reached4At": "14:15",
+   "zoneDecisions": 99,
+   "zoneBlockers": "<5/6 closes 82, <4/6 hi-lo 79, efficiency<0.65 69, EMA not aligned 46, VWAP side 39, move<0.5ATR 28, pullback>35% 26, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "13:51",
+    "fromOpen": 2.89,
+    "leftToLast": 2.02
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "HDFCAMC",
+   "day": "2026-10-15",
+   "dir": "UP",
+   "netPct": 4.968,
+   "peakPct": 5.573,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:00",
+    "fromOpen": 2.36,
+    "leftToLast": 2.54
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.02,
+    "leftToLast": 3.9
+   },
+   "reached4At": "14:42",
+   "zoneDecisions": 102,
+   "zoneBlockers": "efficiency<0.65 92, <5/6 closes 90, <4/6 hi-lo 80, pullback>35% 41, move<0.5ATR 38, VWAP side 34, EMA not aligned 30, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2, no net move 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "FORTIS",
+   "day": "2026-11-06",
+   "dir": "DOWN",
+   "netPct": -4.952,
+   "peakPct": 5.244,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:15",
+    "fromOpen": -0.18,
+    "leftToLast": 5.12
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.9,
+    "leftToLast": 5.8
+   },
+   "reached4At": "12:18",
+   "zoneDecisions": 33,
+   "zoneBlockers": "<5/6 closes 26, <4/6 hi-lo 25, efficiency<0.65 22, EMA not aligned 12, VWAP side 12, move<0.5ATR 9, chase:2ATR 8, pullback>35% 5, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "12:06",
+    "fromOpen": 2.95,
+    "leftToLast": 2.06
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BANDHANBNK",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -4.949,
+   "peakPct": 5.516,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.45,
+    "leftToLast": 3.55
+   },
+   "reached4At": "12:27",
+   "zoneDecisions": 59,
+   "zoneBlockers": "<5/6 closes 58, efficiency<0.65 54, <4/6 hi-lo 52, move<0.5ATR 22, pullback>35% 21, EMA not aligned 14, VWAP side 11",
+   "firstOnlyChase": {
+    "at": "13:27",
+    "fromOpen": 4.36,
+    "leftToLast": 0.62
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:27",
+    "fromOpen": 4.36,
+    "leftToLast": 0.62
+   }
+  },
+  {
+   "sym": "KEI",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.943,
+   "peakPct": 6.101,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.49,
+    "leftToLast": 1.5
+   },
+   "reached4At": "09:51",
+   "zoneDecisions": 5,
+   "zoneBlockers": "<5/6 closes 5, efficiency<0.65 4, <4/6 hi-lo 3",
+   "firstOnlyChase": {
+    "at": "10:15",
+    "fromOpen": 4.86,
+    "leftToLast": 0.08
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:15",
+    "fromOpen": 4.86,
+    "leftToLast": 0.08
+   }
+  },
+  {
+   "sym": "UJJIVANSFB",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 4.937,
+   "peakPct": 5.293,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 2.41,
+    "leftToLast": 2.47
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.41,
+    "leftToLast": 2.47
+   },
+   "reached4At": "11:36",
+   "zoneDecisions": 44,
+   "zoneBlockers": "<5/6 closes 40, efficiency<0.65 32, <4/6 hi-lo 32, move<0.5ATR 17, VWAP side 11, pullback>35% 11, EMA not aligned 10, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 2.75,
+    "leftToLast": 2.13
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "HINDPETRO",
+   "day": "2026-10-15",
+   "dir": "UP",
+   "netPct": 4.925,
+   "peakPct": 5.03,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 0.74,
+    "leftToLast": 4.16
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.09,
+    "leftToLast": 4.83
+   },
+   "reached4At": "12:03",
+   "zoneDecisions": 47,
+   "zoneBlockers": "<4/6 hi-lo 24, <5/6 closes 23, efficiency<0.65 21, One-direction stock movement confirmed by completed candles; unmeasured study only 12, pullback>35% 5, chase:2ATR 4, move<0.5ATR 3, EMA not aligned 2, VWAP side 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:57",
+    "fromOpen": 1.07,
+    "leftToLast": 3.81
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:00",
+    "fromOpen": 4.92,
+    "leftToLast": 0
+   }
+  },
+  {
+   "sym": "SUZLON",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.901,
+   "peakPct": 5.013,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "12:57",
+    "fromOpen": 3.44,
+    "leftToLast": 1.41
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.72,
+    "leftToLast": 2.13
+   },
+   "reached4At": "10:15",
+   "zoneDecisions": 81,
+   "zoneBlockers": "<5/6 closes 66, <4/6 hi-lo 63, efficiency<0.65 62, VWAP side 40, EMA not aligned 29, move<0.5ATR 22, pullback>35% 17, One-direction stock movement confirmed by completed candles; unmeasured study only 6, no net move 3, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.72,
+    "leftToLast": 2.13
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:33",
+    "fromOpen": 4.17,
+    "leftToLast": 0.7
+   }
+  },
+  {
+   "sym": "VEDL",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.899,
+   "peakPct": 5.628,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:21",
+    "fromOpen": 2.25,
+    "leftToLast": 2.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.73,
+    "leftToLast": 4.2
+   },
+   "reached4At": "12:15",
+   "zoneDecisions": 57,
+   "zoneBlockers": "<5/6 closes 47, <4/6 hi-lo 34, efficiency<0.65 29, EMA not aligned 20, pullback>35% 13, VWAP side 12, move<0.5ATR 10, One-direction stock movement confirmed by completed candles; unmeasured study only 7, no net move 1",
+   "firstOnlyChase": {
+    "at": "13:15",
+    "fromOpen": 4.8,
+    "leftToLast": 0.11
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:42",
+    "fromOpen": 5,
+    "leftToLast": -0.11
+   }
+  },
+  {
+   "sym": "SONACOMS",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 4.893,
+   "peakPct": 7.386,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:15",
+    "fromOpen": 3.83,
+    "leftToLast": 1.02
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.62,
+    "leftToLast": 2.21
+   },
+   "reached4At": "10:18",
+   "zoneDecisions": 18,
+   "zoneBlockers": "efficiency<0.65 14, <5/6 closes 14, <4/6 hi-lo 12, pullback>35% 7, EMA not aligned 3, VWAP side 3, move<0.5ATR 3, chase:2ATR 1, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "10:18",
+    "fromOpen": 4.12,
+    "leftToLast": 0.74
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:18",
+    "fromOpen": 4.12,
+    "leftToLast": 0.74
+   }
+  },
+  {
+   "sym": "BAJFINANCE",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 4.892,
+   "peakPct": 5.377,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 2.68,
+    "leftToLast": 2.15
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.44,
+    "leftToLast": 3.4
+   },
+   "reached4At": "12:36",
+   "zoneDecisions": 60,
+   "zoneBlockers": "efficiency<0.65 49, <5/6 closes 45, <4/6 hi-lo 37, VWAP side 24, EMA not aligned 23, pullback>35% 21, move<0.5ATR 16, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "12:36",
+    "fromOpen": 4.11,
+    "leftToLast": 0.75
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:36",
+    "fromOpen": 4.11,
+    "leftToLast": 0.75
+   }
+  },
+  {
+   "sym": "UPL",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 4.887,
+   "peakPct": 5.367,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BSE",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.886,
+   "peakPct": 5.176,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.24,
+    "leftToLast": 3.61
+   },
+   "reached4At": "09:54",
+   "zoneDecisions": 6,
+   "zoneBlockers": "chase:2ATR 4, efficiency<0.65 3, <4/6 hi-lo 3, <5/6 closes 1",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 2.92,
+    "leftToLast": 1.91
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:06",
+    "fromOpen": 4.53,
+    "leftToLast": 0.34
+   }
+  },
+  {
+   "sym": "BLUESTARCO",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 4.883,
+   "peakPct": 6.215,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "GODREJPROP",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.866,
+   "peakPct": 4.967,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 1.77,
+    "leftToLast": 3.04
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.77,
+    "leftToLast": 3.04
+   },
+   "reached4At": "14:15",
+   "zoneDecisions": 93,
+   "zoneBlockers": "<5/6 closes 76, efficiency<0.65 74, <4/6 hi-lo 69, VWAP side 36, EMA not aligned 32, move<0.5ATR 32, pullback>35% 27, chase:2ATR 5, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "14:15",
+    "fromOpen": 4.11,
+    "leftToLast": 0.73
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:18",
+    "fromOpen": 4.01,
+    "leftToLast": 0.83
+   }
+  },
+  {
+   "sym": "LICHSGFIN",
+   "day": "2026-10-14",
+   "dir": "DOWN",
+   "netPct": -4.858,
+   "peakPct": 5.027,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.49,
+    "leftToLast": 1.42
+   },
+   "reached4At": "10:24",
+   "zoneDecisions": 71,
+   "zoneBlockers": "<5/6 closes 71, efficiency<0.65 64, <4/6 hi-lo 62, move<0.5ATR 35, VWAP side 34, pullback>35% 33, EMA not aligned 26",
+   "firstOnlyChase": {
+    "at": "13:09",
+    "fromOpen": 4.32,
+    "leftToLast": 0.56
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:09",
+    "fromOpen": 4.32,
+    "leftToLast": 0.56
+   }
+  },
+  {
+   "sym": "MOTHERSON",
+   "day": "2026-11-06",
+   "dir": "DOWN",
+   "netPct": -4.855,
+   "peakPct": 8.449,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.06,
+    "leftToLast": 0.83
+   },
+   "reached4At": "09:27",
+   "zoneDecisions": 4,
+   "zoneBlockers": "<4/6 hi-lo 4, <5/6 closes 3, EMA not aligned 3, VWAP side 3, move<0.5ATR 3, efficiency<0.65 2",
+   "firstOnlyChase": {
+    "at": "10:09",
+    "fromOpen": 6.48,
+    "leftToLast": -1.73
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:09",
+    "fromOpen": 6.48,
+    "leftToLast": -1.73
+   }
+  },
+  {
+   "sym": "ADANIENSOL",
+   "day": "2026-10-14",
+   "dir": "UP",
+   "netPct": 4.854,
+   "peakPct": 5.085,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:39",
+    "fromOpen": 0.24,
+    "leftToLast": 4.6
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.02,
+    "leftToLast": 4.87
+   },
+   "reached4At": "12:27",
+   "zoneDecisions": 65,
+   "zoneBlockers": "<5/6 closes 53, <4/6 hi-lo 43, efficiency<0.65 42, VWAP side 24, EMA not aligned 22, pullback>35% 14, move<0.5ATR 12, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 4",
+   "firstOnlyChase": {
+    "at": "09:42",
+    "fromOpen": 0.75,
+    "leftToLast": 4.08
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:51",
+    "fromOpen": 4.66,
+    "leftToLast": 0.18
+   }
+  },
+  {
+   "sym": "IDEA",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.854,
+   "peakPct": 6.002,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:09",
+    "fromOpen": 2.03,
+    "leftToLast": 2.77
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.26,
+    "leftToLast": 5.13
+   },
+   "reached4At": "10:33",
+   "zoneDecisions": 38,
+   "zoneBlockers": "<5/6 closes 31, efficiency<0.65 26, <4/6 hi-lo 26, EMA not aligned 14, VWAP side 12, move<0.5ATR 7, pullback>35% 5, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "PGEL",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 4.851,
+   "peakPct": 7.68,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:39",
+    "fromOpen": 1.91,
+    "leftToLast": 2.89
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.83,
+    "leftToLast": 2.96
+   },
+   "reached4At": "10:15",
+   "zoneDecisions": 32,
+   "zoneBlockers": "<5/6 closes 30, <4/6 hi-lo 29, efficiency<0.65 26, EMA not aligned 14, VWAP side 14, pullback>35% 11, move<0.5ATR 10, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "11:39",
+    "fromOpen": 5.28,
+    "leftToLast": -0.41
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KEI",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.839,
+   "peakPct": 5.161,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 1.28,
+    "leftToLast": 3.52
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.42,
+    "leftToLast": 4.4
+   },
+   "reached4At": "13:30",
+   "zoneDecisions": 75,
+   "zoneBlockers": "<4/6 hi-lo 62, efficiency<0.65 58, <5/6 closes 58, pullback>35% 25, EMA not aligned 23, VWAP side 22, move<0.5ATR 17, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "10:09",
+    "fromOpen": 2.17,
+    "leftToLast": 2.61
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:42",
+    "fromOpen": 4.2,
+    "leftToLast": 0.61
+   }
+  },
+  {
+   "sym": "BLUESTARCO",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.832,
+   "peakPct": 5.435,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.59,
+    "leftToLast": 2.3
+   },
+   "reached4At": "10:54",
+   "zoneDecisions": 31,
+   "zoneBlockers": "efficiency<0.65 29, <5/6 closes 24, <4/6 hi-lo 24, EMA not aligned 7, VWAP side 7, move<0.5ATR 6, pullback>35% 6, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "12:36",
+    "fromOpen": 4.83,
+    "leftToLast": 0.01
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:36",
+    "fromOpen": 4.83,
+    "leftToLast": 0.01
+   }
+  },
+  {
+   "sym": "TCS",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 4.826,
+   "peakPct": 5.049,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 3.59,
+    "leftToLast": 1.2
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.33,
+    "leftToLast": 2.44
+   },
+   "reached4At": "11:39",
+   "zoneDecisions": 47,
+   "zoneBlockers": "<5/6 closes 40, efficiency<0.65 39, <4/6 hi-lo 28, VWAP side 24, EMA not aligned 23, pullback>35% 16, move<0.5ATR 16, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "14:18",
+    "fromOpen": 4.59,
+    "leftToLast": 0.23
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:18",
+    "fromOpen": 4.59,
+    "leftToLast": 0.23
+   }
+  },
+  {
+   "sym": "GODREJPROP",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.822,
+   "peakPct": 5.421,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:42",
+    "fromOpen": 1.92,
+    "leftToLast": 2.85
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.98,
+    "leftToLast": 2.79
+   },
+   "reached4At": "13:27",
+   "zoneDecisions": 85,
+   "zoneBlockers": "<5/6 closes 65, <4/6 hi-lo 65, efficiency<0.65 61, EMA not aligned 31, VWAP side 30, pullback>35% 25, move<0.5ATR 22, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 4, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 1.98,
+    "leftToLast": 2.79
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KALYANKJIL",
+   "day": "2026-10-22",
+   "dir": "DOWN",
+   "netPct": -4.82,
+   "peakPct": 5.026,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:03",
+    "fromOpen": 3.24,
+    "leftToLast": 1.63
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.72,
+    "leftToLast": 2.16
+   },
+   "reached4At": "11:27",
+   "zoneDecisions": 48,
+   "zoneBlockers": "<5/6 closes 41, efficiency<0.65 38, <4/6 hi-lo 32, move<0.5ATR 21, EMA not aligned 20, VWAP side 20, pullback>35% 16, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.72,
+    "leftToLast": 2.16
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:15",
+    "fromOpen": 4.92,
+    "leftToLast": -0.1
+   }
+  },
+  {
+   "sym": "ABB",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.806,
+   "peakPct": 5.599,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.03,
+    "leftToLast": 0.81
+   },
+   "reached4At": "09:36",
+   "zoneDecisions": 7,
+   "zoneBlockers": "<5/6 closes 6, efficiency<0.65 5, <4/6 hi-lo 4, VWAP side 3, chase:2ATR 1, pullback>35% 1",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 4.77,
+    "leftToLast": 0.03
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:00",
+    "fromOpen": 4.77,
+    "leftToLast": 0.03
+   }
+  },
+  {
+   "sym": "UJJIVANSFB",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 4.802,
+   "peakPct": 5.043,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:33",
+    "fromOpen": 3.12,
+    "leftToLast": 1.64
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.56,
+    "leftToLast": 3.19
+   },
+   "reached4At": "12:33",
+   "zoneDecisions": 100,
+   "zoneBlockers": "<5/6 closes 97, <4/6 hi-lo 89, efficiency<0.65 87, VWAP side 41, move<0.5ATR 38, EMA not aligned 37, pullback>35% 33, no net move 5, One-direction stock movement confirmed by completed candles; unmeasured study only 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "11:39",
+    "fromOpen": 3.9,
+    "leftToLast": 0.87
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:39",
+    "fromOpen": 4.22,
+    "leftToLast": 0.55
+   }
+  },
+  {
+   "sym": "UNIONBANK",
+   "day": "2026-10-19",
+   "dir": "UP",
+   "netPct": 4.8,
+   "peakPct": 5.836,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:39",
+    "fromOpen": 2.69,
+    "leftToLast": 2.06
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.39,
+    "leftToLast": 2.35
+   },
+   "reached4At": "12:33",
+   "zoneDecisions": 73,
+   "zoneBlockers": "<5/6 closes 68, efficiency<0.65 65, <4/6 hi-lo 59, VWAP side 31, EMA not aligned 30, pullback>35% 27, move<0.5ATR 23, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "12:39",
+    "fromOpen": 4.56,
+    "leftToLast": 0.23
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:39",
+    "fromOpen": 4.56,
+    "leftToLast": 0.23
+   }
+  },
+  {
+   "sym": "CUB",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -4.783,
+   "peakPct": 4.871,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 2.13,
+    "leftToLast": 2.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.34,
+    "leftToLast": 3.49
+   },
+   "reached4At": "12:39",
+   "zoneDecisions": 82,
+   "zoneBlockers": "<5/6 closes 71, <4/6 hi-lo 70, efficiency<0.65 66, pullback>35% 27, EMA not aligned 27, VWAP side 27, move<0.5ATR 21, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "GODREJPROP",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.774,
+   "peakPct": 6.531,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 1.97,
+    "leftToLast": 2.86
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.38,
+    "leftToLast": 3.44
+   },
+   "reached4At": "12:03",
+   "zoneDecisions": 54,
+   "zoneBlockers": "efficiency<0.65 44, <5/6 closes 44, <4/6 hi-lo 36, VWAP side 18, EMA not aligned 14, pullback>35% 12, move<0.5ATR 8, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "12:06",
+    "fromOpen": 4.3,
+    "leftToLast": 0.49
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:06",
+    "fromOpen": 4.3,
+    "leftToLast": 0.49
+   }
+  },
+  {
+   "sym": "ICICIGI",
+   "day": "2026-10-15",
+   "dir": "DOWN",
+   "netPct": -4.772,
+   "peakPct": 5.385,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:51",
+    "fromOpen": 3.83,
+    "leftToLast": 0.98
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.48,
+    "leftToLast": 1.34
+   },
+   "reached4At": "11:57",
+   "zoneDecisions": 48,
+   "zoneBlockers": "<4/6 hi-lo 41, efficiency<0.65 38, <5/6 closes 37, EMA not aligned 23, VWAP side 22, pullback>35% 18, move<0.5ATR 18, no net move 1, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "12:03",
+    "fromOpen": 4.23,
+    "leftToLast": 0.56
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:03",
+    "fromOpen": 4.23,
+    "leftToLast": 0.56
+   }
+  },
+  {
+   "sym": "WAAREEENER",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 4.765,
+   "peakPct": 5.299,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.91,
+    "leftToLast": 2.8
+   },
+   "reached4At": "14:15",
+   "zoneDecisions": 93,
+   "zoneBlockers": "<5/6 closes 83, efficiency<0.65 82, <4/6 hi-lo 81, VWAP side 37, move<0.5ATR 36, EMA not aligned 35, pullback>35% 29, chase:2ATR 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "COLPAL",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.762,
+   "peakPct": 5.952,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 2.13,
+    "leftToLast": 2.69
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.17,
+    "leftToLast": 3.64
+   },
+   "reached4At": "10:03",
+   "zoneDecisions": 14,
+   "zoneBlockers": "<5/6 closes 8, efficiency<0.65 6, chase:2ATR 5, VWAP side 5, <4/6 hi-lo 3, One-direction stock movement confirmed by completed candles; unmeasured study only 1, EMA not aligned 1",
+   "firstOnlyChase": {
+    "at": "09:54",
+    "fromOpen": 3.03,
+    "leftToLast": 1.79
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MPHASIS",
+   "day": "2026-11-11",
+   "dir": "DOWN",
+   "netPct": -4.762,
+   "peakPct": 5.114,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "12:18",
+    "fromOpen": 2.52,
+    "leftToLast": 2.3
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.72,
+    "leftToLast": 3.1
+   },
+   "reached4At": "13:48",
+   "zoneDecisions": 84,
+   "zoneBlockers": "<4/6 hi-lo 73, <5/6 closes 69, efficiency<0.65 64, EMA not aligned 28, move<0.5ATR 24, pullback>35% 21, VWAP side 19, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "13:48",
+    "fromOpen": 4.28,
+    "leftToLast": 0.5
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:57",
+    "fromOpen": 4.87,
+    "leftToLast": -0.11
+   }
+  },
+  {
+   "sym": "SWIGGY",
+   "day": "2026-10-22",
+   "dir": "DOWN",
+   "netPct": -4.762,
+   "peakPct": 5.805,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 3.72,
+    "leftToLast": 1.08
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.29,
+    "leftToLast": 1.52
+   },
+   "reached4At": "10:00",
+   "zoneDecisions": 70,
+   "zoneBlockers": "efficiency<0.65 58, <5/6 closes 58, <4/6 hi-lo 57, VWAP side 41, EMA not aligned 39, move<0.5ATR 25, pullback>35% 23, no net move 3, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 4.49,
+    "leftToLast": 0.28
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:00",
+    "fromOpen": 4.49,
+    "leftToLast": 0.28
+   }
+  },
+  {
+   "sym": "JSWSTEEL",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 4.735,
+   "peakPct": 5.209,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:39",
+    "fromOpen": 2.16,
+    "leftToLast": 2.52
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.61,
+    "leftToLast": 4.1
+   },
+   "reached4At": "13:27",
+   "zoneDecisions": 83,
+   "zoneBlockers": "<5/6 closes 66, efficiency<0.65 65, <4/6 hi-lo 54, VWAP side 28, EMA not aligned 27, pullback>35% 22, move<0.5ATR 15, chase:2ATR 5, One-direction stock movement confirmed by completed candles; unmeasured study only 4",
+   "firstOnlyChase": {
+    "at": "12:45",
+    "fromOpen": 2.95,
+    "leftToLast": 1.73
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:27",
+    "fromOpen": 4.28,
+    "leftToLast": 0.44
+   }
+  },
+  {
+   "sym": "MOTILALOFS",
+   "day": "2026-11-03",
+   "dir": "UP",
+   "netPct": 4.717,
+   "peakPct": 6.973,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.78,
+    "leftToLast": 0.9
+   },
+   "reached4At": "09:39",
+   "zoneDecisions": 5,
+   "zoneBlockers": "<5/6 closes 4, chase:2ATR 2, efficiency<0.65 1, pullback>35% 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 3.78,
+    "leftToLast": 0.9
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:00",
+    "fromOpen": 6.29,
+    "leftToLast": -1.48
+   }
+  },
+  {
+   "sym": "SIEMENS",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.709,
+   "peakPct": 5.335,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:15",
+    "fromOpen": 2.63,
+    "leftToLast": 2.13
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.36,
+    "leftToLast": 4.36
+   },
+   "reached4At": "12:12",
+   "zoneDecisions": 53,
+   "zoneBlockers": "<5/6 closes 39, efficiency<0.65 28, <4/6 hi-lo 28, EMA not aligned 14, pullback>35% 14, VWAP side 13, move<0.5ATR 7, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "11:51",
+    "fromOpen": 3.68,
+    "leftToLast": 1.07
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:21",
+    "fromOpen": 4.22,
+    "leftToLast": 0.51
+   }
+  },
+  {
+   "sym": "CROMPTON",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 4.697,
+   "peakPct": 5.477,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:03",
+    "fromOpen": 0.39,
+    "leftToLast": 4.29
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.99,
+    "leftToLast": 5.75
+   },
+   "reached4At": "14:00",
+   "zoneDecisions": 79,
+   "zoneBlockers": "<5/6 closes 61, efficiency<0.65 53, <4/6 hi-lo 48, VWAP side 33, EMA not aligned 27, pullback>35% 18, chase:2ATR 8, move<0.5ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 5",
+   "firstOnlyChase": {
+    "at": "10:09",
+    "fromOpen": 0.86,
+    "leftToLast": 3.81
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "LAURUSLABS",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.694,
+   "peakPct": 5,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 1.41,
+    "leftToLast": 3.23
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.41,
+    "leftToLast": 3.23
+   },
+   "reached4At": "13:18",
+   "zoneDecisions": 74,
+   "zoneBlockers": "<5/6 closes 61, efficiency<0.65 52, <4/6 hi-lo 46, pullback>35% 26, EMA not aligned 26, move<0.5ATR 24, VWAP side 22, One-direction stock movement confirmed by completed candles; unmeasured study only 8",
+   "firstOnlyChase": {
+    "at": "13:24",
+    "fromOpen": 4.13,
+    "leftToLast": 0.54
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:24",
+    "fromOpen": 4.13,
+    "leftToLast": 0.54
+   }
+  },
+  {
+   "sym": "360ONE",
+   "day": "2026-11-03",
+   "dir": "UP",
+   "netPct": 4.691,
+   "peakPct": 4.799,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:03",
+    "fromOpen": 3.87,
+    "leftToLast": 0.79
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.38,
+    "leftToLast": 1.26
+   },
+   "reached4At": "10:00",
+   "zoneDecisions": 75,
+   "zoneBlockers": "<4/6 hi-lo 63, <5/6 closes 63, efficiency<0.65 59, VWAP side 35, EMA not aligned 33, move<0.5ATR 26, pullback>35% 24, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 4.05,
+    "leftToLast": 0.62
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:00",
+    "fromOpen": 4.05,
+    "leftToLast": 0.62
+   }
+  },
+  {
+   "sym": "JUBLFOOD",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.691,
+   "peakPct": 5,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:12",
+    "fromOpen": 2.8,
+    "leftToLast": 1.84
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.42,
+    "leftToLast": 4.25
+   },
+   "reached4At": "14:12",
+   "zoneDecisions": 90,
+   "zoneBlockers": "<4/6 hi-lo 81, <5/6 closes 76, efficiency<0.65 63, VWAP side 42, EMA not aligned 32, pullback>35% 25, move<0.5ATR 25, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 1, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 1.96,
+    "leftToLast": 2.68
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:12",
+    "fromOpen": 4.78,
+    "leftToLast": -0.08
+   }
+  },
+  {
+   "sym": "ABCAPITAL",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.688,
+   "peakPct": 5.581,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.26,
+    "leftToLast": 1.39
+   },
+   "reached4At": "10:30",
+   "zoneDecisions": 18,
+   "zoneBlockers": "efficiency<0.65 15, <4/6 hi-lo 14, <5/6 closes 12, move<0.5ATR 6, pullback>35% 5, EMA not aligned 5, VWAP side 5, chase:2ATR 4",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 3.26,
+    "leftToLast": 1.39
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:06",
+    "fromOpen": 5.2,
+    "leftToLast": -0.49
+   }
+  },
+  {
+   "sym": "UJJIVANSFB",
+   "day": "2026-10-26",
+   "dir": "DOWN",
+   "netPct": -4.687,
+   "peakPct": 5.486,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:39",
+    "fromOpen": 3.56,
+    "leftToLast": 1.17
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.42,
+    "leftToLast": 1.31
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 100,
+   "zoneBlockers": "<5/6 closes 86, efficiency<0.65 76, <4/6 hi-lo 69, VWAP side 46, EMA not aligned 46, move<0.5ATR 34, pullback>35% 30, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "14:45",
+    "fromOpen": 4.34,
+    "leftToLast": 0.36
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:45",
+    "fromOpen": 4.34,
+    "leftToLast": 0.36
+   }
+  },
+  {
+   "sym": "CROMPTON",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 4.662,
+   "peakPct": 5.282,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "RBLBANK",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.66,
+   "peakPct": 5.499,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:21",
+    "fromOpen": 3.2,
+    "leftToLast": 1.51
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.96,
+    "leftToLast": 3.74
+   },
+   "reached4At": "12:15",
+   "zoneDecisions": 53,
+   "zoneBlockers": "<5/6 closes 40, <4/6 hi-lo 36, efficiency<0.65 30, pullback>35% 14, move<0.5ATR 8, EMA not aligned 6, VWAP side 6, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:12",
+    "fromOpen": 2.85,
+    "leftToLast": 1.86
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MFSL",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.65,
+   "peakPct": 5.747,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 2.6,
+    "leftToLast": 2
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.08,
+    "leftToLast": 2.52
+   },
+   "reached4At": "10:12",
+   "zoneDecisions": 13,
+   "zoneBlockers": "<5/6 closes 9, <4/6 hi-lo 5, chase:2ATR 4, efficiency<0.65 4, pullback>35% 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1, move<0.5ATR 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.08,
+    "leftToLast": 2.52
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:39",
+    "fromOpen": 5.36,
+    "leftToLast": -0.67
+   }
+  },
+  {
+   "sym": "MAZDOCK",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 4.647,
+   "peakPct": 4.652,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:18",
+    "fromOpen": 1.95,
+    "leftToLast": 2.64
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.12,
+    "leftToLast": 4.52
+   },
+   "reached4At": "14:18",
+   "zoneDecisions": 89,
+   "zoneBlockers": "<5/6 closes 80, <4/6 hi-lo 78, efficiency<0.65 71, move<0.5ATR 32, pullback>35% 29, EMA not aligned 22, VWAP side 19, no net move 3, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "15:00",
+    "fromOpen": 4.39,
+    "leftToLast": 0.25
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:00",
+    "fromOpen": 4.39,
+    "leftToLast": 0.25
+   }
+  },
+  {
+   "sym": "TATAELXSI",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.644,
+   "peakPct": 4.83,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 2.23,
+    "leftToLast": 2.47
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.23,
+    "leftToLast": 2.47
+   },
+   "reached4At": "12:39",
+   "zoneDecisions": 75,
+   "zoneBlockers": "<5/6 closes 66, efficiency<0.65 62, <4/6 hi-lo 59, pullback>35% 25, move<0.5ATR 20, EMA not aligned 19, VWAP side 19, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "12:39",
+    "fromOpen": 4.03,
+    "leftToLast": 0.64
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:39",
+    "fromOpen": 4.03,
+    "leftToLast": 0.64
+   }
+  },
+  {
+   "sym": "CUMMINSIND",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.639,
+   "peakPct": 5.176,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:48",
+    "fromOpen": 1.85,
+    "leftToLast": 2.84
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.11,
+    "leftToLast": 3.57
+   },
+   "reached4At": "11:24",
+   "zoneDecisions": 37,
+   "zoneBlockers": "<5/6 closes 22, efficiency<0.65 20, <4/6 hi-lo 13, One-direction stock movement confirmed by completed candles; unmeasured study only 10, move<0.5ATR 8, pullback>35% 7, EMA not aligned 6, VWAP side 6, chase:2ATR 4",
+   "firstOnlyChase": {
+    "at": "09:51",
+    "fromOpen": 2.08,
+    "leftToLast": 2.61
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:24",
+    "fromOpen": 4.08,
+    "leftToLast": 0.58
+   }
+  },
+  {
+   "sym": "LTM",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.627,
+   "peakPct": 5.055,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 2.39,
+    "leftToLast": 2.29
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.62,
+    "leftToLast": 3.06
+   },
+   "reached4At": "12:45",
+   "zoneDecisions": 87,
+   "zoneBlockers": "<5/6 closes 77, efficiency<0.65 70, <4/6 hi-lo 57, EMA not aligned 38, VWAP side 30, pullback>35% 26, move<0.5ATR 26, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "12:45",
+    "fromOpen": 4,
+    "leftToLast": 0.65
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:45",
+    "fromOpen": 4,
+    "leftToLast": 0.65
+   }
+  },
+  {
+   "sym": "UNITDSPR",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.618,
+   "peakPct": 5.561,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:18",
+    "fromOpen": 3.62,
+    "leftToLast": 1.04
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.94,
+    "leftToLast": 2.73
+   },
+   "reached4At": "11:03",
+   "zoneDecisions": 58,
+   "zoneBlockers": "<4/6 hi-lo 48, <5/6 closes 45, efficiency<0.65 41, VWAP side 31, EMA not aligned 26, pullback>35% 18, move<0.5ATR 13, One-direction stock movement confirmed by completed candles; unmeasured study only 5",
+   "firstOnlyChase": {
+    "at": "11:03",
+    "fromOpen": 4.11,
+    "leftToLast": 0.53
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:03",
+    "fromOpen": 4.11,
+    "leftToLast": 0.53
+   }
+  },
+  {
+   "sym": "TATAELXSI",
+   "day": "2026-10-14",
+   "dir": "UP",
+   "netPct": 4.615,
+   "peakPct": 7.006,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 6.43,
+    "leftToLast": -1.71
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": {
+    "at": "11:15",
+    "fromOpen": 6.31,
+    "leftToLast": -1.59
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:15",
+    "fromOpen": 6.31,
+    "leftToLast": -1.59
+   }
+  },
+  {
+   "sym": "BHEL",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.599,
+   "peakPct": 5.043,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.43,
+    "leftToLast": 2.12
+   },
+   "reached4At": "09:51",
+   "zoneDecisions": 7,
+   "zoneBlockers": "chase:2ATR 5, <5/6 closes 3, <4/6 hi-lo 3, VWAP side 2, EMA not aligned 1, efficiency<0.65 1",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 3.33,
+    "leftToLast": 1.23
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "LODHA",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.596,
+   "peakPct": 6.191,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:48",
+    "fromOpen": 2.55,
+    "leftToLast": 2.1
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.2,
+    "leftToLast": 2.45
+   },
+   "reached4At": "10:06",
+   "zoneDecisions": 15,
+   "zoneBlockers": "<5/6 closes 9, <4/6 hi-lo 7, efficiency<0.65 5, VWAP side 5, chase:2ATR 3, EMA not aligned 2, move<0.5ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 2, pullback>35% 1",
+   "firstOnlyChase": {
+    "at": "10:15",
+    "fromOpen": 4.53,
+    "leftToLast": 0.07
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:00",
+    "fromOpen": 4.93,
+    "leftToLast": -0.36
+   }
+  },
+  {
+   "sym": "PHOENIXLTD",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.596,
+   "peakPct": 4.596,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 1.99,
+    "leftToLast": 2.55
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.26,
+    "leftToLast": 3.3
+   },
+   "reached4At": "12:30",
+   "zoneDecisions": 74,
+   "zoneBlockers": "<5/6 closes 59, efficiency<0.65 53, <4/6 hi-lo 52, VWAP side 32, EMA not aligned 26, pullback>35% 25, move<0.5ATR 18, One-direction stock movement confirmed by completed candles; unmeasured study only 9, chase:2ATR 1, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:18",
+    "fromOpen": 3.56,
+    "leftToLast": 1
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "DATAPATTNS",
+   "day": "2026-11-05",
+   "dir": "DOWN",
+   "netPct": -4.579,
+   "peakPct": 5.396,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:00",
+    "fromOpen": 3.2,
+    "leftToLast": 1.42
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.06,
+    "leftToLast": 3.55
+   },
+   "reached4At": "15:12",
+   "zoneDecisions": 112,
+   "zoneBlockers": "<5/6 closes 98, efficiency<0.65 95, <4/6 hi-lo 80, VWAP side 49, EMA not aligned 48, pullback>35% 45, move<0.5ATR 32, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "10:51",
+    "fromOpen": 2.94,
+    "leftToLast": 1.69
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "APLAPOLLO",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 4.563,
+   "peakPct": 5.029,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.33,
+    "leftToLast": 2.18
+   },
+   "reached4At": "11:57",
+   "zoneDecisions": 47,
+   "zoneBlockers": "<5/6 closes 43, efficiency<0.65 40, <4/6 hi-lo 35, move<0.5ATR 19, pullback>35% 18, EMA not aligned 13, VWAP side 10, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "12:06",
+    "fromOpen": 4.33,
+    "leftToLast": 0.22
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:06",
+    "fromOpen": 4.33,
+    "leftToLast": 0.22
+   }
+  },
+  {
+   "sym": "RBLBANK",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.541,
+   "peakPct": 5.756,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:48",
+    "fromOpen": 3.41,
+    "leftToLast": 1.17
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.61,
+    "leftToLast": 1.98
+   },
+   "reached4At": "09:54",
+   "zoneDecisions": 6,
+   "zoneBlockers": "chase:2ATR 5, efficiency<0.65 2, <5/6 closes 2, <4/6 hi-lo 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "09:42",
+    "fromOpen": 3.09,
+    "leftToLast": 1.5
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:12",
+    "fromOpen": 4.97,
+    "leftToLast": -0.45
+   }
+  },
+  {
+   "sym": "360ONE",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.51,
+   "peakPct": 5.769,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:18",
+    "fromOpen": 2.14,
+    "leftToLast": 2.42
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.32,
+    "leftToLast": 3.23
+   },
+   "reached4At": "14:54",
+   "zoneDecisions": 106,
+   "zoneBlockers": "efficiency<0.65 91, <5/6 closes 87, <4/6 hi-lo 80, VWAP side 42, move<0.5ATR 37, EMA not aligned 36, pullback>35% 33, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "14:51",
+    "fromOpen": 3.75,
+    "leftToLast": 0.79
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BLUESTARCO",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.508,
+   "peakPct": 4.508,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:09",
+    "fromOpen": 1.63,
+    "leftToLast": 2.83
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.1,
+    "leftToLast": 3.37
+   },
+   "reached4At": "15:12",
+   "zoneDecisions": 108,
+   "zoneBlockers": "efficiency<0.65 81, <4/6 hi-lo 79, <5/6 closes 78, pullback>35% 45, move<0.5ATR 43, EMA not aligned 38, VWAP side 38, One-direction stock movement confirmed by completed candles; unmeasured study only 10",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KALYANKJIL",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.486,
+   "peakPct": 5.352,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.92,
+    "leftToLast": 3.53
+   },
+   "reached4At": "13:00",
+   "zoneDecisions": 59,
+   "zoneBlockers": "<5/6 closes 53, <4/6 hi-lo 48, efficiency<0.65 46, pullback>35% 21, VWAP side 20, EMA not aligned 18, move<0.5ATR 14, chase:2ATR 7, no net move 1",
+   "firstOnlyChase": {
+    "at": "12:15",
+    "fromOpen": 3.37,
+    "leftToLast": 1.08
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "YESBANK",
+   "day": "2026-10-19",
+   "dir": "DOWN",
+   "netPct": -4.476,
+   "peakPct": 4.759,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:51",
+    "fromOpen": 2.38,
+    "leftToLast": 2.15
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.02,
+    "leftToLast": 3.49
+   },
+   "reached4At": "14:30",
+   "zoneDecisions": 102,
+   "zoneBlockers": "<4/6 hi-lo 99, <5/6 closes 95, efficiency<0.65 83, VWAP side 35, EMA not aligned 33, move<0.5ATR 29, pullback>35% 28, no net move 6, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "12:24",
+    "fromOpen": 3.46,
+    "leftToLast": 1.06
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "POWERGRID",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.466,
+   "peakPct": 4.665,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:24",
+    "fromOpen": 3.27,
+    "leftToLast": 1.16
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.63,
+    "leftToLast": 2.79
+   },
+   "reached4At": "11:18",
+   "zoneDecisions": 60,
+   "zoneBlockers": "<4/6 hi-lo 54, <5/6 closes 52, efficiency<0.65 46, VWAP side 24, pullback>35% 19, EMA not aligned 14, move<0.5ATR 13, chase:2ATR 4, no net move 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "11:21",
+    "fromOpen": 4.17,
+    "leftToLast": 0.29
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:21",
+    "fromOpen": 4.17,
+    "leftToLast": 0.29
+   }
+  },
+  {
+   "sym": "PERSISTENT",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.464,
+   "peakPct": 4.884,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 2.68,
+    "leftToLast": 1.74
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.75,
+    "leftToLast": 2.67
+   },
+   "reached4At": "14:48",
+   "zoneDecisions": 104,
+   "zoneBlockers": "efficiency<0.65 88, <5/6 closes 86, <4/6 hi-lo 76, EMA not aligned 43, pullback>35% 39, VWAP side 36, move<0.5ATR 33, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 2, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "13:27",
+    "fromOpen": 3.39,
+    "leftToLast": 1.04
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "APOLLOHOSP",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 4.462,
+   "peakPct": 4.5,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "CGPOWER",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.457,
+   "peakPct": 5.175,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:00",
+    "fromOpen": 3.19,
+    "leftToLast": 1.31
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.11,
+    "leftToLast": 3.38
+   },
+   "reached4At": "11:36",
+   "zoneDecisions": 43,
+   "zoneBlockers": "<5/6 closes 31, <4/6 hi-lo 28, efficiency<0.65 26, VWAP side 11, EMA not aligned 9, pullback>35% 7, move<0.5ATR 4, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "10:21",
+    "fromOpen": 3.52,
+    "leftToLast": 0.97
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:36",
+    "fromOpen": 4.04,
+    "leftToLast": 0.43
+   }
+  },
+  {
+   "sym": "BSE",
+   "day": "2026-11-03",
+   "dir": "UP",
+   "netPct": 4.455,
+   "peakPct": 5.023,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:30",
+    "fromOpen": 1.79,
+    "leftToLast": 2.62
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.69,
+    "leftToLast": 3.74
+   },
+   "reached4At": "12:54",
+   "zoneDecisions": 65,
+   "zoneBlockers": "<5/6 closes 51, efficiency<0.65 49, <4/6 hi-lo 42, pullback>35% 17, move<0.5ATR 16, EMA not aligned 16, VWAP side 15, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 6",
+   "firstOnlyChase": {
+    "at": "12:45",
+    "fromOpen": 3.58,
+    "leftToLast": 0.84
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:42",
+    "fromOpen": 4.99,
+    "leftToLast": -0.51
+   }
+  },
+  {
+   "sym": "ENRIN",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 4.446,
+   "peakPct": 4.464,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:42",
+    "fromOpen": 3.85,
+    "leftToLast": 0.57
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.47,
+    "leftToLast": 1.93
+   },
+   "reached4At": "10:57",
+   "zoneDecisions": 81,
+   "zoneBlockers": "efficiency<0.65 64, <5/6 closes 61, <4/6 hi-lo 60, pullback>35% 34, EMA not aligned 33, VWAP side 31, move<0.5ATR 29, One-direction stock movement confirmed by completed candles; unmeasured study only 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "12:15",
+    "fromOpen": 4.39,
+    "leftToLast": 0.05
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:15",
+    "fromOpen": 4.39,
+    "leftToLast": 0.05
+   }
+  },
+  {
+   "sym": "COFORGE",
+   "day": "2026-10-30",
+   "dir": "UP",
+   "netPct": 4.417,
+   "peakPct": 4.554,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "14:06",
+    "fromOpen": 3.79,
+    "leftToLast": 0.61
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.39,
+    "leftToLast": 1
+   },
+   "reached4At": "11:33",
+   "zoneDecisions": 84,
+   "zoneBlockers": "<5/6 closes 65, efficiency<0.65 64, <4/6 hi-lo 61, VWAP side 42, EMA not aligned 35, move<0.5ATR 32, pullback>35% 25, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2, no net move 2",
+   "firstOnlyChase": {
+    "at": "14:18",
+    "fromOpen": 4.19,
+    "leftToLast": 0.21
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ZYDUSLIFE",
+   "day": "2026-11-04",
+   "dir": "DOWN",
+   "netPct": -4.414,
+   "peakPct": 5.104,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:18",
+    "fromOpen": -0.8,
+    "leftToLast": 5.18
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.83,
+    "leftToLast": 5.2
+   },
+   "reached4At": "12:30",
+   "zoneDecisions": 42,
+   "zoneBlockers": "<4/6 hi-lo 34, <5/6 closes 31, efficiency<0.65 29, EMA not aligned 20, move<0.5ATR 19, VWAP side 17, pullback>35% 17, chase:2ATR 4, no net move 1",
+   "firstOnlyChase": {
+    "at": "12:24",
+    "fromOpen": 3.19,
+    "leftToLast": 1.27
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "PNB",
+   "day": "2026-11-11",
+   "dir": "UP",
+   "netPct": 4.411,
+   "peakPct": 5.168,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:30",
+    "fromOpen": 2.71,
+    "leftToLast": 1.66
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.79,
+    "leftToLast": 2.57
+   },
+   "reached4At": "10:45",
+   "zoneDecisions": 56,
+   "zoneBlockers": "efficiency<0.65 44, <5/6 closes 44, <4/6 hi-lo 40, VWAP side 30, pullback>35% 23, move<0.5ATR 22, EMA not aligned 18, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:39",
+    "fromOpen": 3.47,
+    "leftToLast": 0.91
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:45",
+    "fromOpen": 4.62,
+    "leftToLast": -0.2
+   }
+  },
+  {
+   "sym": "SAIL",
+   "day": "2026-10-28",
+   "dir": "DOWN",
+   "netPct": -4.408,
+   "peakPct": 4.734,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "SYRMA",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.407,
+   "peakPct": 5.667,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": "11:21",
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KAYNES",
+   "day": "2026-10-22",
+   "dir": "UP",
+   "netPct": 4.406,
+   "peakPct": 4.84,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 1.11,
+    "leftToLast": 3.26
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.11,
+    "leftToLast": 3.26
+   },
+   "reached4At": "10:24",
+   "zoneDecisions": 96,
+   "zoneBlockers": "<5/6 closes 82, efficiency<0.65 77, <4/6 hi-lo 69, VWAP side 42, EMA not aligned 37, pullback>35% 31, move<0.5ATR 26, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 4",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 2.35,
+    "leftToLast": 2
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:57",
+    "fromOpen": 4.15,
+    "leftToLast": 0.24
+   }
+  },
+  {
+   "sym": "NAM-INDIA",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 4.4,
+   "peakPct": 5.634,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.5,
+    "leftToLast": 1.85
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 57,
+   "zoneBlockers": "<4/6 hi-lo 54, <5/6 closes 48, efficiency<0.65 47, EMA not aligned 25, pullback>35% 23, VWAP side 22, move<0.5ATR 18",
+   "firstOnlyChase": {
+    "at": "12:33",
+    "fromOpen": 4.06,
+    "leftToLast": 0.32
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:33",
+    "fromOpen": 4.06,
+    "leftToLast": 0.32
+   }
+  },
+  {
+   "sym": "NYKAA",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.4,
+   "peakPct": 4.448,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:03",
+    "fromOpen": 1.06,
+    "leftToLast": 3.3
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.3,
+    "leftToLast": 4.72
+   },
+   "reached4At": "13:39",
+   "zoneDecisions": 93,
+   "zoneBlockers": "<5/6 closes 80, efficiency<0.65 69, <4/6 hi-lo 66, EMA not aligned 27, VWAP side 27, pullback>35% 23, move<0.5ATR 16, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:09",
+    "fromOpen": 1.47,
+    "leftToLast": 2.89
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:39",
+    "fromOpen": 4.02,
+    "leftToLast": 0.37
+   }
+  },
+  {
+   "sym": "PNBHOUSING",
+   "day": "2026-10-29",
+   "dir": "DOWN",
+   "netPct": -4.389,
+   "peakPct": 6.79,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.75,
+    "leftToLast": 1.68
+   },
+   "reached4At": "10:18",
+   "zoneDecisions": 15,
+   "zoneBlockers": "<5/6 closes 15, efficiency<0.65 14, <4/6 hi-lo 14, EMA not aligned 13, pullback>35% 7, move<0.5ATR 6, VWAP side 4, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "10:30",
+    "fromOpen": 5.54,
+    "leftToLast": -1.22
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:30",
+    "fromOpen": 5.54,
+    "leftToLast": -1.22
+   }
+  },
+  {
+   "sym": "POLYCAB",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.385,
+   "peakPct": 4.731,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:27",
+    "fromOpen": 2.75,
+    "leftToLast": 1.68
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.66,
+    "leftToLast": 3.75
+   },
+   "reached4At": "13:54",
+   "zoneDecisions": 90,
+   "zoneBlockers": "<4/6 hi-lo 70, <5/6 closes 69, efficiency<0.65 63, pullback>35% 37, VWAP side 30, EMA not aligned 28, move<0.5ATR 24, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 5, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:18",
+    "fromOpen": 2.31,
+    "leftToLast": 2.12
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:24",
+    "fromOpen": 4.33,
+    "leftToLast": 0.06
+   }
+  },
+  {
+   "sym": "CDSL",
+   "day": "2026-11-03",
+   "dir": "UP",
+   "netPct": 4.383,
+   "peakPct": 5.411,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 2.11,
+    "leftToLast": 2.22
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.4,
+    "leftToLast": 2.94
+   },
+   "reached4At": "10:24",
+   "zoneDecisions": 16,
+   "zoneBlockers": "efficiency<0.65 8, One-direction stock movement confirmed by completed candles; unmeasured study only 7, <4/6 hi-lo 6, <5/6 closes 5",
+   "firstOnlyChase": {
+    "at": "12:09",
+    "fromOpen": 5.31,
+    "leftToLast": -0.88
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:09",
+    "fromOpen": 5.31,
+    "leftToLast": -0.88
+   }
+  },
+  {
+   "sym": "DLF",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.382,
+   "peakPct": 4.457,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:09",
+    "fromOpen": 1.06,
+    "leftToLast": 3.29
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.14,
+    "leftToLast": 4.23
+   },
+   "reached4At": null,
+   "zoneDecisions": 104,
+   "zoneBlockers": "<4/6 hi-lo 92, <5/6 closes 88, efficiency<0.65 79, VWAP side 38, pullback>35% 38, move<0.5ATR 35, EMA not aligned 30, chase:2ATR 7, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 2",
+   "firstOnlyChase": {
+    "at": "15:09",
+    "fromOpen": 3.27,
+    "leftToLast": 1.08
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "UJJIVANSFB",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.381,
+   "peakPct": 5.346,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:24",
+    "fromOpen": 2.1,
+    "leftToLast": 2.33
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.03,
+    "leftToLast": 4.41
+   },
+   "reached4At": "12:18",
+   "zoneDecisions": 65,
+   "zoneBlockers": "<5/6 closes 56, <4/6 hi-lo 50, efficiency<0.65 43, EMA not aligned 26, VWAP side 24, pullback>35% 21, move<0.5ATR 18, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2, no net move 2",
+   "firstOnlyChase": {
+    "at": "10:00",
+    "fromOpen": 1.74,
+    "leftToLast": 2.69
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:18",
+    "fromOpen": 4.03,
+    "leftToLast": 0.36
+   }
+  },
+  {
+   "sym": "GLENMARK",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.366,
+   "peakPct": 4.649,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:54",
+    "fromOpen": 1.34,
+    "leftToLast": 2.98
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.62,
+    "leftToLast": 5.02
+   },
+   "reached4At": "15:00",
+   "zoneDecisions": 91,
+   "zoneBlockers": "<5/6 closes 69, <4/6 hi-lo 62, efficiency<0.65 60, EMA not aligned 33, VWAP side 31, pullback>35% 27, move<0.5ATR 27, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 3, no net move 2",
+   "firstOnlyChase": {
+    "at": "10:57",
+    "fromOpen": 1.67,
+    "leftToLast": 2.65
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "LODHA",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.353,
+   "peakPct": 4.592,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 2.04,
+    "leftToLast": 2.27
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.17,
+    "leftToLast": 3.15
+   },
+   "reached4At": "10:54",
+   "zoneDecisions": 92,
+   "zoneBlockers": "efficiency<0.65 82, <5/6 closes 79, <4/6 hi-lo 75, VWAP side 47, EMA not aligned 43, pullback>35% 30, move<0.5ATR 29, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 3, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "10:54",
+    "fromOpen": 4.1,
+    "leftToLast": 0.25
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:54",
+    "fromOpen": 4.1,
+    "leftToLast": 0.25
+   }
+  },
+  {
+   "sym": "DATAPATTNS",
+   "day": "2026-11-06",
+   "dir": "DOWN",
+   "netPct": -4.35,
+   "peakPct": 7.522,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.92,
+    "leftToLast": -0.6
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 6,
+   "zoneBlockers": "chase:2ATR 3, efficiency<0.65 3, <5/6 closes 2, pullback>35% 2, move<0.5ATR 1",
+   "firstOnlyChase": {
+    "at": "10:03",
+    "fromOpen": 6.36,
+    "leftToLast": -2.15
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:03",
+    "fromOpen": 6.36,
+    "leftToLast": -2.15
+   }
+  },
+  {
+   "sym": "SONACOMS",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.345,
+   "peakPct": 4.666,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:42",
+    "fromOpen": 1.7,
+    "leftToLast": 2.6
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.4,
+    "leftToLast": 2.9
+   },
+   "reached4At": "14:45",
+   "zoneDecisions": 104,
+   "zoneBlockers": "<5/6 closes 79, <4/6 hi-lo 79, efficiency<0.65 76, VWAP side 44, move<0.5ATR 34, EMA not aligned 33, pullback>35% 25, One-direction stock movement confirmed by completed candles; unmeasured study only 9, chase:2ATR 4, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:54",
+    "fromOpen": 2.84,
+    "leftToLast": 1.46
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "LTF",
+   "day": "2026-10-16",
+   "dir": "DOWN",
+   "netPct": -4.337,
+   "peakPct": 6.629,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.87,
+    "leftToLast": -1.63
+   },
+   "reached4At": "09:18",
+   "zoneDecisions": 80,
+   "zoneBlockers": "<5/6 closes 69, efficiency<0.65 65, <4/6 hi-lo 62, VWAP side 44, EMA not aligned 32, move<0.5ATR 30, pullback>35% 28, chase:2ATR 2, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "SUZLON",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 4.332,
+   "peakPct": 5.549,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 3.09,
+    "leftToLast": 1.21
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.26,
+    "leftToLast": 2.03
+   },
+   "reached4At": "10:27",
+   "zoneDecisions": 18,
+   "zoneBlockers": "<5/6 closes 15, <4/6 hi-lo 14, efficiency<0.65 10, move<0.5ATR 7, pullback>35% 5, VWAP side 2, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 1, EMA not aligned 1",
+   "firstOnlyChase": {
+    "at": "10:33",
+    "fromOpen": 4.78,
+    "leftToLast": -0.42
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:33",
+    "fromOpen": 4.78,
+    "leftToLast": -0.42
+   }
+  },
+  {
+   "sym": "MARICO",
+   "day": "2026-11-03",
+   "dir": "UP",
+   "netPct": 4.33,
+   "peakPct": 4.799,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:48",
+    "fromOpen": 1.98,
+    "leftToLast": 2.31
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.61,
+    "leftToLast": 2.68
+   },
+   "reached4At": "13:30",
+   "zoneDecisions": 96,
+   "zoneBlockers": "<5/6 closes 74, efficiency<0.65 70, <4/6 hi-lo 68, VWAP side 41, EMA not aligned 35, pullback>35% 29, move<0.5ATR 27, One-direction stock movement confirmed by completed candles; unmeasured study only 7, chase:2ATR 3, no net move 2",
+   "firstOnlyChase": {
+    "at": "13:30",
+    "fromOpen": 4.02,
+    "leftToLast": 0.3
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:30",
+    "fromOpen": 4.02,
+    "leftToLast": 0.3
+   }
+  },
+  {
+   "sym": "DIXON",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -4.313,
+   "peakPct": 4.939,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "12:54",
+    "fromOpen": 3.83,
+    "leftToLast": 0.5
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.3,
+    "leftToLast": 1.04
+   },
+   "reached4At": "09:45",
+   "zoneDecisions": 101,
+   "zoneBlockers": "<5/6 closes 94, efficiency<0.65 86, <4/6 hi-lo 85, pullback>35% 49, VWAP side 47, EMA not aligned 45, move<0.5ATR 37, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "IEX",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.3,
+   "peakPct": 4.8,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 2.44,
+    "leftToLast": 1.82
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.12,
+    "leftToLast": 3.14
+   },
+   "reached4At": "13:03",
+   "zoneDecisions": 75,
+   "zoneBlockers": "<5/6 closes 59, <4/6 hi-lo 56, efficiency<0.65 54, EMA not aligned 29, VWAP side 26, pullback>35% 21, move<0.5ATR 19, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:03",
+    "fromOpen": 2.75,
+    "leftToLast": 1.51
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MAHABANK",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 4.3,
+   "peakPct": 4.84,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:33",
+    "fromOpen": 1.07,
+    "leftToLast": 3.2
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.18,
+    "leftToLast": 4.11
+   },
+   "reached4At": "14:27",
+   "zoneDecisions": 61,
+   "zoneBlockers": "efficiency<0.65 48, <4/6 hi-lo 45, <5/6 closes 42, pullback>35% 19, move<0.5ATR 17, EMA not aligned 15, VWAP side 15, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "11:36",
+    "fromOpen": 2.03,
+    "leftToLast": 2.23
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:33",
+    "fromOpen": 4.36,
+    "leftToLast": -0.06
+   }
+  },
+  {
+   "sym": "JSWENERGY",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.298,
+   "peakPct": 5.235,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:03",
+    "fromOpen": 2.97,
+    "leftToLast": 1.29
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.31,
+    "leftToLast": 1.94
+   },
+   "reached4At": "12:15",
+   "zoneDecisions": 59,
+   "zoneBlockers": "<5/6 closes 52, <4/6 hi-lo 47, efficiency<0.65 43, VWAP side 32, pullback>35% 30, EMA not aligned 25, move<0.5ATR 16, One-direction stock movement confirmed by completed candles; unmeasured study only 2, chase:2ATR 1, no net move 1",
+   "firstOnlyChase": {
+    "at": "14:24",
+    "fromOpen": 4.75,
+    "leftToLast": -0.43
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:24",
+    "fromOpen": 4.75,
+    "leftToLast": -0.43
+   }
+  },
+  {
+   "sym": "DATAPATTNS",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.297,
+   "peakPct": 4.322,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 1.8,
+    "leftToLast": 2.45
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.15,
+    "leftToLast": 3.11
+   },
+   "reached4At": "13:33",
+   "zoneDecisions": 111,
+   "zoneBlockers": "efficiency<0.65 87, <5/6 closes 79, <4/6 hi-lo 75, pullback>35% 40, EMA not aligned 39, VWAP side 37, move<0.5ATR 26, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "13:33",
+    "fromOpen": 4.03,
+    "leftToLast": 0.26
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:33",
+    "fromOpen": 4.03,
+    "leftToLast": 0.26
+   }
+  },
+  {
+   "sym": "FORCEMOT",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.287,
+   "peakPct": 4.527,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 1.73,
+    "leftToLast": 2.6
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.87,
+    "leftToLast": 3.45
+   },
+   "reached4At": "12:15",
+   "zoneDecisions": 82,
+   "zoneBlockers": "<5/6 closes 65, <4/6 hi-lo 57, efficiency<0.65 54, EMA not aligned 24, VWAP side 22, move<0.5ATR 20, pullback>35% 19, One-direction stock movement confirmed by completed candles; unmeasured study only 7, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "09:54",
+    "fromOpen": 1.65,
+    "leftToLast": 2.68
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:48",
+    "fromOpen": 4.44,
+    "leftToLast": -0.16
+   }
+  },
+  {
+   "sym": "DRREDDY",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.286,
+   "peakPct": 4.683,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.6,
+    "leftToLast": 3.67
+   },
+   "reached4At": "12:48",
+   "zoneDecisions": 59,
+   "zoneBlockers": "<5/6 closes 55, <4/6 hi-lo 54, efficiency<0.65 45, EMA not aligned 17, VWAP side 16, move<0.5ATR 12, pullback>35% 12, chase:2ATR 3",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "VEDL",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.286,
+   "peakPct": 4.559,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:45",
+    "fromOpen": 0.35,
+    "leftToLast": 3.92
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.04,
+    "leftToLast": 4.32
+   },
+   "reached4At": "14:27",
+   "zoneDecisions": 79,
+   "zoneBlockers": "<4/6 hi-lo 58, <5/6 closes 53, efficiency<0.65 52, pullback>35% 23, EMA not aligned 15, VWAP side 15, move<0.5ATR 15, One-direction stock movement confirmed by completed candles; unmeasured study only 11, chase:2ATR 7, no net move 1",
+   "firstOnlyChase": {
+    "at": "13:21",
+    "fromOpen": 2.49,
+    "leftToLast": 1.75
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "GLENMARK",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.28,
+   "peakPct": 4.373,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:57",
+    "fromOpen": 2.28,
+    "leftToLast": 1.95
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.61,
+    "leftToLast": 2.63
+   },
+   "reached4At": "14:09",
+   "zoneDecisions": 91,
+   "zoneBlockers": "<5/6 closes 65, <4/6 hi-lo 63, efficiency<0.65 61, EMA not aligned 37, VWAP side 34, move<0.5ATR 28, pullback>35% 20, One-direction stock movement confirmed by completed candles; unmeasured study only 12, no net move 1, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "12:12",
+    "fromOpen": 3.71,
+    "leftToLast": 0.55
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:15",
+    "fromOpen": 4.19,
+    "leftToLast": 0.09
+   }
+  },
+  {
+   "sym": "PRESTIGE",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.276,
+   "peakPct": 4.625,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 2.57,
+    "leftToLast": 1.67
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.57,
+    "leftToLast": 1.67
+   },
+   "reached4At": "13:00",
+   "zoneDecisions": 93,
+   "zoneBlockers": "<5/6 closes 78, <4/6 hi-lo 77, efficiency<0.65 74, VWAP side 45, pullback>35% 35, EMA not aligned 35, move<0.5ATR 34, chase:2ATR 5, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.57,
+    "leftToLast": 1.67
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "COCHINSHIP",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 4.268,
+   "peakPct": 5.446,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 2.29,
+    "leftToLast": 1.94
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.29,
+    "leftToLast": 1.94
+   },
+   "reached4At": "11:15",
+   "zoneDecisions": 65,
+   "zoneBlockers": "<5/6 closes 51, <4/6 hi-lo 49, efficiency<0.65 44, VWAP side 29, EMA not aligned 26, move<0.5ATR 20, pullback>35% 19, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:42",
+    "fromOpen": 2.94,
+    "leftToLast": 1.29
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:27",
+    "fromOpen": 4.37,
+    "leftToLast": -0.09
+   }
+  },
+  {
+   "sym": "OFSS",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.263,
+   "peakPct": 4.263,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:57",
+    "fromOpen": 3.5,
+    "leftToLast": 0.73
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.63,
+    "leftToLast": 1.59
+   },
+   "reached4At": null,
+   "zoneDecisions": 113,
+   "zoneBlockers": "<4/6 hi-lo 92, efficiency<0.65 84, <5/6 closes 81, EMA not aligned 47, VWAP side 47, pullback>35% 42, move<0.5ATR 30, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 3, no net move 2",
+   "firstOnlyChase": {
+    "at": "14:39",
+    "fromOpen": 3.7,
+    "leftToLast": 0.54
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BANKBARODA",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 4.259,
+   "peakPct": 4.46,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:00",
+    "fromOpen": 2.87,
+    "leftToLast": 1.35
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.01,
+    "leftToLast": 3.21
+   },
+   "reached4At": "13:57",
+   "zoneDecisions": 104,
+   "zoneBlockers": "<5/6 closes 86, efficiency<0.65 80, <4/6 hi-lo 68, EMA not aligned 46, VWAP side 41, pullback>35% 30, move<0.5ATR 27, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 1.33,
+    "leftToLast": 2.89
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:00",
+    "fromOpen": 4.01,
+    "leftToLast": 0.24
+   }
+  },
+  {
+   "sym": "NYKAA",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.257,
+   "peakPct": 5.155,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:21",
+    "fromOpen": 1.61,
+    "leftToLast": 2.69
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.35,
+    "leftToLast": 3.92
+   },
+   "reached4At": "13:06",
+   "zoneDecisions": 69,
+   "zoneBlockers": "<4/6 hi-lo 55, <5/6 closes 50, efficiency<0.65 43, EMA not aligned 19, pullback>35% 17, VWAP side 14, move<0.5ATR 13, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "11:24",
+    "fromOpen": 2.86,
+    "leftToLast": 1.44
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:12",
+    "fromOpen": 4.3,
+    "leftToLast": -0.05
+   }
+  },
+  {
+   "sym": "ANGELONE",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.255,
+   "peakPct": 5.268,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:09",
+    "fromOpen": 2.76,
+    "leftToLast": 1.54
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.36,
+    "leftToLast": 2.94
+   },
+   "reached4At": "11:48",
+   "zoneDecisions": 47,
+   "zoneBlockers": "<5/6 closes 40, efficiency<0.65 34, <4/6 hi-lo 25, VWAP side 14, pullback>35% 12, EMA not aligned 12, move<0.5ATR 9, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "HDFCAMC",
+   "day": "2026-11-05",
+   "dir": "UP",
+   "netPct": 4.249,
+   "peakPct": 4.645,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 3.87,
+    "leftToLast": 0.37
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.67,
+    "leftToLast": 1.54
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 22,
+   "zoneBlockers": "<5/6 closes 18, <4/6 hi-lo 17, VWAP side 16, efficiency<0.65 15, EMA not aligned 12, pullback>35% 9, move<0.5ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ETERNAL",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.248,
+   "peakPct": 5.271,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:21",
+    "fromOpen": 2.56,
+    "leftToLast": 1.73
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.23,
+    "leftToLast": 4.02
+   },
+   "reached4At": "13:15",
+   "zoneDecisions": 83,
+   "zoneBlockers": "<5/6 closes 71, <4/6 hi-lo 71, efficiency<0.65 70, pullback>35% 23, EMA not aligned 22, VWAP side 22, move<0.5ATR 18, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 2, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "13:42",
+    "fromOpen": 4.23,
+    "leftToLast": 0.02
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:42",
+    "fromOpen": 4.23,
+    "leftToLast": 0.02
+   }
+  },
+  {
+   "sym": "SONACOMS",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.243,
+   "peakPct": 5.308,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 2.31,
+    "leftToLast": 1.98
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.72,
+    "leftToLast": 3.55
+   },
+   "reached4At": "10:21",
+   "zoneDecisions": 31,
+   "zoneBlockers": "<5/6 closes 21, efficiency<0.65 18, <4/6 hi-lo 18, EMA not aligned 9, VWAP side 9, chase:2ATR 7, pullback>35% 6, move<0.5ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "09:45",
+    "fromOpen": 1.85,
+    "leftToLast": 2.43
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MANAPPURAM",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.24,
+   "peakPct": 4.807,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 3.66,
+    "leftToLast": 0.56
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.79,
+    "leftToLast": 2.41
+   },
+   "reached4At": "12:39",
+   "zoneDecisions": 100,
+   "zoneBlockers": "efficiency<0.65 90, <5/6 closes 84, <4/6 hi-lo 83, EMA not aligned 48, VWAP side 48, move<0.5ATR 36, pullback>35% 28, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:42",
+    "fromOpen": 3,
+    "leftToLast": 1.2
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "POLICYBZR",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.235,
+   "peakPct": 5.291,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "12:36",
+    "fromOpen": 3.89,
+    "leftToLast": 0.33
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.02,
+    "leftToLast": 3.18
+   },
+   "reached4At": "11:15",
+   "zoneDecisions": 68,
+   "zoneBlockers": "<5/6 closes 61, efficiency<0.65 55, <4/6 hi-lo 50, EMA not aligned 33, VWAP side 31, pullback>35% 18, move<0.5ATR 15, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "11:12",
+    "fromOpen": 3.39,
+    "leftToLast": 0.81
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:24",
+    "fromOpen": 4.33,
+    "leftToLast": -0.09
+   }
+  },
+  {
+   "sym": "JSWENERGY",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 4.228,
+   "peakPct": 4.35,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.68,
+    "leftToLast": 2.5
+   },
+   "reached4At": "10:27",
+   "zoneDecisions": 108,
+   "zoneBlockers": "<5/6 closes 88, <4/6 hi-lo 83, efficiency<0.65 80, VWAP side 42, EMA not aligned 39, pullback>35% 27, move<0.5ATR 20, chase:2ATR 7, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 1.99,
+    "leftToLast": 2.19
+   },
+   "firstOnlyOpenChase": {
+    "at": "15:03",
+    "fromOpen": 4.04,
+    "leftToLast": 0.18
+   }
+  },
+  {
+   "sym": "JINDALSTEL",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.222,
+   "peakPct": 4.403,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:42",
+    "fromOpen": 1.33,
+    "leftToLast": 2.85
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.27,
+    "leftToLast": 2.91
+   },
+   "reached4At": "14:45",
+   "zoneDecisions": 107,
+   "zoneBlockers": "<5/6 closes 82, <4/6 hi-lo 81, efficiency<0.65 73, pullback>35% 36, VWAP side 35, EMA not aligned 35, move<0.5ATR 22, One-direction stock movement confirmed by completed candles; unmeasured study only 10, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 1.27,
+    "leftToLast": 2.91
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "OBEROIRLTY",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.217,
+   "peakPct": 4.794,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:39",
+    "fromOpen": 0.82,
+    "leftToLast": 3.37
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.96,
+    "leftToLast": 3.23
+   },
+   "reached4At": "10:48",
+   "zoneDecisions": 81,
+   "zoneBlockers": "<4/6 hi-lo 62, <5/6 closes 59, efficiency<0.65 55, VWAP side 45, EMA not aligned 25, move<0.5ATR 21, pullback>35% 13, chase:2ATR 8, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 0.96,
+    "leftToLast": 3.23
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:48",
+    "fromOpen": 4.22,
+    "leftToLast": -0.01
+   }
+  },
+  {
+   "sym": "MOTILALOFS",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 4.216,
+   "peakPct": 5.119,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:48",
+    "fromOpen": 1.63,
+    "leftToLast": 2.54
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.56,
+    "leftToLast": 3.64
+   },
+   "reached4At": "11:24",
+   "zoneDecisions": 62,
+   "zoneBlockers": "<5/6 closes 47, <4/6 hi-lo 46, efficiency<0.65 42, VWAP side 33, EMA not aligned 28, pullback>35% 16, move<0.5ATR 14, chase:2ATR 9, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "10:42",
+    "fromOpen": 1.53,
+    "leftToLast": 2.65
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:30",
+    "fromOpen": 4.6,
+    "leftToLast": -0.37
+   }
+  },
+  {
+   "sym": "SWIGGY",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -4.205,
+   "peakPct": 5.317,
+   "why": "QUALITY_BEFORE_4PCT_THEN_NO_CHASE_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.09,
+    "leftToLast": 2.16
+   },
+   "reached4At": "10:18",
+   "zoneDecisions": 43,
+   "zoneBlockers": "<5/6 closes 38, <4/6 hi-lo 36, efficiency<0.65 32, VWAP side 24, EMA not aligned 19, pullback>35% 17, move<0.5ATR 16",
+   "firstOnlyChase": {
+    "at": "13:36",
+    "fromOpen": 4.26,
+    "leftToLast": -0.06
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:36",
+    "fromOpen": 4.26,
+    "leftToLast": -0.06
+   }
+  },
+  {
+   "sym": "BANKBARODA",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.197,
+   "peakPct": 4.219,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 1.63,
+    "leftToLast": 2.52
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.63,
+    "leftToLast": 2.52
+   },
+   "reached4At": "14:57",
+   "zoneDecisions": 110,
+   "zoneBlockers": "<4/6 hi-lo 94, <5/6 closes 92, efficiency<0.65 88, VWAP side 41, pullback>35% 41, EMA not aligned 38, move<0.5ATR 34, chase:2ATR 7, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "14:12",
+    "fromOpen": 2.62,
+    "leftToLast": 1.54
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "HEROMOTOCO",
+   "day": "2026-10-29",
+   "dir": "DOWN",
+   "netPct": -4.192,
+   "peakPct": 4.427,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:30",
+    "fromOpen": 3.47,
+    "leftToLast": 0.75
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.3,
+    "leftToLast": 3.9
+   },
+   "reached4At": "14:15",
+   "zoneDecisions": 102,
+   "zoneBlockers": "<4/6 hi-lo 93, <5/6 closes 90, efficiency<0.65 78, EMA not aligned 46, move<0.5ATR 35, VWAP side 33, pullback>35% 28, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 3",
+   "firstOnlyChase": {
+    "at": "11:09",
+    "fromOpen": 3.01,
+    "leftToLast": 1.22
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "DIVISLAB",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 4.19,
+   "peakPct": 6.551,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 5.33,
+    "leftToLast": -1.08
+   },
+   "reached4At": "09:21",
+   "zoneDecisions": 45,
+   "zoneBlockers": "<5/6 closes 40, <4/6 hi-lo 37, efficiency<0.65 34, EMA not aligned 14, pullback>35% 14, VWAP side 12, move<0.5ATR 10, One-direction stock movement confirmed by completed candles; unmeasured study only 4",
+   "firstOnlyChase": {
+    "at": "12:51",
+    "fromOpen": 4.46,
+    "leftToLast": -0.25
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:51",
+    "fromOpen": 4.46,
+    "leftToLast": -0.25
+   }
+  },
+  {
+   "sym": "INOXWIND",
+   "day": "2026-10-13",
+   "dir": "UP",
+   "netPct": 4.183,
+   "peakPct": 4.198,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 1.1,
+    "leftToLast": 3.05
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.31,
+    "leftToLast": 3.86
+   },
+   "reached4At": "15:12",
+   "zoneDecisions": 109,
+   "zoneBlockers": "<5/6 closes 90, <4/6 hi-lo 85, efficiency<0.65 84, VWAP side 44, EMA not aligned 43, move<0.5ATR 33, pullback>35% 29, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 2, no net move 2",
+   "firstOnlyChase": {
+    "at": "09:57",
+    "fromOpen": 2.56,
+    "leftToLast": 1.58
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "LTF",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.183,
+   "peakPct": 4.715,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 2.1,
+    "leftToLast": 2.04
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.1,
+    "leftToLast": 2.04
+   },
+   "reached4At": "12:33",
+   "zoneDecisions": 102,
+   "zoneBlockers": "<5/6 closes 86, efficiency<0.65 83, <4/6 hi-lo 75, EMA not aligned 38, VWAP side 36, pullback>35% 35, move<0.5ATR 28, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 2, no net move 1",
+   "firstOnlyChase": {
+    "at": "14:51",
+    "fromOpen": 4.31,
+    "leftToLast": -0.12
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:51",
+    "fromOpen": 4.31,
+    "leftToLast": -0.12
+   }
+  },
+  {
+   "sym": "PIDILITIND",
+   "day": "2026-10-28",
+   "dir": "DOWN",
+   "netPct": -4.18,
+   "peakPct": 4.393,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "PHOENIXLTD",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.175,
+   "peakPct": 4.244,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:51",
+    "fromOpen": 1.01,
+    "leftToLast": 3.14
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.42,
+    "leftToLast": 3.74
+   },
+   "reached4At": "15:12",
+   "zoneDecisions": 110,
+   "zoneBlockers": "<5/6 closes 84, efficiency<0.65 82, <4/6 hi-lo 75, pullback>35% 40, VWAP side 33, EMA not aligned 27, move<0.5ATR 17, One-direction stock movement confirmed by completed candles; unmeasured study only 10",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MFSL",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.168,
+   "peakPct": 4.481,
+   "why": "BLOCKED_BY_2ATR_NO_CHASE_BEFORE_4PCT",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.67,
+    "leftToLast": 1.46
+   },
+   "reached4At": "13:57",
+   "zoneDecisions": 105,
+   "zoneBlockers": "efficiency<0.65 95, <4/6 hi-lo 94, <5/6 closes 92, move<0.5ATR 48, pullback>35% 38, EMA not aligned 37, VWAP side 37, no net move 2, chase:2ATR 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.67,
+    "leftToLast": 1.46
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BHEL",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.151,
+   "peakPct": 4.872,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:42",
+    "fromOpen": 1.21,
+    "leftToLast": 2.98
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.5,
+    "leftToLast": 3.67
+   },
+   "reached4At": "12:15",
+   "zoneDecisions": 59,
+   "zoneBlockers": "<4/6 hi-lo 48, <5/6 closes 44, efficiency<0.65 37, EMA not aligned 17, VWAP side 15, pullback>35% 12, move<0.5ATR 10, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "09:48",
+    "fromOpen": 1.8,
+    "leftToLast": 2.39
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "BOSCHLTD",
+   "day": "2026-10-28",
+   "dir": "UP",
+   "netPct": 4.144,
+   "peakPct": 4.188,
+   "why": "NO_EVALUATION",
+   "caught": null,
+   "firstDecision": null,
+   "reached4At": null,
+   "zoneDecisions": 0,
+   "zoneBlockers": "",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "COROMANDEL",
+   "day": "2026-11-06",
+   "dir": "DOWN",
+   "netPct": -4.137,
+   "peakPct": 5.944,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.51,
+    "leftToLast": 2.66
+   },
+   "reached4At": "11:21",
+   "zoneDecisions": 38,
+   "zoneBlockers": "<4/6 hi-lo 37, <5/6 closes 30, efficiency<0.65 25, EMA not aligned 10, VWAP side 10, pullback>35% 9, move<0.5ATR 7, chase:2ATR 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "IRFC",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 4.123,
+   "peakPct": 4.608,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:39",
+    "fromOpen": 2.06,
+    "leftToLast": 2.03
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.71,
+    "leftToLast": 4.87
+   },
+   "reached4At": "15:09",
+   "zoneDecisions": 77,
+   "zoneBlockers": "<5/6 closes 58, <4/6 hi-lo 52, efficiency<0.65 46, VWAP side 25, EMA not aligned 24, move<0.5ATR 18, pullback>35% 16, One-direction stock movement confirmed by completed candles; unmeasured study only 9, chase:2ATR 7",
+   "firstOnlyChase": {
+    "at": "11:30",
+    "fromOpen": 1.67,
+    "leftToLast": 2.41
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "VMM",
+   "day": "2026-11-02",
+   "dir": "UP",
+   "netPct": 4.122,
+   "peakPct": 5.065,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 3.24,
+    "leftToLast": 0.86
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.63,
+    "leftToLast": 1.46
+   },
+   "reached4At": "10:48",
+   "zoneDecisions": 57,
+   "zoneBlockers": "<4/6 hi-lo 50, <5/6 closes 43, efficiency<0.65 42, VWAP side 27, pullback>35% 17, EMA not aligned 13, move<0.5ATR 10, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 1, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:42",
+    "fromOpen": 3.14,
+    "leftToLast": 0.95
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:00",
+    "fromOpen": 4.73,
+    "leftToLast": -0.58
+   }
+  },
+  {
+   "sym": "VOLTAS",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.12,
+   "peakPct": 5.15,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:06",
+    "fromOpen": 2.83,
+    "leftToLast": 1.33
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.17,
+    "leftToLast": 1.99
+   },
+   "reached4At": "11:00",
+   "zoneDecisions": 47,
+   "zoneBlockers": "efficiency<0.65 38, <5/6 closes 35, <4/6 hi-lo 20, VWAP side 16, EMA not aligned 13, pullback>35% 12, move<0.5ATR 9, One-direction stock movement confirmed by completed candles; unmeasured study only 4, chase:2ATR 3",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.17,
+    "leftToLast": 1.99
+   },
+   "firstOnlyOpenChase": {
+    "at": "11:00",
+    "fromOpen": 4.05,
+    "leftToLast": 0.07
+   }
+  },
+  {
+   "sym": "AMBUJACEM",
+   "day": "2026-10-27",
+   "dir": "DOWN",
+   "netPct": -4.116,
+   "peakPct": 4.904,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 1.54,
+    "leftToLast": 2.62
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.54,
+    "leftToLast": 2.62
+   },
+   "reached4At": "12:21",
+   "zoneDecisions": 62,
+   "zoneBlockers": "<5/6 closes 51, <4/6 hi-lo 46, efficiency<0.65 40, EMA not aligned 21, VWAP side 21, pullback>35% 16, move<0.5ATR 13, One-direction stock movement confirmed by completed candles; unmeasured study only 3, chase:2ATR 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "12:21",
+    "fromOpen": 4.27,
+    "leftToLast": -0.16
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:27",
+    "fromOpen": 4.21,
+    "leftToLast": -0.1
+   }
+  },
+  {
+   "sym": "LTF",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.109,
+   "peakPct": 4.35,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:36",
+    "fromOpen": 0.89,
+    "leftToLast": 3.19
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.89,
+    "leftToLast": 3.19
+   },
+   "reached4At": "15:09",
+   "zoneDecisions": 109,
+   "zoneBlockers": "<4/6 hi-lo 97, <5/6 closes 93, efficiency<0.65 77, pullback>35% 33, move<0.5ATR 26, EMA not aligned 25, VWAP side 25, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 2, no net move 2",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KFINTECH",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.105,
+   "peakPct": 6.068,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 2.02,
+    "leftToLast": 2.13
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.55,
+    "leftToLast": 2.59
+   },
+   "reached4At": "12:15",
+   "zoneDecisions": 53,
+   "zoneBlockers": "<5/6 closes 44, efficiency<0.65 43, <4/6 hi-lo 36, EMA not aligned 20, move<0.5ATR 19, VWAP side 17, pullback>35% 13, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 3, no net move 1",
+   "firstOnlyChase": {
+    "at": "09:51",
+    "fromOpen": 2.93,
+    "leftToLast": 1.21
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:48",
+    "fromOpen": 5,
+    "leftToLast": -0.95
+   }
+  },
+  {
+   "sym": "BANKINDIA",
+   "day": "2026-11-09",
+   "dir": "UP",
+   "netPct": 4.101,
+   "peakPct": 4.317,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 2.91,
+    "leftToLast": 1.16
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.79,
+    "leftToLast": 2.27
+   },
+   "reached4At": "15:03",
+   "zoneDecisions": 109,
+   "zoneBlockers": "<5/6 closes 86, efficiency<0.65 71, <4/6 hi-lo 62, VWAP side 42, EMA not aligned 38, move<0.5ATR 23, pullback>35% 22, One-direction stock movement confirmed by completed candles; unmeasured study only 11, chase:2ATR 6",
+   "firstOnlyChase": {
+    "at": "09:39",
+    "fromOpen": 2.01,
+    "leftToLast": 2.05
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "ADANIENT",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.1,
+   "peakPct": 4.516,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:30",
+    "fromOpen": 3.48,
+    "leftToLast": 0.6
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.83,
+    "leftToLast": 2.23
+   },
+   "reached4At": "13:57",
+   "zoneDecisions": 87,
+   "zoneBlockers": "<4/6 hi-lo 68, <5/6 closes 66, efficiency<0.65 64, EMA not aligned 32, VWAP side 29, pullback>35% 24, move<0.5ATR 19, chase:2ATR 6, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 1.83,
+    "leftToLast": 2.23
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:06",
+    "fromOpen": 4.27,
+    "leftToLast": -0.16
+   }
+  },
+  {
+   "sym": "BAJFINANCE",
+   "day": "2026-10-21",
+   "dir": "DOWN",
+   "netPct": -4.088,
+   "peakPct": 4.67,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.27,
+    "leftToLast": 1.86
+   },
+   "reached4At": "11:51",
+   "zoneDecisions": 64,
+   "zoneBlockers": "<5/6 closes 63, <4/6 hi-lo 56, efficiency<0.65 55, pullback>35% 30, EMA not aligned 27, VWAP side 27, move<0.5ATR 23, no net move 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "GVT&D",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.085,
+   "peakPct": 5.106,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:45",
+    "fromOpen": 0.54,
+    "leftToLast": 3.53
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.21,
+    "leftToLast": 3.87
+   },
+   "reached4At": "12:03",
+   "zoneDecisions": 66,
+   "zoneBlockers": "<5/6 closes 48, efficiency<0.65 46, <4/6 hi-lo 46, pullback>35% 22, move<0.5ATR 18, VWAP side 14, One-direction stock movement confirmed by completed candles; unmeasured study only 10, EMA not aligned 8",
+   "firstOnlyChase": {
+    "at": "13:12",
+    "fromOpen": 4.55,
+    "leftToLast": -0.45
+   },
+   "firstOnlyOpenChase": {
+    "at": "13:12",
+    "fromOpen": 4.55,
+    "leftToLast": -0.45
+   }
+  },
+  {
+   "sym": "UPL",
+   "day": "2026-10-30",
+   "dir": "DOWN",
+   "netPct": -4.083,
+   "peakPct": 5.037,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:09",
+    "fromOpen": 2.69,
+    "leftToLast": 1.43
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.3,
+    "leftToLast": 2.82
+   },
+   "reached4At": "14:48",
+   "zoneDecisions": 104,
+   "zoneBlockers": "<4/6 hi-lo 84, <5/6 closes 77, efficiency<0.65 74, EMA not aligned 37, VWAP side 34, pullback>35% 30, move<0.5ATR 24, One-direction stock movement confirmed by completed candles; unmeasured study only 7, chase:2ATR 2",
+   "firstOnlyChase": {
+    "at": "14:45",
+    "fromOpen": 3.96,
+    "leftToLast": 0.13
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:54",
+    "fromOpen": 4.22,
+    "leftToLast": -0.15
+   }
+  },
+  {
+   "sym": "SUPREMEIND",
+   "day": "2026-10-26",
+   "dir": "DOWN",
+   "netPct": -4.077,
+   "peakPct": 4.298,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "12:30",
+    "fromOpen": -1.74,
+    "leftToLast": 5.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -2.48,
+    "leftToLast": 6.4
+   },
+   "reached4At": "14:42",
+   "zoneDecisions": 35,
+   "zoneBlockers": "efficiency<0.65 25, <5/6 closes 25, <4/6 hi-lo 23, EMA not aligned 13, VWAP side 13, pullback>35% 11, move<0.5ATR 6, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "12:27",
+    "fromOpen": -1.64,
+    "leftToLast": 5.62
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:42",
+    "fromOpen": 4.07,
+    "leftToLast": 0.01
+   }
+  },
+  {
+   "sym": "MAHABANK",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.071,
+   "peakPct": 4.771,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:48",
+    "fromOpen": 3.83,
+    "leftToLast": 0.25
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.1,
+    "leftToLast": 1
+   },
+   "reached4At": "09:51",
+   "zoneDecisions": 39,
+   "zoneBlockers": "efficiency<0.65 33, <5/6 closes 31, <4/6 hi-lo 28, VWAP side 26, pullback>35% 13, move<0.5ATR 10, EMA not aligned 10, chase:2ATR 5, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 3.1,
+    "leftToLast": 1
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:36",
+    "fromOpen": 4.19,
+    "leftToLast": -0.12
+   }
+  },
+  {
+   "sym": "DIVISLAB",
+   "day": "2026-10-27",
+   "dir": "UP",
+   "netPct": 4.07,
+   "peakPct": 4.406,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:33",
+    "fromOpen": 3.27,
+    "leftToLast": 0.78
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.28,
+    "leftToLast": 1.75
+   },
+   "reached4At": "13:54",
+   "zoneDecisions": 93,
+   "zoneBlockers": "efficiency<0.65 76, <5/6 closes 74, <4/6 hi-lo 65, move<0.5ATR 38, pullback>35% 35, EMA not aligned 35, VWAP side 30, chase:2ATR 5, no net move 4, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 2.28,
+    "leftToLast": 1.75
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "TATAELXSI",
+   "day": "2026-10-16",
+   "dir": "UP",
+   "netPct": 4.068,
+   "peakPct": 4.466,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:42",
+    "fromOpen": 3.26,
+    "leftToLast": 0.78
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.04,
+    "leftToLast": 2.99
+   },
+   "reached4At": "14:42",
+   "zoneDecisions": 104,
+   "zoneBlockers": "<5/6 closes 89, efficiency<0.65 86, <4/6 hi-lo 86, EMA not aligned 47, VWAP side 45, move<0.5ATR 45, pullback>35% 40, chase:2ATR 3, no net move 2, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": {
+    "at": "09:54",
+    "fromOpen": 3.36,
+    "leftToLast": 0.69
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "TECHM",
+   "day": "2026-10-16",
+   "dir": "UP",
+   "netPct": 4.06,
+   "peakPct": 4.965,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:42",
+    "fromOpen": 1.52,
+    "leftToLast": 2.5
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.2,
+    "leftToLast": 2.83
+   },
+   "reached4At": "12:09",
+   "zoneDecisions": 90,
+   "zoneBlockers": "<5/6 closes 77, <4/6 hi-lo 64, efficiency<0.65 63, VWAP side 42, EMA not aligned 36, pullback>35% 32, move<0.5ATR 26, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 3, no net move 2",
+   "firstOnlyChase": {
+    "at": "09:48",
+    "fromOpen": 2.34,
+    "leftToLast": 1.68
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:09",
+    "fromOpen": 4.01,
+    "leftToLast": 0.04
+   }
+  },
+  {
+   "sym": "CDSL",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.058,
+   "peakPct": 4.253,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:03",
+    "fromOpen": 3.91,
+    "leftToLast": 0.14
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 3.49,
+    "leftToLast": 0.55
+   },
+   "reached4At": "14:48",
+   "zoneDecisions": 109,
+   "zoneBlockers": "efficiency<0.65 96, <5/6 closes 93, <4/6 hi-lo 91, VWAP side 55, EMA not aligned 50, pullback>35% 46, move<0.5ATR 41, chase:2ATR 3, One-direction stock movement confirmed by completed candles; unmeasured study only 2, no net move 2",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 3.49,
+    "leftToLast": 0.55
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "INFY",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.058,
+   "peakPct": 4.148,
+   "why": "QUALITY_CHECKS_ONLY",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.91,
+    "leftToLast": 2.1
+   },
+   "reached4At": null,
+   "zoneDecisions": 113,
+   "zoneBlockers": "<4/6 hi-lo 96, <5/6 closes 89, efficiency<0.65 87, pullback>35% 38, VWAP side 37, EMA not aligned 34, move<0.5ATR 27, no net move 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "RADICO",
+   "day": "2026-11-12",
+   "dir": "UP",
+   "netPct": 4.045,
+   "peakPct": 4.067,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:18",
+    "fromOpen": 1.73,
+    "leftToLast": 2.28
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.95,
+    "leftToLast": 3.06
+   },
+   "reached4At": "15:09",
+   "zoneDecisions": 112,
+   "zoneBlockers": "<5/6 closes 98, <4/6 hi-lo 90, efficiency<0.65 64, EMA not aligned 43, VWAP side 43, move<0.5ATR 38, pullback>35% 29, chase:2ATR 12, no net move 8, One-direction stock movement confirmed by completed candles; unmeasured study only 5",
+   "firstOnlyChase": {
+    "at": "09:36",
+    "fromOpen": 0.95,
+    "leftToLast": 3.06
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "TITAN",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 4.044,
+   "peakPct": 4.458,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "13:54",
+    "fromOpen": 3.45,
+    "leftToLast": 0.57
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.9,
+    "leftToLast": 1.11
+   },
+   "reached4At": "10:21",
+   "zoneDecisions": 103,
+   "zoneBlockers": "efficiency<0.65 87, <5/6 closes 84, <4/6 hi-lo 82, VWAP side 51, pullback>35% 44, move<0.5ATR 42, EMA not aligned 40, One-direction stock movement confirmed by completed candles; unmeasured study only 5",
+   "firstOnlyChase": {
+    "at": "10:24",
+    "fromOpen": 4.2,
+    "leftToLast": -0.15
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:24",
+    "fromOpen": 4.2,
+    "leftToLast": -0.15
+   }
+  },
+  {
+   "sym": "MARICO",
+   "day": "2026-10-29",
+   "dir": "UP",
+   "netPct": 4.038,
+   "peakPct": 4.649,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:24",
+    "fromOpen": 0.44,
+    "leftToLast": 3.59
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.45,
+    "leftToLast": 4.51
+   },
+   "reached4At": "14:39",
+   "zoneDecisions": 77,
+   "zoneBlockers": "<4/6 hi-lo 61, <5/6 closes 60, efficiency<0.65 51, EMA not aligned 29, pullback>35% 26, VWAP side 26, move<0.5ATR 22, chase:2ATR 13",
+   "firstOnlyChase": {
+    "at": "10:27",
+    "fromOpen": 0.9,
+    "leftToLast": 3.11
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "AMBUJACEM",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.035,
+   "peakPct": 4.763,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "14:18",
+    "fromOpen": 3.31,
+    "leftToLast": 0.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -1.96,
+    "leftToLast": 6.12
+   },
+   "reached4At": "14:33",
+   "zoneDecisions": 27,
+   "zoneBlockers": "<5/6 closes 17, chase:2ATR 10, efficiency<0.65 9, One-direction stock movement confirmed by completed candles; unmeasured study only 6, VWAP side 4, <4/6 hi-lo 3, EMA not aligned 3, move<0.5ATR 3, pullback>35% 3",
+   "firstOnlyChase": {
+    "at": "13:51",
+    "fromOpen": 1.33,
+    "leftToLast": 2.67
+   },
+   "firstOnlyOpenChase": {
+    "at": "14:33",
+    "fromOpen": 4.02,
+    "leftToLast": 0.01
+   }
+  },
+  {
+   "sym": "ZYDUSLIFE",
+   "day": "2026-10-30",
+   "dir": "UP",
+   "netPct": 4.034,
+   "peakPct": 4.95,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:42",
+    "fromOpen": 3.03,
+    "leftToLast": 0.98
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 1.17,
+    "leftToLast": 2.83
+   },
+   "reached4At": "11:12",
+   "zoneDecisions": 61,
+   "zoneBlockers": "<5/6 closes 50, efficiency<0.65 49, <4/6 hi-lo 46, VWAP side 31, EMA not aligned 19, pullback>35% 19, move<0.5ATR 15, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "10:30",
+    "fromOpen": 2.52,
+    "leftToLast": 1.48
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KAYNES",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.018,
+   "peakPct": 4.103,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 0.29,
+    "leftToLast": 3.71
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.91,
+    "leftToLast": 4.97
+   },
+   "reached4At": "15:09",
+   "zoneDecisions": 105,
+   "zoneBlockers": "<5/6 closes 71, <4/6 hi-lo 66, efficiency<0.65 61, VWAP side 44, move<0.5ATR 34, EMA not aligned 32, pullback>35% 27, chase:2ATR 14, One-direction stock movement confirmed by completed candles; unmeasured study only 12",
+   "firstOnlyChase": {
+    "at": "09:57",
+    "fromOpen": 0.78,
+    "leftToLast": 3.22
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "KFINTECH",
+   "day": "2026-11-04",
+   "dir": "UP",
+   "netPct": 4.01,
+   "peakPct": 5.803,
+   "why": "ALREADY_4PCT_AT_FIRST_DECISION",
+   "caught": null,
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 4.55,
+    "leftToLast": -0.52
+   },
+   "reached4At": "09:30",
+   "zoneDecisions": 74,
+   "zoneBlockers": "efficiency<0.65 67, <5/6 closes 64, <4/6 hi-lo 62, pullback>35% 33, VWAP side 32, EMA not aligned 31, move<0.5ATR 28, One-direction stock movement confirmed by completed candles; unmeasured study only 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "MANAPPURAM",
+   "day": "2026-10-23",
+   "dir": "DOWN",
+   "netPct": -4.007,
+   "peakPct": 5.008,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "10:00",
+    "fromOpen": 3.06,
+    "leftToLast": 0.98
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.12,
+    "leftToLast": 1.93
+   },
+   "reached4At": "10:15",
+   "zoneDecisions": 77,
+   "zoneBlockers": "<5/6 closes 68, efficiency<0.65 51, <4/6 hi-lo 49, VWAP side 40, EMA not aligned 30, pullback>35% 20, move<0.5ATR 15, One-direction stock movement confirmed by completed candles; unmeasured study only 5, chase:2ATR 3, no net move 2",
+   "firstOnlyChase": {
+    "at": "10:03",
+    "fromOpen": 3.44,
+    "leftToLast": 0.59
+   },
+   "firstOnlyOpenChase": {
+    "at": "10:18",
+    "fromOpen": 4.39,
+    "leftToLast": -0.4
+   }
+  },
+  {
+   "sym": "MCX",
+   "day": "2026-10-26",
+   "dir": "UP",
+   "netPct": 4.003,
+   "peakPct": 4.5,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "09:54",
+    "fromOpen": 1.98,
+    "leftToLast": 1.99
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 0.64,
+    "leftToLast": 3.34
+   },
+   "reached4At": "12:12",
+   "zoneDecisions": 70,
+   "zoneBlockers": "<4/6 hi-lo 54, <5/6 closes 52, efficiency<0.65 51, VWAP side 36, EMA not aligned 27, move<0.5ATR 22, pullback>35% 20, One-direction stock movement confirmed by completed candles; unmeasured study only 6, chase:2ATR 5",
+   "firstOnlyChase": {
+    "at": "09:57",
+    "fromOpen": 2.65,
+    "leftToLast": 1.32
+   },
+   "firstOnlyOpenChase": {
+    "at": "12:39",
+    "fromOpen": 4.2,
+    "leftToLast": -0.19
+   }
+  },
+  {
+   "sym": "BHEL",
+   "day": "2026-10-14",
+   "dir": "UP",
+   "netPct": 4,
+   "peakPct": 4.247,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "14:36",
+    "fromOpen": 3.36,
+    "leftToLast": 0.62
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": -0.55,
+    "leftToLast": 4.58
+   },
+   "reached4At": "13:57",
+   "zoneDecisions": 29,
+   "zoneBlockers": "<5/6 closes 22, <4/6 hi-lo 20, efficiency<0.65 18, VWAP side 7, pullback>35% 7, move<0.5ATR 6, EMA not aligned 6, chase:2ATR 4, One-direction stock movement confirmed by completed candles; unmeasured study only 2",
+   "firstOnlyChase": {
+    "at": "13:42",
+    "fromOpen": 2.92,
+    "leftToLast": 1.05
+   },
+   "firstOnlyOpenChase": null
+  },
+  {
+   "sym": "GODFRYPHLP",
+   "day": "2026-11-06",
+   "dir": "UP",
+   "netPct": 4,
+   "peakPct": 4.696,
+   "why": "CAUGHT",
+   "caught": {
+    "at": "11:48",
+    "fromOpen": 2.96,
+    "leftToLast": 1.01
+   },
+   "firstDecision": {
+    "at": "09:36",
+    "fromOpen": 2.05,
+    "leftToLast": 1.91
+   },
+   "reached4At": "09:42",
+   "zoneDecisions": 111,
+   "zoneBlockers": "<5/6 closes 98, <4/6 hi-lo 93, efficiency<0.65 92, pullback>35% 44, VWAP side 43, EMA not aligned 38, move<0.5ATR 32, chase:2ATR 1, One-direction stock movement confirmed by completed candles; unmeasured study only 1, no net move 1",
+   "firstOnlyChase": null,
+   "firstOnlyOpenChase": null
+  }
+ ]
+}

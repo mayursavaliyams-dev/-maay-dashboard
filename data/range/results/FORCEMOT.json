@@ -1,0 +1,113 @@
+{
+ "sym": "FORCEMOT",
+ "standalone": false,
+ "url": "https://www.screener.in/company/FORCEMOT/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:48.515Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2925,
+   "netProfit": 294,
+   "opmPct": 15,
+   "eps": 223.04
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2440,
+   "netProfit": 217,
+   "opmPct": 13,
+   "eps": 164.36
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2550,
+   "netProfit": 279,
+   "opmPct": 16,
+   "eps": 211.38
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2129,
+   "netProfit": 406,
+   "opmPct": 18,
+   "eps": 308.21
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2081,
+   "netProfit": 351,
+   "opmPct": 17,
+   "eps": 266.14
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2297,
+   "netProfit": 176,
+   "opmPct": 14,
+   "eps": 133.82
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2356,
+   "netProfit": 435,
+   "opmPct": 14,
+   "eps": 329.92
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1889,
+   "netProfit": 115,
+   "opmPct": 12,
+   "eps": 87.51
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1941,
+   "netProfit": 135,
+   "opmPct": 14,
+   "eps": 102.47
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1885,
+   "netProfit": 116,
+   "opmPct": 13,
+   "eps": 87.81
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2011,
+   "netProfit": 140,
+   "opmPct": 14,
+   "eps": 106.45
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1692,
+   "netProfit": 85,
+   "opmPct": 13,
+   "eps": 64.81
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1802,
+   "netProfit": 94,
+   "opmPct": 12,
+   "eps": 71.24
+  }
+ ]
+}

@@ -68,7 +68,7 @@ console.log('\n2. the estate today');
 {
   const r = supervise({ env: DISARMED, capabilityOf: refuses, configOf: paperCfg });
   eq(r.verdict, VERDICT.DISARMED, 'the real .env is fully disarmed');
-  eq(r.paths.length, 6, 'six live paths are declared (the AmiBroker order route was removed 26-11-2026)');
+  eq(r.paths.length, 7, 'seven live paths are declared');
   ok(r.paths.every((p) => p.armed === false), 'every path is affirmatively false, not null');
   eq(r.unknowns.length > 0, true, 'guards not supplied, so there ARE unknowns listed');
 }
@@ -141,8 +141,8 @@ console.log('\n5. two keys and credentials');
   ok(one.paths.every((p) => p.keys.count === 2), 'every path has two keys');
 
   const central = one.paths.filter((p) => p.keys.permission.enforcedAt === 'place-guarded.js');
-  eq(central.length, 2, 'and two of them get key 2 from the chokepoint rather than their own code');
-  ok(central.every((p) => p.armed === false), 'both are withheld by it');
+  eq(central.length, 3, 'and three of them get key 2 from the chokepoint rather than their own code');
+  ok(central.every((p) => p.armed === false), 'all three are withheld by it');
   ok(central.every((p) => p.notes.some((n) => /ENFORCED CENTRALLY/.test(n))),
     'each says so on every report — a control that lives elsewhere must be findable');
   ok(central.every((p) => p.notes.some((n) => /rewired around the chokepoint/.test(n))),
@@ -283,7 +283,7 @@ console.log('\n9. drift');
   const a = supervise({ env: DISARMED, capabilityOf: refuses, configOf: paperCfg });
   const r = supervise({ env: DISARMED, capabilityOf: refuses, configOf: paperCfg });
   eq(r.drift.state, 'NO_BASELINE', 'with no baseline, drift is NO_BASELINE — never UNCHANGED');
-  ok(a.fingerprint.length === 6, 'a fingerprint covers every path');
+  ok(a.fingerprint.length === 7, 'a fingerprint covers every path');
 }
 {
   // a changed connector is drift even when both keys stay put
@@ -298,13 +298,14 @@ console.log('\n9. drift');
 /* ── 10. the ratchet: four paths, no more, no fewer ───────────────────────── */
 console.log('\n10. the path count is a ratchet');
 {
-  eq(PATHS.length, 6, 'SIX live paths (seven until the AmiBroker order route was removed with the integration, 26-11-2026)');
+  eq(PATHS.length, 7, 'SEVEN live paths. The first count said four and named a config read as an order call site');
   const ids = PATHS.map((p) => p.id).sort();
-  assert.deepStrictEqual(ids, ['limit-order-ladder', 'manual-trade-route',
+  assert.deepStrictEqual(ids, ['amibroker-order-route', 'limit-order-ladder', 'manual-trade-route',
     'options-afternoon', 'options-index', 'stock-equity', 'tradingview-webhook']);
   pass++;
   ok(PATHS.every((p) => p.marker), 'every path carries a greppable marker — a line number goes stale, a marker does not');
-  eq(TRIGGERS.length, 0, 'no triggers left: the AmiBroker SIGNAL trigger went with the integration');
+  eq(TRIGGERS.length, 1, 'and the AmiBroker SIGNAL route is declared as a TRIGGER, not double-counted as a path');
+  eq(TRIGGERS[0].into, 'options-index', 'because its order leaves through the options engine');
   ok(PATHS.every((p) => /\.js:\d+$/.test(p.callSite)),
     'every declared path names a real file:line so the claim can be checked');
 }
@@ -433,7 +434,7 @@ console.log('\n14. the default baseline path');
     const back = loadBaseline();
     eq(back.state, 'PRESENT', 'and it reads back');
     eq(back.by, 'test', 'carrying who recorded it');
-    eq(back.fingerprint.length, 6, 'and all six paths');
+    eq(back.fingerprint.length, 7, 'and all seven paths');
 
     fsx.writeFileSync(file, '{ not json');
     const bad = loadBaseline();

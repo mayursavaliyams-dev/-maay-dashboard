@@ -1,0 +1,379 @@
+{
+  "mode": "HELD_REPLAY",
+  "day": "2026-11-26",
+  "readOnlyRoot": "C:\\Expiry-Friday-5x",
+  "sources": [
+    {
+      "name": "NSE_FNO-09.jsonl.gz",
+      "bytes": 85793336
+    },
+    {
+      "name": "NSE_FNO-10.jsonl.gz",
+      "bytes": 97476675
+    },
+    {
+      "name": "NSE_FNO-11.jsonl.gz",
+      "bytes": 23864846
+    },
+    {
+      "name": "depth-NSE_FNO-09-p2.jsonl.gz",
+      "bytes": 8622
+    },
+    {
+      "name": "depth-NSE_FNO-09.jsonl.gz",
+      "bytes": 31732351
+    },
+    {
+      "name": "depth-NSE_FNO-10.jsonl.gz",
+      "bytes": 37046651
+    },
+    {
+      "name": "depth-NSE_FNO-11.jsonl.gz",
+      "bytes": 9180221
+    }
+  ],
+  "replayCutoff": "2026-11-26T05:42:35.377Z",
+  "underlyingRunId": "eef472fc-fba1-42df-9d88-debad4c28a8d",
+  "masterBuiltAt": "2026-11-20T10:15:02.491Z",
+  "upstoxMirror": "upstox-instruments-2026-11-25.json",
+  "graceMs": 1500,
+  "rules": {
+    "maxAgeMs": 30000,
+    "maxSpreadPct": 2.5
+  },
+  "note": "Book timestamp is local receipt of a changed archived book. Book LTT is the last trade time, not an exchange book time. Changes are observations, not caused by the WATCH. Decision cutoff is close plus configured grace. No alert delivery or execution.",
+  "cases": [
+    {
+      "setupId": "MCX|2026-11-26|UP|1795669200000|1795669500000",
+      "event": {
+        "type": "WATCH",
+        "symbol": "MCX",
+        "day": "2026-11-26",
+        "direction": "UP",
+        "setupId": "MCX|2026-11-26|UP|1795669200000|1795669500000",
+        "closeMs": 1795670400000,
+        "firstWatchCloseMs": 1795670400000,
+        "price": 3731.5,
+        "rvol": 1.4308893840298114,
+        "breakoutLevel": 3746.7,
+        "invalidationPivot": 3711,
+        "vwap": 3691.0906928547256,
+        "timeliness": "ON_TIME",
+        "replay": true,
+        "outcomes": {
+          "15": {
+            "favorablePct": 0.6806914109607431,
+            "adversePct": 0,
+            "closePct": 0.5815355755058205
+          },
+          "30": null,
+          "60": null
+        }
+      },
+      "decisionCutoff": "2026-11-26T05:20:01.500Z",
+      "lookaheadForReactionMs": 300000,
+      "reactionWindowComplete": true,
+      "optionStatus": "OPTION WAIT",
+      "missing": null,
+      "availableOfficialFilings": {
+        "items": [],
+        "checked": [
+          {
+            "source": "nse-filings",
+            "present": true,
+            "recordsAvailableByWatch": 17
+          },
+          {
+            "source": "stock-news",
+            "present": true,
+            "recordsAvailableByWatch": 125
+          }
+        ]
+      },
+      "options": [
+        {
+          "symbol": "MCX",
+          "side": "CE",
+          "expiry": "2026-12-29",
+          "strike": 3750,
+          "id": 114275,
+          "selection": "NEAREST_LISTED_ATM",
+          "inLadder": false,
+          "upstoxIdAgrees": true,
+          "optionStatus": "OPTION WAIT",
+          "reasons": [
+            "NO_SAME_DAY_INSTRUMENT_MASTER"
+          ],
+          "atWatch": {
+            "lastTrade": {
+              "r": 1795670400865,
+              "t": 1795670392000,
+              "price": 175.65,
+              "cumulativeVolume": 619425,
+              "oi": 144900,
+              "packetBid": 175.6,
+              "packetAsk": 177
+            },
+            "latestPricePacket": {
+              "r": 1795670400865,
+              "t": 1795670392000,
+              "price": 175.65,
+              "cumulativeVolume": 619425,
+              "oi": 144900,
+              "packetBid": 175.6,
+              "packetAsk": 177
+            },
+            "depth": {
+              "r": 1795670400865,
+              "lastTradeT": 1795670392000,
+              "bid": 175.6,
+              "ask": 177,
+              "bidQty": 450,
+              "askQty": 225
+            },
+            "quoteSource": "DEPTH_ARCHIVE",
+            "quoteReceiptAt": 1795670400865,
+            "bid": 175.6,
+            "ask": 177,
+            "spread": 1.4,
+            "spreadPct": 0.7941009642654597,
+            "priceExchangeAgeMs": 9500,
+            "depthReceiptAgeMs": 635,
+            "cumulativeVolume": 619425,
+            "oi": 144900,
+            "fieldOrigin": "volume and OI as carried by latest received packet; original field update clocks unavailable"
+          },
+          "firstLaterBookObservation": {
+            "kind": "CHANGED_BID_OR_ASK",
+            "r": 1795670401543,
+            "lastTradeT": 1795670402000,
+            "bid": 176.55,
+            "ask": 178.85,
+            "bidQty": 450,
+            "askQty": 225,
+            "source": "DEPTH_ARCHIVE",
+            "receivedAfterMs": 43,
+            "observedAt": "2026-11-26T05:20:01.543Z"
+          },
+          "firstLaterDifferentTrade": {
+            "r": 1795670401543,
+            "t": 1795670402000,
+            "price": 178,
+            "cumulativeVolume": 620775,
+            "oi": 144900,
+            "packetBid": 176.55,
+            "packetAsk": 178.85,
+            "deltaFromWatchTrade": 2.35,
+            "receivedAfterMs": 43,
+            "observedAt": "2026-11-26T05:20:01.543Z"
+          }
+        },
+        {
+          "symbol": "MCX",
+          "side": "CE",
+          "expiry": "2026-12-29",
+          "strike": 3700,
+          "id": 137942,
+          "selection": "NEAREST_LADDER",
+          "inLadder": true,
+          "upstoxIdAgrees": true,
+          "optionStatus": "OPTION WAIT",
+          "reasons": [
+            "NO_SAME_DAY_INSTRUMENT_MASTER"
+          ],
+          "atWatch": {
+            "lastTrade": {
+              "r": 1795670401035,
+              "t": 1795670401000,
+              "price": 201,
+              "cumulativeVolume": 2130075,
+              "oi": 510525,
+              "packetBid": 200,
+              "packetAsk": 201.5
+            },
+            "latestPricePacket": {
+              "r": 1795670401035,
+              "t": 1795670401000,
+              "price": 201,
+              "cumulativeVolume": 2130075,
+              "oi": 510525,
+              "packetBid": 200,
+              "packetAsk": 201.5
+            },
+            "depth": {
+              "r": 1795670400581,
+              "lastTradeT": 1795670401000,
+              "bid": 199.7,
+              "ask": 201.2,
+              "bidQty": 450,
+              "askQty": 450
+            },
+            "quoteSource": "BID_ASK_CARRIED_BY_PRICE_PACKET",
+            "quoteReceiptAt": 1795670401035,
+            "bid": 200,
+            "ask": 201.5,
+            "spread": 1.5,
+            "spreadPct": 0.7471980074719801,
+            "priceExchangeAgeMs": 500,
+            "depthReceiptAgeMs": 919,
+            "cumulativeVolume": 2130075,
+            "oi": 510525,
+            "fieldOrigin": "volume and OI as carried by latest received packet; original field update clocks unavailable"
+          },
+          "firstLaterBookObservation": {
+            "kind": "CHANGED_BID_OR_ASK",
+            "r": 1795670401912,
+            "lastTradeT": 1795670402000,
+            "bid": 201.15,
+            "ask": 203.4,
+            "bidQty": 450,
+            "askQty": 900,
+            "source": "DEPTH_ARCHIVE",
+            "receivedAfterMs": 412,
+            "observedAt": "2026-11-26T05:20:01.912Z"
+          },
+          "firstLaterDifferentTrade": {
+            "r": 1795670401912,
+            "t": 1795670402000,
+            "price": 203,
+            "cumulativeVolume": 2131650,
+            "oi": 510525,
+            "packetBid": 201.15,
+            "packetAsk": 203.4,
+            "deltaFromWatchTrade": 2,
+            "receivedAfterMs": 412,
+            "observedAt": "2026-11-26T05:20:01.912Z"
+          }
+        }
+      ]
+    },
+    {
+      "setupId": "INDHOTEL|2026-11-26|DOWN|1795666800000|1795666500000",
+      "event": {
+        "type": "WATCH",
+        "symbol": "INDHOTEL",
+        "day": "2026-11-26",
+        "direction": "DOWN",
+        "setupId": "INDHOTEL|2026-11-26|DOWN|1795666800000|1795666500000",
+        "closeMs": 1795667700000,
+        "firstWatchCloseMs": 1795667700000,
+        "price": 896,
+        "rvol": 0.4349566675744919,
+        "breakoutLevel": 896,
+        "invalidationPivot": 899.6,
+        "vwap": 899.1343735718873,
+        "timeliness": "ON_TIME",
+        "replay": true,
+        "outcomes": {
+          "15": {
+            "favorablePct": 0.01116071428571841,
+            "adversePct": -0.3292410714285765,
+            "closePct": -0.22321428571427937
+          },
+          "30": {
+            "favorablePct": 0.0725446428571419,
+            "adversePct": -0.3292410714285765,
+            "closePct": 0.06696428571428825
+          },
+          "60": {
+            "favorablePct": 0.37388392857142794,
+            "adversePct": -0.3292410714285765,
+            "closePct": 0.3515625000000022
+          }
+        }
+      },
+      "decisionCutoff": "2026-11-26T04:35:01.500Z",
+      "lookaheadForReactionMs": 300000,
+      "reactionWindowComplete": true,
+      "optionStatus": "OPTION WAIT",
+      "missing": null,
+      "availableOfficialFilings": {
+        "items": [],
+        "checked": [
+          {
+            "source": "nse-filings",
+            "present": true,
+            "recordsAvailableByWatch": 13
+          },
+          {
+            "source": "stock-news",
+            "present": true,
+            "recordsAvailableByWatch": 122
+          }
+        ]
+      },
+      "options": [
+        {
+          "symbol": "INDHOTEL",
+          "side": "PE",
+          "expiry": "2026-12-29",
+          "strike": 900,
+          "id": 127074,
+          "selection": "ATM_AND_NEAREST_LADDER",
+          "inLadder": true,
+          "upstoxIdAgrees": true,
+          "optionStatus": "OPTION WAIT",
+          "reasons": [
+            "NO_SAME_DAY_INSTRUMENT_MASTER",
+            "NO_RECENT_SESSION_TRADE",
+            "NO_RECENT_TWO_SIDED_DEPTH_RECORD"
+          ],
+          "atWatch": {
+            "lastTrade": {
+              "r": 1795667687761,
+              "t": 1795667611000,
+              "price": 25,
+              "cumulativeVolume": 215000,
+              "oi": 515000,
+              "packetBid": 24.8,
+              "packetAsk": 25
+            },
+            "latestPricePacket": {
+              "r": 1795667687761,
+              "t": 1795667611000,
+              "price": 25,
+              "cumulativeVolume": 215000,
+              "oi": 515000,
+              "packetBid": 24.8,
+              "packetAsk": 25
+            },
+            "depth": null,
+            "quoteSource": "BID_ASK_CARRIED_BY_PRICE_PACKET",
+            "quoteReceiptAt": 1795667687761,
+            "bid": 24.8,
+            "ask": 25,
+            "spread": 0.2,
+            "spreadPct": 0.8032128514056197,
+            "priceExchangeAgeMs": 90500,
+            "depthReceiptAgeMs": null,
+            "cumulativeVolume": 215000,
+            "oi": 515000,
+            "fieldOrigin": "volume and OI as carried by latest received packet; original field update clocks unavailable"
+          },
+          "firstLaterBookObservation": {
+            "kind": "CHANGED_BID_OR_ASK",
+            "r": 1795667712830,
+            "lastTradeT": 1795667694000,
+            "bid": 24.95,
+            "ask": 25.2,
+            "source": "PRICE_PACKET",
+            "receivedAfterMs": 11330,
+            "observedAt": "2026-11-26T04:35:12.830Z"
+          },
+          "firstLaterDifferentTrade": {
+            "r": 1795667738041,
+            "t": 1795667719000,
+            "price": 25.2,
+            "cumulativeVolume": 217000,
+            "oi": 514000,
+            "packetBid": 25,
+            "packetAsk": 25.25,
+            "deltaFromWatchTrade": 0.2,
+            "receivedAfterMs": 36541,
+            "observedAt": "2026-11-26T04:35:38.041Z"
+          }
+        }
+      ]
+    }
+  ]
+}

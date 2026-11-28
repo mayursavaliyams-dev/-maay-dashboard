@@ -1,0 +1,37 @@
+{
+ "generated": "2026-11-16T18:11:41.781288",
+ "protocol": "docs/DR-ENTRY-TIMING-PROTOCOL.md",
+ "label": "UNDERLYING-ONLY recent-window arms (no 1m option premiums held; option baseline = 12y daily-close from dr-3study-12y)",
+ "summary": {
+  "n_days": 0,
+  "held_1m_dates": [
+   "2026-10-07",
+   "2026-10-28",
+   "2026-11-12",
+   "2026-11-13"
+  ],
+  "E0_1514": {
+   "n": 0,
+   "mean": null,
+   "win_pct": 0.0
+  },
+  "E1_3m0936": {
+   "n": 0,
+   "mean": null,
+   "win_pct": 0.0
+  },
+  "E2_vwap": {
+   "n": 0,
+   "mean": null,
+   "win_pct": 0.0
+  },
+  "verdict_rule": "an arm beats E0 iff mean > E0 mean + 2pp AND win% >= E0 win% - 3pp AND n >= 10; else NO_TIMING_EDGE",
+  "costed_note": "0.1% round-trip subtracted from the costed columns (estimate, not a fill)",
+  "honesty": "UNDERLYING-only arms; held 1m sessions are a recent small window; option P&L baseline is the 12y daily-close study, not 1m options",
+  "verdicts": {
+   "E1": "INSUFFICIENT_N",
+   "E2": "INSUFFICIENT_N"
+  }
+ },
+ "per_day": {}
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "DABUR",
+ "standalone": false,
+ "url": "https://www.screener.in/company/DABUR/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:34.707Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3563,
+   "netProfit": 499,
+   "opmPct": 18,
+   "eps": 2.85
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3764,
+   "netProfit": 586,
+   "opmPct": 20,
+   "eps": 3.33
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3038,
+   "netProfit": 362,
+   "opmPct": 15,
+   "eps": 2.08
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3559,
+   "netProfit": 554,
+   "opmPct": 21,
+   "eps": 3.16
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3191,
+   "netProfit": 445,
+   "opmPct": 18,
+   "eps": 2.55
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3405,
+   "netProfit": 508,
+   "opmPct": 20,
+   "eps": 2.9
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2830,
+   "netProfit": 313,
+   "opmPct": 15,
+   "eps": 1.81
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3355,
+   "netProfit": 516,
+   "opmPct": 20,
+   "eps": 2.95
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3029,
+   "netProfit": 418,
+   "opmPct": 18,
+   "eps": 2.4
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3349,
+   "netProfit": 494,
+   "opmPct": 20,
+   "eps": 2.82
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2815,
+   "netProfit": 341,
+   "opmPct": 17,
+   "eps": 1.97
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3255,
+   "netProfit": 506,
+   "opmPct": 20,
+   "eps": 2.9
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3204,
+   "netProfit": 507,
+   "opmPct": 21,
+   "eps": 2.91
+  }
+ ]
+}

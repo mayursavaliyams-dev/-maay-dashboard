@@ -1,0 +1,11 @@
+# Daily OI Archive — install (one command, research-only)
+
+What it does: runs tools/daily-oi-archive.js --all every day at 16:10 IST.
+Writes ONLY under data/daily-oi-archive/. 0 Dhan calls, 0 network, 0 bot change.
+Remove anytime:  schtasks /delete /tn "Claude-Daily-OI-Archive" /f
+
+Install (run once in any terminal, normal user):
+  schtasks /create /tn "Claude-Daily-OI-Archive" /tr "powershell -NoProfile -ExecutionPolicy Bypass -File C:UsersAdminDownloadsExpiry-Friday-5xscriptsun-daily-oi-archive.ps1" /sc daily /st 16:10
+
+Verify:
+  schtasks /query /tn "Claude-Daily-OI-Archive"

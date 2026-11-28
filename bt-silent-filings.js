@@ -56,8 +56,8 @@ const H = {
   'Accept': 'application/json, text/plain, */*',
   'Accept-Language': 'en-US,en;q=0.9',
 };
-const PAGE = 'https://www.nseindia.in/companies-listing/corporate-filings-announcements';
-const API = 'https://www.nseindia.in/api/corporate-announcements?index=equities';
+const PAGE = 'https://www.nseindia.com/companies-listing/corporate-filings-announcements';
+const API = 'https://www.nseindia.com/api/corporate-announcements?index=equities';
 const nseDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
 
 /* "11-Sep-2026 18:18:50" in IST -> epoch ms. Never guessed. */

@@ -34,7 +34,6 @@ function createNewsEngine(opts = {}) {
 
   function ingest(raw, { feedSymbol = null, sourceName = null, ownFeed = false } = {}) {
     if (matcher.isNameOnly(raw)) return { item: null, isNew: false, skipped: 'NAME_ONLY' };
-    if (matcher.isJobAd(raw)) return { item: null, isNew: false, skipped: 'JOB_AD' };
     const firstSeenAt = new Date().toISOString();
     const symbols = matcher.match(raw, feedSymbol);
     // A company's OWN official feed rarely names the company in the headline: the feed's symbol is the subject

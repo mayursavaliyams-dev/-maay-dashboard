@@ -1,0 +1,80 @@
+{
+  "version": "stock-weekly-report-v1",
+  "startedAt": "2026-11-14T13:00:04.491Z",
+  "runId": "2026-11-14T13-00-04-491Z-12832",
+  "pid": 12832,
+  "status": "COMPLETE",
+  "days": [
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13"
+  ],
+  "fingerprint": "2ecbd743b4f18f1c5c31431f660ff30f4703bbbfe5a059239f87d598936996c9",
+  "healthChecks": [
+    {
+      "checkedAt": "2026-11-14T13:00:11.750Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794661152566,
+      "bootTime": "2026-11-14T12:59:12.566Z",
+      "uptimeSec": 59
+    },
+    {
+      "checkedAt": "2026-11-14T13:01:17.705Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794661152566,
+      "bootTime": "2026-11-14T12:59:12.566Z",
+      "uptimeSec": 125
+    },
+    {
+      "checkedAt": "2026-11-14T13:02:22.576Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794661152566,
+      "bootTime": "2026-11-14T12:59:12.566Z",
+      "uptimeSec": 190
+    },
+    {
+      "checkedAt": "2026-11-14T13:03:24.012Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794661152566,
+      "bootTime": "2026-11-14T12:59:12.566Z",
+      "uptimeSec": 251
+    },
+    {
+      "checkedAt": "2026-11-14T13:04:28.346Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794661152566,
+      "bootTime": "2026-11-14T12:59:12.566Z",
+      "uptimeSec": 316
+    },
+    {
+      "checkedAt": "2026-11-14T13:05:29.616Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794661152566,
+      "bootTime": "2026-11-14T12:59:12.566Z",
+      "uptimeSec": 377
+    },
+    {
+      "checkedAt": "2026-11-14T13:05:58.635Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794661152566,
+      "bootTime": "2026-11-14T12:59:12.566Z",
+      "uptimeSec": 406
+    }
+  ],
+  "completedSymbols": 218,
+  "totalSymbols": 218,
+  "lastSymbol": "ZYDUSLIFE",
+  "updatedAt": "2026-11-14T13:05:58.483Z",
+  "reportStatus": "PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE",
+  "finishedAt": "2026-11-14T13:05:58.731Z",
+  "report": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\2026-11-14T13-00-04-491Z-12832"
+}

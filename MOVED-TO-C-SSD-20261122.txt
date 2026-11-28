@@ -1,0 +1,1 @@
+﻿2026-11-22 22:45 IST: bot moved to C:\Expiry-Friday-5x (NVMe SSD). This F: copy is a kept backup - do NOT start the bot from here.

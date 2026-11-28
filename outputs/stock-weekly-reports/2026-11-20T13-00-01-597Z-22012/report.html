@@ -1,0 +1,2805 @@
+<!doctype html><html lang="gu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Backtest Report</title><style>*{box-sizing:border-box}body,main,pre{overflow-wrap:anywhere}main{min-width:0}body{font:16px system-ui,sans-serif;background:#f5f7fb;color:#18263b;margin:0;padding:24px}main{max-width:1200px;margin:auto}section{background:white;border:1px solid #ccd5e1;border-radius:12px;padding:20px;margin:16px 0}h1{font-size:26px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid #dde3ec;white-space:nowrap}.scroll{overflow:auto}a,button{display:inline-block;padding:9px;margin:5px;border:1px solid #7191bb;border-radius:7px;color:#174477;background:white}pre{white-space:pre-wrap;font:inherit;line-height:1.9}.muted{color:#52627a}@media print{button,nav{display:none}body{padding:0;background:white}section{break-inside:avoid}}@media(max-width:600px){body{padding:10px}section{padding:12px}}</style><main><nav><a href="/home.html">Home</a><a href="/stock-paper.html">Stock Paper</a><a href="/stock-weekly-report.md" download>Download Markdown</a><button onclick="window.print()">Print / PDF</button><button onclick="location.reload()">Refresh</button></nav><section><b>છેલ્લો automatic/manual પ્રયાસ:</b> <span id="run-status">ચકાસાઈ રહ્યું છે…</span><p class="muted">CACHED એટલે સમાન dataનું અગાઉનું પરિણામ. ઉપરનો સમય મૂળ reportનો છે.</p></section><script type="module">const el=document.getElementById("run-status");fetch("/stock-weekly-report-status.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(s=>{el.textContent=[s.status,s.updatedAt||s.finishedAt||s.startedAt,s.error||"",s.completedSymbols===undefined?"":s.completedSymbols+"/"+s.totalSymbols+" stocks"].filter(Boolean).join(" · ")}).catch(()=>{el.textContent="હાલની સ્થિતિ મળી નથી; ઉપર reportનો સમય જુઓ."});</script><h1>રોજનો Stock Backtest Report</h1><p class="muted">માપેલો સમય: <b>09:15–15:15 IST</b> (1m candles 09:15–15:14). 15:15 પછીનો sampled tail વાપર્યો નથી. સંપૂર્ણ coverage આ સમયગાળા પૂરતું છે.</p><p>2026-11-16 → 2026-11-20 | PARTIAL | 20/11/2026, 18:31:16 IST</p><section><strong>EMA9/21 + SuperTrend10/2 · 3-minute</strong><p>હાલના નિયમોથી જૂના stock dataનો અભ્યાસ. રોજ18:30 IST · છેલ્લાં પાંચ પૂર્ણ regular sessions.</p><div class="scroll"><table><thead><tr><th>દિવસ</th><th>સંપૂર્ણ Stocks</th><th>1m candles</th><th>Missing minutes</th><th>ST matches</th><th>One-side</th></tr></thead><tbody><tr><td>2026-11-16</td><td>218/218</td><td>78480</td><td>0</td><td>2251</td><td>497</td></tr><tr><td>2026-11-17</td><td>218/218</td><td>78480</td><td>0</td><td>2475</td><td>501</td></tr><tr><td>2026-11-18</td><td>218/218</td><td>78480</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2026-11-19</td><td>218/218</td><td>78480</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2026-11-20</td><td>0/218</td><td>0</td><td>78480</td><td>0</td><td>0</td></tr></tbody></table></div></section><section><h2>Signal પછી શું થયું?</h2><div class="scroll"><table><thead><tr><th>અભ્યાસ</th><th>સમય</th><th>માપેલા / કુલ</th><th>સરેરાશ stock ફેરફાર</th></tr></thead><tbody><tr><td>SUPERTREND_EMA</td><td>9m</td><td>4581/4726</td><td>+0.008%</td></tr><tr><td>SUPERTREND_EMA</td><td>18m</td><td>4441/4726</td><td>+0.018%</td></tr><tr><td>ONE_SIDE_TRANSITION</td><td>9m</td><td>968/998</td><td>+0.030%</td></tr><tr><td>ONE_SIDE_TRANSITION</td><td>18m</td><td>935/998</td><td>+0.046%</td></tr></tbody></table></div><p><b>આ CALL/PUTનો નફો કે win rate નથી.</b> Option P&amp;L: ડેટા મળ્યો નથી. Overlapping observations સ્વતંત્ર trades નથી.</p></section><section><h2>જો આવું થાય તો…</h2><pre>1m candles → finalized 3m → EMA + SuperTrend match
+↑ UP → CALL અભ્યાસ → +9/+18m stock ફેરફાર
+↓ DOWN → PUT અભ્યાસ → નીચેનો ફેરફાર હકારાત્મક
+? gaps / અજાણી eligibility / ban → WAIT
+Exact option bid–ask અજાણ્યા → Option P&amp;L અજ્ઞાત</pre></section><section><h2>છેલ્લાં20 ઐતિહાસિક matches</h2><div class="scroll"><table><thead><tr><th>Stock</th><th>IST સમય</th><th>અભ્યાસ</th><th>પુરાવા score /10</th></tr></thead><tbody><tr><td>DATAPATTNS</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>DELHIVERY</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>ETERNAL</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>HAL</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>IDFCFIRSTB</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>IRFC</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>JINDALSTEL</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>JSWSTEEL</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>LICHSGFIN</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>LICI</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>LT</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>MPHASIS</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>MUTHOOTFIN</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>NAM-INDIA</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>PAYTM</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>PIIND</td><td>17/11/2026, 15:12:05 IST</td><td>PUT</td><td>10</td></tr><tr><td>SAIL</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>SBIN</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>TECHM</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr><tr><td>YESBANK</td><td>17/11/2026, 15:12:05 IST</td><td>CALL</td><td>10</td></tr></tbody></table></div><p>Score = નિયમોનો પુરાવો; સંભાવના નથી. આ જૂના signals છે.</p></section><section><h2>ડેટાની મર્યાદા અને આગળનું પગલું</h2><p>જૂના REST candles પાછળથી સુધરેલા હોઈ શકે. Eligibility મળ્યા પહેલાં WAIT. મૂળ live availability, alert delivery, option fills તથા સંપૂર્ણ risk simulation ચકાસેલ નથી.</p><p>રોજ18:30 IST આ report આપમેળે બનશે. PC ચાલુ અને user logged in હોવા જોઈએ. સમાન data હોય તો છેલ્લું પરિણામ ફરી વપરાય છે.</p><p>આગળનું પગલું: exact contract અને executable bid–ask મળ્યા પછી option P&amp;Lનું અલગ પરીક્ષણ.</p><details><summary>સ્રોત / diagnostics</summary><pre>{
+  &quot;excluded&quot;: [],
+  &quot;diagnostics&quot;: {
+    &quot;status&quot;: &quot;PARTIAL&quot;,
+    &quot;membership&quot;: [
+      {
+        &quot;day&quot;: &quot;2026-11-16&quot;,
+        &quot;path&quot;: &quot;data/fo-eligibility/2026-11-16.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;errors&quot;: [],
+        &quot;symbols&quot;: 218,
+        &quot;fetchedAt&quot;: &quot;2026-11-16T02:40:37.562Z&quot;
+      },
+      {
+        &quot;day&quot;: &quot;2026-11-17&quot;,
+        &quot;path&quot;: &quot;data/fo-eligibility/2026-11-17.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;errors&quot;: [],
+        &quot;symbols&quot;: 218,
+        &quot;fetchedAt&quot;: &quot;2026-11-17T02:42:30.509Z&quot;
+      },
+      {
+        &quot;day&quot;: &quot;2026-11-18&quot;,
+        &quot;path&quot;: &quot;data/fo-eligibility/2026-11-18.json&quot;,
+        &quot;status&quot;: &quot;MISSING&quot;,
+        &quot;errors&quot;: [
+          &quot;ENOENT&quot;
+        ],
+        &quot;symbols&quot;: null,
+        &quot;fetchedAt&quot;: null
+      },
+      {
+        &quot;day&quot;: &quot;2026-11-19&quot;,
+        &quot;path&quot;: &quot;data/fo-eligibility/2026-11-19.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;errors&quot;: [],
+        &quot;symbols&quot;: 218,
+        &quot;fetchedAt&quot;: &quot;2026-11-19T10:50:31.521Z&quot;
+      },
+      {
+        &quot;day&quot;: &quot;2026-11-20&quot;,
+        &quot;path&quot;: &quot;data/fo-eligibility/2026-11-20.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;errors&quot;: [],
+        &quot;symbols&quot;: 218,
+        &quot;fetchedAt&quot;: &quot;2026-11-20T10:13:59.021Z&quot;
+      }
+    ],
+    &quot;caches&quot;: [
+      {
+        &quot;symbol&quot;: &quot;360ONE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/360ONE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ABB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ABB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ABCAPITAL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ABCAPITAL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ADANIENSOL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIENSOL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ADANIENT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIENT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ADANIGREEN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIGREEN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ADANIPORTS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIPORTS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ADANIPOWER&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIPOWER.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ALKEM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ALKEM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;AMBER&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/AMBER.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;AMBUJACEM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/AMBUJACEM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ANANDRATHI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ANANDRATHI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ANGELONE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ANGELONE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;APLAPOLLO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/APLAPOLLO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;APOLLOHOSP&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/APOLLOHOSP.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ASHOKLEY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ASHOKLEY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ASIANPAINT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ASIANPAINT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ASTRAL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ASTRAL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ATHERENERG&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ATHERENERG.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;AUBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/AUBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;AUROPHARMA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/AUROPHARMA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;AXISBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/AXISBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BAJAJ-AUTO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BAJAJ-AUTO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BAJAJFINSV&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BAJAJFINSV.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BAJFINANCE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BAJFINANCE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BANDHANBNK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BANDHANBNK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BANKBARODA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BANKBARODA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BANKINDIA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BANKINDIA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BDL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BDL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BHARATFORG&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BHARATFORG.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BHARTIARTL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BHARTIARTL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BHEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BHEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BIOCON&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BIOCON.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BLUESTARCO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BLUESTARCO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BOSCHLTD&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BOSCHLTD.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BPCL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BPCL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BRITANNIA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BRITANNIA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;BSE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/BSE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CAMS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CAMS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CANBK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CANBK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CDSL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CDSL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CGPOWER&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CGPOWER.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CHOLAFIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CHOLAFIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CIPLA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CIPLA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;COALINDIA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/COALINDIA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;COCHINSHIP&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/COCHINSHIP.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;COFORGE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/COFORGE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;COLPAL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/COLPAL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CONCOR&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CONCOR.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;COROMANDEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/COROMANDEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CROMPTON&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CROMPTON.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CUB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CUB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;CUMMINSIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/CUMMINSIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DABUR&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DABUR.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DATAPATTNS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DATAPATTNS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DELHIVERY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DELHIVERY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DIVISLAB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DIVISLAB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DIXON&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DIXON.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DLF&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DLF.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DMART&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DMART.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;DRREDDY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/DRREDDY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;EICHERMOT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/EICHERMOT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ENRIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ENRIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ETERNAL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ETERNAL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;FEDERALBNK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/FEDERALBNK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;FORCEMOT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/FORCEMOT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;FORTIS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/FORTIS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GAIL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GAIL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GLENMARK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GLENMARK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GMRAIRPORT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GMRAIRPORT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GODFRYPHLP&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GODFRYPHLP.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GODREJCP&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GODREJCP.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GODREJPROP&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GODREJPROP.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GRASIM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GRASIM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;GVT&amp;D&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/GVT_D.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HAL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HAL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HAVELLS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HAVELLS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HCLTECH&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HCLTECH.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HDFCAMC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HDFCAMC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HDFCBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HDFCBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HDFCLIFE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HDFCLIFE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HEROMOTOCO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HEROMOTOCO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HINDALCO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HINDALCO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HINDPETRO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HINDPETRO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HINDUNILVR&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HINDUNILVR.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HINDZINC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HINDZINC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;HYUNDAI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/HYUNDAI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ICICIBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ICICIBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ICICIGI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ICICIGI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ICICILIFE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ICICILIFE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;IDEA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/IDEA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;IDFCFIRSTB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/IDFCFIRSTB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;IEX&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/IEX.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;INDHOTEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/INDHOTEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;INDIANB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/INDIANB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;INDIGO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/INDIGO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;INDUSINDBK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/INDUSINDBK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;INDUSTOWER&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/INDUSTOWER.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;INFY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/INFY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;INOXWIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/INOXWIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;IOC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/IOC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;IREDA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/IREDA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;IRFC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/IRFC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ITC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ITC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;JINDALSTEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/JINDALSTEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;JIOFIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/JIOFIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;JSWENERGY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/JSWENERGY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;JSWSTEEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/JSWSTEEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;JUBLFOOD&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/JUBLFOOD.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;KALYANKJIL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/KALYANKJIL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;KARURVYSYA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/KARURVYSYA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;KAYNES&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/KAYNES.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;KEI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/KEI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;KFINTECH&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/KFINTECH.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;KOTAKBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/KOTAKBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;KPITTECH&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/KPITTECH.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LAURUSLABS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LAURUSLABS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LICHSGFIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LICHSGFIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LICI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LICI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LODHA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LODHA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LTF&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LTF.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LTM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LTM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;LUPIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/LUPIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;M&amp;M&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/M_M.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MAHABANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MAHABANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MANAPPURAM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MANAPPURAM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MANKIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MANKIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MARICO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MARICO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MARUTI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MARUTI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MAXHEALTH&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MAXHEALTH.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MAZDOCK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MAZDOCK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MCX&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MCX.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MFSL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MFSL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MOTHERSON&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MOTHERSON.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MOTILALOFS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MOTILALOFS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MPHASIS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MPHASIS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;MUTHOOTFIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/MUTHOOTFIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NAM-INDIA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NAM-INDIA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NATIONALUM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NATIONALUM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NAUKRI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NAUKRI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NAVINFLUOR&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NAVINFLUOR.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NBCC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NBCC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NESTLEIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NESTLEIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NHPC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NHPC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NMDC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NMDC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NTPC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NTPC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;NYKAA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/NYKAA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;OBEROIRLTY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/OBEROIRLTY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;OFSS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/OFSS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;OIL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/OIL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ONGC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ONGC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PAGEIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PAGEIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PATANJALI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PATANJALI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PAYTM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PAYTM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PERSISTENT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PERSISTENT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PETRONET&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PETRONET.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PFC&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PFC.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PGEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PGEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PHOENIXLTD&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PHOENIXLTD.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PIDILITIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PIDILITIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PIIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PIIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PNB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PNB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PNBHOUSING&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PNBHOUSING.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;POLICYBZR&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/POLICYBZR.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;POLYCAB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/POLYCAB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;POWERGRID&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/POWERGRID.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;POWERINDIA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/POWERINDIA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PREMIERENE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PREMIERENE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;PRESTIGE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/PRESTIGE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;RADICO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/RADICO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;RBLBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/RBLBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;RECLTD&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/RECLTD.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;RELIANCE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/RELIANCE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;RVNL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/RVNL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SAGILITY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SAGILITY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SAIL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SAIL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SBICARD&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SBICARD.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SBILIFE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SBILIFE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SBIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SBIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SHREECEM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SHREECEM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SHRIRAMFIN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SHRIRAMFIN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SIEMENS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SIEMENS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SOLARINDS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SOLARINDS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SONACOMS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SONACOMS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SRF&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SRF.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SUNPHARMA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SUNPHARMA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SUPREMEIND&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SUPREMEIND.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SUZLON&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SUZLON.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SWIGGY&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SWIGGY.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;SYRMA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/SYRMA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TATACONSUM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TATACONSUM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TATAELXSI&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TATAELXSI.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TATAPOWER&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TATAPOWER.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TATASTEEL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TATASTEEL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TCS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TCS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TECHM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TECHM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TIINDIA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TIINDIA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TITAN&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TITAN.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TMPV&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TMPV.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TORNTPHARM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TORNTPHARM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TRENT&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TRENT.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;TVSMOTOR&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/TVSMOTOR.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;UJJIVANSFB&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/UJJIVANSFB.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ULTRACEMCO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ULTRACEMCO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;UNIONBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/UNIONBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;UNITDSPR&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/UNITDSPR.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;UNOMINDA&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/UNOMINDA.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;UPL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/UPL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;VBL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/VBL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;VEDL&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/VEDL.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;VMM&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/VMM.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;VOLTAS&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/VOLTAS.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;WAAREEENER&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/WAAREEENER.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;WIPRO&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/WIPRO.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;YESBANK&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/YESBANK.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      },
+      {
+        &quot;symbol&quot;: &quot;ZYDUSLIFE&quot;,
+        &quot;path&quot;: &quot;data/ema-scanner/warm/ZYDUSLIFE.1m.json&quot;,
+        &quot;status&quot;: &quot;VALID&quot;,
+        &quot;rows&quot;: 3655,
+        &quot;errors&quot;: []
+      }
+    ],
+    &quot;warnings&quot;: [
+      &quot;Historical caches do not prove live availability; coverage and signal validation belong to replay.&quot;,
+      &quot;OFFICIAL_1M names the held Dhan REST cache provenance, not independent exchange verification.&quot;
+    ]
+  },
+  &quot;waitReasons&quot;: {
+    &quot;Seven completed session candles are required&quot;: 2616,
+    &quot;Movement efficiency is below 0.65&quot;: 38559,
+    &quot;Fewer than five of six closes move in the direction&quot;: 41338,
+    &quot;Fewer than four of six candles have directional highs and lows&quot;: 38765,
+    &quot;Last three closes are not on the directional side of VWAP&quot;: 20718,
+    &quot;Six-step net movement is smaller than 0.5 ATR&quot;: 14323,
+    &quot;Pullback exceeds 35% of the seven-candle range&quot;: 16356,
+    &quot;NO_CHASE: price is more than 2 ATR from EMA9&quot;: 1059,
+    &quot;EMA9/21 alignment and slopes do not confirm the direction&quot;: 18849,
+    &quot;No net directional movement&quot;: 825,
+    &quot;Current-day F&amp;O eligibility is not verified&quot;: 25942,
+    &quot;F&amp;O eligibility timestamp is stale or invalid&quot;: 51884,
+    &quot;NO_CHASE: price has moved more than 4% from the session open&quot;: 1392
+  },
+  &quot;health&quot;: [
+    {
+      &quot;checkedAt&quot;: &quot;2026-11-20T13:00:07.225Z&quot;,
+      &quot;ok&quot;: true,
+      &quot;httpStatus&quot;: 200,
+      &quot;bootId&quot;: 1795165899589,
+      &quot;bootTime&quot;: &quot;2026-11-20T09:11:39.589Z&quot;,
+      &quot;uptimeSec&quot;: 13708
+    },
+    {
+      &quot;checkedAt&quot;: &quot;2026-11-20T13:01:10.655Z&quot;,
+      &quot;ok&quot;: true,
+      &quot;httpStatus&quot;: 200,
+      &quot;bootId&quot;: 1795165899589,
+      &quot;bootTime&quot;: &quot;2026-11-20T09:11:39.589Z&quot;,
+      &quot;uptimeSec&quot;: 13771
+    },
+    {
+      &quot;checkedAt&quot;: &quot;2026-11-20T13:01:16.361Z&quot;,
+      &quot;ok&quot;: true,
+      &quot;httpStatus&quot;: 200,
+      &quot;bootId&quot;: 1795165899589,
+      &quot;bootTime&quot;: &quot;2026-11-20T09:11:39.589Z&quot;,
+      &quot;uptimeSec&quot;: 13777
+    }
+  ],
+  &quot;fingerprint&quot;: &quot;60fcbd5a095b96ea84fad870eebf7bd6eccb80394ca420038b2dd6b9eb089d24&quot;,
+  &quot;manifest&quot;: [
+    {
+      &quot;path&quot;: &quot;stock-paper-movement.js&quot;,
+      &quot;sha256&quot;: &quot;a93c9caa9a48f4c8566f68dd00ed75904fdd34c536d07ff060bb656c54e6f26b&quot;,
+      &quot;bytes&quot;: 25892
+    },
+    {
+      &quot;path&quot;: &quot;ema-scanner/candles.js&quot;,
+      &quot;sha256&quot;: &quot;fa65bd2b055a3828fe320dfc10d39a7c903bccad1b73b3c3f6a982aa24bfdd1c&quot;,
+      &quot;bytes&quot;: 39716
+    },
+    {
+      &quot;path&quot;: &quot;ema-scanner/session.js&quot;,
+      &quot;sha256&quot;: &quot;1346e1bcfe612303196a1d60a13f9b37f1d9febe5e460909d41d6e05f4714a76&quot;,
+      &quot;bytes&quot;: 5294
+    },
+    {
+      &quot;path&quot;: &quot;ema-scanner/indicators.js&quot;,
+      &quot;sha256&quot;: &quot;55e11d1006e7c0fba5cecaccbe3345aa7f4dbd3dfe7ea077d84c91199f0daf34&quot;,
+      &quot;bytes&quot;: 11804
+    },
+    {
+      &quot;path&quot;: &quot;ema-scanner/config.js&quot;,
+      &quot;sha256&quot;: &quot;3ad8c55c2d128b63ae49248fc3649075b92312ea85d13f1bf00b1462361efed6&quot;,
+      &quot;bytes&quot;: 20206
+    },
+    {
+      &quot;path&quot;: &quot;market-calendar.js&quot;,
+      &quot;sha256&quot;: &quot;e888c82362a8f82a05548c6a696ddc3b1403a188a02690867056ae8578fd5cf3&quot;,
+      &quot;bytes&quot;: 12033
+    },
+    {
+      &quot;path&quot;: &quot;option-config.js&quot;,
+      &quot;sha256&quot;: &quot;b53bb0fef447763c2ccf29823f78f5c4d258af90fc6a50a6b2d35cf83ba50eba&quot;,
+      &quot;bytes&quot;: 53892
+    },
+    {
+      &quot;path&quot;: &quot;data-paths.js&quot;,
+      &quot;sha256&quot;: &quot;d0edb36a7727e26b5778901fb5be31f89834c0128336e3f6d61f8909db0fcf0f&quot;,
+      &quot;bytes&quot;: 4148
+    },
+    {
+      &quot;path&quot;: &quot;safe-write.js&quot;,
+      &quot;sha256&quot;: &quot;a85ad3244c2622778611af313dad7c9c8d9d3ea3c39e5590f518a6a3dcf2f3ff&quot;,
+      &quot;bytes&quot;: 13989
+    },
+    {
+      &quot;path&quot;: &quot;config/ema-scanner.json&quot;,
+      &quot;sha256&quot;: &quot;dbd61be080acbc8292567cff15ccccb30714cca603fe1a37f2f53770ed95b377&quot;,
+      &quot;bytes&quot;: 16477
+    },
+    {
+      &quot;path&quot;: &quot;config/option-system.json&quot;,
+      &quot;sha256&quot;: &quot;f3239a6c0db496262c5f685c65fd638620aa3a1363240e40c1b017263c19c70d&quot;,
+      &quot;bytes&quot;: 5152
+    },
+    {
+      &quot;path&quot;: &quot;config/market-holidays.json&quot;,
+      &quot;sha256&quot;: &quot;117188898bcfe52c96333153f0b69c94bad37969b2200be3007a52f7ccf1bb00&quot;,
+      &quot;bytes&quot;: 6477
+    },
+    {
+      &quot;path&quot;: &quot;data/fo-eligibility/2026-11-16.json&quot;,
+      &quot;sha256&quot;: &quot;0a21b8efaf3c6340e4c594e938908981dadd686816ae279e9ede9123a33d24f8&quot;,
+      &quot;bytes&quot;: 15944
+    },
+    {
+      &quot;path&quot;: &quot;data/fo-eligibility/2026-11-17.json&quot;,
+      &quot;sha256&quot;: &quot;144c81238c2d5e11ee0277caa06b32f9a40dc76d5cd2d47e79c3f476cebf67dc&quot;,
+      &quot;bytes&quot;: 15944
+    },
+    {
+      &quot;path&quot;: &quot;data/fo-eligibility/2026-11-18.json&quot;,
+      &quot;sha256&quot;: null,
+      &quot;bytes&quot;: null
+    },
+    {
+      &quot;path&quot;: &quot;data/fo-eligibility/2026-11-19.json&quot;,
+      &quot;sha256&quot;: &quot;72b1a10384b073f959cbae7ebd48b3d4a0d5319a38b0c108637efd720fdc4ac3&quot;,
+      &quot;bytes&quot;: 15980
+    },
+    {
+      &quot;path&quot;: &quot;data/fo-eligibility/2026-11-20.json&quot;,
+      &quot;sha256&quot;: &quot;ab04fb9f0874e270c377314ded101e78f935a8aa4c03dea50b090d73046d1c79&quot;,
+      &quot;bytes&quot;: 15960
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/360ONE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;60c9889d7b26ea095a3276af9d2f58025678dd91c79d36a4882920f9343c840d&quot;,
+      &quot;bytes&quot;: 179799
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ABB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;50638d023c91eb16eecc4d72097ca22344d90970dfd32f451fdd10313b0b67d5&quot;,
+      &quot;bytes&quot;: 158788
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ABCAPITAL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;c28b652dfe8478d722fdb199b396021b806f4c24603c0a29f226181e415068ed&quot;,
+      &quot;bytes&quot;: 168528
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIENSOL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;7c212acceb00184e1f5c9657018bc520f83ebf63bb1a49c3c9a9f5ae03d45591&quot;,
+      &quot;bytes&quot;: 173356
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIENT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;687dc404ce1fb68bdae118f752b989dd26df4616a92099f92ed76837aa29a36b&quot;,
+      &quot;bytes&quot;: 171267
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIGREEN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;cc0071c4d9f5c9b8c4fe54f3081aa2da00006f931c54c18949e021841d7d4804&quot;,
+      &quot;bytes&quot;: 174435
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIPORTS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;85e0dbb6d1b604d094b6ac05ff6c7d4a3acad14847581bdc653309bf66eb03b9&quot;,
+      &quot;bytes&quot;: 173614
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ADANIPOWER.1m.json&quot;,
+      &quot;sha256&quot;: &quot;97fcc3152fd80e331d2b7fa256f13fb2d0ef61ac6d82eba50d0d52d324a69516&quot;,
+      &quot;bytes&quot;: 178175
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ALKEM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;a30d0fa20124305b92d066ee4152d897db8fc1e7866eca8b5527e9cb775dd0aa&quot;,
+      &quot;bytes&quot;: 158009
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/AMBER.1m.json&quot;,
+      &quot;sha256&quot;: &quot;81b2e676f8190f3d81a4e359e19ff8bd45de13d1723c9d6ef3fc678abfcd4ba7&quot;,
+      &quot;bytes&quot;: 158319
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/AMBUJACEM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;9fa31557890f1b9e759c7549a6d6f35b85ca98379e9f5ec7354a4baa4dc195b0&quot;,
+      &quot;bytes&quot;: 168284
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ANANDRATHI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;aac0d1d0efff765b5f23b073be54e6b71b73bb62d2c70457cc206f80247ca273&quot;,
+      &quot;bytes&quot;: 167767
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ANGELONE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;9f5fec90cf3c9e69d5ee458e0b0c202bd3191226253f3dbc16efd1eade789e31&quot;,
+      &quot;bytes&quot;: 170924
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/APLAPOLLO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;fdea3b5635307064de7319bf15059628248936f46e4c4a3e3442784a8bb1223c&quot;,
+      &quot;bytes&quot;: 171955
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/APOLLOHOSP.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e8699347bdf327ae9223762cb6b833ab1173258c29938c1b77434a4aba2348a9&quot;,
+      &quot;bytes&quot;: 159761
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ASHOKLEY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;7b11a94a987aea2d6d57111907ed267de9f0b99d82b5d14c45b94abb89181950&quot;,
+      &quot;bytes&quot;: 179983
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ASIANPAINT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;c18547945ea0f35399b519f69b220ba2b186385c605dbc20b71b73e86b0b2c35&quot;,
+      &quot;bytes&quot;: 172504
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ASTRAL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;201790f68d32bacf39a43fa7287c494b841b6551003934b761704d0111be26a9&quot;,
+      &quot;bytes&quot;: 171296
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ATHERENERG.1m.json&quot;,
+      &quot;sha256&quot;: &quot;38003504793778cfa50468202d98382d1ba128d59d3eab9a8b13462133433724&quot;,
+      &quot;bytes&quot;: 172480
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/AUBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;de3bc2322fe73feaadeac03c872b5305f34b5f6937814937ecc17821efbad34b&quot;,
+      &quot;bytes&quot;: 168062
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/AUROPHARMA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ee268e67bad6770ccb0164846219d790e8c2c70a23ef7f13c59d971ccc153907&quot;,
+      &quot;bytes&quot;: 173425
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/AXISBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;727ba9b04c5e5e7d01a2cf33ee30bd1978b8ee24b409fceb75e5cff374ba2be0&quot;,
+      &quot;bytes&quot;: 177049
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BAJAJ-AUTO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;dfed17d36776499c89c83081840ac7ef7c5f5afeaa59629ee9062688a0466174&quot;,
+      &quot;bytes&quot;: 161874
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BAJAJFINSV.1m.json&quot;,
+      &quot;sha256&quot;: &quot;03e92564a817fd0efdb37b9402e610dd63e0d814cdf865e3f69d3af51aef90f0&quot;,
+      &quot;bytes&quot;: 171938
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BAJFINANCE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4e27770a68cdada124418bbe282c198379e23e01eca4360e02f469deba76c283&quot;,
+      &quot;bytes&quot;: 184778
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BANDHANBNK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1c3bbbe6b99fc04fbda3eeba6b76aad7ef78368c6d68a6a703de81a21acb086b&quot;,
+      &quot;bytes&quot;: 178116
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BANKBARODA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;93fd31c161762ebb93d92ccc0278df4ecbf48540bba38d68c5a228f71036b95b&quot;,
+      &quot;bytes&quot;: 178790
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BANKINDIA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;57372965feb4f1391363613434f369f067f3f6c1fa24e69512faf9cb81a76f97&quot;,
+      &quot;bytes&quot;: 178862
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BDL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;9a520bb94590249c4a8b3a8c0e39cef2471ef2508f42bfbaf3358942824b05e5&quot;,
+      &quot;bytes&quot;: 179841
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;af0066db671a819ec3b657342dce20247c4275862ad73d57d96e7ab5a836abfb&quot;,
+      &quot;bytes&quot;: 171563
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BHARATFORG.1m.json&quot;,
+      &quot;sha256&quot;: &quot;11b0056229e25e475e66d3b5979ba7886931bd4f3fedb30609c8cfe78be5e4e6&quot;,
+      &quot;bytes&quot;: 173445
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BHARTIARTL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;f8e862f68d62af7c4998b86b8b487e41849aa2cbf3633d88131f762cfb612edf&quot;,
+      &quot;bytes&quot;: 176505
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BHEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e0b57cdc468ba75cca22207891a249fdad9feca2f6db4d3cb101a75f96885b19&quot;,
+      &quot;bytes&quot;: 170670
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BIOCON.1m.json&quot;,
+      &quot;sha256&quot;: &quot;f6fb49141f53eef89bc0f9459f1812e4538ba455b8b8341e13fd2ced0d671e3d&quot;,
+      &quot;bytes&quot;: 168799
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BLUESTARCO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;078e46b5797c2d1019213a7764a7c45c1a33826f22c544aa5b75451ce98353a4&quot;,
+      &quot;bytes&quot;: 170720
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BOSCHLTD.1m.json&quot;,
+      &quot;sha256&quot;: &quot;145e2a74ba8e28af31c0a1eb1550b79a3683eecd0dc3da08e8090f60cd8ba2a0&quot;,
+      &quot;bytes&quot;: 157801
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BPCL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;8787c72956d07e1e0ff08ee2480de7de2b456bab22dccbbba44606b5004994c9&quot;,
+      &quot;bytes&quot;: 170593
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BRITANNIA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4495f35748df03132af9611851637d4c67f04eca3364abdfc6a0f949bcf22fbb&quot;,
+      &quot;bytes&quot;: 167478
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/BSE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;29c1a5163ad94f5f7e53b2ff6b69acc25727611307f63befe850e95518185e4b&quot;,
+      &quot;bytes&quot;: 170164
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CAMS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;0f64df559ca858137e2b3fca5a937e5e1fee663ed224a9ac51caa2c985b1cf04&quot;,
+      &quot;bytes&quot;: 168040
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CANBK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e955209c55fef216961475bd3bb0135c5c52e251df5d87de3277efde16f753a8&quot;,
+      &quot;bytes&quot;: 180496
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CDSL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;27e080df7cf005d278ccee1ca3ac0fa2c3569ba4303b8986589ac70d1b5eabd0&quot;,
+      &quot;bytes&quot;: 172813
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CGPOWER.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b02684c00fed5469cc5117d2ecfe2b472463571fb3f4d73e78a222c16d82eef6&quot;,
+      &quot;bytes&quot;: 168062
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CHOLAFIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e11fc35c8728b7f52429b633f00e4d3042b06dd31251e5f6f8902cf10ad27ff0&quot;,
+      &quot;bytes&quot;: 174132
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CIPLA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;29a8572b52d44dab818a513114ea4b09e2b0a058e5ce89045a1dfe0fc928f0d3&quot;,
+      &quot;bytes&quot;: 173248
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/COALINDIA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b97c2548c85395df7b1c736e56b76598d3444dfe35a8f58b1e5f9a4daf29bd12&quot;,
+      &quot;bytes&quot;: 170410
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/COCHINSHIP.1m.json&quot;,
+      &quot;sha256&quot;: &quot;fdeb19c055ac0371f39934dbcd9c20b296be11b66270f512d9598a0efa18b981&quot;,
+      &quot;bytes&quot;: 172801
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/COFORGE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b06cfb9a07afac5992a1c6a445667d9d555784cbad4dd501a42191037035d80c&quot;,
+      &quot;bytes&quot;: 173796
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/COLPAL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b781705270a9855f00586160b704f1e289baeed4af4fea7f923803ccdb49408d&quot;,
+      &quot;bytes&quot;: 170407
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CONCOR.1m.json&quot;,
+      &quot;sha256&quot;: &quot;0274c558b9a9ed83e747e148e7c65c062645dc351f8c74fd19ff153dc4175ea4&quot;,
+      &quot;bytes&quot;: 166467
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/COROMANDEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;aade6c811323fb1ab588319aad73fbbfe3e9085cdd537b7b633463ee67e21c7f&quot;,
+      &quot;bytes&quot;: 169041
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CROMPTON.1m.json&quot;,
+      &quot;sha256&quot;: &quot;fd12ff96e21bf3d2d172ebdfbe57f912a1640c3ed5f6c4b925ba7bb6778ed63b&quot;,
+      &quot;bytes&quot;: 176034
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CUB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;51edd9fe47fb52659751191ae1d79062bf390fbb525ee6e4053d0be3300c301a&quot;,
+      &quot;bytes&quot;: 175603
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/CUMMINSIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e7b429f906818ecdbc558fa2c65d4be523493d19fa58746c44cb6b9f70d4a8a6&quot;,
+      &quot;bytes&quot;: 171017
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DABUR.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e7fe291456d2c0a0906b980a186afa92fbfd4804f67b33d49db0e5255dc490b8&quot;,
+      &quot;bytes&quot;: 168643
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DATAPATTNS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;750c27c6c4085384a5876c8ad6a09cfb8574d42e43c8345f8f70cb1f3cbf3a1b&quot;,
+      &quot;bytes&quot;: 167875
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DELHIVERY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;48f56fdf578f551b63d5ec1a02db43b5216c6f9ff8b9d3f3d2f0df6f3dec7dbd&quot;,
+      &quot;bytes&quot;: 169286
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DIVISLAB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6e89909850c12ce18cc3f440d01a536ee876852f6380a13eed46ef0024dd4aad&quot;,
+      &quot;bytes&quot;: 175382
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DIXON.1m.json&quot;,
+      &quot;sha256&quot;: &quot;5c7f9a6ec657859bbca6d8d88e32d0376ff27029af70f3076939f11f4ec9eea5&quot;,
+      &quot;bytes&quot;: 161564
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DLF.1m.json&quot;,
+      &quot;sha256&quot;: &quot;aed859c7a48c5a68a5d0a6241686ffa4c800aadb81e54a04aaa7380eaa5830a9&quot;,
+      &quot;bytes&quot;: 168590
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DMART.1m.json&quot;,
+      &quot;sha256&quot;: &quot;943fbeb718ac6c7ef04ffe7e386964b51417282e0f4da4f7ac1f580be17be83b&quot;,
+      &quot;bytes&quot;: 169062
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/DRREDDY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e9e6ce0b9334c10c9d36857f39b073e5bf4a6d5d9ee5c48ca29254fe2bbf9551&quot;,
+      &quot;bytes&quot;: 173805
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/EICHERMOT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;3beed6820550f54dd854156b78895a93d13fd6ffbfc1961b40538aef05f9e23c&quot;,
+      &quot;bytes&quot;: 160401
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ENRIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;040ae5d914da2043862d8c4ed69263d020bead3ff7c252cd217c7027dd34420e&quot;,
+      &quot;bytes&quot;: 170585
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ETERNAL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;428d442f628048196f087f3bb3def853cc56a8ad4c1d9216e1e7698772391b0e&quot;,
+      &quot;bytes&quot;: 173011
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/FEDERALBNK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4bd96040383da672feefd96f37ec7b94b8eb383cf0c3208ed987d1d389a3bd92&quot;,
+      &quot;bytes&quot;: 171015
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/FORCEMOT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;120e871951a99bb19f14d513388b72679645b6ca63c15c76a9369d8bed06d63c&quot;,
+      &quot;bytes&quot;: 159129
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/FORTIS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e82cbb2a638dac17a25ef5ce85d2dca82e33b0384f26252d5d5650c7348116d9&quot;,
+      &quot;bytes&quot;: 166876
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GAIL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ef43cecf1fab774980a1d5375944bc9edf58ecf771dab4b23e000b0c5441dd66&quot;,
+      &quot;bytes&quot;: 178323
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GLENMARK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;338ee475e05aa2478ccc53e7b01fcc85d17d02b3dd20d5222e44be27b4d774da&quot;,
+      &quot;bytes&quot;: 171961
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GMRAIRPORT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;50a112215b5f2a2e25e91d86b3620a69beffb83e0e4c12ee450829007fc60f9d&quot;,
+      &quot;bytes&quot;: 171573
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GODFRYPHLP.1m.json&quot;,
+      &quot;sha256&quot;: &quot;9e866d3ccbbeda4fcaad082a46e74f8ea10f824b4f92345a6c4cf78b5c575b1f&quot;,
+      &quot;bytes&quot;: 168268
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GODREJCP.1m.json&quot;,
+      &quot;sha256&quot;: &quot;45e47a7be4719e6dbc2e506964e53c834de9c64db81830f9a58eda52301247e1&quot;,
+      &quot;bytes&quot;: 166214
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GODREJPROP.1m.json&quot;,
+      &quot;sha256&quot;: &quot;16b9fe0add2cb668f5abd66b6fb52b1385046c863243fbcb6249974bac1d104b&quot;,
+      &quot;bytes&quot;: 172380
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GRASIM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6bd24be6fe7bedee9625a2d4ff7b59333d5aac73c0b93f311666ba8595497bf3&quot;,
+      &quot;bytes&quot;: 171373
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/GVT_D.1m.json&quot;,
+      &quot;sha256&quot;: &quot;d446be11f30056c02a49ed7b6e034af44d2a2bce6257582472fe48bab13a8f52&quot;,
+      &quot;bytes&quot;: 170050
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HAL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;520a491018821f21f606a8ee7a7d0b1cc946e1fc22fe586c3181e3ee770aafa8&quot;,
+      &quot;bytes&quot;: 169024
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HAVELLS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;8a8c421c70bca674a746e65f359cb553056e969a7913dbd9604d0f35b9cf1ab9&quot;,
+      &quot;bytes&quot;: 172127
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HCLTECH.1m.json&quot;,
+      &quot;sha256&quot;: &quot;9077f7a6ffd616fc656ff5161d2c78c57152c8ad4a59be9215844d6f8ef97a12&quot;,
+      &quot;bytes&quot;: 174622
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HDFCAMC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;3ac98f07833a5059de9599abe13656cdd8649bd5a31e6c1f93029ceb43aedf58&quot;,
+      &quot;bytes&quot;: 172129
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HDFCBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;676386ab478208238cf277b249704e26f050ddc7ebfed08c43d3e7220e065d72&quot;,
+      &quot;bytes&quot;: 172992
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HDFCLIFE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;a3fc65d301057d7a81101cc5162ca3adb746ffb7ff76c351ea1c642f4d194a51&quot;,
+      &quot;bytes&quot;: 168802
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HEROMOTOCO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;2473c1f585d1d8b5fe7ebbbc23370fd616fa61eb775ee4492676c7c0727e6345&quot;,
+      &quot;bytes&quot;: 161050
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HINDALCO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e974d04ba2c2a6d135a94ec1b78f41733e432fb3d633a42953f25218ae482838&quot;,
+      &quot;bytes&quot;: 170421
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HINDPETRO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;bbf31aa8198634995d4eccec3102839027319147d83f70a6a976ab1b02e0fceb&quot;,
+      &quot;bytes&quot;: 169671
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HINDUNILVR.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4485c74f055a7da8a3c749e3665f8514dc60928eeb759a8b1b09c0b5edafd654&quot;,
+      &quot;bytes&quot;: 173108
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HINDZINC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;d02d7f29acbbbd2b63e0fee438d7eade665a939b450b1cb3d8d60f553f6d8817&quot;,
+      &quot;bytes&quot;: 169485
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/HYUNDAI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;5ece2a13745ebd4391dff96b5f4cf406b562a33024075260a4c2d8997e8f1c54&quot;,
+      &quot;bytes&quot;: 170282
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ICICIBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;590830cbcbd034d840e33d1abbfc42b2a6b05445ed6a51e417d9113d739cb825&quot;,
+      &quot;bytes&quot;: 178693
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ICICIGI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4d362831813f2faa4cbc8fcb848d788bb1796463050528c462f98393051591ae&quot;,
+      &quot;bytes&quot;: 170978
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ICICILIFE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1089960b0e4641f87d230012412244c875810e2c07f6d8bd48535cd16e2f8779&quot;,
+      &quot;bytes&quot;: 168525
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/IDEA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;be2b85149aecba22a5746affce39b5e95ba07871a060842090f7a6a494945040&quot;,
+      &quot;bytes&quot;: 170530
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/IDFCFIRSTB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;63b0113c639f3b837f8d0d8c03b1b4d952f89a8d14c29177bf5a53c395d208de&quot;,
+      &quot;bytes&quot;: 165912
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/IEX.1m.json&quot;,
+      &quot;sha256&quot;: &quot;48d4d1744da5cd04a90c604b9d011482e39b58b0ec68b2ec5b55ac9abfd35a45&quot;,
+      &quot;bytes&quot;: 177101
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/INDHOTEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;867e04acf056bf8f5fe13823fcc6364726653ab7db2006204120d6e0d6691bac&quot;,
+      &quot;bytes&quot;: 168674
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/INDIANB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;06cc6282dfcd1354d4f1be95f1a5b4c75ffb38dca76dfa8f10a2101a2de82ecb&quot;,
+      &quot;bytes&quot;: 168030
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/INDIGO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b51b9e088a5e8fc44ca06505639ae62d9cde6c5c7a26cff687dbd74764dd078b&quot;,
+      &quot;bytes&quot;: 170422
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/INDUSINDBK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e07b5088ea59c0fbd6609b998a329ba7b0b0e59c79eea835688e4be56d36581a&quot;,
+      &quot;bytes&quot;: 169173
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/INDUSTOWER.1m.json&quot;,
+      &quot;sha256&quot;: &quot;df996786b8a7498f27569494f86acfeb1b501882681d7cebb460930ded7bb28d&quot;,
+      &quot;bytes&quot;: 169964
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/INFY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;c6c4aaffae6e188af5b84697bc5f5b37fc4a6c6192f9c859593bba8f76bfd815&quot;,
+      &quot;bytes&quot;: 176652
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/INOXWIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;cf9b3ad678cdec2855d5afbfb0e3f70ac2b4b74e815e146a726a3f771e936b1b&quot;,
+      &quot;bytes&quot;: 164853
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/IOC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;fdf3fd7511407c6f5a79bbb6760b2ed854e56d8a3f0d974cf71cedb676ef81dd&quot;,
+      &quot;bytes&quot;: 179272
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/IREDA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;479342baa1af163cf1bda7681f62feec7be5c0f00b702a15a7e95eaccb5fdad5&quot;,
+      &quot;bytes&quot;: 178734
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/IRFC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;aaf462e01d2db051700c7463fba13680dfab94c5204264116823c14b0767a5d6&quot;,
+      &quot;bytes&quot;: 165020
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ITC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;d31cc30c46e4a6181e3715c181f5cd5dffade2af1a67e5bb7eda0a181b1693a9&quot;,
+      &quot;bytes&quot;: 172886
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/JINDALSTEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;f7d67123ca620cd24828255150b304f022470a44d4aed8137b48ba688d50b1cd&quot;,
+      &quot;bytes&quot;: 172710
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/JIOFIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e398fff4bbf5447ee63d5b74dce75b6fdf755a7a557921fbd4ec484ca1f15318&quot;,
+      &quot;bytes&quot;: 178015
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/JSWENERGY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;293618f9336194dd4239e38b014e0354cfdace74a72239d3125edc454fb24800&quot;,
+      &quot;bytes&quot;: 166987
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/JSWSTEEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;d6dc547f6393838464af809e37498b4bd4c13385b30dc129d76e5a53ecc74270&quot;,
+      &quot;bytes&quot;: 175287
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/JUBLFOOD.1m.json&quot;,
+      &quot;sha256&quot;: &quot;cbe5a7b07b70ca04af8349b90a4f48780de0a2567f7a5b3a230af0315bcafe40&quot;,
+      &quot;bytes&quot;: 167568
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/KALYANKJIL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;a27f6dbc9b39435641fad018f847a1db2bae2c8d3e329a5bdb08a26ccca02284&quot;,
+      &quot;bytes&quot;: 170886
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/KARURVYSYA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;3bcd7ce6e5e3a53a730020a852c9e275913ea92ebb09ff63429afc1fed904cc4&quot;,
+      &quot;bytes&quot;: 169500
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/KAYNES.1m.json&quot;,
+      &quot;sha256&quot;: &quot;03014ee9a985a69422ea19fa5de6369bdabbe0d8fcce73d2eba7e9d67394edde&quot;,
+      &quot;bytes&quot;: 168608
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/KEI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;2f409f8e87a595814eb2a30ab6e581f76d78f4dd4a3faa1e064fd20044d85d06&quot;,
+      &quot;bytes&quot;: 169874
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/KFINTECH.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b9ac7991403b1dfd7ddd1d22f87a7e25d251806d122123377a177850dff2bbfe&quot;,
+      &quot;bytes&quot;: 165026
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/KOTAKBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;344d9b486cdbc97478acf2e7afc78b400b0452a8306cf153106cf58be5fb3ba7&quot;,
+      &quot;bytes&quot;: 172743
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/KPITTECH.1m.json&quot;,
+      &quot;sha256&quot;: &quot;beb2cc9c27aca6f01499eb5535431fa91023c69041abb67f30b2118d83dbbbc0&quot;,
+      &quot;bytes&quot;: 166992
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LAURUSLABS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;85691f346b02db8d603623787553bc4022af449e0cdaea693b50bfa17ccd1809&quot;,
+      &quot;bytes&quot;: 173378
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LICHSGFIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;7dfe6ac7ad97008b7ff52b54b3a3ba534eb5c1d19fa90799218ce7dcb17e906b&quot;,
+      &quot;bytes&quot;: 168375
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LICI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;9cecd4023f9159c68de0b3450d45175e0e7ab2a5e804e3de823a5618453c37fb&quot;,
+      &quot;bytes&quot;: 171366
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LODHA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;95f74cfb2417831145a2c3c584870b2ffefa017c3cd0cceefa330b0d42e3ceff&quot;,
+      &quot;bytes&quot;: 173575
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;d56d18a901a307e1a26aa2eaf596c8830a2c8df5ed114b05312369b42bb05b56&quot;,
+      &quot;bytes&quot;: 171899
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LTF.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b1be974626868c46694a883c5055dbe530c2a22228bb90c382874f3c3998a8d5&quot;,
+      &quot;bytes&quot;: 176319
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LTM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1d6db36531645920dfce91de5e8ee0f05dc9101b3f6f75112d6026770329a179&quot;,
+      &quot;bytes&quot;: 168702
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/LUPIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;19e74100c68ec7625c350afd67202df8286489c62987e90f5f7ead10921a1299&quot;,
+      &quot;bytes&quot;: 171858
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/M_M.1m.json&quot;,
+      &quot;sha256&quot;: &quot;a187e705a3d21e916cab49d793c80664e58091fbe68ed5753a5ff5fe5f2c219f&quot;,
+      &quot;bytes&quot;: 172955
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MAHABANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;532f34c430db1db968071d723a97a9201396b446f995bd32d7cb085b9ae2f108&quot;,
+      &quot;bytes&quot;: 165314
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MANAPPURAM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;568bfb193b2e7399bbe0143d8096db041dd57a87a1450cc0670784987ad31de1&quot;,
+      &quot;bytes&quot;: 170214
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MANKIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1eaa19320e2bc2f348290b2f827f24338334dde7128bb00aef4b3b3947fcf046&quot;,
+      &quot;bytes&quot;: 170069
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MARICO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;c7bf8eeb36d6ace138e9ad0e74d747d770923b0fa8d4293a89c70bf3cedeb9f3&quot;,
+      &quot;bytes&quot;: 168390
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MARUTI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6c950098d5c67847eb9a253a23015e0f0f42958071c05cd968277982b8daccb3&quot;,
+      &quot;bytes&quot;: 162975
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MAXHEALTH.1m.json&quot;,
+      &quot;sha256&quot;: &quot;5041e227e2cc673a35183a0b8bdbac529664cfb3e76029c1ba5515c14378c0b2&quot;,
+      &quot;bytes&quot;: 173667
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MAZDOCK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;c994eeb247c7a3822aa3177582d962b1eed5a379d60b1e42021787d424a80772&quot;,
+      &quot;bytes&quot;: 169678
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MCX.1m.json&quot;,
+      &quot;sha256&quot;: &quot;50f390a35e159dc69cded25c5359d5e82b71876406c658856e05ae7d4edde22c&quot;,
+      &quot;bytes&quot;: 171432
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MFSL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;d8317eb95d1ee24ea5b9fe64807199971ebfbb7959b47135bcca306eb6bc0ceb&quot;,
+      &quot;bytes&quot;: 173084
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MOTHERSON.1m.json&quot;,
+      &quot;sha256&quot;: &quot;22ab8bea0ea6008d9ee258134f989a43abe2c9808743890a69dacb79ef10a2e0&quot;,
+      &quot;bytes&quot;: 179795
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MOTILALOFS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;8f432f90a416d31e286c85600164196ca12acf8238624927b738fda010824a13&quot;,
+      &quot;bytes&quot;: 180900
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MPHASIS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;cc42f4c4bf08b0cc8d53daa9d4d00bd7434748e251884e6d278a18a499f091dc&quot;,
+      &quot;bytes&quot;: 171578
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/MUTHOOTFIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;e9c9ac76413ecbeb815ddf235529398a2e8c33cedfdd5d9834ae7985aec4343e&quot;,
+      &quot;bytes&quot;: 171087
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NAM-INDIA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1226aedfa008fee396fdf4be3a9b7396400eb797fb3847472de49ff97da0b79c&quot;,
+      &quot;bytes&quot;: 181674
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NATIONALUM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;65dd968d7f1e81a26dc508415941cf5d20e1957f6c75ad8059763360f08ac3cc&quot;,
+      &quot;bytes&quot;: 170573
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NAUKRI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6132eafc6beb547e2dfad038bfc967c3383964771c736953f05e80d4be4e7a3f&quot;,
+      &quot;bytes&quot;: 173151
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NAVINFLUOR.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1f7a152a4d567f38ea9cf0fd3c2a258a4558346e61f669083430c2a8639c6c9e&quot;,
+      &quot;bytes&quot;: 162755
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NBCC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ca906dc030f05c1488443a71163b7ccde00a30b3f8ff4b416084f1a073acfda1&quot;,
+      &quot;bytes&quot;: 163446
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NESTLEIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;dd838246ba69e21a55150a7ff0a0582dd073cba9b74d34cdf33789b7124ea3bf&quot;,
+      &quot;bytes&quot;: 173617
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NHPC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ce16a6a8234ace4e688b403c0d965f683f0418e27e35bcf04fd691856243a0f0&quot;,
+      &quot;bytes&quot;: 164638
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NMDC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;2492951e409512921d331c76580ee44775d954d943a81795bf40d65e9d1482cc&quot;,
+      &quot;bytes&quot;: 165465
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NTPC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;807c95a06dc70479a259bcfd6b8c39d17f55adb6527106ae51ebb5261a9ce7b9&quot;,
+      &quot;bytes&quot;: 171423
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/NYKAA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;dfd7d669401d4004190a093805a981e376d381aca55007bdc5b87690e144f60f&quot;,
+      &quot;bytes&quot;: 170633
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/OBEROIRLTY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;9a31bab628dabeedd39c45e1d6c44adf15ffb638ccc963d71c671cf21da6d473&quot;,
+      &quot;bytes&quot;: 171437
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/OFSS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;92cf9e79ad014bbbe9e2a2e480f0631d2f28410f8d7a021da148a93c29df60f3&quot;,
+      &quot;bytes&quot;: 163965
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/OIL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4f6d03d3d9d7e23c1a961429c37e1a8fa1609415652028d9d9d4e9bf10746db1&quot;,
+      &quot;bytes&quot;: 168565
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ONGC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;bcb55c2e499b0129316af34287072fb6bdcdc5be74cc52bbd74eb756e84dfc59&quot;,
+      &quot;bytes&quot;: 178261
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PAGEIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;17d3a7e183dfd14ac3db5a790dff668ce964ff591624ac18efa4f10447fc0b46&quot;,
+      &quot;bytes&quot;: 157676
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PATANJALI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;2567725136b93d135820f272a2bc3331b7b7d20cad006dbb635e9f31ff91dff5&quot;,
+      &quot;bytes&quot;: 166769
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PAYTM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ee426e6979555c4bf11ea474f5f9e93dd02630854b61cf7f5095b5ae9f200b4a&quot;,
+      &quot;bytes&quot;: 174324
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PERSISTENT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;8437530affea8b52ce77b807593a9225ffb1d88bbc53b1c9da846577daa96b78&quot;,
+      &quot;bytes&quot;: 158973
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PETRONET.1m.json&quot;,
+      &quot;sha256&quot;: &quot;a789bf1e18d49442be18d4e7f974d4c3cc04ba34519030be3813e509817bdbd9&quot;,
+      &quot;bytes&quot;: 169432
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PFC.1m.json&quot;,
+      &quot;sha256&quot;: &quot;494ee6e3b98624c404a438d72700fea060a36a34911d82d9ff337d49c31133e2&quot;,
+      &quot;bytes&quot;: 170991
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PGEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;3725ad93f182b2e3d48c9945741fef201a13ad05d184bac80936e4acb17b3af0&quot;,
+      &quot;bytes&quot;: 167032
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PHOENIXLTD.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6797758fc3f2341a7c9a07b26fe90938ed67315a397b9942873634dc10dd7e23&quot;,
+      &quot;bytes&quot;: 171819
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PIDILITIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;74bb4a350fcd54e906a0e4f9b62d650842e5f17d40441cf141c97e7fddb093e7&quot;,
+      &quot;bytes&quot;: 172991
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PIIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;884b9cd7202ea8b6eb04ccc228651fb925db131469e5f6e616ccaef6f1ca2ad8&quot;,
+      &quot;bytes&quot;: 171251
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PNB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;fde56e592f0d654557c9e639bc9014bb190c33089f97202b394a45967ba5e385&quot;,
+      &quot;bytes&quot;: 181113
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PNBHOUSING.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4c511bd2fab4b02fbd07ee7e7f499dabb84155e858f786047321e00f5a0ac3f2&quot;,
+      &quot;bytes&quot;: 171784
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/POLICYBZR.1m.json&quot;,
+      &quot;sha256&quot;: &quot;3d64298e900f2a17bcd81a716f0388694b614642fa1a24096240645f40ccdaee&quot;,
+      &quot;bytes&quot;: 167282
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/POLYCAB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;171f5c6328538fcafa59ad8d631ee0c49edbd913cdccfad9dccc38e87ff885c8&quot;,
+      &quot;bytes&quot;: 159243
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/POWERGRID.1m.json&quot;,
+      &quot;sha256&quot;: &quot;f67a8099939d4b0e8fd0ecb727541948f62f835167af285cd0c407d48e5d2b36&quot;,
+      &quot;bytes&quot;: 171761
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/POWERINDIA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1fa124c9f67e83a5817b9afe33d1d90eea38c8e9d0b429d3ba22b4ec93055897&quot;,
+      &quot;bytes&quot;: 161126
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PREMIERENE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;8495144e5f9e64b1a95233643b75376420fbddeb06f308dfa2535ce2883342ac&quot;,
+      &quot;bytes&quot;: 166091
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/PRESTIGE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6381b63f279bc2d493a22dc9fa29034a49922ed01d0860520a513e7c25936626&quot;,
+      &quot;bytes&quot;: 170421
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/RADICO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;32c81e6f671d53d4e144f375b00720f22813e9775e2d2274659c32bafd7c4fda&quot;,
+      &quot;bytes&quot;: 169217
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/RBLBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6c4b6f136ca44867e2e728487e09bffbd3095b363a4c41c1b26cb9abbfa7ddbf&quot;,
+      &quot;bytes&quot;: 169420
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/RECLTD.1m.json&quot;,
+      &quot;sha256&quot;: &quot;1462480f2d41b3978eefffcfc568d32892caf13f34177a23c7bbe64a16f7e7e7&quot;,
+      &quot;bytes&quot;: 169986
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/RELIANCE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;f30678a998ac3a83e5443a514f9afcb4fa0df81e6741a5a3d9744994bf887361&quot;,
+      &quot;bytes&quot;: 177995
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/RVNL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4d04d48d75122800e13c33eba78b2b4265932df2d0620ccefd9bd4b59c4bc350&quot;,
+      &quot;bytes&quot;: 176878
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SAGILITY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;639b3bd78f82ff1899bde9f4d1e46a00db6f1a3dd3c9adb7f116aea2ee67e853&quot;,
+      &quot;bytes&quot;: 166461
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SAIL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;d1c77384356d689b62ddcdd2f9c1a913aa40d6ea377d73aadcd4f33024520f53&quot;,
+      &quot;bytes&quot;: 178782
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SBICARD.1m.json&quot;,
+      &quot;sha256&quot;: &quot;da89ff87f9dc865c4657577912ba13be4966794f4424755dab669e1acffa98f4&quot;,
+      &quot;bytes&quot;: 167035
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SBILIFE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;a30bb0ff45181504082f3a517c24e10bc85aa88328d145bbbf721509989d146b&quot;,
+      &quot;bytes&quot;: 172847
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SBIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ed97e58070a881817b3cc0037abcb91c60b62cef5f77fb08956585b424a7b775&quot;,
+      &quot;bytes&quot;: 184444
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SHREECEM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;dbc32327cb6372ab835b9578b828698614805ec085a2d69e6fea54cf86441113&quot;,
+      &quot;bytes&quot;: 156283
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SHRIRAMFIN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4440e38e69a1423650cac54ec006a3f54847f50c02cb1ef587e1758351e8aac3&quot;,
+      &quot;bytes&quot;: 170481
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SIEMENS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;7b27d8126566958353ad5e2ed0cd06a306595f040c43540c6801122a6257aa33&quot;,
+      &quot;bytes&quot;: 168547
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SOLARINDS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ea4ad589d916a2fea5ff281e9b10d6165dd451d50708aa135678c5069652c921&quot;,
+      &quot;bytes&quot;: 159854
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SONACOMS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;61feae620a5c6635d84996e4342dede85abdf34492e98354be6b96c967e52904&quot;,
+      &quot;bytes&quot;: 167728
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SRF.1m.json&quot;,
+      &quot;sha256&quot;: &quot;794872ecac9fded722f01ee97754ff91e1fd377639b2e60e4db9632102ec450e&quot;,
+      &quot;bytes&quot;: 169240
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SUNPHARMA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;c47fcfe21fb461fc62210861676dc278d55493439ee1abbbb6039645f75cde51&quot;,
+      &quot;bytes&quot;: 174105
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SUPREMEIND.1m.json&quot;,
+      &quot;sha256&quot;: &quot;f63f6422c2c9d8141f74754148efea5026ddf8e5175f4a2ba11a1d3135f80e2b&quot;,
+      &quot;bytes&quot;: 168609
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SUZLON.1m.json&quot;,
+      &quot;sha256&quot;: &quot;086d0d822ba17c0f30a347ce9e9937b830a8807d9a882fd976f94a191935f62f&quot;,
+      &quot;bytes&quot;: 167885
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SWIGGY.1m.json&quot;,
+      &quot;sha256&quot;: &quot;24393f3abc103755ca4b769eb7be1f7615a8e2ab89ab94609820440552d2bdbd&quot;,
+      &quot;bytes&quot;: 179127
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/SYRMA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;161dc5fc06ae58de58e27b9d064057d24ce54471a29c856604490041c0082343&quot;,
+      &quot;bytes&quot;: 172168
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TATACONSUM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;a15a5e7ecd909397f5afa7b95eeea9740686db66603acb91d6bff7f08a8016c0&quot;,
+      &quot;bytes&quot;: 173418
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TATAELXSI.1m.json&quot;,
+      &quot;sha256&quot;: &quot;bb89d7d523705dbcc3055072540594c7678ceaa9d71d93997aa1d7d0685716d0&quot;,
+      &quot;bytes&quot;: 167121
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TATAPOWER.1m.json&quot;,
+      &quot;sha256&quot;: &quot;20bce6801c56c8ee700fb206b78933add951b2741389449d93becc8c812b2101&quot;,
+      &quot;bytes&quot;: 170019
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TATASTEEL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;89f558f19d4478de8369bc54df2a584a85ce6871795f0b99b667e25f9be421ce&quot;,
+      &quot;bytes&quot;: 179467
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TCS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;71af1efa507b6342583f10d3360374ab4312f6099e295f9c943539a32b4e008a&quot;,
+      &quot;bytes&quot;: 173355
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TECHM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;6cadc54adf705992be042ab95a56756fea2c834357540c0e4019594ce41f5235&quot;,
+      &quot;bytes&quot;: 174295
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TIINDIA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;f8dd2ebcfed0b0cd74bfe1a11d1fb22da483e1e011418129b683108df30ef69f&quot;,
+      &quot;bytes&quot;: 170419
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TITAN.1m.json&quot;,
+      &quot;sha256&quot;: &quot;57b1a7e1e73c8ffc0275e193dc5c8f37bbf0a93721345d9ca683ecff4c864035&quot;,
+      &quot;bytes&quot;: 171120
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TMPV.1m.json&quot;,
+      &quot;sha256&quot;: &quot;8c7b9a8d3afb255b19157fec174209fe09ffeeb24942c75582befc433fb58722&quot;,
+      &quot;bytes&quot;: 172071
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TORNTPHARM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;4a997feab7da81b611446cff425f5b0d61f91d467c25e08666163653f1217b7a&quot;,
+      &quot;bytes&quot;: 170333
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TRENT.1m.json&quot;,
+      &quot;sha256&quot;: &quot;2a9b4743b23e40e3a730b46b6e95cecf81c7e75db6b3fb46e12de6836da378e3&quot;,
+      &quot;bytes&quot;: 170624
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/TVSMOTOR.1m.json&quot;,
+      &quot;sha256&quot;: &quot;00594b1127daa016210010f2f8b77f71ac22539a00e829b648f5343ff7ad9ff0&quot;,
+      &quot;bytes&quot;: 171088
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/UJJIVANSFB.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b0e4194ba76ba742eee8ad77c3bddbda2783beaab114ef75ffcc79756376e883&quot;,
+      &quot;bytes&quot;: 164935
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ULTRACEMCO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;045b8645a9fa5295bf639e3a4cb0b6bae52b160d5febd2a488c94006d7b1c97f&quot;,
+      &quot;bytes&quot;: 161206
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/UNIONBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;82439fe1d963f12b53fd81150d76b88a2b134c97b5e957c9892bb1ea22cd2bf5&quot;,
+      &quot;bytes&quot;: 178916
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/UNITDSPR.1m.json&quot;,
+      &quot;sha256&quot;: &quot;432a24dc6da3d6b258f2c371c079e91b647159811b58bba424bed2cf522a6b20&quot;,
+      &quot;bytes&quot;: 171619
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/UNOMINDA.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ee1ed03ae7cb8068c15864464f4ec95389b897fb98e175d28cf949a85332b3a9&quot;,
+      &quot;bytes&quot;: 173581
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/UPL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;be232a021bf19ca1788260b66cb6d240bcff9db23d623c59ad7f7f63d8eec7ae&quot;,
+      &quot;bytes&quot;: 169199
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/VBL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b9c9b2f50cfd8182db819c87b6fbc08b50f687cf46520db898be6fba29b3ff85&quot;,
+      &quot;bytes&quot;: 170326
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/VEDL.1m.json&quot;,
+      &quot;sha256&quot;: &quot;ac50d8b23c84b2164fbbe6aff09a6b29ca921af2e43fcea4c78d9aba5cf47c23&quot;,
+      &quot;bytes&quot;: 177723
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/VMM.1m.json&quot;,
+      &quot;sha256&quot;: &quot;42fe67c0b814a3a75c2de9ab844be129c5325d66c198a4d8c8a373839868ec73&quot;,
+      &quot;bytes&quot;: 162811
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/VOLTAS.1m.json&quot;,
+      &quot;sha256&quot;: &quot;84bd432259baa57f945f6ada67f8b8b063d0c79cc07458d7b21bf3fc0eb34e82&quot;,
+      &quot;bytes&quot;: 173276
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/WAAREEENER.1m.json&quot;,
+      &quot;sha256&quot;: &quot;254add45fa89eba747b70fa45469ea71028d073dd56d264bb1682ecfa14a229b&quot;,
+      &quot;bytes&quot;: 170111
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/WIPRO.1m.json&quot;,
+      &quot;sha256&quot;: &quot;b4ae4d49b888c82d36934e50e80ec559e705a9fa521f0ca68d73d3a998c68803&quot;,
+      &quot;bytes&quot;: 178335
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/YESBANK.1m.json&quot;,
+      &quot;sha256&quot;: &quot;96afbb61b96304e5f414210cd385f7c8d472e9048c3837c283a8b3fc05b342f3&quot;,
+      &quot;bytes&quot;: 169155
+    },
+    {
+      &quot;path&quot;: &quot;data/ema-scanner/warm/ZYDUSLIFE.1m.json&quot;,
+      &quot;sha256&quot;: &quot;223249cdd5ba11f1318d05b00e0f66f3c816fbe22b2db37e1b023725223e884b&quot;,
+      &quot;bytes&quot;: 172404
+    }
+  ]
+}</pre></details></section></main></html>

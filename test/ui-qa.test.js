@@ -100,7 +100,7 @@ const hlCols = ['#', 'Stock', 'Spot', 'Stock low', 'Stock high', 'Best contract'
 ok(hlCols.every((c) => H.lookup(c, 'stock-hl')), 'every stock-hl column (both views) has a "?"');
 const alCols = ['Time', 'Pri', 'Tag', 'Alert', 'Contract / subject', 'Premium', 'Potential', 'Prob (n)', 'Side', 'Outcome', 'Delivered', 'Chart'];
 ok(alCols.every((c) => H.lookup(c, 'alerts')), 'every alert-log column has a "?"');
-ok(['સ્ટોક', 'સ્કોર', 'કારણ', 'ભાવ · ફેરફાર', 'આજનો ગ્રાફ', 'ATM · CE / PE', 'IV · ક્રમ', 'OI ફેરફાર', 'સમાચાર'].every((c) => H.lookup(c, 'move-watch')), 'every move-watch column has a "?" (English definition)');
+ok(['સ્ટોક', 'સ્કોર', 'કારણ', 'ભાવ · ફેરફાર', 'આજનો ગ્રાફ', 'ATM · CE / PE', 'IV · ક્રમ', 'OI ફેરફાર', 'સમાચાર', 'AmiBroker'].every((c) => H.lookup(c, 'move-watch')), 'every move-watch column has a "?" (English definition)');
 ok(H.lookup('Time', 'alerts').g === 'Alerts' || H.lookup('Time', 'alerts').id === 'time', 'a header shared by pages resolves per page group');
 ok(/content:"\?"/.test(css) && /aria-label="What is /.test(help), 'the "?" is drawn by CSS (header text unchanged for the table helper) and has an accessible name');
 ok(/ev\.stopPropagation\(\); ev\.preventDefault\(\); openPop\(b\)/.test(help) && /, true\);/.test(help), 'a "?" click is stopped in the capture phase (never also sorts the column)');
@@ -195,7 +195,24 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
       if (new RegExp('(href=["\']/?|agLinks\\.\\w+\\([^)]*["\'])' + r.replace('.', '\\.')).test(read(f))) into.push(f + '→' + r);
   ok(into.length === 0, `no current page links into a retired page${into.length ? ': ' + into.join(', ') : ''}`);
 
-  // (signal-heatmap.html and ami-heatmap.html were removed with AmiBroker, 26-11-2026)
+  // signal-heatmap: migrated to v2 + partial-confluence honesty (Part B #7, #8)
+  const sh = read('signal-heatmap.html');
+  ok(/<html[^>]*data-ui="v2"/.test(sh) && /css\/app\.css/.test(sh) && /\/js\/ui-kit\.js\?v=\d{8}[a-z]?"/.test(sh), 'signal-heatmap is a v2 page (app.css + ui-kit shell)');
+  ok(/id="tbLive"/.test(sh) && /\$\{av\}\/\$\{tf\} live/.test(sh), 'signal-heatmap states "N/11 live" in the top bar');
+  ok(/const liveMin\s+= covKnown \? Math\.ceil\(tf \* 8 \/ 11\) : null;/.test(sh) && /const thin\s+= !covKnown \|\| av < liveMin;/.test(sh), 'below 8 of 11 live (or coverage unknown) is PARTIAL DATA');
+  ok(/PARTIAL DATA — \$\{covKnown \? av \+ '\/' \+ tf : '\?'\} live · WAIT/.test(sh) && /engine raw \(partial\)/.test(sh), 'on partial data the verdict reads "PARTIAL DATA — N/11 live · WAIT" and the engine numbers stay visible as raw');
+  ok(/f\.available === false \|\| typeof f\.score !== 'number'/.test(sh) && />UNKNOWN</.test(sh) && /\.ind-sc\.unk\{color:var\(--yellow\)/.test(sh), 'every no-feed factor renders UNKNOWN in amber, not a score');
+  ok(/'algo feed offline'/.test(sh) && /algoOffline = !r;/.test(sh), 'the 127.0.0.1:8091 algo target reads "algo feed offline" when absent, not zeros');
+  ok(/AMI_STALE_MS/.test(sh) && /Date\.parse\(j\.time\)/.test(sh), 'signal-heatmap: AMI staleness is the age of the push, not of the poll');
+
+  // ami-heatmap: kept and fixed (no bare 100%, missing → —, stale surfaced)
+  const ah = read('ami-heatmap.html');
+  const popLine = /const popTxt = [^\n]+/.exec(ah);
+  const popTxt = popLine ? vm.runInNewContext('(' + popLine[0].replace(/^const popTxt = /, '').replace(/;\s*$/, '') + ')') : null;
+  ok(popTxt && popTxt(100) === '≥99%' && popTxt(99.4) === '≥99%' && popTxt(42.3) === '42%' && popTxt(null) === '—', 'ami-heatmap: PoP prints "≥99%" at or above 99, "—" when unknown — never a bare 100%');
+  ok(!/\$\{p\.toFixed\(0\)\}%/.test(ah) && /PoP <small>\(risk-neutral, 1−\|Δ\|\)<\/small>/.test(ah) && /not probability of profit, not a safety guarantee/.test(ah), 'ami-heatmap: PoP is labelled risk-neutral (1−|Δ|) with the Part B tooltip');
+  ok(!/₹\$\{fmtP\((ce|pe)Ltp/.test(ah) && !/fmtOI\((ce|pe)\.volume\|\|0\)/.test(ah) && !/Math\.abs\((ce|pe)\.delta\|\|0\)/.test(ah), 'ami-heatmap: missing LTP / volume / delta render "—", not 0');
+  ok(/id="amiFeedSt"/.test(ah) && /AMI STALE/.test(ah) && /AMI_STALE_MS/.test(ah), 'ami-heatmap: a stale AmiBroker feed is shown STALE in words');
 }
 
 /* option-system Save guard (owner 2026-10-11, after the unexplained 11:47 5 → 7 change) + the safe-save

@@ -1,0 +1,73 @@
+{
+  "at": "2026-11-08T19:10:44.819Z",
+  "files": [
+    {
+      "path": "server.js",
+      "sha256": "1039dd2516f5ad591f9353d495d8a47bef43006e7ecc2d835a9bfda3f4829e93"
+    },
+    {
+      "path": "stock-paper-movement.js",
+      "sha256": "a93c9caa9a48f4c8566f68dd00ed75904fdd34c536d07ff060bb656c54e6f26b"
+    },
+    {
+      "path": "stock-paper-alerts.js",
+      "sha256": "1fd430a4d4aff2814d6e9840d7fb90aee0df957715d086182f6f765f0ab5b4ac"
+    },
+    {
+      "path": "stock-paper-engine.js",
+      "sha256": "8e34f9b6c54d45a31068897be207449ace519549c4556aa0c6bd0be4ff92c222"
+    },
+    {
+      "path": "config/ema-scanner.json",
+      "sha256": "dbd61be080acbc8292567cff15ccccb30714cca603fe1a37f2f53770ed95b377"
+    },
+    {
+      "path": "config/option-system.json",
+      "sha256": "f3239a6c0db496262c5f685c65fd638620aa3a1363240e40c1b017263c19c70d"
+    },
+    {
+      "path": "config/market-holidays.json",
+      "sha256": "117188898bcfe52c96333153f0b69c94bad37969b2200be3007a52f7ccf1bb00"
+    },
+    {
+      "path": "config/ami-integration.json",
+      "sha256": "80acaf01d3614b18098f00a01f26e9c32b31c3f1dd34d21fe12a9684a7443c84"
+    },
+    {
+      "path": "tools/stock-weekly-report.js",
+      "sha256": "d2839c5763bd783218a54a1806e1bb27f72258f06ab794103dfb384b257f9c63"
+    },
+    {
+      "path": "tools/stock-weekly-replay.js",
+      "sha256": "079398b0576090e61c7fe8088d858a8bd1d1cc65c2f065cb5fbd44eae37e6714"
+    },
+    {
+      "path": "tools/stock-weekly-inputs.js",
+      "sha256": "ba1d13d129871f5fb6351fc1f4e9ce6b1c1e341e75b1f3d7145b66081f928590"
+    },
+    {
+      "path": "scripts/run-stock-weekly-report.ps1",
+      "sha256": "24dd7cb9187ad551e9274509b3eb6305dfb041d8327afeb0823e5854044d553d"
+    },
+    {
+      "path": "scripts/install-stock-weekly-report-task.ps1",
+      "sha256": "51d1c4f9b34f4ac77b1894c3684c4f163c7383c63247a71b4df79b75aa9d33ca"
+    },
+    {
+      "path": "public/stock-weekly-backtest.html",
+      "sha256": "8ac06d28d3a2f08041cf87b2f82a00cac06e495d728944df46ae2de06856af14"
+    },
+    {
+      "path": "public/stock-weekly-report.md",
+      "sha256": "14e0be103ddc68177e147deb6b6ee9607d850f913dd2a5b3ad8969955284fda6"
+    },
+    {
+      "path": "public/stock-weekly-report.json",
+      "sha256": "c5b798baabe380534047c8caff25a8c34ba610de19b3c34506d318944baed874"
+    },
+    {
+      "path": "public/js/rail.js",
+      "sha256": "bf6e71c7717397d0c5cae76da21c1e81cf1d6462d5aa24cb8b0a3b3d5fd03531"
+    }
+  ]
+}

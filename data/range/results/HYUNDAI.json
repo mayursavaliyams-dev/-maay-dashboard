@@ -1,0 +1,113 @@
+{
+ "sym": "HYUNDAI",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HYUNDAI/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:28.862Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 20696,
+   "netProfit": 1196,
+   "opmPct": 10,
+   "eps": 14.72
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 16335,
+   "netProfit": 889,
+   "opmPct": 9,
+   "eps": 10.94
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 18916,
+   "netProfit": 1256,
+   "opmPct": 10,
+   "eps": 15.45
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 17973,
+   "netProfit": 1234,
+   "opmPct": 11,
+   "eps": 15.19
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 17461,
+   "netProfit": 1572,
+   "opmPct": 14,
+   "eps": 19.35
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 16413,
+   "netProfit": 1369,
+   "opmPct": 13,
+   "eps": 16.85
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 17940,
+   "netProfit": 1614,
+   "opmPct": 14,
+   "eps": 19.87
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 16648,
+   "netProfit": 1161,
+   "opmPct": 11,
+   "eps": 14.29
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 17260,
+   "netProfit": 1375,
+   "opmPct": 13,
+   "eps": 16.93
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 17344,
+   "netProfit": 1490,
+   "opmPct": 13,
+   "eps": 18.33
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 17671,
+   "netProfit": 1677,
+   "opmPct": 14,
+   "eps": null
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 16875,
+   "netProfit": 1425,
+   "opmPct": 13,
+   "eps": null
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 18660,
+   "netProfit": 1628,
+   "opmPct": 13,
+   "eps": null
+  }
+ ]
+}

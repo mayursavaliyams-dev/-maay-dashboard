@@ -5,7 +5,7 @@ const assert=require('assert'),fs=require('fs'),path=require('path');
 const UI=require('../public/js/bot-readiness');
 const R=require('../bot-readiness');
 const NOW=Date.parse('2026-11-08T04:00:00Z');
-const sample=R.build({market:{open:false,status:'CLOSED'},feed:{wanted:0,subscribed:0,withData:0},openai:{available:true},backfill:{status:'DOWNLOADING',at:NOW-1000000}},NOW);
+const sample=R.build({market:{open:false,status:'CLOSED'},feed:{wanted:0,subscribed:0,withData:0},ami:{enabled:false},openai:{available:true},backfill:{status:'DOWNLOADING',at:NOW-1000000}},NOW);
 sample.markdown=R.markdown(sample);
 const h=UI.render(sample);
 assert(h.includes('ડેટા મળ્યો નથી'));assert(h.includes('STALE_SNAPSHOT'));assert(h.includes('AUTH_NOT_VERIFIED'));assert(h.includes('<td>0</td>'));assert(h.includes('સમય + contract તપાસ'));assert(h.includes('આગળનું પગલું'));

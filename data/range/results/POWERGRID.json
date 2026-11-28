@@ -1,0 +1,113 @@
+{
+ "sym": "POWERGRID",
+ "standalone": false,
+ "url": "https://www.screener.in/company/POWERGRID/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:26.075Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 11816,
+   "netProfit": 3866,
+   "opmPct": 82,
+   "eps": 4.16
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 11497,
+   "netProfit": 3598,
+   "opmPct": 82,
+   "eps": 3.87
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 11666,
+   "netProfit": 4546,
+   "opmPct": 45,
+   "eps": 4.89
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 12395,
+   "netProfit": 4185,
+   "opmPct": 86,
+   "eps": 4.5
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 11476,
+   "netProfit": 3566,
+   "opmPct": 79,
+   "eps": 3.83
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 11196,
+   "netProfit": 3631,
+   "opmPct": 81,
+   "eps": 3.9
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 12275,
+   "netProfit": 4143,
+   "opmPct": 83,
+   "eps": 4.45
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 11233,
+   "netProfit": 3862,
+   "opmPct": 85,
+   "eps": 4.15
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 11278,
+   "netProfit": 3793,
+   "opmPct": 85,
+   "eps": 4.08
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 11006,
+   "netProfit": 3724,
+   "opmPct": 87,
+   "eps": 4
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 11978,
+   "netProfit": 4166,
+   "opmPct": 83,
+   "eps": 4.48
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 11550,
+   "netProfit": 4028,
+   "opmPct": 88,
+   "eps": 4.33
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 11267,
+   "netProfit": 3781,
+   "opmPct": 86,
+   "eps": 4.07
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "MOTHERSON",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MOTHERSON/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:47.028Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 38280,
+   "netProfit": 1218,
+   "opmPct": 9,
+   "eps": 1.11
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 35244,
+   "netProfit": 1076,
+   "opmPct": 9,
+   "eps": 0.98
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 34309,
+   "netProfit": 1562,
+   "opmPct": 11,
+   "eps": 1.42
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 31409,
+   "netProfit": 1072,
+   "opmPct": 10,
+   "eps": 0.97
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 30173,
+   "netProfit": 846,
+   "opmPct": 9,
+   "eps": 0.78
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 30212,
+   "netProfit": 606,
+   "opmPct": 8,
+   "eps": 0.48
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 29317,
+   "netProfit": 1115,
+   "opmPct": 9,
+   "eps": 1
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 27666,
+   "netProfit": 984,
+   "opmPct": 10,
+   "eps": 0.83
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 27812,
+   "netProfit": 949,
+   "opmPct": 9,
+   "eps": 0.83
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 28868,
+   "netProfit": 1097,
+   "opmPct": 10,
+   "eps": 0.98
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 27058,
+   "netProfit": 1444,
+   "opmPct": 11,
+   "eps": 1.35
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 25644,
+   "netProfit": 633,
+   "opmPct": 9,
+   "eps": 0.53
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 23474,
+   "netProfit": 294,
+   "opmPct": 8,
+   "eps": 0.2
+  }
+ ]
+}

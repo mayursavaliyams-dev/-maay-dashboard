@@ -1,0 +1,113 @@
+{
+ "sym": "INDIGO",
+ "standalone": false,
+ "url": "https://www.screener.in/company/INDIGO/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:13.261Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 23364,
+   "netProfit": -1879,
+   "opmPct": 8,
+   "eps": -48.58
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 24584,
+   "netProfit": -238,
+   "opmPct": 13,
+   "eps": -6.14
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 22438,
+   "netProfit": -2537,
+   "opmPct": 3.6,
+   "eps": -65.6
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 23472,
+   "netProfit": 549,
+   "opmPct": 23,
+   "eps": 14.22
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 18555,
+   "netProfit": -2582,
+   "opmPct": 3.1,
+   "eps": -66.79
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 20496,
+   "netProfit": 2176,
+   "opmPct": 26,
+   "eps": 56.31
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 22152,
+   "netProfit": 3068,
+   "opmPct": 27,
+   "eps": 79.38
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 22111,
+   "netProfit": 2449,
+   "opmPct": 23,
+   "eps": 63.38
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 16970,
+   "netProfit": -987,
+   "opmPct": 10,
+   "eps": -25.54
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 19571,
+   "netProfit": 2729,
+   "opmPct": 26,
+   "eps": 70.7
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 17825,
+   "netProfit": 1895,
+   "opmPct": 22,
+   "eps": 49.09
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 19452,
+   "netProfit": 2998,
+   "opmPct": 26,
+   "eps": 77.68
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 14944,
+   "netProfit": 189,
+   "opmPct": 15,
+   "eps": 4.9
+  }
+ ]
+}

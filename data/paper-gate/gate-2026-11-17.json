@@ -1,0 +1,61 @@
+{
+  "day": "2026-11-17",
+  "byEngine": {
+    "signal-paper": {
+      "attempts": 4,
+      "allowed": 4,
+      "refused": 0,
+      "refusedDistinct": 0,
+      "exits": 2,
+      "released": 2,
+      "lastReason": null,
+      "lastRefusedAt": null,
+      "lastAllowedAt": 1794909469422
+    },
+    "ai-agents": {
+      "attempts": 125,
+      "allowed": 0,
+      "refused": 125,
+      "refusedDistinct": 1,
+      "exits": 0,
+      "released": 0,
+      "lastReason": "NIFTY already has 1 open position(s)",
+      "lastRefusedAt": 1794900994982,
+      "lastAllowedAt": null
+    }
+  },
+  "refusals": [
+    {
+      "k": "ai-agents|NIFTY|DIR|CE|NIFTY already has # open position(s)",
+      "at": 1794891033349,
+      "engine": "ai-agents",
+      "symbol": "NIFTY",
+      "key": "NIFTY|DIR|CE",
+      "reasons": [
+        "NIFTY already has 1 open position(s)"
+      ],
+      "repeats": 124,
+      "lastAt": 1794900994982
+    }
+  ],
+  "released": [
+    {
+      "id": "signal-paper#1794887196936#1b98b5",
+      "engine": "signal-paper",
+      "underlying": "NIFTY",
+      "since": "2026-11-17",
+      "at": 1794887220877,
+      "why": "GONE_FROM_ENGINE — the engine no longer holds this position (restart of a memory-only engine, day reset or unwind); P&L unknown"
+    },
+    {
+      "id": "signal-paper#1794887211783#d6b906",
+      "engine": "signal-paper",
+      "underlying": "SENSEX",
+      "since": "2026-11-17",
+      "at": 1794887220877,
+      "why": "GONE_FROM_ENGINE — the engine no longer holds this position (restart of a memory-only engine, day reset or unwind); P&L unknown"
+    }
+  ],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

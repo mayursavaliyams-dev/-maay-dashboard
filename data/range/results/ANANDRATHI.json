@@ -1,0 +1,113 @@
+{
+ "sym": "ANANDRATHI",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ANANDRATHI/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:14.389Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 344,
+   "netProfit": 89,
+   "opmPct": 34,
+   "eps": 5.36
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 322,
+   "netProfit": 163,
+   "opmPct": 34,
+   "eps": 9.8
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 288,
+   "netProfit": 103,
+   "opmPct": 29,
+   "eps": 6.21
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 290,
+   "netProfit": 100,
+   "opmPct": 45,
+   "eps": 6.02
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 297,
+   "netProfit": 100,
+   "opmPct": 46,
+   "eps": 5.98
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 274,
+   "netProfit": 94,
+   "opmPct": 47,
+   "eps": 5.64
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 222,
+   "netProfit": 74,
+   "opmPct": 41,
+   "eps": 4.42
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 237,
+   "netProfit": 77,
+   "opmPct": 45,
+   "eps": 4.64
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 242,
+   "netProfit": 76,
+   "opmPct": 43,
+   "eps": 4.58
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 238,
+   "netProfit": 73,
+   "opmPct": 41,
+   "eps": 4.42
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 184,
+   "netProfit": 57,
+   "opmPct": 40,
+   "eps": 3.38
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 182,
+   "netProfit": 58,
+   "opmPct": 44,
+   "eps": 3.46
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 183,
+   "netProfit": 58,
+   "opmPct": 42,
+   "eps": 3.44
+  }
+ ]
+}

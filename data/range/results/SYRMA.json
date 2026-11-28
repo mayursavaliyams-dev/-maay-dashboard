@@ -1,0 +1,113 @@
+{
+ "sym": "SYRMA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SYRMA/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:18.258Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1990,
+   "netProfit": 124,
+   "opmPct": 10,
+   "eps": 6.08
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1589,
+   "netProfit": 106,
+   "opmPct": 10,
+   "eps": 5.19
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1465,
+   "netProfit": 119,
+   "opmPct": 12,
+   "eps": 5.25
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1264,
+   "netProfit": 110,
+   "opmPct": 13,
+   "eps": 5.33
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1146,
+   "netProfit": 66,
+   "opmPct": 10,
+   "eps": 3.33
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 944,
+   "netProfit": 50,
+   "opmPct": 9,
+   "eps": 2.79
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 924,
+   "netProfit": 71,
+   "opmPct": 12,
+   "eps": 3.67
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 870,
+   "netProfit": 53,
+   "opmPct": 9,
+   "eps": 2.74
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 833,
+   "netProfit": 40,
+   "opmPct": 9,
+   "eps": 2.04
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1160,
+   "netProfit": 20,
+   "opmPct": 3.9,
+   "eps": 1.09
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1143,
+   "netProfit": 45,
+   "opmPct": 7,
+   "eps": 1.97
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 707,
+   "netProfit": 20,
+   "opmPct": 6,
+   "eps": 0.87
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 712,
+   "netProfit": 31,
+   "opmPct": 7,
+   "eps": 1.6
+  }
+ ]
+}

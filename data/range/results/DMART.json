@@ -1,0 +1,113 @@
+{
+ "sym": "DMART",
+ "standalone": false,
+ "url": "https://www.screener.in/company/DMART/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:50.114Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 19644,
+   "netProfit": 743,
+   "opmPct": 7,
+   "eps": 11.4
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 18795,
+   "netProfit": 860,
+   "opmPct": 8,
+   "eps": 13.19
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 17684,
+   "netProfit": 656,
+   "opmPct": 7,
+   "eps": 10.07
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 18101,
+   "netProfit": 856,
+   "opmPct": 8,
+   "eps": 13.15
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 16676,
+   "netProfit": 685,
+   "opmPct": 7,
+   "eps": 10.53
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 16360,
+   "netProfit": 773,
+   "opmPct": 8,
+   "eps": 11.88
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 14872,
+   "netProfit": 551,
+   "opmPct": 6,
+   "eps": 8.47
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 15973,
+   "netProfit": 724,
+   "opmPct": 8,
+   "eps": 11.12
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 14444,
+   "netProfit": 659,
+   "opmPct": 8,
+   "eps": 10.14
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 14069,
+   "netProfit": 774,
+   "opmPct": 9,
+   "eps": 11.89
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 12727,
+   "netProfit": 563,
+   "opmPct": 7,
+   "eps": 8.66
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 13572,
+   "netProfit": 690,
+   "opmPct": 8,
+   "eps": 10.61
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 12624,
+   "netProfit": 623,
+   "opmPct": 8,
+   "eps": 9.58
+  }
+ ]
+}

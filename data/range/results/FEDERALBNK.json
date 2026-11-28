@@ -1,0 +1,113 @@
+{
+ "sym": "FEDERALBNK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/FEDERALBNK/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:04.311Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 8383,
+   "netProfit": 1568,
+   "opmPct": 7,
+   "eps": 6.06
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 7862,
+   "netProfit": 1302,
+   "opmPct": 8,
+   "eps": 5.09
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 7947,
+   "netProfit": 1392,
+   "opmPct": 7,
+   "eps": 5.44
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 7360,
+   "netProfit": 1125,
+   "opmPct": 5,
+   "eps": 4.44
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 7216,
+   "netProfit": 1023,
+   "opmPct": 4,
+   "eps": 4.03
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 7151,
+   "netProfit": 951,
+   "opmPct": 1,
+   "eps": 3.74
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 7108,
+   "netProfit": 1120,
+   "opmPct": 5,
+   "eps": 4.44
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 7265,
+   "netProfit": 951,
+   "opmPct": 5,
+   "eps": 3.85
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 7006,
+   "netProfit": 1115,
+   "opmPct": 7,
+   "eps": 4.47
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 6728,
+   "netProfit": 1047,
+   "opmPct": 7,
+   "eps": 4.2
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 6339,
+   "netProfit": 996,
+   "opmPct": 8,
+   "eps": 3.99
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 6085,
+   "netProfit": 1067,
+   "opmPct": 8,
+   "eps": 4.26
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 5791,
+   "netProfit": 1007,
+   "opmPct": 10,
+   "eps": 4.23
+  }
+ ]
+}

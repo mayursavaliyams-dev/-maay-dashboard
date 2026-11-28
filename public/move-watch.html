@@ -92,6 +92,7 @@
   .bar{ transform-box:fill-box; transform-origin:0 50%; transition:transform .7s cubic-bezier(.2,.7,.2,1); }
   .bar.neg{ transform-origin:100% 50%; }
   .spark polyline{ fill:none; stroke-width:1.5; stroke-linejoin:round; }
+  .side-b{ color:var(--green); font-weight:800; } .side-s{ color:var(--red); font-weight:800; }
   .old{ color:var(--red); }
   .empty{ padding:24px; text-align:center; color:var(--muted); }
   .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
@@ -175,6 +176,7 @@
       <div class="card kpi"><span class="l">જોવાનો દિવસ (session)</span><span class="v num" id="kSession">—</span><span class="s" id="kSessionS">—</span></div>
       <div class="card kpi"><span class="l">ઓપ્શન સ્નેપશોટ</span><span class="v num" id="kSnap">—</span><span class="s" id="kSnapS">—</span></div>
       <div class="card kpi"><span class="l">ઉમેદવાર સ્ટોક</span><span class="v num" id="kCand">—</span><span class="s" id="kCandS">—</span></div>
+      <div class="card kpi" id="kAmiCard"><span class="l">AmiBroker એક્સપોર્ટ</span><span class="v num" id="kAmi">—</span><span class="s" id="kAmiS">—</span></div>
     </div>
   </div>
 
@@ -192,13 +194,13 @@
       <table>
         <thead><tr>
           <th class="rk">#</th><th>સ્ટોક</th><th>સ્કોર</th><th>કારણ</th><th>ભાવ · ફેરફાર</th><th>આજનો ગ્રાફ</th>
-          <th>ATM · CE / PE</th><th>IV · ક્રમ</th><th>OI ફેરફાર</th><th>સમાચાર</th>
+          <th>ATM · CE / PE</th><th>IV · ક્રમ</th><th>OI ફેરફાર</th><th>સમાચાર</th><th>AmiBroker</th>
         </tr></thead>
         <tbody id="tb"><tr><td colspan="11" class="empty">લોડ થાય છે…</td></tr></tbody>
       </table>
     </div>
   </section>
-  <div class="foot"><u>ચાલ આવવાની શક્યતા — દિશા નહીં.</u> 12 વર્ષમાં આવા સ્ટોકમાં ATM CE+PE ખરીદવાથી સરેરાશ નુકસાન (−2.4%, ખર્ચ પછી −6.4%; docs/193). સમાચાર ચાલની આગાહી નથી કરતા (187 માંથી 3). Paper / શિક્ષણ માટે.</div>
+  <div class="foot"><u>ચાલ આવવાની શક્યતા — દિશા નહીં.</u> 12 વર્ષમાં આવા સ્ટોકમાં ATM CE+PE ખરીદવાથી સરેરાશ નુકસાન (−2.4%, ખર્ચ પછી −6.4%; docs/193). સમાચાર ચાલની આગાહી નથી કરતા (187 માંથી 3). AmiBroker નું ખરીદ/વેચાણ માપેલું નથી — જેમ છે તેમ, તેની ઉંમર સાથે. Paper / શિક્ષણ માટે.</div>
 </main>
 
 
@@ -227,6 +229,12 @@
     return Number(v).toLocaleString('en-IN', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp == null ? 2 : dp });
   }
   function sgn(v, dp) { if (v === null || v === undefined) return '—'; var p = Math.pow(10, dp || 0), r = Math.round(v * p) / p; return (r > 0 ? '+' : '') + fmt(r === 0 ? 0 : r, dp) + '%'; }
+  function ageGu(days) {
+    if (days === null || days === undefined) return '—';
+    if (days < 1 / 24) return Math.max(1, Math.round(days * 1440)) + ' મિનિટ જૂનું';
+    if (days < 1) return fmt(days * 24, 1) + ' કલાક જૂનું';
+    return fmt(days, 1) + ' દિવસ જૂનું';
+  }
   function istNow() { var d = new Date(Date.now() + 5.5 * 3600e3); return { dow: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes() }; }
   function marketHours() { var n = istNow(); return n.dow > 0 && n.dow < 6 && n.min >= 555 && n.min <= 930; }
   function pollMs() { return marketHours() ? 30000 : 300000; }
@@ -239,6 +247,7 @@
     if (t.k === 'oi') return '<span class="tag oi">OI +' + fmt(t.v, 0) + '%</span>';
     return '';
   }
+  function sideGu(s) { return s === 'BUY' ? '<span class="side-b">ખરીદ</span>' : s === 'SELL' ? '<span class="side-s">વેચાણ</span>' : esc(s || '—'); }
 
   /* ── flow diagram: signal → measured lift (bar length ∝ lift) ───────────── */
   (function drawFlow() {
@@ -288,7 +297,7 @@
   }
 
   /* ── table: rows keyed by symbol, cells updated in place ───────────────── */
-  var COLS = ['rank', 'sym', 'score', 'why', 'spot', 'spark', 'opt', 'iv', 'oi', 'news'];
+  var COLS = ['rank', 'sym', 'score', 'why', 'spot', 'spark', 'opt', 'iv', 'oi', 'news', 'ami'];
   var rowEls = {};
   function newRow(sym) {
     var tr = document.createElement('tr');
@@ -339,6 +348,9 @@
       put(td('oi'), r.oiChgPct === null ? '—' : sgn(r.oiChgPct, 0), r.oiChgPct);
       setBar(td('oi'), r.oiChgPct == null ? 0 : Math.abs(r.oiChgPct) / 60);
       put(td('news'), r.news ? '<span title="' + esc(r.newsTop[0] ? r.newsTop[0].title : '') + '">' + r.news + '</span>' : '<span class="dim">0</span>', r.news);
+      var a = r.ami;
+      put(td('ami'), a ? '<div class="two"><span>' + sideGu(a.side) + ' <span class="dim">' + esc(a.tf || '') + '</span></span><span class="' + (a.ageDays > 1 ? 'old' : 'muted') + '">' + ageGu(a.ageDays) + '</span></div>' : '<span class="dim">—</span>',
+        a ? [a.side, a.tf, a.at, a.ageDays && a.ageDays.toFixed(1)].join('|') : '-');
       if (tr.parentNode !== tb || tb.children[i] !== tr) tb.insertBefore(tr, tb.children[i] || null);   // move, never rebuild
     });
     Object.keys(rowEls).forEach(function (s) { if (!keep[s]) { rowEls[s].remove(); delete rowEls[s]; } });
@@ -354,6 +366,11 @@
     setText('kSnapS', esc(gDate(m.optionSnapshotDay)) + (m.live ? ' · ' + UIKit.badge('live', 'live') : '') + ' · ' + (m.symbols || 0) + ' સ્ટોક · stale IV ' + (m.ivStaleExcluded || 0));
     setText('kCand', String(b.candidates || 0));
     setText('kCandS', 'રિઝલ્ટ-જોડાયેલા ' + (m.meetings || 0) + ' · ભાવ સરખામણી ' + esc(gDate(m.prevCloseDay)) + ' ના બંધ સાથે');
+    var ami = m.ami || {};
+    var stale = !ami.ok || ami.ageDays === null || ami.ageDays > 1;
+    $('kAmiCard').classList.toggle('warn', stale);
+    setText('kAmi', ami.ok ? esc(ageGu(ami.ageDays)) : 'મળ્યું નથી');
+    setText('kAmiS', ami.ok ? (stale ? '<u>⚠ 1 દિવસથી જૂનું — AmiBroker ચાલુ કરો</u> · ' : '') + esc(ami.updated || '') : esc(ami.error || ''));
     $('liveDot').className = 'dot' + (m.live ? ' live' : '');
     renderTimeline(b.upcoming || [], b.session);
   }
@@ -526,7 +543,7 @@
 
   function renderDetail(d) {
     var ser = d.series || [], r = d.row || {};
-    var key = JSON.stringify([ser.length, ser.length && ser[ser.length - 1].t, d.news.length, d.news[0] && d.news[0].at, r.score]);
+    var key = JSON.stringify([ser.length, ser.length && ser[ser.length - 1].t, d.news.length, d.news[0] && d.news[0].at, d.ami && d.ami.at, d.amiExport && d.amiExport.updated, r.score]);
     if (key === detKey) return;
     var scrollTop = $('drBody').scrollTop;
     detKey = key;
@@ -539,6 +556,7 @@
       { id: 'iv', label: 'ATM IV', series: [{ name: 'IV', color: 'var(--violet)', pts: ser.map(function (p) { return { t: p.t, v: p.atmIv, note: p.ivStale ? 'stale' : null }; }) }], fmt: function (v) { return fmt(v, 1); } }
     ];
     var atmChanges = ser.filter(function (p, i) { return i > 0 && p.atm !== ser[i - 1].atm; }).length;
+    var a = d.ami, ax = d.amiExport || {};
     var html = ''
       + '<div class="honest"><u>' + esc(d.note.gu) + '</u></div>'
       + '<div class="kv">'
@@ -552,6 +570,12 @@
       + '<div class="sec"><h3>આજનો સ્ટોક ભાવ (દરેક sweep, ' + ser.length + ' વાર) · ' + esc(gDate(d.optionSnapshotDay)) + '</h3>' + lineChart(charts[0].series, charts[0]) + '</div>'
       + '<div class="sec"><h3>ATM CE / PE ભાવ' + (atmChanges ? ' · <span class="muted">ATM strike ' + atmChanges + ' વાર બદલાયો — ભાવ તે મુજબ કૂદે</span>' : '') + '</h3>' + lineChart(charts[1].series, charts[1]) + '</div>' /* contract-ok: chart heading over a rolling ATM strike, not one contract */
       + '<div class="sec"><h3>ATM IV <span class="muted">(stale ભાવ = ખાલી જગ્યા)</span></h3>' + lineChart(charts[2].series, charts[2]) + '</div>'
+      + '<div class="sec"><h3>AmiBroker</h3>' + (a
+          ? '<div>' + sideGu(a.side) + ' <span class="num">' + esc(a.tf || '') + '</span> · ' + esc(a.at || '') + ' · <span class="' + (a.ageDays > 1 ? 'old' : 'muted') + '">' + ageGu(a.ageDays) + '</span>'
+            + (a.entry != null ? ' · <span class="num muted">entry ' + fmt(a.entry, 2) + ' / SL ' + fmt(a.stop, 2) + ' / target ' + fmt(a.target, 2) + '</span>' : '') + '</div>'
+            + (a.others && a.others.length ? '<div class="muted" style="font-size:var(--fs-xs)">બીજા timeframe: ' + a.others.map(function (o) { return (o.side === 'BUY' ? 'ખરીદ' : o.side === 'SELL' ? 'વેચાણ' : esc(o.side)) + ' ' + esc(o.tf) + ' ' + esc(o.at); }).join(' · ') + '</div>' : '')
+          : '<div class="muted">આ સ્ટોક માટે AmiBroker સિગ્નલ નથી.</div>')
+        + '<div class="' + (ax.ageDays > 1 || !ax.ok ? 'old' : 'muted') + '" style="font-size:var(--fs-xs)">એક્સપોર્ટ: ' + (ax.ok ? esc(ax.updated) + ' · ' + ageGu(ax.ageDays) : 'મળ્યું નથી — ' + esc(ax.error || '')) + ' · <u>માપેલું નથી</u></div></div>'
       + '<div class="sec"><h3>સમાચાર (છેલ્લા ' + d.news.length + ') — <u>ચાલની આગાહી નથી કરતા</u></h3>' + (d.news.length
           ? '<ul class="news">' + d.news.map(function (n) {
               var t = esc(n.title);

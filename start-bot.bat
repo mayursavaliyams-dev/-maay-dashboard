@@ -1,11 +1,11 @@
 @echo off
-REM Antigravity Bot launcher. Kept as a .bat because the Task Scheduler entries point at it;
-REM the work itself lives in start-bot.ps1 (see its header). Optional first argument = the
-REM restart reason, e.g.  start-bot.bat "08:50 weekday task"  (it is logged in boot-reasons).
+REM Antigravity Bot launcher. Kept as a .bat because both Task Scheduler entries
+REM (Antigravity-Bot-Auto-Start at 08:50 weekdays, AntigravityBot-Server at logon)
+REM already point at this path — the work itself lives in start-bot.ps1.
+REM
+REM It moved out of batch for a reason: the "is it already running?" guard has to
+REM match on a process command line, and that check nested inside batch quoting
+REM silently lost its $_ and never ran. See the header of start-bot.ps1.
 
-if "%~1"=="" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start-bot.ps1"
-) else (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start-bot.ps1" -Reason "%~1"
-)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start-bot.ps1"
 exit /b %errorlevel%

@@ -1,0 +1,860 @@
+{
+ "day": "2026-11-09",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-09",
+   "at": "2026-11-09T10:52:21.681Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-08T10:52:21.658Z",
+     "until": "2026-11-09T10:52:21.658Z",
+     "logBytes": 6000000,
+     "logNote": "first audit or log rotated — read the last ~6 MB"
+    },
+    "errorLinesTotal": 60,
+    "signatures": 21,
+    "errors": [
+     {
+      "signature": "[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON): fs is not defined",
+      "count": 16,
+      "example": "[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON): fs is not defined"
+     },
+     {
+      "signature": "[caught] oi-snap-tick: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN)",
+      "count": 10,
+      "example": "[caught] oi-snap-tick: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x7)"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being bl",
+      "count": 5,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x2)"
+     },
+     {
+      "signature": "[subscriptions] alerts read: The operation was aborted due to timeout",
+      "count": 4,
+      "example": "[subscriptions] alerts read: The operation was aborted due to timeout"
+     },
+     {
+      "signature": "[caught] oi-snap-tick: The operation was aborted due to timeout (xN)",
+      "count": 3,
+      "example": "[caught] oi-snap-tick: The operation was aborted due to timeout (x4)"
+     },
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 3,
+      "example": "[iv-snapshot] 2026-11-06: 215 underlyings — saved 211, failed (null) 4; stored +215 new, 0 upgraded, 0 already present"
+     },
+     {
+      "signature": "[caught] confirmed-signals-gather: fetch failed (xN)",
+      "count": 2,
+      "example": "[caught] confirmed-signals-gather: fetch failed (x1)"
+     },
+     {
+      "signature": "[caught] signal-paper-tick:SENSEX: The operation was aborted due to timeout (xN)",
+      "count": 2,
+      "example": "[caught] signal-paper-tick:SENSEX: The operation was aborted due to timeout (x1)"
+     },
+     {
+      "signature": "[caught] agents-master: The operation was aborted due to timeout (xN)",
+      "count": 2,
+      "example": "[caught] agents-master: The operation was aborted due to timeout (x2)"
+     },
+     {
+      "signature": "[caught] agents-master: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN",
+      "count": 2,
+      "example": "[caught] agents-master: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "[caught] early-signals-analytics: fetch failed (xN)",
+      "count": 1,
+      "example": "[caught] early-signals-analytics: fetch failed (x10)"
+     },
+     {
+      "signature": "[paper-gate] REFUSE ai-agents NIFTY — NIFTY already has N open position(s)",
+      "count": 1,
+      "example": "[paper-gate] REFUSE ai-agents NIFTY — NIFTY already has 1 open position(s)"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): fetch failed (xN)",
+      "count": 1,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): fetch failed (x1)"
+     },
+     {
+      "signature": "[caught] agents-master: fetch failed (xN)",
+      "count": 1,
+      "example": "[caught] agents-master: fetch failed (x1)"
+     },
+     {
+      "signature": "[caught] signal-paper-tick:SENSEX: fetch failed (xN)",
+      "count": 1,
+      "example": "[caught] signal-paper-tick:SENSEX: fetch failed (x2)"
+     },
+     {
+      "signature": "[caught] oi-snap-tick: fetch failed (xN)",
+      "count": 1,
+      "example": "[caught] oi-snap-tick: fetch failed (x5)"
+     },
+     {
+      "signature": "[caught] signal-paper-tick:NIFTY: The operation was aborted due to timeout (xN)",
+      "count": 1,
+      "example": "[caught] signal-paper-tick:NIFTY: The operation was aborted due to timeout (x2)"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan not connected — could not reach the broker to check the token: fetch failed (xN)",
+      "count": 1,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan not connected — could not reach the broker to check the token: fetch failed (x3)"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): The operation was aborted due to timeout (xN)",
+      "count": 1,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): The operation was aborted due to timeout (x5)"
+     },
+     {
+      "signature": "[dhan-history] JSON.parse failed: Unexpected token '<', \"<html>",
+      "count": 1,
+      "example": "[dhan-history] JSON.parse failed: Unexpected token '<', \"<html>"
+     },
+     {
+      "signature": "[paper-gate] REFUSE signal-paper NIFTY — N trades today ≥ max N",
+      "count": 1,
+      "example": "[paper-gate] REFUSE signal-paper NIFTY — 6 trades today ≥ max 6"
+     }
+    ],
+    "boots": {
+     "count": 9,
+     "list": [
+      {
+       "at": "2026-11-08T15:20:54.800Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-08T15:49:55.046Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      },
+      {
+       "at": "2026-11-08T17:05:54.921Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-08T17:21:39.856Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-08T17:22:56.427Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-08T17:24:08.882Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-08T17:29:05.270Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-09T09:48:08.010Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-09T10:51:41.328Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [
+     "2026-11-08 22:54:05  server is running (port 3000 listening: True, server.js pids: ) but /api/ops/health did not answer - left alone",
+     "2026-11-08 22:59:07  server is running (port 3000 listening: False, server.js pids: 19900) but /api/ops/health did not answer - left alone",
+     "2026-11-09 15:19:27  server is running (port 3000 listening: False, server.js pids: 40828) but /api/ops/health did not answer - left alone"
+    ],
+    "health": {
+     "status": "ok",
+     "bootId": 1794221497338,
+     "uptimeSec": 44
+    },
+    "newsAi": {
+     "lastResult": null,
+     "totalTagged": 154
+    },
+    "dailyResearch": [
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID",
+      "note": "HTTP_401: invalid x-api-key"
+     },
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID",
+      "note": "HTTP_401: invalid x-api-key"
+     },
+     {
+      "day": "2026-11-09",
+      "status": "RUNNER_ERROR",
+      "note": "MODEL is not defined"
+     }
+    ]
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "RED",
+      "signature": "[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON): fs is not defined",
+      "count": 16,
+      "title_gu": "એમએવિક્સ મોડ્યૂલ ખાલી છે, ક્રિયાંશિલ નથી",
+      "detail_gu": "કોડમાં 'fs' ચલ ડેફાઇન થયો નથી. તેથી મોડ્યુલ ક્રેશ કરે છે અને PAPER gate નિયંત્રિત રીતે OFF રહે છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] oi-snap-tick: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN)",
+      "count": 10,
+      "title_gu": "Dhan API ઓવર-અલાર્મ પર 429 ભાગ્યદેવી",
+      "detail_gu": "10 વખત 429 ડેડાઈનમિક એલેર્ટ છે. Dhan પ્રતિ-મિનિટ મર્યાદા મળે છે; ધીમા બનાવવું અથવા retry-લે-ઓફિસ કરવું જોઈએ."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[dhan-history] JSON.parse failed: Unexpected token '<', \"<html>",
+      "count": 1,
+      "title_gu": "Dhan ટૌકન HTML ટૌનિમિંગ પર ફૉલ્સ",
+      "detail_gu": "અપ્લેકેશન JSON અપેક્ષા કરે છે, પણ સર્વર HTML ટૌનિમિંગ મોકલી રહ્યું છે. ટૌકન સેસન ફાઈલિંગ અથવા લૉગિન પુનઃપ્રેશન પડી શકે."
+     },
+     {
+      "level": "GREEN",
+      "signature": "[paper-gate] REFUSE signal-paper NIFTY — N trades today ≥ max N",
+      "count": 1,
+      "title_gu": "NIFTY 6 ટ્રેડ્સ પૂરા, મહત્તમ મર્યાદા હાઝ કરી",
+      "detail_gu": "આ એક સુરક્ષા ડેફેનો છે: મહત્તમ મર્યાદા સીમિત કરવા માટે, bot મહત્તમ 6 પછી રોકે છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 3,
+      "title_gu": "215 ઈમ્પ્લાયેડ ડૉલર IV સેવ થયા, 4 ફૉલ્સ",
+      "detail_gu": "215 માંથી 211 સુલભ IV ડેટા રેકોર્ડ થયા, 4 ફૉલ્સ. કુલ ટોટલ રીપોર્ટ કમિટ."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] early-signals-analytics: fetch failed (xN)",
+      "count": 1,
+      "title_gu": "ઇયરસિગ્નલ્સ ફેચિંગ 10 વખત ફૉલ્સ",
+      "detail_gu": "10 ટાઈમનેય ડેડાઈનમિક ફેચ ફૉલ્સ. નેટવર્ક, સર્વર ઓફલાઈન અથવા ટેમ્પોરીરી જામિના કારણો હોઈ શકે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan not connected — could not reach the broker to check the token: fetch failed (xN)",
+      "count": 1,
+      "title_gu": "Dhan broker ના કોન્ટેક્ટ પર, ટૌકન ચેક નિષ્ફળ",
+      "detail_gu": "3 ટાઈમનેય ફેચિંગ ફૉલ્સ. Broker કોન્ટેક્ટ નથી, ટૌકન રિન્યુઅલ કરવું પડશે. 429 ઓવર-અલાર્મથી પાસે."
+     }
+    ],
+    "dropped": 1,
+    "nextStep_gu": "PAPER gate ને ડીફિનિશન કોડમાં 'fs' ચલ ડેફાઈન કરો, Dhan API ઓવર-અલાર્મ ઘટાડવા માટે રિટ્રાય ટાઈમિંગ અને ડેમો-રિમીટિંગ સેટ કરો, અને Dhan બ્રોકર કોન્ટેક્ટ માટે ટૌકન રિન્યુઅલ કરો. દર 429 ફૉલ્સને ટ્રેસ કરવા માટે Dhan API ડૉક્યુમેન્ટેશન જુઓ. નેટવર્ક અથવા સર્વર બોટ ટાઈપિંગ કારણો શોધવા માટે લોગમાં જુઓ."
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-09",
+   "at": "2026-11-09T11:00:46.875Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-09T10:52:21.681Z",
+     "until": "2026-11-09T11:00:46.870Z",
+     "logBytes": 16582,
+     "logNote": null
+    },
+    "errorLinesTotal": 3,
+    "signatures": 2,
+    "errors": [
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 2,
+      "example": "[iv-snapshot] 2026-11-09: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     },
+     {
+      "signature": "[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON): fs is not defined",
+      "count": 1,
+      "example": "[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON): fs is not defined"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-09T10:59:25.559Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794221961826,
+     "uptimeSec": 85
+    },
+    "newsAi": {
+     "lastResult": null,
+     "totalTagged": 154
+    },
+    "dailyResearch": [
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID",
+      "note": "HTTP_401: invalid x-api-key"
+     },
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID",
+      "note": "HTTP_401: invalid x-api-key"
+     },
+     {
+      "day": "2026-11-09",
+      "status": "RUNNER_ERROR",
+      "note": "MODEL is not defined"
+     }
+    ]
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "RED",
+      "signature": "[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON): fs is not defined",
+      "count": 1,
+      "title_gu": "VIX મોડ્યુલ મેંટ થયું નથી",
+      "detail_gu": "fs પેકેજ ખોટું છે. PAPER gate OFF રહે છે અને એરર એટલે સિગ્નલ કામ કરતું નથી. ક્ષેત્ર યથાવત રહે છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 2,
+      "title_gu": "IV સ્નાપશોટ માં 4 ઊપકરણો નિષ્ફળ",
+      "detail_gu": "215 માંથી 211 સાચવ્યા. 4 નિષ્ફળ થયા હોવાથી આ ડેટા અપ્ટુએટ રહે. ટ્રેડિંગ પર ભારે અસર નથી, પણ નબળી સ્થિતિ છે."
+     },
+     {
+      "level": "RED",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily Research API કી ખોટી છે",
+      "detail_gu": "HTTP 401 invalid x-api-key. ગતિશીલ સંશોધન કામ કરતું નથી, જેથી નવી માર્કેટ આભાસ મેળવી શકતી નથી. કી અપડેટ કરો."
+     },
+     {
+      "level": "AMBER",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily Research RUNNER_ERROR દેખાય છે",
+      "detail_gu": "2026-11-09 ના રોઝ 'MODEL is not defined' એરર છે. કોડમાં MODEL વેરિએબલ ખોટું હોવાથી રન કરતું નથી. ગતિશીલ રિપોર્ટિંગ ખાલી છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": null,
+      "count": null,
+      "title_gu": "બૂટ સફળતાવાદી નથી",
+      "detail_gu": "વોચડૉગ રીસ્પોન્સ નથી. boot clean નથી, એટલે સિસ્ટમ પૂર્ણ સ્થિર નથી. પૂરક કામગીરી ધીમી થઈ શકે."
+     },
+     {
+      "level": "AMBER",
+      "signature": null,
+      "count": null,
+      "title_gu": "AI ન્યૂઝ ટૅગિંગ ધીમું",
+      "detail_gu": "154 ટૅગ થયા છે, પણ lastResult null છે. નવા ન્યૂઝ પ્રોસેસ કરવામાં વિલંબ છે, જેથી તાજા સિગ્નલ મેળવવામાં ખલેલ પડે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "સિસ્ટમ ફિલૂયર પર કામ કરે છે",
+      "detail_gu": "Health status 'ok' છે અને uptime 85 સેકન્ડ છે. મુખ્ય ફિલૂયર ચાલુ છે અને બોટ કંટ્રોલ યથાવત છે."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "પહેલા fs ને ઇનસ્ટૅલ કરી VIX મોડ્યુલ સ્થિર કરો, પછી Daily Research માં x-api-key અને MODEL વેરિએબલ ઠીક કરો. બટ બૂટ કરો. ઊંડાં પ્રશ્નો માટે log પસંદ કરો."
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-09",
+   "at": "2026-11-09T11:07:16.349Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-09T11:00:46.875Z",
+     "until": "2026-11-09T11:07:16.333Z",
+     "logBytes": 15461,
+     "logNote": null
+    },
+    "errorLinesTotal": 1,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-09: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-09T11:06:05.539Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794222361604,
+     "uptimeSec": 75
+    },
+    "newsAi": {
+     "lastResult": null,
+     "totalTagged": 154
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-09",
+     "status": "RUNNER_ERROR",
+     "note": "MODEL is not defined"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID"
+     },
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "IV snapshot saved with failures",
+      "detail_gu": "4 underlyings failed to save, so IV snapshot data may be incomplete; monitor repeated failures."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Health is OK",
+      "detail_gu": "Health status is ok, uptime 75 seconds; core bot process is alive and reporting."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "AI key enabled",
+      "detail_gu": "aiKeyNow is enabled with an API key present, so the bot can call AI services."
+     }
+    ],
+    "dropped": 2,
+    "nextStep_gu": "Fix the daily research RUNNER_ERROR, especially the undefined MODEL variable, then restart the bot and confirm clean boot and full IV snapshot saving."
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-09",
+   "at": "2026-11-09T11:09:25.205Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-09T11:07:16.349Z",
+     "until": "2026-11-09T11:09:25.174Z",
+     "logBytes": 11811,
+     "logNote": null
+    },
+    "errorLinesTotal": 0,
+    "signatures": 0,
+    "errors": [],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-09T11:09:02.430Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794222538404,
+     "uptimeSec": 27
+    },
+    "newsAi": {
+     "lastResult": null,
+     "totalTagged": 154
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-09",
+     "status": "RUNNER_ERROR",
+     "note": "MODEL is not defined"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID"
+     },
+     {
+      "day": "2026-11-03",
+      "status": "KEY_INVALID"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "RED",
+      "signature": null,
+      "count": null,
+      "title_gu": "દિનિક રિસર્ચ ચાલતી વખતે મોડેલ ન મળતું હોવાનું ભલકામ",
+      "detail_gu": "આજે 2026-11-09 ના દિવસે રિસર્ચ મોડ્યુલ RUNNER_ERROR માં હોય છે કારણ કે MODEL નો વેરિયબલ ઓરીફાઈન પહેલાં થયો નથી. આના કારણે સોનલિંગ કામ કરતું નથી અને માર્કેટ એનલિસિસ બંધ છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "સિક્યુરીટી ઓથોરેટીસેશન સિસ્ટમ સામંસપૂર્ણક",
+      "detail_gu": "AI API key હાલમાં યોગ્ય રીતે સેટ છે અને પ્રવૃત્તિ માટે ઉપલબ્ધ છે. પાછલે ૨૦૨૬-૧૧-૦૩ ના KEY_INVALID ભલકામો હવે પહેલેથી પુનઃગત્તિની ગાથોતી ગાથોતી છે; હાલની ચકાસણી બદલતી નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "બોટ સત્તાપૂર્વક બૂટ થયેલ",
+      "detail_gu": "બોટ કાર્યરત છે અને 27 સેકન્ડનો ઉપયોગગત સમય છે. પસંદ કરેલો લોગ દિવસમાં કોઈ પણ ઓરિજિનલ ERROR લાઈન નથી મળતી અને એપ્લિકેશન ફાઈલો સ્વચ્છ જોઈએ છે."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "પહેલાં code દેખો અને MODEL વેરિયબલનું ઓરીફાઈનશન રિસર્ચ મોડ્યુલમાં શોધો. કદાચ import statement ટૂંકી છે અથવા setup file ખાલી છે, જે ડિફોલ્ટ કન્ફિગ મોડલ નામ પૂરું કરવા માટે જરૂરી છે. ફાઈલ સુધારા પછી બોટને ફરીથી ચાલુ કરો.",
+    "langOk": true
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-09",
+   "at": "2026-11-09T11:11:41.289Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-09T11:09:25.205Z",
+     "until": "2026-11-09T11:11:41.229Z",
+     "logBytes": 12170,
+     "logNote": null
+    },
+    "errorLinesTotal": 1,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-09: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-09T11:11:30.300Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794222686531,
+     "uptimeSec": 15
+    },
+    "newsAi": {
+     "lastResult": null,
+     "totalTagged": 154
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-09",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "RUNNER_ERROR"
+     },
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "આઈવી સ્નાપશોટમાં ટૂકો ભંગ",
+      "detail_gu": "215માંથી 4 ડેટા બિંદુ ખાલી નાખે છે, જેથી ઇંધન વળગે નહીં."
+     },
+     {
+      "level": "RED",
+      "signature": null,
+      "count": null,
+      "title_gu": "બૂટ પ્રક્રિયા ચોખાઈ નથી",
+      "detail_gu": "સ્ટાર્ટ બોટ લોગમાં ચોખાઈ નહીં, હોમ પુસ્તક બેંદ રહે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "રિસર્ચ રિપોર્ટ આજે પૂર્ણ",
+      "detail_gu": "2026-11-09ના દૈનિક રિસર્ચ ડેટા થોભ્યા મુજબ, બોટ તરફ સચોટ છે."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "પહેલા આઈવી સ્નાપશોટના 4 ફેલ થયેલા ટિકર સિમ્બોલ્સ તપાસો અને બૂટ પ્રક્રિયાની પ્રક્રિયા પ્રક્રિયા બાંધો.",
+    "langOk": true
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-09",
+   "at": "2026-11-09T11:13:18.443Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-09T11:11:41.289Z",
+     "until": "2026-11-09T11:13:18.344Z",
+     "logBytes": 11892,
+     "logNote": null
+    },
+    "errorLinesTotal": 1,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-09: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-09T11:13:05.527Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794222781671,
+     "uptimeSec": 17
+    },
+    "newsAi": {
+     "lastResult": null,
+     "totalTagged": 154
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-09",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "RUNNER_ERROR"
+     },
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "RED",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "4 stock નો IV save નથી થયો",
+      "detail_gu": "215 માંથી 211 અંગ્રેજી IV સેવ થયા, 4 ને save નથી થઈ. 215 હાજર છે, પણ 4 ના અપ્ડેટ થયા નથી. 4 માટે તપાસ કરવી પડશે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "AI key સક્રિય છે",
+      "detail_gu": "aiKeyNow માં enabled અને hasApiKey સાચા છે. રીસર્ચ ચાલવા માટે AI key હાજર છે, કોઈ ભલામણી જરૂર નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily research સફળતાપૂર્વક પૂર્ણ થયો",
+      "detail_gu": "dailyResearchLatest માં status DONE છે અને note સ્પષ્ટ છે. આ દિવસે રીસર્ચ સાચકારથી પૂર્ણ થયું છે, કોઈ issue નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Boot planned છે, crash નથી",
+      "detail_gu": "start-bot.ps1 થી boot થયું અને clean false છે, જે planned restart ની માર્ગદર્શિકા છે. watchdog કોઈ crash રેકોર્ડ નથી, સ્થિતિ સ્વાસ્થ્ભ છે."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "4 stock ની IV snapshot નો કોઈ log અથવા error શોધો, અને તપાસો કે 4 કઈ stock છે કે ને સેવ નથી થઈ.",
+    "langOk": true
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-09",
+   "at": "2026-11-09T13:03:36.949Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-09T11:13:18.443Z",
+     "until": "2026-11-09T13:03:36.936Z",
+     "logBytes": 70349,
+     "logNote": null
+    },
+    "errorLinesTotal": 2,
+    "signatures": 2,
+    "errors": [
+     {
+      "signature": "[api-calls] N-N-N: the bot passed the daily budget (bot share: N + N > N (owner N-N-N: bot N · tools N · sN N)) — counted, not refused (enforceBot false)",
+      "count": 1,
+      "example": "[api-calls] 2026-11-09: the bot passed the daily budget (bot share: 50000 + 1 > 50000 (owner 2026-10-13: bot 50000 · tools 20000 · s3 20000)) — counted, not refused (enforceBot false)"
+     },
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-09: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 0,
+     "list": []
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794222781671,
+     "uptimeSec": 6635
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 173
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-09",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "AMBER",
+      "signature": "[api-calls] N-N-N: the bot passed the daily budget (bot share: N + N > N (owner N-N-N: bot N · tools N · sN N)) — counted, not refused (enforceBot false)",
+      "count": 1,
+      "title_gu": "Bot ની daily budget થોડી વધી ગઈ",
+      "detail_gu": "Bot ની 50,000 limit વચ્ચે 50,001 usage થઈ. EnforceBot false હોવાથી કામ રોકાયું નહીં, પણ આગામી દિવસે limit વધાવવી પડશે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "4 stock ની IV snapshot save થઈ નથી",
+      "detail_gu": "215 માંથી 211 stock ની IV data સાચવડાય છે, 4 ની fail થઈ. Trading ની primary strategy પર અસર થતી નથી, પણ IV-based filter માટે આ 4 નો data બગડેલો છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Bot હવે સાચો રીતે ચાલી રહ્યો છે",
+      "detail_gu": "Bot નો uptime 184 મિનિટ છે, crash થયાનું કોઈ log નથી અને system health ok છે. એટલે core process સ્થિર છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "AI key સક્રિય અને બેકઅપ છે",
+      "detail_gu": "AI key હાલ માટે enable છે અને system માં present છે. News tagging અથવા research માટે કોઈ authentication error નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "આજની research task પૂરી થઈ છે",
+      "detail_gu": "2026-11-09 ની daily research DONE સ્ટેટસે સિમ્પલ બેસકે અને verified price table પરથી ચાલુ છે. Task complete છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "News processing ચાલી રહી છે",
+      "detail_gu": "173 news items tag થયા છે અને last batch પણ DONE છે. કોઈ pending work નથી બાકી રહ્યું."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "4 stock ની IV failure માટે log માં null error શોધી, મોડ્યુલ નો retry કરો. તે પછી 50,001 usage માટે budget configuration વધારો.",
+    "langOk": true
+   }
+  }
+ ]
+}

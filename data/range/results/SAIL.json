@@ -1,0 +1,113 @@
+{
+ "sym": "SAIL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SAIL/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:53.710Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 31998,
+   "netProfit": 1750,
+   "opmPct": 13,
+   "eps": 4.24
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 26246,
+   "netProfit": 1644,
+   "opmPct": 16,
+   "eps": 3.98
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 30813,
+   "netProfit": 1835,
+   "opmPct": 14,
+   "eps": 4.44
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 27371,
+   "netProfit": 374,
+   "opmPct": 8,
+   "eps": 0.91
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 26704,
+   "netProfit": 419,
+   "opmPct": 9,
+   "eps": 1.01
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 25922,
+   "netProfit": 745,
+   "opmPct": 11,
+   "eps": 1.8
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 29316,
+   "netProfit": 1251,
+   "opmPct": 12,
+   "eps": 3.03
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 24490,
+   "netProfit": 142,
+   "opmPct": 8,
+   "eps": 0.34
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 24675,
+   "netProfit": 897,
+   "opmPct": 12,
+   "eps": 2.17
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 23998,
+   "netProfit": 82,
+   "opmPct": 9,
+   "eps": 0.2
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 27959,
+   "netProfit": 1126,
+   "opmPct": 12,
+   "eps": 2.73
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 23349,
+   "netProfit": 423,
+   "opmPct": 9,
+   "eps": 1.02
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 29712,
+   "netProfit": 1306,
+   "opmPct": 13,
+   "eps": 3.16
+  }
+ ]
+}

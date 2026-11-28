@@ -1,0 +1,113 @@
+{
+ "sym": "MAXHEALTH",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MAXHEALTH/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:27.462Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2569,
+   "netProfit": 414,
+   "opmPct": 28,
+   "eps": 4.26
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2366,
+   "netProfit": 323,
+   "opmPct": 25,
+   "eps": 3.31
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2143,
+   "netProfit": 342,
+   "opmPct": 28,
+   "eps": 3.52
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2068,
+   "netProfit": 301,
+   "opmPct": 26,
+   "eps": 3.09
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2135,
+   "netProfit": 491,
+   "opmPct": 27,
+   "eps": 5.05
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2028,
+   "netProfit": 308,
+   "opmPct": 26,
+   "eps": 3.17
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1910,
+   "netProfit": 319,
+   "opmPct": 27,
+   "eps": 3.28
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1868,
+   "netProfit": 239,
+   "opmPct": 27,
+   "eps": 2.46
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1707,
+   "netProfit": 282,
+   "opmPct": 26,
+   "eps": 2.9
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1543,
+   "netProfit": 236,
+   "opmPct": 25,
+   "eps": 2.43
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1423,
+   "netProfit": 252,
+   "opmPct": 27,
+   "eps": 2.59
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1335,
+   "netProfit": 289,
+   "opmPct": 29,
+   "eps": 2.98
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1363,
+   "netProfit": 277,
+   "opmPct": 28,
+   "eps": 2.85
+  }
+ ]
+}

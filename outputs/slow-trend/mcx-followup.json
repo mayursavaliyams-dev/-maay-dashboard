@@ -1,0 +1,22 @@
+{
+  "mode": "REPLAY_FOLLOWUP",
+  "setupId": "MCX|2026-11-26|UP|1795669200000|1795669500000",
+  "price": 3731.5,
+  "watchCloseMs": 1795670400000,
+  "asOf": 1795672305209,
+  "file": "C:\\Expiry-Friday-5x\\data\\orb-scanner\\ema-cross-candles-2026-11-26.json",
+  "sha256": "05aa569b2827b4bca10c09f5d35409d41df4bbae6e77462ec46cd5dfa9c7b567",
+  "outcomes": {
+    "15": {
+      "favorablePct": 0.6806914109607431,
+      "adversePct": 0,
+      "closePct": 0.5815355755058205
+    },
+    "30": {
+      "favorablePct": 0.6833712984054774,
+      "adversePct": 0,
+      "closePct": 0.5172182768323763
+    },
+    "60": null
+  }
+}

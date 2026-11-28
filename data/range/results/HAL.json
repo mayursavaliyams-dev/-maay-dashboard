@@ -1,0 +1,113 @@
+{
+ "sym": "HAL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HAL/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:30.255Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 7613,
+   "netProfit": 1936,
+   "opmPct": 23,
+   "eps": 28.94
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5515,
+   "netProfit": 1590,
+   "opmPct": 28,
+   "eps": 23.77
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 13942,
+   "netProfit": 4196,
+   "opmPct": 36,
+   "eps": 62.74
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 7699,
+   "netProfit": 1867,
+   "opmPct": 24,
+   "eps": 27.91
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 6629,
+   "netProfit": 1669,
+   "opmPct": 24,
+   "eps": 24.96
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4819,
+   "netProfit": 1384,
+   "opmPct": 27,
+   "eps": 20.69
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 13700,
+   "netProfit": 3977,
+   "opmPct": 39,
+   "eps": 59.46
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 6957,
+   "netProfit": 1440,
+   "opmPct": 24,
+   "eps": 21.53
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 5976,
+   "netProfit": 1510,
+   "opmPct": 27,
+   "eps": 22.59
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4348,
+   "netProfit": 1437,
+   "opmPct": 23,
+   "eps": 21.49
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 14769,
+   "netProfit": 4309,
+   "opmPct": 40,
+   "eps": 64.43
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 6061,
+   "netProfit": 1262,
+   "opmPct": 24,
+   "eps": 18.86
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 5636,
+   "netProfit": 1237,
+   "opmPct": 27,
+   "eps": 18.49
+  }
+ ]
+}

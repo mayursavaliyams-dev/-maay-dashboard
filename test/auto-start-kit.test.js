@@ -71,15 +71,17 @@ if (sched) {
   const wkd = week.filter((d) => !MKT.includes(WD[d.getDay()]));
   eq([mkt.length, wkd.length], [5, 2], 'test week = 5 market days + Sat/Sun');
 
-  /* owner 2026-11-24 "run all night": every loop every 30 min all day (S1 :00/:30, S2 :10/:40, S3 :20/:50);
-     run-session.ps1 MARKET GUARD skips a loop 09:00-15:40 on an NSE trading day (tested in section 4b). */
-  const halfHours = (m1, m2) => Array.from({ length: 24 }, (_, h) => [`${pad(h)}:${m1}`, `${pad(h)}:${m2}`]).flat();
-  for (const d of week) eq(bySession('S1', 'Loop', d), halfHours('00', '30'), `${WD[d.getDay()]}: S1 loop every 30 min (48 runs)`);
-  for (const d of week) eq(bySession('S2', 'Loop', d), halfHours('10', '40'), `${WD[d.getDay()]}: S2 loop every 30 min (48 runs)`);
-  for (const d of week) eq(bySession('S3', 'Loop', d), halfHours('20', '50'), `${WD[d.getDay()]}: S3 loop every 30 min (48 runs)`);
-  for (const name of ['EF5X-S1-LOOP', 'EF5X-S2-LOOP', 'EF5X-S3-LOOP']) {
+  const hours = (from, to, mm) => Array.from({ length: to - from + 1 }, (_, i) => `${pad(from + i)}:${mm}`);
+  for (const d of week) eq(bySession('S1', 'Loop', d), hours(7, 23, '03'), `${WD[d.getDay()]}: S1 loop hourly 07:03-23:03 (17 runs, full plan)`);
+  for (const d of week) eq(bySession('S2', 'Loop', d), hours(7, 23, '33'), `${WD[d.getDay()]}: S2 loop hourly 07:33-23:33 (17 runs, full plan)`);
+  // the nightly row is Daily, so 00:18-08:18 (begun the evening before) appears on every day
+  const S3NIGHT = [...hours(0, 8, '18'), ...hours(16, 23, '18')];
+  for (const d of mkt) eq(bySession('S3', 'Loop', d), S3NIGHT, `${WD[d.getDay()]}: S3 hourly at night 16:18-08:18 (17 runs)`);
+  for (const d of wkd) eq(bySession('S3', 'Loop', d), hours(0, 23, '18'), `${WD[d.getDay()]}: S3 every hour all day (24 runs)`);
+  ok(mkt.every((d) => bySession('S3', 'Loop', d).every((t) => t >= '16:00' || t <= '08:18')), 'market days: S3 loops only in the night window (16:18-08:18)');
+  for (const name of ['EF5X-S1-LOOP', 'EF5X-S2-LOOP']) {
     const r1 = runsOn(rows.find((r) => r.Name === name), mkt[0]);
-    eq([...new Set(r1.slice(1).map((t, i) => (t - r1[i]) / 6e4))], [30], `${name}: gaps are exactly 30 min`);
+    eq([...new Set(r1.slice(1).map((t, i) => (t - r1[i]) / 6e4))], [60], `${name}: gaps are exactly 1 h`);
   }
   eq(sched.UsageLimitPolicy, 'retry', 'usage-limit policy = retry (owner: nothing is skipped; the next slot tries again)');
   const never = rows.filter((r) => r.NeverSkip).map((r) => [r.Prompt, r.At, r.Kind, r.LocalJob]).sort();
@@ -227,14 +229,7 @@ console.log('\nstatic: console encoding, ASCII, non-interactive flags');
   for (const f of kitFiles) ok(!/[^\x00-\x7f]/.test(fs.readFileSync(path.join(SCRIPTS, f), 'latin1')), `${f}: ASCII only (Windows PowerShell 5.1 reads it as ANSI)`);
   for (const f of ['run-session.ps1', 'status-tasks.ps1', 'setup-tasks.ps1', 'catchup.ps1']) ok(/Set-KitConsoleUtf8/.test(fs.readFileSync(path.join(SCRIPTS, f), 'utf8')), `${f}: UTF-8 console output`);
   const rs = fs.readFileSync(path.join(SCRIPTS, 'run-session.ps1'), 'utf8');
-  ok(rs.includes('< NUL') && rs.includes("'--permission-prompts', 'none'") && rs.includes("'--permission-mode', 'acceptEdits'"), 'run-session: stdin from NUL, acceptEdits (owner 2026-11-24), --permission-prompts none');
-  for (const d of ['Read(**/.env)', 'Read(**/dhan-token.json)', 'Bash(rm -rf:*)', 'PowerShell(Remove-Item:*)', 'WebFetch(domain:auth.dhan.co)', 'Bash(git push:*)'])
-    ok(rs.includes(`"${d}"`), `run-session HARD DENY: ${d}`);
-  ok(/if \(-not \$isPushGate\) \{ \$deny = @\('"Bash\(git push:\*\)"'/.test(rs), 'git push is denied for every run except the 21:00 push gate');
-  ok(/market guard 09:00-15:40/.test(rs) && /if \(-not \$isFixed -and -not \$isSim\)/.test(rs) && /Exit-Skip 'market-guard'/.test(rs), 'run-session: MARKET GUARD skips loops 09:00-15:40 on NSE trading days (fixed jobs not guarded)');
-  const proj = JSON.parse(fs.readFileSync(path.join(REPO, '.claude', 'settings.json'), 'utf8'));
-  ok(proj.permissions.defaultMode === 'acceptEdits' && ['Read(**/.env)', 'Read(**/dhan-token.json)', 'Bash(rm -rf:*)', 'Edit(**/execution-engine.js)', 'Bash(*/v2/orders*)'].every((d) => proj.permissions.deny.includes(d)),
-    '.claude/settings.json: acceptEdits + HARD DENY (.env, token store, recursive delete, order code, order endpoint)');
+  ok(rs.includes('< NUL') && rs.includes("'--permission-prompts', 'none'") && rs.includes("'--permission-mode', 'dontAsk'"), 'run-session: stdin from NUL, dontAsk, --permission-prompts none');
   ok(rs.includes('AskUserQuestion') && rs.includes('CronCreate') && /never ask a question/.test(rs), 'run-session: no questions, no session timers (tool deny + prompt rule)');
   ok(!/dangerously|bypassPermissions/.test(rs.replace(/^\s*#.*$/gm, '')), 'run-session never bypasses permissions');
   ok(/Hard stop at \{0\}/.test(rs) && !/if \(\$left -lt \$capMin\) \{[^}]*\$stopNote/.test(rs), 'every run is told its hard stop (not only capped loops)');

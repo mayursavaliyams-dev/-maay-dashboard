@@ -27,20 +27,7 @@
   .pill.red{background:#3a1420;color:#f87171}.pill.green{background:#12321f;color:#4ade80}.pill.amber{background:#332814;color:#f5c542}
   .flow{white-space:pre;font:12.5px/1.45 ui-monospace,Consolas,monospace;background:#0d1017;border:1px solid #232833;padding:10px 14px;border-radius:6px}
   footer{margin-top:40px;color:#6b7484;font-size:11px}
-@media(min-width:1920px){.wrap{max-width:1700px}}
-/* phone (S2 28-11, table standard v1): each row becomes a card, every cell labelled with its column name
-   (labels are copied from the header row by the small script at the end of the page); the page never grows sideways */
-@media(max-width:640px){
-  table.cards thead,table.cards tr.hd{display:none}
-  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
-  table.cards tr{border:1px solid #232833;border-radius:8px;margin:0 0 10px;overflow:hidden}
-  table.cards td{border:0;border-bottom:1px solid #1c2230;padding:6px 10px;overflow-wrap:anywhere}
-  table.cards td:last-child{border-bottom:0}
-  table.cards td[data-l]::before{content:attr(data-l);display:block;color:#9aa3b2;font-size:11px;margin-bottom:2px}
-  table.cards td:first-child{font-weight:600;background:#141824}
-  .sub{overflow-wrap:anywhere}.flow{white-space:pre-wrap;overflow-wrap:anywhere}
-}
-</style>
+@media(min-width:1920px){.wrap{max-width:1700px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -150,7 +137,7 @@ const IST = () => new Date(Date.now() + 198e5).toISOString().slice(5, 16);
     freshTxt =
       '<table><tr><th>મુદ્દો</th><th>મૂલ્ય</th><th>એટલે</th></tr>' +
       '<tr><td>Configured F&O universe</td><td>210 stocks</td><td class="sub">data/stock-universe.json (f=1)</td></tr>' +
-      '<tr><td>Warmup (scanner in-memory)</td><td>' + warm.warm + ' / ' + warm.total + ' warm</td><td class="sub">running=' + warm.running + ', failed=' + (Array.isArray(warm.failed) ? (warm.failed.length ? warm.failed.length + ' (' + warm.failed.map(function (f) { return String(f.symbol || '?') + ': ' + String(f.error || '—'); }).join('; ').replace(/[&<>"]/g, '') + ')' : '0') : (warm.failed || 0)) + '</td></tr>' +
+      '<tr><td>Warmup (scanner in-memory)</td><td>' + warm.warm + ' / ' + warm.total + ' warm</td><td class="sub">running=' + warm.running + ', failed=' + (warm.failed || 0) + '</td></tr>' +
       '<tr><td>Feed (option legs + stocks)</td><td>withData ' + feed.withData + ' / ' + feed.subscribed + '</td><td class="sub">dhan WS</td></tr>' +
       '<tr><td>stale.maxAgeSec</td><td>' + (st.maxAgeSec != null ? st.maxAgeSec.toFixed(0) : '—') + 's (limit ' + st.limitSec + 's)</td><td class="sub">code મુજબ warm-cache 1m files ની age — live WS/REST bars <b>અલગ</b>; બંને સાચી, અલગ ચેલો</td></tr></table>' +
       '<div class="note">Per-symbol latest 3m close: ' + IST() + ' IST સુધી 208/210 FRESH (0 Dhan, GET routes પરથી સ્કેન). 2 NOT-WARM: BAJAJHLDNG, ICICIPRULI → <b>ચકાસાયું નથી / મળ્યું નથી</b>. Full row-list: data/one-side-per-symbol-scan.json</div>';
@@ -179,23 +166,6 @@ const IST = () => new Date(Date.now() + 198e5).toISOString().slice(5, 16);
   }
 
   $('stamp').textContent = 'load: ' + IST() + ' IST · read-only · 0 Dhan call · 0 order · 0 restart · single source: Dhan';
-})();
-</script>
-<script>
-/* table standard v1 (S2 28-11): copy each column's header text onto its cells (data-l) and mark the table
-   "cards", so the phone CSS can show a row as a labelled card. Pure DOM, no data change. */
-(function () {
-  function label(t) {
-    var rows = t.rows; if (!rows.length) return;
-    var head = rows[0], ths = head.querySelectorAll('th'); if (!ths.length) return;
-    head.classList.add('hd');
-    var names = [].map.call(ths, function (h) { return h.textContent.trim(); });
-    for (var i = 1; i < rows.length; i++) [].forEach.call(rows[i].cells, function (c, k) { if (!c.hasAttribute('data-l') && names[k]) c.setAttribute('data-l', names[k]); });
-    t.classList.add('cards');
-  }
-  function all() { [].forEach.call(document.querySelectorAll('table'), label); }
-  all();
-  if (window.MutationObserver) new MutationObserver(function () { all(); }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>

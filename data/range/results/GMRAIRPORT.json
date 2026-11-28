@@ -1,0 +1,113 @@
+{
+ "sym": "GMRAIRPORT",
+ "standalone": false,
+ "url": "https://www.screener.in/company/GMRAIRPORT/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:08.787Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4100,
+   "netProfit": 65,
+   "opmPct": 36,
+   "eps": -0.01
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3967,
+   "netProfit": 148,
+   "opmPct": 37,
+   "eps": 0.09
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3938,
+   "netProfit": 400,
+   "opmPct": 37,
+   "eps": 0.29
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3994,
+   "netProfit": 174,
+   "opmPct": 43,
+   "eps": 0.12
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3670,
+   "netProfit": 35,
+   "opmPct": 39,
+   "eps": -0.04
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3205,
+   "netProfit": -137,
+   "opmPct": 36,
+   "eps": -0.2
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2863,
+   "netProfit": -253,
+   "opmPct": 35,
+   "eps": -0.23
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2653,
+   "netProfit": 202,
+   "opmPct": 37,
+   "eps": 0.25
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2495,
+   "netProfit": -429,
+   "opmPct": 34,
+   "eps": -0.27
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2402,
+   "netProfit": -338,
+   "opmPct": 37,
+   "eps": -0.23
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2447,
+   "netProfit": -168,
+   "opmPct": 33,
+   "eps": -0.2
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2227,
+   "netProfit": -486,
+   "opmPct": 30,
+   "eps": -0.53
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2064,
+   "netProfit": -190,
+   "opmPct": 35,
+   "eps": -0.15
+  }
+ ]
+}

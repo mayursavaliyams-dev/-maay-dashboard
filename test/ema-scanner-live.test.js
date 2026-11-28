@@ -31,7 +31,12 @@ const { PaperBook } = require(path.join(ROOT, 'ema-scanner', 'paper-book.js'));
 const R = require(path.join(ROOT, 'ema-scanner', 'report.js'));
 const C = require(path.join(ROOT, 'ema-scanner', 'candles.js'));
 const I = require(path.join(ROOT, 'ema-scanner', 'indicators.js'));
-const mount = require(path.join(ROOT, 'ema-scanner', 'index.js'));
+const mountScanner = require(path.join(ROOT, 'ema-scanner', 'index.js'));
+// This synthetic broker trades its equities through 15:30; identify those
+// fixtures as NON_CAS instead of weakening the production unknown-class gate.
+const mount = (app, deps) => mountScanner(app, {...deps, calendar:deps.calendar || {
+  sessionAt:t=>require('../market-calendar').sessionAt(t,{segment:'NSE_CASH',cashClass:'NON_CAS'})
+}});
 const RAW = JSON.parse(fs.readFileSync(CFGMOD.DEFAULT_FILE, 'utf8'));
 const cfg = CFGMOD.validate(RAW);
 const variant = (fn) => { const r = JSON.parse(JSON.stringify(RAW)); fn(r); return CFGMOD.validate(r); };
@@ -843,6 +848,31 @@ ok(/'\/ema-scanner\.html'/.test(fs.readFileSync(path.join(ROOT, 'public', 'js', 
   ok(failedOk && (await rate.run('prio-test', 1, async () => 'after')) === 'after', 'a failing call does not stall the lane');
 }
 
+/* @test:regression — unsupported session signals and exits */
+{
+  const savedClock=clock;clock=at(DAY,'13:16');
+  const special=mount(null,{cfg,hist,quoteBatch,universe:()=>SYMS,noTimer:true,now:()=>clock,charges,
+    calendar:{sessionAt:()=>({yearCovered:true,calendarKnown:true,timingsKnown:true,tradingDay:true,source:'fixture-verified',special:true,openMin:555,closeMin:930,istMins:796,inMarketHours:true,status:'MARKET_OPEN'})}});
+  await special.tick();
+  while(special.state.warmup.running) await new Promise(r=>setTimeout(r,20));
+  ok(special.state.cards.length===0 && special.state.optCrosses.length===0,'special-session warm-up/catch-up cannot generate regular-anchored stock or option signals');
+  ok(special.statusView().market.exchangeOpen===true && special.statusView().market.open===false,'exchange opening and unsupported strategy are reported separately');
+  special.stop();clock=savedClock;
+}
+{
+  let exchangeOpen=false, marks=0, quoteReads=0, positionQuoteReads=0;
+  const t=at('2026-09-26','15:16');
+  const held=mount(null,{cfg,hist,universe:()=>[],noTimer:true,now:()=>t,charges,
+    quoteBatch:async(seg,ids)=>{quoteReads++;if(seg==='NSE_FNO' && ids.map(String).includes('123'))positionQuoteReads++;return {};},
+    calendar:{sessionAt:()=>({yearCovered:true,calendarKnown:true,timingsKnown:true,tradingDay:true,source:'fixture-verified',special:true,openMin:860,closeMin:940,istMins:916,inMarketHours:exchangeOpen,status:'MARKET_CLOSED'})}});
+  held.book.wanted=()=>[{segment:'NSE_FNO',securityId:'123'}];
+  held.book.mark=()=>{marks++;return [];};
+  await held.tick();
+  ok(marks===0 && quoteReads===0,'closed/unsupported exchange cannot manufacture a square-off from held prices on a weekend');
+  exchangeOpen=true;await held.tick();
+  ok(marks===1 && positionQuoteReads===1,'an actual special F&O session still manages existing positions after the unchanged square-off time; collection quotes are separate');
+  held.stop();
+}
 /* @test:rollback — the installer is reversible byte for byte */
 {
   const I = require(path.join(ROOT, 'tools', 'ema-scanner-install.js'));

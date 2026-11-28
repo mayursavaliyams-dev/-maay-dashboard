@@ -60,97 +60,85 @@
        Health sits here rather than in its own group because the connection state
        is the first thing you need when the dashboard looks wrong: the question
        "is this number stale?" is answered by the feed, not by the number. */
-    { h: '/home.html',             i: '🏠', t: 'Home',           k: 'live', s: 'Overview', hub: 'home' },      // UI Step 3 (docs/232): market, signals, hits, news, buzz, health, paper P&L, risk, events
-    { h: '/outlook.html',          i: '🌏', t: 'Outlook',        k: 'live', s: 'Overnight world → NIFTY · info only', hub: 'world' }, // docs/227 + docs/234: overnight world → NIFTY gap lean, measured record
-    { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs', hub: 'status' },
-    { h: '/bot-readiness.html',    i: '📋', t: 'Bot Progress Report', k: 'live', s: 'સ્થિતિ · ડેટા · બાકી કામ', hub: 'status' },
-    { h: '/bot-audit.html',        i: '🩺', t: 'Bot Health Audit (AI)', k: 'live', s: 'રોજ 18:30 · 🔴🟡🟢', hub: 'status' },
-    { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live', hub: 'home' },
-    { h: '/system-map.html',       i: '🗺', t: 'System Map',     k: 'live', s: 'Pages · engines · data', hub: 'status' },
-    { h: '/dhan-data.html',        i: '🔌', t: 'Dhan Data Map',  k: 'live', s: 'Dhan માંથી શું આવે · ક્યાં જાય', hub: 'status' },
-    { h: '/alerts.html',           i: '🔔', t: 'Alerts',         k: 'live', s: '2X · 5X first', hub: 'alerts' },
-    { h: '/notifications.html',    i: '✉', t: 'Notifications',  k: 'live', s: 'Inbox', hub: 'alerts' },
-    { h: '/news-panel.html',       i: '📰', t: 'News Panel',     k: 'live', s: 'All sources 24×7', hub: 'news' },
-    { h: '/news-diagram.html',     i: '🕸️', t: 'News Diagram',   k: 'live', s: 'Live · context, not a signal', hub: 'news' },
-    { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked', hub: 'status' },
-        { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed', hub: 'status' },
-    { h: '/morning-brief.html',    i: '☀️', t: 'Morning Brief', k: 'live', s: '09:15 પહેલાં · દુનિયા · gap · news', hub: 'world' },
-    { h: '/day-report.html',       i: '🌇', t: 'Day Report', k: 'live', s: 'સાંજે · scorecard · alert→high · movers', hub: 'home' },
-    { h: '/nse-positioning.html',  i: '🏦', t: 'FII / DII OI + Ban', k: 'live', s: 'NSE participant OI · MWPL · ban list', hub: 'home' },
-    { h: '/market-clock.html',     i: '🌍', t: 'World Clock & Markets', k: 'live', s: 'Live world · news · ⟳ update', hub: 'world' },
-    { h: '/bot-guide.html', i: '◇', t: 'Bot Guide', k: 'live', s: 'How the bot works · INFO_ONLY' },
-    { h: '/ai-summary.html', i: '🧠', t: 'AI Summary', k: 'live', s: 'Gemini · hourly · day · week' },   // owner 28-11 'all day chalvi joie'
+    { h: '/home.html',             i: '🏠', t: 'Home',           k: 'live', s: 'Overview' },      // UI Step 3 (docs/232): market, signals, hits, news, buzz, health, paper P&L, risk, events
+    { h: '/outlook.html',          i: '🌏', t: 'Outlook',        k: 'live', s: 'Next session · info only' }, // docs/227 + docs/234: overnight world → NIFTY gap lean, measured record
+    { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs' },
+    { h: '/bot-readiness.html',    i: '📋', t: 'Bot Progress Report', k: 'live', s: 'સ્થિતિ · ડેટા · બાકી કામ' },
+    { h: '/bot-audit.html',        i: '🩺', t: 'Bot Health Audit (AI)', k: 'live', s: 'રોજ 18:30 · 🔴🟡🟢' },
+    { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live' },
+    { h: '/system-map.html',       i: '🗺', t: 'System Map',     k: 'live', s: 'Pages · engines · data' },
+    { h: '/alerts.html',           i: '🔔', t: 'Alerts',         k: 'live', s: '2X · 5X first' },
+    { h: '/notifications.html',    i: '✉', t: 'Notifications',  k: 'live', s: 'Inbox' },
+    { h: '/news-panel.html',       i: '📰', t: 'News Panel',     k: 'live', s: 'All sources 24×7' },
+    { h: '/news-diagram.html',     i: '🕸️', t: 'News Diagram',   k: 'live', s: 'Live · context, not a signal' },
+    { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked' },
+        { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed' },
+    { h: '/market-clock.html',     i: '🕐', t: 'Market Clock',   k: 'live', s: 'Global sessions in IST' },
     { h: '/trade.html',            i: '💼', t: 'Trade',          k: 'live', s: 'Paper' },
 
     /* STOCK — the equity side, kept apart from the index-option side because the
        instruments, the lot sizes and the strategies have nothing in common. */
-    { h: '/stock-360.html',        i: '🔭', t: 'Stock 360',      k: 'stock', s: 'એક stock · ભાવ · સંકેત · ban · news', hub: 'stock' },
-    { h: '/stock.html',            i: '📊', t: 'Stock View',     k: 'stock', hub: 'stock' },
-    { h: '/stock-paper.html',      i: '▤',  t: 'Stock Paper',    k: 'stock', s: 'Paper · News + OI', hub: 'stock' },
-    { h: '/live-edge.html',         i: '⚡', t: 'LIVE EDGE', k: 'stock', s: 'One-side · options · movers · strategies', hub: 'oneside' },
-    { h: '/early915.html',           i: '⏱', t: 'EARLY 9:15', k: 'stock', s: '09:15–09:30 · WATCH · info only', hub: 'oneside' },
-    { h: '/preopen-gap.html',      i: '⏰', t: 'Pre-open Gap', k: 'stock', s: '09:05–09:16 · gap · buy/sell imbalance', hub: 'oneside' },
-    { h: '/one-side-coverage.html', i: '🎯', t: 'One-Side Tracking', k: 'stock', s: 'દરેક F&O શેર · ભાવ ચકાસણી', hub: 'oneside' },
-    { h: '/dhan-news.html',       i: '📰', t: 'Dhan F&O News', k: 'stock', s: 'Dhan · sentiment · paste + verify', hub: 'news' },
-    { h: '/news-map.html',        i: '🗺', t: 'News Map', k: 'stock', s: 'Sources → engines → panels · missed?', hub: 'news' },
-    { h: '/news-radar.html',      i: '📡', t: 'News Radar', k: 'stock', s: 'F&O RSS · score 1-10', hub: 'news' },
-    { h: '/rss-feeds.html',       i: '📰', t: 'RSS Feeds', k: 'stock', s: 'Add · verify · F&O matches', hub: 'news' },
-    { h: '/event-board.html',      i: '🗂', t: 'Event Board', k: 'stock', s: 'મોટા સમાચાર · 3/5 દિવસની ચાલ', hub: 'news' },
-    { h: '/all-stock-news.html',   i: '🗞️', t: 'All Stock News', k: 'stock', s: 'Court · Fraud · People', hub: 'news' },
-    { h: '/news-ai.html',          i: '🤖', t: 'News → Stock (AI)', k: 'stock', s: 'AI · આગળની તારીખ', hub: 'news' },
-    { h: '/universe.html',         i: '🗂️', t: 'Stock Universe', k: 'stock', s: 'Research', hub: 'stock' },
-    { h: '/results-watch.html',    i: '📅', t: 'Results Watch',  k: 'stock', s: 'Research', hub: 'news' },
-    { h: '/stock-weekly-backtest.html', i: '📈', t: 'Stock Backtest Report', k: 'stock', s: 'Daily 18:30 · છેલ્લાં 5 sessions', hub: 'evidence' },
-    { h: '/stock-gap-ema-study.html', i: '↗', t: 'Gap + EMA Study', k: 'stock', s: 'વહેલો signal · ઐતિહાસિક અભ્યાસ', hub: 'evidence' },
-    { h: '/backfill-board.html',    i: '⛏️', t: 'Backfill Board', k: 'stock', s: 'Live · 0 Dhan calls', hub: 'data' },
+    { h: '/stock.html',            i: '📊', t: 'Stock View',     k: 'stock' },
+    { h: '/stock-paper.html',      i: '▤',  t: 'Stock Paper',    k: 'stock', s: 'Paper · News + OI' },
+    { h: '/one-side-coverage.html', i: '🎯', t: 'One-Side Tracking', k: 'stock', s: 'દરેક F&O શેર · ભાવ ચકાસણી' },
+    { h: '/news-radar.html',      i: '📡', t: 'News Radar', k: 'stock', s: 'F&O RSS · score 1-10' },
+    { h: '/event-board.html',      i: '🗂', t: 'Event Board', k: 'stock', s: 'મોટા સમાચાર · 3/5 દિવસની ચાલ' },
+    { h: '/all-stock-news.html',   i: '🗞️', t: 'All Stock News', k: 'stock', s: 'Court · Fraud · People' },
+    { h: '/news-ai.html',          i: '🤖', t: 'News → Stock (AI)', k: 'stock', s: 'AI · આગળની તારીખ' },
+    { h: '/universe.html',         i: '🗂️', t: 'Stock Universe', k: 'stock', s: 'Research' },
+    { h: '/results-watch.html',    i: '📅', t: 'Results Watch',  k: 'stock', s: 'Research' },
+    { h: '/stock-weekly-backtest.html', i: '📈', t: 'Stock Backtest Report', k: 'stock', s: 'Daily 18:30 · છેલ્લાં 5 sessions' },
+    { h: '/stock-gap-ema-study.html', i: '↗', t: 'Gap + EMA Study', k: 'stock', s: 'વહેલો signal · ઐતિહાસિક અભ્યાસ' },
+    { h: '/backfill-board.html',    i: '⛏️', t: 'Backfill Board', k: 'stock', s: 'Live · 0 Dhan calls' },
 
     /* OPTIONS — every page whose subject is a strike, a chain or a Greek.
        These were previously scattered across Live, Research and Charts, so
        comparing OI against a heatmap against a payoff meant crossing three
        groups for pages that all describe the same option chain. */
-    { h: '/capture.html',          i: '🎯', t: 'Buy Low → Sell High', k: 'options', hub: 'tools' },
-    { h: '/buylow-research.html',  i: '🧪', t: 'Buy Low — measured', k: 'options', s: 'Not wired', hub: 'tools' },
-    { h: '/stock-hl.html',         i: '📈', t: 'Stock High Low', k: 'options', s: 'Stock options · day low→high', hub: 'scanners' },
-    { h: '/market-movers.html',    i: '🚀', t: 'Market Movers', k: 'options', s: 'Dhan Pro · top volume / OI / price · first seen', hub: 'scanners' },
-    { h: '/greeks.html',           i: 'Δ',  t: 'Greeks → P&L',   k: 'options', hub: 'tools' },
-    { h: '/oi.html',               i: '🧱', t: 'OI Analysis',    k: 'options', hub: 'chain' },
-    { h: '/option-chains.html',    i: '⛓️', t: 'Option Chains 210', k: 'options', s: 'Live', hub: 'chain' },
-    { h: '/pop.html',              i: '🎲', t: 'PoP Seller',     k: 'options', hub: 'tools' },
-    { h: '/payoff.html',           i: '📐', t: 'Payoff',         k: 'options', hub: 'tools' },
-    { h: '/heatmap.html',          i: '🗺️', t: 'Index Option Chain', k: 'options', s: 'Nifty · BankNifty', hub: 'chain' },
-    { h: '/fno-2x.html',           i: '📈', t: 'F&O 2X Scanner', k: 'options', hub: 'scanners' },
-    { h: '/two-side.html',         i: '⚖️', t: 'Two-Side Buy', k: 'options', hub: 'scanners' },
-    { h: '/option-watchlist.html', i: '👁', t: 'My Contracts',   k: 'options', s: 'Hand-picked', hub: 'tables' },
-    { h: '/opt-watch.html',        i: '📋', t: 'Watchlist 2940', k: 'options', s: 'Kite-style table', hub: 'tables' },
-    { h: '/oi-panel.html',         i: '🧮', t: 'OI Panel',       k: 'options', s: 'Build-up · PCR', hub: 'chain' },
-    { h: '/writing-board.html',    i: '✍', t: 'Writing Board',  k: 'options', s: 'CE / PE writing', hub: 'scanners' },
-    { h: '/blast-watch.html',      i: '🚀', t: 'Blast Watch',    k: 'options', s: 'Premium ×2 alert', hub: 'scanners' },
-    { h: '/fno-table.html',        i: '▤',  t: 'F&O Table 210', k: 'options', s: 'Live', hub: 'tables' },
-    { h: '/orb-scanner.html',      i: '⏱', t: 'ORB · EMA-X · BTST', k: 'options', s: 'Live', hub: 'scanners' },
-    { h: '/ema-scanner.html',      i: '〽', t: 'EMA 9/21 Scanner', k: 'options', s: 'Stocks 3/5/15m', hub: 'scanners' },
-    { h: '/ema-vix-forward.html',  i: '📈', t: 'EMA + VIX Forward', k: 'old', s: 'Module missing (ema-vix-forward.js) — not running', hub: 'old' },
-    { h: '/iv-oi-ema.html',        i: '⚡', t: 'IV · OI · EMA',  k: 'options', s: 'Score · 2X/5X', hub: 'scanners' },
-    { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options', hub: 'scanners' },
-    { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI', hub: 'scanners' },
-    { h: '/big-move-watch.html',   i: '💥', t: 'Big Move Watch', k: 'options', s: 'D1 context · info only', hub: 'scanners' },   // T255 part 3 (docs/261 §3)
-    { h: '/scorecard.html',        i: '🎯', t: 'Scanner Scorecard', k: 'research', s: 'પહેલી વાર · ✅ / ❌ / ➖ %', hub: 'evidence' },   // owner 26-11: every scanner's first-seen + verified outcome
-    { h: '/verify-panel.html',     i: '✅', t: 'Single-Verify',  k: 'research', s: 'Accuracy · data · OI span', hub: 'evidence' },
-    { h: '/best-of-best.html',     i: '🏆', t: 'Best of Best',   k: 'research', s: 'Top evidence · research', hub: 'evidence' },
-    { h: '/fo-lots-display.html',  i: '▦',  t: 'F&O Lots 213',   k: 'options', s: 'Lot sizes · OCT/NOV/DEC 26', hub: 'tables' },
+    { h: '/capture.html',          i: '🎯', t: 'Buy Low → Sell High', k: 'options' },
+    { h: '/buylow-research.html',  i: '🧪', t: 'Buy Low — measured', k: 'options', s: 'Not wired' },
+    { h: '/stock-hl.html',         i: '📈', t: 'Stock High Low', k: 'options', s: 'Stock options · day low→high' },
+    { h: '/greeks.html',           i: 'Δ',  t: 'Greeks → P&L',   k: 'options' },
+    { h: '/oi.html',               i: '🧱', t: 'OI Analysis',    k: 'options' },
+    { h: '/option-chains.html',    i: '⛓️', t: 'Option Chains 210', k: 'options', s: 'Live' },
+    { h: '/pop.html',              i: '🎲', t: 'PoP Seller',     k: 'options' },
+    { h: '/payoff.html',           i: '📐', t: 'Payoff',         k: 'options' },
+    { h: '/heatmap.html',          i: '🗺️', t: 'Index Option Chain', k: 'options', s: 'Nifty · BankNifty' },
+    { h: '/ami-signals.html',      i: '📶', t: 'AMI Signals',    k: 'options', s: 'Live' },
+    { h: '/ami-feed.html',         i: '🤝', t: 'AMI × Bot',      k: 'options', s: 'Agree score' },
+    { h: '/fno-2x.html',           i: '📈', t: 'F&O 2X Scanner', k: 'options' },
+    { h: '/two-side.html',         i: '⚖️', t: 'Two-Side Buy', k: 'options' },
+    { h: '/option-watchlist.html', i: '👁', t: 'My Contracts',   k: 'options', s: 'Hand-picked' },
+    { h: '/opt-watch.html',        i: '📋', t: 'Watchlist 2940', k: 'options', s: 'Kite-style table' },
+    { h: '/oi-panel.html',         i: '🧮', t: 'OI Panel',       k: 'options', s: 'Build-up · PCR' },
+    { h: '/writing-board.html',    i: '✍', t: 'Writing Board',  k: 'options', s: 'CE / PE writing' },
+    { h: '/blast-watch.html',      i: '🚀', t: 'Blast Watch',    k: 'options', s: 'Premium ×2 alert' },
+    { h: '/fno-table.html',        i: '▤',  t: 'F&O Table 210', k: 'options', s: 'Live' },
+    { h: '/orb-scanner.html',      i: '⏱', t: 'ORB · EMA-X · BTST', k: 'options', s: 'Live' },
+    { h: '/ema-scanner.html',      i: '〽', t: 'EMA 9/21 Scanner', k: 'options', s: 'Stocks 3/5/15m' },
+    { h: '/ema-vix-forward.html',  i: '📈', t: 'EMA + VIX Forward', k: 'options', s: 'Paper · VIX>20 · CE 20d' },
+    { h: '/iv-oi-ema.html',        i: '⚡', t: 'IV · OI · EMA',  k: 'options', s: 'Score · 2X/5X' },
+    { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options' },
+    { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI' },
+    { h: '/big-move-watch.html',   i: '💥', t: 'Big Move Watch', k: 'options', s: 'D1 context · info only' },   // T255 part 3 (docs/261 §3)
+    { h: '/verify-panel.html',     i: '✅', t: 'Single-Verify',  k: 'research', s: 'Accuracy · data · OI span' },
+    { h: '/best-of-best.html',     i: '🏆', t: 'Best of Best',   k: 'research', s: 'Top evidence · research' },
+    { h: '/best-of-best.html',     i: '🏆', t: 'Best of Best',   k: 'research', s: 'Top evidence · research' },
+    { h: '/fo-lots-display.html',  i: '▦',  t: 'F&O Lots 213',   k: 'options', s: 'Lot sizes · OCT/NOV/DEC 26' },
 
     /* CHARTS — price, drawn. */
     { h: '/chart-any.html',        i: '🕯️', t: 'Any Chart',      k: 'charts', s: 'CE/PE' },
 
     /* ENGINES — the things that decide, as opposed to the things that display. */
-    { h: '/agents.html',           i: '🤖', t: 'AI Agents',      k: 'engines', hub: 'ai' },
-    { h: '/all-trades.html',       i: '🧾', t: 'All Trades',     k: 'engines', s: 'Paper · every engine', hub: 'engines' },   // P0 2026-10-27 — master view of every paper engine book/ledger
-    { h: '/ai-agent.html',         i: '🧠', t: 'AI Agent',       k: 'engines', s: 'Prompt · keys · PAPER', hub: 'ai' },  // P0 2026-10-27 — read-only research runner + AI API keys panel
-    { h: '/gamma-blast.html',      i: '⚡', t: 'Gamma Blast v2', k: 'engines', s: 'Paper', hub: 'engines' },
-    { h: '/ai-report.html',        i: '▣',  t: 'AI Report',      k: 'engines', s: 'Deep', hub: 'ai' },
-    { h: '/quant.html',            i: '⚡', t: 'Quant Center',   k: 'engines', hub: 'engines' },
-    { h: '/strangle-monitor.html', i: '🎚️', t: 'Strangle',       k: 'engines', hub: 'engines' },
-    { h: '/fo-monitor.html',       i: '📡', t: 'F&O Monitor',    k: 'engines', s: 'Tier B', hub: 'engines' },
-    { h: '/news-speed.html',       i: '⏩', t: 'News Speed',     k: 'engines', s: '06:00 report', hub: 'news' },
+    { h: '/agents.html',           i: '🤖', t: 'AI Agents',      k: 'engines' },
+    { h: '/all-trades.html',       i: '🧾', t: 'All Trades',     k: 'engines', s: 'Paper · every engine' },   // P0 2026-10-27 — master view of every paper engine book/ledger
+    { h: '/ai-agent.html',         i: '🧠', t: 'AI Agent',       k: 'engines', s: 'Prompt · keys · PAPER' },  // P0 2026-10-27 — read-only research runner + AI API keys panel
+    { h: '/gamma-blast.html',      i: '⚡', t: 'Gamma Blast v2', k: 'engines', s: 'Paper' },
+    { h: '/ai-report.html',        i: '▣',  t: 'AI Report',      k: 'engines', s: 'Deep' },
+    { h: '/quant.html',            i: '⚡', t: 'Quant Center',   k: 'engines' },
+    { h: '/strangle-monitor.html', i: '🎚️', t: 'Strangle',       k: 'engines' },
+    { h: '/fo-monitor.html',       i: '📡', t: 'F&O Monitor',    k: 'engines', s: 'Tier B' },
+    { h: '/news-speed.html',       i: '⏩', t: 'News Speed',     k: 'engines', s: '06:00 report' },
     { h: '/option-system.html',    i: '⚙', t: 'Option Settings', k: 'engines', s: 'All numbers' },
 
     /* DATA — what was recorded, and how far it can be trusted.
@@ -159,79 +147,49 @@
        backtest result nobody questions. This tab is thin — two pages — and that
        is an honest reflection of the fact that the warehouse has no UI yet, not
        a placeholder to be padded out. */
-    { h: '/screener.html',         i: '🔍', t: 'Screener',      k: 'data', hub: 'tables' },
-    { h: '/fno-suite.html',        i: '🧮', t: 'F&O Suite',     k: 'data', s: 'Screener · lots · AI', hub: 'tables' },   // owner 2026-10-26 "all feature screener + AI bot"
-    { h: '/dhan-live-options.html', i: '⚡', t: 'Dhan Live Options', k: 'data', s: 'Live chain · OI ladder', hub: 'chain' },
-    { h: '/index-diagram.html',    i: '🧭', t: 'Index Diagram',  k: 'data', s: 'NIFTY + SENSEX', hub: 'data' },
-    { h: '/market-data.html',      i: '▦',  t: 'Market Data',   k: 'data', hub: 'tables' },
-    { h: '/strike-history.html',   i: '🕘', t: 'Strike History', k: 'data', hub: 'chain' },
-    { h: '/data-lake.html',        i: '🗄️', t: 'Data Lake',      k: 'data', s: 'Coverage · history', hub: 'data' },   // T255 part 1 (docs/261 §1)
-    { h: '/help.html?doc=stockview', i: '🔎', t: 'Data Honesty', k: 'data', hub: 'data' },
+    { h: '/screener.html',         i: '🔍', t: 'Screener',      k: 'data' },
+    { h: '/fno-suite.html',        i: '🧮', t: 'F&O Suite',     k: 'data', s: 'Screener · lots · AI' },   // owner 2026-10-26 "all feature screener + AI bot"
+    { h: '/dhan-live-options.html', i: '⚡', t: 'Dhan Live Options', k: 'data', s: 'Live chain · OI ladder' },
+    { h: '/index-diagram.html',    i: '🧭', t: 'Index Diagram',  k: 'data', s: 'NIFTY + SENSEX' },
+    { h: '/market-data.html',      i: '▦',  t: 'Market Data',   k: 'data' },
+    { h: '/strike-history.html',   i: '🕘', t: 'Strike History', k: 'data' },
+    { h: '/data-lake.html',        i: '🗄️', t: 'Data Lake',      k: 'data', s: 'Coverage · history' },   // T255 part 1 (docs/261 §1)
+    { h: '/help.html?doc=stockview', i: '🔎', t: 'Data Honesty', k: 'data' },
 
     /* RESEARCH — hypotheses and what the evidence says about them. */
-    { h: '/strategy.html',         i: '🧪', t: 'Strategy',       k: 'research', hub: 'evidence' },
-    { h: '/stock.html?tab=propicks', i: '📊', t: 'ProPicks',     k: 'research', s: 'Research', hub: 'stock' },
+    { h: '/strategy.html',         i: '🧪', t: 'Strategy',       k: 'research' },
+    { h: '/stock.html?tab=propicks', i: '📊', t: 'ProPicks',     k: 'research', s: 'Research' },
     { h: '/watchlists.html',       i: '⭐', t: 'Watchlists',     k: 'research' },
-    { h: '/help.html?doc=strategies', i: '🎯', t: 'Strategy Guide', k: 'research', hub: 'evidence' },
-    { h: '/big-multiplier.html',   i: '💥', t: 'Big Multiplier', k: 'research', s: '+400% / +2500%', hub: 'evidence' },
+    { h: '/help.html?doc=strategies', i: '🎯', t: 'Strategy Guide', k: 'research' },
+    { h: '/big-multiplier.html',   i: '💥', t: 'Big Multiplier', k: 'research', s: '+400% / +2500%' },
     { h: '/reels.html',            i: '🎬', t: 'Reel Scripts',   k: 'research', s: 'Research' },
-    { h: '/discovery.html',        i: '🔬', t: 'Discovery',      k: 'research', s: 'D1 · before big moves', hub: 'evidence' },   // T255 part 2 (docs/261 §2)
+    { h: '/discovery.html',        i: '🔬', t: 'Discovery',      k: 'research', s: 'D1 · before big moves' },   // T255 part 2 (docs/261 §2)
 
     /* LEARN */
-    { h: '/help.html',             i: '📖', t: 'User Manual',    k: 'learn', hub: 'help' },
-    { h: '/glossary.html',         i: '❓', t: 'Glossary',       k: 'learn', s: 'Every column, defined', hub: 'help' },   // UI Step 9 (docs/232)
-    { h: '/help.html?doc=whatsinside', i: '🧭', t: 'What Is In The Bot', k: 'learn', hub: 'help' },
+    { h: '/help.html',             i: '📖', t: 'User Manual',    k: 'learn' },
+    { h: '/glossary.html',         i: '❓', t: 'Glossary',       k: 'learn', s: 'Every column, defined' },   // UI Step 9 (docs/232)
+    { h: '/help.html?doc=whatsinside', i: '🧭', t: 'What Is In The Bot', k: 'learn' },
 
     /* OLD (03-10-2026) — pages whose work a newer page now does. Kept open, not
        deleted: the owner can still reach every one, they are simply out of the
        main list so two pages doing the same job are not mistaken for two answers.
          Connections     → Data Panel (feeds, broker speed, sources)
+         Signal / AMI Heatmap → AMI Signals + AMI × Bot
          Chart / 4 Charts / Free Chart → Any Chart
          4 Engines       → ORB · EMA-X · BTST and the scanners
          Command / Command Pro → Command (dashboard.html)
        RETIRED 2026-10-11 (owner's decision, OLD-PAGES.md): the six entries labelled
        "(retired)" now open a red banner and run no script — no fetch, no timer. */
-    { h: '/health-dashboard.html', i: '🩺', t: 'Connections (retired)',   k: 'old', hub: 'old' },
-    { h: '/chart.html',            i: '📈', t: 'Chart (retired)',         k: 'old', hub: 'old' },
-    { h: '/charts4.html',          i: '▦',  t: '4 Charts (retired)',      k: 'old', hub: 'old' },
-    { h: '/freechart.html',        i: '🌐', t: 'Free Chart (old)',    k: 'old', s: 'FX', hub: 'old' },
-    { h: '/signals4.html',         i: '✅', t: '4 Engines (retired)',     k: 'old', hub: 'old' },
-    { h: '/command.html',          i: '⌂',  t: 'Command (retired)',       k: 'old', hub: 'old' },
-    { h: '/command-pro.html',      i: '⌂',  t: 'Command Pro (retired)',   k: 'old', hub: 'old' }
+    { h: '/health-dashboard.html', i: '🩺', t: 'Connections (retired)',   k: 'old' },
+    { h: '/signal-heatmap.html',   i: '🔥', t: 'Signal Heatmap (old)', k: 'old' },
+    { h: '/ami-heatmap.html',      i: '🧭', t: 'AMI Heatmap (old)',   k: 'old' },
+    { h: '/chart.html',            i: '📈', t: 'Chart (retired)',         k: 'old' },
+    { h: '/charts4.html',          i: '▦',  t: '4 Charts (retired)',      k: 'old' },
+    { h: '/freechart.html',        i: '🌐', t: 'Free Chart (old)',    k: 'old', s: 'FX' },
+    { h: '/signals4.html',         i: '✅', t: '4 Engines (retired)',     k: 'old' },
+    { h: '/command.html',          i: '⌂',  t: 'Command (retired)',       k: 'old' },
+    { h: '/command-pro.html',      i: '⌂',  t: 'Command Pro (retired)',   k: 'old' }
   ];
-
-  /* ── HUBS (owner 26-11-2026, docs/RAIL-MERGE-RESEARCH-2026-11-26.md): connected pages share ONE rail entry.
-        The rail shows the hub; /hub.html?h=<id> shows the member pages as tabs (each page unchanged, in a frame).
-        Membership is the `hub` field on the PAGES rows above — that list stays the single source of truth, so
-        every page is still listed (test/ui-shell.test.js) and every old URL still opens directly. ─────────── */
-  /* 27-11 owner order: World on top → News → Market → Scanners (news moves the market, scanners follow) */
-  var HUBS = [
-    { id: 'world',    i: '🌍', t: 'World',             k: 'live',     s: 'World clock · markets · world news' },
-    { id: 'news',     i: '📰', t: 'News',              k: 'live',     s: 'Dhan F&O · map · panel · radar · RSS · events' },
-    { id: 'home',     i: '🏠', t: 'Market',            k: 'live',     s: 'Home · Command' },
-    { id: 'scanners', i: '📡', t: 'Scanners',          k: 'live',     s: 'Movers · EMA · ORB · IV/OI · 2X · blast · high-low' },
-    { id: 'alerts',   i: '🔔', t: 'Alerts',            k: 'live',     s: 'Alerts · inbox' },
-    { id: 'status',   i: '📋', t: 'Bot Status',        k: 'live',     s: 'Tasks · progress · health · readiness' },
-    { id: 'oneside',  i: '⚡', t: 'One-Side',          k: 'stock',    s: 'LIVE EDGE · 9:15 · tracking' },
-    { id: 'stock',    i: '📊', t: 'Stock',             k: 'stock',    s: 'View · paper · universe · picks' },
-    { id: 'chain',    i: '⛓️', t: 'Option Chain & OI', k: 'options',  s: 'Chains · OI · strike history' },
-    { id: 'tables',   i: '▤',  t: 'Tables',            k: 'options',  s: 'F&O table · watchlist 2940 · lots' },
-    { id: 'tools',    i: '📐', t: 'Option Tools',      k: 'options',  s: 'Greeks · payoff · PoP · buy low' },
-    { id: 'engines',  i: '🧾', t: 'Paper Engines',     k: 'engines',  s: 'All trades · gamma · strangle · quant' },
-    { id: 'ai',       i: '🧠', t: 'AI',                k: 'engines',  s: 'Agents · agent · report' },
-    { id: 'evidence', i: '🏆', t: 'Evidence',          k: 'research', s: 'Strategy · best of best · backtests' },
-    { id: 'data',     i: '🗄️', t: 'Data',              k: 'data',     s: 'Lake · backfill · index diagram' },
-    { id: 'help',     i: '📖', t: 'Help',              k: 'learn',    s: 'Manual · glossary · what is inside' },
-    { id: 'old',      i: '🗃', t: 'Old pages',         k: 'old',      s: 'Retired / superseded' }
-  ];
-  HUBS.forEach(function (x) { x.h = '/hub.html?h=' + x.id; });
-  /* hub.js reads the same lists — one source of truth */
-  window.agRailData = { pages: PAGES, hubs: HUBS };
-
-  /* Inside a hub frame the member page shows no rail and no ticker of its own: the hub page around it has them. */
-  var embedded = false;
-  try { embedded = window.self !== window.top && !!window.frameElement && window.frameElement.hasAttribute('data-aghub'); }
-  catch (e) { embedded = false; agCatch('rail.embedded', e, 'cross-origin parent: treated as a normal page'); }
 
   /* Pages deliberately absent from the rail, recorded so their absence is a
      decision rather than an oversight:
@@ -302,12 +260,6 @@
     + '.agrail-nav a.on::after{content:"";position:absolute;right:8px;width:6px;height:6px;border-radius:50%;background:#ffc24b;}'
     + '.agrail-nav a.on i{background:rgba(255,194,75,.16);}'
     + '.agrail-nav a:focus-visible{outline:2px solid #5b9cff;outline-offset:1px;}'
-    + '.agrail-search{margin:8px 8px 0;}.agrail-search input{width:100%;box-sizing:border-box;background:#0b1626;border:1px solid rgba(91,156,255,.28);'
-    + 'color:#e6eefb;border-radius:8px;padding:7px 9px;font-size:11px;outline:none;}.agrail-search input:focus{border-color:#3ad0e0;}'
-    + '.agrail-pin{font-style:normal;font-weight:400;font-size:11px;color:#3b4d63;margin-left:auto;padding:0 2px;cursor:pointer;flex:none;}'
-    + '.agrail-nav a:hover .agrail-pin{color:#7f94b0;}.agrail-pin.on,.agrail-nav a:hover .agrail-pin.on{color:#ffc24b;}'
-    + '.agrail-empty{grid-column:1/-1;color:#7f94b0;font-size:11px;padding:6px 8px;}'
-    + 'html.agrail-min .agrail-search{display:none;}@media(max-width:820px){.agrail-search{display:none;}}@media(max-width:560px){.agrail-search{display:block;}}'
 
     + 'html.agrail-min .agrail-name,html.agrail-min .agrail-nav{display:none;}'
     + 'html.agrail-min .agrail-top{padding:10px 7px 11px;flex-direction:column;gap:8px;}'
@@ -371,65 +323,41 @@
 
   var tabKeys = TABS.map(function (x) { return x.k; });
   function tabOf(p) { return tabKeys.indexOf(p.k) >= 0 ? p.k : 'live'; }
-  function pagesIn(k) { return PAGES.filter(function (p) { return tabOf(p) === k; }); }
+  // AmiBroker is hidden until the server explicitly enables the integration.
+  var amiEnabled = false;
+  function isAmiPage(p) { return /^\/ami(?:-|\.)/.test(p.h); }
+  function pagesIn(k) { return PAGES.filter(function (p) { return tabOf(p) === k && (amiEnabled || !isAmiPage(p)); }); }
+  function loadAmiIntegration() {
+    if (document.documentElement.hasAttribute('data-retired')) return;
+    var ready = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { return !!(s && s.ok === true && s.enabled === true); })
+      .catch(function (e) { agCatch('rail.amibroker-status', e, 'AmiBroker stays hidden when integration status is unavailable'); return false; }));
+    ready.then(function (enabled) {
+      amiEnabled = enabled === true;
+      document.documentElement.setAttribute('data-ami-enabled', String(amiEnabled));
+      paint();
+    });
+  }
 
-  /* ★ pins (owner's favourites, top of the rail) and the search box. Storage can fail (private window): the rail
-     still works, pins simply do not persist. */
-  var pins = [];
-  try { pins = JSON.parse(localStorage.getItem('ag-rail-pins') || '[]') || []; } catch (e) { pins = []; storageOk = false; }
-  var query = '';
-  function savePins() { if (!storageOk) return; try { localStorage.setItem('ag-rail-pins', JSON.stringify(pins)); } catch (e) { storageOk = false; } }
-  function visible(p) { return !!p; }   // every listed page is shown (the AmiBroker gate was removed with the integration, 26-11-2026)
-  function membersOf(id) { return PAGES.filter(function (p) { return p.hub === id && visible(p); }); }
-  function hubOfHere() {
-    if (location.pathname === '/hub.html') { var m = /[?&]h=([a-z0-9-]+)/.exec(location.search); return m ? m[1] : null; }
-    for (var i = 0; i < PAGES.length; i++) if (PAGES[i].hub && isHere(PAGES[i])) return PAGES[i].hub;
-    return null;
-  }
-  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function link(p, on, href) {
-    var pinned = pins.indexOf(p.h) >= 0;
-    return '<a href="' + esc(href || p.h) + '"' + (on ? ' class="on" aria-current="page"' : '')
-      + ' title="' + esc(p.t + (p.s ? ' — ' + p.s : '')) + '"><i>' + p.i + '</i><span>' + esc(p.t) + '</span>'
-      /* T125: only the three styled words become a class */
-      + (p.s && !p.id ? '<em class="agrail-status' + (/^(blocked|paper|research)$/i.test(p.s) ? ' ' + p.s.toLowerCase() : '') + '">' + esc(p.s) + '</em>' : '')
-      + '<b class="agrail-pin' + (pinned ? ' on' : '') + '" data-pin="' + esc(p.h) + '" title="' + (pinned ? 'Unpin' : 'Pin to top ★') + '">★</b>'
-      + '</a>';
-  }
-  function itemsIn(k) {
-    var out = [];
-    HUBS.forEach(function (x) { if (x.k === k && membersOf(x.id).length) out.push(x); });
-    pagesIn(k).forEach(function (p) { if (!p.hub) out.push(p); });
-    return out;
-  }
   function renderPages() {
-    var here = hubOfHere(), h = '';
-    var q = query.trim().toLowerCase();
-    if (q) {
-      var hits = [];
-      HUBS.forEach(function (x) { if ((x.t + ' ' + x.s).toLowerCase().indexOf(q) >= 0 && membersOf(x.id).length) hits.push(link(x, here === x.id)); });
-      PAGES.forEach(function (p) {
-        if (!visible(p) || (p.t + ' ' + (p.s || '') + ' ' + p.h).toLowerCase().indexOf(q) < 0) return;
-        var hub = p.hub ? HUBS.filter(function (x) { return x.id === p.hub; })[0] : null;
-        hits.push(link({ h: p.h, i: p.i, t: p.t + (hub ? ' · ' + hub.t : ''), s: p.s }, isHere(p), hub ? hub.h + '&tab=' + encodeURIComponent(p.h) : p.h));
-      });
-      return '<section class="agrail-group"><div class="agrail-section"><i>🔎</i><span>Search</span><b>' + hits.length + '</b></div>'
-        + (hits.join('') || '<div class="agrail-empty">કંઈ મળ્યું નથી · nothing found</div>') + '</section>';
-    }
-    var all = HUBS.concat(PAGES.filter(function (p) { return !p.hub && visible(p); }));
-    var pinned = pins.map(function (k) { return all.filter(function (x) { return x.h === k; })[0]; }).filter(Boolean);
-    if (pinned.length) {
-      h += '<section class="agrail-group"><div class="agrail-section"><i>★</i><span>Pinned</span><b>' + pinned.length + '</b></div>';
-      pinned.forEach(function (x) { h += link(x, x.id ? here === x.id : isHere(x)); });
-      h += '</section>';
-    }
+    var h = '';
     for (var g = 0; g < TABS.length; g++) {
       var tab = TABS[g];
-      var list = itemsIn(tab.k);
+      var list = pagesIn(tab.k);
       if (!list.length) continue;
       h += '<section class="agrail-group">'
         + '<div class="agrail-section"><i>' + tab.i + '</i><span>' + tab.t + '</span><b>' + list.length + '</b></div>';
-      for (var i = 0; i < list.length; i++) { var p = list[i]; h += link(p, p.id ? here === p.id : isHere(p)); }
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        var on = isHere(p);
+        h += '<a href="' + p.h + '"' + (on ? ' class="on" aria-current="page"' : '')
+          + ' title="' + p.t + '"><i>' + p.i + '</i><span>' + p.t + '</span>'
+          /* T125: only the three styled words become a class — "Agree score" used to add a bare `score` class, and
+             iv-oi-ema.html's own `.score` rule stretched that dot into a grey pill in the rail */
+          + (p.s ? '<em class="agrail-status' + (/^(blocked|paper|research)$/i.test(p.s) ? ' ' + p.s.toLowerCase() : '') + '">' + p.s + '</em>' : '')
+          + '</a>';
+      }
       h += '</section>';
     }
     return h;
@@ -454,7 +382,6 @@
       + '<button class="agrail-tg" id="agrailTg" aria-label="Collapse or expand the sidebar" title="Collapse or expand">‹</button>'
       + '</div>'
       + '</div>'
-      + '<div class="agrail-search"><input id="agrailQ" type="search" placeholder="🔎 શોધો · search pages" aria-label="Search pages" autocomplete="off"></div>'
       + '<nav class="agrail-nav" id="agrailNav" aria-label="Pages"></nav>';
 
     document.body.insertBefore(aside, document.body.firstChild);
@@ -485,16 +412,6 @@
       if (e.target && e.target.closest && e.target.closest('a')) closePhoneRail();
     });
 
-    document.getElementById('agrailQ').addEventListener('input', function (e) { query = e.target.value || ''; paint(); });
-    /* ★ toggles a pin without following the link */
-    document.getElementById('agrailNav').addEventListener('click', function (e) {
-      var b = e.target && e.target.closest && e.target.closest('.agrail-pin');
-      if (!b) return;
-      e.preventDefault(); e.stopPropagation();
-      var k = b.getAttribute('data-pin'), at = pins.indexOf(k);
-      if (at >= 0) pins.splice(at, 1); else pins.push(k);
-      savePins(); paint();
-    }, true);
     paint();
 
     // Inline offset so a page's own `body{padding}` cannot cancel it.
@@ -559,12 +476,12 @@
   }
 
   function init() {
-    if (embedded) { document.documentElement.classList.add('ag-embedded'); document.body.style.paddingLeft = '0px'; return; }
     try {
       if (localStorage.getItem('ag-rail-min') === '1') document.documentElement.classList.add('agrail-min');
     } catch (e) { storageOk = false; }        // no persistence available — rail still works
     injectCss();
     build();
+    loadAmiIntegration();
     window.addEventListener('resize', applyOffset);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { closePhoneRail(); return; }
@@ -584,7 +501,6 @@
      ticker positions itself against the rail's own body padding, so it must
      load after the rail has set that. */
   function loadTicker() {
-    if (embedded) return;
     if (document.getElementById('agtk-js')) return;
     /* A retired page (data-retired on <html>, OLD-PAGES.md) promises it fetches no
        data at all — the ticker polls /api/indices, so it is not loaded there. */
@@ -596,39 +512,6 @@
     document.head.appendChild(s);
   }
 
-  /* 27-11 owner: Dhan F&O News on every panel that shows a stock — one loader, here (news-chip.js
-     reads the static /dhan-news.json only). Loaded inside hub tabs too; not on retired pages. */
-  function loadNewsChip() {
-    if (document.getElementById('agnews-js') || document.documentElement.hasAttribute('data-retired')) return;
-    var s = document.createElement('script');
-    s.id = 'agnews-js'; s.src = '/js/news-chip.js?v=20261128c'; s.defer = true;
-    document.head.appendChild(s);
-    /* 28-11 owner: export every panel (PDF / CSV / JSON) — same one-loader rule */
-    if (!document.getElementById('agexport-js')) {
-      var x = document.createElement('script');
-      x.id = 'agexport-js'; x.src = '/js/export-kit.js?v=20261128'; x.defer = true;
-      document.head.appendChild(x);
-    }
-    /* 27-11 owner: up / down buttons on every long page (scanner, one-side, options ...) - same one-loader rule */
-    if (!document.getElementById('agsj-js')) {
-      var j = document.createElement('script');
-      j.id = 'agsj-js'; j.src = '/js/scroll-jump.js?v=20261127'; j.defer = true;
-      document.head.appendChild(j);
-    }
-    /* 28-11 owner: બધા / ▲ ઉપર / ▼ નીચે filter on every table with a direction column - same one-loader rule */
-    if (!document.getElementById('agud-js')) {
-      var u = document.createElement('script');
-      u.id = 'agud-js'; u.src = '/js/updown-filter.js?v=20261128'; u.defer = true;
-      document.head.appendChild(u);
-    }
-    /* 28-11 owner #10: phone layout — a table wider than a phone becomes cards (mobile-fit.js); same one-loader rule */
-    if (!document.getElementById('agmf-js')) {
-      var mf = document.createElement('script');
-      mf.id = 'agmf-js'; mf.src = '/js/mobile-fit.js?v=20261128b'; mf.defer = true;
-      document.head.appendChild(mf);
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); loadNewsChip(); });
-  else { init(); loadTicker(); loadNewsChip(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); });
+  else { init(); loadTicker(); }
 })();

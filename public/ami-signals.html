@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AmiBroker Signals | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1680px;margin:0 auto;padding:22px 18px 42px}
+    /* THE OWNER'S 2560px PANEL IS A FIRST-CLASS TARGET (test/ui-shell.test.js).
+       A page that caps its width must lift the cap on a wide display, or two thirds
+       of the screen stay empty. Same rule and same breakpoints as every other page. */
+    @media (min-width:1900px){ main{ max-width:2100px; } html{ font-size:19px; } }
+    @media (min-width:2400px){ main{ max-width:2400px; } html{ font-size:21px; } }
+    .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+    h1{margin:0;font-size:1.52rem;font-weight:950}
+    .sub{margin-top:5px;color:var(--muted);font-size:.9rem;max-width:74ch;line-height:1.5}
+    button,select,input{border:1px solid color-mix(in srgb, var(--blue) 34%, transparent);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;
+      padding:7px 11px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.86rem}
+    input{cursor:text;font-weight:700}
+    input::placeholder{color:var(--blue)}
+    select:focus,input:focus{outline:none;border-color:var(--blue)}
+    .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:13px;min-width:0}
+    .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:.09em}
+    .v{font-size:1.18rem;font-weight:950;margin-top:5px;word-break:break-word}
+    .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
+    .bar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;align-items:center}
+    .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .seg button{border:0;border-radius:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--muted);padding:7px 11px}
+    .seg button+button{border-left:1px solid var(--line)}
+    .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text)}
+    label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.84rem;font-weight:800}
+    /* Owner rule 2026-10-12 (docs/233): no inner vertical scroll — every row shows and the page scrolls. The table is
+       1,240 px wide, so the box still scrolls SIDEWAYS (only) when the screen is narrower than that. */
+    .tablewrap{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow-x:auto;overflow-y:hidden}
+    table{width:100%;border-collapse:collapse;min-width:1240px}
+    th,td{padding:9px 10px;border-bottom:1px solid rgba(148,168,192,.12);text-align:right;white-space:nowrap}
+    td.cn{white-space:normal;text-align:left} /* T173: a full contract name wraps, never cut */
+    th:nth-child(-n+4),td:nth-child(-n+4){text-align:left}
+    th{position:sticky;top:0;z-index:1;font-size:.72rem;color:var(--blue);text-transform:uppercase;
+       letter-spacing:.08em;background:color-mix(in srgb,var(--blue) 8%,var(--panel));cursor:pointer;user-select:none}
+    th:hover{color:var(--text)}
+    td{font-weight:820}
+    tbody tr:hover{background:color-mix(in srgb, var(--blue) 6%, transparent)}
+    tr.dead{opacity:.42}
+    .tag{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);
+         padding:2px 8px;font-size:.74rem;font-weight:900}
+    .bull{color:var(--green);border-color:color-mix(in srgb, var(--green) 28%, transparent);background:color-mix(in srgb, var(--green) 8%, transparent)}
+    .bear{color:var(--red);border-color:color-mix(in srgb, var(--red) 28%, transparent);background:color-mix(in srgb, var(--red) 8%, transparent)}
+    .neutral{color:var(--text);border-color:color-mix(in srgb, var(--amber) 28%, transparent);background:color-mix(in srgb, var(--amber) 8%, transparent)}
+    .plain{color:var(--blue)}
+    a.link{color:var(--blue);text-decoration:none;font-weight:900}
+    a.link:hover{text-decoration:underline}
+    .chain{border:1px solid color-mix(in srgb, var(--blue) 30%, transparent);border-radius:6px;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--blue);
+           padding:1px 7px;font-size:.74rem;font-weight:900;cursor:pointer;margin-left:6px}
+    .note{margin-top:10px;border:1px solid color-mix(in srgb, var(--amber) 24%, transparent);background:color-mix(in srgb, var(--amber) 8%, transparent);
+          color:var(--text);border-radius:8px;padding:10px 12px;font-size:.86rem;line-height:1.45}
+    .empty{padding:28px 12px;text-align:center;color:var(--muted)}
+    .hlnote{margin:0 0 7px;color:var(--muted);font-size:.79rem;line-height:1.45}
+    @media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+    /* Only ever shown on a phone; on a desktop the whole table is visible. */
+    .swipe{display:none;color:var(--muted);font-size:.78rem;font-weight:800;margin:0 0 6px;letter-spacing:.02em}
+
+    /* ── PHONE (≤560px) ──────────────────────────────────────────────────────
+       The table is 1240px at its narrowest and that is not negotiable — seventeen
+       columns of numbers do not become four. It already scrolls sideways inside
+       .tablewrap, so nothing is unreachable; what was missing is any sign that it
+       does, and a phone user reads a cut-off column as broken rather than as
+       "swipe me". Hence .swipe below.
+
+       `max-height:70vh` STAYS. Taking it off was tried and reverted: with 921 rows
+       the page became 39,000px tall on a phone, and a scrollbar you cannot aim at
+       is a worse problem than a nested one you can. */
+    @media(max-width:560px){
+      main{padding:14px 12px 28px}
+      h1{font-size:1.24rem;padding-left:46px}
+      .sub{font-size:.85rem}
+      .bar{gap:6px}
+      button,select,input{padding:8px 10px;font-size:.84rem}
+      .card{padding:10px}
+      .v{font-size:1.02rem}
+      .swipe{display:block}
+    }
+  </style>
+<script src="/vendor/lightweight-charts.js"></script>
+<script src="/js/agchart.js"></script>
+<script src="/js/contract-name.js?v=20261013f"></script>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .seg{flex-wrap:wrap} }
+</style>
+</head>
+<body >
+  <main data-fit-phone>
+    <div class="top">
+      <div>
+        <h1>AmiBroker Signals</h1>
+        <div class="sub">Every signal AmiBroker last wrote out, for stocks, their options, index and index
+          options — with the timeframe it came from. This is what the formula computed, not advice.</div>
+      </div>
+      <div style="display:flex;gap:7px">
+        <button id="coverage" title="Ask AmiBroker which symbols the feed actually serves">Check coverage</button>
+        <button id="csv">Export CSV</button>
+        <button id="refresh">Refresh</button>
+      </div>
+    </div>
+
+    <section class="cards">
+      <article class="card"><div class="k">File</div><div class="v" id="cFile">Loading</div></article>
+      <article class="card"><div class="k">Data bar</div><div class="v" id="cBar">-</div></article>
+      <article class="card"><div class="k">Signals</div><div class="v" id="cCount">-</div></article>
+      <article class="card"><div class="k">Showing</div><div class="v" id="cShown">-</div></article>
+      <article class="card"><div class="k">Timeframes</div><div class="v" id="cTf">-</div></article>
+      <article class="card"><div class="k">Engine</div><div class="v" id="cBuild">-</div></article>
+      <article class="card"><div class="k">Not scanned</div><div class="v" id="cSkip">-</div></article>
+    </section>
+
+    <div class="bar">
+      <div class="seg" id="tfSeg"><button data-v="all" aria-pressed="true">All TF</button></div>
+      <div class="seg" id="segSeg">
+        <button data-v="all" aria-pressed="true">Everything</button>
+        <button data-v="stock">Stocks</button>
+        <button data-v="stock_option">Stock options</button>
+        <button data-v="index">Index</button>
+        <button data-v="index_option">Index options</button>
+        <button data-v="future">Futures</button>
+        <button data-v="commodity">Commodity</button>
+        <button data-v="forex">Forex</button>
+      </div>
+      <div class="seg" id="sideSeg">
+        <button data-v="all" aria-pressed="true">Both</button>
+        <button data-v="buy">Buy</button>
+        <button data-v="sell">Sell</button>
+      </div>
+      <div class="seg" id="stSeg">
+        <button data-v="all" aria-pressed="true">Any status</button>
+        <button data-v="running">Running</button>
+        <button data-v="target">Target hit</button>
+        <button data-v="stop">SL hit</button>
+      </div>
+    </div>
+
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search symbol" style="min-width:180px">
+      <select id="underlying"><option value="">All underlyings</option></select>
+      <select id="expiry"><option value="">All expiries</option></select>
+      <select id="opt_type"><option value="all">CE + PE</option><option>CE</option><option>PE</option></select>
+      <select id="moneyness"><option value="all">Any moneyness</option><option>ITM</option><option>ATM</option><option>OTM</option></select>
+      <input type="number" id="min_pnl" placeholder="min P/L %" step="0.5" style="width:106px">
+      <input type="number" id="max_bars" placeholder="max bars" style="width:100px">
+      <label class="chk"><input type="checkbox" id="hide_dead"> hide dead symbols</label>
+      <label class="chk"><input type="checkbox" id="auto" checked> auto refresh</label>
+      <button id="clear">Clear filters</button>
+    </div>
+
+    <p class="swipe">↔ swipe the table sideways for the rest of the columns</p>
+    <div id="engBanner" style="display:none;margin:0 0 12px;padding:10px 14px;border-radius:10px;font-size:.8rem;font-weight:700;line-height:1.55"></div>
+    <p class="hlnote" id="hlNote"></p>
+    <section class="tablewrap" id="chartWrap" style="display:none;margin-bottom:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <b id="chartTitle" style="font-size:.9rem"></b>
+        <button id="chartClose" style="margin-left:auto">close</button>
+      </div>
+      <div id="agcBox"></div>
+    </section>
+    <section class="tablewrap"><div id="out"><div class="empty">Loading</div></div></section>
+
+    <div class="note">The stock and its options are linked: use ⛓ on any row to pull up every signal for that
+      underlying, and the underlying's name opens its Stock View. Rows that the data feed does not serve are
+      dimmed and can be hidden.</div>
+  </main>
+
+  <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+  <script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = v => (v == null || v === '') ? '—' : Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const COLS = [
+    ['symbol','Symbol'],['timeframe','TF'],['segment','Type'],['underlying','Underlying'],
+    ['expiry_label','Expiry'],['opt_type','CE/PE'],['strike','Strike'],['moneyness','M'],
+    ['side','Side'],['entry','Entry'],['stop','Stop'],['target','Target'],['ltp','LTP'],
+    ['pnl_pct','P/L %'],['bars','Bars'],['status','Status'],
+    /* The option's OWN day range, from the broker feed — a second witness beside
+       AmiBroker's bars. `Reached?` deliberately does not say "hit": see the note
+       under the table. */
+    ['day_high','Day high'],['day_low','Day low'],['reached','Reached?'],
+    ['signal_time','Signal time']
+  ];
+  const SEGLBL = {stock:'Stock', stock_option:'Stock opt', index:'Index', index_option:'Index opt',
+                  future:'Future', commodity:'Commodity', forex:'Forex'};
+
+  let sort = {key:'bars', desc:false}, lastRows = [];
+
+  /* WHAT THE PREMIUM DID, AND WHAT THAT DOES NOT PROVE.
+     `target_in_range` means the level lies between the lowest and highest premium
+     this bot OBSERVED today. For an index option those observations come from the
+     live tick stream and are dense. For a stock option they are about 14 minutes
+     apart, so a level inside the range may never have traded and a level outside
+     it may have traded between two reads. The words below say "in range", never
+     "hit", and the source is on every cell as a tooltip. */
+  function reachedText(r){
+    if (!r.hl) return '';
+    const t = r.target_in_range, s = r.stop_in_range;
+    if (t && s) return 'target + stop in range';
+    if (t) return 'target in range';
+    if (s) return 'stop in range';
+    return 'neither in range';
+  }
+  function hlCells(r){
+    if (!r.hl) {
+      const why = r.opt_type ? 'no read for this strike today' : 'not an option';
+      return `<td class="muted" title="${esc(why)}">—</td><td class="muted">—</td><td class="muted">—</td>`;
+    }
+    const tip = `${r.hl.source === 'live-ticks' ? 'live tick stream' : 'chain sweep'}`
+              + `${r.hl.reads ? ' · ' + r.hl.reads + ' reads' : ''} — ${r.hl.note}`;
+    const t = r.target_in_range, st = r.stop_in_range;
+    const cls = t && !st ? 'bull' : st && !t ? 'bear' : (t || st) ? 'neutral' : 'plain';
+    const sampled = r.hl.source !== 'live-ticks';
+    return `<td title="${esc(tip)}">${num(r.hl.high)}</td>`
+         + `<td title="${esc(tip)}">${num(r.hl.low)}</td>`
+         + `<td title="${esc(tip)}"><span class="tag ${cls}">${esc(reachedText(r))}${sampled ? ' *' : ''}</span></td>`;
+  }
+
+  function segGetter(id){
+    $(id).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [...e.currentTarget.children].forEach(x => x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true'); load();
+    });
+    return () => { const b = $(id).querySelector('[aria-pressed=true]'); return b ? b.dataset.v : 'all'; };
+  }
+  const tfV = segGetter('tfSeg'), segV = segGetter('segSeg'), sideV = segGetter('sideSeg'), stV = segGetter('stSeg');
+
+  function params(){
+    const p = new URLSearchParams({
+      timeframe: tfV(), segment: segV(), side: sideV(), status: stV(),
+      opt_type: $('opt_type').value, moneyness: $('moneyness').value,
+      underlying: $('underlying').value, expiry: $('expiry').value,
+      q: $('q').value, sort: sort.key, desc: sort.desc
+    });
+    if ($('min_pnl').value !== '') p.set('min_pnl', $('min_pnl').value);
+    if ($('max_bars').value !== '') p.set('max_bars', $('max_bars').value);
+    if ($('hide_dead').checked) p.set('hide_dead', 'true');
+    return p;
+  }
+
+  function render(d){
+    lastRows = d.rows;
+    const age = d.meta.mtime ? Math.round((Date.now() - d.meta.mtime)/1000) : null;
+    $('cFile').innerHTML = d.meta.file
+      ? esc(d.meta.file) + ' <span class="' + (age > 600 ? 'warn' : 'ok') + '" style="font-size:.8rem">· ' +
+        (age > 600 ? Math.round(age/60) + ' min old' : 'fresh') + '</span>'
+      : '<span class="bad">not found</span>';
+    $('cBar').textContent = d.meta.updated || '—';
+    $('cCount').textContent = d.meta.count;
+    $('cShown').textContent = d.meta.shown;
+    /* Which engine wrote this file, and what it refused to scan. v3 output is
+       called out explicitly: 406 of its 921 rows carried the chart symbol's
+       data under another name, and a page that showed them without saying so
+       would be reporting them as signals. */
+    const m = d.meta || {};
+    const isV3 = !m.build || /^v3/.test(m.build);
+    $('cBuild').innerHTML = isV3
+      ? '<span style="color:var(--red)">v3 — pre-fix</span>'
+      : `${esc(m.build)}${m.chart ? ` <span class="muted" style="font-size:.7rem">chart ${esc(m.chart)}</span>` : ''}`;
+    $('cSkip').innerHTML = m.skipped
+      ? `${m.skipped} <span class="muted" style="font-size:.7rem">${Object.entries(m.skipped_by || {}).map(([k, v]) => `${v} ${esc(k)}`).join(' · ')}</span>`
+      : (isV3 ? '<span class="muted">not reported</span>' : '0');
+    const eb = $('engBanner');
+    if (m.error) {
+      eb.style.display = 'block'; eb.style.background = 'var(--scan-negative)'; eb.style.border = '1px solid var(--red-line)'; eb.style.color = 'var(--red)';
+      eb.textContent = '⛔ ' + m.error;
+    } else if (isV3) {
+      eb.style.display = 'block'; eb.style.background = 'var(--scan-warning)'; eb.style.border = '1px solid var(--amber-line)'; eb.style.color = 'var(--amber)';
+      eb.innerHTML = '⚠️ This file was written by the <b>v3</b> engine. On its last run (18-09-2026 13:34) <b>406 of 921</b> rows were wrong: '
+        + 'every <b>60m</b> row carried the chart symbol\'s entry/stop/target, and 50 ITC option symbols that do not exist carried it on every timeframe. '
+        + 'Treat the 60m column and any ITC260929 row as void until the v4 engine rewrites this file.';
+    } else if (m.flagged) {
+      eb.style.display = 'block'; eb.style.background = 'var(--panel2)'; eb.style.border = '1px solid var(--line)'; eb.style.color = 'var(--text)';
+      eb.textContent = `${m.flagged} row(s) carry a flag — the strategy's own rules produced a stop more than 20% from entry, or a short target floored at 0.05. Usually an option. The rule is unchanged; the row just says so.`;
+    } else { eb.style.display = 'none'; }
+
+    $('cTf').textContent = Object.entries(d.meta.by_timeframe || {})
+      .map(([k,v]) => k + ' ' + v).join(' · ') || '—';
+
+    const hlm = (d.meta && d.meta.hl) || null;
+    $('hlNote').textContent = !hlm || !hlm.wired
+      ? 'Day high/low is not wired in this build.'
+      : `Day high / low is the option's own premium range today (${hlm.withHl} of ${d.meta.count} signals have one). `
+        + '"In range" means the level sits inside that range — NOT that it traded there. '
+        + 'A * marks a stock option, where the range comes from reads about 14 minutes apart, so a move between two reads leaves no trace.';
+
+    if (!d.rows.length){ $('out').innerHTML = '<div class="empty">No signal matches these filters.</div>'; return; }
+
+    let h = '<table><thead><tr>' + COLS.map(c =>
+      `<th data-k="${c[0]}">${c[1]}${sort.key === c[0] ? (sort.desc ? ' ↓' : ' ↑') : ''}</th>`).join('') +
+      '</tr></thead><tbody>';
+    for (const r of d.rows){
+      const pl = r.pnl_pct > 0 ? 'ok' : r.pnl_pct < 0 ? 'bad' : 'muted';
+      /* Three ways out of a row, because a signal on its own answers nothing:
+         the stock page, this page filtered to that underlying, and the live
+         option chain for it — which is where the premium in this row comes from. */
+      const under = r.underlying
+        ? `<a class="link" href="/stock.html?q=${encodeURIComponent(r.underlying)}">${esc(r.underlying)}</a>`
+          + `<button class="chain" data-u="${esc(r.underlying)}" title="Show every signal on this underlying">⛓</button>`
+          + `<a class="chain" href="/option-chains.html?q=${encodeURIComponent(r.underlying)}" title="Open the live option chain for ${esc(r.underlying)}">⛓chain</a>`
+          + `<button class="chain agcbtn" data-c="${esc(r.underlying)}" title="Chart ${esc(r.underlying)}">📈</button>`
+        : '—';
+      h += `<tr class="${r.dead ? 'dead' : ''}">`
+        /* T173: an option row shows the full Dhan-style name; expiry = the row's own expiry_label (from the AmiBroker symbol) */
+        + (r.opt_type && r.strike != null
+            ? `<td class="cn" title="AmiBroker symbol ${esc(r.symbol)}">${agContract.html({ symbol: r.underlying, expiry: r.expiry_label, type: r.opt_type, strike: r.strike })}</td>`
+            : `<td>${esc(r.symbol)}</td>`)
+        + `<td><span class="tag plain">${esc(r.timeframe)}</span></td>`
+        + `<td><span class="tag plain">${SEGLBL[r.segment] || r.segment}</span></td>`
+        + `<td>${under}</td>`
+        + `<td class="muted">${esc(r.expiry_label) || '—'}</td>`
+        + `<td class="muted">${esc(r.opt_type) || '—'}</td>`
+        + `<td>${r.strike == null ? '—' : num(r.strike)}</td>`
+        + `<td class="muted">${esc(r.moneyness) || '—'}</td>`
+        + `<td><span class="tag ${r.side === 'BUY' ? 'bull' : 'bear'}">${r.side}</span></td>`
+        + `<td>${num(r.entry)}</td><td>${num(r.stop)}</td><td>${num(r.target)}</td><td>${num(r.ltp)}</td>`
+        + `<td class="${pl}">${r.pnl_pct > 0 ? '+' : ''}${num(r.pnl_pct)}</td>`
+        + `<td class="muted">${r.bars}</td>`
+        + `<td><span class="tag ${r.status === 'target' ? 'bull' : r.status === 'stop' ? 'bear' : 'neutral'}">`
+        + (r.status === 'target' ? 'Target hit' : r.status === 'stop' ? 'SL hit' : 'Running') + '</span>'
+        + (r.flags || []).map(f => ` <span class="tag neutral" title="${f === 'wide-stop' ? 'structure stop more than 20% from entry' : 'short target floored at 0.05'}">${esc(f)}</span>`).join('')
+        + '</td>'
+        + hlCells(r)
+        + `<td class="muted">${esc(r.signal_time) || '—'}</td></tr>`;
+    }
+    $('out').innerHTML = h + '</tbody></table>';
+
+    $('out').querySelectorAll('thead th').forEach(th => th.onclick = () => {
+      const k = th.dataset.k;
+      sort = { key: k, desc: sort.key === k ? !sort.desc : false };
+      load();
+    });
+    /* The chart opens on the UNDERLYING, not on the option symbol in the row:
+       AmiBroker exports candles for the underlying, and almost never for an
+       individual option strike. Charting the strike would show an empty panel
+       on nearly every row. */
+    $('out').querySelectorAll('.agcbtn').forEach(b => b.onclick = (e) => {
+      e.stopPropagation();
+      const u = b.dataset.c;
+      $('chartWrap').style.display = 'block';
+      $('chartTitle').textContent = u;
+      if (window.__agc) window.__agc.setSymbol(u);
+      else if (window.AGChart) window.__agc = AGChart.mount($('agcBox'), u, { height: 420 });
+      $('chartWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('chartClose').onclick = () => { $('chartWrap').style.display = 'none'; };
+
+    $('out').querySelectorAll('.chain:not(.agcbtn)').forEach(b => b.onclick = () => {
+      if (!b.dataset.u) return;
+      $('underlying').value = b.dataset.u;
+      [...$('segSeg').children].forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'all' ? 'true' : 'false'));
+      load();
+    });
+  }
+
+  async function load(){
+    try {
+      const r = await fetch('/api/ami-signals?' + params(), { cache: 'no-store' });
+      render(await r.json());
+    } catch (e) {
+      $('out').innerHTML = '<div class="empty bad">Could not reach /api/ami-signals</div>';
+    }
+  }
+
+  /* A link from the option-chain page carries ?underlying=SYMBOL; land filtered
+     rather than on all 342 rows, which is the same as landing nowhere. */
+  function applyUrl(){
+    const u = new URLSearchParams(location.search).get('underlying');
+    if (!u) return null;
+    return u.toUpperCase();
+  }
+
+  async function facets(){
+    try {
+      const f = await (await fetch('/api/ami-signals/facets', { cache: 'no-store' })).json();
+      $('underlying').innerHTML = '<option value="">All underlyings</option>'
+        + f.underlyings.map(u => `<option>${esc(u)}</option>`).join('');
+      /* Do this AFTER the options exist, or the value is set on an empty <select>
+         and silently drops — the classic version of this bug. */
+      const want = applyUrl();
+      if (want && f.underlyings.includes(want)) $('underlying').value = want;
+      $('expiry').innerHTML = '<option value="">All expiries</option>'
+        + f.expiries.map(e => `<option value="${esc(e.code)}">${esc(e.label)}</option>`).join('');
+      const cur = tfV();
+      $('tfSeg').innerHTML = ['all', ...f.timeframes].map(t =>
+        `<button data-v="${esc(t)}" aria-pressed="${t === cur}">${t === 'all' ? 'All TF' : esc(t)}</button>`).join('');
+    } catch (_) {}
+  }
+
+  ['q','underlying','expiry','opt_type','moneyness','min_pnl','max_bars','hide_dead']
+    .forEach(id => $(id).addEventListener('input', load));
+  $('refresh').onclick = () => { facets(); load(); };
+  $('clear').onclick = () => {
+    ['q','min_pnl','max_bars'].forEach(id => $(id).value = '');
+    ['underlying','expiry'].forEach(id => $(id).value = '');
+    $('opt_type').value = 'all'; $('moneyness').value = 'all'; $('hide_dead').checked = false;
+    ['tfSeg','segSeg','sideSeg','stSeg'].forEach(id =>
+      [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'all' ? 'true' : 'false')));
+    load();
+  };
+  $('csv').onclick = () => {
+    const head = COLS.map(c => c[1]).join(',');
+    const csvCell = (r, k) => {
+      if (k === 'day_high') return r.hl ? r.hl.high : '';
+      if (k === 'day_low')  return r.hl ? r.hl.low  : '';
+      if (k === 'reached')  return r.hl ? reachedText(r) : '';
+      return r[k] == null ? '' : r[k];
+    };
+    const body = lastRows.map(r => COLS.map(c => `"${csvCell(r, c[0])}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([head + '\n' + body], { type: 'text/csv' }));
+    a.download = 'ami-signals.csv'; a.click();
+  };
+
+  $('coverage').onclick = async () => {
+    const btn = $('coverage'); const was = btn.textContent;
+    btn.textContent = 'Checking…'; btn.disabled = true;
+    try {
+      const c = await (await fetch('/api/ami-signals/coverage', { cache: 'no-store' })).json();
+      const by = Object.entries(c.dead_by_type || {}).map(([k, v]) => `${k} ${v}`).join(', ');
+      $('cTf').innerHTML = `<span style="font-size:.9rem">${c.alive} of ${c.universe} carry data`
+        + `<br><span class="warn">${c.dead} dead${by ? ' — ' + by : ''}</span>`
+        + (c.alive_file_found ? '' : '<br><span class="bad">alive_symbols.txt not found — run the AmiBroker pane first</span>')
+        + '</span>';
+      if (c.dead) $('hide_dead').checked = true;
+      load();
+    } catch (e) {
+      $('cTf').innerHTML = '<span class="bad">coverage check failed</span>';
+    }
+    btn.textContent = was; btn.disabled = false;
+  };
+
+  facets(); load();
+  setInterval(() => { if ($('auto').checked) load(); }, 15000);
+  </script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+GENERAL BOT STEP9: protect census publication and preview missing days
+Verified 2026-11-08T16:55:54.992362+05:30. Computer DP545. Repo C:\Users\Admin\Downloads\Expiry-Friday-5x.
+
+Outcome
+Shared source safeguards now prevent missing/corrupt/partial observed price evidence from being published as a normal census. All supported census write paths use the same validation and preservation routine. Isolated sampled previews for Nov2-6 completed, but all five are PARTIAL and correctly fail publication. Production census remains Oct30; historical files were not modified.
+
+Confirmed baseline defect
+Eight in-memory baseline reproductions showed buildDay, main sampled, main official and daily sampled+official publishing reports despite missing stock inputs or an interior stock gap. Existing historical bytes were overwritten. The daily path still exited0 and performed outcome mutations in both reproduced failure conditions. No production files were used as write targets during reproduction.
+
+Installed changes:8 files
+- New tools/census-publication.js: pure structured price-input inspection and assertion.
+- tools/capture-census.js: records priceInputs, detects malformed stock JSONL/header/volume-array shapes, integrates shared publishReport, keeps no-write diagnostics accessible and prints price-input status.
+- tools/hypotheses-daily.js: sampled/official writes call the same publisher; failed census publication stops dependent outcome mutation, while independent evaluation can continue and CLI reports failure.
+- New test/census-publication.test.js and test/census-publication-wiring.test.js.
+- Updated test/capture-census-cli.test.js and test/hypotheses-daily-status.test.js fixture contracts.
+- docs/249-HYPOTHESES-LOG.md: documents publication and outcome-dependency behavior.
+
+Guard contract
+- Both sampled source groups need usable target-day price observations, valid schemas/timestamps and demonstrated observed minute coverage: INDEX09:21-15:29 closed candles; STOCK09:20 baseline through15:29 snapshots. Missing interior minute buckets, duplicates within one contract and known malformed input block publication.
+- Checks use observed source-wide minute unions. They do NOT certify every contract, F&O eligibility, lot sizes, volume units, exchange completeness, strategy validity or profitability. Explicit scope is stored with the diagnostics.
+- Flat/sub-Rs1 prices, zero volume, zero eligible contracts, zero moves and missing alerts are not automatically failures. Structurally complete observed data may legitimately contain no qualifying moves; missing alerts keep capture null.
+- Official coverage remains selective and explicitly a lower bound. It needs sound sampled-universe observation coverage plus usable loaded official bars for both groups. It does not require every contract or every illiquid official minute. The existing official loader may discard malformed raw rows before returning them: this guard validates loaded bars, not raw official-file integrity.
+- Publication validates before touching the writer. It then uses safe-write.withLock and refuses an existing target with CENSUS_REPORT_EXISTS. Existing readable or corrupt historical bytes are preserved. No overwrite option was added. Advisory locking serializes cooperating census writers, not arbitrary external writers.
+- --no-write and census() remain diagnostic paths. Rejected candidates are not fed into daily outcome rewriting; independent evaluation may still read existing records. Existing reports do not gain new readiness metadata automatically.
+
+Isolated previews, not published evidence
+2026-11-02: PARTIAL; missing observed minute buckets INDEX 2, STOCK 4; duplicate per-contract stock observations 0; publication refused. Reasons: INDEX: incomplete sampled session minute coverage; STOCK: incomplete sampled session minute coverage.
+2026-11-03: PARTIAL; missing observed minute buckets INDEX 26, STOCK 27; duplicate per-contract stock observations 0; publication refused. Reasons: INDEX: incomplete sampled session minute coverage; STOCK: incomplete sampled session minute coverage.
+2026-11-04: PARTIAL; missing observed minute buckets INDEX 1, STOCK 2; duplicate per-contract stock observations 20874; publication refused. Reasons: STOCK: duplicate minute within contract; INDEX: incomplete sampled session minute coverage; STOCK: incomplete sampled session minute coverage.
+2026-11-05: PARTIAL; missing observed minute buckets INDEX 1, STOCK 5; duplicate per-contract stock observations 20731; publication refused. Reasons: STOCK: malformed JSONL/header rows; STOCK: duplicate minute within contract; INDEX: incomplete sampled session minute coverage; STOCK: incomplete sampled session minute coverage.
+2026-11-06: PARTIAL; missing observed minute buckets INDEX 2, STOCK 5; duplicate per-contract stock observations 0; publication refused. Reasons: INDEX: incomplete sampled session minute coverage; STOCK: incomplete sampled session minute coverage.
+
+Nov3/Nov6 early-session absence and the other gaps are observed input limitations. Duplicate counts above are per-contract observations, not a count of distinct session minutes or feed outages. JSON parse success alone did not imply header/array alignment: Nov5 also has skipped malformed/header-mismatch rows. No missing minutes were invented, backfilled, smoothed or silently deduplicated.
+All five preview calculations match the pre-Step9 source exactly after excluding generatedAt and new priceInputs. This is implementation parity, not validation of the data/method. Diagnostic counts were kept in isolated preview files and are not promoted to a current capture-performance claim.
+Preview code imported census(), never main/buildDay or the daily runner. Publication and subprocess functions were explicitly disabled; session guards blocked credential reads, production writes and real sockets. Output files reside only in the isolated task workspace and backup evidence directory. No new files exist in production data/capture-census for Nov2-6.
+
+Verification
+- New helper230 + full-source wiring1385 =1615 passing checks.
+- Existing CLI168, updated daily status144, volume continuity77, hypotheses96, miss-study47, bars labels26 =558 checks.
+- Original census non-socket subset56; six HTTP-route checks remain unrun.
+- Ratchets testing-rule156 + data-path-overrides36 =192.
+- Total2421 passing checks across10 full suites plus the56-check subset. Candidate and installed checks passed; independent review found no scoped blocker.
+- Syntax7/7; scoped diff check passed.27 protected file/existence checks plus15 additional preview-input hashes unchanged. All five production output paths remain absent.
+- Full repository suite, live scheduler integration, real official loader/fetch and actual production census/daily execution were not run. Existing broader performance debt is not claimed resolved.
+
+Runtime and remaining boundary
+Healthy at 2026-11-08T16:54:34.9379478+05:30, unchanged boot1794092203123, paper mode, execution disabled, liveOrdersPossible false. No restart, stop/start/hot reload, task/schedule, launcher, software installation, order, credential, config, calendar or Muhurat change. Standalone safeguards apply next invocation without a bot restart. Earlier backend activation still needs explicit approval.
+Census recovery remains incomplete because source observations are partial, not because this step failed. Next safe work: determine whether held raw/cache inputs can genuinely recover the missing observations and explain duplicates. Otherwise keep these results as separately labelled partial diagnostics; do not weaken the guard merely to populate the current report. A dedicated recurring producer remains a separate, unconfigured decision.
+No commit/push; scoped edit lock released.
+Backup: backups/codex-step9-census-publication-20261108
+Evidence: backups/codex-step9-census-publication-20261108/evidence-final

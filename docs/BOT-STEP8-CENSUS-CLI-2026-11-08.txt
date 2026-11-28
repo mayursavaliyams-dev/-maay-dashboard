@@ -1,0 +1,47 @@
+GENERAL BOT STEP8: identify census batch provenance and bound recovery CLI scope
+Verified 2026-11-08T16:38:38.120026+05:30. Computer DP545. Repo C:\Users\Admin\Downloads\Expiry-Friday-5x.
+
+Useful findings
+The held Oct26-30 census was created for the Oct30 Phase8 learning research run. Evidence: reports/phase-8-learning-2026-10-30.md line7 explicitly describes those new files; its five rows match the held census move/early/late/missed counts exactly, and generatedAt spans only 15:41:28-35 UTC (21:11 IST). This is evidence of that ad-hoc research batch, not daily scheduler success. Exact process/session identity was not recovered.
+Current schedule evidence remains Step7: no dedicated capture-census/hypotheses-daily action was identified in inspected registered tasks, wrappers or prompts; 61/61 S1 Nov2-6 session logs failed on absent claude.cmd. Native claude.exe existence does not establish usability or authorize restoring all broad unattended workers.
+
+Input inventory, not a quality certification
+Day        Raw snapshots   First minute IST   Last minute IST   Alert rows   Census
+2026-11-02 372             09:15              15:30             2182         missing
+2026-11-03 344             09:46              15:30             1752         missing
+2026-11-04 381             09:15              15:30             2489         missing
+2026-11-05 379             09:15              15:30             3241         missing
+2026-11-06 366             09:23              15:30             3353         missing
+All five raw gzip files decompress and parsed lines have zero JSON errors in this inventory. Same-day alert and writing-flow files exist. This does not prove complete contract/lot/volume coverage. Nov3 and Nov6 lack early-session stock snapshots and must not be presented as full-session stock-option evidence. This inventory does not establish the absence of missing/duplicate minute labels; first/last time alone is not completeness.
+
+Confirmed source issue and narrow correction
+Old main() selected only regex-looking date arguments and treated everything else as flags/no date. A typo such as --day 2026-11-6 became an ALL-stored-days rebuild and could publish unrelated dates. Invalid --bars silently became sampled mode. buildDay accepted impossible dates and evaluated defaultDirs before rejecting malformed values.
+Installed tools/capture-census.js changes:
+- Validate every argument before any config/input discovery or publication.
+- Real YYYY-MM-DD calendar validation, including leap-year roundtrip.
+- Reject missing values, unknown arguments, invalid bars mode, repeated options and mixed --day/positional selectors.
+- Preserve valid positional date lists, valid --day, sampled/official mode and --no-write. Documented no-date all-stored-days behavior remains; recovery should always pass explicit dates.
+- Validate buildDay date before defaultDirs; preserve supplied-directory behavior.
+- Correct comments: the tool does not register a timer/job; an authorized caller must invoke it.
+No census calculation, loader, research threshold, report shape or publication policy changed. Added test/capture-census-cli.test.js.
+
+Verification
+Baseline new test: 81/168 pass and87 failures; expected invalid-request/no-side-effect checks fail on old source.
+Installed: newCLI168 + volume77 + miss-study47 + bars-labels26 + hypotheses96 + daily-status140 =554 checks; original census non-socket subset56 =610. Ratchets testing-rule156 + data-path-overrides36 =192. Total802 passing checks:8 full suites plus56-check subset.
+Syntax2/2; scoped diff check passed;28 protected file/existence checks unchanged. Independent reviewer reran168/168 and found no source/test blocker.
+Six existing HTTP-route checks remain unrun under the no-real-listener guard. No official loader, full repository suite, actual daily CLI, data rebuild, scheduler execution or software installation was attempted.
+
+Remaining recovery risk
+Missing-price-input publication is still unguarded: census exposes missing-source diagnostics but main/buildDay can publish an empty diagnostic report. hypotheses-daily has its own write path. A safe recovery must protect existing reports and explicitly distinguish no data, partial data and a genuinely zero-move session. This patch does not claim to solve that separate issue or resume production.
+
+Narrow recovery plan, NOT executed or scheduled
+1. Add and test publication/readiness checks across both direct and daily write paths before authorizing a data refresh. Keep missing/partial observations explicit, do not invent full-session denominators or verified lots/volume units.
+2. Preview ONLY missing Nov2-6 days from held sampled data into an isolated output location; no broker/credential reads or official fetch. Keep stock-option results separate from index context. Compare method/version and coverage with existing evidence, including Step6 continuity change.
+3. Once publication is authorized and preview reviewed, publish only absent date files. Preserve Oct26-30 originals and save provenance/quality status. Do not silently rewrite historical reports or promote alerts/strategies.
+4. Separately approve a dedicated recurring census-only job with agreed timezone/cadence, shared-session-close gating, retry/overlap behavior and retained run logs. Do not fix the broad Claude launcher merely to obtain census updates. No task creation, enabling, installing or rescheduling in this step.
+
+Runtime
+Health ok 2026-11-08T16:38:37.9305740+05:30, unchanged boot1794092203123; paper mode, execution disabled, liveOrdersPossible false. No restart/stop/start/hot reload, orders, credentials, config, launcher, schedule, calendar or Muhurat changes. Standalone CLI guard applies next invocation without bot restart. Earlier backend activation remains pending explicit approval.
+Latest census is still Oct30. No commit/push; scoped edit lock released.
+Backup: backups/codex-step8-census-cli-20261108
+Evidence: backups/codex-step8-census-cli-20261108/evidence-final

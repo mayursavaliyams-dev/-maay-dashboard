@@ -1,0 +1,291 @@
+{
+ "generated": "2026-11-16",
+ "protocol": "docs/DR-OI-GATE-12Y-PROTOCOL.md",
+ "window": [
+  "2015-01-01",
+  "2026-10-08"
+ ],
+ "thresholds": [
+  5,
+  10
+ ],
+ "forward_days": 5,
+ "event_window_trading_days": 3,
+ "verdict_rule": "lift>=3pp over V0, CI no overlap, n>=200",
+ "5%/CALL": {
+  "variants": {
+   "V0": {
+    "n": 8650,
+    "hit": 3642,
+    "ambiguous": 1693,
+    "hit_rate": 42.1,
+    "wilson95": [
+     41,
+     43
+    ]
+   },
+   "V1": {
+    "n": 4119,
+    "hit": 1725,
+    "ambiguous": 870,
+    "hit_rate": 41.88,
+    "wilson95": [
+     40,
+     43
+    ],
+    "no_ema_excluded": 1247
+   },
+   "V2": {
+    "n": 820,
+    "hit": 306,
+    "ambiguous": 177,
+    "hit_rate": 37.32,
+    "wilson95": [
+     34,
+     41
+    ],
+    "no_event_excluded": 7846
+   },
+   "V3": {
+    "n": 353,
+    "hit": 140,
+    "ambiguous": 83,
+    "hit_rate": 39.66,
+    "wilson95": [
+     35,
+     45
+    ],
+    "no_ema": 1247,
+    "no_event": 3771
+   }
+  },
+  "verdicts": {
+   "V1": {
+    "lift_pp": -0.22,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V2": {
+    "lift_pp": -4.78,
+    "n_ok": true,
+    "ci_excludes_v0": false,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V3": {
+    "lift_pp": -2.44,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   }
+  },
+  "v0_rate": 42.1
+ },
+ "5%/PUT": {
+  "variants": {
+   "V0": {
+    "n": 10994,
+    "hit": 3993,
+    "ambiguous": 2284,
+    "hit_rate": 36.32,
+    "wilson95": [
+     35,
+     37
+    ]
+   },
+   "V1": {
+    "n": 3497,
+    "hit": 1273,
+    "ambiguous": 672,
+    "hit_rate": 36.4,
+    "wilson95": [
+     35,
+     38
+    ],
+    "no_ema_excluded": 1361
+   },
+   "V2": {
+    "n": 769,
+    "hit": 295,
+    "ambiguous": 135,
+    "hit_rate": 38.36,
+    "wilson95": [
+     35,
+     42
+    ],
+    "no_event_excluded": 10240
+   },
+   "V3": {
+    "n": 230,
+    "hit": 83,
+    "ambiguous": 41,
+    "hit_rate": 36.09,
+    "wilson95": [
+     30,
+     42
+    ],
+    "no_ema": 1361,
+    "no_event": 3276
+   }
+  },
+  "verdicts": {
+   "V1": {
+    "lift_pp": 0.08,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V2": {
+    "lift_pp": 2.04,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V3": {
+    "lift_pp": -0.23,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   }
+  },
+  "v0_rate": 36.32
+ },
+ "10%/CALL": {
+  "variants": {
+   "V0": {
+    "n": 1780,
+    "hit": 751,
+    "ambiguous": 344,
+    "hit_rate": 42.19,
+    "wilson95": [
+     40,
+     44
+    ]
+   },
+   "V1": {
+    "n": 798,
+    "hit": 345,
+    "ambiguous": 171,
+    "hit_rate": 43.23,
+    "wilson95": [
+     40,
+     47
+    ],
+    "no_ema_excluded": 333
+   },
+   "V2": {
+    "n": 295,
+    "hit": 120,
+    "ambiguous": 58,
+    "hit_rate": 40.68,
+    "wilson95": [
+     35,
+     46
+    ],
+    "no_event_excluded": 1492
+   },
+   "V3": {
+    "n": 128,
+    "hit": 58,
+    "ambiguous": 24,
+    "hit_rate": 45.31,
+    "wilson95": [
+     37,
+     54
+    ],
+    "no_ema": 333,
+    "no_event": 670
+   }
+  },
+  "verdicts": {
+   "V1": {
+    "lift_pp": 1.04,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V2": {
+    "lift_pp": -1.51,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V3": {
+    "lift_pp": 3.12,
+    "n_ok": false,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   }
+  },
+  "v0_rate": 42.19
+ },
+ "10%/PUT": {
+  "variants": {
+   "V0": {
+    "n": 2488,
+    "hit": 878,
+    "ambiguous": 499,
+    "hit_rate": 35.29,
+    "wilson95": [
+     33,
+     37
+    ]
+   },
+   "V1": {
+    "n": 748,
+    "hit": 254,
+    "ambiguous": 135,
+    "hit_rate": 33.96,
+    "wilson95": [
+     31,
+     37
+    ],
+    "no_ema_excluded": 318
+   },
+   "V2": {
+    "n": 287,
+    "hit": 101,
+    "ambiguous": 47,
+    "hit_rate": 35.19,
+    "wilson95": [
+     30,
+     41
+    ],
+    "no_event_excluded": 2206
+   },
+   "V3": {
+    "n": 82,
+    "hit": 24,
+    "ambiguous": 19,
+    "hit_rate": 29.27,
+    "wilson95": [
+     21,
+     40
+    ],
+    "no_ema": 318,
+    "no_event": 669
+   }
+  },
+  "verdicts": {
+   "V1": {
+    "lift_pp": -1.33,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V2": {
+    "lift_pp": -0.1,
+    "n_ok": true,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   },
+   "V3": {
+    "lift_pp": -6.02,
+    "n_ok": false,
+    "ci_excludes_v0": true,
+    "verdict": "NO_MEASURABLE_EDGE"
+   }
+  },
+  "v0_rate": 35.29
+ }
+}

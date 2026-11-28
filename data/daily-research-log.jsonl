@@ -1,0 +1,18 @@
+{"at":"2026-11-03T09:47:54.064Z","day":"2026-11-03","status":"KEY_INVALID","taskId":"t261103-rf7d","costInr":0,"note":"HTTP_401: invalid x-api-key"}
+{"at":"2026-11-03T09:56:16.971Z","day":"2026-11-03","status":"KEY_INVALID","taskId":"t261103-ukk4","costInr":0,"note":"HTTP_401: invalid x-api-key"}
+{"at":"2026-11-03T10:04:19.726Z","day":"2026-11-03","status":"KEY_INVALID","taskId":"t261103-1d0l","costInr":0,"note":"HTTP_401: invalid x-api-key"}
+{"at":"2026-11-03T10:34:26.686Z","day":"2026-11-03","status":"KEY_INVALID","taskId":"t261103-dce9","costInr":0,"note":"HTTP_401: invalid x-api-key"}
+{"at":"2026-11-03T10:45:01.173Z","day":"2026-11-03","status":"KEY_INVALID","taskId":"t261103-bp5n","costInr":0,"note":"HTTP_401: invalid x-api-key"}
+{"at":"2026-11-09T10:45:07.308Z","day":"2026-11-09","status":"RUNNER_ERROR","note":"MODEL is not defined"}
+{"at":"2026-11-09T11:10:24.654Z","day":"2026-11-09","status":"DONE","taskId":"t261109-g7n8","provider":"auto","model":null,"tokensIn":9856,"tokensOut":508,"costInr":1.1639,"note":"cost from the verified price table"}
+{"at":"2026-11-09T11:11:12.230Z","day":"2026-11-09","status":"DONE","taskId":"t261109-0221","provider":"auto","model":null,"tokensIn":9790,"tokensOut":576,"costInr":2.3793,"note":"cost from the verified price table"}
+{"at":"2026-11-09T12:15:15.760Z","day":"2026-11-09","status":"DONE","taskId":"t261109-7sxv","provider":"auto","model":null,"tokensIn":9907,"tokensOut":782,"costInr":2.5947,"note":"cost from the verified price table"}
+{"at":"2026-11-10T10:45:00.758Z","day":"2026-11-10","status":"SKIP_HOLIDAY","note":"exchange holiday — 2026-11-10"}
+{"at":"2026-11-11T10:45:11.601Z","day":"2026-11-11","status":"DONE","taskId":"t261111-ssz9","provider":"auto","model":null,"tokensIn":13465,"tokensOut":830,"costInr":3.3087,"note":"cost from the verified price table"}
+{"at":"2026-11-12T10:45:08.208Z","day":"2026-11-12","status":"DONE","taskId":"t261112-6uwb","provider":"auto","model":null,"tokensIn":13489,"tokensOut":486,"costInr":2.9826,"note":"cost from the verified price table"}
+{"at":"2026-11-13T10:45:05.645Z","day":"2026-11-13","status":"DONE","taskId":"t261113-6x50","provider":"auto","model":null,"tokensIn":9804,"tokensOut":482,"costInr":2.297,"note":"cost from the verified price table"}
+{"at":"2026-11-16T10:45:56.718Z","day":"2026-11-16","status":"DONE","taskId":"t261116-ywyi","provider":"auto","model":null,"tokensIn":13481,"tokensOut":679,"costInr":3.1805,"note":"cost from the verified price table"}
+{"at":"2026-11-17T10:45:06.558Z","day":"2026-11-17","status":"DONE","taskId":"t261117-atqk","provider":"auto","model":null,"tokensIn":13327,"tokensOut":426,"costInr":2.9031,"note":"cost from the verified price table"}
+{"at":"2026-11-19T09:51:55.644Z","day":"2026-11-19","status":"DONE","taskId":"t261119-uobo","provider":"auto","model":null,"tokensIn":9922,"tokensOut":872,"costInr":2.6659,"note":"cost from the verified price table"}
+{"at":"2026-11-19T10:45:06.323Z","day":"2026-11-19","status":"DONE","taskId":"t261119-tsmt","provider":"auto","model":null,"tokensIn":11440,"tokensOut":565,"costInr":2.6627,"note":"cost from the verified price table"}
+{"at":"2026-11-20T10:45:20.884Z","day":"2026-11-20","status":"FAILED","taskId":"t261120-cpfx","costInr":null,"note":"ERROR: unknown"}

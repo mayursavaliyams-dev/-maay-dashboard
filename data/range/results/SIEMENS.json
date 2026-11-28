@@ -1,0 +1,113 @@
+{
+ "sym": "SIEMENS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SIEMENS/consolidated/",
+ "fetchedAt": "2026-11-16T14:46:06.927Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 5734,
+   "netProfit": 504,
+   "opmPct": 11,
+   "eps": 14.14
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 4714,
+   "netProfit": 2143,
+   "opmPct": 9,
+   "eps": 60.18
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4618,
+   "netProfit": 370,
+   "opmPct": 10,
+   "eps": 10.39
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3831,
+   "netProfit": 278,
+   "opmPct": 11,
+   "eps": 7.79
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4900,
+   "netProfit": 485,
+   "opmPct": 12,
+   "eps": 13.62
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4108,
+   "netProfit": 423,
+   "opmPct": 13,
+   "eps": 11.88
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4029,
+   "netProfit": 582,
+   "opmPct": 11,
+   "eps": 16.34
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3360,
+   "netProfit": 615,
+   "opmPct": 12,
+   "eps": 17.25
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4457,
+   "netProfit": 831,
+   "opmPct": 12,
+   "eps": 23.33
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3763,
+   "netProfit": 578,
+   "opmPct": 13,
+   "eps": 16.22
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4152,
+   "netProfit": 803,
+   "opmPct": 15,
+   "eps": 22.54
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3710,
+   "netProfit": 506,
+   "opmPct": 12,
+   "eps": 14.19
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 5808,
+   "netProfit": 572,
+   "opmPct": 12,
+   "eps": 16.04
+  }
+ ]
+}

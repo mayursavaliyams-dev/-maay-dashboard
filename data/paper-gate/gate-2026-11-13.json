@@ -1,0 +1,44 @@
+{
+  "day": "2026-11-13",
+  "byEngine": {
+    "ai-agents": {
+      "attempts": 1,
+      "allowed": 1,
+      "refused": 0,
+      "refusedDistinct": 0,
+      "exits": 1,
+      "released": 0,
+      "lastReason": null,
+      "lastRefusedAt": null,
+      "lastAllowedAt": 1794541561341
+    },
+    "signal-paper": {
+      "attempts": 172,
+      "allowed": 1,
+      "refused": 171,
+      "refusedDistinct": 1,
+      "exits": 0,
+      "released": 0,
+      "lastReason": "SENSEX already has 1 open position(s)",
+      "lastRefusedAt": 1794558325254,
+      "lastAllowedAt": 1794558377849
+    }
+  },
+  "refusals": [
+    {
+      "k": "signal-paper|SENSEX|IRON_CONDOR|SENSEX already has # open position(s)",
+      "at": 1794541561355,
+      "engine": "signal-paper",
+      "symbol": "SENSEX",
+      "key": "SENSEX|IRON_CONDOR",
+      "reasons": [
+        "SENSEX already has 1 open position(s)"
+      ],
+      "repeats": 170,
+      "lastAt": 1794558325254
+    }
+  ],
+  "released": [],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

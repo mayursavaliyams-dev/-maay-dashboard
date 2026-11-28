@@ -1,0 +1,113 @@
+{
+ "sym": "CANBK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/CANBK/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:31.632Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 35162,
+   "netProfit": 5383,
+   "opmPct": 3,
+   "eps": 5.93
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 32957,
+   "netProfit": 5182,
+   "opmPct": -1,
+   "eps": 5.71
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 31839,
+   "netProfit": 4575,
+   "opmPct": 3,
+   "eps": 5.04
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 30938,
+   "netProfit": 5174,
+   "opmPct": 14,
+   "eps": 5.79
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 32072,
+   "netProfit": 4896,
+   "opmPct": -11,
+   "eps": 5.35
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 31523,
+   "netProfit": 3233,
+   "opmPct": -11,
+   "eps": 3.52
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 31496,
+   "netProfit": 5111,
+   "opmPct": -7,
+   "eps": 5.59
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 30751,
+   "netProfit": 4256,
+   "opmPct": -4,
+   "eps": 4.65
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 30182,
+   "netProfit": 4227,
+   "opmPct": -8,
+   "eps": 4.62
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 29173,
+   "netProfit": 4098,
+   "opmPct": -8,
+   "eps": 4.48
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 29286,
+   "netProfit": 3991,
+   "opmPct": -11,
+   "eps": 4.36
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 28492,
+   "netProfit": 3827,
+   "opmPct": -7,
+   "eps": 4.18
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 27290,
+   "netProfit": 3829,
+   "opmPct": -6,
+   "eps": 4.19
+  }
+ ]
+}

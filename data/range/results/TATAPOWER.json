@@ -1,0 +1,113 @@
+{
+ "sym": "TATAPOWER",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TATAPOWER/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:42.576Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 19636,
+   "netProfit": 1652,
+   "opmPct": 19,
+   "eps": 4.28
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 19051,
+   "netProfit": 1401,
+   "opmPct": 20,
+   "eps": 3.68
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 14900,
+   "netProfit": 1416,
+   "opmPct": 17,
+   "eps": 3.12
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 13948,
+   "netProfit": 1194,
+   "opmPct": 22,
+   "eps": 2.42
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 15545,
+   "netProfit": 1245,
+   "opmPct": 21,
+   "eps": 2.88
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 18035,
+   "netProfit": 1262,
+   "opmPct": 20,
+   "eps": 3.32
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 17096,
+   "netProfit": 1306,
+   "opmPct": 19,
+   "eps": 3.26
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 15391,
+   "netProfit": 1188,
+   "opmPct": 20,
+   "eps": 3.23
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 15698,
+   "netProfit": 1093,
+   "opmPct": 21,
+   "eps": 2.9
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 17294,
+   "netProfit": 1189,
+   "opmPct": 18,
+   "eps": 3.04
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 15847,
+   "netProfit": 1046,
+   "opmPct": 15,
+   "eps": 2.8
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 14651,
+   "netProfit": 1076,
+   "opmPct": 16,
+   "eps": 2.98
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 15738,
+   "netProfit": 1017,
+   "opmPct": 18,
+   "eps": 2.74
+  }
+ ]
+}

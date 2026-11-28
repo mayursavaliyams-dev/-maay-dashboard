@@ -37,20 +37,6 @@ const AUTH_URL = () => String(process.env.DHAN_AUTH_URL || 'https://auth.dhan.co
 const TIMEOUT_MS = () => Number(process.env.DHAN_TIMEOUT_MS || 20000);
 const BASE_URL = () => String(process.env.DHAN_BASE_URL || 'https://api.dhan.co').replace(/\/+$/, '');
 const REFRESH_BEFORE_H = () => Number(process.env.DHAN_TOKEN_REFRESH_BEFORE_H || 3);
-/* Claude chat ORDER-20261124-1830: no mint during the trading session. Trading day (market-calendar) 09:00-15:40 IST:
-   mint only as an EMERGENCY when < 30 min are left. After 15:40, and on holidays/weekends: the normal <= 3 h rule. */
-const EMERGENCY_H = 0.5;
-function refreshDecision(hoursLeft, now = Date.now()) {
-  if (hoursLeft === null) return { mint: false, rule: 'expiry-unknown' };
-  const ist = new Date(now + 5.5 * 3600e3);
-  const day = ist.toISOString().slice(0, 10), min = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  let trading = false;
-  try { trading = !!require('./market-calendar').isTradingDay(day); } catch (_) { trading = false; }
-  if (trading && min >= 9 * 60 && min < 15 * 60 + 40) {
-    return hoursLeft < EMERGENCY_H ? { mint: true, rule: 'EMERGENCY' } : { mint: false, rule: 'session-no-mint' };
-  }
-  return hoursLeft <= REFRESH_BEFORE_H() ? { mint: true, rule: 'window-3h' } : { mint: false, rule: 'window-3h' };
-}
 /* The operator's own file names it CLIENT_CODE; earlier drafts said CLIENT_ID.
    Both are read, because a credential that exists under the "wrong" name is not
    a missing credential, and guessing which one is right would be a coin toss. */
@@ -259,7 +245,7 @@ async function current({ now = Date.now(), force = false, fetchImpl = fetch } = 
     if (s && s.token) {
       const exp = expiryOf(s.token);
       const hoursLeft = exp ? (exp - now) / 3600000 : null;
-      if (!refreshDecision(hoursLeft, now).mint) {
+      if (hoursLeft === null || hoursLeft > REFRESH_BEFORE_H()) {
         noteServed(s.token, STORE_SOURCE, now);
         return { ok: true, token: s.token, source: STORE_SOURCE, expiresAt: s.expiresAt,
                  expiryKnown: exp !== null, hoursLeft: hoursLeft === null ? null : Math.round(hoursLeft * 10) / 10 };
@@ -414,6 +400,6 @@ function validateDhanCredentials(clientIdValue, token) {
   return { ok: true, reason: null, tokenStatus, tokenClientId };
 }
 
-module.exports = { refreshDecision, totp, base32Decode, secondsLeftInWindow, expiryOf, mint, current, verify, ensureValid, status, readStored, writeStored,
+module.exports = { totp, base32Decode, secondsLeftInWindow, expiryOf, mint, current, verify, ensureValid, status, readStored, writeStored,
   fingerprint, peek, view, served, noteServed, expiredSync, storedToken, STORE_SOURCE, LEGACY_ENV, getToken: current,
   normalizeDhanClientId, normalizeDhanAccessToken, isLikelyJwt, decodeDhanAccessToken, getDhanTokenStatus, validateDhanCredentials };

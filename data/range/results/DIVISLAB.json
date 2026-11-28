@@ -1,0 +1,113 @@
+{
+ "sym": "DIVISLAB",
+ "standalone": false,
+ "url": "https://www.screener.in/company/DIVISLAB/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:40.880Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3676,
+   "netProfit": 1127,
+   "opmPct": 43,
+   "eps": 42.45
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3080,
+   "netProfit": 902,
+   "opmPct": 41,
+   "eps": 33.98
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2831,
+   "netProfit": 751,
+   "opmPct": 33,
+   "eps": 28.29
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2604,
+   "netProfit": 583,
+   "opmPct": 34,
+   "eps": 21.96
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2715,
+   "netProfit": 689,
+   "opmPct": 33,
+   "eps": 25.95
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2410,
+   "netProfit": 545,
+   "opmPct": 30,
+   "eps": 20.53
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2585,
+   "netProfit": 662,
+   "opmPct": 34,
+   "eps": 24.94
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2319,
+   "netProfit": 589,
+   "opmPct": 32,
+   "eps": 22.19
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2338,
+   "netProfit": 510,
+   "opmPct": 31,
+   "eps": 19.21
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2118,
+   "netProfit": 430,
+   "opmPct": 29,
+   "eps": 16.2
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2303,
+   "netProfit": 538,
+   "opmPct": 32,
+   "eps": 20.27
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1855,
+   "netProfit": 358,
+   "opmPct": 26,
+   "eps": 13.49
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1909,
+   "netProfit": 348,
+   "opmPct": 25,
+   "eps": 13.11
+  }
+ ]
+}

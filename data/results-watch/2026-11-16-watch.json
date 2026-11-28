@@ -1,0 +1,112 @@
+{
+ "kind": "RESULTS-WATCH",
+ "generatedAt": "2026-11-16T03:10:01.410Z",
+ "today": "2026-11-16",
+ "sessions": [
+  "2026-11-16",
+  "2026-11-17",
+  "2026-11-18",
+  "2026-11-19",
+  "2026-11-20"
+ ],
+ "window": {
+  "from": "2026-11-14",
+  "to": "2026-11-20"
+ },
+ "count": 3,
+ "active": 3,
+ "items": [
+  {
+   "symbol": "ASHOKLEY",
+   "meetingDate": "2026-11-14",
+   "weekday": "Sat",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-16",
+   "reactsToday": true,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | ASHOK LEYLAND LIMITED has informed the Exchange about Board Meeting to be held on 14-Nov-2026 to consider Dividend.",
+   "announcedAt": "2026-11-03T17:06:21+05:30",
+   "noticeDays": 11,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  },
+  {
+   "symbol": "KAYNES",
+   "meetingDate": "2026-11-14",
+   "weekday": "Sat",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-16",
+   "reactsToday": true,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Kaynes Technology India Limited has informed the Exchange about Board Meeting to be held on 14-Nov-2026 to inter-alia consider and ap",
+   "announcedAt": "2026-11-09T18:50:59+05:30",
+   "noticeDays": 5,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  },
+  {
+   "symbol": "PATANJALI",
+   "meetingDate": "2026-11-14",
+   "weekday": "Sat",
+   "meetingIsSession": false,
+   "reactionSession": "2026-11-16",
+   "reactsToday": true,
+   "state": "SCHEDULED",
+   "movedTo": null,
+   "movedFrom": null,
+   "purpose": "Board Meeting Intimation | Patanjali Foods Limited has informed the Exchange about Board Meeting to be held on 14-Nov-2026 to inter-alia consider and approve th",
+   "announcedAt": "2026-11-11T10:49:09+05:30",
+   "noticeDays": 3,
+   "sources": [
+    "live"
+   ],
+   "lift": {
+    "meetingDay": null,
+    "nextSession": 11.49,
+    "why": "meeting on a non-trading day: the reaction is the next session (11.49x)"
+   }
+  }
+ ],
+ "measured": {
+  "meetingDayLift": 2.91,
+  "nextSessionLift": 11.49,
+  "event": "E1 = |r(t+1) - mkt(t+1)| >= 5%, close to close; mkt = median next-day return across all F&O stocks (docs/191)",
+  "source": "docs/193 section 6 (S4, bt-board-meetings-history.js + bt-premove*), 2014-09..2026-10, NSE board meetings x F&O bhavcopy",
+  "verdict": "CONTEXT, NOT A SIGNAL. The calendar finds the DAY, not the SIZE or the SIDE; buying the ATM straddle into it loses (IV already prices the event). Use it for risk: what not to sell into, which names to watch."
+ },
+ "calendar": {
+  "history": "cannot read C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\bt-data\\board-meetings.json",
+  "live": {
+   "ok": true,
+   "fetchedAt": "2026-11-13T03:10:05.515Z",
+   "window": {
+    "from": "2026-11-10",
+    "to": "2026-12-04"
+   },
+   "rows": 1533,
+   "fromCache": true
+  }
+ },
+ "universe": {
+  "source": "stock-universe.json f=1 (fallback; no bhav-stocks file)",
+  "asOf": "2026-09-01",
+  "size": 210
+ },
+ "paperOnly": true
+}

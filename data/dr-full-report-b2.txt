@@ -1,0 +1,107 @@
+DEEP-RESEARCH 10-Stock Report
+2026-11-16T08:23:14.974Z
+OI source: oi-2026-11-16.jsonl
+
+APLAPOLLO, SRF, PIIND, KPITTECH, DIVISLAB, PFC, HYUNDAI, CONCOR, ASTRAL, CAMS
+
+
+### APLAPOLLO (WAIT, score 8/10)
+If CE OI up >7% & PE OI down >33%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best APLAPOLLO (2026-08-01->2026-08-03, |r|=6.7051%, x=8.728)
+News last 5d: none
+
+
+### SRF (WAIT, score 6/10)
+If CE OI up >24% & PE OI down >3%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best SRF (2026-07-22->2026-07-23, |r|=8.5275%, x=8.685)
+News last 5d: none
+
+
+### PIIND (WAIT, score 6/10)
+If CE OI up >22% & PE OI down >3%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best PIIND (2026-08-11->2026-08-12, |r|=9.0476%, x=8.599)
+News last 5d: none
+
+
+### KPITTECH (WAIT, score 5/10)
+If CE OI up >5% & PE OI down >13%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best KPITTECH (2026-07-29->2026-07-30, |r|=7.6712%, x=8.574)
+News last 5d: none
+
+
+### DIVISLAB (WAIT, score 5/10)
+If CE OI up >5% & PE OI down >7%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best DIVISLAB (2026-08-01->2026-08-03, |r|=6.5665%, x=8.505)
+News last 5d: none
+
+
+### PFC (WAIT, score 5/10)
+If CE OI up >5% & PE OI down >3%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best PFC (2026-08-07->2026-08-10, |r|=8.2976%, x=8.401)
+News last 5d: 2 items
+Sample: news-2026-11-14.jsonl: Upcoming dividend, stock split, buyback record date next week, 16-20 Nov: MRF, SCI, PFC, Power Grid, Venus Pipes, more | news-2026-11-15.jsonl: Upcoming dividend, stock split, buyback record date next week, 16-20 Nov: MRF, SCI, PFC, Power Grid, Venus Pipes, more
+
+
+### HYUNDAI (WAIT, score 6/10)
+If CE OI up >5% & PE OI down >9%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 1 events since 2026-05, best HYUNDAI (2026-07-30->2026-07-31, |r|=8.0517%, x=8.198)
+News last 5d: none
+
+
+### CONCOR (WAIT, score 4/10)
+If CE OI up >5% & PE OI down >4%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best CONCOR (2026-05-25->2026-05-26, |r|=7.0599%, x=7.683)
+News last 5d: none
+
+
+### ASTRAL (CALL, score 4/10)
+If CE OI up >5% & PE OI down >3%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter CALL at open next session, target +8%, stop -4%
+Invalidation: PE OI up >10% or stock closes below 200-day EMA
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best ASTRAL (2026-08-12->2026-08-13, |r|=8.7432%, x=7.519)
+News last 5d: none
+
+
+### CAMS (WAIT, score 5/10)
+If CE OI up >6% & PE OI down >3%
+  AND stock closes above 200-day EMA (bullish) or below (bearish)
+  THEN enter WAIT at open next session, target +8%, stop -4%
+Invalidation: stock closes inside ATM ±2% without a clear catalyst
+No-chase: if today move >4%, do NOT enter, wait next session
+Past results evidence: 2 events since 2026-05, best CAMS (2026-05-04->2026-05-05, |r|=9.1058%, x=7.353)
+News last 5d: 1 items
+Sample: news-2026-11-12.jsonl: CAMS, CDSL, Geojit Financial Services: Buy or hold? Capital market stocks rise up to 4%; do you own? Targets, stop-loss

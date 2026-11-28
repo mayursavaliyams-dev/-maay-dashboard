@@ -1,0 +1,113 @@
+{
+ "sym": "PREMIERENE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PREMIERENE/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:02.378Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2632,
+   "netProfit": 462,
+   "opmPct": 28,
+   "eps": 10.09
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2463,
+   "netProfit": 472,
+   "opmPct": 29,
+   "eps": 10.2
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2230,
+   "netProfit": 457,
+   "opmPct": 30,
+   "eps": 10.08
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1936,
+   "netProfit": 392,
+   "opmPct": 31,
+   "eps": 8.65
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1837,
+   "netProfit": 353,
+   "opmPct": 31,
+   "eps": 7.8
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1821,
+   "netProfit": 308,
+   "opmPct": 30,
+   "eps": 6.83
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1621,
+   "netProfit": 278,
+   "opmPct": 33,
+   "eps": 6.16
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1713,
+   "netProfit": 255,
+   "opmPct": 30,
+   "eps": 5.66
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1527,
+   "netProfit": 206,
+   "opmPct": 25,
+   "eps": 4.57
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1657,
+   "netProfit": 198,
+   "opmPct": 22,
+   "eps": 4.7
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1127,
+   "netProfit": 104,
+   "opmPct": 16,
+   "eps": 2.46
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 712,
+   "netProfit": 43,
+   "opmPct": 17,
+   "eps": 1.02
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 694,
+   "netProfit": 53,
+   "opmPct": 14,
+   "eps": 1.25
+  }
+ ]
+}

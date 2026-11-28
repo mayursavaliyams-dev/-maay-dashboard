@@ -1,0 +1,113 @@
+{
+ "sym": "BRITANNIA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BRITANNIA/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:12.026Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 5598,
+   "netProfit": 726,
+   "opmPct": 18,
+   "eps": 29.93
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5000,
+   "netProfit": 593,
+   "opmPct": 17,
+   "eps": 24.55
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4719,
+   "netProfit": 680,
+   "opmPct": 18,
+   "eps": 28.16
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4970,
+   "netProfit": 682,
+   "opmPct": 20,
+   "eps": 28.23
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4841,
+   "netProfit": 655,
+   "opmPct": 20,
+   "eps": 27.17
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4622,
+   "netProfit": 520,
+   "opmPct": 16,
+   "eps": 21.62
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4432,
+   "netProfit": 559,
+   "opmPct": 18,
+   "eps": 23.25
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4593,
+   "netProfit": 582,
+   "opmPct": 18,
+   "eps": 24.15
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4668,
+   "netProfit": 532,
+   "opmPct": 17,
+   "eps": 22.06
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4250,
+   "netProfit": 505,
+   "opmPct": 18,
+   "eps": 20.99
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4069,
+   "netProfit": 537,
+   "opmPct": 19,
+   "eps": 22.35
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4256,
+   "netProfit": 556,
+   "opmPct": 19,
+   "eps": 23.1
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4433,
+   "netProfit": 586,
+   "opmPct": 20,
+   "eps": 24.39
+  }
+ ]
+}

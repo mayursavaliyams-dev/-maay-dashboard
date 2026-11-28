@@ -1,0 +1,113 @@
+{
+ "sym": "DRREDDY",
+ "standalone": false,
+ "url": "https://www.screener.in/company/DRREDDY/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:59.421Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 8698,
+   "netProfit": 913,
+   "opmPct": 20,
+   "eps": 11.08
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 8100,
+   "netProfit": 436,
+   "opmPct": 11,
+   "eps": 5.32
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 7546,
+   "netProfit": 221,
+   "opmPct": 5,
+   "eps": 2.65
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 8753,
+   "netProfit": 1190,
+   "opmPct": 22,
+   "eps": 14.5
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 8828,
+   "netProfit": 1337,
+   "opmPct": 23,
+   "eps": 16.14
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 8572,
+   "netProfit": 1410,
+   "opmPct": 25,
+   "eps": 16.99
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 8528,
+   "netProfit": 1587,
+   "opmPct": 23,
+   "eps": 19.09
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 8381,
+   "netProfit": 1404,
+   "opmPct": 27,
+   "eps": 16.94
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 8038,
+   "netProfit": 1342,
+   "opmPct": 26,
+   "eps": 15.05
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 7696,
+   "netProfit": 1392,
+   "opmPct": 28,
+   "eps": 16.69
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 7114,
+   "netProfit": 1310,
+   "opmPct": 26,
+   "eps": 15.7
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 7237,
+   "netProfit": 1381,
+   "opmPct": 28,
+   "eps": 16.56
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 6903,
+   "netProfit": 1482,
+   "opmPct": 29,
+   "eps": 17.77
+  }
+ ]
+}

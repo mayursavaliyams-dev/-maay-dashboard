@@ -1,0 +1,113 @@
+{
+ "sym": "BANDHANBNK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BANDHANBNK/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:16.193Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 5754,
+   "netProfit": 622,
+   "opmPct": 2,
+   "eps": 3.86
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 5631,
+   "netProfit": 502,
+   "opmPct": 1,
+   "eps": 3.11
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 5428,
+   "netProfit": 534,
+   "opmPct": 0,
+   "eps": 3.32
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 5431,
+   "netProfit": 206,
+   "opmPct": -7,
+   "eps": 1.28
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 5354,
+   "netProfit": 112,
+   "opmPct": -7,
+   "eps": 0.69
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 5476,
+   "netProfit": 372,
+   "opmPct": -4,
+   "eps": 2.31
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 5434,
+   "netProfit": 318,
+   "opmPct": -7,
+   "eps": 1.97
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 5479,
+   "netProfit": 426,
+   "opmPct": -9,
+   "eps": 2.65
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 5500,
+   "netProfit": 937,
+   "opmPct": 12,
+   "eps": 5.82
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 5536,
+   "netProfit": 1063,
+   "opmPct": 16,
+   "eps": 6.6
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 5189,
+   "netProfit": 55,
+   "opmPct": -12,
+   "eps": 0.34
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 4665,
+   "netProfit": 733,
+   "opmPct": 9,
+   "eps": 4.55
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 4492,
+   "netProfit": 721,
+   "opmPct": 9,
+   "eps": 4.48
+  }
+ ]
+}

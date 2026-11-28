@@ -1,0 +1,113 @@
+{
+ "sym": "M&M",
+ "standalone": false,
+ "url": "https://www.screener.in/company/M&M/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:34.741Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 57553,
+   "netProfit": 5167,
+   "opmPct": 18,
+   "eps": 36.89
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 58188,
+   "netProfit": 5998,
+   "opmPct": 19,
+   "eps": 43.86
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 54982,
+   "netProfit": 5260,
+   "opmPct": 18,
+   "eps": 37.53
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 52100,
+   "netProfit": 5021,
+   "opmPct": 20,
+   "eps": 37.59
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 46106,
+   "netProfit": 3964,
+   "opmPct": 19,
+   "eps": 29.54
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 45529,
+   "netProfit": 4377,
+   "opmPct": 18,
+   "eps": 32.84
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 42599,
+   "netProfit": 3542,
+   "opmPct": 19,
+   "eps": 26.5
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 41470,
+   "netProfit": 3624,
+   "opmPct": 20,
+   "eps": 25.58
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 37924,
+   "netProfit": 3361,
+   "opmPct": 19,
+   "eps": 25.5
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 37218,
+   "netProfit": 3546,
+   "opmPct": 19,
+   "eps": 26.4
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 35452,
+   "netProfit": 3125,
+   "opmPct": 19,
+   "eps": 22.15
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 35299,
+   "netProfit": 2977,
+   "opmPct": 18,
+   "eps": 21.38
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 34436,
+   "netProfit": 2484,
+   "opmPct": 17,
+   "eps": 18.88
+  }
+ ]
+}

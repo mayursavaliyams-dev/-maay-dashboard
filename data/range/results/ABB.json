@@ -1,0 +1,113 @@
+{
+ "sym": "ABB",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ABB/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:06.937Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3738,
+   "netProfit": 443,
+   "opmPct": 15,
+   "eps": 20.88
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3559,
+   "netProfit": 362,
+   "opmPct": 13,
+   "eps": 17.1
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3184,
+   "netProfit": 1784,
+   "opmPct": 13,
+   "eps": 84.17
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3423,
+   "netProfit": 433,
+   "opmPct": 15,
+   "eps": 20.43
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3130,
+   "netProfit": 409,
+   "opmPct": 16,
+   "eps": 19.3
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2940,
+   "netProfit": 352,
+   "opmPct": 14,
+   "eps": 16.6
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3010,
+   "netProfit": 475,
+   "opmPct": 19,
+   "eps": 22.4
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3365,
+   "netProfit": 528,
+   "opmPct": 20,
+   "eps": 24.94
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2912,
+   "netProfit": 440,
+   "opmPct": 19,
+   "eps": 20.79
+  },
+  {
+   "end": "2022-06-30",
+   "label": "Jun 2022",
+   "sales": 2098,
+   "netProfit": 146,
+   "opmPct": 10,
+   "eps": 6.87
+  },
+  {
+   "end": "2022-03-31",
+   "label": "Mar 2022",
+   "sales": 1975,
+   "netProfit": 80,
+   "opmPct": 10,
+   "eps": 3.76
+  },
+  {
+   "end": "2019-09-30",
+   "label": "Sep 2019",
+   "sales": 1746,
+   "netProfit": 135,
+   "opmPct": 7,
+   "eps": 6.38
+  },
+  {
+   "end": "2019-06-30",
+   "label": "Jun 2019",
+   "sales": 1726,
+   "netProfit": 130,
+   "opmPct": 7,
+   "eps": 6.15
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "MPHASIS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MPHASIS/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:22.454Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4581,
+   "netProfit": 561,
+   "opmPct": 18,
+   "eps": 29.39
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 4384,
+   "netProfit": 490,
+   "opmPct": 18,
+   "eps": 25.65
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4243,
+   "netProfit": 510,
+   "opmPct": 19,
+   "eps": 26.71
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4003,
+   "netProfit": 442,
+   "opmPct": 19,
+   "eps": 23.21
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3902,
+   "netProfit": 469,
+   "opmPct": 18,
+   "eps": 24.65
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3732,
+   "netProfit": 442,
+   "opmPct": 19,
+   "eps": 23.22
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3710,
+   "netProfit": 446,
+   "opmPct": 19,
+   "eps": 23.49
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3561,
+   "netProfit": 428,
+   "opmPct": 19,
+   "eps": 22.56
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3536,
+   "netProfit": 423,
+   "opmPct": 18,
+   "eps": 22.37
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3422,
+   "netProfit": 405,
+   "opmPct": 18,
+   "eps": 21.39
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3412,
+   "netProfit": 393,
+   "opmPct": 19,
+   "eps": 20.81
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3338,
+   "netProfit": 374,
+   "opmPct": 18,
+   "eps": 19.79
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3276,
+   "netProfit": 392,
+   "opmPct": 18,
+   "eps": 20.78
+  }
+ ]
+}

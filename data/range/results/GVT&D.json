@@ -1,0 +1,113 @@
+{
+ "sym": "GVT&D",
+ "standalone": false,
+ "url": "https://www.screener.in/company/GVT&D/consolidated/",
+ "fetchedAt": "2026-11-16T14:46:16.123Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 2027,
+   "netProfit": 431,
+   "opmPct": 27,
+   "eps": 16.85
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 1836,
+   "netProfit": 363,
+   "opmPct": 25,
+   "eps": 14.18
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 1637,
+   "netProfit": 352,
+   "opmPct": 27,
+   "eps": 13.74
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 1701,
+   "netProfit": 291,
+   "opmPct": 27,
+   "eps": 11.36
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 1538,
+   "netProfit": 299,
+   "opmPct": 26,
+   "eps": 11.7
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 1330,
+   "netProfit": 291,
+   "opmPct": 29,
+   "eps": 11.37
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 1153,
+   "netProfit": 186,
+   "opmPct": 22,
+   "eps": 7.28
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 1074,
+   "netProfit": 143,
+   "opmPct": 17,
+   "eps": 5.57
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 1108,
+   "netProfit": 145,
+   "opmPct": 18,
+   "eps": 5.65
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 958,
+   "netProfit": 135,
+   "opmPct": 19,
+   "eps": 5.25
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 914,
+   "netProfit": 66,
+   "opmPct": 12,
+   "eps": 2.59
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 839,
+   "netProfit": 49,
+   "opmPct": 12,
+   "eps": 1.93
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 698,
+   "netProfit": 37,
+   "opmPct": 9,
+   "eps": 1.45
+  }
+ ]
+}

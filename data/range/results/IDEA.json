@@ -1,0 +1,113 @@
+{
+ "sym": "IDEA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/IDEA/consolidated/",
+ "fetchedAt": "2026-11-16T14:46:19.186Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 11884,
+   "netProfit": -5975,
+   "opmPct": 42,
+   "eps": -0.55
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 11689,
+   "netProfit": -3754,
+   "opmPct": 43,
+   "eps": -0.35
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 11332,
+   "netProfit": 51970,
+   "opmPct": 43,
+   "eps": 4.8
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 11323,
+   "netProfit": -5286,
+   "opmPct": 43,
+   "eps": -0.49
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 11195,
+   "netProfit": -5524,
+   "opmPct": 42,
+   "eps": -0.51
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 11022,
+   "netProfit": -6608,
+   "opmPct": 42,
+   "eps": -0.61
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 11015,
+   "netProfit": -7167,
+   "opmPct": 42,
+   "eps": -1
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 11117,
+   "netProfit": -6609,
+   "opmPct": 42,
+   "eps": -0.95
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 10932,
+   "netProfit": -7176,
+   "opmPct": 42,
+   "eps": -1.03
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 10508,
+   "netProfit": -6432,
+   "opmPct": 40,
+   "eps": -0.95
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 10607,
+   "netProfit": -7675,
+   "opmPct": 41,
+   "eps": -1.53
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 10673,
+   "netProfit": -6986,
+   "opmPct": 41,
+   "eps": -1.44
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 10716,
+   "netProfit": -8738,
+   "opmPct": 40,
+   "eps": -1.79
+  }
+ ]
+}

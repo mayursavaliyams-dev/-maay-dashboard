@@ -1,0 +1,113 @@
+{
+ "sym": "CGPOWER",
+ "standalone": false,
+ "url": "https://www.screener.in/company/CGPOWER/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:44.231Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3802,
+   "netProfit": 409,
+   "opmPct": 14,
+   "eps": 2.62
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3281,
+   "netProfit": 308,
+   "opmPct": 12,
+   "eps": 1.99
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3442,
+   "netProfit": 363,
+   "opmPct": 14,
+   "eps": 2.32
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3175,
+   "netProfit": 284,
+   "opmPct": 13,
+   "eps": 1.81
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2923,
+   "netProfit": 284,
+   "opmPct": 13,
+   "eps": 1.82
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2878,
+   "netProfit": 267,
+   "opmPct": 13,
+   "eps": 1.76
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2753,
+   "netProfit": 274,
+   "opmPct": 13,
+   "eps": 1.78
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2516,
+   "netProfit": 238,
+   "opmPct": 13,
+   "eps": 1.57
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2413,
+   "netProfit": 220,
+   "opmPct": 12,
+   "eps": 1.45
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2228,
+   "netProfit": 241,
+   "opmPct": 15,
+   "eps": 1.58
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2192,
+   "netProfit": 234,
+   "opmPct": 13,
+   "eps": 1.53
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1979,
+   "netProfit": 748,
+   "opmPct": 13,
+   "eps": 4.89
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2002,
+   "netProfit": 242,
+   "opmPct": 15,
+   "eps": 1.59
+  }
+ ]
+}

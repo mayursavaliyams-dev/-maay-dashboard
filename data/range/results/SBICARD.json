@@ -1,0 +1,113 @@
+{
+ "sym": "SBICARD",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SBICARD/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:33.378Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 5141,
+   "netProfit": 778,
+   "opmPct": 18,
+   "eps": 8.17
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 5041,
+   "netProfit": 664,
+   "opmPct": 15,
+   "eps": 6.98
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 4934,
+   "netProfit": 609,
+   "opmPct": 12,
+   "eps": 6.4
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 5127,
+   "netProfit": 557,
+   "opmPct": 11,
+   "eps": 5.85
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 4961,
+   "netProfit": 445,
+   "opmPct": 9,
+   "eps": 4.67
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 4877,
+   "netProfit": 556,
+   "opmPct": 13,
+   "eps": 5.84
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 4674,
+   "netProfit": 534,
+   "opmPct": 12,
+   "eps": 5.61
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 4619,
+   "netProfit": 383,
+   "opmPct": 9,
+   "eps": 4.03
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 4421,
+   "netProfit": 404,
+   "opmPct": 10,
+   "eps": 4.25
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 4359,
+   "netProfit": 594,
+   "opmPct": 17,
+   "eps": 6.25
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 4348,
+   "netProfit": 662,
+   "opmPct": 19,
+   "eps": 6.97
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 4622,
+   "netProfit": 549,
+   "opmPct": 14,
+   "eps": 5.78
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 4087,
+   "netProfit": 603,
+   "opmPct": 18,
+   "eps": 6.37
+  }
+ ]
+}

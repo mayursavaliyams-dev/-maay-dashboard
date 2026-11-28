@@ -1,0 +1,113 @@
+{
+ "sym": "AMBUJACEM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/AMBUJACEM/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:11.784Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 9197,
+   "netProfit": 236,
+   "opmPct": 14,
+   "eps": 0.78
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 9500,
+   "netProfit": 660,
+   "opmPct": 17,
+   "eps": 2.32
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 10916,
+   "netProfit": 1857,
+   "opmPct": 13,
+   "eps": 7.4
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 10277,
+   "netProfit": 403,
+   "opmPct": 13,
+   "eps": 0.97
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 9175,
+   "netProfit": 2336,
+   "opmPct": 19,
+   "eps": 7.18
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 10289,
+   "netProfit": 1041,
+   "opmPct": 19,
+   "eps": 3.53
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 9981,
+   "netProfit": 1351,
+   "opmPct": 19,
+   "eps": 4.16
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 9411,
+   "netProfit": 2663,
+   "opmPct": 18,
+   "eps": 8.76
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 7552,
+   "netProfit": 496,
+   "opmPct": 15,
+   "eps": 1.95
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 8392,
+   "netProfit": 783,
+   "opmPct": 15,
+   "eps": 2.6
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 8894,
+   "netProfit": 1521,
+   "opmPct": 19,
+   "eps": 4.78
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 8129,
+   "netProfit": 1091,
+   "opmPct": 21,
+   "eps": 4.15
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 7424,
+   "netProfit": 987,
+   "opmPct": 18,
+   "eps": 3.99
+  }
+ ]
+}

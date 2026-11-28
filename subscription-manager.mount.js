@@ -17,7 +17,7 @@ const path = require('path');
 const { SubscriptionManager } = require('./subscription-manager');
 
 let M = null;
-let cache = { positions: null, positionsAt: 0, alerts: null, alertsAt: 0, prio: null, prioAt: 0 };
+let cache = { positions: null, positionsAt: 0, alerts: null, alertsAt: 0 };
 
 function loopback(p, ms = 4000) {
   const port = Number(process.env.PORT || 3000);
@@ -43,16 +43,6 @@ async function refreshProtection(m) {
       cache.alerts = s; cache.alertsAt = t;
     }
   } catch (e) { m._err('alerts read', e); }
-  /* kit STEP 4 T2 priority: held > alerted (30 min) > one-side RUNNING/STARTING → ranked above plain stocks when trimming */
-  try {
-    const [b, a] = await Promise.all([loopback('/api/continuous/board'), loopback('/api/continuous/alerts')]);
-    if (b && Array.isArray(b.rows)) {
-      const s = new Set(b.rows.filter((r) => r.state === 'RUNNING' || r.state === 'STARTING').map((r) => r.symbol));
-      for (const x of ((a && a.rows) || [])) if (x.closeT && t - x.closeT <= 30 * 60e3) s.add(x.symbol);
-      for (const k of cache.positions || []) s.add(k.split('|')[0]);
-      cache.prio = s; cache.prioAt = t;
-    }
-  } catch (e) { m._err('priority read', e); }
 }
 const fresh = (set, at) => (set && Date.now() - at <= 90e3 ? set : null);
 
@@ -60,7 +50,6 @@ function mount(app, opts = {}) {
   M = new SubscriptionManager({
     positionsFn: () => fresh(cache.positions, cache.positionsAt),
     alertsFn: () => fresh(cache.alerts, cache.alertsAt),
-    prioFn: () => fresh(cache.prio, cache.prioAt),
     ...opts,
   });
   if (opts.start !== false) {

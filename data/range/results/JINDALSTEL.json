@@ -1,0 +1,113 @@
+{
+ "sym": "JINDALSTEL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/JINDALSTEL/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:51.778Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 16679,
+   "netProfit": 771,
+   "opmPct": 15,
+   "eps": 7.59
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 15482,
+   "netProfit": 844,
+   "opmPct": 17,
+   "eps": 8.28
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 16218,
+   "netProfit": 1041,
+   "opmPct": 18,
+   "eps": 10.24
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 13027,
+   "netProfit": 189,
+   "opmPct": 13,
+   "eps": 1.87
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 11686,
+   "netProfit": 635,
+   "opmPct": 18,
+   "eps": 6.26
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 12294,
+   "netProfit": 1496,
+   "opmPct": 24,
+   "eps": 14.65
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 13183,
+   "netProfit": -304,
+   "opmPct": 17,
+   "eps": -3.33
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 11751,
+   "netProfit": 951,
+   "opmPct": 19,
+   "eps": 9.32
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 11213,
+   "netProfit": 860,
+   "opmPct": 20,
+   "eps": 8.44
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 13618,
+   "netProfit": 1338,
+   "opmPct": 21,
+   "eps": 13.14
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 13487,
+   "netProfit": 933,
+   "opmPct": 18,
+   "eps": 9.17
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 11701,
+   "netProfit": 1928,
+   "opmPct": 24,
+   "eps": 18.9
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 12250,
+   "netProfit": 1390,
+   "opmPct": 19,
+   "eps": 13.6
+  }
+ ]
+}

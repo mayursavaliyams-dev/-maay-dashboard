@@ -1,0 +1,113 @@
+{
+ "sym": "TATACONSUM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TATACONSUM/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:14.655Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 5661,
+   "netProfit": 470,
+   "opmPct": 14,
+   "eps": 4.74
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5349,
+   "netProfit": 427,
+   "opmPct": 14,
+   "eps": 4.31
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 5434,
+   "netProfit": 424,
+   "opmPct": 15,
+   "eps": 4.24
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 5112,
+   "netProfit": 385,
+   "opmPct": 14,
+   "eps": 3.89
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4966,
+   "netProfit": 407,
+   "opmPct": 14,
+   "eps": 4.09
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4779,
+   "netProfit": 332,
+   "opmPct": 13,
+   "eps": 3.38
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4608,
+   "netProfit": 349,
+   "opmPct": 13,
+   "eps": 3.49
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4444,
+   "netProfit": 282,
+   "opmPct": 13,
+   "eps": 2.82
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4214,
+   "netProfit": 367,
+   "opmPct": 15,
+   "eps": 3.68
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4352,
+   "netProfit": 289,
+   "opmPct": 15,
+   "eps": 3.01
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3927,
+   "netProfit": 212,
+   "opmPct": 16,
+   "eps": 2.25
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3804,
+   "netProfit": 302,
+   "opmPct": 15,
+   "eps": 2.96
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3734,
+   "netProfit": 364,
+   "opmPct": 14,
+   "eps": 3.6
+  }
+ ]
+}

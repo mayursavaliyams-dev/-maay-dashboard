@@ -1,0 +1,113 @@
+{
+ "sym": "BLUESTARCO",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BLUESTARCO/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:57.648Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2931,
+   "netProfit": 124,
+   "opmPct": 7,
+   "eps": 6.03
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3378,
+   "netProfit": 103,
+   "opmPct": 5,
+   "eps": 4.99
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4072,
+   "netProfit": 227,
+   "opmPct": 8,
+   "eps": 11.04
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2925,
+   "netProfit": 81,
+   "opmPct": 8,
+   "eps": 3.92
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2422,
+   "netProfit": 99,
+   "opmPct": 8,
+   "eps": 4.82
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2982,
+   "netProfit": 121,
+   "opmPct": 7,
+   "eps": 5.88
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4019,
+   "netProfit": 194,
+   "opmPct": 7,
+   "eps": 9.42
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2807,
+   "netProfit": 132,
+   "opmPct": 7,
+   "eps": 6.45
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2276,
+   "netProfit": 96,
+   "opmPct": 7,
+   "eps": 4.68
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2865,
+   "netProfit": 169,
+   "opmPct": 8,
+   "eps": 8.21
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3328,
+   "netProfit": 160,
+   "opmPct": 7,
+   "eps": 7.81
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2241,
+   "netProfit": 100,
+   "opmPct": 7,
+   "eps": 4.88
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1890,
+   "netProfit": 71,
+   "opmPct": 6,
+   "eps": 3.44
+  }
+ ]
+}

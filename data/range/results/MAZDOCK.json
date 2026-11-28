@@ -1,0 +1,113 @@
+{
+ "sym": "MAZDOCK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MAZDOCK/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:33.627Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2446,
+   "netProfit": 346,
+   "opmPct": 8,
+   "eps": 8.53
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2943,
+   "netProfit": 550,
+   "opmPct": 15,
+   "eps": 13.62
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3850,
+   "netProfit": 674,
+   "opmPct": 14,
+   "eps": 16.84
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3601,
+   "netProfit": 880,
+   "opmPct": 25,
+   "eps": 21.81
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2929,
+   "netProfit": 749,
+   "opmPct": 24,
+   "eps": 18.58
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2626,
+   "netProfit": 452,
+   "opmPct": 11,
+   "eps": 11.21
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3174,
+   "netProfit": 325,
+   "opmPct": 3.8,
+   "eps": 8.06
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3144,
+   "netProfit": 807,
+   "opmPct": 26,
+   "eps": 20.01
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2757,
+   "netProfit": 585,
+   "opmPct": 19,
+   "eps": 14.5
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2357,
+   "netProfit": 696,
+   "opmPct": 27,
+   "eps": 17.26
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3104,
+   "netProfit": 663,
+   "opmPct": 17,
+   "eps": 16.43
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2362,
+   "netProfit": 627,
+   "opmPct": 23,
+   "eps": 15.54
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1828,
+   "netProfit": 333,
+   "opmPct": 10,
+   "eps": 8.25
+  }
+ ]
+}

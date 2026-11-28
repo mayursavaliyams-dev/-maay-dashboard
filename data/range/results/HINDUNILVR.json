@@ -1,0 +1,113 @@
+{
+ "sym": "HINDUNILVR",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HINDUNILVR/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:31.933Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 18226,
+   "netProfit": 2796,
+   "opmPct": 22,
+   "eps": 11.87
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 17341,
+   "netProfit": 2680,
+   "opmPct": 23,
+   "eps": 11.38
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 16351,
+   "netProfit": 2994,
+   "opmPct": 23,
+   "eps": 12.73
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 16441,
+   "netProfit": 6603,
+   "opmPct": 23,
+   "eps": 28.12
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 15919,
+   "netProfit": 2694,
+   "opmPct": 24,
+   "eps": 11.43
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 15757,
+   "netProfit": 2768,
+   "opmPct": 23,
+   "eps": 11.73
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 15190,
+   "netProfit": 2475,
+   "opmPct": 24,
+   "eps": 10.49
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 15556,
+   "netProfit": 2989,
+   "opmPct": 24,
+   "eps": 12.7
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 15926,
+   "netProfit": 2595,
+   "opmPct": 24,
+   "eps": 11.03
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 15707,
+   "netProfit": 2612,
+   "opmPct": 24,
+   "eps": 11.11
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 15210,
+   "netProfit": 2561,
+   "opmPct": 23,
+   "eps": 10.89
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 15567,
+   "netProfit": 2508,
+   "opmPct": 24,
+   "eps": 10.68
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 15623,
+   "netProfit": 2657,
+   "opmPct": 24,
+   "eps": 11.3
+  }
+ ]
+}

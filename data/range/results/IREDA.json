@@ -1,0 +1,113 @@
+{
+ "sym": "IREDA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/IREDA/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:48.707Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2346,
+   "netProfit": 552,
+   "opmPct": 30,
+   "eps": 1.97
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2249,
+   "netProfit": 339,
+   "opmPct": 19,
+   "eps": 1.21
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2175,
+   "netProfit": 493,
+   "opmPct": 29,
+   "eps": 1.75
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2130,
+   "netProfit": 585,
+   "opmPct": 34,
+   "eps": 2.08
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2057,
+   "netProfit": 549,
+   "opmPct": 34,
+   "eps": 1.96
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1948,
+   "netProfit": 247,
+   "opmPct": 16,
+   "eps": 0.88
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1905,
+   "netProfit": 502,
+   "opmPct": 33,
+   "eps": 1.87
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1698,
+   "netProfit": 425,
+   "opmPct": 32,
+   "eps": 1.58
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1630,
+   "netProfit": 388,
+   "opmPct": 29,
+   "eps": 1.44
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1510,
+   "netProfit": 384,
+   "opmPct": 32,
+   "eps": 1.43
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1391,
+   "netProfit": 337,
+   "opmPct": 35,
+   "eps": 1.26
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 1253,
+   "netProfit": 336,
+   "opmPct": 31,
+   "eps": 1.25
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 1177,
+   "netProfit": 285,
+   "opmPct": 33,
+   "eps": 1.25
+  }
+ ]
+}

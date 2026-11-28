@@ -1,0 +1,113 @@
+{
+ "sym": "UNOMINDA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/UNOMINDA/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:39.295Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 6655,
+   "netProfit": 441,
+   "opmPct": 11,
+   "eps": 7.27
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5557,
+   "netProfit": 316,
+   "opmPct": 10,
+   "eps": 5.12
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 5336,
+   "netProfit": 352,
+   "opmPct": 11,
+   "eps": 5.64
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 5018,
+   "netProfit": 300,
+   "opmPct": 11,
+   "eps": 4.79
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4814,
+   "netProfit": 323,
+   "opmPct": 11,
+   "eps": 5.27
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4489,
+   "netProfit": 309,
+   "opmPct": 12,
+   "eps": 5.06
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4528,
+   "netProfit": 289,
+   "opmPct": 12,
+   "eps": 4.64
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4184,
+   "netProfit": 254,
+   "opmPct": 11,
+   "eps": 4.05
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4245,
+   "netProfit": 266,
+   "opmPct": 11,
+   "eps": 4.27
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3818,
+   "netProfit": 211,
+   "opmPct": 11,
+   "eps": 3.46
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3794,
+   "netProfit": 302,
+   "opmPct": 12,
+   "eps": 5.01
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3523,
+   "netProfit": 205,
+   "opmPct": 11,
+   "eps": 3.37
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3621,
+   "netProfit": 238,
+   "opmPct": 11,
+   "eps": 3.93
+  }
+ ]
+}

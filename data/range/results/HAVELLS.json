@@ -1,0 +1,113 @@
+{
+ "sym": "HAVELLS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HAVELLS/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:13.457Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 6432,
+   "netProfit": 349,
+   "opmPct": 9,
+   "eps": 5.57
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 6518,
+   "netProfit": 290,
+   "opmPct": 7,
+   "eps": 4.63
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 6705,
+   "netProfit": 723,
+   "opmPct": 11,
+   "eps": 11.53
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 5588,
+   "netProfit": 300,
+   "opmPct": 9,
+   "eps": 4.8
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4779,
+   "netProfit": 318,
+   "opmPct": 9,
+   "eps": 5.09
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5455,
+   "netProfit": 348,
+   "opmPct": 9,
+   "eps": 5.55
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 6544,
+   "netProfit": 517,
+   "opmPct": 12,
+   "eps": 8.26
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4889,
+   "netProfit": 278,
+   "opmPct": 9,
+   "eps": 4.44
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4539,
+   "netProfit": 268,
+   "opmPct": 8,
+   "eps": 4.28
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 5806,
+   "netProfit": 408,
+   "opmPct": 10,
+   "eps": 6.51
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 5442,
+   "netProfit": 447,
+   "opmPct": 12,
+   "eps": 7.13
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4414,
+   "netProfit": 288,
+   "opmPct": 10,
+   "eps": 4.59
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3900,
+   "netProfit": 249,
+   "opmPct": 10,
+   "eps": 3.97
+  }
+ ]
+}

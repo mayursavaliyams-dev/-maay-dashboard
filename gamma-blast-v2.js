@@ -14,7 +14,8 @@
  *        gamma/Rs    12%   Black-Scholes: % the premium gains if the index moves
  *                          0.3% this way, relative to the best strike in the chain
  *        liquidity    8%   bid/ask spread
- *      then adjusts: -1 when IV is falling, -2 when a big OI wall sits right in
+ *      then adjusts: +1/-1 when AmiBroker's own index signal (v4 only, fresh)
+ *      agrees/disagrees, -1 when IV is falling, -2 when a big OI wall sits right in
  *      the way, and caps at 3 when spread-verdict.js calls the contract NO-GO,
  *   4. names the best strike to BUY (CALL or PUT) with an entry / stop / T1 / T2
  *      plan (T2 = the premium if the index reaches the OI wall), and
@@ -116,6 +117,7 @@ class GammaBlastV2 {
     this.blastMovePct = Number(cfg.blastMovePct ?? 0.3);
     this.control      = cfg.control !== false;           // random-entry twin
     this.lotOf        = typeof cfg.lotOf === 'function' ? cfg.lotOf : (i) => instrumentRegistry.lotSize(i);
+    this.amiIndex     = typeof cfg.amiIndex === 'function' ? cfg.amiIndex : null;
     this.logDir       = cfg.logDir === null ? null : (cfg.logDir || dataPath('gb2-score-log', 'GB2_LOG_DIR'));
     this.logEveryMs   = Number(cfg.logEveryMs ?? 60000);
     this.rand         = typeof cfg.rand === 'function' ? cfg.rand : Math.random;
@@ -244,6 +246,10 @@ class GammaBlastV2 {
       if (k <= spot && po != null && (!putWall || po > putWall.oi)) putWall = { strike: k, oi: po };
     }
 
+    /* ── AmiBroker's own view of the index (v4 file only, fresh only) ── */
+    let ami = null;
+    if (this.amiIndex) { try { ami = this.amiIndex(inst); } catch (e) { ami = { usable: false, reason: e.message }; } }
+
     const isExpiryToday = String(feed.expiry || '') === ist.date;
     const expMs = feed.expiry ? Date.parse(feed.expiry + 'T15:30:00+05:30') : NaN;
     const T = Number.isFinite(expMs) ? Math.max(5 * 60000, expMs - now) / (365 * 24 * 3600 * 1000) : null;
@@ -323,6 +329,11 @@ class GammaBlastV2 {
       const adj = [], caps = [], why = [];
       const dirSign = c.side === 'CE' ? 1 : -1;
 
+      if (ami && ami.usable) {
+        const a = ami.bias * dirSign;
+        if (a >= 0.5) { score += 1; adj.push('AmiBroker agrees +1'); }
+        else if (a <= -0.5) { score -= 1; adj.push('AmiBroker opposite -1'); }
+      }
       if (c.ivChg5 != null && c.ivChg5 <= -1) { score -= 1; adj.push(`IV falling ${c.ivChg5} -1`); }
       const wall = c.side === 'CE' ? callWall : putWall;
       if (wall) {
@@ -377,6 +388,7 @@ class GammaBlastV2 {
       pcrOI: oiCE > 0 ? +(oiPE / oiCE).toFixed(2) : null,
       pcrChgOI: cCE !== 0 ? +(cPE / cCE).toFixed(2) : null,
       walls: { call: callWall, put: putWall },
+      ami: ami ? { usable: !!ami.usable, bias: ami.bias ?? null, reason: ami.reason || null, rows: ami.rows || [] } : null,
       timeWeight: timeW, atmIv,
       best, plan, lot, candidates: cands.slice(0, 18), news: newsNow,
     };

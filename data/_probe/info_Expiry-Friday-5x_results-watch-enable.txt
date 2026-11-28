@@ -1,0 +1,6 @@
+﻿TaskName   : Expiry-Friday-5x results-watch-enable
+TaskPath   : \
+State      : Ready  (Ready=enabled-and-armed, Disabled=off)
+LastRun    : 10/12/2026 07:55:00
+LastResult : 0
+NextRun    : 

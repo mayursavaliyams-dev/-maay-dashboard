@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "checksPassed": 63907,
+  "verifiedAt": "2026-11-09T07:34:57.189Z",
+  "sourceHashChecks": 10,
+  "providerRequests": 0,
+  "methodology": "Independent JavaScript timestamp masks and prefix sums; raw replay millisecond cross-check and independent CSV parsing.",
+  "scope": "Verifies held-cache counts and signal counts only. Does not certify expiry identity, fills, P&L or fresh provider availability.",
+  "artifactHashes": {
+    "analyze.py": "77e2c14ef1c4e4600b7d546ea3c378a72879a745cdba21f1ea5671f8545430ac",
+    "result.json": "22921ed2d8831a0fcaca12055ff7ec8459190c30c6928d78f7b4cda52399cd20",
+    "REPORT.md": "507b0098be99c1b1ea41dfceccd371a453d673cd659c43d8ca7c2ad2344e72e2",
+    "q7-coverage.csv": "d9eeb2476291c2dc09a8a023cb0362f8a1d1142cfb59a64ddd23d80920eaeda7",
+    "q9-by-day.csv": "2619768e09d11f661370314a92c158253ea789685758ea800b16cd3f012cc6f3",
+    "verify.js": "95677561ed958748a94e0e84c6c71a0e66b7de74bb62f0801996a2e99b342aad"
+  }
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "UNIONBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/UNIONBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:27.476Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 28378,
+   "netProfit": 5781,
+   "opmPct": 8,
+   "eps": 7.57
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 27427,
+   "netProfit": 5642,
+   "opmPct": 7,
+   "eps": 7.39
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 26676,
+   "netProfit": 5504,
+   "opmPct": 3,
+   "eps": 7.21
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 26819,
+   "netProfit": 5073,
+   "opmPct": 5,
+   "eps": 6.65
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 26205,
+   "netProfit": 4426,
+   "opmPct": 0,
+   "eps": 5.8
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 27099,
+   "netProfit": 4428,
+   "opmPct": 1,
+   "eps": 5.8
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 27869,
+   "netProfit": 5011,
+   "opmPct": 0,
+   "eps": 6.56
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 26720,
+   "netProfit": 4623,
+   "opmPct": 5,
+   "eps": 6.06
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 26887,
+   "netProfit": 4751,
+   "opmPct": 2,
+   "eps": 6.22
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 26527,
+   "netProfit": 3642,
+   "opmPct": 1,
+   "eps": 4.77
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 26510,
+   "netProfit": 3328,
+   "opmPct": 1,
+   "eps": 4.36
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 25521,
+   "netProfit": 3625,
+   "opmPct": 5,
+   "eps": 4.89
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 24732,
+   "netProfit": 3572,
+   "opmPct": 5,
+   "eps": 4.82
+  }
+ ]
+}

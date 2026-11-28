@@ -1,0 +1,2105 @@
+{
+ "at": "2026-11-12T08:05:05.886Z",
+ "source": "GET /api/ema-scanner/symbol/:sym (bot in-memory, 0 Dhan)",
+ "universe": "data/stock-universe.json f=1 -> 210",
+ "tally": {
+  "FRESH": 208,
+  "UNKNOWN/NOT-WARM": 2
+ },
+ "rows": [
+  {
+   "sym": "360ONE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1198.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ABB",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 6939.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ABCAPITAL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 417.55,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ADANIENSOL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1435.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ADANIENT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2740.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ADANIGREEN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1421,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ADANIPORTS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1925.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ADANIPOWER",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 207.11,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ALKEM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 5195.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "AMBER",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 6201,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "AMBUJACEM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 389.85,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ANGELONE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 340.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "APLAPOLLO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2222.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "APOLLOHOSP",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 8505,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ASHOKLEY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 173.29,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ASIANPAINT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2535,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ASTRAL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1276.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ATHERENERG",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1917.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "AUBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 975.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "AUROPHARMA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1802.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "AXISBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1343.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BAJAJ-AUTO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 10954,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BAJAJFINSV",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1882.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BAJAJHLDNG",
+   "status": "UNKNOWN/NOT-WARM",
+   "price": null,
+   "priceTime": null,
+   "last1mNote": "(1m not confirmed — check route exposes 3/5/15m only)"
+  },
+  {
+   "sym": "BAJFINANCE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1105.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BANDHANBNK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 176.86,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BANKBARODA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 275.46,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BANKINDIA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 151.36,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BDL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1098.1,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BEL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 403.55,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BHARATFORG",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1766.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BHARTIARTL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2079.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BHEL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 427.95,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BIOCON",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 366.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BLUESTARCO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1583.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BOSCHLTD",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 50360,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BPCL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 312.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BRITANNIA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4787.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "BSE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3903,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CAMS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 744.25,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CANBK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 132.63,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CDSL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1452.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CGPOWER",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 819.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CHOLAFIN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1861.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CIPLA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1400.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "COALINDIA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 403.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "COCHINSHIP",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1196.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "COFORGE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2012.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "COLPAL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1724.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CONCOR",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 446.65,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CROMPTON",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 216.37,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "CUMMINSIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4247.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "DABUR",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 381.45,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "DELHIVERY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 441.75,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "DIVISLAB",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 11421,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "DIXON",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 13004,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "DLF",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 765.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "DMART",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3450.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "DRREDDY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1373.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "EICHERMOT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 7488,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ETERNAL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 364.25,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "FEDERALBNK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 362.25,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "FORCEMOT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 19935,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "FORTIS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 756.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GAIL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 187.24,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GLENMARK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2643.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GMRAIRPORT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 100.32,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GODFRYPHLP",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1813.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GODREJCP",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 872.05,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GODREJPROP",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1847.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GRASIM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3124.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "GVT&D",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4142.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HAL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4816.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HAVELLS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1168.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HCLTECH",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1373.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HDFCAMC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2740.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HDFCBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 811.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HDFCLIFE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 596,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HEROMOTOCO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 5309.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HINDALCO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 968.05,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HINDPETRO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 390.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HINDUNILVR",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1972.1,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HINDZINC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 568,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "HYUNDAI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2108.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ICICIBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1586,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ICICIGI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1689.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ICICIPRULI",
+   "status": "UNKNOWN/NOT-WARM",
+   "price": null,
+   "priceTime": null,
+   "last1mNote": "(1m not confirmed — check route exposes 3/5/15m only)"
+  },
+  {
+   "sym": "IDEA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 12.97,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "IDFCFIRSTB",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 80.83,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "IEX",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 115.23,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "INDHOTEL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 879.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "INDIANB",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 942.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "INDIGO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 5650.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "INDUSINDBK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 924.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "INDUSTOWER",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 388.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "INFY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1145.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "INOXWIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 66.67,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "IOC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 145.57,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "IREDA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 119.51,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "IRFC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 85.25,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ITC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 284.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "JINDALSTEL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1167.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "JIOFIN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 231,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "JSWENERGY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 520,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "JSWSTEEL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1356,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "JUBLFOOD",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 438.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "KALYANKJIL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 706.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "KAYNES",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3491.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "KEI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4133,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "KFINTECH",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 960.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "KOTAKBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 487.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "KPITTECH",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 552.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LAURUSLABS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2390.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LICHSGFIN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 579.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LICI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 404,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LODHA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1223.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4170,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LTF",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 280.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LTM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4263.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "LUPIN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2010,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "M&M",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3375.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MAHABANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 91.42,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MANAPPURAM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 321.45,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MANKIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2636.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MARICO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 899.85,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MARUTI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 12987,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MAXHEALTH",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 941,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MAZDOCK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1909.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MCX",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3620,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MFSL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1359.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MOTHERSON",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 165.55,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MOTILALOFS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1223.35,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MPHASIS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2409.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "MUTHOOTFIN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2946.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NAM-INDIA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1122.55,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NATIONALUM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 333.05,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NAUKRI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1186.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NBCC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 80.06,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NESTLEIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1262.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NHPC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 76.96,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NMDC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 71.89,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NTPC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 322.15,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "NYKAA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 359.1,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "OBEROIRLTY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1812,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "OFSS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 9997.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "OIL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 438.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ONGC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 225,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PAGEIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 36510,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PATANJALI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 430.65,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PAYTM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1893,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PERSISTENT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 6008.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PETRONET",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 334.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PFC",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 338.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PGEL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 576.35,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PHOENIXLTD",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2258,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PIDILITIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1570.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PIIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1752.1,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PNB",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 142.85,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PNBHOUSING",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1142.9,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "POLICYBZR",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 990.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "POLYCAB",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 8050,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "POWERGRID",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 259.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "POWERINDIA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 28620,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PREMIERENE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 892,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "PRESTIGE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1686.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "RADICO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4518,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "RBLBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 387.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "RECLTD",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 304.6,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "RELIANCE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1335.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "RVNL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 205.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SAGILITY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 43.89,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SAIL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 179.89,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SBICARD",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 593.05,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SBILIFE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1814.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SBIN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1083.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SHREECEM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 25155,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SHRIRAMFIN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1001.75,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SIEMENS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3630.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SOLARINDS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 19264,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SONACOMS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 924.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SRF",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2470.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SUNPHARMA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1887.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SUPREMEIND",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3341,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SUZLON",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 38.75,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "SWIGGY",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 192,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TATACONSUM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1077.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TATAELXSI",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3848.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TATAPOWER",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 356.2,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TATASTEEL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 188.96,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TCS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2431,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TECHM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1773.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TIINDIA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2295.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TITAN",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4910.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TMPV",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 295.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TORNTPHARM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4688.1,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TRENT",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 3188.3,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "TVSMOTOR",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 4463.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ULTRACEMCO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 12301,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "UNIONBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 203.37,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "UNITDSPR",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1418.4,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "UNOMINDA",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1385.1,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "UPL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 553.35,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "VBL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 433.35,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "VEDL",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 261.43,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "VMM",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 95.83,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "VOLTAS",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1121.8,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "WAAREEENER",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 2573.7,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "WIPRO",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 195.39,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "YESBANK",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 17.5,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  },
+  {
+   "sym": "ZYDUSLIFE",
+   "status": "FRESH",
+   "warm": true,
+   "warmError": null,
+   "ageSec": 0,
+   "price": 1200,
+   "priceTime": "11-12T13:30",
+   "last1mNote": "3m finalized candle ends ~now (1m cadence normal)"
+  }
+ ]
+}

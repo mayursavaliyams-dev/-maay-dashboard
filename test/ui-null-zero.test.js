@@ -82,7 +82,37 @@ ok(cfgTxt(null, (n) => n.toFixed(1) + '%') === '—' && cfgTxt(undefined, String
 ok(cfgTxt(0, String) === '0' && cfgTxt(1.5, (n) => n.toFixed(1) + 'x') === '1.5x', 'strangle-monitor: real values (0 included) as sent');
 ok(/iv\.iv == null \|\| !Number\.isFinite\(Number\(iv\.iv\)\) \? '—'/.test(sm), 'strangle-monitor: missing live IV → "—"');
 
-// ── 4. (signal-heatmap.html removed with AmiBroker, 26-11-2026) ──
+// ── 4. signal-heatmap.html Day BT strip ──
+let sh = read('signal-heatmap.html');
+// CRLF-normalize so the LF-only regexes below match this checkout's CRLF files
+sh = sh.split("\r\n").join("\n");
+for (const id of ['btMode', 'btSignals', 'btTrades', 'btClosed', 'btPoints', 'btWin', 'btOpen']) {
+  ok(new RegExp('id="' + id + '">—</div>').test(sh), `signal-heatmap: #${id} starts as "—"`);
+}
+ok(/if \(!amiBacktest\) \{\s*\/\/[^\n]*\n\s*for \(const id of \['btMode', 'btSignals', 'btTrades', 'btClosed', 'btPoints', 'btWin', 'btOpen'\]\) setBtText\(id, '—'\);/.test(sh),
+  'signal-heatmap: no backtest answer → every Day BT cell "—"');
+ok(/winRate == null \? '—'/.test(sh), 'signal-heatmap: no win rate → "—", not 0%');
+{
+  const m = sh.match(/\nfunction renderBacktest\(\) \{[\s\S]*?\n\}\n/);
+  ok(!!m, 'signal-heatmap: renderBacktest found');
+  const run = (bt) => {
+    const cells = {};
+    // eslint-disable-next-line no-new-func
+    new Function('amiBacktest', 'setBtText', m[0] + '\nrenderBacktest();')(bt, (id, v) => { cells[id] = v; });
+    return cells;
+  };
+  ok(run(null).btWin === '—' && run(null).btSignals === '—' && run(null).btPoints === '—', 'signal-heatmap: failed call → "—" cells');
+  // live 2026-10-15 00:4x GET /api/amibroker/backtest?inst=NIFTY: 0 signals, 0 closed, summary.winRate 0
+  const live0 = { mode: 'spot_points', signalCount: 0, tradeCount: 0, closedTrades: 0, trades: [],
+    summary: { totalPoints: 0, totalValue: 0, wins: 0, losses: 0, winRate: 0, avgPoints: 0 } };
+  const c0 = run(live0);
+  ok(c0.btWin === '—', 'signal-heatmap: 0 closed trades → win rate "—" (server sends 0)');
+  ok(c0.btSignals === '0' && c0.btTrades === '0' && c0.btClosed === '0' && c0.btPoints === '0.00', 'signal-heatmap: real 0 counts stay 0');
+  const c1 = run({ ...live0, closedTrades: 4, tradeCount: 4, summary: { totalPoints: 12.5, wins: 3, losses: 1, winRate: 75 } });
+  ok(c1.btWin === '75%' && c1.btPoints === '12.50', 'signal-heatmap: 4 closed, 3 wins → 75%, points as sent');
+  const c2 = run({ ...live0, closedTrades: 2, tradeCount: 2, summary: { totalPoints: -4, wins: 0, losses: 2, winRate: 0 } });
+  ok(c2.btWin === '0%', 'signal-heatmap: a real 0% (2 closed, 0 wins) stays 0%');
+}
 
 // ── 5. option-system.html WS breakdown line ──
 const os = read('option-system.html');

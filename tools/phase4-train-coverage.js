@@ -8,7 +8,7 @@
  *   node tools/phase4-train-coverage.js [--before 2026-03-10] [--asof 2026-10-10T13:25:00Z] [--json]
  */
 const fs = require('fs');
-const F = require('./phase4-fetch.js');
+const F = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/tools/phase4-fetch.js');
 
 function coverage({ before = '2026-03-10', asof = null } = {}) {
   const asOfMs = asof ? Date.parse(asof) : null;

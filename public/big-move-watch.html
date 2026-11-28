@@ -163,7 +163,7 @@
   function load() {
     $('conn').textContent = 'loading…';
     getJson(B.API + '?limit=213').then(function (r) {
-      if (r.ok && r.body && r.body.ok !== false) { body = r.body; src = 'api'; render(); setTimeout(render, 2500); /* T304: again once news-chip.js has its data */ return null; }
+      if (r.ok && r.body && r.body.ok !== false) { body = r.body; src = 'api'; render(); return null; }
       if (B.useFixture(r.status)) return getJson(B.FIXTURE).then(function (f) {
         if (f.ok && f.body) { body = f.body; src = 'fixture'; render(); }
         else fail(B.API + ' answered ' + r.status + ' and the fixture could not be read (HTTP ' + f.status + ').');

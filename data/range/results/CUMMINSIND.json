@@ -1,0 +1,113 @@
+{
+ "sym": "CUMMINSIND",
+ "standalone": false,
+ "url": "https://www.screener.in/company/CUMMINSIND/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:14.871Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3301,
+   "netProfit": 507,
+   "opmPct": 15,
+   "eps": 18.3
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3426,
+   "netProfit": 609,
+   "opmPct": 18,
+   "eps": 21.98
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3011,
+   "netProfit": 649,
+   "opmPct": 21,
+   "eps": 23.43
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3055,
+   "netProfit": 486,
+   "opmPct": 21,
+   "eps": 17.53
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3170,
+   "netProfit": 622,
+   "opmPct": 22,
+   "eps": 22.45
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2907,
+   "netProfit": 604,
+   "opmPct": 21,
+   "eps": 21.79
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2470,
+   "netProfit": 530,
+   "opmPct": 21,
+   "eps": 19.1
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3096,
+   "netProfit": 558,
+   "opmPct": 19,
+   "eps": 20.15
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2509,
+   "netProfit": 449,
+   "opmPct": 19,
+   "eps": 16.21
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2316,
+   "netProfit": 463,
+   "opmPct": 20,
+   "eps": 16.69
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2319,
+   "netProfit": 539,
+   "opmPct": 23,
+   "eps": 19.44
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2541,
+   "netProfit": 499,
+   "opmPct": 21,
+   "eps": 18
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1922,
+   "netProfit": 329,
+   "opmPct": 18,
+   "eps": 11.87
+  }
+ ]
+}

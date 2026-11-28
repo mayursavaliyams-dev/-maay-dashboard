@@ -1,0 +1,113 @@
+{
+ "sym": "CAMS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/CAMS/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:38.083Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 414,
+   "netProfit": 131,
+   "opmPct": 46,
+   "eps": 5.29
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 395,
+   "netProfit": 127,
+   "opmPct": 46,
+   "eps": 5.16
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 395,
+   "netProfit": 125,
+   "opmPct": 46,
+   "eps": 5.1
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 390,
+   "netProfit": 125,
+   "opmPct": 46,
+   "eps": 5.07
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 377,
+   "netProfit": 114,
+   "opmPct": 44,
+   "eps": 4.64
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 354,
+   "netProfit": 108,
+   "opmPct": 43,
+   "eps": 4.41
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 356,
+   "netProfit": 113,
+   "opmPct": 45,
+   "eps": 4.61
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 370,
+   "netProfit": 124,
+   "opmPct": 47,
+   "eps": 5.08
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 365,
+   "netProfit": 121,
+   "opmPct": 47,
+   "eps": 4.97
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 331,
+   "netProfit": 107,
+   "opmPct": 45,
+   "eps": 4.4
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 310,
+   "netProfit": 103,
+   "opmPct": 46,
+   "eps": 4.21
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 290,
+   "netProfit": 89,
+   "opmPct": 45,
+   "eps": 3.63
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 275,
+   "netProfit": 84,
+   "opmPct": 44,
+   "eps": 3.44
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+﻿TaskName   : AntigravityBot-Tunnel
+TaskPath   : \
+State      : Disabled  (Ready=enabled-and-armed, Disabled=off)
+LastRun    : 05/23/2026 09:18:28
+LastResult : 0
+NextRun    : 

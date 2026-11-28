@@ -1,0 +1,215 @@
+{
+  "status": "OFFLINE_ROUTE_AND_REQUEST_PREPARATION_ONLY",
+  "preparedAt": "2026-11-09T02:20:26.917688+00:00",
+  "providerRequests": 0,
+  "accountRequests": 0,
+  "orders": 0,
+  "botChanges": false,
+  "newCredentials": false,
+  "preexistingFiveCaseSelection": "Round 1 preselected distinct-day/symbol cases; not selected by option returns",
+  "exactCurrentMasterMatches": 5,
+  "master": {
+    "path": "data\\dhan\\api-scrip-master-detailed.csv",
+    "sha256": "6f19feb4abd513843eaf2f139a27f17ccb660233f95ad385d11aa92c322a010d",
+    "mtimeUtc": "2026-11-06T10:15:02.896954+00:00",
+    "mtimeIsNotProviderReceipt": true,
+    "historicalAsOfProof": false
+  },
+  "sdk": {
+    "method": "intraday_minute_data(self, security_id, exchange_segment, instrument_type, from_date, to_date, interval=1, oi=False)",
+    "inspection": "AST only; no import, credential read or SDK instance",
+    "sha256": "cbf7faa17075dca036a4a840e66564363439acc0c082561354dc33236adc086d",
+    "docstringConflict": "Installed 2.3.0 docstring says last five trading days; current public v2 docs say five years for active instruments. No client-side five-day check; provider availability remains untested."
+  },
+  "cases": [
+    {
+      "signalId": "ADANIENT:2026-11-02:1793592180000:UP",
+      "day": "2026-11-02",
+      "logicalKey": "ADANIENT|2026-11-23|2600|ce",
+      "decisionAt": "2026-11-02T04:06:05.000Z",
+      "priorDiagnosticEntryAt": "2026-11-02T04:07:00.000Z",
+      "matchingMasterRows": 1,
+      "contract": {
+        "symbol": "ADANIENT",
+        "securityId": "67873",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiry": "2026-11-23",
+        "strike": 2600.0,
+        "optionType": "CE",
+        "lot": 309,
+        "rawMasterTickSize": "5.0000"
+      },
+      "historicalIdentityStatus": "NOT_CERTIFIED_CURRENT_HELD_MASTER_POSTDATES_SIGNAL",
+      "requestPreparedNotSent": {
+        "method": "POST",
+        "url": "https://api.dhan.co/v2/charts/intraday",
+        "body": {
+          "securityId": "67873",
+          "exchangeSegment": "NSE_FNO",
+          "instrument": "OPTSTK",
+          "interval": 1,
+          "oi": true,
+          "fromDate": "2026-11-02 09:15:00",
+          "toDate": "2026-11-02 15:30:00"
+        }
+      },
+      "dateBoundaryPolicy": "Unverified endpoint end-bound inclusivity and bar-label semantics. Preserve all returned rows; classify timestamps explicitly rather than silently trimming.",
+      "retrievalStatus": "NOT_ATTEMPTED"
+    },
+    {
+      "signalId": "BAJAJ-AUTO:2026-11-03:1793683620000:UP",
+      "day": "2026-11-03",
+      "logicalKey": "BAJAJ-AUTO|2026-11-23|10400|ce",
+      "decisionAt": "2026-11-03T05:30:05.000Z",
+      "priorDiagnosticEntryAt": "2026-11-03T05:31:00.000Z",
+      "matchingMasterRows": 1,
+      "contract": {
+        "symbol": "BAJAJ-AUTO",
+        "securityId": "74838",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiry": "2026-11-23",
+        "strike": 10400.0,
+        "optionType": "CE",
+        "lot": 75,
+        "rawMasterTickSize": "5.0000"
+      },
+      "historicalIdentityStatus": "NOT_CERTIFIED_CURRENT_HELD_MASTER_POSTDATES_SIGNAL",
+      "requestPreparedNotSent": {
+        "method": "POST",
+        "url": "https://api.dhan.co/v2/charts/intraday",
+        "body": {
+          "securityId": "74838",
+          "exchangeSegment": "NSE_FNO",
+          "instrument": "OPTSTK",
+          "interval": 1,
+          "oi": true,
+          "fromDate": "2026-11-03 09:15:00",
+          "toDate": "2026-11-03 15:30:00"
+        }
+      },
+      "dateBoundaryPolicy": "Unverified endpoint end-bound inclusivity and bar-label semantics. Preserve all returned rows; classify timestamps explicitly rather than silently trimming.",
+      "retrievalStatus": "NOT_ATTEMPTED"
+    },
+    {
+      "signalId": "HDFCBANK:2026-11-04:1793768580000:DOWN",
+      "day": "2026-11-04",
+      "logicalKey": "HDFCBANK|2026-11-23|730|pe",
+      "decisionAt": "2026-11-04T05:06:05.000Z",
+      "priorDiagnosticEntryAt": "2026-11-04T05:07:00.000Z",
+      "matchingMasterRows": 1,
+      "contract": {
+        "symbol": "HDFCBANK",
+        "securityId": "116883",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiry": "2026-11-23",
+        "strike": 730.0,
+        "optionType": "PE",
+        "lot": 650,
+        "rawMasterTickSize": "5.0000"
+      },
+      "historicalIdentityStatus": "NOT_CERTIFIED_CURRENT_HELD_MASTER_POSTDATES_SIGNAL",
+      "requestPreparedNotSent": {
+        "method": "POST",
+        "url": "https://api.dhan.co/v2/charts/intraday",
+        "body": {
+          "securityId": "116883",
+          "exchangeSegment": "NSE_FNO",
+          "instrument": "OPTSTK",
+          "interval": 1,
+          "oi": true,
+          "fromDate": "2026-11-04 09:15:00",
+          "toDate": "2026-11-04 15:30:00"
+        }
+      },
+      "dateBoundaryPolicy": "Unverified endpoint end-bound inclusivity and bar-label semantics. Preserve all returned rows; classify timestamps explicitly rather than silently trimming.",
+      "retrievalStatus": "NOT_ATTEMPTED"
+    },
+    {
+      "signalId": "INFY:2026-11-05:1793852460000:UP",
+      "day": "2026-11-05",
+      "logicalKey": "INFY|2026-11-23|1154|ce",
+      "decisionAt": "2026-11-05T04:24:05.000Z",
+      "priorDiagnosticEntryAt": "2026-11-05T04:25:00.000Z",
+      "matchingMasterRows": 1,
+      "contract": {
+        "symbol": "INFY",
+        "securityId": "129683",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiry": "2026-11-23",
+        "strike": 1154.0,
+        "optionType": "CE",
+        "lot": 400,
+        "rawMasterTickSize": "5.0000"
+      },
+      "historicalIdentityStatus": "NOT_CERTIFIED_CURRENT_HELD_MASTER_POSTDATES_SIGNAL",
+      "requestPreparedNotSent": {
+        "method": "POST",
+        "url": "https://api.dhan.co/v2/charts/intraday",
+        "body": {
+          "securityId": "129683",
+          "exchangeSegment": "NSE_FNO",
+          "instrument": "OPTSTK",
+          "interval": 1,
+          "oi": true,
+          "fromDate": "2026-11-05 09:15:00",
+          "toDate": "2026-11-05 15:30:00"
+        }
+      },
+      "dateBoundaryPolicy": "Unverified endpoint end-bound inclusivity and bar-label semantics. Preserve all returned rows; classify timestamps explicitly rather than silently trimming.",
+      "retrievalStatus": "NOT_ATTEMPTED"
+    },
+    {
+      "signalId": "RELIANCE:2026-11-06:1793941020000:UP",
+      "day": "2026-11-06",
+      "logicalKey": "RELIANCE|2026-11-23|1310|ce",
+      "decisionAt": "2026-11-06T05:00:05.000Z",
+      "priorDiagnosticEntryAt": "2026-11-06T05:01:00.000Z",
+      "matchingMasterRows": 1,
+      "contract": {
+        "symbol": "RELIANCE",
+        "securityId": "144173",
+        "exchangeSegment": "NSE_FNO",
+        "instrument": "OPTSTK",
+        "expiry": "2026-11-23",
+        "strike": 1310.0,
+        "optionType": "CE",
+        "lot": 500,
+        "rawMasterTickSize": "5.0000"
+      },
+      "historicalIdentityStatus": "NOT_CERTIFIED_CURRENT_HELD_MASTER_POSTDATES_SIGNAL",
+      "requestPreparedNotSent": {
+        "method": "POST",
+        "url": "https://api.dhan.co/v2/charts/intraday",
+        "body": {
+          "securityId": "144173",
+          "exchangeSegment": "NSE_FNO",
+          "instrument": "OPTSTK",
+          "interval": 1,
+          "oi": true,
+          "fromDate": "2026-11-06 09:15:00",
+          "toDate": "2026-11-06 15:30:00"
+        }
+      },
+      "dateBoundaryPolicy": "Unverified endpoint end-bound inclusivity and bar-label semantics. Preserve all returned rows; classify timestamps explicitly rather than silently trimming.",
+      "retrievalStatus": "NOT_ATTEMPTED"
+    }
+  ],
+  "boundedExecutionProposal": "When within authorized scope, one smoke request first; only if valid, the remaining four preselected cases. No retries on authentication, budget or refusal errors; preserve original responses and counts. No bulk fetch yet.",
+  "existingPathRequirement": "Use the already-reviewed stored-auth-only, no-mint, budgeted/paced data pathway; active endpoint would need an explicitly reviewed allowlist change in an isolated research process only, not the bot.",
+  "identityNextStep": "Match contract to dated official NSE MII contract master or original NSE UDiFF bhavcopy evidence; verify historical listing, expiry/strike/side, corporate-action adjustments and dated lot/tick. Do not back-project current master as an as-of decision input.",
+  "analysisLimit": "OHLCV/OI candles have no historical bid/ask/depth. Can support separately labelled fixed-contract modeled-fill research, not certified executable fills or automatic strategy validation.",
+  "publicSources": [
+    "https://dhanhq.co/docs/v2/historical-data/",
+    "https://dhanhq.co/docs/v2/instruments/",
+    "https://dhanhq.co/docs/v2/annexure/",
+    "https://dhanhq.co/docs/v2/expired-options-data/",
+    "https://dhan.co/support/platforms/dhanhq-api/how-does-the-dhanhq-data-api-subscription-work/",
+    "https://nsearchives.nseindia.com/content/circulars/MSD60315.pdf",
+    "https://www.nseindia.com/all-reports-derivatives"
+  ],
+  "sourceHashesUnchanged": true
+}

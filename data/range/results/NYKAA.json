@@ -1,0 +1,113 @@
+{
+ "sym": "NYKAA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/NYKAA/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:55.232Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3006,
+   "netProfit": 101,
+   "opmPct": 9,
+   "eps": 0.35
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2782,
+   "netProfit": 80,
+   "opmPct": 8,
+   "eps": 0.28
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2648,
+   "netProfit": 79,
+   "opmPct": 8,
+   "eps": 0.27
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2873,
+   "netProfit": 68,
+   "opmPct": 8,
+   "eps": 0.22
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2346,
+   "netProfit": 33,
+   "opmPct": 7,
+   "eps": 0.12
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2155,
+   "netProfit": 24,
+   "opmPct": 7,
+   "eps": 0.08
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2062,
+   "netProfit": 19,
+   "opmPct": 6,
+   "eps": 0.07
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2267,
+   "netProfit": 26,
+   "opmPct": 6,
+   "eps": 0.09
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1875,
+   "netProfit": 13,
+   "opmPct": 6,
+   "eps": 0.04
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1746,
+   "netProfit": 14,
+   "opmPct": 6,
+   "eps": 0.03
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1668,
+   "netProfit": 9,
+   "opmPct": 6,
+   "eps": 0.02
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1789,
+   "netProfit": 17,
+   "opmPct": 6,
+   "eps": 0.06
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1507,
+   "netProfit": 8,
+   "opmPct": 5,
+   "eps": 0.02
+  }
+ ]
+}

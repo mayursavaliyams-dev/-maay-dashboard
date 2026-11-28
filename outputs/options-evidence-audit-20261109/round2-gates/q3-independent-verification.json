@@ -1,0 +1,172 @@
+{
+  "status": "PASS",
+  "assertions": 27800,
+  "providerRequestsByThisVerifier": 0,
+  "rawBars": 6158,
+  "retainedBars": 3080,
+  "excludedOtherDateBars": 3078,
+  "post1529Rows": 80,
+  "samples": [
+    {
+      "symbol": "ADANIENT",
+      "type": "CE",
+      "day": "2026-10-06",
+      "rawBars": 770,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 385,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        2850,
+        2900
+      ],
+      "strikeSwitches": 8,
+      "cacheSha256": "bf37a6e6e457608a5afb22e7354d6367748c61961ebf84f78e0aa38f2b983f03",
+      "responseSha256": "f3b5eea76bc0bca0b35342f7f9b62a7cf2626b510715253d9c07f28ac8f32926"
+    },
+    {
+      "symbol": "ADANIENT",
+      "type": "PE",
+      "day": "2026-10-06",
+      "rawBars": 770,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 385,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        2850,
+        2900
+      ],
+      "strikeSwitches": 8,
+      "cacheSha256": "d68599c640c7cb1d8c1c2252ed64cf238d728c5c552b3c279f5ae5b0ec87321d",
+      "responseSha256": "2b9d249b0f194399e4f6de934cb124b2def9fef353b4aae6d6523dee18a8a736"
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "type": "CE",
+      "day": "2026-10-06",
+      "rawBars": 768,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 383,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        10000,
+        10100
+      ],
+      "strikeSwitches": 2,
+      "cacheSha256": "d07aeaa71b9eeb6ab2212ad158f49b35f0e05cb5a5957f5b6200bb4c7764d5b8",
+      "responseSha256": "96f6b439abe31d99628f20460b605c06e82d42922ac8032fe2500d238c69c6f4"
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "type": "PE",
+      "day": "2026-10-06",
+      "rawBars": 770,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 385,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        10000,
+        10100
+      ],
+      "strikeSwitches": 2,
+      "cacheSha256": "91c3a404802ece2017b0769c25b82deb97690dd5adff9e9aa8eae1a4f45cd5ca",
+      "responseSha256": "6808946f8f26c0fc5734e0e0efd2d1d07a32cb1d6fdca3d8f87cc765a7fd25a6"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "type": "CE",
+      "day": "2026-10-06",
+      "rawBars": 770,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 385,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        700,
+        710
+      ],
+      "strikeSwitches": 1,
+      "cacheSha256": "5b42784b84fa2d56183ee36d051eaf283d7527b93e0a030bef310f5f4a2b2ba9",
+      "responseSha256": "15d1c075d74e242c30358839f663cf77d02f1c54505ad2e578d93fade4c5bb7f"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "type": "PE",
+      "day": "2026-10-06",
+      "rawBars": 770,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 385,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        700,
+        710
+      ],
+      "strikeSwitches": 1,
+      "cacheSha256": "fee56c3f166ee9e64bd2d998404a9472d72976a771a317d4647d0d281d0d1db9",
+      "responseSha256": "1d0fc6d9c64e18f73463f59ceff497380bbc6daa1f4d2e021909d44d77b01a1d"
+    },
+    {
+      "symbol": "INFY",
+      "type": "CE",
+      "day": "2026-10-06",
+      "rawBars": 770,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 385,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        1000,
+        1020
+      ],
+      "strikeSwitches": 22,
+      "cacheSha256": "4a34f69d549beb74870cbf4cabff7fe97fcf36724f355165f7a0df81c61db50f",
+      "responseSha256": "6d49a09a22a0e50e2cb319278b92384ff462946527162adf52f757ad712929bc"
+    },
+    {
+      "symbol": "INFY",
+      "type": "PE",
+      "day": "2026-10-06",
+      "rawBars": 770,
+      "retainedBars": 385,
+      "excludedOtherDateBars": 385,
+      "excludedDates": [
+        "2026-10-07"
+      ],
+      "exactTimestampAndNineFields": true,
+      "post1529Rows": 10,
+      "uniqueStrikes": [
+        1000,
+        1020
+      ],
+      "strikeSwitches": 22,
+      "cacheSha256": "06aa094e75020dbd86d871f1d0d0f22295d51ef86c6d5eb1e55a430dd4853038",
+      "responseSha256": "4cf7724f5d05190398697b4d41e0767bfe592f9e37a244e13f01be8264fe6ac8"
+    }
+  ],
+  "limits": "Only reproducibility of eight rolling ATM samples. Same strike at each matched timestamp is not constant strike over time or verified exact expiry. No execution or G2 certification."
+}

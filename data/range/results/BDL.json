@@ -1,0 +1,113 @@
+{
+ "sym": "BDL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BDL/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:28.869Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 1664,
+   "netProfit": 183,
+   "opmPct": 6,
+   "eps": 5.01
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 572,
+   "netProfit": 119,
+   "opmPct": 15,
+   "eps": 3.24
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 480,
+   "netProfit": 113,
+   "opmPct": 12,
+   "eps": 3.09
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 567,
+   "netProfit": 73,
+   "opmPct": 4.6,
+   "eps": 1.99
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 1147,
+   "netProfit": 216,
+   "opmPct": 16,
+   "eps": 5.89
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 248,
+   "netProfit": 18,
+   "opmPct": -18,
+   "eps": 0.5
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 1777,
+   "netProfit": 273,
+   "opmPct": 17,
+   "eps": 7.44
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 832,
+   "netProfit": 147,
+   "opmPct": 15,
+   "eps": 4.01
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 545,
+   "netProfit": 123,
+   "opmPct": 18,
+   "eps": 3.34
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 191,
+   "netProfit": 7,
+   "opmPct": -27,
+   "eps": 0.2
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 854,
+   "netProfit": 289,
+   "opmPct": 37,
+   "eps": 7.88
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 602,
+   "netProfit": 135,
+   "opmPct": 20,
+   "eps": 3.68
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 616,
+   "netProfit": 147,
+   "opmPct": 22,
+   "eps": 4.01
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+  "capturedAt": "2026-11-09T11:01:01.912695+00:00",
+  "providerRequests": 0,
+  "thirdPartyCodeCopiedOrExecuted": false,
+  "Q16": {
+    "status": "NOT_RUN_ARTIFACTS_NOT_FOUND_IN_CHECKED_SCOPE",
+    "names": [
+      "selector.py",
+      "replay.py",
+      "costs.py",
+      "metrics.py",
+      "test_pipeline.py"
+    ],
+    "scope": "Repo root and Downloads direct files; recursively research/tools/scripts/output/outputs/backtest-real/backtest-s3/backtest-tv/artifacts/test/tests. 61directories/1647files, depth8 with no truncation/errors; dependency/environment/cache/secret directories and reparsepoints excluded. Connected Drive exact-name metadata query returned no results. Doc Round5 contains descriptions, not full script artifacts.",
+    "passFailCounts": null
+  },
+  "Q17_Q19": {
+    "pre1400Signals": 7894,
+    "positiveSnapshotClose": 7894,
+    "decisionMinusCandleCloseMs": 5000,
+    "allDelaysVerified": true,
+    "valueField": "snapshot.close",
+    "valueSemantics": "Finalized3m candle close, not contemporaneous LTP. The last component1m close contributes this value under the aggregation logic.",
+    "sourceChain": "Retained Dhan REST warm-cache rows [t,o,h,l,c,v] -> 3m aggregation -> stock-paper-movement supertrendEma close -> frozen replay snapshot.",
+    "recordedSignalReceiptTime": null,
+    "recordedLtpObservationTime": null,
+    "cacheSavedAtMeaning": "File persistence time, not individual row receipt.",
+    "selectorOutcomeCounts": null,
+    "selectionStatus": "NOT_RUN_UNFROZEN_CODE_AND_INPUTS",
+    "equityTickCandidateInventory": [
+      {
+        "day": "2026-11-02",
+        "fileCount": 11,
+        "compressedBytes": 31333362,
+        "files": [
+          "data\\ticks\\2026-11-02\\NSE_EQ-07.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-08.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-09.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-10.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-11.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-12.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-13.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-14-p2.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-14.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-15.jsonl.gz",
+          "data\\ticks\\2026-11-02\\NSE_EQ-16.jsonl.gz"
+        ]
+      },
+      {
+        "day": "2026-11-03",
+        "fileCount": 8,
+        "compressedBytes": 30043621,
+        "files": [
+          "data\\ticks\\2026-11-03\\NSE_EQ-09.jsonl.gz",
+          "data\\ticks\\2026-11-03\\NSE_EQ-10.jsonl.gz",
+          "data\\ticks\\2026-11-03\\NSE_EQ-11.jsonl.gz",
+          "data\\ticks\\2026-11-03\\NSE_EQ-12.jsonl.gz",
+          "data\\ticks\\2026-11-03\\NSE_EQ-13.jsonl.gz",
+          "data\\ticks\\2026-11-03\\NSE_EQ-14.jsonl.gz",
+          "data\\ticks\\2026-11-03\\NSE_EQ-15.jsonl.gz",
+          "data\\ticks\\2026-11-03\\NSE_EQ-16.jsonl.gz"
+        ]
+      },
+      {
+        "day": "2026-11-04",
+        "fileCount": 10,
+        "compressedBytes": 34531433,
+        "files": [
+          "data\\ticks\\2026-11-04\\NSE_EQ-08.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-09.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-10.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-11.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-12.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-13.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-14.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-15-p2.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-15.jsonl.gz",
+          "data\\ticks\\2026-11-04\\NSE_EQ-19.jsonl.gz"
+        ]
+      },
+      {
+        "day": "2026-11-05",
+        "fileCount": 9,
+        "compressedBytes": 36092774,
+        "files": [
+          "data\\ticks\\2026-11-05\\NSE_EQ-07.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-08.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-09.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-10.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-11.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-12.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-13.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-14.jsonl.gz",
+          "data\\ticks\\2026-11-05\\NSE_EQ-15.jsonl.gz"
+        ]
+      },
+      {
+        "day": "2026-11-06",
+        "fileCount": 7,
+        "compressedBytes": 33600182,
+        "files": [
+          "data\\ticks\\2026-11-06\\NSE_EQ-09.jsonl.gz",
+          "data\\ticks\\2026-11-06\\NSE_EQ-10.jsonl.gz",
+          "data\\ticks\\2026-11-06\\NSE_EQ-11.jsonl.gz",
+          "data\\ticks\\2026-11-06\\NSE_EQ-12.jsonl.gz",
+          "data\\ticks\\2026-11-06\\NSE_EQ-13.jsonl.gz",
+          "data\\ticks\\2026-11-06\\NSE_EQ-14.jsonl.gz",
+          "data\\ticks\\2026-11-06\\NSE_EQ-15.jsonl.gz"
+        ]
+      }
+    ],
+    "sampleScope": "One first-row prefix from the09-hour NSE_EQ file per day was parsed; each had id,ltp,t,r,ltq,vol. No full gzip integrity scan, historical mapping verification or join to the7894decisions was performed.",
+    "currentWriterSemantics": "tick-archive.js writes r from numeric q.at or localclock fallback; t from lttMs(q.ltt,r); ltp from q.last_price. r and normalized trade t are distinct. This does not certify the producer version or time provenance of every historical row.",
+    "currentFileSchema": "Warm-cache rows have six price/volume/time values, with no per-row receipt metadata.",
+    "conclusion": "A candle-close proxy is present; candidate equity tick evidence exists, but complete point-in-time LTP identity/freshness coverage is not established."
+  },
+  "Q18": {
+    "uniqueSelectedExactContracts": null,
+    "newRequestsRequired": null,
+    "noSelectedSetExists": true,
+    "globalDailyLimit": 90000,
+    "toolsDailyShare": 20000,
+    "researchWindowIST": "16:00-08:00",
+    "gatewayWeekdayRefusalIST": "08:55-15:35",
+    "actualBoundedRunMinimumGapMs": 2505,
+    "actualBoundedRunReserved": 12,
+    "counterSnapshotAt": "2026-11-09T10:35:29.680Z",
+    "counterSnapshot": {
+      "day": "2026-11-09",
+      "total": 48212,
+      "source": "phase4",
+      "tools": {
+        "used": 367,
+        "share": 20000,
+        "remaining": 19633,
+        "pct": 1.8,
+        "over": false,
+        "window": null,
+        "enforced": true
+      },
+      "remainingForTools": 41788,
+      "processReserved": 12
+    },
+    "counterSnapshotIsNotReservation": true,
+    "planMethod": "Freeze code/policy and selected IDs/dates, verify cache coverage, deduplicate uncovered exact-ID/date-range requests within supported90day intraday windows, then recheck guards and shared budget.",
+    "postExpiryAvailability": "Not tested. Active-instrument support does not prove a hard exact Nov23 cutoff."
+  },
+  "sources": [
+    {
+      "path": "stock-paper-movement.js",
+      "currentSha256": "a93c9caa9a48f4c8566f68dd00ed75904fdd34c536d07ff060bb656c54e6f26b",
+      "frozenReplayManifestSha256": "a93c9caa9a48f4c8566f68dd00ed75904fdd34c536d07ff060bb656c54e6f26b",
+      "matchesFrozenReplayManifest": true
+    },
+    {
+      "path": "ema-scanner/candles.js",
+      "currentSha256": "fa65bd2b055a3828fe320dfc10d39a7c903bccad1b73b3c3f6a982aa24bfdd1c",
+      "frozenReplayManifestSha256": "fa65bd2b055a3828fe320dfc10d39a7c903bccad1b73b3c3f6a982aa24bfdd1c",
+      "matchesFrozenReplayManifest": true
+    },
+    {
+      "path": "tools/stock-weekly-replay.js",
+      "currentSha256": "079398b0576090e61c7fe8088d858a8bd1d1cc65c2f065cb5fbd44eae37e6714",
+      "frozenReplayManifestSha256": "079398b0576090e61c7fe8088d858a8bd1d1cc65c2f065cb5fbd44eae37e6714",
+      "matchesFrozenReplayManifest": true
+    },
+    {
+      "path": "tools/stock-weekly-inputs.js",
+      "currentSha256": "ba1d13d129871f5fb6351fc1f4e9ce6b1c1e341e75b1f3d7145b66081f928590",
+      "frozenReplayManifestSha256": "ba1d13d129871f5fb6351fc1f4e9ce6b1c1e341e75b1f3d7145b66081f928590",
+      "matchesFrozenReplayManifest": true
+    },
+    {
+      "path": "tick-archive.js",
+      "currentSha256": "411a76c6ee3704d19e4cf1f138d5a3b0b7db6c0ee982b62bbe8053d3f628df63",
+      "frozenReplayManifestSha256": null,
+      "matchesFrozenReplayManifest": null
+    }
+  ],
+  "replaySha256": "cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5",
+  "scopeLimits": [
+    "No selector/replay/tests were copied, imported or executed.",
+    "No new provider requests or account/bot changes.",
+    "No fabricated selected/rejection/request counts.",
+    "No full equity tick join was undertaken in this bounded round."
+  ]
+}

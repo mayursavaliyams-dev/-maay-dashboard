@@ -35,6 +35,14 @@ The 10→20 stock-paper 1-minute backfill is **live and gated**: worker running 
 ## Scale expectation (measured 2026-10-29, unchanged)
 428,370 tasks ≈ 1.9 M option day-requests ≈ ~96 nonstop days at the 20k/day tools share; stock 1-min stays 14-day chunks. No budget was raised this session.
 
+## Window-open confirmation (16:31 IST / 10:31 UTC, measured)
+Window opened on time. Monitor (2-min poller) first saw cursor 83 at 10:31:18 UTC; by 10:32 UTC
+cursor 85, bars 297,927, failed 0, attempts 1,168, status `DOWNLOADING`, pid 7924 alive.
+Measured pace so far: 4 tasks / 54 day-requests in ≈32 min (latency-bound: ~2.5 s gap + slow
+Dhan day-rollingoption responses ≈ 35 s/request) — far below the 20k/day tools share, so
+completion at single-worker sequential pace will be much longer than the 96-day budget-share
+estimate; no speed-up was requested. Shared Dhan counter went 758 → ≈812 today (backfill ≈54 calls).
+
 ## Artifacts (absolute paths)
 - `C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-data/stock-paper-1m-20261020/status.json` (checkpoint)
 - `C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-data/stock-paper-1m-20261020/worker-console.log` / `.err.log` (worker output)

@@ -1,0 +1,113 @@
+{
+ "sym": "BANKBARODA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BANKBARODA/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:19.282Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 37021,
+   "netProfit": 6792,
+   "opmPct": 1,
+   "eps": 13.03
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 35115,
+   "netProfit": 1839,
+   "opmPct": 5,
+   "eps": 3.45
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 34514,
+   "netProfit": 5872,
+   "opmPct": 2,
+   "eps": 11.22
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 33600,
+   "netProfit": 5501,
+   "opmPct": 2,
+   "eps": 10.53
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 33318,
+   "netProfit": 5181,
+   "opmPct": 5,
+   "eps": 9.93
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 32866,
+   "netProfit": 3517,
+   "opmPct": -1,
+   "eps": 6.71
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 32820,
+   "netProfit": 5447,
+   "opmPct": 0,
+   "eps": 10.48
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 32570,
+   "netProfit": 5250,
+   "opmPct": 5,
+   "eps": 10.08
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 31902,
+   "netProfit": 5405,
+   "opmPct": 0,
+   "eps": 10.36
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 31143,
+   "netProfit": 4764,
+   "opmPct": 5,
+   "eps": 9.14
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 31072,
+   "netProfit": 5160,
+   "opmPct": 2,
+   "eps": 9.92
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 30042,
+   "netProfit": 4815,
+   "opmPct": 5,
+   "eps": 9.26
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 29263,
+   "netProfit": 4426,
+   "opmPct": -2,
+   "eps": 8.5
+  }
+ ]
+}

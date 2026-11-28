@@ -1,0 +1,113 @@
+{
+ "sym": "SUPREMEIND",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SUPREMEIND/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:05.985Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3361,
+   "netProfit": 262,
+   "opmPct": 13,
+   "eps": 20.66
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2718,
+   "netProfit": 281,
+   "opmPct": 15,
+   "eps": 22.1
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3528,
+   "netProfit": 434,
+   "opmPct": 18,
+   "eps": 34.13
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2687,
+   "netProfit": 153,
+   "opmPct": 12,
+   "eps": 12.07
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2394,
+   "netProfit": 165,
+   "opmPct": 12,
+   "eps": 12.97
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2609,
+   "netProfit": 202,
+   "opmPct": 12,
+   "eps": 15.93
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3027,
+   "netProfit": 294,
+   "opmPct": 14,
+   "eps": 23.14
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2510,
+   "netProfit": 187,
+   "opmPct": 12,
+   "eps": 14.72
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2273,
+   "netProfit": 207,
+   "opmPct": 14,
+   "eps": 16.26
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2636,
+   "netProfit": 273,
+   "opmPct": 15,
+   "eps": 21.52
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3008,
+   "netProfit": 355,
+   "opmPct": 16,
+   "eps": 27.93
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2449,
+   "netProfit": 256,
+   "opmPct": 15,
+   "eps": 20.17
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2309,
+   "netProfit": 243,
+   "opmPct": 15,
+   "eps": 19.14
+  }
+ ]
+}

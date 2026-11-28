@@ -16,7 +16,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const path = require('path');
-const ROOT = path.resolve(__dirname, '..'); // was old-PC hardcoded path
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
 const DIR = path.join(ROOT, 'data', 'warehouse', 'L0_raw', 'chain');
 const OUTF = path.join(ROOT, 'bt-data', 'phase4', 'index-spreads.json');
 const IST = 330 * 60000;

@@ -1,0 +1,82 @@
+{
+  "day": "2026-11-17",
+  "entries": [
+    {
+      "id": "signal-paper#1794887196936#1b98b5",
+      "underlying": "NIFTY",
+      "at": 1794887196936,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794887211783#d6b906",
+      "underlying": "SENSEX",
+      "at": 1794887211783,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794887220877#e677a1",
+      "underlying": "NIFTY",
+      "at": 1794887220877,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794909469422#1ece59",
+      "underlying": "NIFTY",
+      "at": 1794909469422,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "id": "signal-paper#1794887196936#1b98b5",
+      "underlying": "NIFTY",
+      "pnl": null,
+      "at": 1794887220877,
+      "reason": "GONE_FROM_ENGINE — the engine no longer holds this position (restart of a memory-only engine, day reset or unwind); P&L unknown",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794887211783#d6b906",
+      "underlying": "SENSEX",
+      "pnl": null,
+      "at": 1794887220877,
+      "reason": "GONE_FROM_ENGINE — the engine no longer holds this position (restart of a memory-only engine, day reset or unwind); P&L unknown",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794887220877#e677a1",
+      "underlying": "NIFTY",
+      "pnl": 3620.5,
+      "at": 1794909386548,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794909469422#1ece59",
+      "underlying": "NIFTY",
+      "pnl": 9.75,
+      "at": 1794909564457,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

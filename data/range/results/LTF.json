@@ -1,0 +1,113 @@
+{
+ "sym": "LTF",
+ "standalone": false,
+ "url": "https://www.screener.in/company/LTF/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:58.311Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 5484,
+   "netProfit": 973,
+   "opmPct": 25,
+   "eps": 3.89
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5213,
+   "netProfit": 916,
+   "opmPct": 24,
+   "eps": 3.6
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4771,
+   "netProfit": 809,
+   "opmPct": 24,
+   "eps": 3.22
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4578,
+   "netProfit": 738,
+   "opmPct": 23,
+   "eps": 2.95
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4336,
+   "netProfit": 735,
+   "opmPct": 24,
+   "eps": 2.94
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4260,
+   "netProfit": 701,
+   "opmPct": 23,
+   "eps": 2.81
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4023,
+   "netProfit": 636,
+   "opmPct": 21,
+   "eps": 2.55
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4098,
+   "netProfit": 626,
+   "opmPct": 21,
+   "eps": 2.51
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4019,
+   "netProfit": 697,
+   "opmPct": 24,
+   "eps": 2.79
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3784,
+   "netProfit": 685,
+   "opmPct": 25,
+   "eps": 2.75
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3670,
+   "netProfit": 553,
+   "opmPct": 20,
+   "eps": 2.23
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3534,
+   "netProfit": 639,
+   "opmPct": 23,
+   "eps": 2.57
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3214,
+   "netProfit": 594,
+   "opmPct": 17,
+   "eps": 2.4
+  }
+ ]
+}

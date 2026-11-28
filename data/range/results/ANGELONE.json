@@ -1,0 +1,113 @@
+{
+ "sym": "ANGELONE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ANGELONE/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:10.634Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1427,
+   "netProfit": 335,
+   "opmPct": 45,
+   "eps": 3.66
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1430,
+   "netProfit": 231,
+   "opmPct": 34,
+   "eps": 2.53
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1459,
+   "netProfit": 320,
+   "opmPct": 41,
+   "eps": 3.52
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1335,
+   "netProfit": 269,
+   "opmPct": 40,
+   "eps": 2.96
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1202,
+   "netProfit": 212,
+   "opmPct": 35,
+   "eps": 2.33
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1141,
+   "netProfit": 114,
+   "opmPct": 24,
+   "eps": 1.26
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1056,
+   "netProfit": 175,
+   "opmPct": 32,
+   "eps": 1.93
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1262,
+   "netProfit": 281,
+   "opmPct": 39,
+   "eps": 3.12
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1515,
+   "netProfit": 423,
+   "opmPct": 44,
+   "eps": 4.7
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1405,
+   "netProfit": 293,
+   "opmPct": 33,
+   "eps": 3.25
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1357,
+   "netProfit": 340,
+   "opmPct": 39,
+   "eps": 4.05
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1059,
+   "netProfit": 260,
+   "opmPct": 38,
+   "eps": 3.1
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1048,
+   "netProfit": 304,
+   "opmPct": 42,
+   "eps": 3.63
+  }
+ ]
+}

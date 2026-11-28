@@ -30,11 +30,11 @@ const path = require('path');
 const zlib = require('zlib');
 const { spawn } = require('child_process');
 
-const ROOT = __dirname;
-const DATA = require(path.join(__dirname, 'bt-phase4-data.js'));
-const SIM = require(path.join(__dirname, 'bt-phase4-sim.js'));
-const H = require(path.join(__dirname, 'bt-phase4.js'));
-const HL = require(path.join(__dirname, 'highlow-zones.js'));
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const DATA = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-data.js');
+const SIM = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-sim.js');
+const H = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4.js');
+const HL = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/highlow-zones.js');
 const OUT = path.join(ROOT, 'bt-data', 'highlow');
 const OUTD = process.env.HIGHLOW_OUT || path.join(OUT, 'out');
 const IST = 330 * 60000;

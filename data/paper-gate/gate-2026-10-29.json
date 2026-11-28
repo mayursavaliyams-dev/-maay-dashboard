@@ -1,0 +1,117 @@
+{
+  "day": "2026-10-29",
+  "byEngine": {
+    "signal-paper": {
+      "attempts": 103,
+      "allowed": 2,
+      "refused": 101,
+      "refusedDistinct": 4,
+      "exits": 2,
+      "released": 0,
+      "lastReason": "2 losses in a row ≥ 2",
+      "lastRefusedAt": 1793259696854,
+      "lastAllowedAt": 1793245532132
+    },
+    "ai-agents": {
+      "attempts": 84,
+      "allowed": 1,
+      "refused": 83,
+      "refusedDistinct": 3,
+      "exits": 1,
+      "released": 0,
+      "lastReason": "2 losses in a row ≥ 2",
+      "lastRefusedAt": 1793259772188,
+      "lastAllowedAt": 1793250061480
+    }
+  },
+  "refusals": [
+    {
+      "k": "ai-agents|SENSEX|DIR|CE|SENSEX already has # open position(s)",
+      "at": 1793250135202,
+      "engine": "ai-agents",
+      "symbol": "SENSEX",
+      "key": "SENSEX|DIR|CE",
+      "reasons": [
+        "SENSEX already has 1 open position(s)"
+      ],
+      "repeats": 16,
+      "lastAt": 1793252481529
+    },
+    {
+      "k": "signal-paper|NIFTY|CREDIT_SPREAD_PUT|NIFTY already has # open position(s)",
+      "at": 1793250175158,
+      "engine": "signal-paper",
+      "symbol": "NIFTY",
+      "key": "NIFTY|CREDIT_SPREAD_PUT",
+      "reasons": [
+        "NIFTY already has 1 open position(s)"
+      ],
+      "repeats": 70,
+      "lastAt": 1793258162150
+    },
+    {
+      "k": "signal-paper|NIFTY|IRON_CONDOR|NIFTY already has # open position(s)",
+      "at": 1793252770916,
+      "engine": "signal-paper",
+      "symbol": "NIFTY",
+      "key": "NIFTY|IRON_CONDOR",
+      "reasons": [
+        "NIFTY already has 1 open position(s)"
+      ],
+      "repeats": 12,
+      "lastAt": 1793253834359
+    },
+    {
+      "k": "ai-agents|SENSEX|DIR|CE|# losses in a row ≥ # | SENSEX already has # open position(s)",
+      "at": 1793258171247,
+      "engine": "ai-agents",
+      "symbol": "SENSEX",
+      "key": "SENSEX|DIR|CE",
+      "reasons": [
+        "2 losses in a row ≥ 2",
+        "SENSEX already has 1 open position(s)"
+      ],
+      "repeats": 33,
+      "lastAt": 1793259705270
+    },
+    {
+      "k": "ai-agents|NIFTY|DIR|CE|# losses in a row ≥ #",
+      "at": 1793258210710,
+      "engine": "ai-agents",
+      "symbol": "NIFTY",
+      "key": "NIFTY|DIR|CE",
+      "reasons": [
+        "2 losses in a row ≥ 2"
+      ],
+      "repeats": 31,
+      "lastAt": 1793259772188
+    },
+    {
+      "k": "signal-paper|NIFTY|CREDIT_SPREAD_PUT|# losses in a row ≥ #",
+      "at": 1793258280418,
+      "engine": "signal-paper",
+      "symbol": "NIFTY",
+      "key": "NIFTY|CREDIT_SPREAD_PUT",
+      "reasons": [
+        "2 losses in a row ≥ 2"
+      ],
+      "repeats": 2,
+      "lastAt": 1793258450202
+    },
+    {
+      "k": "signal-paper|NIFTY|IRON_CONDOR|# losses in a row ≥ #",
+      "at": 1793258552117,
+      "engine": "signal-paper",
+      "symbol": "NIFTY",
+      "key": "NIFTY|IRON_CONDOR",
+      "reasons": [
+        "2 losses in a row ≥ 2"
+      ],
+      "repeats": 13,
+      "lastAt": 1793259696854
+    }
+  ],
+  "released": [],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

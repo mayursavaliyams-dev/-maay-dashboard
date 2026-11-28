@@ -31,6 +31,7 @@ ok(/app\.get\('\/api\/readiness'/.test(SERVER), 'server exposes /api/readiness')
 ok(/function _readinessSnapshot\(\)/.test(SERVER), 'readiness payload is centralised in one snapshot function');
 ok(/livePermission\('OPTIONS_ALLOW_LIVE'\)/.test(SERVER), 'options live permission is checked by its dedicated key');
 ok(/livePermission\('ALLOW_LIVE'\)/.test(SERVER), 'generic live permission is checked separately');
+ok(/livePermission\('AMIBROKER_ALLOW_LIVE'\)/.test(SERVER), 'AmiBroker live permission stays separately named');
 ok(/recommendationStatus:\s*blockers\.some[\s\S]{0,120}\?\s*'RESEARCH_ONLY'/.test(SERVER),
   'recommendation status defaults to research-only while blockers exist');
 ok(/realTradeStatus: blockers\.some/.test(SERVER), 'real-trade status is derived from blockers, not asserted as ready');

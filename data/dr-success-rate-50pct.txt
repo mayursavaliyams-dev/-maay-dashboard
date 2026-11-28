@@ -1,0 +1,9 @@
+stocks=19 OITH=50% MVTH=1% N=5
+APLAPOLLO      sig= 1  HIT=1 AMBIG=0 MISS=0  hit%=100
+   2026-10-28 CALL CE84.6% PE-50% fwd5d=1.59% HIT
+PIIND          sig= 1  HIT=0 AMBIG=0 MISS=1  hit%=0
+   2026-11-05 CALL CE167.5% PE-54.3% fwd5d=-3.12% MISS
+
+TOTAL sig CALL=2 PUT=1 HIT=1 AMBIG=0 MISS=1 noFwdData=1 | CALL hit%=50% (1/2) | PUT hit%=n/a | overall hit%(excl.ambiguous,noFwd)=50%
+CAVEAT: underlying stock fwd 5-day move; option P&L NOT measured; small sample; thresholds 50%/1%.
+(Use `node --trace-warnings ...` to show where the warning was created)

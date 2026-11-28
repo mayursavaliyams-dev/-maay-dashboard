@@ -17,12 +17,12 @@
  */
 const fs = require('fs');
 const path = require('path');
-const DATA = require('../bt-phase4-data.js');
+const DATA = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-data.js');
 const THRESH = 0.10;
 const median = (a) => { const b = a.slice().sort((x, y) => x - y); const m = b.length >> 1; return b.length ? (b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2) : null; };
 
 function check({ from = '2026-03-10', to = '2026-10-09' } = {}) {
-  const syms = require('../bt-phase4-run.js').universe();
+  const syms = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-run.js').universe();
   const out = { rule: `median |spot / ATM strike − 1| > ${THRESH * 100} % over the day's 5-min ATM stamps`, from, to, checked: 0, mismatched: [], perSym: {}, scaled: [] };
   for (const sym of syms) {
     const spot = DATA.loadSpot1m(sym), opt = DATA.loadOptions(sym);

@@ -1,0 +1,113 @@
+{
+ "sym": "HINDZINC",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HINDZINC/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:35.002Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 15093,
+   "netProfit": 6412,
+   "opmPct": 61,
+   "eps": 15.18
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 13747,
+   "netProfit": 5469,
+   "opmPct": 59,
+   "eps": 12.94
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 13544,
+   "netProfit": 5033,
+   "opmPct": 57,
+   "eps": 11.91
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 10980,
+   "netProfit": 3916,
+   "opmPct": 55,
+   "eps": 9.27
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 8549,
+   "netProfit": 2649,
+   "opmPct": 52,
+   "eps": 6.27
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 7771,
+   "netProfit": 2234,
+   "opmPct": 50,
+   "eps": 5.29
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 9087,
+   "netProfit": 3003,
+   "opmPct": 53,
+   "eps": 7.11
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 8614,
+   "netProfit": 2678,
+   "opmPct": 52,
+   "eps": 6.34
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 8252,
+   "netProfit": 2327,
+   "opmPct": 50,
+   "eps": 5.51
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 8130,
+   "netProfit": 2345,
+   "opmPct": 49,
+   "eps": 5.55
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 7549,
+   "netProfit": 2038,
+   "opmPct": 48,
+   "eps": 4.82
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 7310,
+   "netProfit": 2028,
+   "opmPct": 48,
+   "eps": 4.8
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 6791,
+   "netProfit": 1729,
+   "opmPct": 46,
+   "eps": 4.09
+  }
+ ]
+}

@@ -190,7 +190,7 @@ async function loadEarly() {
   const d = await jget('/api/early-signals');
   if (!d || !d.ok) return rows('tbEarly', '', 6);
   const html = (d.signals || []).slice(0, 12).map(s => `<tr>
-    <td class="sym ${symCls(s.inst)}">${window.agLinks ? agLinks.inst(s.inst, 'dashboard.html') : s.inst}</td>
+    <td class="sym ${symCls(s.inst)}">${window.agLinks ? agLinks.inst(s.inst, 'signal-heatmap.html') : s.inst}</td>
     <td><span class="strike">${s.strike}</span> <span class="opt">${s.type}</span></td>
     <td>${s.type} ${s.kind === 'HIGH' ? '↑ new high' : '↓ new low'}</td>
     <td><span class="pill tag-${(s.status || 'early').toLowerCase()}">${s.status}</span></td>
@@ -225,7 +225,7 @@ async function loadConfirmed() {
     const trade = `${s.strike} ${s.direction === 'BULLISH' ? 'CE' : 'PE'}`;
     const eng = Object.entries(s.engines || {}).filter(([k, v]) => v === s.direction).map(([k]) => k).join(' · ');
     return `<tr>
-      <td class="sym ${symCls(s.inst)}">${window.agLinks ? agLinks.inst(s.inst, 'dashboard.html') : s.inst}</td>
+      <td class="sym ${symCls(s.inst)}">${window.agLinks ? agLinks.inst(s.inst, 'signal-heatmap.html') : s.inst}</td>
       <td>${biasPill(s.direction)}</td>
       <td class="${s.direction === 'BULLISH' ? 'buy' : 'sell'}" style="font-size:0.82rem;font-weight:800">${trade}</td>
       <td><span class="pill tag-confirmed">${s.agreeN}/4</span></td>

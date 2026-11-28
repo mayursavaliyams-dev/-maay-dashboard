@@ -1,0 +1,113 @@
+{
+ "sym": "SBILIFE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SBILIFE/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:07.387Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 24620,
+   "netProfit": 549,
+   "opmPct": 2.3,
+   "eps": 5.47
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 46337,
+   "netProfit": 725,
+   "opmPct": 1.6,
+   "eps": 7.23
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 4071,
+   "netProfit": 805,
+   "opmPct": -26,
+   "eps": 8.02
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 46133,
+   "netProfit": 577,
+   "opmPct": 1.3,
+   "eps": 5.75
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 23115,
+   "netProfit": 495,
+   "opmPct": 2.2,
+   "eps": 4.93
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 38996,
+   "netProfit": 594,
+   "opmPct": 1.7,
+   "eps": 5.93
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 23071,
+   "netProfit": 814,
+   "opmPct": -1.9,
+   "eps": 8.12
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 18862,
+   "netProfit": 551,
+   "opmPct": 3.2,
+   "eps": 5.5
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 40302,
+   "netProfit": 529,
+   "opmPct": 1.5,
+   "eps": 5.28
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 34654,
+   "netProfit": 520,
+   "opmPct": 1.7,
+   "eps": 5.19
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 36255,
+   "netProfit": 811,
+   "opmPct": -2.2,
+   "eps": 8.1
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 39033,
+   "netProfit": 322,
+   "opmPct": 0.9,
+   "eps": 3.21
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 28805,
+   "netProfit": 380,
+   "opmPct": 1.4,
+   "eps": 3.8
+  }
+ ]
+}

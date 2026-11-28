@@ -1,0 +1,113 @@
+{
+ "sym": "NMDC",
+ "standalone": false,
+ "url": "https://www.screener.in/company/NMDC/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:14.919Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 6638,
+   "netProfit": 1668,
+   "opmPct": 29,
+   "eps": 1.9
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 6795,
+   "netProfit": 1976,
+   "opmPct": 36,
+   "eps": 2.25
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 11343,
+   "netProfit": 2027,
+   "opmPct": 23,
+   "eps": 2.31
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 7611,
+   "netProfit": 1757,
+   "opmPct": 28,
+   "eps": 2
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 6378,
+   "netProfit": 1698,
+   "opmPct": 31,
+   "eps": 1.93
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 6739,
+   "netProfit": 1968,
+   "opmPct": 37,
+   "eps": 2.24
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 7005,
+   "netProfit": 1477,
+   "opmPct": 29,
+   "eps": 1.68
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 6568,
+   "netProfit": 1880,
+   "opmPct": 36,
+   "eps": 2.14
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4919,
+   "netProfit": 1205,
+   "opmPct": 28,
+   "eps": 1.38
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 5414,
+   "netProfit": 1969,
+   "opmPct": 43,
+   "eps": 2.24
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 6489,
+   "netProfit": 1410,
+   "opmPct": 32,
+   "eps": 1.61
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 5410,
+   "netProfit": 1482,
+   "opmPct": 37,
+   "eps": 1.69
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4014,
+   "netProfit": 1026,
+   "opmPct": 30,
+   "eps": 1.17
+  }
+ ]
+}

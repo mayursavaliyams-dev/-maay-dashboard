@@ -1,0 +1,1390 @@
+{
+  "version": "held-depth-identity-audit-v1",
+  "status": "PARTIAL_LOCAL_DEPTH_CANDIDATES_NOT_CERTIFIED_TRADES",
+  "signals": 12662,
+  "mappingCounts": {
+    "NO_ASOF_DATED_ID": 11808,
+    "NO_ORIGINAL_LOGICAL_TUPLE": 590,
+    "LOCAL_ID_CANDIDATE": 264
+  },
+  "planStats": [
+    {
+      "day": "2026-11-02",
+      "planLines": 922,
+      "truncatedPlanRows": 502,
+      "distinctNseFnoIds": 1563,
+      "conflictedIds": 0,
+      "sameDayUpstoxSnapshot": true
+    },
+    {
+      "day": "2026-11-03",
+      "planLines": 794,
+      "truncatedPlanRows": 408,
+      "distinctNseFnoIds": 892,
+      "conflictedIds": 0,
+      "sameDayUpstoxSnapshot": false
+    },
+    {
+      "day": "2026-11-04",
+      "planLines": 854,
+      "truncatedPlanRows": 456,
+      "distinctNseFnoIds": 1183,
+      "conflictedIds": 6,
+      "sameDayUpstoxSnapshot": true
+    },
+    {
+      "day": "2026-11-05",
+      "planLines": 1018,
+      "truncatedPlanRows": 564,
+      "distinctNseFnoIds": 1149,
+      "conflictedIds": 0,
+      "sameDayUpstoxSnapshot": true
+    },
+    {
+      "day": "2026-11-06",
+      "planLines": 939,
+      "truncatedPlanRows": 275,
+      "distinctNseFnoIds": 1220,
+      "conflictedIds": 0,
+      "sameDayUpstoxSnapshot": false
+    }
+  ],
+  "conflictQuarantine": [
+    {
+      "day": "2026-11-04",
+      "id": 97542,
+      "key": "COALINDIA|2026-11-23|385|ce",
+      "firstAt": 1793763906829,
+      "line": 1,
+      "rowIndex": 166,
+      "dry": true,
+      "kind": "add",
+      "sameDayPlanConflict": false,
+      "sameDayComparison": "CONFLICT",
+      "quarantined": true,
+      "source": "data/subscriptions/2026-11-04-plan.jsonl"
+    },
+    {
+      "day": "2026-11-04",
+      "id": 97543,
+      "key": "COALINDIA|2026-11-23|385|pe",
+      "firstAt": 1793763906829,
+      "line": 1,
+      "rowIndex": 167,
+      "dry": true,
+      "kind": "add",
+      "sameDayPlanConflict": false,
+      "sameDayComparison": "CONFLICT",
+      "quarantined": true,
+      "source": "data/subscriptions/2026-11-04-plan.jsonl"
+    },
+    {
+      "day": "2026-11-04",
+      "id": 84741,
+      "key": "COALINDIA|2026-11-23|390|ce",
+      "firstAt": 1793763906829,
+      "line": 1,
+      "rowIndex": 168,
+      "dry": true,
+      "kind": "add",
+      "sameDayPlanConflict": false,
+      "sameDayComparison": "CONFLICT",
+      "quarantined": true,
+      "source": "data/subscriptions/2026-11-04-plan.jsonl"
+    },
+    {
+      "day": "2026-11-04",
+      "id": 84742,
+      "key": "COALINDIA|2026-11-23|390|pe",
+      "firstAt": 1793763906829,
+      "line": 1,
+      "rowIndex": 169,
+      "dry": true,
+      "kind": "add",
+      "sameDayPlanConflict": false,
+      "sameDayComparison": "CONFLICT",
+      "quarantined": true,
+      "source": "data/subscriptions/2026-11-04-plan.jsonl"
+    },
+    {
+      "day": "2026-11-04",
+      "id": 84739,
+      "key": "COALINDIA|2026-11-23|380|ce",
+      "firstAt": 1793763911839,
+      "line": 2,
+      "rowIndex": 170,
+      "dry": true,
+      "kind": "add",
+      "sameDayPlanConflict": false,
+      "sameDayComparison": "CONFLICT",
+      "quarantined": true,
+      "source": "data/subscriptions/2026-11-04-plan.jsonl"
+    },
+    {
+      "day": "2026-11-04",
+      "id": 84740,
+      "key": "COALINDIA|2026-11-23|380|pe",
+      "firstAt": 1793763911839,
+      "line": 2,
+      "rowIndex": 171,
+      "dry": true,
+      "kind": "add",
+      "sameDayPlanConflict": false,
+      "sameDayComparison": "CONFLICT",
+      "quarantined": true,
+      "source": "data/subscriptions/2026-11-04-plan.jsonl"
+    }
+  ],
+  "depthFileStats": [
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-09.jsonl.gz",
+      "rows": 367947,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-10.jsonl.gz",
+      "rows": 492704,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-11-p2.jsonl.gz",
+      "rows": 46,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-11.jsonl.gz",
+      "rows": 587567,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-12.jsonl.gz",
+      "rows": 602063,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-13.jsonl.gz",
+      "rows": 555424,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-14-p2.jsonl.gz",
+      "rows": 44533,
+      "candidateWindowLines": 1,
+      "validBookRows": 1,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 1,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": 1793611675811,
+      "lastSelectedReceipt": 1793611675811
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-14-p3.jsonl.gz",
+      "rows": 147,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-14.jsonl.gz",
+      "rows": 480574,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "TRUNCATED_OR_INVALID",
+      "error": "EOFError: Compressed file ended before the end-of-stream marker was reached",
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-02",
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-15.jsonl.gz",
+      "rows": 419916,
+      "candidateWindowLines": 144,
+      "validBookRows": 144,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 45,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": 1793612035374,
+      "lastSelectedReceipt": 1793613659827
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-09.jsonl.gz",
+      "rows": 113264,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-10.jsonl.gz",
+      "rows": 661246,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-11.jsonl.gz",
+      "rows": 649127,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-12-p2.jsonl.gz",
+      "rows": 90,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-12.jsonl.gz",
+      "rows": 609719,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-13.jsonl.gz",
+      "rows": 605574,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-14-p2.jsonl.gz",
+      "rows": 219,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-14.jsonl.gz",
+      "rows": 608078,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-03",
+      "file": "data\\ticks\\2026-11-03\\depth-NSE_FNO-15.jsonl.gz",
+      "rows": 415078,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-04",
+      "file": "data\\ticks\\2026-11-04\\depth-NSE_FNO-09.jsonl.gz",
+      "rows": 602320,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-04",
+      "file": "data\\ticks\\2026-11-04\\depth-NSE_FNO-10.jsonl.gz",
+      "rows": 704600,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-04",
+      "file": "data\\ticks\\2026-11-04\\depth-NSE_FNO-11.jsonl.gz",
+      "rows": 671708,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-04",
+      "file": "data\\ticks\\2026-11-04\\depth-NSE_FNO-12.jsonl.gz",
+      "rows": 598314,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-04",
+      "file": "data\\ticks\\2026-11-04\\depth-NSE_FNO-13.jsonl.gz",
+      "rows": 549208,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-04",
+      "file": "data\\ticks\\2026-11-04\\depth-NSE_FNO-14.jsonl.gz",
+      "rows": 517131,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-04",
+      "file": "data\\ticks\\2026-11-04\\depth-NSE_FNO-15.jsonl.gz",
+      "rows": 68434,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "TRUNCATED_OR_INVALID",
+      "error": "EOFError: Compressed file ended before the end-of-stream marker was reached",
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-09.jsonl.gz",
+      "rows": 539088,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-10-p2.jsonl.gz",
+      "rows": 154,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-10.jsonl.gz",
+      "rows": 641258,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-11.jsonl.gz",
+      "rows": 560725,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-12.jsonl.gz",
+      "rows": 549289,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-13.jsonl.gz",
+      "rows": 576523,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-14.jsonl.gz",
+      "rows": 489144,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "TRUNCATED_OR_INVALID",
+      "error": "EOFError: Compressed file ended before the end-of-stream marker was reached",
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-05",
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-15.jsonl.gz",
+      "rows": 398656,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-06",
+      "file": "data\\ticks\\2026-11-06\\depth-NSE_FNO-09.jsonl.gz",
+      "rows": 472365,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-06",
+      "file": "data\\ticks\\2026-11-06\\depth-NSE_FNO-10.jsonl.gz",
+      "rows": 730535,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-06",
+      "file": "data\\ticks\\2026-11-06\\depth-NSE_FNO-11.jsonl.gz",
+      "rows": 642869,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-06",
+      "file": "data\\ticks\\2026-11-06\\depth-NSE_FNO-12.jsonl.gz",
+      "rows": 649025,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-06",
+      "file": "data\\ticks\\2026-11-06\\depth-NSE_FNO-13.jsonl.gz",
+      "rows": 672746,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-06",
+      "file": "data\\ticks\\2026-11-06\\depth-NSE_FNO-14.jsonl.gz",
+      "rows": 636660,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    },
+    {
+      "day": "2026-11-06",
+      "file": "data\\ticks\\2026-11-06\\depth-NSE_FNO-15.jsonl.gz",
+      "rows": 450221,
+      "candidateWindowLines": 0,
+      "validBookRows": 0,
+      "invalidSelectedRows": 0,
+      "candidateQueryPoints": 0,
+      "gzipIntegrity": "COMPLETE",
+      "error": null,
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null
+    }
+  ],
+  "summary": [
+    {
+      "bucket": "2026-11-02|ONE_SIDE_TRANSITION",
+      "minutes": 9,
+      "signals": 436,
+      "localIdCandidate": 14,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-02|ONE_SIDE_TRANSITION",
+      "minutes": 18,
+      "signals": 436,
+      "localIdCandidate": 14,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-02|SUPERTREND_EMA",
+      "minutes": 9,
+      "signals": 2212,
+      "localIdCandidate": 82,
+      "pairedReceipt5s": 3,
+      "pairedStrictTradeClock": 3,
+      "allMinuteCheckpoints": 2,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 3,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-02|SUPERTREND_EMA",
+      "minutes": 18,
+      "signals": 2212,
+      "localIdCandidate": 82,
+      "pairedReceipt5s": 3,
+      "pairedStrictTradeClock": 2,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 3,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-03|ONE_SIDE_TRANSITION",
+      "minutes": 9,
+      "signals": 328,
+      "localIdCandidate": 2,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-03|ONE_SIDE_TRANSITION",
+      "minutes": 18,
+      "signals": 328,
+      "localIdCandidate": 2,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-03|SUPERTREND_EMA",
+      "minutes": 9,
+      "signals": 1930,
+      "localIdCandidate": 8,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-03|SUPERTREND_EMA",
+      "minutes": 18,
+      "signals": 1930,
+      "localIdCandidate": 8,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-04|ONE_SIDE_TRANSITION",
+      "minutes": 9,
+      "signals": 476,
+      "localIdCandidate": 2,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-04|ONE_SIDE_TRANSITION",
+      "minutes": 18,
+      "signals": 476,
+      "localIdCandidate": 2,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-04|SUPERTREND_EMA",
+      "minutes": 9,
+      "signals": 2156,
+      "localIdCandidate": 10,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-04|SUPERTREND_EMA",
+      "minutes": 18,
+      "signals": 2156,
+      "localIdCandidate": 10,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-05|ONE_SIDE_TRANSITION",
+      "minutes": 9,
+      "signals": 372,
+      "localIdCandidate": 18,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-05|ONE_SIDE_TRANSITION",
+      "minutes": 18,
+      "signals": 372,
+      "localIdCandidate": 18,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-05|SUPERTREND_EMA",
+      "minutes": 9,
+      "signals": 2283,
+      "localIdCandidate": 113,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-05|SUPERTREND_EMA",
+      "minutes": 18,
+      "signals": 2283,
+      "localIdCandidate": 113,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-06|ONE_SIDE_TRANSITION",
+      "minutes": 9,
+      "signals": 421,
+      "localIdCandidate": 1,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-06|ONE_SIDE_TRANSITION",
+      "minutes": 18,
+      "signals": 421,
+      "localIdCandidate": 1,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-06|SUPERTREND_EMA",
+      "minutes": 9,
+      "signals": 2048,
+      "localIdCandidate": 14,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "2026-11-06|SUPERTREND_EMA",
+      "minutes": 18,
+      "signals": 2048,
+      "localIdCandidate": 14,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "ALL",
+      "minutes": 9,
+      "signals": 12662,
+      "localIdCandidate": 264,
+      "pairedReceipt5s": 3,
+      "pairedStrictTradeClock": 3,
+      "allMinuteCheckpoints": 2,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 3,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "ALL",
+      "minutes": 18,
+      "signals": 12662,
+      "localIdCandidate": 264,
+      "pairedReceipt5s": 3,
+      "pairedStrictTradeClock": 2,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 3,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "ONE_SIDE_TRANSITION",
+      "minutes": 9,
+      "signals": 2033,
+      "localIdCandidate": 37,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "ONE_SIDE_TRANSITION",
+      "minutes": 18,
+      "signals": 2033,
+      "localIdCandidate": 37,
+      "pairedReceipt5s": 0,
+      "pairedStrictTradeClock": 0,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 0,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "SUPERTREND_EMA",
+      "minutes": 9,
+      "signals": 10629,
+      "localIdCandidate": 227,
+      "pairedReceipt5s": 3,
+      "pairedStrictTradeClock": 3,
+      "allMinuteCheckpoints": 2,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 3,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    },
+    {
+      "bucket": "SUPERTREND_EMA",
+      "minutes": 18,
+      "signals": 10629,
+      "localIdCandidate": 227,
+      "pairedReceipt5s": 3,
+      "pairedStrictTradeClock": 2,
+      "allMinuteCheckpoints": 0,
+      "pairedInPaperWindow": 0,
+      "fullPathInPaperWindow": 0,
+      "pairIncludingQuarantinedPrefix": 3,
+      "certifiedTrades": 0,
+      "netWinRate": null
+    }
+  ],
+  "pairSymbols": [
+    "ADANIENT",
+    "AXISBANK",
+    "BAJAJ-AUTO",
+    "BAJFINANCE"
+  ],
+  "inputHashesUnchanged": 66,
+  "sources": [
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\run-001\\signals.csv",
+      "bytes": 8038337,
+      "sha256": "020670f464d690db579dc4dcc5c3580fc61e94840e9195cd6eb14279e540cefe"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\alternative-evidence\\protocol.json",
+      "bytes": 2227,
+      "sha256": "8df4a463299c45f61751220e5358fd82c3590f47e7918cc801e25887e714d5c9"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\alternative-evidence\\audit-held.py",
+      "bytes": 12341,
+      "sha256": "add78e7cafe8661246f390c10c5815ad11550f88202f7a1ff26aed2f283d6323"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\tick-archive.js",
+      "bytes": 36062,
+      "sha256": "411a76c6ee3704d19e4cf1f138d5a3b0b7db6c0ee982b62bbe8053d3f628df63"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\collect-depth-oi-iv.js",
+      "bytes": 39474,
+      "sha256": "847cccefcb8b09c5cff62d82a728033c3a737abc1c9f6fc5552d3f1ed776fa86"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\dhan-tick-feed.js",
+      "bytes": 22319,
+      "sha256": "f1f5c7f1895485789a115f7ebd2962f91ea83db3e37aa53b59dc03e09d9642f6"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\subscription-manager.js",
+      "bytes": 26164,
+      "sha256": "1767ec59e9d1db252dfc113885ba474127cb45be77a03b6e2bf0b74a64b6330d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\subscriptions\\2026-11-02-plan.jsonl",
+      "bytes": 20447113,
+      "sha256": "57bb32eabee6fcb55bb963a9a2a3b21b1c8fde9162fc5e0d6647ed4ab4e70e58"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\fo-eligibility\\2026-11-02.json",
+      "bytes": 15972,
+      "sha256": "855ec036107023f9992de3e017cbbdc981eb4f5391fe6e761f4457bead40a996"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-manifest.json",
+      "bytes": 10177,
+      "sha256": "62bb68025a221846130449f8a2498eb14214c53d8b65a559e3fd94b09c41c120"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-09.jsonl.gz",
+      "bytes": 17188668,
+      "sha256": "3f80a5bddc0a3c5cc7bd2f0ffeff45ba73a282be7b283e131ba4204379a8e387"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-10.jsonl.gz",
+      "bytes": 22907037,
+      "sha256": "fafe72d59f3ad6a077dc48e053411501891e30559a3f7367901c1a2793577e89"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-11-p2.jsonl.gz",
+      "bytes": 2546,
+      "sha256": "d9286bbb58358c2eb6b8f404e9b862417c8885312fb20832b3636eabaea5de48"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-11.jsonl.gz",
+      "bytes": 27636872,
+      "sha256": "6bb1ddf464330cc3834054d141280842ba076068ca3bfa0962f1583947e4411a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-12.jsonl.gz",
+      "bytes": 28308018,
+      "sha256": "afa2d975fd7ad7fa1fd3ebb3dc1bb74c777491a0a12cd5a82d96ad1ecca5d4af"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-13.jsonl.gz",
+      "bytes": 25893232,
+      "sha256": "5b7b05c2e4f19971cf0e56ad2db0f6902b197e93625685b77c2dc935db0e5348"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-14-p2.jsonl.gz",
+      "bytes": 2120383,
+      "sha256": "3a50ded3767baaa61e2185b334a5176adbd048c9beff2213a099ff5314851b49"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-14-p3.jsonl.gz",
+      "bytes": 7452,
+      "sha256": "5aa86ed28c1c0ec9021d280d075e6eee47c09a94983f94e192742d3c895485e7"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-14.jsonl.gz",
+      "bytes": 22757376,
+      "sha256": "1eb693d088784fc03d6dfd2770a9e77c00f62457d540c75f60ab9947508dee07"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-15.jsonl.gz",
+      "bytes": 20084150,
+      "sha256": "4867c324a66ee28998a95c280175f81037ace60cc41c6c58a6c982943a53e45a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\upstox\\upstox-instruments-2026-11-02.json",
+      "bytes": 1824069,
+      "sha256": "305134cc57ca21f6cd57e95fe2b935c9dccbc0c674d73b9084c77160e1fd1f59"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\subscriptions\\2026-11-03-plan.jsonl",
+      "bytes": 15317670,
+      "sha256": "1f5b2fcad0116796c155481fd650540d2457cf06eb038f6311ed89e753da49a2"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\fo-eligibility\\2026-11-03.json",
+      "bytes": 15972,
+      "sha256": "26d6dee3c8cb8a087aeda060af916d37084c3260787c854a3a61088c1385b69d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-manifest.json",
+      "bytes": 9479,
+      "sha256": "d7efbef55af10a49790e675a298201e1376ffd325c0b3680b7bfaeff841b656b"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-09.jsonl.gz",
+      "bytes": 4719367,
+      "sha256": "7b3c7d5d5591be9c48cd6c9efec4bab98f0b7a5125b4fc05e6d2952578dff019"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-10.jsonl.gz",
+      "bytes": 31921337,
+      "sha256": "88b279108b57d19f03f1dfa49369c2905760d1a2a64574f54bdd3e698564fa3d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-11.jsonl.gz",
+      "bytes": 31253717,
+      "sha256": "8ab52897fc87647249c496fbe799e7cedadbcaa0480b50abb0b6e3939fbfe685"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-12-p2.jsonl.gz",
+      "bytes": 4988,
+      "sha256": "4f9b1d6abf89344d8dce25f42da071ce68d58937064780e0674168abc0da7076"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-12.jsonl.gz",
+      "bytes": 29364198,
+      "sha256": "67640734acb68c5c9cdf43897b7baae84578060f061eb848a84669a66f61bc38"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-13.jsonl.gz",
+      "bytes": 29466160,
+      "sha256": "361fbccb409d3adcfd8f74072b22fed5b0b7b62f0f9d8c3ce0fa8f85b9e5cad6"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-14-p2.jsonl.gz",
+      "bytes": 11217,
+      "sha256": "b20bb5b117bb04bdfb52ca82afa0e7923e8e4fe450d16c36e8af31269e847e0a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-14.jsonl.gz",
+      "bytes": 29859565,
+      "sha256": "f347a5d1d9660c58ffd712c36ac57e0e41c78bfb9ec7d8541acc3e8aa9d9cb38"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-03\\depth-NSE_FNO-15.jsonl.gz",
+      "bytes": 20135333,
+      "sha256": "9e88518cd7452b00192d54ed5fde57e472d90ce510d0c1ecbe442226d01c79d2"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\subscriptions\\2026-11-04-plan.jsonl",
+      "bytes": 17446662,
+      "sha256": "51985514ef3ef6a31cd82359bdaacd97fe4eb3bf0585a6951fcc6c23b90edff5"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\fo-eligibility\\2026-11-04.json",
+      "bytes": 15972,
+      "sha256": "2b173d7ff557e43c39e6c04be01dda22f674a81e2eb62cc4c608077de84a9940"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-manifest.json",
+      "bytes": 8839,
+      "sha256": "da976168ff7df68c53447449cc37031a3ad3690a873ed78758b973816d878994"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-NSE_FNO-09.jsonl.gz",
+      "bytes": 27712500,
+      "sha256": "75f89af690308552eb76efbd37479f39c9a7059011bc09fd6c2ec2f725777b00"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-NSE_FNO-10.jsonl.gz",
+      "bytes": 32489424,
+      "sha256": "9b00932a0aaa2938c804f21875f0b05d58990dbce520d4607c26c5c19827bba9"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-NSE_FNO-11.jsonl.gz",
+      "bytes": 31241182,
+      "sha256": "f63bb7276e1e93d69c62b0341f85060949a76c90e3803a4caad1784b991eed1b"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-NSE_FNO-12.jsonl.gz",
+      "bytes": 27769715,
+      "sha256": "e9783021a547307445a0bbf766adc4d6f5222947c9954ca8e2c8db40eee0969c"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-NSE_FNO-13.jsonl.gz",
+      "bytes": 25340834,
+      "sha256": "635a52e64b5ff7ea0711c5b5115261f113243a8ba31d569e0bd45bc08816be28"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-NSE_FNO-14.jsonl.gz",
+      "bytes": 23932194,
+      "sha256": "c68a5ec5aeef14a77efe6ee0c4bcfd6c79cc8208d95ebed9e90931fb0bf6f806"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-04\\depth-NSE_FNO-15.jsonl.gz",
+      "bytes": 3211264,
+      "sha256": "1a4d5459edf2882ba27ff66a585dfb4a58da98df6fb4f0340ff210c2b672a4e5"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\upstox\\upstox-instruments-2026-11-04.json",
+      "bytes": 1930678,
+      "sha256": "04d965dd837e254cbd5c8d63b54cbba228eae2b83ee391b93eb1545cb6ff8293"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\subscriptions\\2026-11-05-plan.jsonl",
+      "bytes": 27234561,
+      "sha256": "cef6fa84cc0462a0cbecd2adc8e17f0f0966ee042c807df16fd73cdf3a60ed17"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\fo-eligibility\\2026-11-05.json",
+      "bytes": 15972,
+      "sha256": "59f085166ad9340072b5513b004fa355fc63c24bcd9ba6ff9258899814c06db3"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-manifest.json",
+      "bytes": 10405,
+      "sha256": "2def22f01184810df5887f79d41bbdbd86427bd506a4bdbe6951de2902d0d729"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-09.jsonl.gz",
+      "bytes": 24947235,
+      "sha256": "feb1578cf5c5b83e6fe9ee5cc8dba9ae70fd1a1f79870b8dc8e32a44afd1d7c9"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-10-p2.jsonl.gz",
+      "bytes": 7713,
+      "sha256": "4c78f07a2b260bc060e57b01f75b96d1b4a768867e6b3bb812eb525474397037"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-10.jsonl.gz",
+      "bytes": 29726120,
+      "sha256": "052aed027fa268d48cc9c1a4bc977469330b35f6474c2d633b98f05da134e10a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-11.jsonl.gz",
+      "bytes": 25983797,
+      "sha256": "8e2e17d61bc6dac5ae770820056e78a588ef242b80e96ee91822ea616eeaa9a9"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-12.jsonl.gz",
+      "bytes": 25640866,
+      "sha256": "24a8ecdeb56057980e59397b7d769b09d81e3e620a707898168915e81edeeb46"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-13.jsonl.gz",
+      "bytes": 26875172,
+      "sha256": "584580548f4e3c712ddf51e7a9034508b099eb2e3e5ac14a16ef53a28aabc83b"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-14.jsonl.gz",
+      "bytes": 22872064,
+      "sha256": "21f0972e4f5636d1af869587c7003bcd4bbfcfbd43621dbd149d71927cbb9a2f"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-15.jsonl.gz",
+      "bytes": 18513413,
+      "sha256": "dddbf353abcf0d0cfcb5a9928641259443ad1672ff407d07750fa184d9041817"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\upstox\\upstox-instruments-2026-11-05.json",
+      "bytes": 1982664,
+      "sha256": "cf60d0d4adc345e4c65073d068a6a8c55eb62a424a466ea5885e29d9d38c3dac"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\subscriptions\\2026-11-06-plan.jsonl",
+      "bytes": 18302081,
+      "sha256": "b6e0f426e8b0dcc739009a48e05ca36c4291bf05f5c97e8640bc2f12822a5ce2"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\fo-eligibility\\2026-11-06.json",
+      "bytes": 15978,
+      "sha256": "c778864da2d978eb2a1839a072014d068eb3803dfceef2416c8029a518c4d535"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-manifest.json",
+      "bytes": 8820,
+      "sha256": "631e7396e7d7f493d9bc8f6f688c4ed18a18e04d353563a883f2be4797e17c2b"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-NSE_FNO-09.jsonl.gz",
+      "bytes": 21727563,
+      "sha256": "585fd0311fe3641cc3003d8e454c7785b411ec1582c3b5a2a475d2642723e865"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-NSE_FNO-10.jsonl.gz",
+      "bytes": 33833738,
+      "sha256": "591ee55d94b895badddc745dd2d890acf6c9417269f22b837ef37f52d74283a0"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-NSE_FNO-11.jsonl.gz",
+      "bytes": 29289074,
+      "sha256": "337dbc1bfd8f72d832f159a6d0c60a20bac05184804e2b72dc61c900c320cf3e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-NSE_FNO-12.jsonl.gz",
+      "bytes": 29917499,
+      "sha256": "81d71178acd6f97c20f6728a0673e9c6dc889a93c2ce2e990ce8500a16ef7437"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-NSE_FNO-13.jsonl.gz",
+      "bytes": 31327556,
+      "sha256": "6b5f6ee55ddd0d985593ec732e8f04e0c4ba7c8358303c266d10eb44e88779cf"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-NSE_FNO-14.jsonl.gz",
+      "bytes": 29582343,
+      "sha256": "01e3cfe831ce2222112470cdf6f4706033fa13571beeeede08ac034eef26407a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-06\\depth-NSE_FNO-15.jsonl.gz",
+      "bytes": 21332955,
+      "sha256": "d185eb46e0895a8feb3b8e71d7e42a4f7b6f58cab07197b1f739ca420f1ef142"
+    }
+  ],
+  "protocolSha256": "8df4a463299c45f61751220e5358fd82c3590f47e7918cc801e25887e714d5c9",
+  "scriptSha256": "add78e7cafe8661246f390c10c5815ad11550f88202f7a1ff26aed2f283d6323",
+  "certifiedTrades": 0,
+  "netWinRate": null,
+  "limitations": [
+    "Depth is changed-book, one-second bucket end-state sampling, not every packet.",
+    "r is feed q.at, not persisted depthAt; collector does not store packet type or connection ID.",
+    "t is normalized last-trade time, not provider book time.",
+    "Missing same-day comparison snapshot is unknown, not conflict; current master never back-projected.",
+    "Per-contract tick/historical adjustment/source provenance and actual execution remain unverified."
+  ],
+  "preservedBot": true
+}

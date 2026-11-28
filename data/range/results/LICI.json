@@ -1,0 +1,113 @@
+{
+ "sym": "LICI",
+ "standalone": false,
+ "url": "https://www.screener.in/company/LICI/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:53.433Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 265322,
+   "netProfit": 12112,
+   "opmPct": 4.1,
+   "eps": 9.58
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 239866,
+   "netProfit": 13584,
+   "opmPct": 6,
+   "eps": 10.74
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 276744,
+   "netProfit": 23467,
+   "opmPct": 4.1,
+   "eps": 18.55
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 235954,
+   "netProfit": 12908,
+   "opmPct": 5,
+   "eps": 10.22
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 241524,
+   "netProfit": 10096,
+   "opmPct": 3.9,
+   "eps": 7.98
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 224671,
+   "netProfit": 10955,
+   "opmPct": 4.7,
+   "eps": 8.66
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 243134,
+   "netProfit": 19039,
+   "opmPct": 9,
+   "eps": 15.05
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 203751,
+   "netProfit": 11009,
+   "opmPct": 6,
+   "eps": 8.7
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 231132,
+   "netProfit": 7723,
+   "opmPct": 2.9,
+   "eps": 6.11
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 211952,
+   "netProfit": 10527,
+   "opmPct": 4.6,
+   "eps": 8.34
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 238717,
+   "netProfit": 13842,
+   "opmPct": 0.7,
+   "eps": 10.94
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 214054,
+   "netProfit": 9434,
+   "opmPct": 4.3,
+   "eps": 7.49
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 203033,
+   "netProfit": 8032,
+   "opmPct": 4.2,
+   "eps": 6.35
+  }
+ ]
+}

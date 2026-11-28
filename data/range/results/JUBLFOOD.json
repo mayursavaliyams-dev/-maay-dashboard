@@ -1,0 +1,113 @@
+{
+ "sym": "JUBLFOOD",
+ "standalone": false,
+ "url": "https://www.screener.in/company/JUBLFOOD/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:22.698Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2608,
+   "netProfit": 112,
+   "opmPct": 20,
+   "eps": 1.64
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2570,
+   "netProfit": 100,
+   "opmPct": 20,
+   "eps": 1.47
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2499,
+   "netProfit": 82,
+   "opmPct": 19,
+   "eps": 1.21
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2429,
+   "netProfit": 73,
+   "opmPct": 20,
+   "eps": 1.07
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2340,
+   "netProfit": 195,
+   "opmPct": 20,
+   "eps": 2.82
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2261,
+   "netProfit": 94,
+   "opmPct": 19,
+   "eps": 1.39
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2095,
+   "netProfit": 49,
+   "opmPct": 19,
+   "eps": 0.73
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2151,
+   "netProfit": 43,
+   "opmPct": 19,
+   "eps": 0.65
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1955,
+   "netProfit": 67,
+   "opmPct": 20,
+   "eps": 0.97
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1933,
+   "netProfit": 58,
+   "opmPct": 20,
+   "eps": 0.85
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1574,
+   "netProfit": 208,
+   "opmPct": 20,
+   "eps": 3.14
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1378,
+   "netProfit": 66,
+   "opmPct": 20,
+   "eps": 1
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1369,
+   "netProfit": 97,
+   "opmPct": 20,
+   "eps": 1.47
+  }
+ ]
+}

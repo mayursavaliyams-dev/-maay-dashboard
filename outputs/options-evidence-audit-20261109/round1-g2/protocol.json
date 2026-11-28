@@ -1,0 +1,40 @@
+{
+  "version": "round1-g2-preflight-v1",
+  "frozenAt": "2026-11-08T20:07:58.1244365Z",
+  "selection": "Earliest eligible ST/EMA observation for each fixed day/symbol pair, with original logical contract present; choose without inspecting returns",
+  "pairs": [
+    [
+      "2026-11-02",
+      "ADANIENT"
+    ],
+    [
+      "2026-11-03",
+      "BAJAJ-AUTO"
+    ],
+    [
+      "2026-11-04",
+      "HDFCBANK"
+    ],
+    [
+      "2026-11-05",
+      "INFY"
+    ],
+    [
+      "2026-11-06",
+      "RELIANCE"
+    ]
+  ],
+  "diagnosticMinutes": [
+    9,
+    18
+  ],
+  "actualHoldDefined": false,
+  "dataRoute": "Existing Dhan expired rolling 1-minute cache only",
+  "providerCalls": 0,
+  "safeguards": [
+    "No source/config/runtime modifications; only requested research/spec.yaml and new isolated audit files",
+    "No secrets read or copied; no provider/account/order calls",
+    "Zero matching bars means NOT EVALUABLE, not zero percent G2 pass or strategy failure",
+    "A constant strike is necessary but not sufficient; exact expiry/contract identity and full hold required"
+  ]
+}

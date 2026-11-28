@@ -1,37 +1,4 @@
 {
-  "SIEMENS": [
-    "Siemens Energy AG",
-    "Siemens Energy India",
-    "Siemens Energy",
-    "Siemens Gamesa",
-    "Siemens AG",
-    "Siemens Healthineers",
-    "Siemens Mobility"
-  ],
-  "ENRIN": [
-    "Siemens Energy AG",
-    "Siemens AG",
-    "Siemens Gamesa"
-  ],
-  "INDIANB": [
-    "South Indian Bank",
-    "Indian Bank Association"
-  ],
-  "RELIANCE": [
-    "Reliance Capital",
-    "Reliance General Insurance",
-    "Reliance Power",
-    "Reliance Infrastructure",
-    "Reliance Infra",
-    "Reliance Home Finance",
-    "Reliance Nippon",
-    "Reliance Communications",
-    "Reliance Securities",
-    "Reliance Health Insurance"
-  ],
-  "SBIN": [
-    "SBI MF",
-    "SBI Mutual Fund",
-    "SBI Funds Management"
-  ]
+  "SIEMENS": ["Siemens Energy AG", "Siemens Energy India", "Siemens Energy", "Siemens Gamesa", "Siemens AG", "Siemens Healthineers", "Siemens Mobility"],
+  "ENRIN": ["Siemens Energy AG", "Siemens AG", "Siemens Gamesa"]
 }

@@ -147,37 +147,6 @@ function Invoke-LocalSummary([string]$why) {
   return $false
 }
 
-$marketNote = ''; $runDir = $repo
-$runnerNote = $(if ($env:EF5X_RUNNER -eq '1') { ' RUNNER MODE (non-stop runner, the queue is never empty): pick in order (1) owner answers / MAILBOX requests to you, (2) your highest-priority open TODO of ANY priority (P1, P2 or P3) whose dependencies are met, (3) the next not-done step for your session (S1 backend, S2 UI, S3 backtest) in vendor/oneside-kit/MASTER-PROMPT.md - record it as a TODO (MAILBOX to S1 if you do not own TASKS.md). Start it and make real progress (small steps, tests, commit). A P2/P3 TODO is NOT a reason to stop. Only when every item is blocked or waiting on the market/owner/another session, put the exact line RUNNER: NO TODO on its own as the last line of your reply.' } else { '' })
-# ---- market guard (owner 2026-11-24 "run all night"): no LOOP run 09:00-15:40 IST on an NSE trading day ----
-# Fixed jobs are not affected. A weekday NSE holiday (config/market-holidays.json via market-calendar.js) runs all day.
-if (-not $isFixed -and -not $isSim) {
-  $nowG = Get-SimNow
-  $hmG = $nowG.Hour * 100 + $nowG.Minute
-  $wdG = [int]$nowG.DayOfWeek
-  if ($wdG -ge 1 -and $wdG -le 5 -and $hmG -ge 900 -and $hmG -lt 1540) {
-    $holG = $false
-    try { & node -e "process.exit(require('./market-calendar').isHoliday(process.argv[1]) ? 0 : 3)" $nowG.ToString('yyyy-MM-dd') | Out-Null; $holG = ($LASTEXITCODE -eq 0) } catch { $holG = $false }
-    if (-not $holG) {
-      # RUNNER MODE (tools/loop-runner.ps1 sets EF5X_RUNNER=1; Claude chat 24-11 10:45): S1 stays blocked, S3 may run
-      # backtest/offline work, S2 may run only inside its own git worktree on branch s2-market (no merge, no restart).
-      # The 30-min scheduled loops (no EF5X_RUNNER) keep the full block.
-      if ($env:EF5X_RUNNER -eq '1' -and $Session -eq 'S3') {
-        $marketNote = ' MARKET OPEN (NSE trading day 09:00-15:40): backtest / offline work only - no server.js or config change, no bot restart, no live Dhan calls outside the S3 budget.'
-      } elseif ($env:EF5X_RUNNER -eq '1' -and $Session -eq 'S2') {
-        $wt = Join-Path (Split-Path -Parent $repo) 'Expiry-Friday-5x.worktreess2-market'
-        if (-not (Test-Path -LiteralPath (Join-Path $wt '.git'))) {
-          & git -C $repo show-ref --verify --quiet refs/heads/s2-market
-          if ($LASTEXITCODE -eq 0) { & git -C $repo worktree add $wt s2-market | Out-Null } else { & git -C $repo worktree add -b s2-market $wt HEAD | Out-Null }
-        }
-        if (-not (Test-Path -LiteralPath (Join-Path $wt '.git'))) { Exit-Skip 'market-guard' ('skip: S2 market-hours worktree {0} could not be created' -f $wt) }
-        $runDir = $wt
-        $marketNote = (' MARKET OPEN (NSE trading day 09:00-15:40): you are in the git worktree {0} on branch s2-market. Edit and commit ONLY there; no merge, no push, no bot restart; do not touch files under {1}. The prompt file is {2}.' -f $wt, $repo, (Join-Path $repo $promptRel))
-      } else { Exit-Skip 'market-guard' ('skip: market guard 09:00-15:40 on an NSE trading day ({0})' -f $nowG.ToString('yyyy-MM-dd HH:mm')) }
-    }
-  }
-}
-
 # ---- 0. usage limit ----
 $shortNote = ''
 $policy = $(if ([string]$sched.UsageLimitPolicy -ieq 'skip') { 'skip' } else { 'retry' })
@@ -313,7 +282,7 @@ try {
   while (Test-Path -LiteralPath $runLog) { $runLog = Join-Path $logDir ('{0}-{1}-{2}.log' -f $Session, $stamp, $n); $n++ }
   $rec.log = Split-Path -Leaf $runLog
 
-  $promptText = ('Read {0} and follow it exactly.{1}{2}{3}{4}{5}' -f $promptRel, $stopNote, $shortNote, $unattended, $marketNote, $runnerNote)
+  $promptText = ('Read {0} and follow it exactly.{1}{2}{3}' -f $promptRel, $stopNote, $shortNote, $unattended)
 
   # ---- the command ----
   if ($WhatIfCommand) {
@@ -325,30 +294,15 @@ try {
     $inner += '"'
     $shown = $inner
   } else {
-    # claude: EF5X_CLAUDE (full path) -> claude.cmd / claude.exe on PATH -> the newest VS Code extension's own
-    # native binary (2026-11-24 new PC: Claude Code is installed + logged in only as the VS Code extension)
     $claude = $null
-    if ($env:EF5X_CLAUDE -and (Test-Path -LiteralPath $env:EF5X_CLAUDE)) { $claude = $env:EF5X_CLAUDE }
-    if (-not $claude) { $gc = Get-Command 'claude.cmd' -ErrorAction SilentlyContinue; if ($gc) { $claude = $gc.Source } }
-    if (-not $claude) { $gc = Get-Command 'claude.exe' -ErrorAction SilentlyContinue; if ($gc) { $claude = $gc.Source } }
-    if (-not $claude) {
-      $extRoot = Join-Path $env:USERPROFILE '.vscode\extensions'
-      $claude = @(Get-ChildItem -LiteralPath $extRoot -Directory -Filter 'anthropic.claude-code-*' -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending | ForEach-Object { Join-Path $_.FullName 'resources\native-binary\claude.exe' } |
-        Where-Object { Test-Path -LiteralPath $_ }) | Select-Object -First 1
-    }
-    if (-not $claude) { $claude = 'C:\Program Files\nodejs\claude.cmd' }
-    # acceptEdits (owner 2026-11-24): file edits are accepted; any other tool must be on the allow list
-    # (.claude/settings.json); --permission-prompts none: anything that would still prompt is denied at once
-    # (in -p mode nobody can answer). HARD DENY (also in .claude/settings.json): .env, the Dhan token store and
-    # token minting, recursive deletes, broker order endpoints, git push (except the 21:00 push gate).
-    # AskUserQuestion / CronCreate off: an unattended run can neither wait for an answer nor leave a timer.
-    $args2 = @('-p', ('"{0}"' -f $promptText), '--permission-mode', 'acceptEdits', '--permission-prompts', 'none')
-    $deny = @('"AskUserQuestion"', '"CronCreate"', '"Read(**/.env)"', '"Read(**/.env.*)"', '"Edit(**/.env)"', '"Edit(**/.env*)"',
-      '"Read(**/dhan-token.json)"', '"Edit(**/dhan-token.json)"', '"Bash(*.env*)"', '"PowerShell(*.env*)"', '"Bash(*dhan-token.json*)"', '"PowerShell(*dhan-token.json*)"',
-      '"Bash(rm -rf:*)"', '"Bash(rm -r:*)"', '"Bash(rm -fr:*)"', '"Bash(git clean:*)"', '"Bash(git reset --hard:*)"',
-      '"PowerShell(Remove-Item:*)"', '"WebFetch(domain:auth.dhan.co)"')
-    if (-not $isPushGate) { $deny = @('"Bash(git push:*)"', '"PowerShell(git push:*)"') + $deny }
+    $gc = Get-Command 'claude.cmd' -ErrorAction SilentlyContinue
+    if ($gc) { $claude = $gc.Source } else { $claude = 'C:\Program Files\nodejs\claude.cmd' }
+    # dontAsk: not-allowed tools are refused; --permission-prompts none: anything that would still
+    # prompt is denied at once (in -p mode the default "host" has nobody to answer = a possible hang);
+    # AskUserQuestion / CronCreate off: an unattended run can neither wait for an answer nor leave a timer
+    $args2 = @('-p', ('"{0}"' -f $promptText), '--permission-mode', 'dontAsk', '--permission-prompts', 'none')
+    $deny = @('"AskUserQuestion"', '"CronCreate"')
+    if (-not $isPushGate) { $deny = @('"Bash(git push:*)"') + $deny }
     $args2 += @('--disallowedTools') + $deny
     $args2 += @('--output-format', 'text')
     $inner = '"{0}" {1}' -f $claude, ($args2 -join ' ')
@@ -366,7 +320,7 @@ try {
 
   # /s /c "..." strips only the outer quotes; stdin from NUL so -p never waits for input
   $cmdArgs = '/d /s /c " {0} < NUL >> "{1}" 2>&1 "' -f $inner, $runLog
-  $p = Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdArgs -WorkingDirectory $runDir -NoNewWindow -PassThru
+  $p = Start-Process -FilePath 'cmd.exe' -ArgumentList $cmdArgs -WorkingDirectory $repo -NoNewWindow -PassThru
   $null = $p.Handle   # cache the handle so ExitCode is readable after exit
   $ms = [int][Math]::Max(1000 * $WaitScale, [Math]::Ceiling($capMin * 60 * 1000 * $WaitScale))
   if (-not $p.WaitForExit($ms)) {

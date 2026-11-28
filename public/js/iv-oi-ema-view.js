@@ -28,8 +28,6 @@
   })();
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  /* T302 Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' when absent (node tests, no snapshot, no fresh news) */
-  var dhanNews = function (sym) { var g = typeof window !== 'undefined' ? window : null; return g && g.agNews && typeof g.agNews.chip === 'function' ? (g.agNews.chip(sym) || '') : ''; };
   var ok = function (v) { return v !== null && v !== undefined && isFinite(v); };
   var f = function (v, d) { return ok(v) ? Number(v).toFixed(d == null ? 2 : d) : '—'; };
   var sg = function (v, d) { return ok(v) ? (v > 0 ? '+' : '') + Number(v).toFixed(d == null ? 2 : d) : '—'; };
@@ -85,7 +83,7 @@
   }
   var COLS = [
     ['Time', function (r) { return r.time; }, function (r) { return esc(r.time); }, 'l'],
-    ['Symbol', function (r) { return r.symbol; }, function (r) { return esc(r.symbol) + (r.kind === 'index' ? ' <span class="chip info">INDEX</span>' : dhanNews(r.symbol)); }, 'sym click', 'sym'],
+    ['Symbol', function (r) { return r.symbol; }, function (r) { return esc(r.symbol) + (r.kind === 'index' ? ' <span class="chip info">INDEX</span>' : ''); }, 'sym click', 'sym'],
     ['Side', function (r) { return r.side; }, function (r) { return chip(r.side); }, 'side'],
     ['Score x/10 ±', function (r) { return r.score.shown * (r.score.sign === '−' ? -1 : 1); }, scoreCell, ''],
     ['Raw /15', function (r) { return r.score.raw; }, function (r) { return r.score.raw + '/' + r.score.rawMax + ' <span class="mut">(' + r.score.has + '/' + r.score.of + ' data)</span>'; }, ''],

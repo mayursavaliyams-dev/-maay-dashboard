@@ -53,36 +53,6 @@ function supertrendEma(bars, seed) {
     reasonGu: !cur.ready ? 'ડેટા મળ્યો નથી' : fresh ? 'પૂર્ણ candle પર બંનેની નવી પુષ્ટિ મળી.' : cur.aligned ? 'Trend પહેલેથી ચાલુ છે; આ candle પર નવો signal નથી.' : !cur.checks.noChase ? 'ભાવ EMA9થી 2 ATR અથવા session openથી 4%થી વધુ દૂર છે; પાછળ ન દોડો.' : 'SuperTrend અને EMAની તમામ શરતો મળતી નથી; રાહ જુઓ.' };
 }
 
-// K4 "consecutive tape" (S3 E8, STRATEGY-S3-E8.md): 4 same-colour bars AND session return >= 0.8%.
-// Read-only INFO_ONLY observation. The frozen backtest used 5-minute INDEX bars; the bot holds FINAL
-// 3-minute bars, so this is an UNMEASURED 3-minute adaptation. It never alters one-side-v1 or any order.
-const K4 = Object.freeze({ run: 4, retFloor: 0.008, windowFrom: '09:45', windowTo: '14:30',
-  backtest: Object.freeze({ id: 'K4', study: 'S3-E8', timeframe: '5m', scope: 'INDEX_GROUP_12Y',
-    pf: Object.freeze({ UP: 1.582, DOWN: 1.515 }), n: Object.freeze({ UP: 636, DOWN: 875 }), testPf: Object.freeze({ UP: 1.750, DOWN: 1.440 }),
-    window: '2014-2026 (train 2017-2023, test 2024-2026)', note: 'after costs, expiry-day excluded; index only, not stocks, not 3m' }) });
-function k4Observation(today) {
-  const sessionOpen = today[0].o;
-  const stateAt = idx => {
-    if (idx < K4.run - 1) return null;
-    const b = today[idx], run = today.slice(idx - K4.run + 1, idx + 1), r = b.c / sessionOpen - 1;
-    const clock = new Date(b.t + TF + IST).toISOString().slice(11, 16);
-    const inWindow = clock >= K4.windowFrom && clock <= K4.windowTo;
-    const up = run.every(x => x.c > x.o) && r >= K4.retFloor, down = run.every(x => x.c < x.o) && r <= -K4.retFloor;
-    return { direction: up ? 'UP' : down ? 'DOWN' : null, inWindow, r };
-  };
-  const i = today.length - 1, cur = stateAt(i), prev = stateAt(i - 1);
-  const active = !!(cur && cur.direction && cur.inWindow);
-  const fresh = active && !(prev && prev.direction === cur.direction && prev.inWindow);
-  const dir = active ? cur.direction : null;
-  return { version: 'k4-tape-3m-v1', evidence: 'UNMEASURED_3M_ADAPTATION', info: 'INFO_ONLY', order: 'NO_ORDER',
-    runBars: K4.run, retFloorPct: K4.retFloor * 100, window: K4.windowFrom + '-' + K4.windowTo,
-    status: fresh ? 'SIGNAL' : active ? 'ALIGNED' : 'WAIT', direction: dir,
-    studySide: fresh ? (dir === 'UP' ? 'CALL' : 'PUT') : 'WAIT',
-    signalId: fresh ? today[i].day + ':' + today[i].t + ':' + dir : null,
-    sessionReturnPct: cur ? cur.r * 100 : null, backtest: K4.backtest,
-    reasonGu: !cur ? 'ડેટા મળ્યો નથી' : fresh ? 'સતત 4 સમાન રંગની 3-મિનિટ કેન્ડલ અને આજનો વધારો/ઘટાડો 0.8%થી વધુ; નવો અવલોકન સંકેત (ઓર્ડર નથી).' : active ? 'K4 શરત ચાલુ છે; આ કેન્ડલ પર નવો સંકેત નથી.' : 'K4 શરતો પૂરી નથી; રાહ જુઓ.' };
-}
-
 function create(o = {}) {
   const now = o.now || (() => Date.now());
   const market = o.market || require('./stock-paper-market').create({ now });
@@ -110,7 +80,7 @@ function create(o = {}) {
       instrumentKind: isIndex ? 'INDEX' : 'STOCK', volumeApplicable: !isIndex,
       basis: isIndex ? 'INDEX_PRICE_ONLY' : 'STOCK_PRICE_VOLUME',
       status: 'WAIT', direction: null, studySide: 'WAIT', asOf: time(t) ? new Date(t).toISOString() : null,
-      lastClosedAt: null, source: null, session: null, closedBars: 0, metrics: blankMetrics(), supertrendEma: null, k4: null, reasons: [], missing: [],
+      lastClosedAt: null, source: null, session: null, closedBars: 0, metrics: blankMetrics(), supertrendEma: null, reasons: [], missing: [],
       thresholds: { ...THRESHOLDS, vwapAlignedBars: isIndex ? null : THRESHOLDS.vwapAlignedBars,
         relativeVolumePeriod: isIndex ? null : THRESHOLDS.relativeVolumePeriod } };
     const wait = (reason, missing, status = 'WAIT') => {
@@ -207,8 +177,6 @@ function create(o = {}) {
     if (![e9[i], e21[i], e9[i - 3], e21[i - 3], a, ...vw.slice(-3)].every(finite) || !(a > 0)) return wait('Required indicators are unavailable', 'indicators');
     out.supertrendEma = supertrendEma(bars, seed);
     if (out.supertrendEma.signalId) out.supertrendEma.signalId = `${symbol}:${out.supertrendEma.signalId}`;
-    out.k4 = k4Observation(today);
-    if (out.k4.signalId) out.k4.signalId = `${symbol}:${out.k4.signalId}`;
     const delta = recent.slice(1).map((b, k) => b.c - recent[k].c), net = last.c - recent[0].c;
     const dir = Math.sign(net), path = delta.reduce((sum, x) => sum + Math.abs(x), 0);
     const directional = dir ? delta.filter(x => x * dir > 0).length / 6 : 0;

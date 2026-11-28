@@ -21,14 +21,14 @@ function summarize(feed,now=Date.now(),options={}){
   const timed=known&&session?.calendarKnown===true&&session.timingsKnown===true&&Number.isFinite(Date.parse(session.openAt))&&Number.isFinite(Date.parse(session.closeAt));
   inc(timed?'classified':'unknown');
   const continuous=timed&&session.open===true&&session.phase==='CONTINUOUS';if(continuous)inc('continuousEligible');
-  const q=feed.last.get(key),sent=feed.sent.has(key),cid=typeof feed.connectionIdOf==='function'?feed.connectionIdOf(key):feed.connectionId,current=q?.priceConnection===cid;
+  const q=feed.last.get(key),sent=feed.sent.has(key),current=q?.priceConnection===feed.connectionId;
   const exchange=Number.isFinite(q?.ltt)&&q.ltt>0?q.ltt*1000:null;
   const rawFresh=sent&&current&&Number.isFinite(q?.last_price)&&q.last_price>0&&raw.socketConnected&&fresh(q.priceAt)&&fresh(exchange);
   const inTradeWindow=timed&&exchange!==null&&exchange>=Date.parse(session.openAt)&&exchange<Date.parse(session.closeAt);
   const qualified=continuous&&inTradeWindow&&rawFresh;if(qualified)inc('continuousTradePrice');
   if(rawFresh&&timed&&!continuous)inc('excludedNonContinuousFreshPrice');
   const bid=q?.depth?.buy?.[0],ask=q?.depth?.sell?.[0],pos=x=>Number.isFinite(x)&&x>0;
-  if(continuous&&sent&&raw.socketConnected&&q?.depthConnection===cid&&q.depthOk===true&&fresh(q.depthAt)&&pos(bid?.price)&&pos(ask?.price)&&ask.price>=bid.price&&pos(bid?.quantity)&&pos(ask?.quantity))inc('continuousDepth');
+  if(continuous&&sent&&raw.socketConnected&&q?.depthConnection===feed.connectionId&&q.depthOk===true&&fresh(q.depthAt)&&pos(bid?.price)&&pos(ask?.price)&&ask.price>=bid.price&&pos(bid?.quantity)&&pos(ask?.quantity))inc('continuousDepth');
   if(segment==='NSE_EQ'&&rows.length<512){
    const reason=!timed?'CLASSIFICATION_OR_SESSION_UNVERIFIED':!continuous?'OUTSIDE_CASH_CONTINUOUS':!sent?'NOT_SUBSCRIBED':!current?'OLD_OR_MISSING_PRICE_CONNECTION':exchange===null?'MISSING_EXCHANGE_TIME':!inTradeWindow?'TRADE_OUTSIDE_CONTINUOUS_WINDOW':!qualified?'STALE_OR_INVALID_PRICE':'FRESH_CONTINUOUS_TRADE';
    rows.push({id,symbol:classification?.symbol||null,cashClass:classification?.cashClass||'UNKNOWN',classificationVerified:timed,classificationBasis:classification?.basis||null,phase:session?.phase||'UNKNOWN',continuousOpen:timed?continuous:null,priceReceiptAgeMs:age(q?.priceAt),exchangeTradeAgeMs:age(exchange),currentPriceConnection:current,continuousFreshTrade:timed?qualified:null,reason});

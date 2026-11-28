@@ -1,0 +1,113 @@
+{
+ "sym": "BEL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BEL/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:45.290Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 7328,
+   "netProfit": 1540,
+   "opmPct": 28,
+   "eps": 2.11
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5547,
+   "netProfit": 1055,
+   "opmPct": 25,
+   "eps": 1.44
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 10224,
+   "netProfit": 2226,
+   "opmPct": 29,
+   "eps": 3.04
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 7154,
+   "netProfit": 1580,
+   "opmPct": 30,
+   "eps": 2.16
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 5792,
+   "netProfit": 1287,
+   "opmPct": 29,
+   "eps": 1.76
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4440,
+   "netProfit": 969,
+   "opmPct": 28,
+   "eps": 1.33
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 9150,
+   "netProfit": 2127,
+   "opmPct": 31,
+   "eps": 2.91
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 5771,
+   "netProfit": 1312,
+   "opmPct": 29,
+   "eps": 1.79
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4605,
+   "netProfit": 1093,
+   "opmPct": 30,
+   "eps": 1.49
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4244,
+   "netProfit": 791,
+   "opmPct": 22,
+   "eps": 1.08
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 8564,
+   "netProfit": 1797,
+   "opmPct": 27,
+   "eps": 2.46
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4162,
+   "netProfit": 860,
+   "opmPct": 26,
+   "eps": 1.18
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4009,
+   "netProfit": 790,
+   "opmPct": 25,
+   "eps": 1.08
+  }
+ ]
+}

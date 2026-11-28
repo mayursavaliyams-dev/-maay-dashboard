@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "checks": 355540,
+  "method": "Independent raw archive reconstruction; does not import audit.js; every signal and both horizons checked, cost equation re-solved, input/output/source hashes verified",
+  "run": "run-001"
+}

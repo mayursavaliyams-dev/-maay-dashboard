@@ -1,0 +1,108 @@
+{
+  "day": "2026-11-09",
+  "entries": [
+    {
+      "id": "signal-paper#1794195983175#d537ad",
+      "underlying": "NIFTY",
+      "at": 1794195983175,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794195992698#feed96",
+      "underlying": "SENSEX",
+      "at": 1794195992698,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|CREDIT_SPREAD_CALL"
+      }
+    },
+    {
+      "id": "signal-paper#1794201350259#c094c1",
+      "underlying": "SENSEX",
+      "at": 1794201350259,
+      "source": "signal-paper",
+      "meta": {
+        "key": "SENSEX|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794204110055#686ec6",
+      "underlying": "NIFTY",
+      "at": 1794204110055,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794213252419#2f3263",
+      "underlying": "NIFTY",
+      "at": 1794213252419,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    },
+    {
+      "id": "signal-paper#1794214166903#2639fb",
+      "underlying": "NIFTY",
+      "at": 1794214166903,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "id": "signal-paper#1794195992698#feed96",
+      "underlying": "SENSEX",
+      "pnl": 1733,
+      "at": 1794201202299,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794195983175#d537ad",
+      "underlying": "NIFTY",
+      "pnl": 1862.25,
+      "at": 1794204043309,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794204110055#686ec6",
+      "underlying": "NIFTY",
+      "pnl": 2509,
+      "at": 1794213213596,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794213252419#2f3263",
+      "underlying": "NIFTY",
+      "pnl": -2723.5,
+      "at": 1794214146167,
+      "reason": "STOP",
+      "source": "signal-paper"
+    },
+    {
+      "id": "signal-paper#1794214166903#2639fb",
+      "underlying": "NIFTY",
+      "pnl": 1690,
+      "at": 1794216514834,
+      "reason": "TARGET",
+      "source": "signal-paper"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

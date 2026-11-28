@@ -1,0 +1,113 @@
+{
+ "sym": "KALYANKJIL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/KALYANKJIL/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:39.793Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 10323,
+   "netProfit": 427,
+   "opmPct": 6,
+   "eps": 4.14
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 10589,
+   "netProfit": 349,
+   "opmPct": 6,
+   "eps": 3.38
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 10275,
+   "netProfit": 410,
+   "opmPct": 7,
+   "eps": 3.97
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 10343,
+   "netProfit": 416,
+   "opmPct": 7,
+   "eps": 4.03
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 7856,
+   "netProfit": 261,
+   "opmPct": 6,
+   "eps": 2.52
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 7268,
+   "netProfit": 264,
+   "opmPct": 7,
+   "eps": 2.56
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 6182,
+   "netProfit": 188,
+   "opmPct": 6,
+   "eps": 1.82
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 7278,
+   "netProfit": 219,
+   "opmPct": 6,
+   "eps": 2.12
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 6065,
+   "netProfit": 130,
+   "opmPct": 5,
+   "eps": 1.27
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 5528,
+   "netProfit": 178,
+   "opmPct": 7,
+   "eps": 1.72
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4525,
+   "netProfit": 137,
+   "opmPct": 7,
+   "eps": 1.34
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 5223,
+   "netProfit": 180,
+   "opmPct": 7,
+   "eps": 1.75
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4415,
+   "netProfit": 135,
+   "opmPct": 7,
+   "eps": 1.31
+  }
+ ]
+}

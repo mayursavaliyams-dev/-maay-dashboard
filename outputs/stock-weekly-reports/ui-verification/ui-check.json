@@ -1,0 +1,118 @@
+{
+  "checkedAt": "2026-11-08T16:16:06.834Z",
+  "profile": "C:\\Users\\Admin\\AppData\\Local\\Temp\\stock-weekly-ui-C4A2ab",
+  "results": [
+    {
+      "name": "desktop",
+      "httpStatus": 200,
+      "normal": {
+        "title": "Stock Backtest Report",
+        "lang": "gu",
+        "width": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "h1": "રોજનો Stock Backtest Report",
+        "headers": [
+          "Signal પછી શું થયું?",
+          "જો આવું થાય તો…",
+          "છેલ્લાં20 ઐતિહાસિક matches",
+          "ડેટાની મર્યાદા અને આગળનું પગલું"
+        ],
+        "tables": 3,
+        "download": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-weekly-report.md"
+          }
+        ],
+        "printButton": "window.print()",
+        "text": "HomeStock PaperDownload MarkdownPrint / PDFRefresh\nછેલ્લો automatic/manual પ્રયાસ: હાલની સ્થિતિ મળી નથી; ઉપર reportનો સમય જુઓ.\n\nCACHED એટલે સમાન dataનું અગાઉનું પરિણામ. ઉપરનો સમય મૂળ reportનો છે.\n\nરોજનો Stock Backtest Report\n\n2026-11-02 → 2026-11-06 | PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE | 08/11/2026, 21:45:33 IST\n\nEMA9/21 + SuperTrend10/2 · 3-minute\n\nહાલના નિયમોથી જૂના stock dataનો અભ્યાસ. રોજ18:30 IST · છેલ્લાં પાંચ પૂર્ણ regular sessions.\n\nદિવસ\tસંપૂર્ણ Stocks\t1m candles\tMissing minutes\tST matches\tOne-side\n2026-11-02\t218/218\t78480\t0\t2212\t436\n2026-11-03\t218/218\t78480\t0\t1930\t328\n2026-11-04\t218/218\t78480\t0\t2156\t476\n2026-11-05\t218/218\t78480\t0\t2283\t372\n2026-11-06\t218/218\t78480\t0\t2048\t42"
+      },
+      "expanded": {
+        "documentWidth": 1440,
+        "bodyWidth": 1440
+      },
+      "print": {
+        "navDisplay": "none",
+        "buttonDisplay": [
+          "none",
+          "none"
+        ]
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "blocked": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/stock-weekly-report-status.json?t=1794154564638"
+        },
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "requests": [
+        "http://127.0.0.1:3000/stock-weekly-backtest.html"
+      ],
+      "screenshot": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\ui-verification\\desktop.png"
+    },
+    {
+      "name": "mobile",
+      "httpStatus": 200,
+      "normal": {
+        "title": "Stock Backtest Report",
+        "lang": "gu",
+        "width": 400,
+        "documentWidth": 400,
+        "bodyWidth": 400,
+        "h1": "રોજનો Stock Backtest Report",
+        "headers": [
+          "Signal પછી શું થયું?",
+          "જો આવું થાય તો…",
+          "છેલ્લાં20 ઐતિહાસિક matches",
+          "ડેટાની મર્યાદા અને આગળનું પગલું"
+        ],
+        "tables": 3,
+        "download": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-weekly-report.md"
+          }
+        ],
+        "printButton": "window.print()",
+        "text": "HomeStock PaperDownload MarkdownPrint / PDFRefresh\nછેલ્લો automatic/manual પ્રયાસ: હાલની સ્થિતિ મળી નથી; ઉપર reportનો સમય જુઓ.\n\nCACHED એટલે સમાન dataનું અગાઉનું પરિણામ. ઉપરનો સમય મૂળ reportનો છે.\n\nરોજનો Stock Backtest Report\n\n2026-11-02 → 2026-11-06 | PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE | 08/11/2026, 21:45:33 IST\n\nEMA9/21 + SuperTrend10/2 · 3-minute\n\nહાલના નિયમોથી જૂના stock dataનો અભ્યાસ. રોજ18:30 IST · છેલ્લાં પાંચ પૂર્ણ regular sessions.\n\nદિવસ\tસંપૂર્ણ Stocks\t1m candles\tMissing minutes\tST matches\tOne-side\n2026-11-02\t218/218\t78480\t0\t2212\t436\n2026-11-03\t218/218\t78480\t0\t1930\t328\n2026-11-04\t218/218\t78480\t0\t2156\t476\n2026-11-05\t218/218\t78480\t0\t2283\t372\n2026-11-06\t218/218\t78480\t0\t2048\t42"
+      },
+      "expanded": {
+        "documentWidth": 599,
+        "bodyWidth": 599
+      },
+      "print": {
+        "navDisplay": "none",
+        "buttonDisplay": [
+          "none",
+          "none"
+        ]
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "blocked": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/stock-weekly-report-status.json?t=1794154565978"
+        },
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "requests": [
+        "http://127.0.0.1:3000/stock-weekly-backtest.html"
+      ],
+      "screenshot": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\ui-verification\\mobile.png"
+    }
+  ]
+}

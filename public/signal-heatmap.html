@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signal Heatmap — Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+/* TYPOGRAPHY — every size on this page is expressed in rem and rem drives font-size
+   only (no padding, gap or width depends on it), so the root is the single dial for
+   legibility and turning it moves no boxes.
+
+   2026-07-28, second pass — and the first pass had never worked.
+   `html{font-size:18px}` was immediately undone by the `html,body{font-size:.72rem}`
+   rule below, which named html as well. On the root element rem resolves against the
+   initial 16px, so html became 0.72 × 16 = 11.52px and every .58rem label rendered at
+   6.7px. Measured on the owner's panel:90 elements at 6px, 452 at 7px, and nothing
+   above 12px. The note that used to sit here claimed a 8.6–13.5px scale; it was
+   describing a rule that lost.
+   The fix is to stop html appearing in that rule, so the root really is the root. */
+html{font-size:18px;}
+@media (min-width:1900px){ html{ font-size:23px; } }
+@media (min-width:2400px){ html{ font-size:26px; } }
+html{background:var(--bg);height:100%;overflow:hidden;}
+body{background:var(--bg-wash);color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  font-size:.72rem;height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;}
+/* numbers stay monospaced so columns line up; labels get a real UI face */
+.mono,td,th,.cell-ltp,.cell-pop,.si-val,.tb-val,.ind-sc,.chip-v,.oi-cell{
+  font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:var(--panel);border-bottom:1px solid var(--border);
+  padding:0 10px;min-height:38px;flex-shrink:0;
+}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto;}
+.nav-link{padding:4px 11px;border-radius:6px;font-size:.7rem;font-weight:600;
+  color:var(--muted);text-decoration:none;border:1px solid transparent;
+  white-space:nowrap;transition:.15s;}
+.nav-link:hover{color:var(--text);background:var(--panel2);border-color:var(--border);}
+.nav-link.active{color:var(--blue);background:rgba(120,168,255,.1);border-color:rgba(120,168,255,.3);}
+.brand{font-weight:800;color:var(--green);font-size:.86rem;}
+.tb-sep{width:1px;height:24px;background:var(--border);flex-shrink:0;}
+.tb-chip{display:flex;flex-direction:column;gap:1px;}
+.tb-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.tb-val{font-weight:700;font-size:.85rem;}
+.signal-pill{padding:2px 9px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.04em;}
+.sig-call{background:rgba(0,230,118,.18);color:var(--green);border:1px solid rgba(0,230,118,.4);}
+.sig-put {background:rgba(255,68,68,.18); color:var(--red);  border:1px solid rgba(255,68,68,.4);}
+.sig-wait{background:rgba(74,74,106,.2); color:var(--muted);border:1px solid var(--line);}
+
+.inst-tabs{display:flex;gap:3px;}
+.inst-tab{padding:3px 9px;border-radius:5px;font-size:.68rem;font-weight:700;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--muted);transition:.1s;}
+.inst-tab.active{background:rgba(0,230,118,.1);color:var(--green);border-color:rgba(0,230,118,.3);}
+
+html:not([data-ami-enabled="true"]) #amiDot,html:not([data-ami-enabled="true"]) #amiFeedSt,html:not([data-ami-enabled="true"]) #amiSummaryChip,html:not([data-ami-enabled="true"]) #amiCountChip,html:not([data-ami-enabled="true"]) #heroCard,html:not([data-ami-enabled="true"]) #signalTape,html:not([data-ami-enabled="true"]) #btStrip{display:none!important}
+.ami-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.ami-dot.live{background:var(--green);box-shadow:0 0 6px rgba(0,230,118,.8);animation:pulse 1.4s infinite;}
+.ami-dot.stale{background:var(--yellow);}
+/* 2026-10-11 honesty pass (PROMPT Part B #7, #8): feed states in words, partial data in amber. */
+.feed-st{font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;}
+.feed-st.live{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent);}
+.feed-st.stale{color:var(--yellow);border-color:color-mix(in srgb,var(--yellow) 55%,transparent);background:color-mix(in srgb,var(--yellow) 10%,transparent);}
+.feed-st.down{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);}
+.tb-live{font-size:.78rem;font-weight:900;padding:2px 9px;border-radius:6px;border:1px solid var(--line);white-space:nowrap;}
+.tb-live.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent);}
+.tb-live.thin{color:var(--yellow);border-color:color-mix(in srgb,var(--yellow) 60%,transparent);background:color-mix(in srgb,var(--yellow) 12%,transparent);}
+.ind-raw{font-size:.58rem;color:var(--muted);text-align:right;}
+.ind-raw b{color:var(--text);font-weight:700;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.back-btn{padding:3px 10px;border-radius:5px;font-size:.7rem;font-weight:700;cursor:pointer;
+  border:1px solid var(--border);background:transparent;color:var(--muted);margin-left:auto;}
+
+/* ── SIGNAL HERO CARD ── */
+.hero{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--panel);border-bottom:1px solid var(--border);
+  padding:6px 12px;flex-shrink:0;
+}
+.hero-sig{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.hero-pill{padding:4px 14px;border-radius:999px;font-size:.9rem;font-weight:900;letter-spacing:.06em;}
+.hero-call{background:rgba(0,230,118,.2);color:var(--green);border:2px solid rgba(0,230,118,.5);box-shadow:0 0 20px rgba(0,230,118,.15);}
+.hero-put {background:rgba(255,68,68,.2); color:var(--red);  border:2px solid rgba(255,68,68,.5); box-shadow:0 0 20px rgba(255,68,68,.15);}
+.hero-wait{background:rgba(74,74,106,.15);color:var(--muted);border:2px solid var(--line);}
+.hero-inst{font-size:.65rem;color:var(--muted);text-align:center;}
+
+.hero-stat{display:flex;flex-direction:column;gap:1px;padding:0 8px;border-right:1px solid var(--border);}
+.hero-stat:last-child{border-right:none;}
+.hs-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.hs-val{font-size:.88rem;font-weight:800;}
+
+.conf-bar-wrap{width:88px;height:4px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:2px;}
+.conf-bar-fill{height:100%;border-radius:99px;transition:width .4s;}
+
+/* ── SUMMARY STRIP ── */
+.strip{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;
+  background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
+.strip::-webkit-scrollbar{display:none;}
+.strip-item{display:flex;flex-direction:column;gap:1px;padding:4px 12px;
+  border-right:1px solid var(--border);white-space:nowrap;flex-shrink:0;}
+.si-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.si-val{font-size:.82rem;font-weight:700;}
+
+/* ── HEATMAP AREA ── */
+/* main table (ladder) on TOP, analysis (indicators) BELOW — stacked vertically */
+.hm-split{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative;}
+/* The split was 1.6:1 when a strike row was 46px of 6px type. At the real size a
+   row is roughly twice that, so the same ratio showed five strikes — fewer than the
+   grid exists to compare. The analysis panel needs the height of its tallest factor
+   column and no more, so the strikes take the rest. */
+.hm-wrap{flex:2.6 1 0;overflow-y:auto;overflow-x:hidden;padding:5px 8px;min-height:0;}
+/* collapse toggle — hide the analysis to get a full-height ladder back */
+.ind-toggle{position:absolute;top:6px;right:8px;z-index:6;cursor:pointer;user-select:none;
+  font-size:.58rem;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--border);color:var(--muted);}
+.ind-toggle:hover{color:var(--text);border-color:var(--line);}
+.hm-split.ind-collapsed .ind-panel{display:none;}
+.hm-wrap::-webkit-scrollbar{width:4px;}
+.hm-wrap::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-radius:99px;}
+
+/* Analysis panel (bottom) — master-signal 11-factor breakdown */
+.ind-panel{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 10px 10px;border-top:1px solid var(--border);background:var(--panel);}
+.ind-panel::-webkit-scrollbar{width:4px;}
+.ind-panel::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-radius:99px;}
+.ind-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 6px;border-bottom:1px solid var(--border);margin-bottom:7px;}
+.ind-hd-l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;}
+.ind-verdict{display:flex;flex-direction:column;align-items:flex-end;gap:1px;}
+.ind-dec{font-size:.82rem;font-weight:900;line-height:1;}
+.ind-prob{font-size:.58rem;color:var(--muted);}
+/* wide-short panel:verdict on the left, factor grid on the right */
+.ind-body{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;}
+/* Column and label widths were set against 6px type. At the real size the factor
+   names no longer fit and the panel truncated them to "Trend (…", "Smart …",
+   "Deliver…" — a factor you cannot name is a factor you cannot judge. The track is
+   given room to breathe and the label is allowed two lines rather than an ellipsis. */
+.ind-rows{flex:1 1 340px;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 22px;align-content:start;}
+.ind-item{border-bottom:1px solid rgba(255,255,255,.04);padding:1px 0;}
+.ind-row{display:grid;grid-template-columns:minmax(118px,auto) 1fr 46px;align-items:center;gap:9px;padding:4px 2px;}
+.ind-lbl{font-size:.58rem;color:var(--text);line-height:1.25;overflow-wrap:break-word;}
+.ind-lbl.na{color:var(--muted);}
+.ind-bar{position:relative;height:7px;border-radius:99px;background:var(--panel);overflow:hidden;}
+.ind-bar::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--blue) 8%,var(--panel));}
+.ind-fill{position:absolute;top:0;bottom:0;border-radius:99px;}
+.ind-fill.pos{left:50%;background:linear-gradient(90deg,rgba(0,230,118,.35),var(--green));}
+.ind-fill.neg{right:50%;background:linear-gradient(270deg,rgba(255,68,68,.35),var(--red));}
+.ind-sc{font-size:.58rem;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;}
+/* ── honesty layer:an unfed factor is UNKNOWN (amber), never a grey zero ── */
+.ind-sc.unk{color:var(--yellow);font-size:.58rem;letter-spacing:.3px;}
+.ind-note.unk{color:var(--yellow);opacity:.85;}
+.ind-unk{position:absolute;inset:0;background:repeating-linear-gradient(45deg,
+  rgba(255,215,64,.20) 0 4px, transparent 4px 8px);}
+.na-dash{color:var(--muted);}
+.cell-pop.pop-na{background:rgba(255,215,64,.14);color:var(--yellow);}
+/* factor coverage — stated in words, sized like the decision */
+.cov-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.6rem;color:var(--muted);
+  padding:5px 8px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);margin-bottom:6px;}
+.cov-line b{color:var(--text);font-size:.68rem;}
+.cov-line.thin{border-color:rgba(255,215,64,.45);background:rgba(255,215,64,.07);}
+.cov-line.thin b{color:var(--yellow);}
+.cov{flex:1;min-width:60px;height:6px;border-radius:99px;background:var(--panel);overflow:hidden;}
+.cov-fill{height:100%;background:var(--green);}
+.cov-fill.thin{background:var(--yellow);}
+.ind-qual{font-size:.58rem;line-height:1.55;color:var(--text);background:rgba(255,215,64,.10);
+  border:1px solid rgba(255,215,64,.45);border-radius:7px;padding:6px 8px;margin-bottom:6px;}
+.ind-dec.thin{opacity:.9;}
+/* The note under a factor is where "no live feed (cash delivery is stock-level)"
+   lives — the sentence that explains WHY a factor is UNKNOWN. Truncating it to
+   "no live feed (cash delivery …" turned the honesty layer into a riddle, so it
+   wraps instead. The 70px indent aligned with the old label column. */
+.ind-note{font-size:.58rem;color:var(--muted);padding:0 0 3px 127px;margin-top:-1px;line-height:1.35;overflow-wrap:break-word;}
+.ind-empty{color:var(--muted);font-size:.6rem;text-align:center;padding:20px 8px;}
+
+/* verdict block — bull/bear tug-of-war + driver chips (left of the factor grid) */
+.ind-vb{flex:0 0 240px;max-width:100%;padding:2px 14px 4px 2px;border-right:1px solid var(--border);}
+.tug-lbls{display:flex;justify-content:space-between;font-size:.58rem;font-weight:800;margin-bottom:3px;}
+.tug{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--panel);border:1px solid var(--border);}
+.tug-bull{background:linear-gradient(90deg,rgba(0,230,118,.45),var(--green));min-width:1px;}
+.tug-bear{background:linear-gradient(270deg,rgba(255,68,68,.45),var(--red));min-width:1px;}
+.tug-meta{display:flex;justify-content:space-between;font-size:.58rem;color:var(--muted);margin-top:3px;}
+.ind-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;}
+.ind-chip{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;font-size:.58rem;font-weight:700;border:1px solid transparent;}
+.ind-chip.bull{background:rgba(0,230,118,.10);border-color:rgba(0,230,118,.3);color:var(--green);}
+.ind-chip.bear{background:rgba(255,68,68,.10);border-color:rgba(255,68,68,.3);color:var(--red);}
+.ind-chip .cs{opacity:.65;font-variant-numeric:tabular-nums;}
+
+/* ── Notifications:bell + slide-in drawer (tracked signals + verification) ── */
+.bell-btn{position:relative;background:var(--panel);border:1px solid var(--border);color:var(--text);
+  border-radius:8px;padding:3px 9px;font-size:.85rem;cursor:pointer;line-height:1;margin-right:4px;}
+.bell-btn:hover{border-color:var(--line);}
+.bell-badge{position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;padding:0 3px;border-radius:99px;
+  background:var(--red);color:var(--text);font-size:.58rem;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.notif-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;opacity:0;pointer-events:none;transition:opacity .18s;}
+.notif-ov.open{opacity:1;pointer-events:auto;}
+.notif-drawer{position:fixed;top:0;right:0;height:100vh;width:370px;max-width:92vw;z-index:91;
+  background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .2s ease;box-shadow:-10px 0 40px rgba(0,0,0,.5);}
+.notif-drawer.open{transform:translateX(0);}
+.nd-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.nd-title{font-size:.9rem;font-weight:800;display:flex;align-items:center;gap:6px;}
+.nd-count{font-size:.6rem;font-weight:800;color:var(--muted);background:var(--panel);border-radius:99px;padding:1px 7px;}
+.nd-clear{margin-left:auto;font-size:.62rem;color:var(--blue);cursor:pointer;background:none;border:none;}
+.nd-x{font-size:1rem;color:var(--muted);cursor:pointer;background:none;border:none;padding:0 2px;}
+.nd-acc{padding:6px 12px;font-size:.62rem;color:var(--muted);border-bottom:1px solid var(--border);flex-shrink:0;}
+.nd-search{margin:8px 12px;flex-shrink:0;}
+.nd-search input{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--border);color:var(--text);
+  border-radius:8px;padding:6px 10px;font-size:.66rem;}
+.nd-list{flex:1;overflow-y:auto;padding:0 8px 12px;}
+.nd-list::-webkit-scrollbar{width:5px;}
+.nd-list::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-radius:99px;}
+.nc{display:flex;gap:9px;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.045);}
+.nc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.nc-body{flex:1;min-width:0;}
+.nc-ttl{font-size:.68rem;font-weight:700;color:var(--text);line-height:1.25;}
+.nc-trade{font-size:.58rem;margin-top:2px;font-weight:700;}
+.nc-meta{display:flex;align-items:center;gap:8px;margin-top:3px;}
+.nc-time{font-size:.58rem;color:var(--muted);}
+.nc-badge{font-size:.58rem;font-weight:800;padding:1px 6px;border-radius:99px;}
+.nc-badge.correct{background:rgba(0,230,118,.12);color:var(--green);}
+.nc-badge.wrong{background:rgba(255,68,68,.12);color:var(--red);}
+.nc-badge.pending{background:rgba(252,211,77,.12);color:var(--yellow);}
+.nd-empty{color:var(--muted);font-size:.66rem;text-align:center;padding:40px 12px;}
+
+/* Column header */
+.hm-header{display:grid;grid-template-columns:1fr 78px 1fr;gap:2px;margin-bottom:4px;}
+.hm-col-hdr{text-align:center;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:2px 0;}
+.ce-hdr{color:var(--green);}
+.pe-hdr{color:var(--red);}
+.st-hdr{color:var(--yellow);}
+
+/* Strike row */
+/* 78px was sized for 6px type. At the real size the strike column could not hold a
+   five-digit SENSEX strike and a chip like "NB CALL 170.2" on the same card, so the
+   chip truncated to "NB C…" — the one label whose whole job is naming the trade. */
+.hm-row{display:grid;grid-template-columns:1fr 132px 1fr;gap:2px;margin-bottom:2px;}
+
+/* Strike label */
+.hm-strike{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;
+  background:var(--panel);border:1px solid var(--border);border-radius:4px;
+  padding:4px 5px;text-align:center;font-weight:800;font-size:.72rem;color:var(--yellow);
+}
+.hm-strike.atm{background:color-mix(in srgb,var(--red) 8%,var(--panel));border-color:var(--yellow);color:var(--text);}
+.hm-strike.signal-row{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-color:var(--purple);color:var(--purple);box-shadow:0 0 10px rgba(206,147,216,.35);}
+.hm-strike.next-best-row{border-color:var(--teal);box-shadow:0 0 12px rgba(0,188,212,.28);}
+.hm-strike.algo-row{background:var(--panel);border-color:#00f5d4;color:var(--text);box-shadow:0 0 0 1px rgba(0,245,212,.55),0 0 16px rgba(0,245,212,.35);}
+.strike-price{font-size:.82rem;line-height:1;color:inherit;}
+.hm-strike.atm .strike-price::after{content:" ★";color:var(--yellow);font-size:.58rem;}
+.strike-signal-top{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;}
+.strike-signal-chip{width:100%;border-radius:999px;padding:3px 6px;font-size:.56rem;font-weight:900;line-height:1.15;border:1px solid transparent;overflow-wrap:break-word;}
+.strike-signal-chip.call{background:rgba(0,230,118,.22);color:var(--green);border-color:rgba(0,230,118,.55);box-shadow:0 0 10px rgba(0,230,118,.22);}
+.strike-signal-chip.put{background:rgba(255,68,68,.22);color:var(--red);border-color:rgba(255,68,68,.55);box-shadow:0 0 10px rgba(255,68,68,.22);}
+.strike-signal-chip.best{background:rgba(0,188,212,.12);color:var(--teal);border-color:rgba(0,188,212,.55);box-shadow:0 0 10px rgba(0,188,212,.2);}
+.strike-signal-chip.algo{background:rgba(0,245,212,.2);color:var(--text);border-color:rgba(0,245,212,.7);box-shadow:0 0 12px rgba(0,245,212,.32);}
+.strike-signal-conf{color:var(--muted);font-weight:800;}
+
+/* Cells */
+.hm-cell{border-radius:4px;padding:4px 6px;cursor:pointer;transition:filter .1s,transform .05s;min-width:0;}
+.hm-cell:hover{filter:brightness(1.3);transform:scale(1.02);}
+
+/* CE — dark top capped .40 (T260: white words on .55 green measured 3.81:1; order + hue kept) */
+.ce-100{background:rgba(0,230,118,.40);}
+.ce-95{background:rgba(0,230,118,.32);}
+.ce-90{background:rgba(0,230,118,.25);}
+.ce-85{background:rgba(0,230,118,.18);}
+.ce-80{background:rgba(0,230,118,.10);}
+.ce-70{background:rgba(0,230,118,.05);}
+.ce-atm{background:rgba(255,215,64,.22);border:1px solid rgba(255,215,64,.35);}
+/* PE */
+.pe-100{background:rgba(255,68,68,.55);}
+.pe-95{background:rgba(255,68,68,.40);}
+.pe-90{background:rgba(255,68,68,.28);}
+.pe-85{background:rgba(255,68,68,.18);}
+.pe-80{background:rgba(255,68,68,.10);}
+.pe-70{background:rgba(255,68,68,.05);}
+.pe-atm{background:rgba(255,215,64,.22);border:1px solid rgba(255,215,64,.35);}
+
+/* Signal cell highlight */
+.sig-hl-ce{outline:2px solid var(--green) !important;outline-offset:-1px;box-shadow:0 0 8px rgba(0,230,118,.4);}
+.sig-hl-pe{outline:2px solid var(--red)   !important;outline-offset:-1px;box-shadow:0 0 8px rgba(255,68,68,.4);}
+.next-best-ce,.next-best-pe{outline:2px solid var(--teal) !important;outline-offset:-1px;box-shadow:0 0 12px rgba(0,188,212,.42);}
+.algo-target-ce,.algo-target-pe{outline:3px solid #00f5d4 !important;outline-offset:-2px;box-shadow:0 0 18px rgba(0,245,212,.58),inset 0 0 0 1px rgba(255,255,255,.34);}
+.algo-target-ce .cell-ltp,.algo-target-pe .cell-ltp{color:var(--text);}
+.strike-sigs{display:flex;justify-content:center;gap:2px;margin-top:3px;min-height:12px;overflow:hidden;}
+.strike-sig{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:12px;border-radius:3px;font-size:.58rem;font-weight:900;line-height:1;}
+.strike-sig.call{background:rgba(0,230,118,.2);color:var(--green);border:1px solid rgba(0,230,118,.45);}
+.strike-sig.put{background:rgba(255,68,68,.2);color:var(--red);border:1px solid rgba(255,68,68,.45);}
+
+.signal-tape{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;background:var(--panel);border-bottom:1px solid var(--border);padding:4px 10px;min-height:28px;flex-shrink:0;}
+.signal-tape::-webkit-scrollbar{display:none;}
+.tape-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;flex-shrink:0;}
+.tape-empty{font-size:.65rem;color:var(--muted);}
+.tape-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:.64rem;font-weight:800;white-space:nowrap;border:1px solid transparent;flex-shrink:0;}
+.tape-pill.latest{box-shadow:0 0 12px rgba(120,168,255,.22);border-color:rgba(120,168,255,.5);}
+.tape-pill.call{background:rgba(0,230,118,.14);color:var(--green);border-color:rgba(0,230,118,.35);}
+.tape-pill.put{background:rgba(255,68,68,.14);color:var(--red);border-color:rgba(255,68,68,.35);}
+.tape-meta{font-weight:700;color:var(--muted);}
+
+.bt-strip{display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none;
+  background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
+.bt-strip::-webkit-scrollbar{display:none;}
+.bt-item{display:flex;flex-direction:column;gap:1px;padding:4px 12px;border-right:1px solid var(--border);white-space:nowrap;flex-shrink:0;}
+.bt-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.bt-val{font-size:.82rem;font-weight:800;}
+.bt-good{color:var(--green);}
+.bt-bad{color:var(--red);}
+.bt-flat{color:var(--yellow);}
+
+/* ── BLINK animations — fire on new signal ── */
+@keyframes blink-call{
+  0%,100%{background:rgba(0,230,118,.05);}
+  25%{background:rgba(0,230,118,.55);box-shadow:0 0 24px rgba(0,230,118,.7);}
+  50%{background:rgba(0,230,118,.12);}
+  75%{background:rgba(0,230,118,.45);box-shadow:0 0 20px rgba(0,230,118,.6);}
+}
+@keyframes blink-put{
+  0%,100%{background:rgba(255,68,68,.05);}
+  25%{background:rgba(255,68,68,.55);box-shadow:0 0 24px rgba(255,68,68,.7);}
+  50%{background:rgba(255,68,68,.12);}
+  75%{background:rgba(255,68,68,.45);box-shadow:0 0 20px rgba(255,68,68,.6);}
+}
+@keyframes blink-strike{
+  0%,100%{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-color:var(--purple);}
+  30%{background:rgba(206,147,216,.35);border-color:#fff;box-shadow:0 0 18px rgba(206,147,216,.8);}
+  60%{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-color:var(--purple);}
+}
+@keyframes hero-flash-call{
+  0%,100%{box-shadow:none;}
+  20%{box-shadow:0 0 40px rgba(0,230,118,.6),inset 0 0 20px rgba(0,230,118,.15);}
+  60%{box-shadow:0 0 20px rgba(0,230,118,.3);}
+}
+@keyframes hero-flash-put{
+  0%,100%{box-shadow:none;}
+  20%{box-shadow:0 0 40px rgba(255,68,68,.6),inset 0 0 20px rgba(255,68,68,.15);}
+  60%{box-shadow:0 0 20px rgba(255,68,68,.3);}
+}
+.cell-blink-call{animation:blink-call .55s ease-in-out 6 !important;}
+.cell-blink-put {animation:blink-put  .55s ease-in-out 6 !important;}
+.strike-blink   {animation:blink-strike .55s ease-in-out 6 !important;}
+.hero-blink-call{animation:hero-flash-call .7s ease-in-out 5;}
+.hero-blink-put {animation:hero-flash-put  .7s ease-in-out 5;}
+
+/* Cell content */
+.cell-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px;}
+.cell-ltp{font-size:.78rem;font-weight:800;}
+.cell-pop{font-size:.62rem;font-weight:800;padding:1px 5px;border-radius:3px;}
+/* T53: the PoP chip used to be a translucent tint, so on a strong heat cell its word sat on
+   cell + chip (measured 2.3–3.6:1). The chip now sits on the OPAQUE surface token of its hue (--up/--warn/--down-surface), so
+   the word reads the same on any cell (≥ 4.6:1 both themes). Same hue, same meaning. */
+.pop-hi{background:var(--up-surface);color:var(--green);}
+.pop-mid{background:var(--warn-surface);color:var(--yellow);}
+.pop-lo{background:var(--down-surface);color:var(--red);}
+.hl-row{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:2px 0;}
+.hl-box{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:1px 4px;border-radius:3px;background:var(--panel2);min-width:0;}
+.hl-tag{font-size:.58rem;font-weight:900;letter-spacing:.04em;color:var(--muted);}
+.hl-val{font-size:.58rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hl-box.high .hl-tag,.hl-box.high .hl-val{color:var(--green);}
+.hl-box.low .hl-tag,.hl-box.low .hl-val{color:var(--red);}
+.hl-meter{height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(255,68,68,.55),rgba(255,215,64,.4),rgba(0,230,118,.6));position:relative;margin:3px 0 2px;overflow:hidden;}
+.hl-pin{position:absolute;top:-2px;width:3px;height:7px;border-radius:99px;background:var(--text);box-shadow:0 0 8px rgba(255,255,255,.7);}
+/* The high/low mapping used to be two numbers and a pin, which said where the price
+   sits but never how much the move was worth. This line carries the size of the day's
+   swing in points and the rupees one lot of it represents, plus how far the live price
+   is from each end. The rupee figure comes from the registry lot and reads '—' when
+   the lot is unknown — see rangeMoney(). */
+.hl-range{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:1px 0 2px;
+  font-size:.62rem;font-weight:800;letter-spacing:.01em;}
+.hl-range i{font-style:normal;font-weight:600;font-size:.52rem;opacity:.55;margin-left:2px;}
+.hl-pts{color:var(--sh-heat-pts);}
+.hl-amt{color:var(--sh-heat-amt);}
+.hl-from{margin-left:auto;color:var(--sh-heat-sub);font-weight:700;font-size:.56rem;white-space:nowrap;}
+.hl-dash{color:var(--muted);}
+.near-high{box-shadow:inset 0 0 0 1px rgba(0,230,118,.5),0 0 10px rgba(0,230,118,.18);}
+.near-low{box-shadow:inset 0 0 0 1px rgba(255,68,68,.5),0 0 10px rgba(255,68,68,.18);}
+.cell-bot{display:flex;justify-content:space-between;font-size:.58rem;color:var(--sh-heat-sub);}
+/* T53 heat-cell text. Dark: the strongest cells (rgba .55) composite to #922f37 / #66664a, where
+   --muted read 2.4:1 — words on a heat cell use the soft (light) variant of their own hue.
+   Light: the same .55 tint over white (#ff9898) leaves no dark hue at 4.5:1, so the light theme
+   caps the heat ladder at .28 (order and hue kept, 6 steps still distinct) and the words use the
+   deep text tokens. */
+:root{ --sh-heat-sub:var(--text-2); --sh-heat-amt:var(--info-soft); --sh-heat-pts:var(--warn-soft); }
+:root[data-ui="v2"][data-theme="light"]{ --sh-heat-sub:var(--muted); --sh-heat-amt:var(--text-soft); --sh-heat-pts:var(--warn-text); }
+:root[data-ui="v2"][data-theme="light"] .ce-100{background:rgba(0,230,118,.28);}
+:root[data-ui="v2"][data-theme="light"] .ce-95{background:rgba(0,230,118,.22);}
+:root[data-ui="v2"][data-theme="light"] .ce-90{background:rgba(0,230,118,.17);}
+:root[data-ui="v2"][data-theme="light"] .ce-85{background:rgba(0,230,118,.12);}
+:root[data-ui="v2"][data-theme="light"] .pe-100{background:rgba(255,68,68,.28);}
+:root[data-ui="v2"][data-theme="light"] .pe-95{background:rgba(255,68,68,.22);}
+:root[data-ui="v2"][data-theme="light"] .pe-90{background:rgba(255,68,68,.17);}
+:root[data-ui="v2"][data-theme="light"] .pe-85{background:rgba(255,68,68,.12);}
+@media (prefers-color-scheme: light){
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]){ --sh-heat-sub:var(--muted); --sh-heat-amt:var(--text-soft); --sh-heat-pts:var(--warn-text); }
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-100{background:rgba(0,230,118,.28);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-95{background:rgba(0,230,118,.22);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-90{background:rgba(0,230,118,.17);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-85{background:rgba(0,230,118,.12);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-100{background:rgba(255,68,68,.28);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-95{background:rgba(255,68,68,.22);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-90{background:rgba(255,68,68,.17);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-85{background:rgba(255,68,68,.12);}
+}
+.oi-bar{height:2px;border-radius:99px;background:var(--panel2);margin-top:3px;overflow:hidden;}
+.oi-bar-fill{height:100%;border-radius:99px;}
+
+/* No signal placeholder */
+.no-signal{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--muted);}
+.no-signal-icon{font-size:2.5rem;opacity:.3;}
+.no-signal-txt{font-size:.82rem;}
+.no-signal-sub{font-size:.68rem;opacity:.6;}
+
+/* Tooltip */
+.tooltip{position:fixed;z-index:500;background:color-mix(in srgb,var(--blue) 8%,var(--panel));border:1px solid var(--border);border-radius:8px;
+  padding:8px 12px;font-size:.7rem;pointer-events:none;display:none;min-width:155px;box-shadow:0 4px 24px rgba(0,0,0,.6);}
+.tt-row{display:flex;justify-content:space-between;gap:12px;padding:1px 0;}
+.tt-lbl{color:var(--muted);}
+.tt-val{font-weight:700;}
+
+/* ── TRADE ALERT BAR ── */
+.alert-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:var(--panel);border-bottom:1px solid var(--border);
+  padding:3px 10px;min-height:26px;flex-shrink:0;
+}
+.alert-lbl{font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;flex-shrink:0;}
+.alert-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:800;
+  white-space:nowrap;animation:ab-pop .25s ease;cursor:default;
+}
+.alert-call{background:rgba(0,230,118,.18);color:var(--green);border:1px solid rgba(0,230,118,.45);}
+.alert-put {background:rgba(255,68,68,.18); color:var(--red);  border:1px solid rgba(255,68,68,.45);}
+.alert-idle{font-size:.65rem;color:var(--muted);}
+@keyframes ab-pop{from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);}}
+
+/* Row blink on trade alert */
+@keyframes rb-call{0%,100%{outline:none;}20%,60%{outline:2px solid var(--green);box-shadow:0 0 16px rgba(0,230,118,.6);}40%,80%{outline:2px solid rgba(0,230,118,.4);}}
+@keyframes rb-put {0%,100%{outline:none;}20%,60%{outline:2px solid var(--red);  box-shadow:0 0 16px rgba(255,68,68,.6); }40%,80%{outline:2px solid rgba(255,68,68,.4); }}
+.rb-call{animation:rb-call .5s ease-in-out 6 !important;}
+.rb-put {animation:rb-put  .5s ease-in-out 6 !important;}
+
+/* Layout */
+.page{display:flex;flex-direction:column;height:calc(100vh - var(--agtk-h, 0px) - var(--uik-top-h, 0px) - var(--uik-bottom-h, 0px));overflow:hidden;}
+</style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .ind-toggle{display:flex;align-items:center;min-height:32px} }
+</style>
+<style>/* Owner rule 2026-10-12 (docs/233 "full-page scroll"): no scrollbar inside the design. The page is no longer a
+   one-screen shell — the strike ladder and the 11-factor analysis show at full height, one after the other, and
+   the browser scrolls the page. The notification drawer (a fixed overlay) still scrolls inside itself. */
+  html,body{height:auto;overflow:visible}
+  .page{height:auto;overflow:visible}
+  .hm-split{flex:none;overflow:visible}
+  .hm-wrap,.ind-panel{flex:none;min-height:0;overflow:visible}
+</style>
+<script src="/js/contract-name.js?v=20261013f"></script>
+</head>
+<body >
+<div class="page">
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip">
+  <div class="tt-row"><span class="tt-val" id="tt-ctr" style="white-space:normal"></span></div>
+  <div class="tt-row"><span class="tt-lbl">Strike</span><span class="tt-val" id="tt-strike"></span></div>
+  <div class="tt-row"><span class="tt-lbl">Type</span><span class="tt-val" id="tt-type"></span></div>
+  <div class="tt-row"><span class="tt-lbl">LTP</span><span class="tt-val" id="tt-ltp"></span></div>
+  <div class="tt-row"><span class="tt-lbl">High</span><span class="tt-val" id="tt-high"></span></div>
+  <div class="tt-row"><span class="tt-lbl">Low</span><span class="tt-val" id="tt-low"></span></div>
+  <div class="tt-row"><span class="tt-lbl">PoP</span><span class="tt-val" id="tt-pop"></span></div>
+  <div class="tt-row"><span class="tt-lbl">Delta</span><span class="tt-val" id="tt-delta"></span></div>
+  <div class="tt-row"><span class="tt-lbl">IV</span><span class="tt-val" id="tt-iv"></span></div>
+  <div class="tt-row"><span class="tt-lbl">OI</span><span class="tt-val" id="tt-oi"></span></div>
+  <div class="tt-row"><span class="tt-lbl">ΔOI</span><span class="tt-val" id="tt-chgoi"></span></div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">Signal Heatmap</div>
+  <span id="shTrust"><span class="feed-st" title="Information only — this page places no order">INFO ONLY</span></span>
+  <div class="tb-sep"></div>
+  <div class="ami-dot" id="amiDot"></div><span class="feed-st" id="amiFeedSt" title="State of the AmiBroker push feed">AMI …</span>
+  <div class="tb-chip" id="amiSummaryChip"><div class="tb-lbl">AMI</div><div id="amiPill"><span class="signal-pill sig-wait">WAIT</span></div></div>
+  <div class="tb-sep"></div>
+  <div class="inst-tabs">
+    <button class="inst-tab active" data-inst="NIFTY"     onclick="switchInst(this)">NIFTY</button>
+    <button class="inst-tab"        data-inst="SENSEX"    onclick="switchInst(this)">SENSEX</button>
+    <button class="inst-tab"        data-inst="BANKNIFTY" onclick="switchInst(this)">BNIFTY</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip"><div class="tb-lbl">Spot</div><div class="tb-val" id="tbSpot" style="color:var(--green)">--</div></div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip"><div class="tb-lbl">ATM</div><div class="tb-val" id="tbAtm" style="color:var(--yellow)">--</div></div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip" id="amiCountChip"><div class="tb-lbl">Signals</div><div class="tb-val" id="tbSigCount" style="color:var(--purple)">0</div></div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip"><div class="tb-lbl">Next Best</div><div class="tb-val" id="tbNextBest" style="color:var(--teal)">--</div></div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip"><div class="tb-lbl">Analysis</div><div class="tb-live" id="tbLive" title="How many of the analysis factors had a live feed">factors …</div></div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip"><div class="tb-lbl">Algo Target</div><div class="tb-val" id="tbAlgoTarget" style="color:var(--muted)">--</div></div>
+  <div class="tb-sep"></div>
+  <div class="tb-chip"><div class="tb-lbl">Updated (IST)</div><div class="tb-val" id="tbUpd" style="color:var(--muted);font-size:.7rem">--</div></div>
+  <button class="bell-btn" id="bellBtn" onclick="toggleNotifDrawer()" title="Notifications — tracked signals + verification">🔔<span class="bell-badge" id="bellBadge" style="display:none">0</span></button>
+  
+</div>
+
+<!-- SIGNAL HERO CARD -->
+<div class="hero" id="heroCard">
+  <div class="hero-sig">
+    <div id="heroPill"><span class="hero-pill hero-wait">WAIT</span></div>
+    <div class="hero-inst" id="heroInst">Waiting for AMI signal...</div>
+  </div>
+  <div class="hero-stat">
+    <div class="hs-lbl">Confidence</div>
+    <div class="hs-val" id="heroConf" style="color:var(--yellow)">--</div>
+    <div class="conf-bar-wrap"><div class="conf-bar-fill" id="confBar" style="width:0%;background:var(--yellow)"></div></div>
+  </div>
+  <div class="hero-stat">
+    <div class="hs-lbl">Signal Strike</div>
+    <div class="hs-val" id="heroStrike" style="color:var(--purple)">--</div>
+  </div>
+  <div class="hero-stat">
+    <div class="hs-lbl">Target</div>
+    <div class="hs-val" id="heroTarget" style="color:var(--teal)">--</div>
+  </div>
+  <div class="hero-stat">
+    <div class="hs-lbl">AMI Price</div>
+    <div class="hs-val" id="heroPrice">--</div>
+  </div>
+  <div class="hero-stat">
+    <div class="hs-lbl">Signal Time</div>
+    <div class="hs-val" id="heroTime" style="color:var(--muted);font-size:.75rem">--</div>
+  </div>
+</div>
+
+<!-- RECENT SIGNALS -->
+<div class="signal-tape" id="signalTape">
+  <span class="tape-lbl">Signals</span>
+  <span class="tape-empty">No signals yet</span>
+</div>
+
+<!-- DAY BACKTEST -->
+<div class="bt-strip" id="btStrip">
+  <div class="bt-item"><div class="bt-lbl">Day BT</div><div class="bt-val" id="btMode">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Signals</div><div class="bt-val" id="btSignals">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Trades</div><div class="bt-val" id="btTrades">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Closed</div><div class="bt-val" id="btClosed">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Points</div><div class="bt-val" id="btPoints">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Win%</div><div class="bt-val" id="btWin">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Open</div><div class="bt-val" id="btOpen">—</div></div>
+</div>
+
+<!-- SUMMARY STRIP -->
+<div class="strip">
+  <div class="strip-item"><div class="si-lbl">CE OI</div><div class="si-val" style="color:var(--green)" id="sCeOI">--</div></div>
+  <div class="strip-item"><div class="si-lbl">PE OI</div><div class="si-val" style="color:var(--red)"   id="sPeOI">--</div></div>
+  <div class="strip-item"><div class="si-lbl">PCR</div><div class="si-val" id="sPcr">--</div></div>
+  <div class="strip-item"><div class="si-lbl">Max Pain</div><div class="si-val" style="color:var(--orange)" id="sMP">--</div></div>
+  <div class="strip-item"><div class="si-lbl">ORB High</div><div class="si-val" style="color:var(--green)" id="sOH">--</div></div>
+  <div class="strip-item"><div class="si-lbl">ORB Low</div><div class="si-val" style="color:var(--red)"   id="sOL">--</div></div>
+  <div class="strip-item"><div class="si-lbl">VWAP</div><div class="si-val" style="color:var(--blue)"   id="sVW">--</div></div>
+  <div class="strip-item"><div class="si-lbl">CE ΔOI</div><div class="si-val" id="sCeChg">--</div></div>
+  <div class="strip-item"><div class="si-lbl">PE ΔOI</div><div class="si-val" id="sPeChg">--</div></div>
+</div>
+
+<!-- TRADE ALERT BAR -->
+<div class="alert-bar" id="alertBar">
+  <span class="alert-lbl">Trade Alert</span>
+  <span class="alert-idle" id="alertIdle">Watching for ORB / Day High-Low breaks...</span>
+</div>
+
+<!-- HEATMAP + INDICATORS (side by side) -->
+<div class="hm-split" id="hmSplit">
+  <div class="ind-toggle" id="indToggle" onclick="toggleInd()">▸ IND</div>
+  <div class="hm-wrap" id="hmWrap">
+    <div class="no-signal">
+      <div class="no-signal-icon">📡</div>
+      <div class="no-signal-txt">Loading live option chain...</div>
+      <div class="no-signal-sub">Dhan chain and indicators load independently</div>
+    </div>
+  </div>
+  <div class="ind-panel" id="indPanel">
+    <div class="ind-empty">loading indicators…</div>
+  </div>
+</div>
+
+</div><!-- .page -->
+
+<!-- NOTIFICATIONS DRAWER — tracked HL/ORB trade signals + live verification -->
+<div class="notif-ov" id="notifOv" onclick="toggleNotifDrawer(false)"></div>
+<div class="notif-drawer" id="notifDrawer">
+  <div class="nd-hd">
+    <span class="nd-title">🔔 Notifications <span class="nd-count" id="ndCount">0</span></span>
+    <button class="nd-clear" onclick="clearNotifs()">clear all</button>
+    <button class="nd-x" onclick="toggleNotifDrawer(false)">✕</button>
+  </div>
+  <div class="nd-acc" id="ndAcc">today's signals: loading…</div>
+  <div class="nd-search"><input id="ndSearch" placeholder="🔍 search (NIFTY, BULLISH, CE…)" oninput="renderNotifs()"></div>
+  <div class="nd-list" id="ndList"><div class="nd-empty">loading…</div></div>
+</div>
+
+<!-- Lot sizes come from the broker-verified registry, never a constant on this page.
+     Loaded before the render script so the rupee column is right on the first paint;
+     if it were missing the column reads '—' rather than a plausible guess. -->
+<script src="/js/instrument-meta.js"></script>
+<script src="/js/links.js"></script>
+
+<script>
+const fmtN  = v => Number(v).toLocaleString('en-IN');
+const fmtOI = v => { const a=Math.abs(Number(v)); return a>=1e7?(a/1e7).toFixed(1)+'Cr':a>=1e5?(a/1e5).toFixed(1)+'L':a>=1e3?(a/1e3).toFixed(0)+'K':String(v); };
+const fmtP  = (v,d=2) => Number(v).toFixed(d);
+const KOLKATA_TIME = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: true
+});
+
+function fmtKolkataTime(value = Date.now()) {
+  if (typeof value === 'string' && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(value)) {
+    const [hour, minute, second = 0] = value.split(':').map(Number);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute)) return '--';
+    const hour12 = ((hour + 11) % 12) + 1;
+    return `${String(hour12).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'} IST`;
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? '--' : `${KOLKATA_TIME.format(date).toUpperCase()} IST`;
+}
+
+let activeInst  = 'NIFTY';
+let chainData   = null;
+let sigData     = null;
+let pcrData     = null;
+let mpData      = null;
+let amiEnabled = false; // Server must explicitly enable AmiBroker before any polling.
+let amiSig      = { signal:'WAIT', instrument:'NIFTY', strike:0, conf:0, price:0, target:0, time:null };
+let amiSignals  = [];
+let amiBacktest = null;
+let nextBest    = null;
+let algoChain   = null;
+let algoTarget  = null;
+let algoBusy    = false;
+let amiLastMs   = 0;      // time of the last AmiBroker PUSH (0 = none today)
+let amiFetchOk  = 0;      // time our last poll of /api/amibroker/last-signal succeeded
+const AMI_STALE_MS = 5 * 60 * 1000;   // no push for 5 min → STALE (amber)
+let algoOffline = false;  // the Python algo at ALGO_API_BASE did not answer
+let algoProbedAt = 0;
+let prevSigKey  = '';   // "CALL-23400" — detects new signal
+let blinkTimer  = null;
+let loadAllBusy = false;
+let loadAllQueued = false;
+const CHAIN_REFRESH_MS = 3000;
+const ALGO_API_BASE = 'http://127.0.0.1:8091';
+
+// ── PoP helpers ──────────────────────────────────────────────────────────────
+// PoP = 1−|Δ|, the RISK-NEUTRAL chance of finishing OTM. Not a probability of profit
+// and not a safety margin.
+// `Number(delta)||0` used to turn a MISSING delta into 0, which then printed
+// (1−0)×100 = "100%" — a certainty manufactured out of absent data. A missing delta
+// now returns null and the badge renders "—".
+function pop(delta){
+  const d = Number(delta);
+  if (delta === null || delta === undefined || delta === '' || !isFinite(d)) return null;
+  return Math.max(0, Math.min(100, (1 - Math.abs(d)) * 100));
+}
+function popCls(p,side){
+  const s=side==='CE'?'ce':'pe';
+  // An unknown PoP falls to the LOWEST-confidence shade on purpose, not by the
+  // accident of null>=99 being false. It must never be painted as a safe strike.
+  if (p === null || p === undefined || !isFinite(p)) return s+'-70';
+  if(p>=99)return s+'-100'; if(p>=95)return s+'-95'; if(p>=90)return s+'-90';
+  if(p>=85)return s+'-85';  if(p>=80)return s+'-80'; return s+'-70';
+}
+// A delta the feed did not send is unknown, not 0.00. `Math.abs(x||0)` printed
+// "Δ0.00", which reads as a real, measured, perfectly-neutral delta.
+function dTxt(delta){
+  const d = Number(delta);
+  if (delta === null || delta === undefined || delta === '' || !isFinite(d))
+    return '<span class="na-dash" title="Delta not reported for this strike">Δ—</span>';
+  return 'Δ' + Math.abs(d).toFixed(2);
+}
+function popBadge(p){
+  if (p === null || p === undefined || !isFinite(p))
+    return `<span class="cell-pop pop-na" title="No delta for this strike — probability of finishing OTM is unknown, not 100%">—</span>`;
+  const c = p>=90?'pop-hi':p>=75?'pop-mid':'pop-lo';
+  // Never print a bare 100%: this is a model number and the platform does not own
+  // certainty. Anything at or above 99 reads "≥99%".
+  const txt = p >= 99 ? '≥99%' : p.toFixed(0)+'%';
+  return `<span class="cell-pop ${c}" title="PoP ${txt} — risk-neutral (1−|Δ|), the chance of finishing OTM. Not a probability of profit.">${txt}</span>`;
+}
+
+/* Missing is not zero (Part B #1, 2026-10-11): the printed LTP / OI read "—" when the
+   feed sent nothing; bars may still treat it as empty. */
+const naNum = v => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+const NA_DASH = '<span class="na-dash" title="Not reported by the feed — unknown, not zero">—</span>';
+const ltpCell = v => { const n = naNum(v); return n === null || n <= 0 ? NA_DASH : '₹' + fmtP(n, 1); };
+const oiCell  = v => { const n = naNum(v); return n === null ? NA_DASH : fmtOI(n); };
+
+function legHighLow(leg, ltp) {
+  const price = Number(ltp || leg?.ltp || 0);
+  const high = Number(leg?.high || 0);
+  const low = Number(leg?.low || 0);
+  const hi = high > 0 ? high : price;
+  const lo = low > 0 ? low : price;
+  const range = Math.max(0, hi - lo);
+  const pos = range > 0 && price > 0 ? Math.max(0, Math.min(100, ((price - lo) / range) * 100)) : 50;
+  const nearHigh = hi > 0 && price > 0 && (range <= 0 || pos >= 85);
+  const nearLow = lo > 0 && price > 0 && (range <= 0 || pos <= 15);
+  return { high: hi, low: lo, pos, nearHigh, nearLow };
+}
+
+/* Rupees per lot for a move of `pts` on the active instrument.
+   Returns null when the registry has no broker-verified lot: a rupee figure built
+   on a guessed contract size is a fabricated number wearing a currency symbol. */
+function rangeMoney(pts) {
+  const lot = (typeof window.instLot === 'function') ? window.instLot(activeInst) : null;
+  // A zero range is worth zero rupees, and that is a fact, not a gap. Rejecting it
+  // printed a dash on every strike whose high equalled its low — claiming the value
+  // was unknown when it was known and it was nought. Null is for the missing lot.
+  if (!lot || !isFinite(pts) || pts < 0) return null;
+  return pts * lot;
+}
+
+/* Compact rupees: ₹2,730 · ₹1.2L · ₹3.4Cr. Full precision stays in the title. */
+function fmtMoney(v) {
+  if (v === null) return null;
+  if (v >= 1e7) return '₹' + (v / 1e7).toFixed(2) + 'Cr';
+  if (v >= 1e5) return '₹' + (v / 1e5).toFixed(2) + 'L';
+  return '₹' + Math.round(v).toLocaleString('en-IN');
+}
+
+function highLowHtml(leg, ltp) {
+  const hl = legHighLow(leg, ltp);
+  const pts = (hl.high > 0 && hl.low > 0) ? Math.max(0, hl.high - hl.low) : null;
+  const money = pts === null ? null : rangeMoney(pts);
+  const lot = (typeof window.instLot === 'function') ? window.instLot(activeInst) : null;
+
+  // Distance of the live price from each end, in points. This is the part of
+  // "mapping" that the pin alone could only gesture at: the pin shows where, these
+  // show how far.
+  const price = Number(ltp || 0);
+  const fromLow  = (price > 0 && hl.low  > 0) ? price - hl.low  : null;
+  const fromHigh = (price > 0 && hl.high > 0) ? hl.high - price : null;
+
+  const ptsTxt = pts === null ? '—' : fmtP(pts, 1);
+  const moneyTxt = money === null
+    ? `<span class="hl-dash" title="No broker-verified lot size for ${activeInst} — the rupee value of this range is unknown, not zero.">—</span>`
+    : `<span title="${fmtP(pts,1)} points × ${lot} (registry lot) = ₹${Math.round(money).toLocaleString('en-IN')} for one lot. The full day's swing, not a P&L anyone captured.">${fmtMoney(money)}</span>`;
+
+  const legend = (fromLow === null || fromHigh === null) ? ''
+    : `<span class="hl-from" title="The live price sits ${fmtP(fromLow,1)} points above the day's low and ${fmtP(fromHigh,1)} points below its high.">+${fmtP(fromLow,1)} / −${fmtP(fromHigh,1)}</span>`;
+
+  return `
+    <div class="hl-row">
+      <div class="hl-box high"><span class="hl-tag">H</span><span class="hl-val">${hl.high ? fmtP(hl.high,1) : '--'}</span></div>
+      <div class="hl-box low"><span class="hl-tag">L</span><span class="hl-val">${hl.low ? fmtP(hl.low,1) : '--'}</span></div>
+    </div>
+    <div class="hl-meter"><span class="hl-pin" style="left:calc(${hl.pos.toFixed(0)}% - 1px)"></span></div>
+    <div class="hl-range">
+      <span class="hl-pts" title="Day's high minus day's low for this leg, in points.">${ptsTxt}<i>pts</i></span>
+      <span class="hl-amt">${moneyTxt}<i>/lot</i></span>
+      ${legend}
+    </div>`;
+}
+
+function hasDhanQuote(leg) {
+  if (!leg) return false;
+  return [
+    'ltp', 'open', 'high', 'low', 'close', 'prevClose',
+    'bid', 'ask', 'oi', 'changeOI', 'volume', 'bidQty', 'askQty'
+  ].some(key => Number(leg[key] || 0) !== 0);
+}
+
+function isDhanStrike(row) {
+  return hasDhanQuote(row?.ce) || hasDhanQuote(row?.pe);
+}
+
+function scoreNextBestLeg(row, side, atm, step, sigStrike) {
+  const leg = side === 'CALL' ? row?.ce : row?.pe;
+  const ltp = Number(leg?.ltp || 0);
+  if (!leg || ltp <= 0) return null;
+  if (sigStrike && Number(row.strike) === Number(sigStrike)) return null;
+
+  const oi = Math.max(0, Number(leg.oi || 0));
+  const volume = Math.max(0, Number(leg.volume || 0));
+  const chgOi = Math.abs(Number(leg.changeOI || 0));
+  const bid = Number(leg.bid || 0);
+  const ask = Number(leg.ask || 0);
+  const spreadPenalty = bid > 0 && ask > 0 && ask >= bid
+    ? Math.min(12, ((ask - bid) / Math.max(ltp, 1)) * 100)
+    : 4;
+  const hl = legHighLow(leg, ltp);
+  const atmDistance = Math.abs(Number(row.strike || 0) - atm) / step;
+  const sigDistance = sigStrike ? Math.abs(Number(row.strike || 0) - sigStrike) / step : atmDistance;
+  const liquidity = Math.log10(oi + volume * 3 + chgOi * 2 + 10) * 12;
+  const momentum = hl.pos * 0.35;
+  const atmScore = Math.max(0, 24 - atmDistance * 3);
+  const signalScore = sigStrike ? Math.max(0, 18 - sigDistance * 4) : 0;
+  const priceScore = ltp >= 10 && ltp <= 800 ? 8 : 2;
+  const score = liquidity + momentum + atmScore + signalScore + priceScore - spreadPenalty;
+  return {
+    side,
+    strike: Number(row.strike || 0),
+    ltp,
+    score: +score.toFixed(1),
+    position: +hl.pos.toFixed(0)
+  };
+}
+
+function computeNextBest(strikes, activeSignals, atm, step) {
+  const latest = activeSignals[0] || null;
+  let side = String(latest?.signal || '').toUpperCase();
+  if (side !== 'CALL' && side !== 'PUT') side = '';
+  const sigStrike = Number(latest?.displayStrike || 0);
+  const sides = side ? [side] : ['CALL', 'PUT'];
+  const candidates = [];
+  for (const row of strikes) {
+    for (const candidateSide of sides) {
+      const item = scoreNextBestLeg(row, candidateSide, atm, step, sigStrike);
+      if (item) candidates.push(item);
+    }
+  }
+  candidates.sort((a, b) => b.score - a.score || Math.abs(a.strike - atm) - Math.abs(b.strike - atm));
+  return candidates[0] || null;
+}
+
+function paintNextBest(best) {
+  const el = document.getElementById('tbNextBest');
+  if (!el) return;
+  if (!best) {
+    el.textContent = '--';
+    el.style.color = 'var(--muted)';
+    return;
+  }
+  el.textContent = `${best.side === 'CALL' ? 'C' : 'P'} ${fmtN(best.strike)}`;
+  el.style.color = 'var(--teal)';
+}
+
+// ── Load AMI last signal ─────────────────────────────────────────────────────
+function inferAlgoTrend() {
+  const sig = String(amiSig?.signal || activeSignalList()[0]?.signal || '').toUpperCase();
+  if (sig === 'CALL') return 'BULLISH';
+  if (sig === 'PUT') return 'BEARISH';
+  return 'BULLISH';
+}
+
+function normalizeAlgoTarget(payload, trend) {
+  const t = payload?.target;
+  if (!t || !Number(t.strike)) return null;
+  const optionType = String(t.option_type || '').toUpperCase() === 'PE' ? 'PE' : 'CE';
+  const rawDelta = t.abs_delta !== undefined ? t.abs_delta : Math.abs(Number(t.delta || 0));
+  return {
+    strike: Number(t.strike),
+    optionType,
+    side: optionType === 'PE' ? 'PUT' : 'CALL',
+    trend,
+    ltp: Number(t.ltp || 0),
+    delta: Math.abs(Number(rawDelta || 0)),
+    oi: Number(t.oi || 0),
+    volume: Number(t.volume || 0),
+    score: Number(t.score || 0),
+    symbol: String(t.trading_symbol || '')
+  };
+}
+
+function paintAlgoTarget(target) {
+  const el = document.getElementById('tbAlgoTarget');
+  if (!el) return;
+  if (algoOffline) {
+    el.textContent = 'algo feed offline';
+    el.style.color = 'var(--yellow)';
+    el.title = 'The Python algo at ' + ALGO_API_BASE + ' did not answer. No algo target is shown — this is absence, not a zero. Re-checked every 2 min.';
+    return;
+  }
+  if (!target) {
+    el.textContent = 'no target';
+    el.style.color = 'var(--muted)';
+    el.title = 'The Python algo answered but returned no target for this instrument';
+    return;
+  }
+  const prefix = target.optionType === 'PE' ? 'P' : 'C';
+  const premium = target.ltp > 0 ? ` @ ${fmtP(target.ltp,1)}` : '';
+  el.textContent = `${prefix} ${fmtN(target.strike)}${premium}`;
+  el.style.color = 'var(--blue)';
+  el.title = `${target.symbol} | trend ${target.trend} | delta ${fmtP(target.delta,2)} | score ${fmtP(target.score,1)}`;
+}
+
+async function loadAlgoTarget() {
+  if (algoBusy) return;
+  // A dead local service is probed once, then every 2 min — not every 5 s (each failed
+  // probe is a refused connection in the console and nothing else).
+  if (algoOffline && Date.now() - algoProbedAt < 120000) { paintAlgoTarget(null); return; }
+  algoProbedAt = Date.now();
+  algoBusy = true;
+  const requestedInst = activeInst;
+  const trend = inferAlgoTrend();
+  try {
+    const url = `${ALGO_API_BASE}/api/option-chain?index=${encodeURIComponent(requestedInst)}&trend=${encodeURIComponent(trend)}`;
+    const r = await fetch(url, {cache:'no-store'}).catch(()=>null);
+    if (requestedInst !== activeInst) return;
+    algoOffline = !r;          // no response at all = the service is not there
+    if (r && r.ok) {
+      const j = await r.json();
+      algoChain = j;
+      algoTarget = normalizeAlgoTarget(j, trend);
+    } else {
+      algoChain = null;
+      algoTarget = null;
+    }
+  } catch(e) {
+    if (requestedInst === activeInst) {
+      algoChain = null;
+      algoTarget = null;
+    }
+  } finally {
+    if (requestedInst === activeInst) {
+      paintAlgoTarget(algoTarget);
+      renderHeatmap();
+    }
+    algoBusy = false;
+  }
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[ch]));
+}
+
+function isEntrySignal(s) {
+  const sig = String(s?.signal || '').toUpperCase();
+  return sig === 'CALL' || sig === 'PUT';
+}
+
+function signalDisplayStrike(s) {
+  const raw = Number(s?.strike || 0);
+  if (raw > 0) return raw;
+  const spot = Number(s?.price || 0);
+  const step = activeInst === 'NIFTY' ? 50 : 100;
+  if (spot > 1000) return Math.round(spot / step) * step;
+  return Number(chainData?.atmStrike || 0);
+}
+
+function activeSignalList() {
+  return (amiSignals || [])
+    .filter(s => String(s.instrument || '').toUpperCase() === activeInst && isEntrySignal(s))
+    .map(s => ({ ...s, displayStrike: signalDisplayStrike(s) }))
+    .filter(s => Number(s.displayStrike || 0) > 0);
+}
+
+function renderSignalTape() {
+  const tape = document.getElementById('signalTape');
+  if (!tape) return;
+  const list = activeSignalList().slice(0, 16);
+  const countEl = document.getElementById('tbSigCount');
+  if (countEl) countEl.textContent = String(list.length);
+  if (!list.length) {
+    tape.innerHTML = `<span class="tape-lbl">Signals</span><span class="tape-empty">No ${activeInst} signals yet</span>`;
+    return;
+  }
+  tape.innerHTML = `<span class="tape-lbl">${activeInst} Signals</span>` + list.map((s, index) => {
+    const sig = String(s.signal || '').toUpperCase();
+    const cls = sig === 'CALL' ? 'call' : 'put';
+    const mark = sig === 'CALL' ? 'C' : 'P';
+    const conf = Number(s.conf || 0);
+    const time = s.receivedAt || s.time;
+    return `<span class="tape-pill ${cls}${index === 0 ? ' latest' : ''}">
+      ${mark} ${fmtN(s.displayStrike)}
+      <span class="tape-meta">${conf ? conf.toFixed(0)+'%' : '--'} ${time ? fmtKolkataTime(time).replace(' IST','') : ''}</span>
+    </span>`;
+  }).join('');
+}
+
+function setBtText(id, value, cls = '') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = value;
+  el.className = `bt-val ${cls}`.trim();
+}
+
+function renderBacktest() {
+  if (!amiBacktest) {
+    // T245: no backtest answer = unknown → "—", never 0
+    for (const id of ['btMode', 'btSignals', 'btTrades', 'btClosed', 'btPoints', 'btWin', 'btOpen']) setBtText(id, '—');
+    return;
+  }
+  const sum = amiBacktest.summary || {};
+  const points = Number(sum.totalPoints || 0);
+  const openCount = (amiBacktest.trades || []).filter(t => t.status === 'OPEN').length;
+  const mode = amiBacktest.mode === 'option_premium' ? 'OPT' : 'SPOT';
+  const cls = points > 0 ? 'bt-good' : points < 0 ? 'bt-bad' : 'bt-flat';
+  setBtText('btMode', mode, mode === 'OPT' ? 'bt-good' : 'bt-flat');
+  setBtText('btSignals', String(amiBacktest.signalCount || 0));
+  setBtText('btTrades', String(amiBacktest.tradeCount || 0));
+  setBtText('btClosed', String(amiBacktest.closedTrades || 0));
+  setBtText('btPoints', points.toFixed(2), cls);
+  // T245: no win rate shows "—", never 0% — also 0 closed trades (the server sends winRate 0 for n = 0)
+  const decided = Number(sum.wins || 0) + Number(sum.losses || 0);
+  const winRate = sum.winRate == null || !Number.isFinite(Number(sum.winRate)) || (!amiBacktest.closedTrades && !decided) ? null : Number(sum.winRate);
+  setBtText('btWin', winRate == null ? '—' : `${winRate.toFixed(0)}%`, winRate != null && winRate >= 50 ? 'bt-good' : 'bt-flat');
+  setBtText('btOpen', String(openCount), openCount ? 'bt-flat' : '');
+}
+
+async function loadBacktest() {
+  if (!amiEnabled) return;
+  try {
+    const requestedInst = activeInst;
+    const r = await fetch(`/api/amibroker/backtest?inst=${requestedInst}&from=09:30&to=15:30`, {cache:'no-store'}).catch(()=>null);
+    if (r && r.ok && requestedInst === activeInst) amiBacktest = await r.json();
+  } catch(e) {}
+  renderBacktest();
+}
+
+async function loadAmi() {
+  if (!amiEnabled) return;
+  try {
+    const requestedInst = activeInst;
+    const [r, h] = await Promise.all([
+      fetch('/api/amibroker/last-signal', {cache:'no-store'}).catch(()=>null),
+      fetch(`/api/amibroker/signals?inst=${requestedInst}&limit=120`, {cache:'no-store'}).catch(()=>null)
+    ]);
+      if (h && h.ok && requestedInst === activeInst) {
+        const hist = await h.json();
+        amiSignals = Array.isArray(hist.signals) ? hist.signals : [];
+      }
+    loadBacktest();
+    if (r && r.ok) {
+      const j = await r.json();
+      const newKey = `${j.signal}-${j.strike}-${j.instrument}`;
+      const isNew  = (j.signal === 'CALL' || j.signal === 'PUT') && newKey !== prevSigKey;
+
+      amiSig    = j;
+      // The age of the PUSH, not of our poll: this used to be Date.now() on every
+      // successful poll, so a signal from hours ago never looked stale.
+      { const ts = j.time ? Date.parse(j.time) : NaN; amiLastMs = Number.isFinite(ts) ? ts : 0; }
+      amiFetchOk = Date.now();
+
+      if (isNew) {
+        prevSigKey = newKey;
+        // Auto-switch instrument tab if needed, then blink after chain data loads
+        if (j.instrument && j.instrument !== activeInst) {
+          const tab = document.querySelector(`.inst-tab[data-inst="${j.instrument}"]`);
+          if (tab) {
+            switchInst(tab, true); // loads chain + calls paintAmi inside
+            // Wait for loadAll + renderHeatmap to finish, then blink
+            setTimeout(() => { loadAmi(); triggerBlink(j.signal); }, 2000);
+            return;
+          }
+        }
+        // Same instrument — paintAmi calls renderHeatmap synchronously
+        paintAmi();
+        loadAlgoTarget();
+        triggerBlink(j.signal);
+        return;
+      }
+
+      // Auto-switch instrument tab if AMI changed it (non-new, e.g. reload)
+      if (j.instrument && j.instrument !== activeInst && j.signal !== 'WAIT') {
+        const tab = document.querySelector(`.inst-tab[data-inst="${j.instrument}"]`);
+        if (tab) { switchInst(tab, true); setTimeout(loadAmi, 800); return; }
+      }
+    }
+  } catch(e){}
+  paintAmi();
+}
+
+function paintAmi() {
+  if (!amiEnabled) return;
+  const now = Date.now();
+  const age = amiLastMs > 0 ? now - amiLastMs : null;
+  const down = amiFetchOk > 0 ? now - amiFetchOk > 15000 : false;
+  const st = down ? 'down' : amiFetchOk === 0 ? 'wait' : age === null ? 'nopush' : age > AMI_STALE_MS ? 'stale' : 'live';
+  const dot = document.getElementById('amiDot');
+  dot.className = 'ami-dot' + (st === 'live' ? ' live' : (st === 'stale' || st === 'nopush' || st === 'down') ? ' stale' : '');
+  const feedEl = document.getElementById('amiFeedSt');
+  if (feedEl) {
+    const m = age === null ? null : Math.round(age / 60000);
+    const ageTxt = m === null ? '' : m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
+    feedEl.className = 'feed-st ' + (st === 'live' ? 'live' : st === 'down' ? 'down' : st === 'wait' ? '' : 'stale');
+    feedEl.textContent = st === 'live' ? 'AMI LIVE' : st === 'down' ? 'AMI feed unreachable' : st === 'wait' ? 'AMI …'
+                       : st === 'nopush' ? 'AMI STALE · no push today' : 'AMI STALE ' + ageTxt;
+    feedEl.title = st === 'down' ? 'The bot did not answer /api/amibroker/last-signal — what is shown is the last value received, not live.'
+                 : st === 'nopush' ? 'AmiBroker has pushed no signal today. WAIT is the absence of a signal, not a signal.'
+                 : st === 'stale' ? 'Last AmiBroker push was ' + ageTxt + ' ago (stale after 5 min). The signal shown is old.'
+                 : 'Last AmiBroker push ' + (ageTxt || 'just now') + ' ago.';
+    // Shared trust badge (docs/230 §7) when the kit is loaded; the words above stay as the fallback.
+    if (window.UIKit && UIKit.badge && st !== 'wait') {
+      feedEl.innerHTML = UIKit.badge(st === 'live' ? 'live' : 'stale', feedEl.textContent, feedEl.title);
+      feedEl.className = 'feed-st-b';
+    }
+  }
+
+  const sig = amiSig.signal || 'WAIT';
+
+  // Topbar pill
+  document.getElementById('amiPill').innerHTML =
+    sig==='CALL'?'<span class="signal-pill sig-call">CALL ▲</span>':
+    sig==='PUT' ?'<span class="signal-pill sig-put">PUT ▼</span>'  :
+                 '<span class="signal-pill sig-wait">WAIT</span>';
+
+  // Hero card
+  const heroPillEl = document.getElementById('heroPill');
+  heroPillEl.innerHTML =
+    sig==='CALL'?'<span class="hero-pill hero-call">CALL ▲</span>':
+    sig==='PUT' ?'<span class="hero-pill hero-put">PUT ▼</span>'  :
+                 '<span class="hero-pill hero-wait">WAIT</span>';
+
+  document.getElementById('heroInst').textContent = amiSig.instrument || activeInst;
+
+  const conf = amiSig.conf || 0;
+  const confEl = document.getElementById('heroConf');
+  confEl.textContent = conf ? conf.toFixed(0)+'%' : '--';
+  confEl.style.color = conf>=85?'var(--green)':conf>=75?'var(--yellow)':'var(--red)';
+
+  const barEl = document.getElementById('confBar');
+  barEl.style.width = conf+'%';
+  barEl.style.background = conf>=85?'var(--green)':conf>=75?'var(--yellow)':'var(--red)';
+
+  document.getElementById('heroStrike').textContent = amiSig.strike ? fmtN(amiSig.strike) : '--';
+  document.getElementById('heroTarget').textContent = amiSig.target ? amiSig.target.toFixed(1)+'x' : '--';
+  document.getElementById('heroPrice').textContent  = amiSig.price  ? '₹'+fmtP(amiSig.price,1) : '--';
+  document.getElementById('heroTime').textContent = amiSig.time ? fmtKolkataTime(amiSig.time) : '--';
+
+  renderSignalTape();
+  renderHeatmap();
+}
+
+// ── Blink trigger — fires when new signal arrives ─────────────────────────
+function triggerBlink(sig) {
+  if (blinkTimer) clearTimeout(blinkTimer);
+
+  // Hero card flash
+  const hero = document.getElementById('heroCard');
+  hero.classList.remove('hero-blink-call','hero-blink-put');
+  void hero.offsetWidth; // reflow to restart animation
+  hero.classList.add(sig==='CALL' ? 'hero-blink-call' : 'hero-blink-put');
+
+  // Strike row + cells — find after render
+  setTimeout(() => {
+    const strikeCls = sig==='CALL' ? 'cell-blink-call' : 'cell-blink-put';
+
+    // Blink all signal-row strikes and their cells
+    document.querySelectorAll('.signal-row').forEach(el => {
+      el.classList.remove('strike-blink');
+      void el.offsetWidth;
+      el.classList.add('strike-blink');
+    });
+    document.querySelectorAll('.sig-hl-ce, .sig-hl-pe').forEach(el => {
+      el.classList.remove('cell-blink-call','cell-blink-put');
+      void el.offsetWidth;
+      el.classList.add(strikeCls);
+    });
+
+    // Remove blink classes after animation completes (6 × 0.55s ≈ 3.5s)
+    blinkTimer = setTimeout(() => {
+      document.querySelectorAll('.strike-blink').forEach(el => el.classList.remove('strike-blink'));
+      document.querySelectorAll('.cell-blink-call,.cell-blink-put').forEach(el => {
+        el.classList.remove('cell-blink-call','cell-blink-put');
+      });
+      hero.classList.remove('hero-blink-call','hero-blink-put');
+    }, 3600);
+  }, 250); // wait for renderHeatmap() DOM injection to complete
+}
+
+// ── Load chain data ──────────────────────────────────────────────────────────
+async function loadAll() {
+  if (loadAllBusy) {
+    loadAllQueued = true;
+    return;
+  }
+  loadAllBusy = true;
+  const requestedInst = activeInst;
+  try {
+  const sp = activeInst==='SENSEX'?'sensex':activeInst==='NIFTY'?'nifty':'banknifty';
+  try {
+    const [rC,rS,rP,rM] = await Promise.all([
+      fetch(`/api/options/chain?instrument=${activeInst}`,   {cache:'no-store'}).catch(()=>null),
+      fetch(`/api/${sp}`,                                     {cache:'no-store'}).catch(()=>null),
+      fetch(`/api/options/pcr?instrument=${activeInst}`,     {cache:'no-store'}).catch(()=>null),
+      fetch(`/api/options/maxpain?instrument=${activeInst}`, {cache:'no-store'}).catch(()=>null)
+    ]);
+    if(rC&&rC.ok) chainData = await rC.json();
+    if(rS&&rS.ok) sigData   = await rS.json();
+    if(rP&&rP.ok) pcrData   = await rP.json();
+    if(rM&&rM.ok) mpData    = await rM.json();
+  } catch(e){}
+
+  if (requestedInst !== activeInst) return;
+
+  // Prefer the live index feed while option rows come from Dhan's live chain.
+  const spot = parseFloat(sigData?.price || chainData?.spotPrice || 0);
+  const atm  = chainData?.atmStrike || 0;
+  document.getElementById('tbSpot').textContent = spot ? '₹'+fmtN(spot.toFixed(0)) : '--';
+  document.getElementById('tbAtm').textContent  = atm  ? fmtN(atm) : '--';
+  document.getElementById('tbUpd').textContent  = fmtKolkataTime();
+
+  // Strip
+  const strikes = chainData?.strikes || [];
+  let totCe=0, totPe=0, netCeChg=0, netPeChg=0, seenOI=false, seenChg=false;
+  strikes.forEach(s=>{
+    if (naNum(s.ce?.oi)!==null || naNum(s.pe?.oi)!==null) seenOI = true;
+    if (naNum(s.ce?.changeOI)!==null || naNum(s.pe?.changeOI)!==null) seenChg = true;
+    totCe+=s.ce?.oi||0;totPe+=s.pe?.oi||0;netCeChg+=s.ce?.changeOI||0;netPeChg+=s.pe?.changeOI||0;});
+  const pcr = totPe&&totCe ? (totPe/totCe).toFixed(2) : '--';
+  document.getElementById('sCeOI').textContent = seenOI ? fmtOI(totCe) : '—';
+  document.getElementById('sPeOI').textContent = seenOI ? fmtOI(totPe) : '—';
+  const pEl = document.getElementById('sPcr');
+  pEl.textContent = pcr; pEl.style.color = pcr>1.2?'var(--green)':pcr<0.8?'var(--red)':'var(--yellow)';
+  document.getElementById('sMP').textContent = mpData?.maxPain ? fmtN(mpData.maxPain) : '--';
+  document.getElementById('sOH').textContent = sigData?.orbHigh || '--';
+  document.getElementById('sOL').textContent = sigData?.orbLow  || '--';
+  document.getElementById('sVW').textContent = sigData?.vwap    || '--';
+  const cChg = document.getElementById('sCeChg');
+  cChg.textContent=seenChg?(netCeChg>=0?'+':'')+fmtOI(netCeChg):'—'; cChg.style.color=!seenChg?'var(--muted)':netCeChg>=0?'var(--green)':'var(--red)';
+  const pChg = document.getElementById('sPeChg');
+  pChg.textContent=seenChg?(netPeChg>=0?'+':'')+fmtOI(netPeChg):'—'; pChg.style.color=!seenChg?'var(--muted)':netPeChg>=0?'var(--green)':'var(--red)';
+
+  renderSignalTape();
+  renderHeatmap();
+  } finally {
+    loadAllBusy = false;
+    if (loadAllQueued) {
+      loadAllQueued = false;
+      loadAll();
+    }
+  }
+}
+
+// ── Render heatmap ────────────────────────────────────────────────────────────
+function renderHeatmap() {
+  const el = document.getElementById('hmWrap');
+  if (!chainData?.strikes?.length) {
+    nextBest = null;
+    paintNextBest(null);
+    el.innerHTML = `<div class="no-signal">
+      <div class="no-signal-icon">📡</div>
+      <div class="no-signal-txt">Waiting for live option chain...</div>
+      <div class="no-signal-sub">Dhan chain and indicators load independently</div>
+    </div>`;
+    return;
+  }
+
+  const allStrikes = chainData.strikes.filter(isDhanStrike);
+  if (!allStrikes.length) {
+    nextBest = null;
+    paintNextBest(null);
+    el.innerHTML = `<div class="no-signal">
+      <div class="no-signal-icon">--</div>
+      <div class="no-signal-txt">No active Dhan strikes yet</div>
+      <div class="no-signal-sub">Rows with only contract id and zero quote are hidden</div>
+    </div>`;
+    return;
+  }
+  const atm        = chainData.atmStrike || 0;
+  const step = activeInst==='NIFTY'?50:100;
+  const activeSignals = activeSignalList();
+  const signalByStrike = new Map();
+  activeSignals.forEach(s => {
+    const strike = Number(s.displayStrike || 0);
+    if (!signalByStrike.has(strike)) signalByStrike.set(strike, []);
+    signalByStrike.get(strike).push(s);
+  });
+  const sigStrike  = activeSignals[0]?.displayStrike || 0;
+  const algoStrike = Number(algoTarget?.strike || 0);
+  nextBest = computeNextBest(allStrikes, activeSignals, atm, step);
+  paintNextBest(nextBest);
+
+  // Focus: show ±7 strikes around signal strike (or ATM if no signal)
+  const center = sigStrike || algoStrike || nextBest?.strike || atm;
+  const focused = allStrikes.filter(s =>
+    Math.abs(s.strike - center) <= 7 * step ||
+    signalByStrike.has(Number(s.strike)) ||
+    (algoStrike > 0 && Number(s.strike) === algoStrike) ||
+    (nextBest && Number(s.strike) === Number(nextBest.strike))
+  );
+  const strikes = focused.length >= 5 ? focused : allStrikes;
+
+  let maxCe=1, maxPe=1;
+  strikes.forEach(s=>{maxCe=Math.max(maxCe,s.ce?.oi||0);maxPe=Math.max(maxPe,s.pe?.oi||0);});
+
+  let html = `<div class="hm-header">
+    <div class="hm-col-hdr ce-hdr">CALL (CE)</div>
+    <div class="hm-col-hdr st-hdr">STRIKE</div>
+    <div class="hm-col-hdr pe-hdr">PUT (PE)</div>
+  </div>`;
+
+  for (const s of strikes) {
+    const isATM  = s.strike === atm;
+    const rowSignals = signalByStrike.get(Number(s.strike)) || [];
+    const isSig  = rowSignals.length > 0;
+    const isBest = nextBest && Number(nextBest.strike) === Number(s.strike);
+    const isBestCall = isBest && nextBest.side === 'CALL';
+    const isBestPut = isBest && nextBest.side === 'PUT';
+    const isAlgo = algoTarget && Number(algoTarget.strike) === Number(s.strike);
+    const isAlgoCall = isAlgo && algoTarget.optionType === 'CE';
+    const isAlgoPut = isAlgo && algoTarget.optionType === 'PE';
+    const hasCallSig = rowSignals.some(x => String(x.signal || '').toUpperCase() === 'CALL');
+    const hasPutSig  = rowSignals.some(x => String(x.signal || '').toUpperCase() === 'PUT');
+    const ce=s.ce||{}, pe=s.pe||{};
+    const cePop=pop(ce.delta), pePop=pop(pe.delta);
+    const ceOI=ce.oi||0, peOI=pe.oi||0;
+    const ceLtp=parseFloat(ce.ltp||0), peLtp=parseFloat(pe.ltp||0);
+    const ceChg=ce.changeOI||0, peChg=pe.changeOI||0;
+    const ceBarW=Math.min(100,(ceOI/maxCe)*100).toFixed(0);
+    const peBarW=Math.min(100,(peOI/maxPe)*100).toFixed(0);
+    const ceHL=legHighLow(ce, ceLtp), peHL=legHighLow(pe, peLtp);
+
+    const strikeCls = `hm-strike${isATM ? ' atm' : ''}${isSig ? ' signal-row' : ''}${isBest ? ' next-best-row' : ''}${isAlgo ? ' algo-row' : ''}`;
+
+    let ceCls = isATM ? 'hm-cell ce-atm' : `hm-cell ${popCls(cePop,'CE')}`;
+    let peCls = isATM ? 'hm-cell pe-atm' : `hm-cell ${popCls(pePop,'PE')}`;
+    if (ceHL.nearHigh) ceCls += ' near-high';
+    if (ceHL.nearLow)  ceCls += ' near-low';
+    if (peHL.nearHigh) peCls += ' near-high';
+    if (peHL.nearLow)  peCls += ' near-low';
+    if (hasCallSig) ceCls += ' sig-hl-ce';
+    if (hasPutSig)  peCls += ' sig-hl-pe';
+    if (isBestCall) ceCls += ' next-best-ce';
+    if (isBestPut)  peCls += ' next-best-pe';
+    if (isAlgoCall) ceCls += ' algo-target-ce';
+    if (isAlgoPut)  peCls += ' algo-target-pe';
+
+    const ceCnt = `
+      <div class="cell-top"><span class="cell-ltp">${ltpCell(ce.ltp)}</span>${popBadge(cePop)}</div>
+      ${highLowHtml(ce, ceLtp)}
+      <div class="cell-bot"><span>${oiCell(ce.oi)}</span><span>${dTxt(ce.delta)}</span></div>
+      <div class="oi-bar"><div class="oi-bar-fill" style="width:${ceBarW}%;background:rgba(0,230,118,.5)"></div></div>`;
+    const peCnt = `
+      <div class="cell-top"><span class="cell-ltp">${ltpCell(pe.ltp)}</span>${popBadge(pePop)}</div>
+      ${highLowHtml(pe, peLtp)}
+      <div class="cell-bot"><span>${oiCell(pe.oi)}</span><span>${dTxt(pe.delta)}</span></div>
+      <div class="oi-bar"><div class="oi-bar-fill" style="width:${peBarW}%;background:rgba(255,68,68,.5)"></div></div>`;
+
+    // pop() and the delta may legitimately be null now (no feed for that strike).
+    // Empty data-* attributes so the detail view shows "—" rather than a fabricated 0.
+    const attrNum = (v,d=4) => (v===null||v===undefined||!isFinite(Number(v))) ? '' : Number(v).toFixed(d);
+    const ceD=`data-strike="${s.strike}" data-inst="${activeInst}" data-type="CE" data-ltp="${ceLtp}" data-high="${ceHL.high}" data-low="${ceHL.low}" data-pop="${attrNum(cePop,1)}" data-delta="${attrNum(ce.delta===null||ce.delta===undefined?null:Math.abs(Number(ce.delta)),4)}" data-iv="${attrNum(ce.iv,2)}" data-oi="${ceOI}" data-chgoi="${ceChg}"`;
+    const peD=`data-strike="${s.strike}" data-inst="${activeInst}" data-type="PE" data-ltp="${peLtp}" data-high="${peHL.high}" data-low="${peHL.low}" data-pop="${attrNum(pePop,1)}" data-delta="${attrNum(pe.delta===null||pe.delta===undefined?null:Math.abs(Number(pe.delta)),4)}" data-iv="${attrNum(pe.iv,2)}" data-oi="${peOI}" data-chgoi="${peChg}"`;
+    const algoChipHtml = isAlgo
+      ? `<span class="strike-signal-chip algo">ALGO ${algoTarget.optionType} ${algoTarget.ltp ? fmtP(algoTarget.ltp,1) : '--'}</span>`
+      : '';
+    const bestChipHtml = isBest
+      ? `<span class="strike-signal-chip best">NB ${nextBest.side} ${nextBest.score}</span>`
+      : '';
+    const rowSignalTopHtml = rowSignals.slice(0,2).map(x => {
+          const sig = String(x.signal || '').toUpperCase();
+          const side = sig === 'CALL' ? 'call' : 'put';
+          const conf = Number(x.conf || 0);
+          return `<span class="strike-signal-chip ${side}">${sig} <span class="strike-signal-conf">${conf ? conf.toFixed(0) + '%' : ''}</span></span>`;
+        }).join('');
+    const strikeSignalTopHtml = (algoChipHtml || bestChipHtml || rowSignalTopHtml)
+      ? `<div class="strike-signal-top">${algoChipHtml}${bestChipHtml}${rowSignalTopHtml}</div>`
+      : '';
+    const strikeSignalHtml = rowSignals.length > 2
+      ? `<div class="strike-sigs">${rowSignals.slice(2,6).map(x => {
+          const side = String(x.signal || '').toUpperCase() === 'CALL' ? 'call' : 'put';
+          return `<span class="strike-sig ${side}">${side === 'call' ? 'C' : 'P'}</span>`;
+        }).join('')}</div>`
+      : '';
+
+    html += `<div class="hm-row">
+      <div class="${ceCls}" ${ceD} onmouseenter="showTip(event,this)" onmouseleave="hideTip()" onclick="addToStrategy(this)">${ceCnt}</div>
+      <div class="${strikeCls}">${strikeSignalTopHtml}<div class="strike-price">${fmtN(s.strike)}</div>${strikeSignalHtml}</div>
+      <div class="${peCls}" ${peD} onmouseenter="showTip(event,this)" onmouseleave="hideTip()" onclick="addToStrategy(this)">${peCnt}</div>
+    </div>`;
+  }
+
+  el.innerHTML = html;
+
+  // Scroll signal/algo strike into view
+  /* 2026-10-12 full-page rule: the ladder is no longer its own scroll box, so scrollIntoView moves the PAGE. Do it
+     only when the signal/algo strike CHANGES after the first draw — not on load (the page opens at its top) and not
+     on every refresh, which would yank the reader back each poll. */
+  const scrollClass = sigStrike > 0 ? '.signal-row' : (algoStrike > 0 ? '.algo-row' : '');
+  const scrollKey = scrollClass + '|' + (sigStrike > 0 ? sigStrike : algoStrike);
+  const scrollNow = scrollClass && window.__shScrollKey !== undefined && window.__shScrollKey !== scrollKey;
+  window.__shScrollKey = scrollKey;
+  if (scrollNow) {
+    setTimeout(() => {
+      const rows = el.querySelectorAll('.hm-row');
+      for (const row of rows) {
+        if (row.querySelector(scrollClass)) {
+          row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          break;
+        }
+      }
+    }, 80);
+  }
+}
+
+// ── Tooltip ──────────────────────────────────────────────────────────────────
+const tip = document.getElementById('tooltip');
+function showTip(e,el) {
+  const d=el.dataset;
+  /* T173: the hovered cell's whole contract; expiry = the chain's own `expiry` (/api/options/chain) */
+  document.getElementById('tt-ctr').innerHTML = agContract.html({ symbol: d.inst, expiry: chainData && chainData.expiry, type: d.type, strike: d.strike }, { copy: false });
+  document.getElementById('tt-strike').textContent = fmtN(d.strike);
+  document.getElementById('tt-type').textContent   = d.type;
+  /* T111: a missing LTP reached here as 0 ("₹0.00") and the PoP as a bare "100.0%" / "%". */
+  document.getElementById('tt-ltp').textContent    = parseFloat(d.ltp) > 0 ? '₹'+fmtP(d.ltp,2) : '—';
+  document.getElementById('tt-high').textContent   = d.high > 0 ? '₹'+fmtP(d.high,2) : '--';
+  document.getElementById('tt-low').textContent    = d.low > 0 ? '₹'+fmtP(d.low,2) : '--';
+  document.getElementById('tt-pop').textContent    = (function (p) { const n = parseFloat(p); return !(p !== '' && isFinite(n)) ? '—' : n >= 99 ? '≥99%' : n <= 1 ? '≤1%' : n.toFixed(1) + '%'; })(d.pop);
+  document.getElementById('tt-delta').textContent  = d.delta;
+  document.getElementById('tt-iv').textContent     = d.iv?fmtP(d.iv,1)+'%':'--';
+  document.getElementById('tt-oi').textContent     = fmtOI(d.oi);
+  document.getElementById('tt-chgoi').textContent  = (d.chgoi>0?'+':'')+fmtOI(d.chgoi);
+  tip.style.display='block'; moveTip(e);
+}
+function moveTip(e){
+  const x=e.clientX+14,y=e.clientY-10;
+  tip.style.left=(x+170>window.innerWidth?x-185:x)+'px';
+  tip.style.top =(y+155>window.innerHeight?y-165:y)+'px';
+}
+document.addEventListener('mousemove',e=>{ if(tip.style.display==='block') moveTip(e); });
+function hideTip(){ tip.style.display='none'; }
+
+function addToStrategy(el) {
+  const {strike,type,inst} = el.dataset;
+  window.open(`/strategy.html?inst=${inst}&strike=${strike}&type=${type}`,'_blank');
+}
+
+// ── Switch instrument ────────────────────────────────────────────────────────
+function switchInst(btn, silent=false) {
+  document.querySelectorAll('.inst-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeInst = btn.dataset.inst;
+  chainData = null;
+  amiSignals = [];
+  amiBacktest = null;
+  nextBest = null;
+  algoChain = null;
+  algoTarget = null;
+  paintNextBest(null);
+  paintAlgoTarget(null);
+  renderSignalTape();
+  renderBacktest();
+  document.getElementById('indPanel').innerHTML = '<div class="ind-empty">loading indicators…</div>';
+  loadIndicators();
+  if (!silent) { loadAll(); loadAmi(); loadAlgoTarget(); }
+  else { loadAll(); loadAlgoTarget(); }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// ── Trade Alert — ORB / DAY breaks only (no SWING noise) ────────────────────
+let _alertLastAt  = 0;
+let _alertEmaKey  = '';
+let _alertRowTimer = null;
+
+function _emaToSide(tactic) {
+  if (!tactic || tactic === 'NEUTRAL') return null;
+  if (['STRONG_UP','TREND_CHANGE_UP','PULLBACK_UP'].includes(tactic))   return 'CALL';
+  if (['STRONG_DOWN','REGIME_CHANGE_DOWN','STOP_HIT','PULLBACK_DOWN'].includes(tactic)) return 'PUT';
+  return null;
+}
+
+function _blinkHeatmapRow(price, side) {
+  const rows = document.querySelectorAll('.hm-row');
+  let best = null, bestDiff = Infinity;
+  rows.forEach(row => {
+    const el = row.querySelector('.hm-strike');
+    if (!el) return;
+    const s = parseFloat(el.textContent.replace(/,/g,''));
+    if (!isNaN(s) && Math.abs(s - price) < bestDiff) { bestDiff = Math.abs(s - price); best = row; }
+  });
+  if (!best) return;
+  const cls = side === 'CALL' ? 'rb-call' : 'rb-put';
+  best.classList.remove('rb-call','rb-put');
+  void best.offsetWidth;
+  best.classList.add(cls);
+  if (_alertRowTimer) clearTimeout(_alertRowTimer);
+  _alertRowTimer = setTimeout(() => best.classList.remove('rb-call','rb-put'), 3200);
+  best.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function _pushAlert(side, label, price) {
+  const bar  = document.getElementById('alertBar');
+  const idle = document.getElementById('alertIdle');
+  idle.style.display = 'none';
+
+  const pill = document.createElement('span');
+  pill.className = `alert-pill ${side === 'CALL' ? 'alert-call' : 'alert-put'}`;
+  pill.textContent = `${side === 'CALL' ? '▲ CALL' : '▼ PUT'} — ${label}`;
+  // Insert after the label
+  bar.insertBefore(pill, idle);
+
+  // Keep max 4 pills
+  const pills = bar.querySelectorAll('.alert-pill');
+  if (pills.length > 4) pills[0].remove();
+
+  if (price) _blinkHeatmapRow(price, side);
+}
+
+async function loadTradeAlerts() {
+  try {
+    // 1. ORB + DAY breaks → trade signal
+    const bRes = await fetch(`/api/breakouts?inst=${activeInst}`, {cache:'no-store'}).catch(()=>null);
+    if (bRes && bRes.ok) {
+      const bj = await bRes.json();
+      const fresh = (bj.events || []).filter(e =>
+        e.at > _alertLastAt &&
+        (e.type === 'ORB' || e.type === 'DAY')   // ignore SWING noise
+      );
+      if (fresh.length) {
+        _alertLastAt = Math.max(...fresh.map(e => e.at));
+        fresh.forEach(ev => {
+          const side  = ev.dir === 'HIGH' ? 'CALL' : 'PUT';
+          const label = `${ev.type} ${ev.dir === 'HIGH' ? 'High' : 'Low'} Break ${fmtN(ev.level)}`;
+          _pushAlert(side, label, ev.level);
+        });
+      }
+    }
+
+    // 2. EMA cross → trade signal (fires once per tactic change)
+    const eRes = await fetch(`/api/ema-stack?inst=${activeInst}`, {cache:'no-store'}).catch(()=>null);
+    if (eRes && eRes.ok) {
+      const ej = await eRes.json();
+      const tactic = ej.tactic || '';
+      if (tactic && tactic !== _alertEmaKey) {
+        _alertEmaKey = tactic;
+        const side = _emaToSide(tactic);
+        if (side) {
+          const atm = chainData?.atmStrike || 0;
+          _pushAlert(side, `EMA — ${ej.tacticLabel || tactic}`, atm);
+        }
+      }
+    }
+  } catch(e) {}
+}
+
+// ── Indicators panel collapse/expand (remembered) ─────────────────────────────
+function applyIndCollapsed(v) {
+  const split = document.getElementById('hmSplit'), btn = document.getElementById('indToggle');
+  split.classList.toggle('ind-collapsed', v);
+  btn.textContent = v ? '◂ IND' : '▸ IND';
+  btn.title = v ? 'Show indicators panel' : 'Hide indicators — full-width ladder';
+}
+function toggleInd() {
+  const v = !document.getElementById('hmSplit').classList.contains('ind-collapsed');
+  try { localStorage.setItem('shIndCollapsed', v ? '1' : '0'); } catch(_) {}
+  applyIndCollapsed(v);
+  if (!v) loadIndicators();   // refresh on re-open
+}
+try { applyIndCollapsed(localStorage.getItem('shIndCollapsed') === '1'); } catch(_) {}
+
+// ── Indicators panel (master-signal 11-factor breakdown) ──────────────────────
+async function loadIndicators() {
+  const el = document.getElementById('indPanel');
+  if (!el) return;
+  const requestedInst = activeInst;
+  const sp = activeInst==='SENSEX'?'sensex':activeInst==='NIFTY'?'nifty':'banknifty';
+  let d = null;
+  try {
+    const r = await fetch(`/api/master-signal/${sp}?track=0`, {cache:'no-store'}).catch(()=>null);
+    if (r && r.ok) d = await r.json();
+  } catch(_) {}
+  if (requestedInst !== activeInst) return;
+  if (!d || !d.factors) {
+    el.innerHTML = `<div class="ind-empty">indicators unavailable</div>`;
+    const live = document.getElementById('tbLive');
+    if (live) { live.className = 'tb-live thin'; live.textContent = 'analysis offline'; live.title = '/api/master-signal did not answer'; }
+    return;
+  }
+
+  const dirRaw = String(d.direction || d.decision || '').toUpperCase();
+  const arrow = /UP|BULL|BUY/.test(dirRaw) ? '▲' : /DOWN|BEAR|SELL/.test(dirRaw) ? '▼' : '—';
+  const decCol = d.decision==='BUY'?'var(--green)':d.decision==='SELL'?'var(--red)':'var(--yellow)';
+  const rows = Object.entries(d.factors).map(([k,f]) => {
+    if (!f) return '';
+    // A factor with no feed is UNKNOWN — amber and named as such. Grey read as
+    // "neutral", i.e. as though the factor had been measured and come out at zero.
+    const na = f.available === false || typeof f.score !== 'number';
+    if (na) {
+      return `<div class="ind-item">
+        <div class="ind-row">
+          <div class="ind-lbl na" title="${f.label||k}">${f.label||k}</div>
+          <div class="ind-bar"><div class="ind-unk"></div></div>
+          <div class="ind-sc unk" title="No feed for this factor — it was not scored, and it is not a zero">UNKNOWN</div>
+        </div>${f.note ? `<div class="ind-note unk">${f.note}</div>` : ''}
+      </div>`;
+    }
+    const sc = Math.max(-100, Math.min(100, f.score));
+    const w  = Math.abs(sc)/2;   // half-width max (0..50%)
+    const note = f.note ? `<div class="ind-note">${f.note}</div>` : '';
+    return `<div class="ind-item">
+      <div class="ind-row">
+        <div class="ind-lbl" title="${f.label||k}">${f.label||k}</div>
+        <div class="ind-bar"><div class="ind-fill ${sc>=0?'pos':'neg'}" style="width:${w}%"></div></div>
+        <div class="ind-sc" style="color:${sc>0?'var(--green)':sc<0?'var(--red)':'var(--muted)'}">${(sc>0?'+':'')+Math.round(sc)}</div>
+      </div>${note}
+    </div>`;
+  }).join('');
+
+  // bull/bear tug-of-war from the weighted factor totals
+  const bw = Math.max(0, +d.bullWeight || 0), br = Math.max(0, +d.bearWeight || 0), tot = bw + br;
+  const bullPct = tot ? bw / tot * 100 : 50;
+  const chip = (f, cls) => `<span class="ind-chip ${cls}">${f.label||f.leg} <span class="cs">${f.score>0?'+':''}${Math.round(f.score)}</span></span>`;
+  const driverChips = (d.drivers||[]).slice(0,3).map(f => chip(f,'bull')).join('');
+  const againstChips = (d.against||[]).slice(0,2).map(f => chip(f,'bear')).join('');
+  const verdictBlock = `
+    <div class="ind-vb">
+      <div class="tug-lbls"><span style="color:var(--green)">▲ ${bw.toFixed(1)}</span><span style="color:var(--red)">${br.toFixed(1)} ▼</span></div>
+      <div class="tug"><div class="tug-bull" style="width:${bullPct.toFixed(1)}%"></div><div class="tug-bear" style="width:${(100-bullPct).toFixed(1)}%"></div></div>
+      <div class="tug-meta"><span>agree ${d.agreement!=null?Math.round(d.agreement*100)+'%':'–'}</span><span>net ${d.net!=null?(d.net>0?'+':'')+Math.round(d.net):'–'}${d.riskPenalty?' · risk −'+Math.round(d.riskPenalty):''}</span></div>
+      ${(driverChips||againstChips) ? `<div class="ind-chips">${driverChips}${againstChips}</div>` : ''}
+    </div>`;
+
+  // ── coverage: how much of the board actually had a feed ──────────────────────
+  // A verdict computed from a minority of its inputs must not read like a verdict
+  // computed from all of them. The count is stated in words, sized like the decision,
+  // and when most factors are dark the decision itself is visibly qualified.
+  const av = Number(d.availableFactors), tf = Number(d.totalFactors);
+  const covKnown = isFinite(av) && isFinite(tf) && tf > 0;
+  const covPct   = covKnown ? av / tf : null;
+  // Owner's rule (2026-10-11): fewer than 8 of 11 live (scaled if the total changes),
+  // or a coverage the API did not state, is PARTIAL DATA — the verdict reads WAIT.
+  const liveMin  = covKnown ? Math.ceil(tf * 8 / 11) : null;
+  const thin     = !covKnown || av < liveMin;
+  const dark     = covKnown ? tf - av : null;
+  const covBar = covKnown
+    ? `<div class="cov"><div class="cov-fill ${thin?'thin':''}" style="width:${(covPct*100).toFixed(0)}%"></div></div>`
+    : '';
+  const covLine = covKnown
+    ? `<div class="cov-line ${thin?'thin':''}">
+         <b>${av} of ${tf} factors live</b>${dark ? ` · ${dark} dark` : ''}
+         ${covBar}
+       </div>`
+    : `<div class="cov-line thin"><b>factor coverage unknown</b></div>`;
+  const qualifier = thin
+    ? (covKnown
+      ? `<div class="ind-qual">⚠ PARTIAL DATA — only <b>${av} of ${tf}</b> factors had a feed;
+         ${dark} were <b>not scored</b> (UNKNOWN below). Below ${liveMin} of ${tf} live the page shows
+         <b>WAIT</b>, not the engine's call. The engine's raw numbers stay visible for reference.</div>`
+      : `<div class="ind-qual">⚠ PARTIAL DATA — the API did not say how many factors were live, so the
+         verdict is shown as <b>WAIT</b>.</div>`)
+    : '';
+  // Top-bar chip: the coverage, stated where the eye lands first.
+  const live = document.getElementById('tbLive');
+  if (live) {
+    live.className = 'tb-live ' + (thin ? 'thin' : 'ok');
+    live.textContent = covKnown ? `${av}/${tf} live${thin ? ' · PARTIAL' : ''}` : 'coverage ?';
+    live.title = covKnown ? `${av} of ${tf} analysis factors had a live feed${thin ? ' — below ' + liveMin + ', so the verdict reads WAIT' : ''}` : 'The API did not state factor coverage';
+  }
+  const rawCall = `${d.decision||'HOLD'} ${arrow}${d.probability!=null?' · '+d.probability+'%':''}${d.conviction?' · conv '+d.conviction:''}`;
+
+  el.innerHTML = `
+    <div class="ind-hd">
+      <span class="ind-hd-l">Analysis · ${activeInst}</span>
+      <span class="ind-verdict">${thin
+        ? `<span class="ind-dec thin" style="color:var(--yellow)">PARTIAL DATA — ${covKnown ? av + '/' + tf : '?'} live · WAIT</span>
+           <span class="ind-raw" title="What the engine computed from the live factors only — not a call">engine raw (partial): <b>${rawCall}</b></span>`
+        : `<span class="ind-dec" style="color:${decCol}">${d.decision||'HOLD'} ${arrow}</span>
+           <span class="ind-prob">${d.probability!=null?d.probability+'% · conv '+(d.conviction??'–'):''}</span>`}
+      </span>
+    </div>
+    <div class="ind-body">
+      ${covLine}
+      ${qualifier}
+      ${verdictBlock}
+      <div class="ind-rows">${rows || '<div class="ind-empty">no factors</div>'}</div>
+    </div>`;
+}
+
+// ── Notifications: tracked HL trade signals + live verification ───────────────
+let NOTIFS = [], notifAcc = null;
+let notifCleared = (() => { try { return new Set(JSON.parse(localStorage.getItem('shNotifCleared')||'[]')); } catch { return new Set(); } })();
+function saveCleared(){ try { localStorage.setItem('shNotifCleared', JSON.stringify([...notifCleared].slice(-500))); } catch(_){} }
+
+async function loadNotifs() {
+  let d = null;
+  try { const r = await fetch('/api/hl-accuracy?inst=ALL', {cache:'no-store'}).catch(()=>null); if (r && r.ok) d = await r.json(); } catch(_){}
+  if (!d || !d.perInst) return;
+  notifAcc = { correct:(d.total&&d.total.correct)||0, wrong:(d.total&&d.total.wrong)||0, pending:(d.total&&d.total.pending)||0, accuracy:d.accuracy||0 };
+  const list = [];
+  for (const [inst, p] of Object.entries(d.perInst)) {
+    for (const s of (p.list||[])) {
+      const id = `${inst}-${s.strike}${s.type}-${s.kind}-${s.time}`; /* contract-ok: dedupe key for cleared notifications, never shown */
+      list.push({ id, inst, strike:s.strike, type:s.type, kind:s.kind, dir:s.dir, time:s.time,
+        movePct:s.movePct, status:s.status });
+    }
+  }
+  NOTIFS = list;
+  renderNotifs();
+}
+
+function renderNotifs() {
+  const q = (document.getElementById('ndSearch').value||'').trim().toUpperCase();
+  const visible = NOTIFS.filter(n => !notifCleared.has(n.id)).filter(n => {
+    if (!q) return true;
+    const bull = n.dir>0 ? 'BULLISH CALL CE' : 'BEARISH PUT PE';
+    return `${agContract.text({ symbol: n.inst, type: n.type, strike: n.strike })} ${n.kind} ${bull}`.toUpperCase().includes(q);
+  }).sort((a,b)=> (b.time||'').localeCompare(a.time||''));
+
+  document.getElementById('ndCount').textContent = visible.length;
+  const badge = document.getElementById('bellBadge');
+  const pend = visible.filter(n=>n.status==='pending').length;
+  if (visible.length) { badge.style.display='flex'; badge.textContent = visible.length>99?'99+':visible.length; }
+  else badge.style.display='none';
+
+  if (notifAcc) {
+    const a = notifAcc;
+    document.getElementById('ndAcc').innerHTML =
+      `today's signals: <b style="color:var(--green)">✓ ${a.correct}</b> · <b style="color:var(--red)">✗ ${a.wrong}</b> · <b style="color:var(--yellow)">⏳ ${a.pending}</b> · <b>${Math.round(a.accuracy)}% accurate</b>`;
+  }
+
+  const el = document.getElementById('ndList');
+  if (!visible.length) { el.innerHTML = '<div class="nd-empty">no notifications — tracked signals appear here as HL/ORB breaks fire</div>'; return; }
+  el.innerHTML = visible.map(n => {
+    const bull = n.dir>0;
+    const dotCol = n.status==='correct'?'var(--green)':n.status==='wrong'?'var(--red)':'var(--yellow)';
+    const mv = (n.movePct!=null) ? `${n.movePct>0?'+':''}${(+n.movePct).toFixed(2)}%` : '';
+    const badgeCls = n.status==='correct'?'correct':n.status==='wrong'?'wrong':'pending';
+    const badgeTxt = n.status==='correct'?`✓ correct ${mv}`:n.status==='wrong'?`✗ wrong ${mv}`:n.status==='flat'?`⏳ flat ${mv}`:'⏳ pending';
+    const tradeCol = bull?'var(--green)':'var(--red)';
+    return `<div class="nc">
+      <div class="nc-dot" style="background:${dotCol}"></div>
+      <div class="nc-body">
+        <div class="nc-ttl">⚡ ${agContract.html({ symbol: n.inst, type: n.type, strike: n.strike })} ${n.kind} — <span style="color:${tradeCol}">${bull?'BULLISH ▲':'BEARISH ▼'}</span></div>
+        <div class="nc-trade" style="color:${tradeCol}">TRADE: ${bull?'CALL side · buy CE / long bias':'PUT side · buy PE / short bias'}</div>
+        <div class="nc-meta">
+          <span class="nc-time">${n.time||''}</span>
+          <span class="nc-badge ${badgeCls}">${badgeTxt}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleNotifDrawer(force) {
+  const open = force===undefined ? !document.getElementById('notifDrawer').classList.contains('open') : force;
+  document.getElementById('notifDrawer').classList.toggle('open', open);
+  document.getElementById('notifOv').classList.toggle('open', open);
+  if (open) loadNotifs();
+}
+function clearNotifs() {
+  NOTIFS.forEach(n => notifCleared.add(n.id));
+  saveCleared();
+  renderNotifs();
+}
+
+// Page trust badge (shared kit when present).
+function paintTrust(){
+  const el = document.getElementById('shTrust');
+  if (el && window.UIKit && UIKit.badge) el.innerHTML = UIKit.badge('info_only', 'INFO ONLY', 'Heatmap, signals and analysis are information only — this page places no order. Paper everywhere.');
+}
+window.addEventListener('load', paintTrust);
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadAll();
+const amiReady = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', {cache:'no-store'})
+  .then(r => r.ok ? r.json() : null)
+  .then(s => !!(s && s.ok === true && s.enabled === true))
+  .catch(() => false));
+amiReady.then(enabled => {
+  amiEnabled = enabled === true;
+  document.documentElement.setAttribute('data-ami-enabled', String(amiEnabled));
+  if (!amiEnabled) return;
+  loadAmi(); loadBacktest();
+  setInterval(loadAmi, 1500); setInterval(loadBacktest, 5000);
+});
+loadAlgoTarget();
+loadTradeAlerts();
+loadIndicators();
+loadNotifs();
+setInterval(loadAll,         CHAIN_REFRESH_MS);
+setInterval(loadAlgoTarget,  5000);
+setInterval(loadTradeAlerts, 2000);
+setInterval(loadIndicators,  5000);
+setInterval(loadNotifs,      5000);
+window.agLinks && agLinks.applyInstFromUrl({ click: i => `.inst-tab[data-inst="${i}"]` });   // /signal-heatmap.html?inst=SENSEX
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

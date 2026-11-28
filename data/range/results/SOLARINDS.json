@@ -1,0 +1,113 @@
+{
+ "sym": "SOLARINDS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SOLARINDS/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:10.456Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3519,
+   "netProfit": 650,
+   "opmPct": 29,
+   "eps": 68.19
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3668,
+   "netProfit": 666,
+   "opmPct": 28,
+   "eps": 72.11
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3053,
+   "netProfit": 556,
+   "opmPct": 27,
+   "eps": 60.52
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2548,
+   "netProfit": 467,
+   "opmPct": 28,
+   "eps": 49.31
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2082,
+   "netProfit": 361,
+   "opmPct": 26,
+   "eps": 38.12
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2154,
+   "netProfit": 353,
+   "opmPct": 25,
+   "eps": 37.43
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2167,
+   "netProfit": 346,
+   "opmPct": 25,
+   "eps": 35.61
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1973,
+   "netProfit": 338,
+   "opmPct": 27,
+   "eps": 34.8
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1716,
+   "netProfit": 304,
+   "opmPct": 26,
+   "eps": 31.59
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1685,
+   "netProfit": 301,
+   "opmPct": 27,
+   "eps": 31.66
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1611,
+   "netProfit": 243,
+   "opmPct": 22,
+   "eps": 25.98
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1429,
+   "netProfit": 222,
+   "opmPct": 25,
+   "eps": 22.47
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1347,
+   "netProfit": 209,
+   "opmPct": 25,
+   "eps": 22.12
+  }
+ ]
+}

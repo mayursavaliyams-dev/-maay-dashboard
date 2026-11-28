@@ -1,0 +1,119 @@
+{
+ "day": "2026-11-10",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-10",
+   "at": "2026-11-10T13:03:42.434Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-09T13:03:36.949Z",
+     "until": "2026-11-10T13:03:42.407Z",
+     "logBytes": 770483,
+     "logNote": null
+    },
+    "errorLinesTotal": 3,
+    "signatures": 3,
+    "errors": [
+     {
+      "signature": "chain: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Authentication Failed - Client ID or Token inval (last chain Ns ago)",
+      "count": 1,
+      "example": "chain: Dhan /v2/optionchain 401: {\"data\":{\"808\":\"Authentication Failed - Client ID or Token inval (last chain 720s ago)"
+     },
+     {
+      "signature": "[caught] signal-paper-tick:NIFTY: Dhan not connected — could not reach the broker to check the token: The operation was aborted due to timeout (xN)",
+      "count": 1,
+      "example": "[caught] signal-paper-tick:NIFTY: Dhan not connected — could not reach the broker to check the token: The operation was aborted due to timeout (x2)"
+     },
+     {
+      "signature": "[caught] signal-paper-tick:SENSEX: Dhan not connected — could not reach the broker to check the token: The operation was aborted due to timeout (xN)",
+      "count": 1,
+      "example": "[caught] signal-paper-tick:SENSEX: Dhan not connected — could not reach the broker to check the token: The operation was aborted due to timeout (x1)"
+     }
+    ],
+    "boots": {
+     "count": 0,
+     "list": []
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794222781671,
+     "uptimeSec": 93041
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 263
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-10",
+     "status": "SKIP_HOLIDAY",
+     "note": "exchange holiday — 2026-11-10"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-09",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "AMBER",
+      "signature": "chain: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Authentication Failed - Client ID or Token inval (last chain Ns ago)",
+      "count": 1,
+      "title_gu": "Dhan login token માં authentication fail થયું",
+      "detail_gu": "Broker નો token invalid છે એટલે option chain નો data મળતો નથી. Trading ચાલતું નથી."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] signal-paper-tick:NIFTY: Dhan not connected — could not reach the broker to check the token: The operation was aborted due to timeout (xN)",
+      "count": 1,
+      "title_gu": "NIFTY માટે broker connection timeout થયું",
+      "detail_gu": "Network અથવા broker નો server ધીમો છે, paper tick signal નો data મળતો નથી."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] signal-paper-tick:SENSEX: Dhan not connected — could not reach the broker to check the token: The operation was aborted due to timeout (xN)",
+      "count": 1,
+      "title_gu": "SENSEX માટે broker connection timeout થયું",
+      "detail_gu": "NIFTY જેવું hi problem છે, SENSEX signals પણ network ધીમાને કારણે અટક્યા છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Bot system stable છે",
+      "detail_gu": "Uptime 93041 second છે, boot માં કોઈ crash નથી, health status ok છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily research holiday પર skip થયું",
+      "detail_gu": "10 નવેમ્બર exchange holiday છે, એટલે research auto skip થયું છે, કોઈ problem નથી."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "સૌથી પહેલા Dhan broker નો login token verify કરો, જો token expired હોય તો નવો login કરો. Network ની speed પણ તપાસો.",
+    "langOk": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "MARICO",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MARICO/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:16.324Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3897,
+   "netProfit": 558,
+   "opmPct": 18,
+   "eps": 4.23
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3957,
+   "netProfit": 652,
+   "opmPct": 21,
+   "eps": 4.85
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3301,
+   "netProfit": 408,
+   "opmPct": 16,
+   "eps": 3.01
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3537,
+   "netProfit": 460,
+   "opmPct": 17,
+   "eps": 3.44
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3450,
+   "netProfit": 432,
+   "opmPct": 16,
+   "eps": 3.24
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3221,
+   "netProfit": 513,
+   "opmPct": 20,
+   "eps": 3.89
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2730,
+   "netProfit": 345,
+   "opmPct": 17,
+   "eps": 2.65
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2794,
+   "netProfit": 406,
+   "opmPct": 19,
+   "eps": 3.08
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2664,
+   "netProfit": 433,
+   "opmPct": 20,
+   "eps": 3.27
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2643,
+   "netProfit": 474,
+   "opmPct": 24,
+   "eps": 3.58
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2278,
+   "netProfit": 320,
+   "opmPct": 19,
+   "eps": 2.46
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2422,
+   "netProfit": 386,
+   "opmPct": 21,
+   "eps": 2.96
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2476,
+   "netProfit": 360,
+   "opmPct": 20,
+   "eps": 2.73
+  }
+ ]
+}

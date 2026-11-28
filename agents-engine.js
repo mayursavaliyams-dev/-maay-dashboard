@@ -849,7 +849,7 @@ class AgentsEngine {
     this._saveOpen();
     // teach the confluence learner: which factors were right/wrong on this trade
     if (this.onLearn && pos.factors && pnl !== 0) {
-      try { this.onLearn({ inst, decision: pos.side === 'CE' ? 'BUY' : 'SELL', result: pnl > 0 ? 'WIN' : 'LOSS', factors: pos.factors, pnl }); } catch (e) { this.lastLearnError = e && e.message ? e.message : String(e); }
+      try { this.onLearn({ inst, decision: pos.side === 'CE' ? 'BUY' : 'SELL', result: pnl > 0 ? 'WIN' : 'LOSS', factors: pos.factors, pnl }); } catch (_) {}
     }
     return { action: 'CLOSE', ...rec };
   }

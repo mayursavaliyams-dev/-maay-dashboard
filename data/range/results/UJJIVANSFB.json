@@ -1,0 +1,113 @@
+{
+ "sym": "UJJIVANSFB",
+ "standalone": false,
+ "url": "https://www.screener.in/company/UJJIVANSFB/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:58.177Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 2153,
+   "netProfit": 365,
+   "opmPct": 9,
+   "eps": 1.87
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 2025,
+   "netProfit": 317,
+   "opmPct": 8,
+   "eps": 1.63
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 1878,
+   "netProfit": 282,
+   "opmPct": 3,
+   "eps": 1.45
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 1752,
+   "netProfit": 186,
+   "opmPct": -3,
+   "eps": 0.96
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 1682,
+   "netProfit": 122,
+   "opmPct": -6,
+   "eps": 0.63
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 1619,
+   "netProfit": 103,
+   "opmPct": -7,
+   "eps": 0.53
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 1573,
+   "netProfit": 83,
+   "opmPct": -11,
+   "eps": 0.43
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 1591,
+   "netProfit": 109,
+   "opmPct": -2,
+   "eps": 0.56
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 1613,
+   "netProfit": 233,
+   "opmPct": 6,
+   "eps": 1.2
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 1577,
+   "netProfit": 301,
+   "opmPct": 13,
+   "eps": 1.56
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 1529,
+   "netProfit": 330,
+   "opmPct": 13,
+   "eps": 1.68
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 1471,
+   "netProfit": 300,
+   "opmPct": 14,
+   "eps": 1.53
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 1391,
+   "netProfit": 328,
+   "opmPct": 18,
+   "eps": 1.68
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "LTM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/LTM/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:56.632Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 11808,
+   "netProfit": 1380,
+   "opmPct": 18,
+   "eps": 47.13
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 11608,
+   "netProfit": 1469,
+   "opmPct": 18,
+   "eps": 49.43
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 11292,
+   "netProfit": 1387,
+   "opmPct": 17,
+   "eps": 46.96
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 10781,
+   "netProfit": 960,
+   "opmPct": 19,
+   "eps": 32.74
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 10394,
+   "netProfit": 1381,
+   "opmPct": 19,
+   "eps": 47.27
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 9841,
+   "netProfit": 1255,
+   "opmPct": 17,
+   "eps": 42.32
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 9772,
+   "netProfit": 1129,
+   "opmPct": 16,
+   "eps": 38.09
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 9661,
+   "netProfit": 1087,
+   "opmPct": 16,
+   "eps": 36.63
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 9433,
+   "netProfit": 1252,
+   "opmPct": 18,
+   "eps": 42.24
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 9143,
+   "netProfit": 1135,
+   "opmPct": 18,
+   "eps": 38.28
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 8893,
+   "netProfit": 1101,
+   "opmPct": 17,
+   "eps": 37.14
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 9017,
+   "netProfit": 1169,
+   "opmPct": 18,
+   "eps": 39.49
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 8905,
+   "netProfit": 1162,
+   "opmPct": 18,
+   "eps": 39.26
+  }
+ ]
+}

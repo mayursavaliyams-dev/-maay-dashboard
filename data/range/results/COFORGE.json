@@ -1,0 +1,113 @@
+{
+ "sym": "COFORGE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/COFORGE/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:53.198Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 6171,
+   "netProfit": 605,
+   "opmPct": 20,
+   "eps": 13.27
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5528,
+   "netProfit": 532,
+   "opmPct": 19,
+   "eps": 11.71
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4450,
+   "netProfit": 666,
+   "opmPct": 20,
+   "eps": 18.23
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4232,
+   "netProfit": 297,
+   "opmPct": 17,
+   "eps": 7.47
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4016,
+   "netProfit": 425,
+   "opmPct": 19,
+   "eps": 11.23
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3704,
+   "netProfit": 356,
+   "opmPct": 16,
+   "eps": 9.49
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3422,
+   "netProfit": 307,
+   "opmPct": 15,
+   "eps": 7.81
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3258,
+   "netProfit": 256,
+   "opmPct": 13,
+   "eps": 6.45
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3026,
+   "netProfit": 234,
+   "opmPct": 14,
+   "eps": 6.06
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2357,
+   "netProfit": 139,
+   "opmPct": 13,
+   "eps": 3.99
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2318,
+   "netProfit": 229,
+   "opmPct": 17,
+   "eps": 7.24
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2323,
+   "netProfit": 243,
+   "opmPct": 17,
+   "eps": 7.71
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2276,
+   "netProfit": 188,
+   "opmPct": 15,
+   "eps": 5.88
+  }
+ ]
+}

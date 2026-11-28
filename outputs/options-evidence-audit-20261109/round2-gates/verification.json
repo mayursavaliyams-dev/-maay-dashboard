@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "assertions": 511,
+  "rows": 69,
+  "sourceHashes": 22,
+  "pureLiquidityGateFailures": {
+    "book": 0,
+    "relSpread": 0,
+    "depth": 40,
+    "premiumFloor": 0,
+    "staleness": 69,
+    "band": 69
+  },
+  "limits": "Pure current-source arithmetic verification, not historical runtime, master, risk, raw quote provenance or P&L test. Missing-input gate refusals do not mean quotes were observed stale."
+}

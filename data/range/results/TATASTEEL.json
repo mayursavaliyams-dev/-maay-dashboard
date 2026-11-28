@@ -1,0 +1,113 @@
+{
+ "sym": "TATASTEEL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TATASTEEL/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:19.654Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 65436,
+   "netProfit": 3700,
+   "opmPct": 16,
+   "eps": 2.94
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 60794,
+   "netProfit": 2385,
+   "opmPct": 15,
+   "eps": 1.86
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 63270,
+   "netProfit": 2965,
+   "opmPct": 16,
+   "eps": 2.34
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 57002,
+   "netProfit": 2730,
+   "opmPct": 14,
+   "eps": 2.15
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 58689,
+   "netProfit": 3183,
+   "opmPct": 15,
+   "eps": 2.48
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 53178,
+   "netProfit": 2007,
+   "opmPct": 14,
+   "eps": 1.66
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 56218,
+   "netProfit": 1201,
+   "opmPct": 12,
+   "eps": 1.04
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 53648,
+   "netProfit": 295,
+   "opmPct": 11,
+   "eps": 0.26
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 53905,
+   "netProfit": 759,
+   "opmPct": 11,
+   "eps": 0.67
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 54771,
+   "netProfit": 919,
+   "opmPct": 12,
+   "eps": 0.77
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 58687,
+   "netProfit": 555,
+   "opmPct": 11,
+   "eps": 0.49
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 55312,
+   "netProfit": 522,
+   "opmPct": 11,
+   "eps": 0.42
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 55682,
+   "netProfit": -6511,
+   "opmPct": 8,
+   "eps": -5.07
+  }
+ ]
+}

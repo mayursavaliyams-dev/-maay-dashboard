@@ -1,0 +1,113 @@
+{
+ "sym": "PNBHOUSING",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PNBHOUSING/consolidated/",
+ "fetchedAt": "2026-11-16T14:46:03.855Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2423,
+   "netProfit": 617,
+   "opmPct": 34,
+   "eps": 23.64
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2263,
+   "netProfit": 557,
+   "opmPct": 32,
+   "eps": 21.39
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2182,
+   "netProfit": 656,
+   "opmPct": 40,
+   "eps": 25.17
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2119,
+   "netProfit": 520,
+   "opmPct": 32,
+   "eps": 19.97
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2128,
+   "netProfit": 582,
+   "opmPct": 36,
+   "eps": 22.33
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2076,
+   "netProfit": 534,
+   "opmPct": 34,
+   "eps": 20.51
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2022,
+   "netProfit": 550,
+   "opmPct": 35,
+   "eps": 21.17
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1942,
+   "netProfit": 483,
+   "opmPct": 32,
+   "eps": 18.6
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1879,
+   "netProfit": 470,
+   "opmPct": 33,
+   "eps": 18.08
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1823,
+   "netProfit": 433,
+   "opmPct": 31,
+   "eps": 16.66
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1810,
+   "netProfit": 439,
+   "opmPct": 31,
+   "eps": 16.91
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1755,
+   "netProfit": 338,
+   "opmPct": 26,
+   "eps": 13.03
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1778,
+   "netProfit": 383,
+   "opmPct": 29,
+   "eps": 14.75
+  }
+ ]
+}

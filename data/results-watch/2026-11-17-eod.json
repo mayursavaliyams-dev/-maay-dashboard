@@ -1,0 +1,1105 @@
+{
+ "kind": "EVENTS-EOD",
+ "generatedAt": "2026-11-17T16:00:00.900Z",
+ "day": "2026-11-17",
+ "hhmm": "21:30",
+ "window": {
+  "from": "2026-11-10",
+  "to": "2026-11-17"
+ },
+ "counts": {
+  "FILED": 22,
+  "MISSING": 1
+ },
+ "verified": [
+  {
+   "symbol": "COCHINSHIP",
+   "meetingDate": "2026-11-10",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-10 14:27:05",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-10 14:27:05",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Cochin Shipyard Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/Aswi4739_10112026142305_SE_Intimation_Sgd.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "KALYANKJIL",
+   "meetingDate": "2026-11-10",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-10 17:08:21",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-10 17:08:21",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Kalyan Jewellers India Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/KALYANKJIL_10112026170450_Results_q2_Signed.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "TATAPOWER",
+   "meetingDate": "2026-11-11",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-11 17:20:19",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-11 17:20:19",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Tata Power Company Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/VPTPCL_11112026172001_outcome_final.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "ALKEM",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 13:54:26",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 13:54:26",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Alkem Laboratories Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/ALKEM_12112026135201_AlkemReg3312112026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "AMBER",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 22:18:58",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 22:18:58",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Pursuant to Regulation 30 of SEBI LODR Regulations and further to our intimation dated 7th November 2026, we wish to inform the stock exchanges that the Board of Directors of the Company, at its meeti",
+     "file": "https://nsearchives.nseindia.com/corporate/AMBER_12112026221551_Binder1.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "BDL",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 13:54:31",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 13:54:31",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Bharat Dynamics Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/BDL_12112026135334_BDLQ2Sep2026SEFin.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "HAL",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 13:30:14",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 13:30:14",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Hindustan Aeronautics Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/HAL_12112026132915_IntegratedFinancial_30092026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "IDEA",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 18:41:13",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 18:41:13",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Vodafone Idea Limited has informed the Exchange that Board of Directors at their meeting held on 12 November 2026, inter alia, approved the Unaudited Financial Results (Standalone and Consolidated) fo",
+     "file": "https://nsearchives.nseindia.com/corporate/IDEA_12112026184039_SEIntimationFinancialResults12112026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "MANAPPURAM",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 16:42:48",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 16:42:48",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Manappuram Finance Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/MANAPPURAM_12112026164223_MAFILOUTCOMEFINAL.pdf"
+    },
+    {
+     "source": "NSE",
+     "class": "OUTCOME",
+     "at": "2026-11-12 17:06:59",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Manappuram Finance Limited has informed the Exchange regarding Outcome of Board Meeting held on November 12, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/MANAPPURAM_12112026170632_MAFILOUTCOMEFINAL.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "NMDC",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 20:08:41",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 20:08:41",
+     "subject": "Outcome of Board Meeting",
+     "detail": "NMDC Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/NMDC_12112026200736_NMDCresultsSE12112026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "OIL",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 15:51:41",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 15:51:41",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Oil India Limited has submitted to the Exchange, the financial results for the period Quarter and Half-year ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/OIL_12112026155129_OUTCOMEOFBOARDMEETING30092026_SIGNED.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "PAGEIND",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 14:29:53",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 14:29:53",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Page Industries Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/PAGEIND_12112026142702_RESULTS30092026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "POWERINDIA",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 16:28:00",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 16:28:00",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Hitachi Energy India Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/HitachiEnergy_12112026162640_outcome.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "RVNL",
+   "meetingDate": "2026-11-12",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-12 19:49:22",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-12 19:49:22",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Rail Vikas Nigam Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/RVNL_12112026194551_Outcome_BOD_Q230092026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "ABB",
+   "meetingDate": "2026-11-13",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": true,
+   "bseOk": true,
+   "state": "FILED",
+   "filedAt": "2026-11-13 17:50:59",
+   "filedSource": "BSE",
+   "evidence": [
+    {
+     "source": "BSE",
+     "class": "RESULTS",
+     "at": "2026-11-13 17:50:59",
+     "subject": "Results- Financial Results For The Quarter Ended September 30, 2026",
+     "detail": "Please refer enclosed file",
+     "file": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/2210016c-ca5e-47bb-b99e-e2c595b54ceb.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "EICHERMOT",
+   "meetingDate": "2026-11-13",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-13 16:51:01",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-13 16:51:01",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Eicher Motors Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/EICHERMOT_13112026165043_EMLOutcomeofBM13112026SignedResults.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "GRASIM",
+   "meetingDate": "2026-11-13",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-13 14:20:50",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-13 14:20:50",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Unaudited Financial Results (Standalone & Consolidated) for the quarter and half year ended 30th September 2026",
+     "file": "https://nsearchives.nseindia.com/corporate/GRASIM2_13112026142014_SE.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "INOXWIND",
+   "meetingDate": "2026-11-13",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": true,
+   "bseOk": true,
+   "state": "FILED",
+   "filedAt": "2026-11-13 17:42:22",
+   "filedSource": "BSE",
+   "evidence": [
+    {
+     "source": "BSE",
+     "class": "RESULTS",
+     "at": "2026-11-13 17:42:22",
+     "subject": "Financial Results For Q2 FY 2026-27",
+     "detail": "Financial Results for Q2 2026-27",
+     "file": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/3b06da2f-db40-448c-b387-30288f6ac3e1.pdf"
+    },
+    {
+     "source": "BSE",
+     "class": "OUTCOME",
+     "at": "2026-11-13 18:05:08",
+     "subject": "Board Meeting Outcome for Outcome Of Board Meeting",
+     "detail": "Outcome of Board Meeting",
+     "file": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/6dfbc71d-a9fa-4387-85de-911393e7ed25.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "RVNL",
+   "meetingDate": "2026-11-13",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": true,
+   "bseOk": true,
+   "state": "MISSING",
+   "logDaysPresent": 2,
+   "note": "window closed and no results filing was seen; the minute logger can miss a burst — check BSE / the NSE site before concluding"
+  },
+  {
+   "symbol": "TMPV",
+   "meetingDate": "2026-11-13",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-13 16:12:53",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-13 16:12:53",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Tata Motors Passenger Vehicles Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/TATAMOTORSSJS_13112026161123_NSEBSEOutcome.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "ASHOKLEY",
+   "meetingDate": "2026-11-14",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-14 20:08:20",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-14 20:08:20",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Ashok Leyland Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.in/corporate/ASHOKLEYLAND_14112026200621_ALOutcomeofBMNov142026.pdf"
+    },
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-14 20:08:20",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Ashok Leyland Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.in/corporate/ASHOKLEYLAND_14112026200621_ALOutcomeofBMNov142026.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "KAYNES",
+   "meetingDate": "2026-11-14",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-14 23:42:28",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-14 23:42:28",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Kaynes Technology India Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.in/corporate/KAYNESTECH_14112026234020_SEBI_Q2_2027_Final.pdf"
+    },
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-14 23:42:28",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Kaynes Technology India Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.in/corporate/KAYNESTECH_14112026234020_SEBI_Q2_2027_Final.pdf"
+    }
+   ]
+  },
+  {
+   "symbol": "PATANJALI",
+   "meetingDate": "2026-11-14",
+   "checkedAt": "2026-11-17T16:00:00.900Z",
+   "bseAsked": false,
+   "bseOk": false,
+   "state": "FILED",
+   "filedAt": "2026-11-14 13:52:22",
+   "filedSource": "NSE",
+   "evidence": [
+    {
+     "source": "NSE",
+     "class": "RESULTS",
+     "at": "2026-11-14 13:52:22",
+     "subject": "Outcome of Board Meeting",
+     "detail": "Patanjali Foods Limited has submitted to the Exchange, the Unaudited Standalone and consolidated financial results for the quarter and half year ended September 30, 2026.",
+     "file": "https://nsearchives.nseindia.com/corporate/RUCHI_14112026135016_Outcome.pdf"
+    }
+   ]
+  }
+ ],
+ "reactions": [
+  {
+   "key": "COCHINSHIP|2026-11-10",
+   "symbol": "COCHINSHIP",
+   "meetingDate": "2026-11-10",
+   "filedAt": "2026-11-10 14:27:05",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-11",
+   "baseSession": "2026-11-09",
+   "status": "FILLED",
+   "fill": {
+    "close": 1202,
+    "prevClose": 1290,
+    "retPct": -6.8217,
+    "mktPct": 0.8308,
+    "idioPct": -7.6525,
+    "e1": true,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-11 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-12"
+  },
+  {
+   "key": "KALYANKJIL|2026-11-10",
+   "symbol": "KALYANKJIL",
+   "meetingDate": "2026-11-10",
+   "filedAt": "2026-11-10 17:08:21",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-11",
+   "baseSession": "2026-11-09",
+   "status": "FILLED",
+   "fill": {
+    "close": 663.75,
+    "prevClose": 611,
+    "retPct": 8.6334,
+    "mktPct": 0.8308,
+    "idioPct": 7.8025,
+    "e1": true,
+    "up": true,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-11 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-12"
+  },
+  {
+   "key": "TATAPOWER|2026-11-11",
+   "symbol": "TATAPOWER",
+   "meetingDate": "2026-11-11",
+   "filedAt": "2026-11-11 17:20:19",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-12",
+   "baseSession": "2026-11-11",
+   "status": "FILLED",
+   "fill": {
+    "close": 357,
+    "prevClose": 360,
+    "retPct": -0.8333,
+    "mktPct": 0.1912,
+    "idioPct": -1.0245,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-12 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-12"
+  },
+  {
+   "key": "ALKEM|2026-11-12",
+   "symbol": "ALKEM",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 13:54:26",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-12",
+   "baseSession": "2026-11-11",
+   "status": "FILLED",
+   "fill": {
+    "close": 5302,
+    "prevClose": 5448,
+    "retPct": -2.6799,
+    "mktPct": 0.1912,
+    "idioPct": -2.871,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-12 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-12"
+  },
+  {
+   "key": "BDL|2026-11-12",
+   "symbol": "BDL",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 13:54:31",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-12",
+   "baseSession": "2026-11-11",
+   "status": "FILLED",
+   "fill": {
+    "close": 1055.1,
+    "prevClose": 1100,
+    "retPct": -4.0818,
+    "mktPct": 0.1912,
+    "idioPct": -4.273,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-12 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-12"
+  },
+  {
+   "key": "HAL|2026-11-12",
+   "symbol": "HAL",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 13:30:14",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-12",
+   "baseSession": "2026-11-11",
+   "status": "FILLED",
+   "fill": {
+    "close": 4843.4,
+    "prevClose": 4949,
+    "retPct": -2.1338,
+    "mktPct": 0.1912,
+    "idioPct": -2.3249,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-12 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-12"
+  },
+  {
+   "key": "PAGEIND|2026-11-12",
+   "symbol": "PAGEIND",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 14:29:53",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-12",
+   "baseSession": "2026-11-11",
+   "status": "FILLED",
+   "fill": {
+    "close": 31850,
+    "prevClose": 36570,
+    "retPct": -12.9068,
+    "mktPct": 0.1912,
+    "idioPct": -13.0979,
+    "e1": true,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-12 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-12"
+  },
+  {
+   "key": "MANAPPURAM|2026-11-12",
+   "symbol": "MANAPPURAM",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 16:42:48",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 308,
+    "prevClose": 319.95,
+    "retPct": -3.735,
+    "mktPct": -0.874,
+    "idioPct": -2.861,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "OIL|2026-11-12",
+   "symbol": "OIL",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 15:51:41",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 441.5,
+    "prevClose": 440,
+    "retPct": 0.3409,
+    "mktPct": -0.874,
+    "idioPct": 1.2149,
+    "e1": false,
+    "up": true,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "POWERINDIA|2026-11-12",
+   "symbol": "POWERINDIA",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 16:28:00",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 31595,
+    "prevClose": 28545,
+    "retPct": 10.6849,
+    "mktPct": -0.874,
+    "idioPct": 11.5589,
+    "e1": true,
+    "up": true,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "IDEA|2026-11-12",
+   "symbol": "IDEA",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 18:41:13",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 12.57,
+    "prevClose": 12.97,
+    "retPct": -3.084,
+    "mktPct": -0.874,
+    "idioPct": -2.2101,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "NMDC|2026-11-12",
+   "symbol": "NMDC",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 20:08:41",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 69.8,
+    "prevClose": 71.07,
+    "retPct": -1.787,
+    "mktPct": -0.874,
+    "idioPct": -0.913,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "RVNL|2026-11-12",
+   "symbol": "RVNL",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 19:49:22",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 199.46,
+    "prevClose": 205.4,
+    "retPct": -2.8919,
+    "mktPct": -0.874,
+    "idioPct": -2.0179,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "AMBER|2026-11-12",
+   "symbol": "AMBER",
+   "meetingDate": "2026-11-12",
+   "filedAt": "2026-11-12 22:18:58",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 6772,
+    "prevClose": 6209,
+    "retPct": 9.0675,
+    "mktPct": -0.874,
+    "idioPct": 9.9415,
+    "e1": true,
+    "up": true,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "EICHERMOT|2026-11-13",
+   "symbol": "EICHERMOT",
+   "meetingDate": "2026-11-13",
+   "filedAt": "2026-11-13 16:51:01",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-16",
+   "baseSession": "2026-11-13",
+   "status": "FILLED",
+   "fill": {
+    "close": 7599,
+    "prevClose": 7650,
+    "retPct": -0.6667,
+    "mktPct": -0.2733,
+    "idioPct": -0.3934,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-16 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-16"
+  },
+  {
+   "key": "GRASIM|2026-11-13",
+   "symbol": "GRASIM",
+   "meetingDate": "2026-11-13",
+   "filedAt": "2026-11-13 14:20:50",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-13",
+   "baseSession": "2026-11-12",
+   "status": "FILLED",
+   "fill": {
+    "close": 3034,
+    "prevClose": 3114.9,
+    "retPct": -2.5972,
+    "mktPct": -0.874,
+    "idioPct": -1.7232,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "fillDay": "2026-11-13"
+  },
+  {
+   "key": "INOXWIND|2026-11-13",
+   "symbol": "INOXWIND",
+   "meetingDate": "2026-11-13",
+   "filedAt": "2026-11-13 17:42:22",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-16",
+   "baseSession": "2026-11-13",
+   "status": "FILLED",
+   "fill": {
+    "close": 59.5,
+    "prevClose": 64.45,
+    "retPct": -7.6804,
+    "mktPct": -0.2733,
+    "idioPct": -7.4071,
+    "e1": true,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-16 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-16"
+  },
+  {
+   "key": "TMPV|2026-11-13",
+   "symbol": "TMPV",
+   "meetingDate": "2026-11-13",
+   "filedAt": "2026-11-13 16:12:53",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-16",
+   "baseSession": "2026-11-13",
+   "status": "FILLED",
+   "fill": {
+    "close": 262.4,
+    "prevClose": 287.4,
+    "retPct": -8.6987,
+    "mktPct": -0.2733,
+    "idioPct": -8.4254,
+    "e1": true,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-16 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-16"
+  },
+  {
+   "key": "ASHOKLEY|2026-11-14",
+   "symbol": "ASHOKLEY",
+   "meetingDate": "2026-11-14",
+   "filedAt": "2026-11-14 20:08:20",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-16",
+   "baseSession": "2026-11-13",
+   "status": "FILLED",
+   "fill": {
+    "close": 167.49,
+    "prevClose": 169.2,
+    "retPct": -1.0106,
+    "mktPct": -0.2733,
+    "idioPct": -0.7374,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-16 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-16"
+  },
+  {
+   "key": "KAYNES|2026-11-14",
+   "symbol": "KAYNES",
+   "meetingDate": "2026-11-14",
+   "filedAt": "2026-11-14 23:42:28",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-16",
+   "baseSession": "2026-11-13",
+   "status": "FILLED",
+   "fill": {
+    "close": 2980,
+    "prevClose": 3430,
+    "retPct": -13.1195,
+    "mktPct": -0.2733,
+    "idioPct": -12.8462,
+    "e1": true,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-16 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-16"
+  },
+  {
+   "key": "PATANJALI|2026-11-14",
+   "symbol": "PATANJALI",
+   "meetingDate": "2026-11-14",
+   "filedAt": "2026-11-14 13:52:22",
+   "filedSource": "NSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-16",
+   "baseSession": "2026-11-13",
+   "status": "FILLED",
+   "fill": {
+    "close": 400.7,
+    "prevClose": 421,
+    "retPct": -4.8219,
+    "mktPct": -0.2733,
+    "idioPct": -4.5486,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-16 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-16"
+  },
+  {
+   "key": "ABB|2026-11-13",
+   "symbol": "ABB",
+   "meetingDate": "2026-11-13",
+   "filedAt": "2026-11-13 17:50:59",
+   "filedSource": "BSE",
+   "state": "FILED",
+   "reactionSession": "2026-11-16",
+   "baseSession": "2026-11-13",
+   "status": "FILLED",
+   "fill": {
+    "close": 6895,
+    "prevClose": 7054.5,
+    "retPct": -2.261,
+    "mktPct": -0.2733,
+    "idioPct": -1.9877,
+    "e1": false,
+    "up": false,
+    "nStocks": 218
+   },
+   "measuredLift": 11.49,
+   "rule": "E1: |r - mkt| >= 5%, close to close; r = close/prevClose - 1 of the reaction session; mkt = median r of all stocks in that bhav-equity file (docs/191)",
+   "waiting": "no bt-data/bhav-equity file for 2026-11-16 yet (node bt-bhav-equity.js after 18:00 adds it)",
+   "fillDay": "2026-11-16"
+  }
+ ],
+ "filingsLog": {
+  "dir": "data/nse-filings",
+  "daysPresent": [
+   "2026-10-31",
+   "2026-11-01",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-07",
+   "2026-11-08",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-14",
+   "2026-11-15",
+   "2026-11-16",
+   "2026-11-17"
+  ],
+  "daysAbsent": []
+ },
+ "bse": {
+  "asked": 3,
+  "ok": 3,
+  "failed": 0,
+  "requests": 3,
+  "skipped": null
+ },
+ "quality": {
+  "asked": 0,
+  "settled": 0,
+  "failed": 0,
+  "budgetStop": false,
+  "requests": 0
+ },
+ "measured": {
+  "source": "docs/193 section 6 (S4, bt-board-meetings-history.js + bt-premove*), 2014-09..2026-10, NSE board meetings x F&O bhavcopy",
+  "event": "E1 = |r(t+1) - mkt(t+1)| >= 5%, close to close; mkt = median next-day return across all F&O stocks (docs/191)",
+  "meetingDayLift": 2.91,
+  "meetingDayLiftIvAdjusted": 1.66,
+  "meetingDayLiftByYear": [
+   2.15,
+   4.17
+  ],
+  "nextSessionLift": 11.49,
+  "nextSessionLiftByYear": [
+   8.1,
+   14.1
+  ],
+  "straddleEveningBeforeGrossPct": -2.75,
+  "straddleMeetingDayAfterCostPct": [
+   -2.6,
+   -2.1
+  ],
+  "pooledShortWindowLift": 2.5,
+  "pooledShortWindowSource": "catalyst-calendar.js MEASURED (docs/161, docs/165, docs/167)",
+  "verdict": "CONTEXT, NOT A SIGNAL. The calendar finds the DAY, not the SIZE or the SIDE; buying the ATM straddle into it loses (IV already prices the event). Use it for risk: what not to sell into, which names to watch."
+ },
+ "paperOnly": true,
+ "textGu": "સાંજનો પરિણામ-ચેક — મંગળ 17-11-2026 21:30 (NSE/BSE ફાઇલિંગ સામે ચકાસણી)\nપરિણામ ફાઇલ થયા: COCHINSHIP (NSE 14:27), KALYANKJIL (NSE 17:08), TATAPOWER (NSE 17:20), ALKEM (NSE 13:54), AMBER (NSE 22:18), BDL (NSE 13:54), HAL (NSE 13:30), IDEA (NSE 18:41), MANAPPURAM (NSE 16:42), NMDC (NSE 20:08), OIL (NSE 15:51), PAGEIND (NSE 14:29), POWERINDIA (NSE 16:28), RVNL (NSE 19:49), ABB (BSE 17:50), EICHERMOT (NSE 16:51), GRASIM (NSE 14:20), INOXWIND (BSE 17:42), TMPV (NSE 16:12), ASHOKLEY (NSE 20:08), KAYNES (NSE 23:42), PATANJALI (NSE 13:52)\nમીટિંગ થઈ, પણ સારાંશમાં \"પરિણામ\" શબ્દ નથી (PDF જુઓ): કોઈ નહીં\nમુલતવી / રદ: કોઈ નહીં\nહજી આવ્યા નથી (સમય બાકી): કોઈ નહીં\nસમય વીતી ગયો, ફાઇલિંગ દેખાયું નથી: RVNL\nચકાસી ન શકાયું (તે દિવસનો ફાઇલિંગ લોગ નથી): કોઈ નહીં\nપ્રતિક્રિયા દિવસ પર નજર (આશરે 11.49 ગણી શક્યતા): કોઈ નહીં\nફક્ત માહિતી — ટ્રેડ સિગ્નલ નથી."
+}

@@ -79,8 +79,7 @@ function parseQuote(q) {
   const bid = pos(d.buy && d.buy[0] ? Number(d.buy[0].price) : null);
   const ask = pos(d.sell && d.sell[0] ? Number(d.sell[0].price) : null);
   const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
-  /* 26-11: trade / receive time carried through (option-freshness.js); null when the source does not give it */
-  return { ltp: pos(num(q.last_price)), bid, ask, volume: num(q.volume), oi: num(q.oi), lttAt: num(q.lttAt), recvAt: num(q.priceAt) ?? num(q.feedAt) };
+  return { ltp: pos(num(q.last_price)), bid, ask, volume: num(q.volume), oi: num(q.oi) };
 }
 
 /**

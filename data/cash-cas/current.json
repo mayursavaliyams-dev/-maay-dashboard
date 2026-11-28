@@ -1,0 +1,30 @@
+{
+  "version": "cash-cas-rule-v1",
+  "day": "2026-11-08",
+  "sources": {
+    "broker": {
+      "url": "https://images.dhan.co/api-data/api-scrip-master-detailed.csv",
+      "sha256": "8f57811a7f39aef8c7fdb8bbc45b7d750605f77939875f7a24fe1d7498df8a66",
+      "bytes": 37398199,
+      "fetchedAt": "2026-11-07T22:33:02.100882+00:00",
+      "httpDate": "2026-11-07T22:33:00+00:00",
+      "lastModified": "2026-11-07T02:50:07+00:00"
+    },
+    "fo": {
+      "url": "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv",
+      "sha256": "a52889218e2ca1a9acd233b986f613833ef239127fab72548663d8eefacd8ceb",
+      "bytes": 48816,
+      "fetchedAt": "2026-11-08T08:46:24.930819+05:30",
+      "httpDate": "2026-11-08T03:16:25+00:00",
+      "lastModified": "Fri, 30 Oct 2026 13:39:03 GMT"
+    },
+    "rule": {
+      "url": "https://www.nseindia.com/static/products-services/closing-auction-session",
+      "sha256": "df0fda350e2bd102717713ad53df57c5bf6054e09256a9406d0e8228201433bd",
+      "bytes": 353501,
+      "fetchedAt": "2026-11-08T08:46:25.273207+05:30",
+      "httpDate": "2026-11-08T03:16:25+00:00",
+      "lastModified": null
+    }
+  }
+}

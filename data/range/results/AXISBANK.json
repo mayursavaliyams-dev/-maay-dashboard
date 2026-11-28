@@ -1,0 +1,113 @@
+{
+ "sym": "AXISBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/AXISBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:39.757Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 38087,
+   "netProfit": 7666,
+   "opmPct": 7,
+   "eps": 24.74
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 35542,
+   "netProfit": 7670,
+   "opmPct": 7,
+   "eps": 24.54
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 34171,
+   "netProfit": 7642,
+   "opmPct": 1,
+   "eps": 24.46
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 33709,
+   "netProfit": 7060,
+   "opmPct": 6,
+   "eps": 22.58
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 32310,
+   "netProfit": 5567,
+   "opmPct": 0,
+   "eps": 17.82
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 32348,
+   "netProfit": 6279,
+   "opmPct": 0,
+   "eps": 20.13
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 32452,
+   "netProfit": 7509,
+   "opmPct": 7,
+   "eps": 24.13
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 32162,
+   "netProfit": 6779,
+   "opmPct": 7,
+   "eps": 21.78
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 31601,
+   "netProfit": 7436,
+   "opmPct": 5,
+   "eps": 23.93
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 31159,
+   "netProfit": 6467,
+   "opmPct": 6,
+   "eps": 20.83
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 30231,
+   "netProfit": 7630,
+   "opmPct": 8,
+   "eps": 24.62
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 28865,
+   "netProfit": 6520,
+   "opmPct": 8,
+   "eps": 21.05
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 27418,
+   "netProfit": 6230,
+   "opmPct": 10,
+   "eps": 20.13
+  }
+ ]
+}

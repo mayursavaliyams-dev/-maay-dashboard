@@ -30,7 +30,7 @@
  *
  * WHAT IT WOULD HAVE CAUGHT
  *
- * A leg with no delta reaching the old option heatmap page (removed 26-11-2026), where
+ * A leg with no delta reaching public/ami-heatmap.html, where
  * `pop = (1 - |delta|) * 100` rendered it as 100% probability of profit, in the
  * deepest green, as the safest-looking cell on the page. Absence ranked best.
  */
@@ -113,7 +113,39 @@ ok(_numOrNull(0) === 0, '_numOrNull(0) is 0 — and THIS is why layer 1 had to c
 ok(_numOrNull(null, null, 7) === 7, '_numOrNull falls through to the first present value');
 ok(_numOrNull(null, null, null) === null, '_numOrNull with nothing present is null, not 0');
 
-/* ── LAYER 3 removed 26-11-2026: the page it executed (ami-heatmap.html) was removed with AmiBroker. ── */
+/* ── LAYER 3: the page that ranked absence best ───────────────────────────────
+ * Executed, not grepped. The function is extracted from the page and run. */
+console.log('\n  layer 3 — public/ami-heatmap.html pop()');
+const pageSrc = fs.readFileSync(path.join(ROOT, 'public', 'ami-heatmap.html'), 'utf8');
+const popSrc = pageSrc.match(/function pop\(delta\)\{[\s\S]*?\n\}/);
+const popClsSrc = pageSrc.match(/function popCls\(p,side\)\{[\s\S]*?\n\}/);
+const popBadgeSrc = pageSrc.match(/function popBadge\(p\)\{[\s\S]*?\n\}/);
+ok(!!popSrc && !!popClsSrc && !!popBadgeSrc, 'the three PoP functions are still present on the page');
+
+const sandbox = {};
+vm.runInNewContext(`${popSrc[0]}\n${popClsSrc[0]}\n${popBadgeSrc[0]}
+  out = { pop, popCls, popBadge };`, sandbox);
+const { pop, popCls, popBadge } = sandbox.out;
+
+ok(pop(null) === null, 'pop(null) is null — it used to be (1 - 0) * 100 = 100');
+ok(pop(undefined) === null, 'pop(undefined) is null');
+ok(pop(NaN) === null, 'pop(NaN) is null');
+ok(pop(0) === 100, 'pop(0) — a REAL delta of zero — is still 100, because that is what it means');
+ok(Math.round(pop(0.5)) === 50, 'pop(0.5) is 50: the arithmetic is unchanged for real values');
+ok(Math.round(pop(-0.3)) === 70, 'pop() uses |delta|, so a PE delta works');
+
+ok(!/-100|-95|-90/.test(popCls(null, 'CE')),
+  'an unknown PoP gets no place on the green ramp — every colour on it is a claim');
+ok(popCls(null, 'CE').includes('unknown') && popCls(null, 'PE').includes('unknown'),
+  'an unknown PoP gets its own class on both sides');
+ok(popCls(99.5, 'CE') === 'ce-100', 'a known-high PoP still gets the strong class');
+
+const badge = popBadge(null);
+ok(!/\d/.test(badge.replace(/[^>]*>/g, '')) || badge.includes('—'),
+  'the badge prints an em dash for unknown, never a number');
+ok(/unknown, not 100/.test(badge),
+  'and it says so on hover, in the words the project uses elsewhere');
+ok(popBadge(92).includes('92%'), 'a known PoP still prints its value');
 
 /* ── LAYER 4: the analytics endpoints must not fabricate ──────────────────────
  * These two routes call the connector directly, bypassing the Black-Scholes

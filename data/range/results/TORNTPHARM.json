@@ -1,0 +1,113 @@
+{
+ "sym": "TORNTPHARM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TORNTPHARM/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:21.330Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4979,
+   "netProfit": 534,
+   "opmPct": 33,
+   "eps": 14.04
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 4921,
+   "netProfit": 566,
+   "opmPct": 34,
+   "eps": 16.72
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4197,
+   "netProfit": 364,
+   "opmPct": 32,
+   "eps": 10.76
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3303,
+   "netProfit": 635,
+   "opmPct": 33,
+   "eps": 18.76
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3302,
+   "netProfit": 591,
+   "opmPct": 33,
+   "eps": 17.46
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3178,
+   "netProfit": 548,
+   "opmPct": 32,
+   "eps": 16.19
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2959,
+   "netProfit": 498,
+   "opmPct": 33,
+   "eps": 14.71
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2809,
+   "netProfit": 503,
+   "opmPct": 33,
+   "eps": 14.86
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2889,
+   "netProfit": 453,
+   "opmPct": 32,
+   "eps": 13.38
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2859,
+   "netProfit": 457,
+   "opmPct": 32,
+   "eps": 13.5
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2745,
+   "netProfit": 449,
+   "opmPct": 32,
+   "eps": 13.27
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2732,
+   "netProfit": 443,
+   "opmPct": 32,
+   "eps": 13.09
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2660,
+   "netProfit": 386,
+   "opmPct": 31,
+   "eps": 11.41
+  }
+ ]
+}

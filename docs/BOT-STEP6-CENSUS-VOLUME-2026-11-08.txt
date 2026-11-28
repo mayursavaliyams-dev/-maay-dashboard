@@ -1,0 +1,42 @@
+GENERAL BOT STEP6: stock-option census sampled-volume continuity
+Completed 2026-11-08T16:22:26.610053+05:30 on DP545.
+Status: source fix installed. It applies on the next authorized standalone census build; no restart is needed for that tool. No production census/report was rebuilt.
+
+User goal and confirmed defect
+The original audit found capture-census evidence stale after30-Oct, despite newer stock-option snapshots. The stall's cause is still unverified, but independent source review and reproduction found a separate correctness defect in that same evidence pipeline.
+stockBars subtracted cumulative volume from the previous numeric value regardless of elapsed minutes, and retained that old value across missing volume. A five-minute gap with100->200 was labelled vol100/validtrue; a null intermediate counter was bridged the same way. An isolated price spike on an unsupported gap endpoint was counted as a5X move. No real market prediction or order was involved in those proofs.
+
+Narrow fix
+Changed tools/capture-census.js stockBars only, plus its documentation and a new regression test.
+A delta is now measured only from the immediately preceding observation when timestamp minute buckets and stored minute labels are consecutive, both counters are finite/nonnegative, and the counter has not decreased. Otherwise volume is null and that endpoint is ineligible. Every snapshot replaces the baseline, including missing-volume and pre-window observations. The next adjacent valid pair recovers after a gap/reset.
+Measured zero stays zero. Normal timer jitter within consecutive minute buckets,09:20->09:21 baseline and valid minimum-volume rules are preserved. Official supplied minute bars, index bars, alert matching, schedule and trading paths were not changed.
+This is conservative sampled-volume continuity, not a claim of exact exchange-minute volume or verified volume units/lot values.
+
+Tests and held-data comparison
+Candidate and installed checks passed:
+ new capture-census-volume-gaps:77 assertions
+ miss-study:47 checks
+ bars-labels:26 checks
+ original capture-census non-socket prefix:56 checks
+Total206 passing checks, comprising3 full focused suites plus the56-check subset. Two syntax checks and scoped whitespace checks passed.
+The original census suite's final6 unchanged HTTP-route checks were not run: its ephemeral TCP listener was blocked by the session's no-real-sockets guard. The original non-socket prefix was then run separately without editing the repository test. Do not claim a full capture-census suite pass.
+The optional official-option-bars loader suite printed11 successful checks but exited nonzero because its import invokes credential-file loading, blocked before access. It was not retried or counted as passed. The new fixtures separately verify officialStockBars remains unchanged. Full repository suite was not run; unrelated prior UI/performance debt remains unresolved.
+New regressions cover gaps/null bridges/reset recovery, zero/below-lot volume, duplicate/reversed/invalid times, minute-label mismatch, normal jitter, different-day baselines, unsupported low/peak5X endpoints, fake burst suppression,32 normal-path characterizations and actual gzip-loader/census fixture integration. Genuine5X fixtures retain EARLY alert classification.
+Read-only Nov6 snapshot comparison:2,985 series;1,089,525 bars compared;1,083,555 unchanged;5,970 differences confined to two skipped minute labels;0 unexpected changes. The diagnostic threshold was1 unit, NOT current lot verification or a corrected census headline. The skips were13:21->13:23 and15:25->15:27 with elapsed60.364/60.463seconds, so they are not evidence of multi-minute outages. Source now conservatively refuses to attribute those intervals to a single labelled minute.
+All17 protected file hashes remained unchanged, including saved census, Nov6 raw archive, server/engines/registry/prior fixes, hypotheses runner, schedule source and configurations. No raw or historical file was rewritten or deleted.
+
+What remains open
+The latest saved census remains2026-10-30. Raw sampled snapshots exist throughNov6, but producer availability does not prove runner execution. The census has no internal timer; historical notes attribute running it to a session cron, and no invocation was found in the inspected server/scripts sources. The live task schedule was not fully verified. No schedule was installed/changed and the stall is NOT fixed or claimed resumed.
+Independent inspection also found hypotheses-daily.js catches failed steps but its CLI can still exit0. This is a separate unmodified issue, not a proven cause of the observed stall. Future work should verify actual runner ownership/status before any rebuild or scheduling change.
+Historical reports keep their previous evidence and methodology. A deliberate rebuild would be a separate step; no improved capture rate/strategy edge is asserted here.
+
+Runtime
+GET-only check 2026-11-08T16:21:35.6273038+05:30: health ok; unchanged bootId1794092203123; uptime42892seconds; paper True; execution enabled False; live orders possible False.
+No stop/restart/launch/hot reload, broker/order, credential/account change, production report build, schedule/config/calendar/Muhurat change, commit or push. Earlier backend fixes still require their separately approved activation; this standalone tool change does not authorize that restart.
+
+Evidence and recovery
+Original source: backups/codex-step6-census-volume-20261108/; new-test absence recorded.
+Its evidence-final directory contains baseline failures, scoped patch, candidate/installed test logs, declared blocked checks, held-data comparison, protected hashes and runtime receipts.
+Working evidence: C:/Users/Admin/Documents/Codex/2026-11-08/task/step6-census-volume-cycle/.
+Any rollback must compare current files with installed hashes and preserve later edits before restoring scoped originals. No blanket git reset/checkout or data deletion.
+Continuity notes updated. Scoped edit lock released. Next general issue not started.

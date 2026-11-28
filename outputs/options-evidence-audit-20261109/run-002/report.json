@@ -1,0 +1,581 @@
+{
+  "version": "options-evidence-audit-v1",
+  "protocolSha256": "bdc27dca323d23386db96331ac3cbc6e274fddfe5b106b2b0cd1fa1a25d6581d",
+  "scriptSha256": "2ca112d49490b891b0b7a1947d4b196c1157f18be444ba253472e66442ef546c",
+  "status": "NO_CERTIFIED_OPTION_TRADES_NET_WIN_RATE_UNMEASURABLE",
+  "days": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06"
+  ],
+  "scope": "Frozen weekly stock replay; existing GAP+EMA candidate study not substituted",
+  "events": 12662,
+  "signalSymbols": 217,
+  "archiveStats": [
+    {
+      "day": "2026-11-02",
+      "lines": 2736,
+      "validSnapshots": 2736,
+      "invalidSnapshots": 0,
+      "symbols": 208,
+      "strikeRows": 91261,
+      "exactIdRows": 0,
+      "receiptRows": 0,
+      "providerRows": 0,
+      "duplicateRows": 0,
+      "conflicts": 0,
+      "symbolGapSeconds": {
+        "n": 2528,
+        "min": 1646.57,
+        "p10": 1677.365,
+        "median": 1688.588,
+        "p90": 1717.569,
+        "max": 3559.743
+      }
+    },
+    {
+      "day": "2026-11-03",
+      "lines": 2489,
+      "validSnapshots": 2489,
+      "invalidSnapshots": 0,
+      "symbols": 208,
+      "strikeRows": 83650,
+      "exactIdRows": 0,
+      "receiptRows": 0,
+      "providerRows": 0,
+      "duplicateRows": 0,
+      "conflicts": 0,
+      "symbolGapSeconds": {
+        "n": 2281,
+        "min": 1544.362,
+        "p10": 1576.503,
+        "median": 1686.392,
+        "p90": 1759.19,
+        "max": 3292.856
+      }
+    },
+    {
+      "day": "2026-11-04",
+      "lines": 2657,
+      "validSnapshots": 2657,
+      "invalidSnapshots": 0,
+      "symbols": 208,
+      "strikeRows": 89857,
+      "exactIdRows": 0,
+      "receiptRows": 0,
+      "providerRows": 0,
+      "duplicateRows": 0,
+      "conflicts": 0,
+      "symbolGapSeconds": {
+        "n": 2449,
+        "min": 1234.127,
+        "p10": 1575.14,
+        "median": 1695.895,
+        "p90": 2001.866,
+        "max": 3540.504
+      }
+    },
+    {
+      "day": "2026-11-05",
+      "lines": 2615,
+      "validSnapshots": 2615,
+      "invalidSnapshots": 0,
+      "symbols": 208,
+      "strikeRows": 90108,
+      "exactIdRows": 0,
+      "receiptRows": 0,
+      "providerRows": 0,
+      "duplicateRows": 0,
+      "conflicts": 0,
+      "symbolGapSeconds": {
+        "n": 2407,
+        "min": 313.988,
+        "p10": 1674.458,
+        "median": 1706.314,
+        "p90": 2111.729,
+        "max": 3127.016
+      }
+    },
+    {
+      "day": "2026-11-06",
+      "lines": 2636,
+      "validSnapshots": 2636,
+      "invalidSnapshots": 0,
+      "symbols": 208,
+      "strikeRows": 92979,
+      "exactIdRows": 0,
+      "receiptRows": 0,
+      "providerRows": 0,
+      "duplicateRows": 0,
+      "conflicts": 0,
+      "symbolGapSeconds": {
+        "n": 2428,
+        "min": 1649.006,
+        "p10": 1677.243,
+        "median": 1695.747,
+        "p90": 1809.04,
+        "max": 3503.505
+      }
+    }
+  ],
+  "buckets": {
+    "ALL": {
+      "signals": 12662,
+      "archiveSymbolPresent": 12092,
+      "selectionTuplePresent": 12072,
+      "datedLotEvidence": 12072,
+      "inCurrentPaperWindow": 9509,
+      "positiveSelectionBook": 12071,
+      "oneLotWithinCapital": 10405,
+      "oneLotDepthAtSelection": 12071,
+      "entryNominalFresh5s": 34,
+      "entryNominalFresh60s": 390,
+      "certifiedTrades": 0
+    },
+    "SUPERTREND_EMA": {
+      "signals": 10629,
+      "archiveSymbolPresent": 10138,
+      "selectionTuplePresent": 10125,
+      "datedLotEvidence": 10125,
+      "inCurrentPaperWindow": 7894,
+      "positiveSelectionBook": 10124,
+      "oneLotWithinCapital": 8716,
+      "oneLotDepthAtSelection": 10124,
+      "entryNominalFresh5s": 26,
+      "entryNominalFresh60s": 328,
+      "certifiedTrades": 0
+    },
+    "2026-11-02|SUPERTREND_EMA": {
+      "signals": 2212,
+      "archiveSymbolPresent": 2120,
+      "selectionTuplePresent": 2114,
+      "datedLotEvidence": 2114,
+      "inCurrentPaperWindow": 1673,
+      "positiveSelectionBook": 2114,
+      "oneLotWithinCapital": 1778,
+      "oneLotDepthAtSelection": 2114,
+      "entryNominalFresh5s": 3,
+      "entryNominalFresh60s": 74,
+      "certifiedTrades": 0
+    },
+    "2026-11-03|SUPERTREND_EMA": {
+      "signals": 1930,
+      "archiveSymbolPresent": 1821,
+      "selectionTuplePresent": 1821,
+      "datedLotEvidence": 1821,
+      "inCurrentPaperWindow": 1371,
+      "positiveSelectionBook": 1821,
+      "oneLotWithinCapital": 1568,
+      "oneLotDepthAtSelection": 1821,
+      "entryNominalFresh5s": 5,
+      "entryNominalFresh60s": 54,
+      "certifiedTrades": 0
+    },
+    "2026-11-04|SUPERTREND_EMA": {
+      "signals": 2156,
+      "archiveSymbolPresent": 2055,
+      "selectionTuplePresent": 2055,
+      "datedLotEvidence": 2055,
+      "inCurrentPaperWindow": 1630,
+      "positiveSelectionBook": 2055,
+      "oneLotWithinCapital": 1790,
+      "oneLotDepthAtSelection": 2055,
+      "entryNominalFresh5s": 5,
+      "entryNominalFresh60s": 70,
+      "certifiedTrades": 0
+    },
+    "2026-11-05|SUPERTREND_EMA": {
+      "signals": 2283,
+      "archiveSymbolPresent": 2171,
+      "selectionTuplePresent": 2164,
+      "datedLotEvidence": 2164,
+      "inCurrentPaperWindow": 1723,
+      "positiveSelectionBook": 2163,
+      "oneLotWithinCapital": 1870,
+      "oneLotDepthAtSelection": 2163,
+      "entryNominalFresh5s": 8,
+      "entryNominalFresh60s": 59,
+      "certifiedTrades": 0
+    },
+    "2026-11-06|SUPERTREND_EMA": {
+      "signals": 2048,
+      "archiveSymbolPresent": 1971,
+      "selectionTuplePresent": 1971,
+      "datedLotEvidence": 1971,
+      "inCurrentPaperWindow": 1497,
+      "positiveSelectionBook": 1971,
+      "oneLotWithinCapital": 1710,
+      "oneLotDepthAtSelection": 1971,
+      "entryNominalFresh5s": 5,
+      "entryNominalFresh60s": 71,
+      "certifiedTrades": 0
+    },
+    "ONE_SIDE_TRANSITION": {
+      "signals": 2033,
+      "archiveSymbolPresent": 1954,
+      "selectionTuplePresent": 1947,
+      "datedLotEvidence": 1947,
+      "inCurrentPaperWindow": 1615,
+      "positiveSelectionBook": 1947,
+      "oneLotWithinCapital": 1689,
+      "oneLotDepthAtSelection": 1947,
+      "entryNominalFresh5s": 8,
+      "entryNominalFresh60s": 62,
+      "certifiedTrades": 0
+    },
+    "2026-11-02|ONE_SIDE_TRANSITION": {
+      "signals": 436,
+      "archiveSymbolPresent": 417,
+      "selectionTuplePresent": 412,
+      "datedLotEvidence": 412,
+      "inCurrentPaperWindow": 366,
+      "positiveSelectionBook": 412,
+      "oneLotWithinCapital": 356,
+      "oneLotDepthAtSelection": 412,
+      "entryNominalFresh5s": 3,
+      "entryNominalFresh60s": 12,
+      "certifiedTrades": 0
+    },
+    "2026-11-03|ONE_SIDE_TRANSITION": {
+      "signals": 328,
+      "archiveSymbolPresent": 320,
+      "selectionTuplePresent": 320,
+      "datedLotEvidence": 320,
+      "inCurrentPaperWindow": 233,
+      "positiveSelectionBook": 320,
+      "oneLotWithinCapital": 275,
+      "oneLotDepthAtSelection": 320,
+      "entryNominalFresh5s": 2,
+      "entryNominalFresh60s": 12,
+      "certifiedTrades": 0
+    },
+    "2026-11-04|ONE_SIDE_TRANSITION": {
+      "signals": 476,
+      "archiveSymbolPresent": 454,
+      "selectionTuplePresent": 454,
+      "datedLotEvidence": 454,
+      "inCurrentPaperWindow": 390,
+      "positiveSelectionBook": 454,
+      "oneLotWithinCapital": 395,
+      "oneLotDepthAtSelection": 454,
+      "entryNominalFresh5s": 3,
+      "entryNominalFresh60s": 13,
+      "certifiedTrades": 0
+    },
+    "2026-11-05|ONE_SIDE_TRANSITION": {
+      "signals": 372,
+      "archiveSymbolPresent": 355,
+      "selectionTuplePresent": 353,
+      "datedLotEvidence": 353,
+      "inCurrentPaperWindow": 309,
+      "positiveSelectionBook": 353,
+      "oneLotWithinCapital": 308,
+      "oneLotDepthAtSelection": 353,
+      "entryNominalFresh5s": 0,
+      "entryNominalFresh60s": 12,
+      "certifiedTrades": 0
+    },
+    "2026-11-06|ONE_SIDE_TRANSITION": {
+      "signals": 421,
+      "archiveSymbolPresent": 408,
+      "selectionTuplePresent": 408,
+      "datedLotEvidence": 408,
+      "inCurrentPaperWindow": 317,
+      "positiveSelectionBook": 408,
+      "oneLotWithinCapital": 355,
+      "oneLotDepthAtSelection": 408,
+      "entryNominalFresh5s": 0,
+      "entryNominalFresh60s": 13,
+      "certifiedTrades": 0
+    }
+  },
+  "horizonSummary": [
+    {
+      "kind": "SUPERTREND_EMA",
+      "minutes": 9,
+      "signals": 10629,
+      "nominalPairs5s": 0,
+      "nominalPairs60s": 0,
+      "nominalCompletePaths5s": 0,
+      "underlyingMeasured": 10269,
+      "certifiedTrades": 0,
+      "netWinRate": null,
+      "netPnl": null
+    },
+    {
+      "kind": "SUPERTREND_EMA",
+      "minutes": 18,
+      "signals": 10629,
+      "nominalPairs5s": 0,
+      "nominalPairs60s": 0,
+      "nominalCompletePaths5s": 0,
+      "underlyingMeasured": 9946,
+      "certifiedTrades": 0,
+      "netWinRate": null,
+      "netPnl": null
+    },
+    {
+      "kind": "ONE_SIDE_TRANSITION",
+      "minutes": 9,
+      "signals": 2033,
+      "nominalPairs5s": 0,
+      "nominalPairs60s": 0,
+      "nominalCompletePaths5s": 0,
+      "underlyingMeasured": 1968,
+      "certifiedTrades": 0,
+      "netWinRate": null,
+      "netPnl": null
+    },
+    {
+      "kind": "ONE_SIDE_TRANSITION",
+      "minutes": 18,
+      "signals": 2033,
+      "nominalPairs5s": 0,
+      "nominalPairs60s": 0,
+      "nominalCompletePaths5s": 0,
+      "underlyingMeasured": 1922,
+      "certifiedTrades": 0,
+      "netWinRate": null,
+      "netPnl": null
+    }
+  ],
+  "exclusionCounts": {
+    "ENTRY_TIMESTAMP_PROXIMITY_GT_5S_OR_MISSING": 12628,
+    "DATED_SECURITY_ID_TICK_NOT_CERTIFIED": 12662,
+    "PROVIDER_QUOTE_AND_RECEIPT_TIME_MISSING": 12662,
+    "DATE_EFFECTIVE_FULL_FEES_NOT_CERTIFIED": 12662,
+    "HISTORICAL_RUNTIME_AVAILABILITY_UNVERIFIED": 12662,
+    "ONE_LOT_EXCEEDS_CAP_OR_UNVERIFIED": 1667,
+    "NO_SYMBOL_ARCHIVE": 570,
+    "NO_TIMESTAMP_AT_OR_BEFORE_DECISION": 590,
+    "NO_VALID_LOGICAL_CONTRACT_TUPLE": 590,
+    "DATED_LOT_MONTH_UNVERIFIED": 590,
+    "SELECTION_BOOK_INVALID": 591,
+    "OUTSIDE_CURRENT_STOCK_PAPER_ENTRY_WINDOW": 3153,
+    "ONE_LOT_DEPTH_UNVERIFIED": 1
+  },
+  "costSummary": [
+    {
+      "kind": "SUPERTREND_EMA",
+      "scope": "Current paper-entry window; valid recorded bid/ask, enough one-lot displayed depth and premium <= capital ceiling; all snapshots remain unverified for availability",
+      "signals": 6463,
+      "uniqueSnapshotWeighting": "Signal-weighted; overlapping repeated snapshots are not independent",
+      "nominalSelectionAgeSeconds": {
+        "n": 6463,
+        "min": 0.706,
+        "p10": 185.678,
+        "median": 877.247,
+        "p90": 1548.911,
+        "max": 3249.838
+      },
+      "spreadFloorPct": {
+        "n": 6463,
+        "min": 0.14084507042254055,
+        "p10": 0.6836544437538808,
+        "median": 1.312910284463898,
+        "p90": 2.325581395348822,
+        "max": 43.597060711992576
+      },
+      "repoDefaultHurdlePct": {
+        "n": 6463,
+        "min": 0.6121654550329068,
+        "p10": 1.162535423359095,
+        "median": 1.8160798574501957,
+        "p90": 2.847589474541035,
+        "max": 44.052999625806954
+      },
+      "parentSuppliedRatesHurdlePct": {
+        "n": 6463,
+        "min": 0.6636368905499049,
+        "p10": 1.2140331779956857,
+        "median": 1.867603025760938,
+        "p90": 2.8991102526621555,
+        "max": 44.104509206052654
+      },
+      "doubleChargeStressHurdlePct": {
+        "n": 6463,
+        "min": 1.0974585513530408,
+        "p10": 1.7327956172975398,
+        "median": 2.4221490803741053,
+        "p90": 3.474388020468229,
+        "max": 44.61391425767456
+      }
+    },
+    {
+      "kind": "ONE_SIDE_TRANSITION",
+      "scope": "Current paper-entry window; valid recorded bid/ask, enough one-lot displayed depth and premium <= capital ceiling; all snapshots remain unverified for availability",
+      "signals": 1354,
+      "uniqueSnapshotWeighting": "Signal-weighted; overlapping repeated snapshots are not independent",
+      "nominalSelectionAgeSeconds": {
+        "n": 1354,
+        "min": 0.092,
+        "p10": 140.386,
+        "median": 838.183,
+        "p90": 1542.305,
+        "max": 3098.384
+      },
+      "spreadFloorPct": {
+        "n": 1354,
+        "min": 0.15243902439023524,
+        "p10": 0.6629834254143584,
+        "median": 1.2521739130434861,
+        "p90": 2.07612456747405,
+        "max": 43.597060711992576
+      },
+      "repoDefaultHurdlePct": {
+        "n": 1354,
+        "min": 0.6588453511893027,
+        "p10": 1.1178455508898628,
+        "median": 1.73945131946072,
+        "p90": 2.6128273095716845,
+        "max": 44.052999625806954
+      },
+      "parentSuppliedRatesHurdlePct": {
+        "n": 1354,
+        "min": 0.7103805120250806,
+        "p10": 1.169393782818557,
+        "median": 1.7909674203162125,
+        "p90": 2.6643999286862656,
+        "max": 44.104509206052654
+      },
+      "doubleChargeStressHurdlePct": {
+        "n": 1354,
+        "min": 1.2704732419031517,
+        "p10": 1.6972202798342446,
+        "median": 2.3480016761654063,
+        "p90": 3.2422420966995564,
+        "max": 44.61391425767456
+      }
+    }
+  ],
+  "missingArchiveSymbols": [
+    "ANANDRATHI",
+    "COROMANDEL",
+    "CUB",
+    "DATAPATTNS",
+    "ENRIN",
+    "ICICILIFE",
+    "KARURVYSYA",
+    "NAVINFLUOR",
+    "SYRMA",
+    "UJJIVANSFB"
+  ],
+  "malformed": [],
+  "datedLotFinding": "Dated official monthly lot evidence is available separately. Compact archive does not carry securityId/tick or provider/receipt timestamp. Do not treat missing archive IDs as absent dated lot evidence.",
+  "timingFinding": "stock-options.js captures now before awaiting chain.getFull. At-or-before joins do not establish as-of availability; all nominal freshness statistics are optimistic timestamp proximity only.",
+  "fullFeeStatus": "UNVERIFIED; legacy defaults and parent-supplied updated rates are scenarios, not current-fee certification",
+  "netPnl": null,
+  "netWinRate": null,
+  "profitFactor": null,
+  "certifiedTrades": 0,
+  "limitations": [
+    "No tick-path stop/target execution simulation. Fixed-horizon quote coverage only.",
+    "Historical snapshots may predate fetch completion; timestamp-only matching can overstate coverage.",
+    "No extrapolation of sparse quotes, no midpoint/LTP fills, no switching strike/expiry.",
+    "Dated security IDs/tick rules and contemporaneous active subscription/connection evidence were not certified.",
+    "Current source/config gate comparison is not proof of historical live settings.",
+    "Repeated signals and shared snapshots are dependent; counts are not independent trades.",
+    "No risk/portfolio/sizing execution, fee-bill reconciliation or broker fills.",
+    "No statement about every possible held data source; this audits frozen replay, dated eligibility and the five chain archives."
+  ],
+  "manifest": [
+    {
+      "path": "outputs/stock-weekly-reports/2026-11-08T16-17-22-287Z-22532/replay.json",
+      "bytes": 19644201,
+      "sha256": "cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5",
+      "unchanged": true
+    },
+    {
+      "path": "data/stock-options/2026-11-02.jsonl",
+      "bytes": 16537289,
+      "sha256": "a34a2d81573f99145f2148589890e36d6e57905db91701460b2ebb0e37439de0",
+      "unchanged": true
+    },
+    {
+      "path": "data/fo-eligibility/2026-11-02.json",
+      "bytes": 15972,
+      "sha256": "855ec036107023f9992de3e017cbbdc981eb4f5391fe6e761f4457bead40a996",
+      "unchanged": true
+    },
+    {
+      "path": "data/stock-options/2026-11-03.jsonl",
+      "bytes": 15176307,
+      "sha256": "c1886f429fb3d26dc77a17049b79e5e572c4fdbec7d2201328d237f17f266c0e",
+      "unchanged": true
+    },
+    {
+      "path": "data/fo-eligibility/2026-11-03.json",
+      "bytes": 15972,
+      "sha256": "26d6dee3c8cb8a087aeda060af916d37084c3260787c854a3a61088c1385b69d",
+      "unchanged": true
+    },
+    {
+      "path": "data/stock-options/2026-11-04.jsonl",
+      "bytes": 16244450,
+      "sha256": "295ba229e8d8914cf97b73858bbfdf3373681593cca7ccbbd89f27946a60a908",
+      "unchanged": true
+    },
+    {
+      "path": "data/fo-eligibility/2026-11-04.json",
+      "bytes": 15972,
+      "sha256": "2b173d7ff557e43c39e6c04be01dda22f674a81e2eb62cc4c608077de84a9940",
+      "unchanged": true
+    },
+    {
+      "path": "data/stock-options/2026-11-05.jsonl",
+      "bytes": 16195449,
+      "sha256": "0cb87202b1e058f344f27fe8513521deef52119fbfb678d19f7d6b1e6a1b5c29",
+      "unchanged": true
+    },
+    {
+      "path": "data/fo-eligibility/2026-11-05.json",
+      "bytes": 15972,
+      "sha256": "59f085166ad9340072b5513b004fa355fc63c24bcd9ba6ff9258899814c06db3",
+      "unchanged": true
+    },
+    {
+      "path": "data/stock-options/2026-11-06.jsonl",
+      "bytes": 16599348,
+      "sha256": "d5184bd087e72a4578b4476d09736097a983d70bc60e530681f03e721b15fa8b",
+      "unchanged": true
+    },
+    {
+      "path": "data/fo-eligibility/2026-11-06.json",
+      "bytes": 15978,
+      "sha256": "c778864da2d978eb2a1839a072014d068eb3803dfceef2416c8029a518c4d535",
+      "unchanged": true
+    },
+    {
+      "path": "stock-options.js",
+      "bytes": 29026,
+      "sha256": "d606918cb35a3f699b4e3a520b3828ea4942af137cd877d102b12f3a8920d12d",
+      "unchanged": true
+    },
+    {
+      "path": "stock-paper-engine.js",
+      "bytes": 19902,
+      "sha256": "8e34f9b6c54d45a31068897be207449ace519549c4556aa0c6bd0be4ff92c222",
+      "unchanged": true
+    },
+    {
+      "path": "charges.js",
+      "bytes": 3163,
+      "sha256": "23c75b0faac8e8b3ac54c8f8bb7ac58a8d0336ef7bf7e7624c3f118cc6671ede",
+      "unchanged": true
+    },
+    {
+      "path": "config/option-system.json",
+      "bytes": 5152,
+      "sha256": "f3239a6c0db496262c5f685c65fd638620aa3a1363240e40c1b017263c19c70d",
+      "unchanged": true
+    },
+    {
+      "path": "server.js",
+      "bytes": 876613,
+      "sha256": "1039dd2516f5ad591f9353d495d8a47bef43006e7ecc2d835a9bfda3f4829e93",
+      "unchanged": true
+    }
+  ]
+}

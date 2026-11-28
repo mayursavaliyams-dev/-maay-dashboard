@@ -1,0 +1,95 @@
+{
+ "day": "2026-11-22",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-22",
+   "at": "2026-11-22T16:55:48.927Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-21T16:12:38.726Z",
+     "until": "2026-11-22T16:55:48.899Z",
+     "logBytes": 549726,
+     "logNote": null
+    },
+    "errorLinesTotal": 14,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[redis] connect failed: Redis connection to N.N:N failed - connect ECONNREFUSED N.N:N",
+      "count": 14,
+      "example": "[redis] connect failed: Redis connection to 127.0.0.1:6379 failed - connect ECONNREFUSED 127.0.0.1:6379"
+     }
+    ],
+    "boots": {
+     "count": 3,
+     "list": [
+      {
+       "at": "2026-11-22T06:42:30.669Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      },
+      {
+       "at": "2026-11-22T10:03:32.064Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      },
+      {
+       "at": "2026-11-22T16:50:48.830Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [
+     "2026-11-22 14:39:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 14:44:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 14:49:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 14:54:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 14:59:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 15:04:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 15:34:08  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 15:39:05  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 15:44:04  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-22 15:49:16  paused: owner stopped the bot today (STOP.bat)"
+    ],
+    "health": {
+     "status": "ok",
+     "bootId": 1795366242212,
+     "uptimeSec": 307
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "FAILED",
+      "pending": 103,
+      "tagged": 0,
+      "calls": 4,
+      "failedBatches": 4
+     },
+     "totalTagged": 1914
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-20",
+     "status": "FAILED",
+     "note": "ERROR: unknown"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-19",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-19",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "AI_NO_ANSWER",
+   "ai": null
+  }
+ ]
+}

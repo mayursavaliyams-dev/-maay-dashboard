@@ -36,13 +36,13 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const ROOT = __dirname;
-const V = require('./bt-validate.js');
-const CFGMOD = require('./ema-scanner/config.js');
-const OC = require('./option-config.js');
-const C = require('./ema-scanner/candles.js');
-const I = require('./ema-scanner/indicators.js');
-const S = require('./ema-scanner/signals.js');
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const V = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-validate.js');
+const CFGMOD = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/ema-scanner/config.js');
+const OC = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/option-config.js');
+const C = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/ema-scanner/candles.js');
+const I = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/ema-scanner/indicators.js');
+const S = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/ema-scanner/signals.js');
 
 const MIN_DIR = path.join(ROOT, 'bt-data', 'stock-1min');
 const FWD_DIR = path.join(ROOT, 'bt-data', 'od-forward-1min');

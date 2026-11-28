@@ -1,0 +1,295 @@
+{
+  "checkedAtUtc": "2026-11-09T11:00:08.323071+00:00",
+  "scope": "Read-only investigation; only new audit artifacts written under this output directory. No production source, settings, process or task changes. No provider/account/order calls. No credentials or session stores inspected.",
+  "run": {
+    "startedAtUtc": "2026-11-09T10:35:01.845Z",
+    "finishedAtUtc": "2026-11-09T10:35:29.680Z",
+    "qaAtUtc": "2026-11-09T10:35:59.874Z",
+    "recordedChanges": [
+      {
+        "file": "server.js",
+        "beforeSha256": "2da251a90d45bd96aaeff1148a899bb8fb12ec617f4be72433c98181da0ca881",
+        "afterSha256": "dbf02c40301b2615df01f101474596b640f4c42f7cf499a1e5ebc247c5889c2f",
+        "unchanged": false,
+        "currentSha256": "dbf02c40301b2615df01f101474596b640f4c42f7cf499a1e5ebc247c5889c2f",
+        "mtime": "2026-11-09T10:35:09.696Z"
+      },
+      {
+        "file": "bt-data/stock-paper-1m-20261020/status.json",
+        "beforeSha256": "8f3cd1ec5c69248fa3fc524cb3bda2faddb6dc7cb17a73c3002cf22f479fd174",
+        "afterSha256": "5302c8a7aedddea5aadc5f33cda1ee7755cc27a353e401d772e185726294e97a",
+        "unchanged": false,
+        "currentSha256": "1a09eff1db5a20e5b7eb77ae1ef1226006dcc1430d0c2ff03a2bbafced01672a",
+        "mtime": "2026-11-09T10:35:51.392Z"
+      }
+    ]
+  },
+  "server": {
+    "current": {
+      "path": "server.js",
+      "sha256": "6a732331698c0d226ca902321051b339e3f9189edbf1620ef5cf6fd4ff9c1136",
+      "length": 879078,
+      "mtimeUtc": "2026-11-09T10:46:47.164742+00:00"
+    },
+    "reconstructedBeforeSha256": "2da251a90d45bd96aaeff1148a899bb8fb12ec617f4be72433c98181da0ca881",
+    "reconstructedAfterSha256": "dbf02c40301b2615df01f101474596b640f4c42f7cf499a1e5ebc247c5889c2f",
+    "matchesRecordedBefore": true,
+    "matchesRecordedAfter": true,
+    "inRunAdditionBytes": 569,
+    "laterAdditionBytes": 440,
+    "inRunAdditionLine": 15535,
+    "inRunBlockSha256": "bb70b6efb415aa0d43321515b99b946e036172440f9165cb5be1f36b2e370d6f",
+    "laterBlockSha256": "ad3c5d75b91fa7681b2feb4ac68d6d13fa3806e768ab7a570348a8cff57439ca",
+    "personOrAgentWriter": "NOT_ESTABLISHED",
+    "runtimeActivation": "NOT_TESTED; disk bytes and mtimes do not establish loaded code"
+  },
+  "backfill": {
+    "snapshotReadAtUtc": "2026-11-09T11:00:08.325686+00:00",
+    "snapshotSha256": "6f567ea8f84d316a180d09157a004fa836e75b144b389c56f81a384fde003916",
+    "snapshot": {
+      "version": 1,
+      "manifestHash": "57756e36aebc68b39a3ef6bfa6c07c09703b7abe9fc25eb4bf9973f127c5913f",
+      "cursor": 2267,
+      "total": 428370,
+      "data": 2196,
+      "empty": 68,
+      "reused": 0,
+      "failed": 3,
+      "bars": 7516212,
+      "requestAttempts": 29781,
+      "status": "WAITING_GATE",
+      "detail": "RATE_LIMIT",
+      "pid": 13244,
+      "at": "2026-11-09T10:59:45.174Z",
+      "nextTask": "OIL_PE_ATM_2026-10-06_2026-10-19"
+    },
+    "lock": {
+      "pid": 13244,
+      "at": "2026-11-09T10:30:03.684Z"
+    },
+    "os": {
+      "checkedAtUtc": "2026-11-09T11:00:08.2069955Z",
+      "process": {
+        "ProcessId": 13244,
+        "ParentProcessId": 15892,
+        "Name": "node.exe",
+        "CreationDate": "/Date(1794220203560)/",
+        "ExecutablePath": "C:\\Program Files\\nodejs\\node.exe",
+        "BackfillScriptMention": true,
+        "RunFlagMention": true
+      },
+      "task": {
+        "TaskName": "Codex-StockPaper-Backfill-1m",
+        "LastRunTime": "/Date(1794220201000)/",
+        "LastTaskResult": 267009,
+        "NextRunTime": "/Date(1794306600000)/"
+      }
+    },
+    "source": {
+      "path": "tools/stock-paper-backfill.js",
+      "sha256": "d567286a4735ad553195ce5e1a5ca9b0adb6de3b2fedee3f2819031b0e844b4a",
+      "length": 21007,
+      "mtimeUtc": "2026-10-30T13:33:27.475730+00:00"
+    },
+    "writerPathEvidence": "tools/stock-paper-backfill.js lines 214, 222, 242, 249; checkpoint and lock PID match OS process and scheduled-launch timings",
+    "exactRunBeforeAfterBytes": "NOT_RECOVERED; exact field delta and per-write identity remain unproven"
+  },
+  "sourceSupport": [
+    {
+      "path": "bot-auditor.js",
+      "sha256": "0b9170a0456ed7454e351710099338aababab78b5cc4ad7c9b25033e0d9864a8",
+      "length": 11483,
+      "mtimeUtc": "2026-11-09T10:52:51.853742+00:00"
+    },
+    {
+      "path": "test/bot-auditor.test.js",
+      "sha256": "71ae88f4f35b77140cedf861cbd8f3d88bb190363045b5c66fb6bea12b28f1ce",
+      "length": 4663,
+      "mtimeUtc": "2026-11-09T10:35:02.214906+00:00"
+    },
+    {
+      "path": "docs/BOT-AUDITOR-2026-11-09.md",
+      "sha256": "321f8cf4dbca6cdbb6a5b741ec2739704e6fd1b01a690c0247d3ca6e13f153f1",
+      "length": 2147,
+      "mtimeUtc": "2026-11-09T10:35:52.052178+00:00"
+    },
+    {
+      "path": "docs/NSE-OFFICIAL-AI-2026-11-09.md",
+      "sha256": "a1035db91aa4144d8579a02e2e356d058d4ad5c643652ad41960ca0117f177aa",
+      "length": 2870,
+      "mtimeUtc": "2026-11-09T10:53:16.035767+00:00"
+    }
+  ],
+  "coordinationRecords": [
+    {
+      "path": "WORKLOCK.md",
+      "auditorMention": false,
+      "sha256": "8e1bd62c695e9794982e5998150b4927f59747ae79b0dfbb3bd0fcd4ea736f28",
+      "length": 54717,
+      "mtimeUtc": "2026-11-08T19:21:32.657413+00:00"
+    },
+    {
+      "path": "TASKS.md",
+      "auditorMention": false,
+      "sha256": "36aebed185dd9be990318d20bfd506a31bce08ff3abeaca1e0df9e3e77a2d41c",
+      "length": 214304,
+      "mtimeUtc": "2026-11-08T19:21:32.664080+00:00"
+    },
+    {
+      "path": "PROGRESS-CODEX.md",
+      "auditorMention": false,
+      "sha256": "576b6f13bf18bda0f6cba1575e00f116310f2f2b8a6ad28783d85f4a2b8b3912",
+      "length": 76790,
+      "mtimeUtc": "2026-11-08T19:21:32.659019+00:00"
+    },
+    {
+      "path": "PROGRESS-S1.md",
+      "auditorMention": false,
+      "sha256": "de8b718837d2f8144ee4b3108a31e9ef33aa93fbebdef4ae21425060b6ec389d",
+      "length": 291642,
+      "mtimeUtc": "2026-10-28T12:45:37.556719+00:00"
+    },
+    {
+      "path": "PROGRESS-S2.md",
+      "auditorMention": false,
+      "sha256": "de6e619619e828b103d3720583e340e4472ec3297ea55cfb5bd34ca0e28699cb",
+      "length": 28263,
+      "mtimeUtc": "2026-11-05T07:35:22.594594+00:00"
+    },
+    {
+      "path": "MAILBOX.md",
+      "auditorMention": false,
+      "sha256": "d2ef15310851c91f48b5bb8b0f23260e794334586cbfc7d004f73d834ac1e3d8",
+      "length": 178334,
+      "mtimeUtc": "2026-11-08T15:20:48.013203+00:00"
+    }
+  ],
+  "gitLatestServerCommit": "338cc193b 2026-11-01T13:23:42+05:30 Gate-1 Unblock + OpenAI integration: EMA-80 restore, reconnect log, finality tool, click-to-chart headless, AI-agent/keys/master-trades, Google-mailbox",
+  "gitCurrentServerDiffStat": "server.js | 132 +++++++++++++++++++++++++++++++++++++++++++-------------------\n 1 file changed, 92 insertions(+), 40 deletions(-)",
+  "backups": {
+    "scannedCount": 19,
+    "exactBeforeAfterMatches": [],
+    "scanned": [
+      {
+        "path": "backups/2026-10-25-vwap-atm-outages/server.js",
+        "sha256": "6aa1a3aedf8c35bbbebf0ecaf9871958e55da21021d4d45656270034ead01ba0",
+        "length": 870262,
+        "mtimeUtc": "2026-10-25T15:58:48.501319+00:00"
+      },
+      {
+        "path": "backups/codex-ami-detach-20261108/server.js",
+        "sha256": "898ef3bbd575ea5ff8b10c0884ad49345ae4b0a66f86d6f1a00d4ff94e51a64c",
+        "length": 874303,
+        "mtimeUtc": "2026-11-05T10:34:32.714667+00:00"
+      },
+      {
+        "path": "backups/codex-step13-greek-provenance-20261108/server.js",
+        "sha256": "0d5d8f61c997e8455f65a0ce6f3efb7f4d361143cdb578ed22514dfeb56eb8dd",
+        "length": 876474,
+        "mtimeUtc": "2026-11-08T12:10:25.558730+00:00"
+      },
+      {
+        "path": "backups/codex-step5-registry-lots-20261108/server.js",
+        "sha256": "fe1fc2f77ba77eaef96e3e82f2ae8d32bcb79bd9d92741e1e670dab77d33a3f3",
+        "length": 876375,
+        "mtimeUtc": "2026-11-08T10:10:24.618087+00:00"
+      },
+      {
+        "path": "backups/migration-C1c-9-optanalyzer-20260709-190257/server.js",
+        "sha256": "72787647a2c67a6c008bcb66ef421f3ccf850fe35bc6c370ac55d9cd0c8b4cd7",
+        "length": 365796,
+        "mtimeUtc": "2026-07-09T13:32:57.943160+00:00"
+      },
+      {
+        "path": "backups/migration-CAP-boot-order-20260710-145600/server.js",
+        "sha256": "5e0f6c3dbe3714ce9f92c0168b4873e5e7e50c6b1583bcbf80187207d571e165",
+        "length": 367330,
+        "mtimeUtc": "2026-07-10T09:26:01.025026+00:00"
+      },
+      {
+        "path": "backups/migration-HLVERIFY-20260717-225748/server.js",
+        "sha256": "6b26ee69c3f373e57ce9acb6f81ea353f1bd332907e24847f6b023cbefbfe527",
+        "length": 369328,
+        "mtimeUtc": "2026-07-17T17:27:48.468630+00:00"
+      },
+      {
+        "path": "backups/migration-P1T1-config-overrides-20260710-013608/server.js",
+        "sha256": "f6858ff326e1b3dc676c311cb899aaee5a0bec29e7e11e03cec25d75a103345d",
+        "length": 366161,
+        "mtimeUtc": "2026-07-09T20:06:08.278553+00:00"
+      },
+      {
+        "path": "backups/migration-P1T2-gamma-blast-enable-20260710-015907/server.js",
+        "sha256": "bf9e913abbdab8873ce69f6932351d187e69ce0520e1011eefc84ff533291b73",
+        "length": 366751,
+        "mtimeUtc": "2026-07-09T20:29:07.387044+00:00"
+      },
+      {
+        "path": "backups/migration-POSBOOK-20260714-133107/server.js",
+        "sha256": "531070867c1c45b6cc9047ed88fa8f5a1c464baaf5a3dd901956045055d05c85",
+        "length": 368101,
+        "mtimeUtc": "2026-07-14T08:01:07.120984+00:00"
+      },
+      {
+        "path": "backups/s1-perf-2026-10-25-1005/server.js",
+        "sha256": "115c06c19af3520323d689fca2c6b52158844648795977b845e09d5aa56349d9",
+        "length": 868911,
+        "mtimeUtc": "2026-10-25T04:34:13.997770+00:00"
+      },
+      {
+        "path": "backups/s1-perf-2026-10-25-1950/server.js",
+        "sha256": "c0cbca71a36f87b8d7a48a47850906beadd44bb443cd94c2e518ce392b6a6e45",
+        "length": 869236,
+        "mtimeUtc": "2026-10-25T14:39:36.367068+00:00"
+      },
+      {
+        "path": "backups/codex-step3-sweep-universe-20261108/before/server.js",
+        "sha256": "bac6e1bed13713e2d8ec0fbe79f48d18f0a3aaf346179c0328efd391629b1500",
+        "length": 875867,
+        "mtimeUtc": "2026-11-08T03:21:17.251951+00:00"
+      },
+      {
+        "path": "backups/codex-qualified-freshness-20261108/installed-sources/server.js",
+        "sha256": "bac6e1bed13713e2d8ec0fbe79f48d18f0a3aaf346179c0328efd391629b1500",
+        "length": 875867,
+        "mtimeUtc": "2026-11-08T03:21:17.251951+00:00"
+      },
+      {
+        "path": "backups/codex-qualified-freshness-20261108/source-before/server.js",
+        "sha256": "546d611d2aa70da7964048ee9c83eff3f022a76ba35fb25c79928483a67df2b7",
+        "length": 875789,
+        "mtimeUtc": "2026-11-07T22:52:22.590113+00:00"
+      },
+      {
+        "path": "backups/codex-pool-ipc-20261108/installed-sources/server.js",
+        "sha256": "546d611d2aa70da7964048ee9c83eff3f022a76ba35fb25c79928483a67df2b7",
+        "length": 875789,
+        "mtimeUtc": "2026-11-07T22:52:22.591113+00:00"
+      },
+      {
+        "path": "backups/codex-pool-ipc-20261108/source-before/server.js",
+        "sha256": "93fde2d6ade62bf9472c662811feaec6f123669596ebb192d1eab4a30e7e883e",
+        "length": 875309,
+        "mtimeUtc": "2026-11-07T22:52:22.589103+00:00"
+      },
+      {
+        "path": "backups/codex-data-scanner-report-20261108/post-activation-originals/server.js",
+        "sha256": "1613f02699643b79fbf2ecbbbcc8c286fd8a6ecdb4da9a07d6c15450bd0b3e2b",
+        "length": 875286,
+        "mtimeUtc": "2026-11-07T20:15:47.186490+00:00"
+      },
+      {
+        "path": "backups/codex-data-scanner-report-20261108/pre-integration/server.js",
+        "sha256": "0c67377058908317a0fdeea23d5ddca994bc384abc88d6ac0a8676a564b47dc1",
+        "length": 874901,
+        "mtimeUtc": "2026-11-07T19:32:21.525333+00:00"
+      }
+    ]
+  },
+  "limits": [
+    "No contemporaneous source-write audit trail found naming the human or agent that wrote server.js. Documentation and code establish feature correlation only.",
+    "Current bot-auditor.js was modified again at 16:22:51 IST; current implementation details beyond the exact mount block are not a byte-for-byte historical module snapshot.",
+    "Original backfill checkpoint bytes at 16:05 were not retained in result/QA; only their hashes. Current snapshots cannot prove the exact historical field changes.",
+    "No live HTTP endpoint or provider call was made. Later documentation claims a live run, but this audit did not independently verify runtime loading."
+  ]
+}

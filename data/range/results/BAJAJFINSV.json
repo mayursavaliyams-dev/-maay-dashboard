@@ -1,0 +1,113 @@
+{
+ "sym": "BAJAJFINSV",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BAJAJFINSV/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:00.725Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 43416,
+   "netProfit": 5952,
+   "opmPct": 40,
+   "eps": 17.21
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 42037,
+   "netProfit": 6297,
+   "opmPct": 41,
+   "eps": 19.57
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 38494,
+   "netProfit": 5226,
+   "opmPct": 38,
+   "eps": 15.86
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 39708,
+   "netProfit": 4368,
+   "opmPct": 35,
+   "eps": 13.95
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 37215,
+   "netProfit": 4746,
+   "opmPct": 38,
+   "eps": 14.04
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 35288,
+   "netProfit": 5329,
+   "opmPct": 41,
+   "eps": 17.46
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 36433,
+   "netProfit": 4756,
+   "opmPct": 35,
+   "eps": 15.14
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 32042,
+   "netProfit": 4412,
+   "opmPct": 39,
+   "eps": 13.97
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 33704,
+   "netProfit": 4180,
+   "opmPct": 36,
+   "eps": 13.07
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 31480,
+   "netProfit": 4209,
+   "opmPct": 38,
+   "eps": 13.39
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 32041,
+   "netProfit": 4085,
+   "opmPct": 34,
+   "eps": 13.28
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 29038,
+   "netProfit": 4045,
+   "opmPct": 36,
+   "eps": 13.52
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 26023,
+   "netProfit": 3756,
+   "opmPct": 38,
+   "eps": 12.09
+  }
+ ]
+}

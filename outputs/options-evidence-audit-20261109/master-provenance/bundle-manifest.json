@@ -1,0 +1,62 @@
+[
+  {
+    "file": "protocol.json",
+    "bytes": 2577,
+    "sha256": "ad19663cd112c1a5282ec439c410cfd5e2ce4cff40ca1c576c128813d2902cfc"
+  },
+  {
+    "file": "audit-master.py",
+    "bytes": 12701,
+    "sha256": "ee3bc33cb1e660ce7998e278379ce3755b17ef06a1cb801385bb1aad6d049838"
+  },
+  {
+    "file": "verify-master.py",
+    "bytes": 8336,
+    "sha256": "09c591e475cd8812053a86c190ba6d50395f2921c208cb58ee926e100a16d264"
+  },
+  {
+    "file": "REPORT.md",
+    "bytes": 10854,
+    "sha256": "964b05d88f5e034b2b78788d0658fba3e7ff6bb358db24668a16d2190f93a4d8"
+  },
+  {
+    "file": "\u0ab5\u0abe\u0a82\u0a9a\u0acb-\u0aaa\u0ab9\u0ac7\u0ab2\u0abe\u0a82.txt",
+    "bytes": 2071,
+    "sha256": "92a80c438b40831e6eaad378722483385199ef6f458d13656e1748328d41eecb"
+  },
+  {
+    "file": "run-001\\candidate-identities.json",
+    "bytes": 1398323,
+    "sha256": "89d339b67e03d3f07ef87f34ba28a600369bb38d208b8be439bfd3060d88a15a"
+  },
+  {
+    "file": "run-001\\horizons.csv",
+    "bytes": 4868174,
+    "sha256": "5f315538dcea8748e3f38b5532c85ec0fc989ba9ae37e9216e9f2acd001d418e"
+  },
+  {
+    "file": "run-001\\paired-witnesses.json",
+    "bytes": 182510,
+    "sha256": "fe1ce24624e43b525a540e0005d1851e3d21cd8989057053fa8341e7ca4ea39e"
+  },
+  {
+    "file": "run-001\\report.json",
+    "bytes": 36275,
+    "sha256": "8c82d1c949c2a8552dad39d49eef10aa94f47d482864f969490d5bb42732fad9"
+  },
+  {
+    "file": "run-001\\signals.csv",
+    "bytes": 2860170,
+    "sha256": "76aaad64efd0ec4186d7f4a1cb7572e035b6a7867e3bbd08272ab82d8ae349e3"
+  },
+  {
+    "file": "run-001\\supplemental-counts.json",
+    "bytes": 879,
+    "sha256": "2f35b7de55bea9ae0d7e1ad3d0848a59438cfa4ce71e31f8744ee8ffdb51507d"
+  },
+  {
+    "file": "run-001\\verification.json",
+    "bytes": 692,
+    "sha256": "b832aeb1a871f8dfb54ff96ad0c2addfc1440664c3843d6d5b5dd37579abcf44"
+  }
+]

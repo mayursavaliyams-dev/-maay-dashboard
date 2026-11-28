@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
-const ROOT = path.resolve(__dirname, '..'); // was old-PC hardcoded path
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
 const LOG = path.join(ROOT, 'bt-data', 'phase4', 'logs', 'supervisor.log');
 const IST = 330 * 60000;
 const istNow = () => new Date(Date.now() + IST).toISOString().slice(0, 16).replace('T', ' ');

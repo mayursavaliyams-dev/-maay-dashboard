@@ -1,0 +1,113 @@
+{
+ "sym": "LAURUSLABS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/LAURUSLABS/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:41.192Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2206,
+   "netProfit": 436,
+   "opmPct": 34,
+   "eps": 8.17
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2026,
+   "netProfit": 362,
+   "opmPct": 32,
+   "eps": 6.8
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1812,
+   "netProfit": 282,
+   "opmPct": 28,
+   "eps": 5.17
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1778,
+   "netProfit": 252,
+   "opmPct": 27,
+   "eps": 4.66
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1653,
+   "netProfit": 194,
+   "opmPct": 24,
+   "eps": 3.61
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1570,
+   "netProfit": 162,
+   "opmPct": 24,
+   "eps": 3.02
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1720,
+   "netProfit": 233,
+   "opmPct": 24,
+   "eps": 4.33
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1415,
+   "netProfit": 93,
+   "opmPct": 20,
+   "eps": 1.71
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1224,
+   "netProfit": 20,
+   "opmPct": 15,
+   "eps": 0.37
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1195,
+   "netProfit": 13,
+   "opmPct": 14,
+   "eps": 0.23
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1440,
+   "netProfit": 75,
+   "opmPct": 17,
+   "eps": 1.4
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1195,
+   "netProfit": 23,
+   "opmPct": 15,
+   "eps": 0.43
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1224,
+   "netProfit": 37,
+   "opmPct": 15,
+   "eps": 0.69
+  }
+ ]
+}

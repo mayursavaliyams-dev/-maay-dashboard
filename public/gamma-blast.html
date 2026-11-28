@@ -155,6 +155,7 @@
     h+='<div class="note">દિશા '+f(v.direction,2)+' = OI 5m '+f(d.oiFlow5m,2)+' · OI દિવસ '+f(d.oiDay,2)+' · spot 5m '+pct(d.spotMove5mPct)+' · PCR '+f(v.pcrOI,2)+' · ΔOI PCR '+f(v.pcrChgOI,2)+'</div>';
     var wl=v.walls||{};
     h+='<div class="note">OI દીવાલ: ઉપર call '+(wl.call?wl.call.strike+' ('+big(wl.call.oi)+')':'—')+' · નીચે put '+(wl.put?wl.put.strike+' ('+big(wl.put.oi)+')':'—')+'</div>';
+    if(v.ami) h+='<div class="note '+(v.ami.usable?'':'warn')+'">AmiBroker: '+(v.ami.usable?('દિશા '+f(v.ami.bias,2)+' ('+(v.ami.bias>0?'BUY':v.ami.bias<0?'SELL':'—')+')'):('વપરાયો નથી — '+esc(v.ami.reason||'')))+'</div>';
     if(v.isExpiryToday) h+='<div class="note">સમયનું વજન '+f(v.timeWeight,2)+(v.timeWeight>=1?' · blast સમય':'')+'</div>';
     if(v.warming) h+='<div class="note warn">શરૂઆત: '+f(v.historyMin,1)+' મિનિટનો જ data છે. 2 મિનિટ પછી પૂરો score મળશે.</div>';
     var es=(st.entryState||{})[name]; if(es) h+='<div class="note">Paper engine: '+esc(es)+'</div>';
@@ -253,7 +254,7 @@
       var syms=(P.symbols||[]).filter(function(x){return I[x];});
       document.getElementById('stkBody').innerHTML = syms.length ? syms.map(function(n){
         var v=I[n], b=v.best||{}, cap=v.lot&&b.ask?Math.round(b.ask*v.lot):null;
-        return '<tr><td class="mono"><a data-aglink href="/stock.html?q='+encodeURIComponent(n)+'" style="color:inherit">'+esc(n)+'</a></td><td><span class="chip '+v.bias+'">'+v.bias+'</span></td>'
+        return '<tr><td class="mono"><a href="/stock.html?q='+encodeURIComponent(n)+'" style="color:inherit">'+esc(n)+'</a></td><td><span class="chip '+v.bias+'">'+v.bias+'</span></td>'
           +'<td class="mono cn">'+(b.strike!=null?agContract.html({symbol:n,expiry:v.expiry,type:b.side,strike:b.strike}):'—')+'</td><td><span class="sc '+scc(b.score||0)+'">'+(b.score||'—')+'</span></td>'
           +'<td class="mono">'+f(b.ltp)+'</td><td class="mono">'+(b.spreadPct==null?'—':f(b.spreadPct,1)+'%')+'</td><td class="mono">'+(v.lot||'—')+'</td><td class="mono">'+inr(cap)+'</td>'
           +'<td class="muted" style="text-align:left;font-size:.72rem">'+(v.news?'<b class="'+(v.news.dir==='+'?'ok':v.news.dir==='−'?'bad':'')+'">સમાચાર '+v.news.score+' '+esc(v.news.dir)+'</b> '+esc(String(v.news.headline||'').slice(0,90))+' ('+esc(v.news.source)+' '+esc(v.news.time)+')<br>':'<span>સમાચાર મળ્યા નથી</span><br>')+esc((b.adj||[]).concat(b.why||[]).concat(b.caps||[]).slice(0,6).join(' · '))+'</td></tr>';

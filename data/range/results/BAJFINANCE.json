@@ -1,0 +1,113 @@
+{
+ "sym": "BAJFINANCE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BAJFINANCE/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:03.853Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 24546,
+   "netProfit": 6367,
+   "opmPct": 36,
+   "eps": 10.06
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 23165,
+   "netProfit": 6081,
+   "opmPct": 36,
+   "eps": 9.61
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 21606,
+   "netProfit": 5553,
+   "opmPct": 35,
+   "eps": 8.78
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 21013,
+   "netProfit": 4066,
+   "opmPct": 28,
+   "eps": 6.39
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 19990,
+   "netProfit": 4948,
+   "opmPct": 34,
+   "eps": 7.84
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 19524,
+   "netProfit": 4765,
+   "opmPct": 34,
+   "eps": 7.56
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 18294,
+   "netProfit": 4546,
+   "opmPct": 32,
+   "eps": 7.21
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 18035,
+   "netProfit": 4308,
+   "opmPct": 33,
+   "eps": 6.86
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 17091,
+   "netProfit": 4014,
+   "opmPct": 33,
+   "eps": 6.46
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 16100,
+   "netProfit": 3912,
+   "opmPct": 34,
+   "eps": 6.32
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 14926,
+   "netProfit": 3825,
+   "opmPct": 35,
+   "eps": 6.18
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 14164,
+   "netProfit": 3639,
+   "opmPct": 36,
+   "eps": 5.89
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 13382,
+   "netProfit": 3551,
+   "opmPct": 37,
+   "eps": 5.86
+  }
+ ]
+}

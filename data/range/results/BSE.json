@@ -1,0 +1,113 @@
+{
+ "sym": "BSE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BSE/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:10.030Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1433,
+   "netProfit": 808,
+   "opmPct": 68,
+   "eps": 19.84
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1566,
+   "netProfit": 873,
+   "opmPct": 67,
+   "eps": 21.43
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1564,
+   "netProfit": 795,
+   "opmPct": 67,
+   "eps": 19.55
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1244,
+   "netProfit": 597,
+   "opmPct": 59,
+   "eps": 14.82
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1068,
+   "netProfit": 557,
+   "opmPct": 64,
+   "eps": 13.75
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 958,
+   "netProfit": 538,
+   "opmPct": 65,
+   "eps": 13.28
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 847,
+   "netProfit": 494,
+   "opmPct": 57,
+   "eps": 12.17
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 768,
+   "netProfit": 219,
+   "opmPct": 31,
+   "eps": 5.41
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 813,
+   "netProfit": 346,
+   "opmPct": 56,
+   "eps": 8.54
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 602,
+   "netProfit": 264,
+   "opmPct": 47,
+   "eps": 6.53
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 539,
+   "netProfit": 107,
+   "opmPct": 28,
+   "eps": 2.64
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 426,
+   "netProfit": 106,
+   "opmPct": 34,
+   "eps": 2.66
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 362,
+   "netProfit": 118,
+   "opmPct": 52,
+   "eps": 2.97
+  }
+ ]
+}

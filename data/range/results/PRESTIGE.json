@@ -1,0 +1,113 @@
+{
+ "sym": "PRESTIGE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PRESTIGE/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:05.449Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2060,
+   "netProfit": 256,
+   "opmPct": 45,
+   "eps": 5.2
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2675,
+   "netProfit": 271,
+   "opmPct": 32,
+   "eps": 5.48
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4074,
+   "netProfit": 292,
+   "opmPct": 25,
+   "eps": 5.81
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3873,
+   "netProfit": 245,
+   "opmPct": 22,
+   "eps": 5.17
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2432,
+   "netProfit": 457,
+   "opmPct": 37,
+   "eps": 9.99
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2307,
+   "netProfit": 312,
+   "opmPct": 38,
+   "eps": 6.79
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1528,
+   "netProfit": 43,
+   "opmPct": 35,
+   "eps": 0.58
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1654,
+   "netProfit": 32,
+   "opmPct": 35,
+   "eps": 0.41
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2304,
+   "netProfit": 235,
+   "opmPct": 27,
+   "eps": 4.46
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1862,
+   "netProfit": 307,
+   "opmPct": 42,
+   "eps": 5.8
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2164,
+   "netProfit": 236,
+   "opmPct": 38,
+   "eps": 3.49
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1796,
+   "netProfit": 165,
+   "opmPct": 30,
+   "eps": 2.9
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2236,
+   "netProfit": 910,
+   "opmPct": 26,
+   "eps": 21.23
+  }
+ ]
+}

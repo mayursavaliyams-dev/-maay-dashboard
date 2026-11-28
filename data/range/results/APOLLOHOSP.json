@@ -1,0 +1,113 @@
+{
+ "sym": "APOLLOHOSP",
+ "standalone": false,
+ "url": "https://www.screener.in/company/APOLLOHOSP/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:42.211Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 7615,
+   "netProfit": 660,
+   "opmPct": 16,
+   "eps": 43.81
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 6932,
+   "netProfit": 610,
+   "opmPct": 16,
+   "eps": 40.39
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 6606,
+   "netProfit": 551,
+   "opmPct": 15,
+   "eps": 36.81
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 6477,
+   "netProfit": 516,
+   "opmPct": 15,
+   "eps": 34.93
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 6189,
+   "netProfit": 494,
+   "opmPct": 15,
+   "eps": 33.19
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5842,
+   "netProfit": 441,
+   "opmPct": 15,
+   "eps": 30.1
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 5592,
+   "netProfit": 414,
+   "opmPct": 14,
+   "eps": 27.1
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 5527,
+   "netProfit": 379,
+   "opmPct": 14,
+   "eps": 25.89
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 5589,
+   "netProfit": 396,
+   "opmPct": 15,
+   "eps": 26.34
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 5086,
+   "netProfit": 316,
+   "opmPct": 13,
+   "eps": 21.23
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4944,
+   "netProfit": 258,
+   "opmPct": 13,
+   "eps": 17.65
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4851,
+   "netProfit": 254,
+   "opmPct": 13,
+   "eps": 17.06
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4847,
+   "netProfit": 249,
+   "opmPct": 13,
+   "eps": 16.2
+  }
+ ]
+}

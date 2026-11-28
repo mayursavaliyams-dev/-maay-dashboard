@@ -23,8 +23,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const L = require(path.join(__dirname, 'bt-oi-daily-lib.js'));
-const WF = require(path.join(__dirname, 'writing-flow.js'));   // pure classify() only
+const L = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-oi-daily-lib.js');
+const WF = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/writing-flow.js');   // pure classify() only
 
 const OUT = path.join(L.ROOT, 'bt-data', 'writing-daily-result.json');
 const SEED = 208;

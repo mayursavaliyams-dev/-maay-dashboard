@@ -1,0 +1,53 @@
+Expiry-Friday-5x — Research → Action → Error → Solve → What next
+ચકાસણી: 2026-11-08T03:14:07.866749+05:30 (IST; activation snapshot 2026-11-07T21:42:15.840Z UTC)
+
+Research
+Dhan official v2 docs: user દીઠ વધુમાં વધુ5 WebSocket connections, connection દીઠ5000 instruments, JSON subscription message દીઠ100 IDs.
+Source: https://dhanhq.co/docs/v2/live-market-feed/
+Bot actual design એક shared socket છે. scanner/managerનું90% project budget4500 total IDs છે; underlying અને બીજા consumers પણ તેમાં આવે છે. Raw feed hard cap5000 છે. configમાં maxConnections5 planning value છે; પાંચ socketsનું implementation નથી. હાલ allowExtraConnectionsfalse, subscription dryRuntrue અને option-system ws_max_connections_this_bot1 છે. option-configનું3966 estimate જૂના213-stock/645-other-ID baseline પર છે; તે current live census નથી.
+
+Action / verified activation
+Owner-authorized એક controlled restart, hourly limit પૂરી થયા પછી અને verified exchange-closed phaseમાં કર્યો. Execution પહેલાં source hashes, environment metadata, paper mode, process identity, tests અને helper IDs ચકાસ્યાં. Known PIDને એક stop અને guarded hidden launcherને એક call; retry/બીજો restart નથી. Persisted market-state અને non-secret configs backupમાં સાચવ્યાં. Windows Stop-Process વપરાયો; graceful shutdown handler ચાલ્યો હોવાનો દાવો નથી.
+- જૂનો PID24824 / boot1794084091467 -> નવો PID32068 / boot1794087720131.
+- /healthz200 ok; unique server process identity અને new boot verified.
+- Raw /api/bot-readiness getter હવે loaded છે: statusDOWNLOADING, cursor1588/428370, bars5,323,638, failed0. Same-snapshot static checkpoint matching verified. Worker checkpoint પૂર્ણ historical dataset નથી.
+- TRADE_MODEpaper, execution disabled, papertrue, liveOrdersPossiblefalse. Subscription dryRuntrue યથાવત.
+- Ami enabledfalse; actual signals/panel routes503.
+- Mirror35972, capture35316, derive21500, archive API21480 અને backfill36480 preserved; helper restart કર્યો નથી.
+- All19 audited source/config hashes unchanged across restart. Strategy cutoffs, subscription limits, API credentials બદલ્યાં નથી.
+- Restart પહેલાં13 read-only observationsમાં health/boot stable; worker cursor1569 -> 1584. આજે market બંધ હોવાથી raw readiness WAIT_MARKET યોગ્ય છે.
+- Follow-up03:14ISTમાં same healthy boot uptime128sec અને paper/execution-disabled state verified; raw getter cursor1589, bars5,327,479, failed0 બતાવે છે. Worker restart પછી પણ આગળ વધ્યો છે.
+- આગામી ordinary root restart earliest: 2026-11-08T04:12:00.131000+05:30.
+
+Error / Solve / tests
+- Pending raw getter load હવે runtimeમાં solved. Root source getterનો fs-scope correction અગાઉ saved/VM-tested હતો; આ turnમાં server.js ફરી edit કર્યો નથી.
+- Pre-restart focused tests8/8 PASS: Phase079, readiness getter/build/UI, calendar48, warehouse45, archive10 અને probe69 checks. આ full repository npm test નથી.
+- Capacity-related existing suites3/3 PASS: fake feed22, manager27 અને config118 checks.
+- Test guardના read-only fixture-copy false positive માટે માત્ર public shipped config source read allow કરી; writes temporary જ રહ્યા. Original failure evidence preserved. Raw JSON configથી missing _derived fields મળતાં synthetic experimentમાં actual config loader વાપર્યો. Preflightમાં PowerShell auto-DateTime conversionને direct DateTimeOffset castથી સુધાર્યું. આ harness/operation preparation fixes છે; production settingsમાં ફેરફાર નથી.
+- Actual admission code + synthetic send-only transport +218 underlying IDs:1/10/100/1000 requested options બધાં accepted;5000માંથી4282 accepted +718 scanner refused =4500 total IDs. Raw feed path એકલામાં5000 options+218 underlyingsમાંથી4782 options accepted અને218 refused =5000 total. Message chunks<=100. કોઈ real socket, token provider, received-packet/freshness કે live throughput test નથી.
+- Registered builders5000 હોવા છતાં subscribed IDs ઓછા થઈ શકે; builders/estimateને live coverage તરીકે ગણવું ખોટું છે.
+- Installed read-only probe post-restart actual localhost run: SKIPPED_MARKET_CLOSED, samples=[], liveReadinessUNPROVEN. No staged live acceptance.
+
+Market-open preparation / What next
+market-open-readonly-plan.json તૈયાર છે; execute અથવા future schedule નથી કર્યો.8-Nov verified NSE FNO14:20–15:40ISTમાં held feed observations, પ્રથમ પૂર્ણ3m close14:23 અને15m close14:35, segment-aware candle timestamps અને closing partial buckets ચકાસવાના છે. FNOની છેલ્લી પૂર્ણ3m bar end15:38;15:38–15:40 partialને પૂર્ણ3m ન ગણવી. Cash unknown CAS class માટે15:15 પછી aggregate freshnessમાં expected cash-close stalenessને FNO feed failure ન ગણવો; BSE hours unverified. Special-session strategy entry permission હજીunsupported છે.
+Official FNO: https://nsearchives.nseindia.com/content/circulars/FAOP76940.pdf
+Official cash: https://nsearchives.nseindia.com/content/circulars/CMTR76941.pdf
+
+અલગ concrete blockers:
+1. આજના sessionનું actual live freshness/coverage અને exact stock/CE/PE/expiry/strike/lot feed-ID matching થયું નથી. Cached6-Nov15:45 masterમાં74699 NSE stock-option IDs/218 underlyings છે, પરંતુ current-session listing freshness unverified છે. Seven strike-expiry groupsમાં એક જ side છે; counterpart ID અનુમાનથી ઉમેર્યો નથી. Stock instrumentsને index/BSE સાથે aggregate કરીને stock coverage ન માનવી.
+2. Staged1→10→100→1000 માટે current eligible manifest અને per-ID held census જરૂરી છે; હાલ probe existing universeના aggregate counts જ જુએ છે, subscriptions mutate કરતું નથી.
+3.5000 option-contract stage માટે એક-socket design અને4500 total-ID project budget blocker છે. Separate capacity/owner-budget design અને implemented sharding જોઈએ; maxConnections flag અથવા budget વધારવાથી પોતે multi-socket transport મળતું નથી. કોઈ cap/trading setting બદલ્યાં નથી અને5000 live capabilityનો દાવો નથી.
+
+Run from bot root during verified continuous session, with a new output filename:
+node tools/market-session-readonly-probe.js --samples 3 --interval-ms 15000 --out market-probe-UNIQUE-TIMESTAMP.json
+Additional held-state symbol route reviewed: GET /api/ema-scanner/symbol/RELIANCE. Do not use chain/verify-sources/quote-refresh routes for this read-only acceptance.
+
+Evidence
+restart-attempt.json, restart-result.json, post-restart-verification.json
+pre-restart-checks.json, pre-restart-*.log, pre-activation-observations.jsonl
+capacity-research.json, capacity-boundary.json, installed-checks.json
+cached-pair-inventory.json, market-open-readonly-plan.json, post-restart-closed-probe.json
+CAPACITY-NOTES.txt, release-evidence.json
+Backup: backups/codex-getter-activation-20261108/
+
+આ taskએ કોઈ order અથવા direct broker refresh કર્યો નથી. Existing bot/backfill workers પોતાની પહેલેથી authorized data activity ચાલુ રાખે છે. Credentials unchanged; Ami disabled; live trading enabled નથી.

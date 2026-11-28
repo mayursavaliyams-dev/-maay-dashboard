@@ -1,0 +1,113 @@
+{
+ "sym": "ASHOKLEY",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ASHOKLEY/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:44.514Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 17030,
+   "netProfit": 891,
+   "opmPct": 16,
+   "eps": 1.44
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 13070,
+   "netProfit": 668,
+   "opmPct": 18,
+   "eps": 1.05
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 17246,
+   "netProfit": 1381,
+   "opmPct": 19,
+   "eps": 2.2
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 14830,
+   "netProfit": 862,
+   "opmPct": 19,
+   "eps": 1.38
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 12577,
+   "netProfit": 820,
+   "opmPct": 19,
+   "eps": 1.29
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 11709,
+   "netProfit": 658,
+   "opmPct": 19,
+   "eps": 1.04
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 14696,
+   "netProfit": 1246,
+   "opmPct": 20,
+   "eps": 1.92
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 11995,
+   "netProfit": 820,
+   "opmPct": 19,
+   "eps": 1.3
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 11148,
+   "netProfit": 767,
+   "opmPct": 18,
+   "eps": 1.2
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 10724,
+   "netProfit": 551,
+   "opmPct": 17,
+   "eps": 0.87
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 13542,
+   "netProfit": 934,
+   "opmPct": 19,
+   "eps": 1.45
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 11093,
+   "netProfit": 609,
+   "opmPct": 18,
+   "eps": 0.95
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 11429,
+   "netProfit": 569,
+   "opmPct": 16,
+   "eps": 0.9
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "SBIN",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SBIN/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:36.438Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 141073,
+   "netProfit": 26218,
+   "opmPct": -14,
+   "eps": 27.47
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 136240,
+   "netProfit": 25121,
+   "opmPct": -8,
+   "eps": 26.12
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 131080,
+   "netProfit": 20508,
+   "opmPct": -18,
+   "eps": 21.28
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 130386,
+   "netProfit": 22176,
+   "opmPct": -19,
+   "eps": 23.09
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 127903,
+   "netProfit": 21861,
+   "opmPct": -17,
+   "eps": 22.9
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 125729,
+   "netProfit": 22121,
+   "opmPct": -10,
+   "eps": 23.76
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 126840,
+   "netProfit": 20379,
+   "opmPct": -20,
+   "eps": 21.96
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 124654,
+   "netProfit": 19484,
+   "opmPct": -14,
+   "eps": 21.12
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 121045,
+   "netProfit": 20565,
+   "opmPct": -13,
+   "eps": 22.17
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 118242,
+   "netProfit": 20094,
+   "opmPct": -6,
+   "eps": 21.65
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 117469,
+   "netProfit": 22203,
+   "opmPct": -16,
+   "eps": 23.96
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 112868,
+   "netProfit": 11598,
+   "opmPct": -16,
+   "eps": 12.4
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 107391,
+   "netProfit": 16648,
+   "opmPct": -14,
+   "eps": 18.04
+  }
+ ]
+}

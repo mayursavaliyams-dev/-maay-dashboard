@@ -1,0 +1,113 @@
+{
+ "sym": "YESBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/YESBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:46:09.990Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 8650,
+   "netProfit": 1084,
+   "opmPct": -7,
+   "eps": 0.35
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 8054,
+   "netProfit": 1072,
+   "opmPct": -7,
+   "eps": 0.34
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 7662,
+   "netProfit": 1082,
+   "opmPct": -5,
+   "eps": 0.34
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 7553,
+   "netProfit": 957,
+   "opmPct": -7,
+   "eps": 0.3
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 7389,
+   "netProfit": 664,
+   "opmPct": -11,
+   "eps": 0.21
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 7605,
+   "netProfit": 809,
+   "opmPct": -10,
+   "eps": 0.26
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 7623,
+   "netProfit": 745,
+   "opmPct": -11,
+   "eps": 0.24
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 7833,
+   "netProfit": 619,
+   "opmPct": -10,
+   "eps": 0.2
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 7737,
+   "netProfit": 567,
+   "opmPct": -10,
+   "eps": 0.18
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 7725,
+   "netProfit": 516,
+   "opmPct": -8,
+   "eps": 0.16
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 7458,
+   "netProfit": 467,
+   "opmPct": -16,
+   "eps": 0.16
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 6989,
+   "netProfit": 243,
+   "opmPct": -13,
+   "eps": 0.08
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 6714,
+   "netProfit": 229,
+   "opmPct": -14,
+   "eps": 0.08
+  }
+ ]
+}

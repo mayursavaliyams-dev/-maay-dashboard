@@ -1,0 +1,113 @@
+{
+ "sym": "KOTAKBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/KOTAKBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:38.105Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 19856,
+   "netProfit": 5645,
+   "opmPct": -10,
+   "eps": 5.67
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 18355,
+   "netProfit": 5480,
+   "opmPct": -23,
+   "eps": 5.51
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 17827,
+   "netProfit": 5423,
+   "opmPct": -18,
+   "eps": 5.45
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 17507,
+   "netProfit": 4924,
+   "opmPct": -22,
+   "eps": 4.95
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 17199,
+   "netProfit": 4468,
+   "opmPct": -10,
+   "eps": 4.49
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 17248,
+   "netProfit": 4472,
+   "opmPct": -20,
+   "eps": 4.5
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 16772,
+   "netProfit": 4933,
+   "opmPct": -24,
+   "eps": 4.96
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 16633,
+   "netProfit": 4701,
+   "opmPct": -7,
+   "eps": 4.73
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 16427,
+   "netProfit": 5044,
+   "opmPct": -23,
+   "eps": 5.07
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 15837,
+   "netProfit": 7448,
+   "opmPct": -20,
+   "eps": 7.49
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 15156,
+   "netProfit": 5337,
+   "opmPct": -39,
+   "eps": 5.37
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 14495,
+   "netProfit": 4265,
+   "opmPct": -27,
+   "eps": 4.29
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 13717,
+   "netProfit": 4461,
+   "opmPct": -14,
+   "eps": 4.49
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "HINDPETRO",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HINDPETRO/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:27.219Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 134407,
+   "netProfit": 3625,
+   "opmPct": 7,
+   "eps": 17.04
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 140584,
+   "netProfit": -12265,
+   "opmPct": -11,
+   "eps": -57.64
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 114937,
+   "netProfit": 6065,
+   "opmPct": 8,
+   "eps": 28.5
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 115153,
+   "netProfit": 4011,
+   "opmPct": 6,
+   "eps": 18.85
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 100856,
+   "netProfit": 3859,
+   "opmPct": 7,
+   "eps": 18.14
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 110825,
+   "netProfit": 4111,
+   "opmPct": 7,
+   "eps": 19.32
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 109633,
+   "netProfit": 3415,
+   "opmPct": 5,
+   "eps": 16.05
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 110608,
+   "netProfit": 2544,
+   "opmPct": 5,
+   "eps": 11.95
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 99957,
+   "netProfit": 143,
+   "opmPct": 2.3,
+   "eps": 0.67
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 113888,
+   "netProfit": 634,
+   "opmPct": 1.8,
+   "eps": 2.98
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 114678,
+   "netProfit": 2709,
+   "opmPct": 4.3,
+   "eps": 12.73
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 111348,
+   "netProfit": 713,
+   "opmPct": 1.9,
+   "eps": 3.35
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 95752,
+   "netProfit": 5827,
+   "opmPct": 9,
+   "eps": 27.38
+  }
+ ]
+}

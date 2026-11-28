@@ -1,0 +1,113 @@
+{
+ "sym": "INDUSINDBK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/INDUSINDBK/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:54.975Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 11796,
+   "netProfit": 1242,
+   "opmPct": -5,
+   "eps": 15.94
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 11310,
+   "netProfit": 1037,
+   "opmPct": -4,
+   "eps": 13.31
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 11005,
+   "netProfit": 594,
+   "opmPct": -8,
+   "eps": 7.63
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 11373,
+   "netProfit": 128,
+   "opmPct": -13,
+   "eps": 1.64
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 11609,
+   "netProfit": -437,
+   "opmPct": -19,
+   "eps": -5.61
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 12264,
+   "netProfit": 604,
+   "opmPct": -11,
+   "eps": 7.75
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 10634,
+   "netProfit": -2329,
+   "opmPct": -35,
+   "eps": -29.89
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 12801,
+   "netProfit": 1402,
+   "opmPct": -4,
+   "eps": 18
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 12686,
+   "netProfit": 1331,
+   "opmPct": -3,
+   "eps": 17.09
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 12547,
+   "netProfit": 2171,
+   "opmPct": 4,
+   "eps": 27.88
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 12199,
+   "netProfit": 2349,
+   "opmPct": 5,
+   "eps": 30.18
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 11572,
+   "netProfit": 2301,
+   "opmPct": 6,
+   "eps": 29.59
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 11248,
+   "netProfit": 2202,
+   "opmPct": 6,
+   "eps": 28.34
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "KFINTECH",
+ "standalone": false,
+ "url": "https://www.screener.in/company/KFINTECH/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:54.645Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 402,
+   "netProfit": 100,
+   "opmPct": 40,
+   "eps": 5.8
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 357,
+   "netProfit": 75,
+   "opmPct": 34,
+   "eps": 4.35
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 347,
+   "netProfit": 81,
+   "opmPct": 37,
+   "eps": 4.7
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 371,
+   "netProfit": 92,
+   "opmPct": 41,
+   "eps": 5.33
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 309,
+   "netProfit": 93,
+   "opmPct": 44,
+   "eps": 5.42
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 274,
+   "netProfit": 77,
+   "opmPct": 41,
+   "eps": 4.49
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 283,
+   "netProfit": 85,
+   "opmPct": 43,
+   "eps": 4.94
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 290,
+   "netProfit": 90,
+   "opmPct": 45,
+   "eps": 5.25
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 280,
+   "netProfit": 89,
+   "opmPct": 45,
+   "eps": 5.21
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 238,
+   "netProfit": 68,
+   "opmPct": 42,
+   "eps": 3.97
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 228,
+   "netProfit": 74,
+   "opmPct": 45,
+   "eps": 4.36
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 219,
+   "netProfit": 67,
+   "opmPct": 45,
+   "eps": 3.92
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 209,
+   "netProfit": 61,
+   "opmPct": 45,
+   "eps": 3.61
+  }
+ ]
+}

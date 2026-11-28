@@ -1,0 +1,64 @@
+{
+  "version": "stock-weekly-report-v1",
+  "startedAt": "2026-11-09T13:00:02.160Z",
+  "runId": "2026-11-09T13-00-02-160Z-25908",
+  "pid": 25908,
+  "status": "COMPLETE",
+  "days": [
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09"
+  ],
+  "fingerprint": "0e4390b477fef1f4a8272e441535179b8be8d3f7b19928269a0f75d16660802f",
+  "healthChecks": [
+    {
+      "checkedAt": "2026-11-09T13:00:07.927Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794222781671,
+      "bootTime": "2026-11-09T11:13:01.671Z",
+      "uptimeSec": 6426
+    },
+    {
+      "checkedAt": "2026-11-09T13:01:16.097Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794222781671,
+      "bootTime": "2026-11-09T11:13:01.671Z",
+      "uptimeSec": 6494
+    },
+    {
+      "checkedAt": "2026-11-09T13:02:20.723Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794222781671,
+      "bootTime": "2026-11-09T11:13:01.671Z",
+      "uptimeSec": 6559
+    },
+    {
+      "checkedAt": "2026-11-09T13:03:24.910Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794222781671,
+      "bootTime": "2026-11-09T11:13:01.671Z",
+      "uptimeSec": 6623
+    },
+    {
+      "checkedAt": "2026-11-09T13:04:06.253Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794222781671,
+      "bootTime": "2026-11-09T11:13:01.671Z",
+      "uptimeSec": 6665
+    }
+  ],
+  "completedSymbols": 218,
+  "totalSymbols": 218,
+  "lastSymbol": "ZYDUSLIFE",
+  "updatedAt": "2026-11-09T13:04:06.040Z",
+  "reportStatus": "PARTIAL",
+  "finishedAt": "2026-11-09T13:04:06.328Z",
+  "report": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\2026-11-09T13-00-02-160Z-25908"
+}

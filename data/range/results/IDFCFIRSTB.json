@@ -1,0 +1,113 @@
+{
+ "sym": "IDFCFIRSTB",
+ "standalone": false,
+ "url": "https://www.screener.in/company/IDFCFIRSTB/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:10.192Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 11923,
+   "netProfit": 1049,
+   "opmPct": -7,
+   "eps": 1.22
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 11051,
+   "netProfit": 1148,
+   "opmPct": -7,
+   "eps": 1.33
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 10553,
+   "netProfit": 331,
+   "opmPct": -14,
+   "eps": 0.38
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 10417,
+   "netProfit": 479,
+   "opmPct": -15,
+   "eps": 0.56
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 9937,
+   "netProfit": 348,
+   "opmPct": -15,
+   "eps": 0.47
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 9642,
+   "netProfit": 453,
+   "opmPct": -17,
+   "eps": 0.62
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 9413,
+   "netProfit": 296,
+   "opmPct": -16,
+   "eps": 0.4
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 9343,
+   "netProfit": 340,
+   "opmPct": -15,
+   "eps": 0.46
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 8957,
+   "netProfit": 212,
+   "opmPct": -17,
+   "eps": 0.28
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 8789,
+   "netProfit": 643,
+   "opmPct": -8,
+   "eps": 0.91
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 8220,
+   "netProfit": 732,
+   "opmPct": -8,
+   "eps": 1.04
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 7880,
+   "netProfit": 732,
+   "opmPct": -7,
+   "eps": 1.04
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 7356,
+   "netProfit": 747,
+   "opmPct": -6,
+   "eps": 1.11
+  }
+ ]
+}

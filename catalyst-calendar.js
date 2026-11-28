@@ -162,10 +162,10 @@ function rupeesOf(subject) {
   return num(m[1].replace(/,/g, ''));
 }
 
-const PAGE_BM = 'https://www.nseindia.in/companies-listing/corporate-filings-board-meetings';
-const API_BM = 'https://www.nseindia.in/api/corporate-board-meetings?index=equities';
-const PAGE_CA = 'https://www.nseindia.in/companies-listing/corporate-filings-actions';
-const API_CA = 'https://www.nseindia.in/api/corporates-corporateActions?index=equities';
+const PAGE_BM = 'https://www.nseindia.com/companies-listing/corporate-filings-board-meetings';
+const API_BM = 'https://www.nseindia.com/api/corporate-board-meetings?index=equities';
+const PAGE_CA = 'https://www.nseindia.com/companies-listing/corporate-filings-actions';
+const API_CA = 'https://www.nseindia.com/api/corporates-corporateActions?index=equities';
 
 /* NSE needs a session cookie and drops it on failure — the lesson
    nse-announcements.js paid for: a stale cookie makes the endpoint HANG rather

@@ -1,0 +1,47 @@
+{
+  "version": "stock-weekly-report-v1",
+  "startedAt": "2026-11-21T14:56:52.445Z",
+  "runId": "2026-11-21T14-56-52-445Z-8536",
+  "pid": 8536,
+  "status": "FAILED",
+  "days": [
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20"
+  ],
+  "fingerprint": "02046c571c6433e8605100c7c01e6de611ea8b9e6937077fd1fe0fa10bcafcea",
+  "healthChecks": [
+    {
+      "checkedAt": "2026-11-21T14:57:00.908Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1795272713324,
+      "bootTime": "2026-11-21T14:51:53.324Z",
+      "uptimeSec": 308
+    },
+    {
+      "checkedAt": "2026-11-21T14:58:04.745Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1795272713324,
+      "bootTime": "2026-11-21T14:51:53.324Z",
+      "uptimeSec": 371
+    },
+    {
+      "checkedAt": "2026-11-21T14:59:05.415Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1795272713324,
+      "bootTime": "2026-11-21T14:51:53.324Z",
+      "uptimeSec": 432
+    }
+  ],
+  "completedSymbols": 218,
+  "totalSymbols": 218,
+  "lastSymbol": "ZYDUSLIFE",
+  "updatedAt": "2026-11-21T14:59:16.771Z",
+  "finishedAt": "2026-11-21T14:59:16.951Z",
+  "error": "INPUT_OR_SOURCE_CHANGED_DURING_REPLAY"
+}

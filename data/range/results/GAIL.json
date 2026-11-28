@@ -1,0 +1,113 @@
+{
+ "sym": "GAIL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/GAIL/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:51.580Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 47139,
+   "netProfit": 4724,
+   "opmPct": 15,
+   "eps": 7.18
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 41198,
+   "netProfit": 4671,
+   "opmPct": 17,
+   "eps": 7.1
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 35577,
+   "netProfit": 1481,
+   "opmPct": 4.1,
+   "eps": 2.26
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 35173,
+   "netProfit": 1729,
+   "opmPct": 8,
+   "eps": 2.67
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 35537,
+   "netProfit": 1989,
+   "opmPct": 10,
+   "eps": 3
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 35311,
+   "netProfit": 2382,
+   "opmPct": 10,
+   "eps": 3.6
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 36440,
+   "netProfit": 2506,
+   "opmPct": 10,
+   "eps": 3.79
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 36835,
+   "netProfit": 4084,
+   "opmPct": 9,
+   "eps": 6.21
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 33889,
+   "netProfit": 2690,
+   "opmPct": 12,
+   "eps": 4.1
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 34738,
+   "netProfit": 3183,
+   "opmPct": 14,
+   "eps": 4.84
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 32756,
+   "netProfit": 2474,
+   "opmPct": 12,
+   "eps": 3.75
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 34698,
+   "netProfit": 3193,
+   "opmPct": 12,
+   "eps": 4.86
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 32986,
+   "netProfit": 2442,
+   "opmPct": 11,
+   "eps": 3.72
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "checks": 26044,
+  "scope": "Synthetic timestamp/book/truncation tests; independent exact source-line checks for all six paired-horizon witnesses and all264 mapped signal identities; all66 input/source hashes still match. Does not independently rescan every rejected depth row."
+}

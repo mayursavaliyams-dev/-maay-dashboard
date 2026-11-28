@@ -1,0 +1,113 @@
+{
+ "sym": "NAM-INDIA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/NAM-INDIA/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:05.717Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 796,
+   "netProfit": 324,
+   "opmPct": 68,
+   "eps": 5.07
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 767,
+   "netProfit": 504,
+   "opmPct": 66,
+   "eps": 7.88
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 739,
+   "netProfit": 385,
+   "opmPct": 69,
+   "eps": 6.03
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 705,
+   "netProfit": 404,
+   "opmPct": 67,
+   "eps": 6.34
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 658,
+   "netProfit": 345,
+   "opmPct": 65,
+   "eps": 5.41
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 607,
+   "netProfit": 396,
+   "opmPct": 64,
+   "eps": 6.23
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 567,
+   "netProfit": 299,
+   "opmPct": 64,
+   "eps": 4.7
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 588,
+   "netProfit": 295,
+   "opmPct": 66,
+   "eps": 4.66
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 571,
+   "netProfit": 360,
+   "opmPct": 66,
+   "eps": 5.69
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 505,
+   "netProfit": 332,
+   "opmPct": 63,
+   "eps": 5.26
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 468,
+   "netProfit": 343,
+   "opmPct": 62,
+   "eps": 5.44
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 423,
+   "netProfit": 284,
+   "opmPct": 61,
+   "eps": 4.53
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 397,
+   "netProfit": 244,
+   "opmPct": 61,
+   "eps": 3.91
+  }
+ ]
+}

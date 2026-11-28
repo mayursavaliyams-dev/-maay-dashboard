@@ -162,17 +162,6 @@ function row(html, inst) {
   await flush();
   ok(/HTTP 503/.test(html()) && b.requests[5].jsonReads === 0,
     'an HTTP error cannot be mistaken for a successful quote body');
-  ok(/index feed unreachable/.test(html()) && !/not on this origin/.test(html()),
-    'a non-404 HTTP error keeps the feed-outage wording');
-  b.poll();
-  respond(b.requests[6], initial, 404);
-  await flush();
-  ok(/bot API not on this origin/.test(html()) && /HTTP 404/.test(html()) && b.requests[6].jsonReads === 0,
-    'a 404 names a page served outside the bot instead of a feed outage');
-  b.poll();
-  respond(b.requests[7], initial);
-  await flush();
-  ok(html() === original, 'quotes recover after a 404');
   b.poll();
   const timeout = [...b.timeouts][0];
   ok(!!timeout, 'a stalled quote request has a bounded timeout');
@@ -181,21 +170,21 @@ function row(html, inst) {
   ok(/index feed unreachable/.test(html()) && b.timeouts.size === 0,
     'a timed-out quote request reports an outage and releases its transport guard');
   b.poll();
-  respond(b.requests[9], initial);
+  respond(b.requests[7], initial);
   await flush();
   ok(html() === original, 'the ticker restores quote values after timeout recovery');
 
   b.poll();
-  respond(b.requests[10], { ok: true });
+  respond(b.requests[8], { ok: true });
   await flush();
   ok(/index feed unavailable|index feed unreachable/.test(html()) && !/no indices configured/.test(html()),
     'an incomplete successful response reports missing evidence instead of an empty configuration');
   b.poll();
-  respond(b.requests[11], initial);
+  respond(b.requests[9], initial);
   await flush();
   ok(html() === original, 'quote display recovers after an invalid response');
   vm.runInContext(source, b.context, { filename: 'ticker.js' });
-  ok(b.requests.length === 12 && b.intervals.size === 1,
+  ok(b.requests.length === 10 && b.intervals.size === 1,
     'loading the shared ticker script twice does not create duplicate polling');
   console.log(`\n${checks} assertions passed`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

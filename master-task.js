@@ -5,7 +5,7 @@
  *
  * The list lives here (TASKS) so it is versioned with the code; the owner's ticks live in
  * data/master-task/state.json (done / not done, when, a note). The page runs each task's live CHECK
- * against the bot's own API (news report built? minutes recorded? feeds healthy?)
+ * against the bot's own API (news report built? minutes recorded? feeds healthy? AmiBroker v4 writing?)
  * so "done" is shown from the data, not only from a tick. Read only; no order code.
  */
 const fs = require('fs');
@@ -23,15 +23,17 @@ const TASKS = [
   { id: 'exp-week', group: 'expiry', title: 'Expiry week 21–27 Oct: watch Blast Watch alerts (most 5x / 26x come these 5 sessions)', by: 'owner', due: '2026-10-21', page: '/blast-watch.html', check: 'blastExpiry', how: 'BLAST / 3x / 5x alerts on the page and in the inbox; the page lists every contract ×2 in 15 min.' },
   { id: 'hour-table', group: 'expiry', title: 'After 27-10: read "At which hour" — the hour the big moves come', by: 'me', due: '2026-10-27', page: '/blast-watch.html', check: 'blastHours', how: 'At least one expiry day recorded; then test the Blast score rule on the recorded minutes.' },
   { id: 'roll-nov', group: 'expiry', title: 'Expiry roll to November (bot does it on 27-10 from 17:30)', by: 'bot', due: '2026-10-27', page: '/opt-watch.html', check: 'expiryRoll', how: 'Watchlist 2940 shows expiry 2026-11-23 (24-11 is a holiday) after the roll.' },
+  { id: 'afl-v4', group: 'owner', title: 'Put LIVE_DASHBOARD.afl v4 on a chart in AmiBroker and keep it open in market hours', by: 'owner', due: '2026-10-05', page: '/ami-feed.html', check: 'amiV4', how: 'AMI × Bot page: "AmiBroker last wrote" a few minutes ago, build v4.' },
   { id: 'req-pc', group: 'owner', title: 'Scheduled 06:00 report task: turn on "Require this computer"', by: 'owner', due: null, page: null, check: null, how: 'Claude desktop app → the scheduled task → settings.' },
   { id: 'kite-nov', group: 'owner', title: 'After 27-10: move Kite / Upstox watchlists to November contracts (not "Watchlist 1" / "F&O JZ")', by: 'owner', due: '2026-10-28', page: '/opt-watch.html', check: null, how: 'Use the new 2940 list the bot writes on 27-10.' },
   { id: 'big-day', group: 'build', title: 'Step 2: what showed the evening before a big-move day (Nifty gap, VIX, FII, world markets)', by: 'me', due: null, page: '/big-multiplier.html', check: null, how: '33.5 % of all 5x came on 5 % of the days — can those days be seen early?' },
-  { id: 'scorecard', group: 'build', title: 'Weekly scorecard of every signal (BTST, Blast, News)', by: 'me', due: null, page: null, check: null, how: 'One table: signals given, came true, average move.' },
+  { id: 'scorecard', group: 'build', title: 'Weekly scorecard of every signal (BTST, AMI × Bot, Blast, News)', by: 'me', due: null, page: null, check: null, how: 'One table: signals given, came true, average move.' },
   { id: 'ucl', group: 'build', title: 'UCL / LCL once a day for the 2940', by: 'me', due: null, page: '/opt-watch.html', check: null, how: '' },
   { id: 'itc', group: 'build', title: 'ITC strikes check in the 2940 list', by: 'me', due: null, page: '/opt-watch.html', check: null, how: '' },
   { id: 'oi-ideas', group: 'build', title: 'OI ideas 2–8: index OI, FII participant OI, build-up streak, delivery %, S/R alerts, OI spike, rollover / max pain', by: 'me', due: null, page: '/oi-panel.html', check: null, how: '' },
   { id: 'd-dhan', group: 'done', title: 'Dhan calls cut (444 → 39 per minute) — candle cache, shared calls', by: 'me', doneAt: '2026-10-03', page: '/data-panel.html' },
   { id: 'd-upstox', group: 'done', title: 'Upstox feed first, Dhan for the rest', by: 'me', doneAt: '2026-10-03', page: '/data-panel.html' },
+  { id: 'd-ami', group: 'done', title: 'AmiBroker signals into the bot (AMI × Bot, page alert at 8+)', by: 'me', doneAt: '2026-10-03', page: '/ami-feed.html' },
   { id: 'd-roll', group: 'done', title: 'Automatic expiry roll of the 2940 list', by: 'me', doneAt: '2026-10-03', page: '/opt-watch.html' },
   { id: 'd-news', group: 'done', title: 'News Panel: all sources 24×7, Refresh button, full text of every F&O item', by: 'me', doneAt: '2026-10-03', page: '/news-panel.html' },
   { id: 'd-5paisa', group: 'done', title: '5paisa cancelled and removed', by: 'me', doneAt: '2026-10-03', page: null },

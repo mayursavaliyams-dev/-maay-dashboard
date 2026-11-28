@@ -1,0 +1,113 @@
+{
+ "sym": "PIIND",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PIIND/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:50.101Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1702,
+   "netProfit": 122,
+   "opmPct": 14,
+   "eps": 8.05
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1702,
+   "netProfit": 244,
+   "opmPct": 22,
+   "eps": 16.1
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1565,
+   "netProfit": 200,
+   "opmPct": 22,
+   "eps": 13.2
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1376,
+   "netProfit": 311,
+   "opmPct": 22,
+   "eps": 20.52
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1872,
+   "netProfit": 409,
+   "opmPct": 29,
+   "eps": 26.98
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1900,
+   "netProfit": 400,
+   "opmPct": 27,
+   "eps": 26.36
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1787,
+   "netProfit": 330,
+   "opmPct": 25,
+   "eps": 21.78
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1901,
+   "netProfit": 373,
+   "opmPct": 27,
+   "eps": 24.57
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2221,
+   "netProfit": 508,
+   "opmPct": 28,
+   "eps": 33.5
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2069,
+   "netProfit": 449,
+   "opmPct": 28,
+   "eps": 29.58
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1741,
+   "netProfit": 370,
+   "opmPct": 25,
+   "eps": 24.35
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1898,
+   "netProfit": 449,
+   "opmPct": 29,
+   "eps": 29.57
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2117,
+   "netProfit": 480,
+   "opmPct": 26,
+   "eps": 31.67
+  }
+ ]
+}

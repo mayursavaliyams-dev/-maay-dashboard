@@ -1,0 +1,113 @@
+{
+ "sym": "JSWENERGY",
+ "standalone": false,
+ "url": "https://www.screener.in/company/JSWENERGY/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:54.843Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 6368,
+   "netProfit": 1141,
+   "opmPct": 57,
+   "eps": 5.76
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5207,
+   "netProfit": 533,
+   "opmPct": 55,
+   "eps": 2.57
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4499,
+   "netProfit": 574,
+   "opmPct": 50,
+   "eps": 2.11
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4082,
+   "netProfit": 529,
+   "opmPct": 50,
+   "eps": 2.4
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 5177,
+   "netProfit": 824,
+   "opmPct": 58,
+   "eps": 4.03
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5143,
+   "netProfit": 836,
+   "opmPct": 54,
+   "eps": 4.25
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3189,
+   "netProfit": 415,
+   "opmPct": 38,
+   "eps": 2.33
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2439,
+   "netProfit": 157,
+   "opmPct": 37,
+   "eps": 0.96
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3238,
+   "netProfit": 877,
+   "opmPct": 52,
+   "eps": 4.88
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2879,
+   "netProfit": 534,
+   "opmPct": 49,
+   "eps": 2.99
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2756,
+   "netProfit": 345,
+   "opmPct": 42,
+   "eps": 2.14
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2543,
+   "netProfit": 232,
+   "opmPct": 44,
+   "eps": 1.41
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3259,
+   "netProfit": 857,
+   "opmPct": 58,
+   "eps": 5.17
+  }
+ ]
+}

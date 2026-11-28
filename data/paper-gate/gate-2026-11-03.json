@@ -1,0 +1,80 @@
+{
+  "day": "2026-11-03",
+  "byEngine": {
+    "signal-paper": {
+      "attempts": 183,
+      "allowed": 0,
+      "refused": 183,
+      "refusedDistinct": 2,
+      "exits": 1,
+      "released": 0,
+      "lastReason": "daily loss ₹-10510.5 ≤ −₹10000",
+      "lastRefusedAt": 1793699927117,
+      "lastAllowedAt": null
+    },
+    "ai-agents": {
+      "attempts": 265,
+      "allowed": 0,
+      "refused": 265,
+      "refusedDistinct": 2,
+      "exits": 0,
+      "released": 0,
+      "lastReason": "daily loss ₹-10510.5 ≤ −₹10000",
+      "lastRefusedAt": 1793695868756,
+      "lastAllowedAt": null
+    }
+  },
+  "refusals": [
+    {
+      "k": "signal-paper|NIFTY|IRON_CONDOR|daily loss # ≤ #",
+      "at": 1793679430150,
+      "engine": "signal-paper",
+      "symbol": "NIFTY",
+      "key": "NIFTY|IRON_CONDOR",
+      "reasons": [
+        "daily loss ₹-10510.5 ≤ −₹10000"
+      ],
+      "repeats": 92,
+      "lastAt": 1793699694810
+    },
+    {
+      "k": "ai-agents|NIFTY|DIR|CE|daily loss # ≤ #",
+      "at": 1793679881905,
+      "engine": "ai-agents",
+      "symbol": "NIFTY",
+      "key": "NIFTY|DIR|CE",
+      "reasons": [
+        "daily loss ₹-10510.5 ≤ −₹10000"
+      ],
+      "repeats": 235,
+      "lastAt": 1793695868756
+    },
+    {
+      "k": "signal-paper|NIFTY|CREDIT_SPREAD_PUT|daily loss # ≤ #",
+      "at": 1793682412086,
+      "engine": "signal-paper",
+      "symbol": "NIFTY",
+      "key": "NIFTY|CREDIT_SPREAD_PUT",
+      "reasons": [
+        "daily loss ₹-10510.5 ≤ −₹10000"
+      ],
+      "repeats": 89,
+      "lastAt": 1793699927117
+    },
+    {
+      "k": "ai-agents|SENSEX|DIR|CE|daily loss # ≤ #",
+      "at": 1793692906870,
+      "engine": "ai-agents",
+      "symbol": "SENSEX",
+      "key": "SENSEX|DIR|CE",
+      "reasons": [
+        "daily loss ₹-10510.5 ≤ −₹10000"
+      ],
+      "repeats": 28,
+      "lastAt": 1793694362032
+    }
+  ],
+  "released": [],
+  "preLimitsExits": {},
+  "writeErrors": 0
+}

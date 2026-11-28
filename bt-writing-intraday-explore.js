@@ -19,10 +19,10 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const WF = require(path.join(__dirname, 'writing-flow.js'));
-const OM = require(path.join(__dirname, 'oi-mismatch.js'));
+const WF = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/writing-flow.js');
+const OM = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/oi-mismatch.js');
 
-const ROOT = __dirname;
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
 const MIN_DIR = path.join(ROOT, 'data', 'blast-watch', 'min');
 const OUT = path.join(ROOT, 'bt-data', 'writing-intraday-explore.json');
 const EMPTY_DIR = path.join(process.env.BT_SCRATCH || path.join(require('os').tmpdir(), 'bt-wf-explore-empty'));

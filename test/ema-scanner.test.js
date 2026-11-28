@@ -403,8 +403,6 @@ console.log('\nrollback');
     [path.join('tools', 'phase2-verify-day.js')]: 14,   // + T78 (2026-10-12): --only ws-bars reads data/ema-scanner/ws-bars/<day>-1m.jsonl.gz (read only)
     /* T79 (2026-10-12): /api/feed/index-chains READS ws-bars peek().segmentCoverage() (per-segment WS option coverage); the
        T78 / T79 tests check that read and the ws-bars router with a fake feed — read only, never register */
-    /* dhan-feed-pool (26-11): checks ws-bars breaks only a closed shard's candles — read only, never registers */
-    [path.join('test', 'dhan-feed-pool.test.js')]: 1,
     [path.join('test', 'chain-arrival-recorder.test.js')]: 3, [path.join('test', 'bars-labels.test.js')]: 1,
     /* T77 (2026-10-12): ema-cross decides its stock crosses on the scanner's FINAL bars — it READS the scanner's
        finalize lag (config) and its peek() door (candles.finalAt on the scanner's own builders); never registers.
@@ -460,19 +458,18 @@ console.log('\nrollback');
     'stock-paper-alerts.js': 1, 'stock-paper-engine.js': 1,
     // Held scanner status/summary only; the readiness report never starts it.
     'bot-readiness.js': 5,
+    // Existing Ami detachment regression only checks that the scanner HTTP route survives.
+    [path.join('test', 'ami-integration-detach.test.js')]: 1,
+    // Existing optional exporter: held routes/metadata + candle utilities/cache paths only.
+    // These entries register dependencies, not exporter activation or subscriptions.
+    'ami-export.js': 8, [path.join('tools', 'ami-backfill.js')]: 1,
     /* S3 backtest tools read the scanner's indicators module by path (read-only, never registers) */
     [path.join('tools', 'bt-ema-st-12y.js')]: 3, [path.join('tools', 'bt-ema-vix-split.js')]: 1,
     /* perf-debt tool (2026-10-15): converts unvalidated reads to safe-write in named runtime files; the PLAN strings name ema-scanner/ modules — tooling only, never registers */
     [path.join('tools', 'perf-debt-fix.js')]: 9,
     /* deep-research report (10-22, T134-era DR batch): reads data/ema-scanner/iv-history + stored OI/IV files by path, write-its-own-.md — read-only, never registers the scanner */
     [path.join('tools', 'dr-10-stock-report.js')]: 1, /* T46 batch 4 fix tool: names the 5 tier-4 files (candles.js included) */
-    [path.join('tools', 't46-batch4-fix.js')]: 2,
-    /* 11-24 ratchet cleanup (ORDER-1735): study/report/coverage tools, their tests, three static pages and movement-tracker.js. Each only READS the scanner (GET /api/ema-scanner*, held data/ema-scanner files) or names it in prose - none registers, mounts or subscribes. Counts are exact so a new reference still fails. */
-    /* 2026-11-28 (owner features #4 + T306): Stock 360 reads GET /api/ema-scanner/symbol/:sym (read only, one line) and its
-       static test names that URL; the Bot Guide builder cites config/ema-scanner.json as a source line (2 lines, text only).
-       Removed with the page / the builder. */
-    [path.join('public', 'stock-360.html')]: 1, [path.join('test', 'stock-360.test.js')]: 1, [path.join('tools', 'bot-guide-build.js')]: 2,
-    [path.join('movement-tracker.js')]: 2, [path.join('public', 'stock-gap-ema-study.html')]: 1, [path.join('public', 'stock-weekly-backtest.html')]: 441, [path.join('public', 'verify-panel.html')]: 7, [path.join('test', 'census-publication-wiring.test.js')]: 2, [path.join('test', 'one-side-coverage.test.js')]: 1, [path.join('test', 'stock-gap-ema-study.test.js')]: 2, [path.join('test', 'stock-weekly-inputs.test.js')]: 5, [path.join('test', 'stock-weekly-report.test.js')]: 2, [path.join('tools', 'daily-oi-archive.js')]: 2, [path.join('tools', 'dr-success-rate.js')]: 1, [path.join('tools', 'dr-success-rate2.js')]: 1, [path.join('tools', 'dr-success-rate3.js')]: 1, [path.join('tools', 'dr-watch-v3.js')]: 2, [path.join('tools', 'one-side-12m-validate.js')]: 3, [path.join('tools', 'one-side-backtest.js')]: 4, [path.join('tools', 'one-side-coverage.js')]: 8, [path.join('tools', 'one-side-miss.js')]: 3, [path.join('tools', 'stock-gap-ema-study.js')]: 3, [path.join('tools', 'stock-gap-ema.js')]: 3, [path.join('tools', 'stock-weekly-inputs.js')]: 1, [path.join('tools', 'stock-weekly-replay.js')]: 2, [path.join('tools', 'stock-weekly-report.js')]: 3 };
+    [path.join('tools', 't46-batch4-fix.js')]: 2 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

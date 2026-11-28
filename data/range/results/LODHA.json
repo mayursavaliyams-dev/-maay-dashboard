@@ -1,0 +1,113 @@
+{
+ "sym": "LODHA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/LODHA/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:07.115Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4467,
+   "netProfit": 1014,
+   "opmPct": 33,
+   "eps": 10.14
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 4997,
+   "netProfit": 1373,
+   "opmPct": 38,
+   "eps": 13.73
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4714,
+   "netProfit": 1008,
+   "opmPct": 30,
+   "eps": 10.09
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4672,
+   "netProfit": 958,
+   "opmPct": 30,
+   "eps": 9.58
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3798,
+   "netProfit": 790,
+   "opmPct": 29,
+   "eps": 7.9
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3492,
+   "netProfit": 675,
+   "opmPct": 28,
+   "eps": 6.76
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4224,
+   "netProfit": 923,
+   "opmPct": 29,
+   "eps": 9.24
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4083,
+   "netProfit": 945,
+   "opmPct": 32,
+   "eps": 9.47
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2626,
+   "netProfit": 423,
+   "opmPct": 27,
+   "eps": 4.25
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2846,
+   "netProfit": 476,
+   "opmPct": 27,
+   "eps": 4.78
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4018,
+   "netProfit": 667,
+   "opmPct": 26,
+   "eps": 6.69
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2931,
+   "netProfit": 505,
+   "opmPct": 30,
+   "eps": 5.22
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1750,
+   "netProfit": 203,
+   "opmPct": 24,
+   "eps": 2.09
+  }
+ ]
+}

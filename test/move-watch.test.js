@@ -6,7 +6,7 @@
  * @test:memory-leak @test:failure @test:rollback
  *
  * Fixtures only, written to a temp dir: no broker, no network, no data/ file is read or
- * written. Every rule that move-watch.js applies — stale
+ * written. AmiBroker is an injected fake. Every rule that move-watch.js applies — stale
  * quotes give no IV, the reaction session is the first one AFTER a results meeting (a
  * weekend meeting moves Monday), cancelled meetings are not meetings, renamed symbols are
  * found through the symbol map, the upcoming window is seven sessions — is checked here
@@ -100,6 +100,13 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
   { title: 'market wrap', srcName: 'Wire', at: T0, symbols: [] },
 ].map((o) => JSON.stringify(o)).join('\n') + '\n');
 
+let amiCalls = 0;
+const AMI = { meta: { updated: '09-10-2026 15:14:00' }, rows: [
+  { symbol: 'AAA', segment: 'stock', side: 'SELL', timeframe: '60m', signal_time: '08-10-2026 10:00:00', status: 'running' },
+  { symbol: 'AAA', segment: 'stock', side: 'BUY', timeframe: '5m', signal_time: '09-10-2026 15:14:00', status: 'running', entry: 104, stop: 102, target: 110 },
+  { symbol: 'NIFTY', segment: 'index', side: 'BUY', timeframe: '5m', signal_time: '09-10-2026 15:14:00' },
+] };
+const amiFetch = async () => { amiCalls++; return AMI; };
 
 (async () => {
   console.log('move-watch');
@@ -115,6 +122,8 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
   eq(I.defaultSession(Date.parse('2026-10-09T10:30:00Z')), '2026-10-12', 'after the 15:30 close on Friday it is Monday');
   ok(I.marketOpen(Date.parse('2026-10-09T05:00:00Z')) && !I.marketOpen(Date.parse('2026-10-09T03:00:00Z')) && !I.marketOpen(NOW),
     'market hours are 09:15-15:30 IST on weekdays only');
+  eq(I.parseAmiTime('09-10-2026 15:14:00'), Date.parse('2026-10-09T09:44:00Z'), 'an AmiBroker "DD-MM-YYYY HH:MM:SS" is read as IST');
+  eq(I.parseAmiTime('garbage'), null, 'and an unreadable time is null, not a guess');
   const oiFixture = values => Object.fromEntries(Object.entries(values).map(([k,v])=>[k,{v}]));
   const oiComplete = {ceOi:1000,peOi:1000,ceOiChgDay:0,peOiChgDay:0};
   eq(I.oiChgPct(oiFixture(oiComplete)),0,'both measured OI deltas zero gives a genuine zero change');
@@ -136,7 +145,7 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
 
   /* ── @test:integration — the board on fixture files ────────────────────── */
   console.log('\n§2 integration');
-  const mw = MW.createMoveWatch({ root: ROOT });
+  const mw = MW.createMoveWatch({ root: ROOT, amiFetch });
   const b = await mw.build({ now: NOW });
   const row = (s) => b.rows.find((r) => r.sym === s);
   ok(b.ok && b.session === SESSION && b.meta.optionSnapshotDay === DAY, 'the board watches Monday from Friday\'s option archive (latest day on or before the session)');
@@ -160,10 +169,16 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
   ok(row('BBB').tags.some((t) => t.k === 'oi' && t.v === 11) && row('BBB').score === 5 + 1, 'BBB: reaction session 5 + OI +11% 1 = 6');
   ok(b.rows[0].sym === 'BBB' || b.rows[0].score >= b.rows[1].score, 'rows are ranked by score');
 
-  console.log('\n§4 close, news, upcoming');
+  console.log('\n§4 close, news, AmiBroker, upcoming');
   eq([row('AAA').prevClose, row('AAA').chgPct], [100, 5], 'previous close = latest bhavcopy strictly BEFORE the snapshot day (10-08: 100), so 105 is +5%');
   eq(b.meta.prevCloseDay, '2026-10-08', 'and the page is told which day that close is from');
   eq(row('AAA').news, 2, 'news: duplicates dropped, symbol-less items ignored');
+  ok(row('AAA').ami.side === 'BUY' && row('AAA').ami.tf === '5m' && row('AAA').ami.others.length === 1, 'AmiBroker: the NEWEST stock signal leads, older timeframes listed');
+  eq(b.meta.ami.ageDays, 1.84, 'export age in days from its own IST timestamp');
+  const detached = MW.createMoveWatch({ root:ROOT, amiFetch:async()=>({ rows:AMI.rows, meta:{disabled:true,reason:'AMIBROKER_TEMPORARILY_DISABLED'} }) });
+  const detachedBoard = await detached.build({now:NOW});
+  ok(detachedBoard.meta.ami.disabled && !detachedBoard.meta.ami.ok && detachedBoard.meta.ami.count === 0, 'detached Ami source is explicitly unavailable, not healthy-empty');
+  ok(detachedBoard.rows.every(r=>r.ami === null), 'disabled source contributes no saved Ami signals even if rows are supplied');
   const up = b.upcoming.map((u) => `${u.sym}:${u.meetingDate}>${u.reaction}`);
   ok(up.includes('FFF:2026-10-22>2026-10-23') && !up.some((u) => u.startsWith('GGG')), 'upcoming = seven sessions ahead: the 7th in, the 8th out');
   ok(up.includes('AAA:2026-10-10>2026-10-12') && up.includes('BBB:2026-10-09>2026-10-12'), 'meetings reacting ON this session are on the timeline too');
@@ -187,11 +202,11 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
 
   /* ── @test:performance — generous, order-of-magnitude limits ───────────── */
   console.log('\n§6 performance + cache');
-  const buildsBefore = mw.stats.builds;
+  const callsBefore = amiCalls;
   const b2 = await mw.build({ now: NOW });
-  ok(mw.stats.builds === buildsBefore && mw.stats.cacheHits >= 1, 'a second build inside 30 s is served from the cache (no rebuild)');
+  ok(amiCalls === callsBefore && mw.stats.cacheHits >= 1, 'a second build inside 30 s is served from the cache (no second AmiBroker call)');
   ok(b2.meta.cachedAgeMs >= 0, 'and says how old the cached board is');
-  const nc = MW.createMoveWatch({ root: ROOT, cacheMs: 0 });
+  const nc = MW.createMoveWatch({ root: ROOT, amiFetch, cacheMs: 0 });
   await nc.build({ now: NOW }); await nc.build({ now: NOW });
   ok(nc.stats.builds === 2, 'with the cache off every call rebuilds');
   {
@@ -200,7 +215,7 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
     let txt = '';
     for (let k = 0; k < 25; k++) for (let i = 0; i < 210; i++) txt += rec('S' + i, T0 + k * 60000, { iv: 10 + (i % 50), spot: 100 + k });
     fs.writeFileSync(path.join(big, 'data', 'stock-options', `${DAY}.jsonl`), txt);
-    const pm = MW.createMoveWatch({ root: big, cacheMs: 0 });
+    const pm = MW.createMoveWatch({ root: big, amiFetch, cacheMs: 0 });
     let t = Date.now(); await pm.build({ now: NOW, session: DAY }); const first = Date.now() - t;
     t = Date.now(); await pm.build({ now: NOW, session: DAY }); const second = Date.now() - t;
     ok(first < 5000, `first read of 210 symbols x 25 sweeps in ${first} ms (generous: < 5000 ms)`);
@@ -211,7 +226,7 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
 
   /* ── incremental reads, the live case ─────────────────────────────────── */
   console.log('\n§7 incremental tail (live file)');
-  const lm = MW.createMoveWatch({ root: ROOT, cacheMs: 0 });
+  const lm = MW.createMoveWatch({ root: ROOT, amiFetch, cacheMs: 0 });
   await lm.build({ now: NOW });
   const st = lm._optionDays.values().next().value;
   const off1 = st.tail.offset, lines1 = st.tail.lines;
@@ -235,8 +250,12 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
 
   /* ── @test:failure — sources missing or broken ────────────────────────── */
   console.log('\n§9 failure');
+  const fm = MW.createMoveWatch({ root: ROOT, cacheMs: 0, amiFetch: async () => { throw new Error('ECONNREFUSED'); } });
+  const fb = await fm.build({ now: NOW });
+  ok(fb.ok && fb.meta.ami.ok === false && /ECONNREFUSED/.test(fb.meta.ami.error) && fb.rows.every((r) => r.ami === null),
+    'AmiBroker down: the board still builds and SAYS the column is unavailable');
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'move-watch-empty-'));
-  const em = MW.createMoveWatch({ root: empty, cacheMs: 0 });
+  const em = MW.createMoveWatch({ root: empty, cacheMs: 0, amiFetch });
   const eb = await em.build({ now: NOW });
   ok(eb.ok === false && /no stock-options archive/.test(eb.error), 'no option archive: ok:false with the reason, no throw');
   fs.mkdirSync(path.join(empty, 'data', 'stock-options'), { recursive: true });
@@ -248,7 +267,7 @@ fs.writeFileSync(path.join(NEWS, `${DAY}.jsonl`), [
 
   /* ── @test:memory-leak — deterministic, not heap-sampled ──────────────── */
   console.log('\n§10 memory');
-  const mm = MW.createMoveWatch({ root: ROOT, cacheMs: 0 });
+  const mm = MW.createMoveWatch({ root: ROOT, amiFetch, cacheMs: 0 });
   for (const s of ['2026-10-08', '2026-10-09', '2026-10-12', '2026-10-08', '2026-10-12']) await mm.build({ now: NOW, session: s });
   ok(mm._optionDays.size === 1, 'switching sessions keeps ONE option-day state, never one per day visited');
   if (global.gc) { global.gc(); ok(true, 'gc available'); } else console.log('      heap sampling skipped (no --expose-gc); the deterministic check above is the assertion');

@@ -1,0 +1,2598 @@
+{
+  "status": "RAW_PACKET_DEPTH_PROVENANCE_NOT_RECOVERED_IN_SCOPED_SOURCES",
+  "distinctObservations": 69,
+  "horizonPairs": 112,
+  "days": [
+    "2026-11-02",
+    "2026-11-05"
+  ],
+  "sourceHashesUnchanged": 131,
+  "sources": [
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\raw-provenance\\protocol.json",
+      "bytes": 1583,
+      "sha256": "0334d4218b08cd230f29d45afcbc27fd0dd42ae57f62ad629b56e7ae6b6f6589"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\raw-provenance\\audit-raw.py",
+      "bytes": 10452,
+      "sha256": "9d7744806d2e4b0ea143747f803f1ef1ca8122f5886eafce55218a4a6dc3dc94"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\master-provenance\\run-001\\paired-witnesses.json",
+      "bytes": 182510,
+      "sha256": "fe1ce24624e43b525a540e0005d1851e3d21cd8989057053fa8341e7ca4ea39e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\options-evidence-audit-20261109\\master-provenance\\run-001\\report.json",
+      "bytes": 36275,
+      "sha256": "8c82d1c949c2a8552dad39d49eef10aa94f47d482864f969490d5bb42732fad9"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\dhan-tick-feed.js",
+      "bytes": 22319,
+      "sha256": "f1f5c7f1895485789a115f7ebd2962f91ea83db3e37aa53b59dc03e09d9642f6"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\tick-archive.js",
+      "bytes": 36062,
+      "sha256": "411a76c6ee3704d19e4cf1f138d5a3b0b7db6c0ee982b62bbe8053d3f628df63"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\collect-depth-oi-iv.js",
+      "bytes": 39474,
+      "sha256": "847cccefcb8b09c5cff62d82a728033c3a737abc1c9f6fc5552d3f1ed776fa86"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\raw-journal.js",
+      "bytes": 19481,
+      "sha256": "0e8797bf94dbf664eb545e8a1cd5043d4961deabe59af7fda88a43ad1ba742d9"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\warehouse-capture.js",
+      "bytes": 30069,
+      "sha256": "0c9efa405f65dd95bd2fb807f0a7bae1de74915c83f9d6205ddfa46592572f7e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\option-warehouse.js",
+      "bytes": 14269,
+      "sha256": "dfcd0a55396f0b2f590bb7a0b7e7e4be2f643e716778cf3ea10904206d11230e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\stock-paper-market.js",
+      "bytes": 8451,
+      "sha256": "2166411dcb961d9223280504b6fc8373152fbfe7178b275c16ba1535606b96b2"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-07.jsonl.gz",
+      "bytes": 6616,
+      "sha256": "2b922fc12037ca89c08daba32416eb0aadd1f807d66b8ba02e245711cabdc326"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-08.jsonl.gz",
+      "bytes": 4078,
+      "sha256": "c2db15c67ee96b7b3b5b81847e3681d90fccdf957cf5650d7cd60aaff5523a11"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-09.jsonl.gz",
+      "bytes": 52489662,
+      "sha256": "e9afb1a5088e815a60a9d499e8503588449b1c34872d957a6536068e336bf01b"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-10.jsonl.gz",
+      "bytes": 70162235,
+      "sha256": "39842a018b705b8d5433ce17698e24584472a8fbc610daa47f595ba874340a71"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-11.jsonl.gz",
+      "bytes": 79464614,
+      "sha256": "a0f5d9e07008c28a0c0faca21fa363caf5afde54a54aa04f6bcec3e6d00488ec"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-12.jsonl.gz",
+      "bytes": 79926449,
+      "sha256": "694cdc0746aeec38338d2300692ac6ae2178cfc9a330cd96e6a5aa199e41cab0"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-13.jsonl.gz",
+      "bytes": 82521983,
+      "sha256": "d62ad4f197943ffb8aca69957b15d3a0a6eb98bb851e2d79bf642b56dd50d2e3"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-14-p2.jsonl.gz",
+      "bytes": 5743125,
+      "sha256": "2a0da6eb1f66b56229227da364990cb40fd66107df6551c71aa013a953fa52a4"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-14.jsonl.gz",
+      "bytes": 67371964,
+      "sha256": "b2dbd7f2b846b8a996dc5a8aa7531ecb4a9acbe30150e7b7f13f3286b526e5ec"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\NSE_FNO-15.jsonl.gz",
+      "bytes": 40746576,
+      "sha256": "19ba15e87a781acf328601cbf96b4a4612aa0eeb08f734ce4de8faee355cb0af"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-07.jsonl.gz",
+      "bytes": 6854,
+      "sha256": "26546014555e2a0a3da561ff19cdf72ac57ccef415c7c7340964dcbe8a47107d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-08.jsonl.gz",
+      "bytes": 12061,
+      "sha256": "7e29448f460b6c2cffb10175ee9b35a905a75dcb8cb07537c2b252084c1f4372"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-09.jsonl.gz",
+      "bytes": 78532369,
+      "sha256": "9aa31a48f2464757494db2aba93347427b4bb8c92d11d5f61840d4515ac8ff78"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-10.jsonl.gz",
+      "bytes": 91908528,
+      "sha256": "dbbfcc1275bcb037eef90b05eb124ab790521089e26d7305c2becc4d00d79aa7"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-11.jsonl.gz",
+      "bytes": 89439861,
+      "sha256": "72962b3e238ec23a480572b83bc185e524765246ec67c6f1aa6694bc785bd642"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-12.jsonl.gz",
+      "bytes": 89003898,
+      "sha256": "75b2fc077b323e06fcc8d75bb4fffe65c83d4c44c5173aaa0e7283051e9eb9f5"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-13.jsonl.gz",
+      "bytes": 93603321,
+      "sha256": "64ec8334cd80047cd8da824085b484eeb3bc903ad8947c3ef1536377e72acb8c"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-14.jsonl.gz",
+      "bytes": 53109412,
+      "sha256": "03587d6cc4f0456f534e83024b5c5ccb972ab6345b51fd51ba39ab45cb67170a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-15.jsonl.gz",
+      "bytes": 45705162,
+      "sha256": "244ac25c09dbe838f40fc87203619c1594226da0615a7eb252685141746d100f"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\NSE_FNO-16.jsonl.gz",
+      "bytes": 146,
+      "sha256": "f218f0ac467cc66fa1cedda75232948708e3cc8831461ca4eee2f5fcdaada1eb"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\00.jsonl",
+      "bytes": 7307146,
+      "sha256": "267b58d81b834efe170030b23f212404106da7cc09634ad630b4e96851bfb22f"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\01.jsonl",
+      "bytes": 7307078,
+      "sha256": "cfcdab41d804f0c635f1f8ce47e01e39f2ba5408d290702bfd8238909cd0433b"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\02.jsonl",
+      "bytes": 7307186,
+      "sha256": "305af463456605b0847ee9e26bb3e9a503b4e73351393c07fded0c16c7817ab1"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\03.jsonl",
+      "bytes": 7307263,
+      "sha256": "9f026adb67965a0ae8436085b70bd09fa29150ecb26389ac610e69707eaef6cf"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\04.jsonl",
+      "bytes": 7307158,
+      "sha256": "47c40639957df180ab0a3f72494e2888e592a622e807a1c94be10313cc9f0cc3"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\05.jsonl",
+      "bytes": 7307155,
+      "sha256": "dbd8c0566af27a1386db159b3aa30242432491eba022b685a8d795d4c936cdde"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\06.jsonl",
+      "bytes": 7307186,
+      "sha256": "8201f6a30ad00df888850be4112cbbd26a0fdc63a42315e9a3b17c0bb6108b15"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\07.jsonl",
+      "bytes": 6847151,
+      "sha256": "e9aaa5282d58259a77a33f5f56607d2c9c26d901df0c2d41a7d7a08a6a0a4253"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\08.jsonl",
+      "bytes": 7227235,
+      "sha256": "6b0448c812c9a65e3204a6aa76beccd3e151869272f695fe1192e0471554882a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\09.jsonl",
+      "bytes": 7316566,
+      "sha256": "b9a76f9c1e9c794920a2e5818dbd3911fa5ef70e339bda82aa264e39421a6fe6"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\10.jsonl",
+      "bytes": 7366709,
+      "sha256": "66e1bdb7c070561a0f95f8acbe6db79ee1da6e64ddb9d0ff6d91c14e4ddef704"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\11.jsonl",
+      "bytes": 7366640,
+      "sha256": "a0b3991a21f65b6099d117131167c95e3a96b89543c195e1c975cb9d10cfecfd"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\12.jsonl",
+      "bytes": 7373045,
+      "sha256": "20ab767211c84d600f4b43e18534ac2b3ff4a1154d0af940921d15659de411ad"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\13.jsonl",
+      "bytes": 7376722,
+      "sha256": "4ae0985dc44df7a56ec3458e699a13670448fa1f3dddeed7769edc18dcbb72f7"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\14.jsonl",
+      "bytes": 6538646,
+      "sha256": "bef6de4a1169ffacec953604631049af98c59c85a1df97f55b32806ec5b25507"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\15.jsonl",
+      "bytes": 7613383,
+      "sha256": "ebf20f22bf84b44085e6ca5e4160073a74d57ee2d6452dba858e0c9ca7908106"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\16.jsonl",
+      "bytes": 7403715,
+      "sha256": "7ec3e90bf40197725fa6503d43edab88cd3eb0366fcb9a4fc0e01a846023221e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\17.jsonl",
+      "bytes": 7403638,
+      "sha256": "73e18f78dc11893edce3b2d0a7c8144883dc573857e3e2b51bda7855fa0d2365"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\18.jsonl",
+      "bytes": 7403775,
+      "sha256": "8ffcfd6e0c9327f8e979136bd42907c7d6cfbc72b4efa8b28266098a9a289a67"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\19.jsonl",
+      "bytes": 7403749,
+      "sha256": "d0c24caf11fa265e12c45fb0afedcfc7927f80fbc3260c34702e1c05fb491ffc"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\20.jsonl",
+      "bytes": 7403636,
+      "sha256": "59363e5d50cd1e3253daa8e0a495b2274806fcc5984e1e0fee36af1896b6ae70"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\21.jsonl",
+      "bytes": 7403718,
+      "sha256": "7600bd55e11faae1f7ca7a4d3ba4c2e9d1272cfb62e73938eaaba8e8660e635e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\22.jsonl",
+      "bytes": 7403632,
+      "sha256": "80bd403557c837a80997316dd20047b09196a4fc8b40593098a2ccad5faadfb8"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\00.jsonl",
+      "bytes": 7737963,
+      "sha256": "b74382c3b1c995fd9b15acbc8f68c5dd616a8d01ddd41c91f4f0bac4af332233"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\01.jsonl",
+      "bytes": 7738030,
+      "sha256": "9e041863dc6e1242e90726e325c1109220dbecd931e4e16e1803a20827454872"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\02.jsonl",
+      "bytes": 7738056,
+      "sha256": "0a903bca69e72974348fbce9501976168c704512fb52312f35f15bd794cddab4"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\03.jsonl",
+      "bytes": 7738173,
+      "sha256": "dd77177ae80ae5a6065153ca1bf1ccb54d1e2c84559d9a322eaa94933b64a596"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\04.jsonl",
+      "bytes": 7738197,
+      "sha256": "b6d5bc6478e28c891e3e340dc0293288851b9aac7ab8b2b89d75c7ce55077346"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\05.jsonl",
+      "bytes": 7738240,
+      "sha256": "1f1bd79a77eb07d5f75332a887d3851e6a12b21fc913cfad65c490bfc52eae50"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\06.jsonl",
+      "bytes": 7738359,
+      "sha256": "2164a6e9f65d1cbb9fca4970012bbe53259f8c87d93dcacc789b3dd71162412a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\07.jsonl",
+      "bytes": 7315048,
+      "sha256": "56460959558504dde91daccb4e6b2fc41cd85ad52a7429e369558178da2e44e8"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\08.jsonl",
+      "bytes": 7658132,
+      "sha256": "fba8da585495911ee4df15bbf2e4a9a846dc8b8008bf041b814039e63b1a7ac1"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\09.jsonl",
+      "bytes": 7903981,
+      "sha256": "7c34b615427bca1fbf7630f1593949ad0352ec222a35169e26bc8c426de0c049"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\10.jsonl",
+      "bytes": 8100795,
+      "sha256": "63b81644436193a06922901e7738b93cce99a0c6a882a429919e46b29df10578"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\11.jsonl",
+      "bytes": 8120879,
+      "sha256": "d34713da3879334d304ea14014c4dfb98f59db7c3ac4e035ece55a0c5a019923"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\12.jsonl",
+      "bytes": 8137809,
+      "sha256": "19d15b8b88828eca80f17f5cefd4ccedfb5b3f040f2218cfc09628dd4c9e8c5d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\13.jsonl",
+      "bytes": 8135289,
+      "sha256": "deaa58f3b8d21831d4fb407a1b45ce8fdc7af2a99b7b6d8a3a1f6b7ae44d6363"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\14.jsonl",
+      "bytes": 8173659,
+      "sha256": "cad887d1ca5be19db31f4ebec2b3712aa0481044ed959fcbf9945405539f78c1"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\15.jsonl",
+      "bytes": 8181446,
+      "sha256": "03ca3d665ac3abcc91c748f76b4cd1acc98407ef55f71e2f9646d379bb496333"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\16.jsonl",
+      "bytes": 1356005,
+      "sha256": "eb4fbbbe231eb4c5dbe40061d7b940fa9ec669f0e3f606a78d53fa82855f1a2e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opt-candles\\2026-11-02.json",
+      "bytes": 8130020,
+      "sha256": "af9ed74f607e051bc792fee622081c307592139e14090af98ec21d04e5bc94ce"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opt-candles\\2026-11-02.json.sha256",
+      "bytes": 64,
+      "sha256": "284f8045371a8b8063e0ae41be864beee87ba04e0c828b42093fd1b8618c8672"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opt-candles\\2026-11-05.json",
+      "bytes": 9859369,
+      "sha256": "0f8aaa7b8bdf9886e937f72fff552e95179135e84595d905fc1ebf8d6f4f16bd"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opt-candles\\2026-11-05.json.sha256",
+      "bytes": 64,
+      "sha256": "a3b3eb8e99799329c692a014289193c906f49f5bd60c4560ae5ae8fc9ca3cace"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.1cbdc52c.shrunk.json",
+      "bytes": 65283,
+      "sha256": "1cbdc52c324b19144b751bd7f97caa035527bc4922dc865f2b658d1415f95362"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.24cb890b.shrunk.json",
+      "bytes": 66367,
+      "sha256": "24cb890b455732cfedac0f58cc0161df14cb0ac6b9fc8111bb3fe9fe60d86c84"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.336d4e53.shrunk.json",
+      "bytes": 65705,
+      "sha256": "336d4e53bd185c550a82db29d08f5037566e88ff55f5779802f2ea77e521dde2"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.35371b45.shrunk.json",
+      "bytes": 66815,
+      "sha256": "35371b4563304efd75793ca7a18740e2a3c0955b59d9ffbe438865bde2700789"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.5ae72bcc.shrunk.json",
+      "bytes": 65353,
+      "sha256": "5ae72bccf50517478f303227bb0dfab53b3efcdad6c589971d664b4c9a6712ee"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.73648240.shrunk.json",
+      "bytes": 65454,
+      "sha256": "736482408d4a99d71447c78344168db12d4215901c8e203b96d25f8db475b2ea"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.80932d93.shrunk.json",
+      "bytes": 65698,
+      "sha256": "80932d938a08be0065098ab292b31b061728772a41d266cf345d747e6c4fe750"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.87257835.shrunk.json",
+      "bytes": 66820,
+      "sha256": "87257835891acf8e3fd3553037720e40b586edbce8fd3a004e1762a18312eec1"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.8d7c8ab0.shrunk.json",
+      "bytes": 66812,
+      "sha256": "8d7c8ab0d4c95416ab80438bc55aa804663a5e48b59cfbd6e952544814425778"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.8db98b84.shrunk.json",
+      "bytes": 66808,
+      "sha256": "8db98b844ba62ba2f455c0b2034e08c7f3bfb3cb55c3e83b6b61625b77abde10"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.9572f8b1.shrunk.json",
+      "bytes": 61643,
+      "sha256": "9572f8b1f3c4a60d8dcf60ccfa0caf954999aa20cec62e365d1833f62d0bcf4c"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.a690abed.shrunk.json",
+      "bytes": 65350,
+      "sha256": "a690abedcd9cb499982774614d284b3ebac1c04c685e82dce19628a652d1bb78"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.b634360c.shrunk.json",
+      "bytes": 65191,
+      "sha256": "b634360c6365f1c9978cc6c9242e6d06ff9c6c301f22bc37252198f8fda5c575"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.c0aff407.shrunk.json",
+      "bytes": 63098,
+      "sha256": "c0aff407e3a4ece4e522cc174541db89f4ec971fc9be9d29d9293dc4d1a3c1ce"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.cfb8ebf4.shrunk.json",
+      "bytes": 63103,
+      "sha256": "cfb8ebf406d170b3dc0e4d5f718e05e3272a9485f5f68180703dc44eede2d06e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.dbd7f14f.shrunk.json",
+      "bytes": 66820,
+      "sha256": "dbd7f14f95eeb84159ff5b6c1a8a76a2a52697597a6ea0dcde8cbe4d767c3a81"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.deb93aa5.shrunk.json",
+      "bytes": 64850,
+      "sha256": "deb93aa52677e8f2b78ae20f3e2d130b1108ea37552a0c3970bda6db728eefd6"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.e79e4506.shrunk.json",
+      "bytes": 66797,
+      "sha256": "e79e4506319f9a4e226226f5e4dcef7d05b123f6895287aa3f469a3683f173e5"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.f530912d.shrunk.json",
+      "bytes": 62440,
+      "sha256": "f530912d284377da332667327b0251315e3402eacba485e7b291b6af3aadc1a6"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.json",
+      "bytes": 67122,
+      "sha256": "007982013c6718d15063a120b6c3d1e578d03b3add1cceb4ee7717d50fe3dc3e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-02.json.sha256",
+      "bytes": 64,
+      "sha256": "365c4b858387b2dd693c280c5c830dd41af5a68b370ca14a840a3a422f19fee5"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.000dd1fc.shrunk.json",
+      "bytes": 77966,
+      "sha256": "000dd1fc2289ef593a051bfea877669888282e78b84dc28f7e37e81cfa13c631"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.05a548bd.shrunk.json",
+      "bytes": 78422,
+      "sha256": "05a548bdbeb50c3fd2f5ef49e56049694e9392e32b15fbfb1d4dd97b36719db0"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.154a85b6.shrunk.json",
+      "bytes": 78151,
+      "sha256": "154a85b691d503d33c81c40bce6bad21f586c8ece58fdbe60f74fa569172aefb"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.19dddb52.shrunk.json",
+      "bytes": 78507,
+      "sha256": "19dddb52576a081f546f949ae7d3097045e7acb4c817eafd54eccb510e31a82f"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.229ec2e3.shrunk.json",
+      "bytes": 80319,
+      "sha256": "229ec2e31b8d96ae4e7cf05dde64cba2649c684ffc23d5bd69e04790fa47fb61"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.23543c76.shrunk.json",
+      "bytes": 78171,
+      "sha256": "23543c76d21bf56d9a3dd130ca33b0dca9aac2a6a425a46288422088c15203bc"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.2ffe466e.shrunk.json",
+      "bytes": 79862,
+      "sha256": "2ffe466e06062cb5dd784c1f32ed188b89326687f605c94fe0eaf26a550bb885"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.3b0c7e26.shrunk.json",
+      "bytes": 78510,
+      "sha256": "3b0c7e266a31e4406a88f3d15a2c160786c5bd0b0b93f6f7b66ceb2c9ac2b3fc"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.4c77e46c.shrunk.json",
+      "bytes": 81326,
+      "sha256": "4c77e46c5914e2e57bafa5e571518961162f6b7cbdcb8b0bc6e208747dd1d897"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.89f4e483.shrunk.json",
+      "bytes": 80994,
+      "sha256": "89f4e48380043b9070940904b0b6309dd05eeef87a3989049ac834cca089452c"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.974b25c0.shrunk.json",
+      "bytes": 79504,
+      "sha256": "974b25c05e7ca53cddfa10308ee902805348c0df2609d15c74462cbe3a9ec724"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.9d5849dc.shrunk.json",
+      "bytes": 76407,
+      "sha256": "9d5849dc506ec568efdba8e91577e484c8ae0e771bcffad9245d5cb93f701301"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.a23b08bc.shrunk.json",
+      "bytes": 78497,
+      "sha256": "a23b08bc9cd09079d5cd5a2dbf83aa75c3c5848615cbfe054bb82850d8fce914"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.a5bfee46.shrunk.json",
+      "bytes": 78184,
+      "sha256": "a5bfee46f9ccc252e9792d4e73a0203ffa50bcf760918984c8073d45f701c369"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.acd9d94a.shrunk.json",
+      "bytes": 78798,
+      "sha256": "acd9d94aaa6aad5f0774647824d9319a9b3480ba9093c8d7286b5224b62f61e1"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.dd281324.shrunk.json",
+      "bytes": 78495,
+      "sha256": "dd281324dc101910de68272f30bfa17e377924176e70e574ea9edb75ad505a8d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.ddcfc52d.shrunk.json",
+      "bytes": 80536,
+      "sha256": "ddcfc52d61d62f25a36f5c717a60934ecacefe59e3d87f3cb9ff9d79ec93a27a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.e5cfa3b0.shrunk.json",
+      "bytes": 81459,
+      "sha256": "e5cfa3b08b8e3a82d9c554092e933142961b2c7299fb012c11be0fe792691fbc"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.e6e314b6.shrunk.json",
+      "bytes": 80320,
+      "sha256": "e6e314b696cb7f3727782e60eb2f89a8b1f4452b2bd244bb156027ca80ee7ee8"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.ef3796f9.shrunk.json",
+      "bytes": 75268,
+      "sha256": "ef3796f9cdf8be5a40bdcd1f15265564259a6ffa5cf6bbb56699ff086193f14e"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.fc66e627.shrunk.json",
+      "bytes": 80992,
+      "sha256": "fc66e627e4e6feed62837062fe50a001b5ad247e0233fd8aa0bb10569ac5eb27"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.json",
+      "bytes": 81495,
+      "sha256": "f36fa07faf0799ff3366970531cae99eba642e0193129addf8790fd23578cdb0"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_mirror\\opthl\\2026-11-05.json.sha256",
+      "bytes": 64,
+      "sha256": "a5b47a860a2a9768e907e825257174c947e359c0d3317639eebde7bee1bb085d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_raw\\chain\\BANKNIFTY\\2026-11-02.jsonl",
+      "bytes": 9530233,
+      "sha256": "fe4c1917c180838052575536a57bd625365045c15600d894f5074bab6dc4bcb8"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_raw\\chain\\BANKNIFTY\\2026-11-05.jsonl",
+      "bytes": 10113281,
+      "sha256": "495cb1dd83a90b13da903ea4068f28df69a0ba7aed0a675fec2aa5c4f44fe521"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_raw\\chain\\NIFTY\\2026-11-02.jsonl",
+      "bytes": 6625923,
+      "sha256": "fab0fdc848021bc22446ab313ee288bcfed8eb9e91e3971332d8a3d99beb014f"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_raw\\chain\\NIFTY\\2026-11-05.jsonl",
+      "bytes": 8580270,
+      "sha256": "4d21c3af308086111ec1852659f25f3dd8dbbe3f67e395733b5925234b8d7f7d"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_raw\\chain\\SENSEX\\2026-11-02.jsonl",
+      "bytes": 10549088,
+      "sha256": "ce5e0760291d0e7f56e669bfc01dee9ff839e23348d23365c11ea5fdfc3b5c50"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\warehouse\\L0_raw\\chain\\SENSEX\\2026-11-05.jsonl",
+      "bytes": 11812594,
+      "sha256": "cbc958110231f4c6970953a40739c5eee3a4852bd47c0df62e11f8f3c37b2126"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-09.jsonl.gz",
+      "bytes": 17188668,
+      "sha256": "3f80a5bddc0a3c5cc7bd2f0ffeff45ba73a282be7b283e131ba4204379a8e387"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-10.jsonl.gz",
+      "bytes": 22907037,
+      "sha256": "fafe72d59f3ad6a077dc48e053411501891e30559a3f7367901c1a2793577e89"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-11.jsonl.gz",
+      "bytes": 27636872,
+      "sha256": "6bb1ddf464330cc3834054d141280842ba076068ca3bfa0962f1583947e4411a"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-12.jsonl.gz",
+      "bytes": 28308018,
+      "sha256": "afa2d975fd7ad7fa1fd3ebb3dc1bb74c777491a0a12cd5a82d96ad1ecca5d4af"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-02\\depth-NSE_FNO-13.jsonl.gz",
+      "bytes": 25893232,
+      "sha256": "5b7b05c2e4f19971cf0e56ad2db0f6902b197e93625685b77c2dc935db0e5348"
+    },
+    {
+      "path": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\ticks\\2026-11-05\\depth-NSE_FNO-13.jsonl.gz",
+      "bytes": 26875172,
+      "sha256": "584580548f4e3c712ddf51e7a9034508b099eb2e3e5ac14a16ef53a28aabc83b"
+    }
+  ],
+  "journal": [
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\00.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\01.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\02.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\03.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\04.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\05.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\06.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\07.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 34,
+        "repeat": 36,
+        "error": 2
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 34,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\08.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\09.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\10.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\11.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\12.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\13.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\14.jsonl",
+      "newlineRecords": 69,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 11,
+        "pop:status": 11,
+        "engine:sensex": 11,
+        "engine:nifty": 11
+      },
+      "kinds": {
+        "observation": 32,
+        "repeat": 30,
+        "error": 6
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 32,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\15.jsonl",
+      "newlineRecords": 77,
+      "sources": {
+        "chain:BANKNIFTY": 13,
+        "pop:status": 13,
+        "engine:sensex": 13,
+        "engine:nifty": 13,
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12
+      },
+      "kinds": {
+        "observation": 40,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 40,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\16.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\17.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\18.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\19.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\20.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\21.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-02\\22.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\00.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\01.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\02.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\03.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\04.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\05.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\06.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\07.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 34,
+        "repeat": 36,
+        "error": 2
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 34,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\08.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\09.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\10.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\11.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\12.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\13.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\14.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\15.jsonl",
+      "newlineRecords": 73,
+      "sources": {
+        "chain:NIFTY": 12,
+        "chain:SENSEX": 12,
+        "chain:BANKNIFTY": 12,
+        "pop:status": 12,
+        "engine:sensex": 12,
+        "engine:nifty": 12
+      },
+      "kinds": {
+        "observation": 36,
+        "repeat": 36
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 36,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    },
+    {
+      "file": "data\\raw-journal\\L0_journal\\warehouse-capture\\2026-11-05\\16.jsonl",
+      "newlineRecords": 13,
+      "sources": {
+        "chain:NIFTY": 2,
+        "chain:SENSEX": 2,
+        "chain:BANKNIFTY": 2,
+        "pop:status": 2,
+        "engine:sensex": 2,
+        "engine:nifty": 2
+      },
+      "kinds": {
+        "observation": 6,
+        "repeat": 6
+      },
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "base64Bodies": 0,
+      "decodedJsonBodies": 6,
+      "bodyDecodeFailures": 0,
+      "invalidJsonLines": 0,
+      "unterminatedLines": 0
+    }
+  ],
+  "journalSources": {
+    "chain:NIFTY": 470,
+    "chain:SENSEX": 470,
+    "chain:BANKNIFTY": 470,
+    "pop:status": 470,
+    "engine:sensex": 470,
+    "engine:nifty": 470
+  },
+  "journalKinds": {
+    "observation": 1406,
+    "repeat": 1404,
+    "error": 10
+  },
+  "journalProofFields": {},
+  "journalTargetIdFieldOccurrences": {},
+  "unresolvedRepeatReferencesWithinSelectedDays": 0,
+  "mirrorAndDerived": [
+    {
+      "file": "data\\warehouse\\L0_mirror\\opt-candles\\2026-11-02.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "series"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opt-candles\\2026-11-05.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "series"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.1cbdc52c.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.24cb890b.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.336d4e53.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.35371b45.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.5ae72bcc.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.73648240.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.80932d93.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.87257835.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.8d7c8ab0.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.8db98b84.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.9572f8b1.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.a690abed.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.b634360c.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.c0aff407.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.cfb8ebf4.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.dbd7f14f.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.deb93aa5.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.e79e4506.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.f530912d.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-02.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.000dd1fc.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.05a548bd.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.154a85b6.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.19dddb52.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.229ec2e3.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.23543c76.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.2ffe466e.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.3b0c7e26.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.4c77e46c.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.89f4e483.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.974b25c0.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.9d5849dc.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.a23b08bc.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.a5bfee46.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.acd9d94a.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.dd281324.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.ddcfc52d.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.e5cfa3b0.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.e6e314b6.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.ef3796f9.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.fc66e627.shrunk.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_mirror\\opthl\\2026-11-05.json",
+      "records": 1,
+      "topKeys": [
+        "date",
+        "savedAt",
+        "strikes"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_raw\\chain\\BANKNIFTY\\2026-11-02.jsonl",
+      "records": 80,
+      "topKeys": [
+        "at",
+        "atm",
+        "expiry",
+        "inst",
+        "kind",
+        "maxPain",
+        "pcrOI",
+        "source",
+        "spot",
+        "strikes",
+        "tradingDay",
+        "ts",
+        "v"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_raw\\chain\\BANKNIFTY\\2026-11-05.jsonl",
+      "records": 85,
+      "topKeys": [
+        "at",
+        "atm",
+        "expiry",
+        "inst",
+        "kind",
+        "maxPain",
+        "pcrOI",
+        "source",
+        "spot",
+        "strikes",
+        "tradingDay",
+        "ts",
+        "v"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_raw\\chain\\NIFTY\\2026-11-02.jsonl",
+      "records": 83,
+      "topKeys": [
+        "at",
+        "atm",
+        "expiry",
+        "inst",
+        "kind",
+        "maxPain",
+        "pcrOI",
+        "source",
+        "spot",
+        "strikes",
+        "tradingDay",
+        "ts",
+        "v"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_raw\\chain\\NIFTY\\2026-11-05.jsonl",
+      "records": 84,
+      "topKeys": [
+        "at",
+        "atm",
+        "expiry",
+        "inst",
+        "kind",
+        "maxPain",
+        "pcrOI",
+        "source",
+        "spot",
+        "strikes",
+        "tradingDay",
+        "ts",
+        "v"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_raw\\chain\\SENSEX\\2026-11-02.jsonl",
+      "records": 79,
+      "topKeys": [
+        "at",
+        "atm",
+        "expiry",
+        "inst",
+        "kind",
+        "maxPain",
+        "pcrOI",
+        "source",
+        "spot",
+        "strikes",
+        "tradingDay",
+        "ts",
+        "v"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    },
+    {
+      "file": "data\\warehouse\\L0_raw\\chain\\SENSEX\\2026-11-05.jsonl",
+      "records": 83,
+      "topKeys": [
+        "at",
+        "atm",
+        "expiry",
+        "inst",
+        "kind",
+        "maxPain",
+        "pcrOI",
+        "source",
+        "spot",
+        "strikes",
+        "tradingDay",
+        "ts",
+        "v"
+      ],
+      "proofFieldOccurrences": {},
+      "targetIdFieldOccurrences": {},
+      "parseFailures": 0
+    }
+  ],
+  "derivedProofFields": {},
+  "derivedTargetIdFieldOccurrences": {},
+  "depthWitnessFiles": [
+    {
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-09.jsonl.gz",
+      "uniqueSourceRows": 2,
+      "schemas": {
+        "a|b|id|r|t": 2
+      },
+      "proofFieldOccurrences": {},
+      "integrity": "PREVIOUS_FULL_SCAN_COMPLETE_AND_HASH_UNCHANGED"
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-10.jsonl.gz",
+      "uniqueSourceRows": 22,
+      "schemas": {
+        "a|b|id|r|t": 22
+      },
+      "proofFieldOccurrences": {},
+      "integrity": "PREVIOUS_FULL_SCAN_COMPLETE_AND_HASH_UNCHANGED"
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-11.jsonl.gz",
+      "uniqueSourceRows": 29,
+      "schemas": {
+        "a|b|id|r|t": 29
+      },
+      "proofFieldOccurrences": {},
+      "integrity": "PREVIOUS_FULL_SCAN_COMPLETE_AND_HASH_UNCHANGED"
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-12.jsonl.gz",
+      "uniqueSourceRows": 47,
+      "schemas": {
+        "a|b|id|r|t": 47
+      },
+      "proofFieldOccurrences": {},
+      "integrity": "PREVIOUS_FULL_SCAN_COMPLETE_AND_HASH_UNCHANGED"
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\depth-NSE_FNO-13.jsonl.gz",
+      "uniqueSourceRows": 29,
+      "schemas": {
+        "a|b|id|r|t": 29
+      },
+      "proofFieldOccurrences": {},
+      "integrity": "PREVIOUS_FULL_SCAN_COMPLETE_AND_HASH_UNCHANGED"
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\depth-NSE_FNO-13.jsonl.gz",
+      "uniqueSourceRows": 38,
+      "schemas": {
+        "a|b|id|r|t": 38
+      },
+      "proofFieldOccurrences": {},
+      "integrity": "PREVIOUS_FULL_SCAN_COMPLETE_AND_HASH_UNCHANGED"
+    }
+  ],
+  "depthWitnessProofFields": {},
+  "ticks": [
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-07.jsonl.gz",
+      "newlineRecords": 530,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-08.jsonl.gz",
+      "newlineRecords": 255,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-09.jsonl.gz",
+      "newlineRecords": 2319496,
+      "candidateWindowRows": 485,
+      "invalidSelectedRows": 0,
+      "schemas": {
+        "ask|bid|id|ltp|ltq|oi|r|t|vol": 485
+      },
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": 1793592416541,
+      "lastSelectedReceipt": 1793592959961,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-10.jsonl.gz",
+      "newlineRecords": 3029201,
+      "candidateWindowRows": 5855,
+      "invalidSelectedRows": 0,
+      "schemas": {
+        "ask|bid|id|ltp|ltq|oi|r|t|vol": 5855
+      },
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": 1793594035356,
+      "lastSelectedReceipt": 1793597399802,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-11.jsonl.gz",
+      "newlineRecords": 3393434,
+      "candidateWindowRows": 8399,
+      "invalidSelectedRows": 0,
+      "schemas": {
+        "ask|bid|id|ltp|ltq|oi|r|t|vol": 8399
+      },
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": 1793597400202,
+      "lastSelectedReceipt": 1793600999640,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-12.jsonl.gz",
+      "newlineRecords": 3397965,
+      "candidateWindowRows": 12382,
+      "invalidSelectedRows": 0,
+      "schemas": {
+        "ask|bid|id|ltp|ltq|oi|r|t|vol": 12382
+      },
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": 1793601000303,
+      "lastSelectedReceipt": 1793604599890,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-13.jsonl.gz",
+      "newlineRecords": 3495263,
+      "candidateWindowRows": 10363,
+      "invalidSelectedRows": 0,
+      "schemas": {
+        "ask|bid|id|ltp|ltq|oi|r|t|vol": 10363
+      },
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": 1793604600584,
+      "lastSelectedReceipt": 1793607359111,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-14-p2.jsonl.gz",
+      "newlineRecords": 240557,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-14.jsonl.gz",
+      "newlineRecords": 2846782,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "EXCLUDED_TRUNCATED_OR_INVALID",
+      "error": "EOFError: Compressed file ended before the end-of-stream marker was reached"
+    },
+    {
+      "file": "data\\ticks\\2026-11-02\\NSE_FNO-15.jsonl.gz",
+      "newlineRecords": 1710032,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-07.jsonl.gz",
+      "newlineRecords": 581,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-08.jsonl.gz",
+      "newlineRecords": 757,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-09.jsonl.gz",
+      "newlineRecords": 3422335,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-10.jsonl.gz",
+      "newlineRecords": 3927114,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-11.jsonl.gz",
+      "newlineRecords": 3829334,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-12.jsonl.gz",
+      "newlineRecords": 3807044,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-13.jsonl.gz",
+      "newlineRecords": 3979227,
+      "candidateWindowRows": 12055,
+      "invalidSelectedRows": 0,
+      "schemas": {
+        "ask|bid|id|ltp|ltq|oi|r|t|vol": 12055
+      },
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": 1793864755743,
+      "lastSelectedReceipt": 1793867279352,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-14.jsonl.gz",
+      "newlineRecords": 2239803,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "EXCLUDED_TRUNCATED_OR_INVALID",
+      "error": "EOFError: Compressed file ended before the end-of-stream marker was reached"
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-15.jsonl.gz",
+      "newlineRecords": 1915622,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "COMPLETE",
+      "error": null
+    },
+    {
+      "file": "data\\ticks\\2026-11-05\\NSE_FNO-16.jsonl.gz",
+      "newlineRecords": 2,
+      "candidateWindowRows": 0,
+      "invalidSelectedRows": 0,
+      "schemas": {},
+      "proofFieldOccurrences": {},
+      "firstSelectedReceipt": null,
+      "lastSelectedReceipt": null,
+      "integrity": "EXCLUDED_TRUNCATED_OR_INVALID",
+      "error": "EOFError: Compressed file ended before the end-of-stream marker was reached"
+    }
+  ],
+  "selectedTickProofFields": {},
+  "observationsWithIntactNormalizedTickRows": 69,
+  "rawPacketRecovered": 0,
+  "depthTimeRecovered": 0,
+  "connectionIdentityRecovered": 0,
+  "certifiedTrades": 0,
+  "netWinRate": null,
+  "limitations": [
+    "This is a scoped market-data audit, not an exhaustive computer search.",
+    "Normalized tick JSON schema checked only for candidate ID/time windows; all selected gzip streams traversed for integrity.",
+    "Journal repeat references unresolved inside selected days were not treated as recovered payloads.",
+    "Numeric target ID mentions are not exact-contract identity proof.",
+    "No provider book-update timestamp is documented in the Dhan v2 FULL packet layout.",
+    "No production module, account API or live bot operation was invoked."
+  ]
+}

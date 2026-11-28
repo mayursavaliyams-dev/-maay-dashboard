@@ -1,0 +1,113 @@
+{
+ "sym": "ICICILIFE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ICICILIFE/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:31.665Z",
+ "asOf": "2026-03-31",
+ "quarters": [
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3185,
+   "netProfit": 624,
+   "opmPct": -24,
+   "eps": 4.3
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 22834,
+   "netProfit": 387,
+   "opmPct": 3.2,
+   "eps": 2.67
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 11936,
+   "netProfit": 296,
+   "opmPct": -0.2,
+   "eps": 2.04
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 25401,
+   "netProfit": 301,
+   "opmPct": 0.8,
+   "eps": 2.08
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 15687,
+   "netProfit": 385,
+   "opmPct": 2.6,
+   "eps": 2.67
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4536,
+   "netProfit": 325,
+   "opmPct": 5,
+   "eps": 2.25
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 25158,
+   "netProfit": 251,
+   "opmPct": 1.3,
+   "eps": 1.74
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 25396,
+   "netProfit": 224,
+   "opmPct": 0.1,
+   "eps": 1.56
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 22482,
+   "netProfit": 174,
+   "opmPct": -1.2,
+   "eps": 1.21
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 26430,
+   "netProfit": 227,
+   "opmPct": -0.6,
+   "eps": 1.58
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 17388,
+   "netProfit": 244,
+   "opmPct": -1.7,
+   "eps": 1.69
+  },
+  {
+   "end": "2023-06-30",
+   "label": "Jun 2023",
+   "sales": 23384,
+   "netProfit": 206,
+   "opmPct": -1.2,
+   "eps": 1.43
+  },
+  {
+   "end": "2023-03-31",
+   "label": "Mar 2023",
+   "sales": 10984,
+   "netProfit": 235,
+   "opmPct": -3.8,
+   "eps": 1.64
+  }
+ ]
+}

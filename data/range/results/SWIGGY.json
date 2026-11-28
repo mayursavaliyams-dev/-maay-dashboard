@@ -1,0 +1,113 @@
+{
+ "sym": "SWIGGY",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SWIGGY/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:39.501Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 7571,
+   "netProfit": -922,
+   "opmPct": -10,
+   "eps": -3.34
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 6812,
+   "netProfit": -791,
+   "opmPct": -10,
+   "eps": -2.87
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 6383,
+   "netProfit": -800,
+   "opmPct": -11,
+   "eps": -2.9
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 6148,
+   "netProfit": -1065,
+   "opmPct": -13,
+   "eps": -3.86
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 5561,
+   "netProfit": -1092,
+   "opmPct": -14,
+   "eps": -4.38
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4961,
+   "netProfit": -1197,
+   "opmPct": -19,
+   "eps": -4.8
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4410,
+   "netProfit": -1081,
+   "opmPct": -22,
+   "eps": -4.73
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3992,
+   "netProfit": -799,
+   "opmPct": -18,
+   "eps": -3.57
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3601,
+   "netProfit": -626,
+   "opmPct": -15,
+   "eps": -2.95
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3222,
+   "netProfit": -611,
+   "opmPct": -17,
+   "eps": null
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3046,
+   "netProfit": -555,
+   "opmPct": -16,
+   "eps": null
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3049,
+   "netProfit": -574,
+   "opmPct": -17,
+   "eps": null
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2763,
+   "netProfit": -657,
+   "opmPct": -23,
+   "eps": null
+  }
+ ]
+}

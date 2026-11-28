@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>F&amp;O Table 210 | Antigravity Pro</title>
-<script src="/js/last-session.js?v=20261128"></script><!-- owner 28-11 #1: closed market -> last session data -->
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
 <script src="/js/contract-name.js?v=20261013f"></script>
@@ -102,7 +101,7 @@
     switch (k) {
       case 'score': return r.score == null ? '<td>—</td>' : `<td title="${esc(r.why)}"><span class="sc ${scCls(r.score)}">${r.score}</span></td>`;
       case 'dir': return `<td class="${r.dir==='+'?'up':r.dir==='−'?'dn':'warn'}" style="font-weight:900">${esc(r.dir||'—')}</td>`;
-      case 'symbol': return `<td class="l"><span class="sym">${esc(r.symbol)}</span>${window.agNews && typeof window.agNews.chip === 'function' ? (window.agNews.chip(r.symbol) || '') : ''}<span class="exch">NSE</span>${r.ban?'<span class="chip ban">BAN</span>':''}${r.status!=='OK'?`<span class="chip" style="color:var(--amber)">${esc(r.status)}</span>`:''}</td>`;
+      case 'symbol': return `<td class="l"><span class="sym">${esc(r.symbol)}</span><span class="exch">NSE</span>${r.ban?'<span class="chip ban">BAN</span>':''}${r.status!=='OK'?`<span class="chip" style="color:var(--amber)">${esc(r.status)}</span>`:''}</td>`;
       case 'ltp': return `<td class="${cls(r.chg)}">${f2(r.ltp)} ${r.chg>0?'▲':r.chg<0?'▼':''}</td>`;
       case 'chg': return `<td class="${cls(r.chg)}">${sgn(r.chg, f2(r.chg))}</td>`;
       case 'chgPct': return `<td class="${cls(r.chgPct)}">${sgn(r.chgPct, f2(r.chgPct)+'%')}</td>`;
@@ -145,7 +144,7 @@
       const j = await (await fetch('/api/fno-table/chain?s=' + encodeURIComponent(sym))).json();
       if (!j.ok) { el.innerHTML = `<span class="warn">${esc(j.error)}</span>`; return; }
       const t = (legs, label) => `<div><div class="k" style="margin-bottom:6px">${label}</div><table><thead><tr><th class="l">Contract</th><th>LTP</th><th>પહેલા read થી %</th><th>Bid</th><th>Ask</th><th>OI</th><th>OI ફેરફાર</th><th>Vol (lots)</th><th>IV</th></tr></thead><tbody>${
-        legs.map((x) => `<tr><td class="l">${agContract.html({ symbol: sym, expiry: j.expiry, type: x.type, strike: x.strike }, { tag: x.strike===j.atmStrike ? 'ATM' : undefined })}</td><td title="${esc(x.freshWhy || '')}">${f2(x.ltp)}${x.fresh === 'STALE' ? ' <span class="warn" style="font-size:.66rem;font-weight:800">STALE</span>' : x.fresh === 'QUOTE_ONLY' ? ' <span class="muted" style="font-size:.66rem;font-weight:800">QUOTE</span>' : ''}</td><td class="${cls(x.chgSinceFirstPct)}">${sgn(x.chgSinceFirstPct, f2(x.chgSinceFirstPct)+'%')}</td><td>${f2(x.bid)}</td><td>${f2(x.ask)}</td><td>${big(x.oi)}</td><td class="${cls(x.oiChg)}">${sgn(x.oiChg, big(x.oiChg))}</td><td>${x.volContracts==null?'—':x.volContracts.toLocaleString('en-IN')}</td><td>${f2(x.iv)}</td></tr>`).join('')}</tbody></table></div>`;
+        legs.map((x) => `<tr><td class="l">${agContract.html({ symbol: sym, expiry: j.expiry, type: x.type, strike: x.strike }, { tag: x.strike===j.atmStrike ? 'ATM' : undefined })}</td><td>${f2(x.ltp)}</td><td class="${cls(x.chgSinceFirstPct)}">${sgn(x.chgSinceFirstPct, f2(x.chgSinceFirstPct)+'%')}</td><td>${f2(x.bid)}</td><td>${f2(x.ask)}</td><td>${big(x.oi)}</td><td class="${cls(x.oiChg)}">${sgn(x.oiChg, big(x.oiChg))}</td><td>${x.volContracts==null?'—':x.volContracts.toLocaleString('en-IN')}</td><td>${f2(x.iv)}</td></tr>`).join('')}</tbody></table></div>`;
       el.innerHTML = `<div class="muted" style="font-size:.74rem;margin-bottom:8px">${esc(sym)} · spot ${f2(j.spot)} · expiry ${esc(j.expiry||'—')} · lot ${j.lot||'—'} · read ${esc(j.readAt||'—')} — ${esc(j.note)}</div><div class="chains">${t(j.ce,'6 CALL (ATM અને ઉપર)')}${t(j.pe,'6 PUT (ATM અને નીચે)')}</div>`;
     } catch (e) { el.innerHTML = `<span class="warn">chain load failed: ${esc(e.message)}</span>`; }
   }
@@ -166,7 +165,6 @@
       $('notes').innerHTML = j.notes.map(esc).join('<br>') + (j.notRead.length ? `<br><span class="warn">હજુ read નથી: ${esc(j.notRead.join(', '))}</span>` : '');
       $('upd').textContent = new Date().toLocaleTimeString('en-IN');
       render();
-      if (!window.__agNewsRerender) { window.__agNewsRerender = true; setTimeout(render, 2500); } /* T304: once, after news-chip.js has its data */
     } catch (e) { $('tb').innerHTML = `<tr><td class="l warn" colspan="30">load failed: ${esc(e.message)}</td></tr>`; }
   }
   async function loadWl(){

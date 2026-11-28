@@ -104,7 +104,7 @@ async function loggerDay() {
   const calls = [];
   const fetch = async (url) => {
     calls.push({ url, at: clock });
-    if (!/^https:\/\/www\.nseindia\.(com|in)\//.test(url)) throw new Error('non-NSE url ' + url);   // 28-11: nseindia.com 301s to nseindia.in
+    if (!/^https:\/\/www\.nseindia\.com\//.test(url)) throw new Error('non-NSE url ' + url);
     const body = url.includes('pre-open') ? PREOPEN : url.includes('equity-stockIndices') ? FOINDEX : '';
     return { ok: true, status: 200, headers: { raw: () => ({ 'set-cookie': ['nsit=x; Path=/'] }) }, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) };
   };
@@ -135,7 +135,7 @@ async function loggerDay() {
     const bad = day.loaded.filter((r) => FORBIDDEN.test(r));
     eq(bad, [], 'a full logger day loads no delivery / order / broker module');
     eq(day.globalFetchCalls, 0, 'global fetch never called (only the injected NSE client)');
-    ok(day.calls.length > 0 && day.calls.every((c) => /^https:\/\/www\.nseindia\.(com|in)\//.test(c.url)), `every outbound request is a public NSE URL (${day.calls.length})`);
+    ok(day.calls.length > 0 && day.calls.every((c) => c.url.startsWith('https://www.nseindia.com/')), `every outbound request is a public NSE URL (${day.calls.length})`);
     const gaps = day.calls.slice(1).map((c, i) => c.at - day.calls[i].at);
     ok(gaps.every((g) => g >= 1500), `NSE requests ≥ 1.5 s apart (min gap ${Math.min(...gaps)} ms)`);
     eq(day.st.nseCalls, day.calls.length, 'NSE request counter persisted = requests made');

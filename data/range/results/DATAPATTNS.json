@@ -1,0 +1,113 @@
+{
+ "sym": "DATAPATTNS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/DATAPATTNS/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:08.706Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 133,
+   "netProfit": 22,
+   "opmPct": 24,
+   "eps": 3.92
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 116,
+   "netProfit": 22,
+   "opmPct": 27,
+   "eps": 3.94
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 345,
+   "netProfit": 138,
+   "opmPct": 56,
+   "eps": 24.72
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 173,
+   "netProfit": 58,
+   "opmPct": 47,
+   "eps": 10.41
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 307,
+   "netProfit": 49,
+   "opmPct": 22,
+   "eps": 8.79
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 99,
+   "netProfit": 26,
+   "opmPct": 32,
+   "eps": 4.55
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 396,
+   "netProfit": 114,
+   "opmPct": 38,
+   "eps": 20.38
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 117,
+   "netProfit": 45,
+   "opmPct": 46,
+   "eps": 7.98
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 91,
+   "netProfit": 30,
+   "opmPct": 38,
+   "eps": 5.41
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 104,
+   "netProfit": 33,
+   "opmPct": 36,
+   "eps": 5.86
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 182,
+   "netProfit": 71,
+   "opmPct": 51,
+   "eps": 12.7
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 140,
+   "netProfit": 51,
+   "opmPct": 43,
+   "eps": 9.1
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 108,
+   "netProfit": 34,
+   "opmPct": 38,
+   "eps": 6.04
+  }
+ ]
+}

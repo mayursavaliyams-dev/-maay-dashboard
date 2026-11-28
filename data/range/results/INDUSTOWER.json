@@ -1,0 +1,113 @@
+{
+ "sym": "INDUSTOWER",
+ "standalone": false,
+ "url": "https://www.screener.in/company/INDUSTOWER/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:05.866Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 8516,
+   "netProfit": 1793,
+   "opmPct": 54,
+   "eps": 6.8
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 8431,
+   "netProfit": 1746,
+   "opmPct": 53,
+   "eps": 6.62
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 8101,
+   "netProfit": 1793,
+   "opmPct": 55,
+   "eps": 6.8
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 8146,
+   "netProfit": 1776,
+   "opmPct": 55,
+   "eps": 6.73
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 8188,
+   "netProfit": 1839,
+   "opmPct": 56,
+   "eps": 6.97
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 8058,
+   "netProfit": 1737,
+   "opmPct": 54,
+   "eps": 6.58
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 7727,
+   "netProfit": 1779,
+   "opmPct": 57,
+   "eps": 6.74
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 7547,
+   "netProfit": 4003,
+   "opmPct": 92,
+   "eps": 15.17
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 7465,
+   "netProfit": 2224,
+   "opmPct": 65,
+   "eps": 8.43
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 7383,
+   "netProfit": 1926,
+   "opmPct": 61,
+   "eps": 7.15
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 7193,
+   "netProfit": 1853,
+   "opmPct": 57,
+   "eps": 6.88
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 7199,
+   "netProfit": 1540,
+   "opmPct": 50,
+   "eps": 5.72
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 7132,
+   "netProfit": 1295,
+   "opmPct": 48,
+   "eps": 4.8
+  }
+ ]
+}

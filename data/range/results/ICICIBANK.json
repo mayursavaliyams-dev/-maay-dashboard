@@ -1,0 +1,113 @@
+{
+ "sym": "ICICIBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ICICIBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:31.946Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 55992,
+   "netProfit": 17389,
+   "opmPct": -16,
+   "eps": 22.75
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 52241,
+   "netProfit": 16276,
+   "opmPct": -12,
+   "eps": 21.52
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 49594,
+   "netProfit": 15681,
+   "opmPct": -29,
+   "eps": 20.61
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 48364,
+   "netProfit": 13481,
+   "opmPct": -22,
+   "eps": 17.53
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 48181,
+   "netProfit": 14318,
+   "opmPct": -18,
+   "eps": 18.7
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 49080,
+   "netProfit": 14456,
+   "opmPct": -12,
+   "eps": 19
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 48387,
+   "netProfit": 14354,
+   "opmPct": -25,
+   "eps": 18.96
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 47037,
+   "netProfit": 13847,
+   "opmPct": -19,
+   "eps": 18.25
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 46326,
+   "netProfit": 13906,
+   "opmPct": -18,
+   "eps": 18.38
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 44582,
+   "netProfit": 12463,
+   "opmPct": -13,
+   "eps": 16.62
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 42607,
+   "netProfit": 12200,
+   "opmPct": -20,
+   "eps": 16.62
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 40865,
+   "netProfit": 11515,
+   "opmPct": -8,
+   "eps": 15.76
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 38938,
+   "netProfit": 11351,
+   "opmPct": -9,
+   "eps": 15.56
+  }
+ ]
+}

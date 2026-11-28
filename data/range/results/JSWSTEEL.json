@@ -1,0 +1,113 @@
+{
+ "sym": "JSWSTEEL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/JSWSTEEL/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:16.536Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 54486,
+   "netProfit": 5359,
+   "opmPct": 19,
+   "eps": 21.59
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 47364,
+   "netProfit": 4696,
+   "opmPct": 20,
+   "eps": 19.02
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 51180,
+   "netProfit": 19243,
+   "opmPct": 17,
+   "eps": 66.94
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 45991,
+   "netProfit": 2410,
+   "opmPct": 14,
+   "eps": 8.75
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 45152,
+   "netProfit": 1646,
+   "opmPct": 16,
+   "eps": 6.64
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 43147,
+   "netProfit": 2209,
+   "opmPct": 17,
+   "eps": 8.93
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 44819,
+   "netProfit": 1501,
+   "opmPct": 14,
+   "eps": 6.15
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 41378,
+   "netProfit": 719,
+   "opmPct": 13,
+   "eps": 2.93
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 39684,
+   "netProfit": 404,
+   "opmPct": 14,
+   "eps": 1.8
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 42943,
+   "netProfit": 867,
+   "opmPct": 13,
+   "eps": 3.46
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 46269,
+   "netProfit": 1322,
+   "opmPct": 13,
+   "eps": 5.31
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 41940,
+   "netProfit": 2450,
+   "opmPct": 17,
+   "eps": 9.88
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 44584,
+   "netProfit": 2773,
+   "opmPct": 18,
+   "eps": 11.29
+  }
+ ]
+}

@@ -1,6 +1,0 @@
-{
-  "_doc": "tick-milestones.js (26-11-2026, docs/ALERT-2940-TIMING-RESEARCH-2026-11-26.md step 3): SHADOW mode. Watches every option tick of the Dhan feed (single feed or pool), keeps the tick day-low from 09:15 and records the first tick at k x low (the milestone rule's own levels) to data/alerts-engine/tick-milestones-<day>.jsonl. Sends NOTHING. The minute engine uses it only to fill an alert's eventAt / delaySec. enabled false = not attached (restart). shadow must stay true until the owner decides to alert from ticks.",
-  "enabled": true,
-  "shadow": true,
-  "maxKeys": 40000
-}

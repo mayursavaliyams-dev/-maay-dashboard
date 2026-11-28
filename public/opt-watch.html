@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Watchlist 2940 | Antigravity Pro</title>
-<script src="/js/last-session.js?v=20261128"></script><!-- owner 28-11 #1: closed market -> last session data -->
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
   <script src="/js/contract-name.js?v=20261013f"></script>
@@ -19,7 +18,6 @@
     .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
     input,select,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
     button{cursor:pointer;font-weight:700}
-    td.osst{color:var(--amber,#f5a524)}
     .note{font-size:.8rem;color:var(--warn-text)} .uit-empty{color:var(--muted)}
     /* Owner rule 2026-10-12 (docs/233 "full-page scroll"): the table box no longer scrolls inside itself. It is as
        tall as all ~3,000 rows (the virtual list keeps only the rows near the screen in the DOM — ui-table.js reads
@@ -46,8 +44,6 @@
     .kpi{font-size:.8rem;color:var(--muted,var(--muted))} .kpi b{color:var(--text)}
     /* 09-10: price time per row; a cell flashes when its price changes; a price older than 2 min in a live market is grey */
     td.tm{font-size:.76rem;color:var(--muted)} td.tm.fresh{color:var(--text)}
-    .fr{display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;font-size:.66rem;font-weight:800;line-height:1.5}
-    .fr.f{color:var(--green,#22c55e)} .fr.q{color:var(--amber,#f5a524);background:rgba(245,165,36,.12)} .fr.s{color:var(--red,#ef4444);background:rgba(239,68,68,.12)}
     td.flu{animation:flu 1.4s ease-out} td.fld{animation:fld 1.4s ease-out}
     @keyframes flu{from{background:rgba(34,197,94,.30)}to{background:transparent}}
     @keyframes fld{from{background:rgba(239,68,68,.30)}to{background:transparent}}
@@ -97,7 +93,7 @@
   /* agCatch (PERF-DEBT T23) is defined by /js/ui-kit.js, which loads after this script: route through it once it exists */
   const agc = (tag, e, why) => { if (window.agCatch) return window.agCatch(tag, e, why); (window.__owCaught = window.__owCaught || []).push({ tag, e: String((e && e.message) || e), why: why || null }); if (!why) console.warn('[caught] ' + tag + ': ' + ((e && e.message) || e)); };
   const COLS = [
-    ['name', 'Scrip Name'], ['ltp', 'LTP'], ['chg', 'Change'], ['chgPct', 'Change %'], ['os', 'One-side'], ['at', 'Time'], ['bid', 'Bid'], ['ask', 'Ask'], ['vol', 'Volume'], ['oi', 'OI'],
+    ['name', 'Scrip Name'], ['ltp', 'LTP'], ['chg', 'Change'], ['chgPct', 'Change %'], ['at', 'Time'], ['bid', 'Bid'], ['ask', 'Ask'], ['vol', 'Volume'], ['oi', 'OI'],
     ['open', 'Open'], ['prevClose', 'Previous Close'], ['high', 'High'], ['low', 'Low'], ['ucl', 'UCL'], ['lcl', 'LCL'], ['w52h', '52 Wk High'], ['w52l', '52 Wk Low'], ['avg', 'Average Price'],
   ];
   const API = '/api/opt-watch?list=';
@@ -121,15 +117,6 @@
   const istOf = (ms) => new Date(ms + 5.5 * 3600e3).toISOString();
   const tm = (ms) => { if (!ms) return '—'; const t = istOf(ms), today = istOf(Date.now()).slice(0, 10); return t.slice(0, 10) === today ? t.slice(11, 19) : t.slice(8, 10) + '-' + t.slice(5, 7) + ' ' + t.slice(11, 16); };
   const sgn = (v, f) => v == null ? '—' : (v > 0 ? '+' : '') + f(v);
-  /* 26-11 owner: One-side = the stock's ONE-SIDE state (board, INFO_ONLY): STARTING = move is starting now, RUNNING = one-side move on,
-     TIRING = slowing; time = since when (IST). IDLE / ENDED / DATA_GAP / not tracked → —. Not a buy/sell call. */
-  function osCell(r) {
-    const st = r.osState;
-    if (st !== 'RUNNING' && st !== 'STARTING' && st !== 'TIRING') return ['mut', '—', st ? 'one-side: ' + st : 'not on the one-side board'];
-    const ar = r.osDir > 0 ? '▲' : r.osDir < 0 ? '▼' : '', t = r.osSince ? istOf(r.osSince).slice(11, 16) : '';
-    const c = st === 'TIRING' ? 'mut' : st === 'STARTING' ? 'osst' : r.osDir > 0 ? 'up' : 'dn';
-    return [c, `<b>${st}</b> ${ar} ${esc(t)}${r.osScore != null ? ' <small>' + r.osScore + '</small>' : ''}`, `one-side ${st} ${r.osDir > 0 ? 'up' : 'down'} since ${t} IST · score ${r.osScore == null ? '—' : r.osScore} · INFO_ONLY, not a buy/sell call`];
-  }
 
   /* ── worker (search + sort off the main thread), inline fallback with the same rules ── */
   let W = null, CORE = null;
@@ -189,7 +176,7 @@
     [...$('tabs').children].forEach((d) => d.onclick = () => { TAB = d.dataset.k; ls.set('ow_tab', TAB); toTableTop(); tabs(DATA ? DATA.lists || [] : []); load(); });
   }
 
-  /* one row → 19 [class, html] cells (the old draw() markup, unchanged) */
+  /* one row → 18 [class, html] cells (the old draw() markup, unchanged) */
   function cells(r) {
     const c = r.chg == null ? 'mut' : r.chg > 0 ? 'up' : r.chg < 0 ? 'dn' : '';
     /* 02-10: the name / strike opens that exact contract on the Any Chart page (new tab) */
@@ -197,22 +184,15 @@
     /* T173: an option row is named like Dhan's chart search ("AMBUJACEM 27 OCT 2026 CE 280.00", /js/contract-name.js):
        the name inside the chart link (no button inside a link) + one Copy button after it, from r.expiry */
     const ctr = r.kind === 'STOCK' || typeof agContract !== 'function' ? null : agContract({ symbol: r.sym, expiry: r.expiry, type: r.type, strike: r.strike }, { copy: false });
-    /* T302 Dhan news 📰 chip (js/news-chip.js, loaded by rail.js), outside the chart link; '' when absent */
-    const gw = typeof window !== 'undefined' ? window : null;
-    const nw = gw && gw.agNews && typeof gw.agNews.chip === 'function' ? (gw.agNews.chip(r.sym) || '') : '';
-    const nm = r.kind === 'STOCK' ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.name)}</a>${nw}<small>NSE</small>`
-      : ctr ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(ctr.text)} chart">${ctr.html}</a><button type="button" class="ag-ctr-copy" aria-label="Copy contract name" title="Copy: ${esc(ctr.text)}" data-copy="${esc(ctr.text)}"></button>${nw}<small>NFO</small>`
-      : `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.sym)} <span class="mut">${esc(String(r.name).split(' ')[1])}</span> <u>${esc(r.strike)}</u> <span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.type)}</span></a>${nw}<small>NFO</small>`;
+    const nm = r.kind === 'STOCK' ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.name)}</a><small>NSE</small>`
+      : ctr ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(ctr.text)} chart">${ctr.html}</a><button type="button" class="ag-ctr-copy" aria-label="Copy contract name" title="Copy: ${esc(ctr.text)}" data-copy="${esc(ctr.text)}"></button><small>NFO</small>`
+      : `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.sym)} <span class="mut">${esc(String(r.name).split(' ')[1])}</span> <u>${esc(r.strike)}</u> <span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.type)}</span></a><small>NFO</small>`;
     const age = r.at ? Math.round((Date.now() - r.at) / 1000) : null, fresh = LIVE && age != null && age <= 120;
     const tt = r.at ? (LIVE && age != null && age > 120 ? `no new price for ${Math.round(age / 60)} min` : 'time of this price (IST)') : 'no price time';
-    return [['', nm], [c, inr(r.ltp) + (r.chg > 0 ? ' ▲' : r.chg < 0 ? ' ▼' : '')], [c, sgn(r.chg, inr)], [c, r.chgPct == null ? '—' : sgn(r.chgPct, (v) => v.toFixed(2)) + '%'], osCell(r),
-      ['tm' + (fresh ? ' fresh' : ''), tm(r.at) + frChip(r), frTitle(r, tt)], ['', inr(r.bid)], ['', inr(r.ask)], ['', big(r.vol)], ['', big(r.oi)], ['', inr(r.open)], ['', inr(r.prevClose)], ['', inr(r.high)], ['', inr(r.low)],
+    return [['', nm], [c, inr(r.ltp) + (r.chg > 0 ? ' ▲' : r.chg < 0 ? ' ▼' : '')], [c, sgn(r.chg, inr)], [c, r.chgPct == null ? '—' : sgn(r.chgPct, (v) => v.toFixed(2)) + '%'],
+      ['tm' + (fresh ? ' fresh' : ''), tm(r.at), tt], ['', inr(r.bid)], ['', inr(r.ask)], ['', big(r.vol)], ['', big(r.oi)], ['', inr(r.open)], ['', inr(r.prevClose)], ['', inr(r.high)], ['', inr(r.low)],
       ['', inr(r.ucl)], ['', inr(r.lcl)], ['', inr(r.w52h)], ['', inr(r.w52l)], ['', inr(r.avg)]];
   }
-  /* 26-11 owner: price freshness from /api/opt-watch (option-freshness.js). FRESH = live trade; QUOTE = packets arrive but the last
-     trade is old (bid/ask mid is the live reference); STALE = no packet for 30 s. Saved / bhavcopy rows carry no state. */
-  const frChip = (r) => r.fresh === 'FRESH' ? '<span class="fr f">●</span>' : r.fresh === 'QUOTE_ONLY' ? '<span class="fr q">QUOTE</span>' : r.fresh === 'STALE' ? '<span class="fr s">STALE</span>' : '';
-  const frTitle = (r, tt) => !r.fresh ? tt : `${tt} · ${r.fresh === 'QUOTE_ONLY' ? 'QUOTE ONLY' : r.fresh}: ${r.freshWhy || ''}${r.lttAgeS != null ? ' · last trade ' + r.lttAgeS + ' s ago' : ''}${r.fresh === 'QUOTE_ONLY' && r.ref != null ? ' · bid/ask mid ' + r.ref : ''}`;
   const tdHtml = (x, fl) => `<td${x[0] || fl ? ` class="${x[0]}${fl ? ' ' + fl : ''}"` : ''}${x[2] ? ` title="${esc(x[2])}"` : ''}>${x[1]}</td>`;
   /* a cell's text for the CSV, as shown ("—" stays "—"): tags dropped, the NSE/NFO tag kept after a space */
   const textOf = (html) => String(html).replace(/<small>([^<]*)<\/small>/g, ' $1').replace(/<[^>]+>/g, '')
@@ -265,10 +245,7 @@
     const id = ++seq;
     if (W) return W.postMessage({ cmd: 'load', id, url: API + encodeURIComponent(TAB), view: view() });
     /* inline fallback: same API, same rules, on the main thread */
-    Promise.all([fetch(API + encodeURIComponent(TAB), { cache: 'no-store' }).then((r) => r.json()),
-      fetch('/api/continuous/board', { cache: 'no-store' }).then((r) => r.json()).catch((e) => { agc('opt-watch.board', e, 'One-side column shows — until the board answers'); return null; })])
-      .then(([j, bd]) => useInline().then(() => {
-      if (j && j.ok && CORE && CORE.enrich) CORE.enrich(j.rows || [], bd);
+    fetch(API + encodeURIComponent(TAB), { cache: 'no-store' }).then((r) => r.json()).then((j) => useInline().then(() => {
       if (!j.ok) return onReply({ id, kind: 'error', error: j.error || 'error' });
       const meta = Object.assign({}, j); delete meta.rows;
       onReply({ id, kind: 'data', meta, rows: j.rows || [], order: CORE ? CORE.filterSort(j.rows || [], view()) : Int32Array.from((j.rows || []).map((_, i) => i)) });

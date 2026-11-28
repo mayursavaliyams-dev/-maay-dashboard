@@ -1,0 +1,113 @@
+{
+ "sym": "CONCOR",
+ "standalone": false,
+ "url": "https://www.screener.in/company/CONCOR/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:47.572Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2379,
+   "netProfit": 354,
+   "opmPct": 23,
+   "eps": 4.64
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2160,
+   "netProfit": 269,
+   "opmPct": 21,
+   "eps": 3.5
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2263,
+   "netProfit": 264,
+   "opmPct": 19,
+   "eps": 3.45
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2308,
+   "netProfit": 335,
+   "opmPct": 22,
+   "eps": 4.38
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2355,
+   "netProfit": 380,
+   "opmPct": 24,
+   "eps": 4.97
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2154,
+   "netProfit": 267,
+   "opmPct": 20,
+   "eps": 3.5
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2288,
+   "netProfit": 300,
+   "opmPct": 19,
+   "eps": 3.94
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2208,
+   "netProfit": 367,
+   "opmPct": 21,
+   "eps": 4.81
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2288,
+   "netProfit": 366,
+   "opmPct": 25,
+   "eps": 4.8
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2103,
+   "netProfit": 259,
+   "opmPct": 21,
+   "eps": 3.39
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2325,
+   "netProfit": 318,
+   "opmPct": 21,
+   "eps": 4.16
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2211,
+   "netProfit": 331,
+   "opmPct": 23,
+   "eps": 4.34
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2195,
+   "netProfit": 368,
+   "opmPct": 25,
+   "eps": 4.82
+  }
+ ]
+}

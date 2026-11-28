@@ -1,0 +1,113 @@
+{
+ "sym": "TMPV",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TMPV/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:27.016Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 96920,
+   "netProfit": -5451,
+   "opmPct": 5,
+   "eps": -15.02
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 95799,
+   "netProfit": 859,
+   "opmPct": 6,
+   "eps": 2.1
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 105447,
+   "netProfit": 5878,
+   "opmPct": 11,
+   "eps": 15.7
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 70108,
+   "netProfit": -3483,
+   "opmPct": 1.2,
+   "eps": -9.47
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 72349,
+   "netProfit": 76248,
+   "opmPct": -1.9,
+   "eps": 206.85
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 87677,
+   "netProfit": 4003,
+   "opmPct": 9,
+   "eps": 10.66
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 98377,
+   "netProfit": 8556,
+   "opmPct": 15,
+   "eps": 23.01
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 94472,
+   "netProfit": 5484,
+   "opmPct": 11,
+   "eps": 14.69
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 83656,
+   "netProfit": 3521,
+   "opmPct": 12,
+   "eps": 9.36
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 107102,
+   "netProfit": 10587,
+   "opmPct": 14,
+   "eps": 31.63
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 119033,
+   "netProfit": 17528,
+   "opmPct": 14,
+   "eps": 52.37
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 110577,
+   "netProfit": 7145,
+   "opmPct": 14,
+   "eps": 21.14
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 105129,
+   "netProfit": 3832,
+   "opmPct": 13,
+   "eps": 11.33
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "sym": "HINDALCO",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HINDALCO/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:25.786Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 91708,
+   "netProfit": 7533,
+   "opmPct": 14,
+   "eps": 33.52
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 84825,
+   "netProfit": 7013,
+   "opmPct": 16,
+   "eps": 31.21
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 78133,
+   "netProfit": 2597,
+   "opmPct": 13,
+   "eps": 11.56
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 66521,
+   "netProfit": 2049,
+   "opmPct": 12,
+   "eps": 9.12
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 66058,
+   "netProfit": 4741,
+   "opmPct": 14,
+   "eps": 21.1
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 64232,
+   "netProfit": 4004,
+   "opmPct": 12,
+   "eps": 17.82
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 64890,
+   "netProfit": 5284,
+   "opmPct": 14,
+   "eps": 23.51
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 58390,
+   "netProfit": 3735,
+   "opmPct": 13,
+   "eps": 16.62
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 58203,
+   "netProfit": 3909,
+   "opmPct": 14,
+   "eps": 17.39
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 57013,
+   "netProfit": 3074,
+   "opmPct": 13,
+   "eps": 13.68
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 55994,
+   "netProfit": 3174,
+   "opmPct": 12,
+   "eps": 14.12
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 52808,
+   "netProfit": 2331,
+   "opmPct": 11,
+   "eps": 10.37
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 54169,
+   "netProfit": 2196,
+   "opmPct": 10,
+   "eps": 9.77
+  }
+ ]
+}

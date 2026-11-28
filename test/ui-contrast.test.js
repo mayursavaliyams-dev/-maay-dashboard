@@ -24,7 +24,25 @@ const css = (s) => [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m =>
 // alpha of the base (dark) rule `.ce-100{background:rgba(0,230,118,A);}` — the first one in the page CSS
 const baseAlpha = (c, cls) => { const m = new RegExp('(^|\\n)\\' + cls + '\\{background:rgba\\(0,230,118,([.0-9]+)\\);\\}').exec(c); return m ? Number(m[2]) : NaN; };
 
-// (the two heat-map pages were removed with AmiBroker, 26-11-2026)
+// both heat maps: white words on .55 green measured 3.81:1 in dark → top of the CE ladder capped, order kept
+for (const f of ['signal-heatmap.html', 'ami-heatmap.html']) {
+  const c = css(read(f));
+  const a100 = baseAlpha(c, '.ce-100'), a95 = baseAlpha(c, '.ce-95'), a90 = baseAlpha(c, '.ce-90');
+  ok(a100 <= 0.40, f + ': dark .ce-100 green tint is at most .40 (was .55)');
+  ok(a100 > a95 && a95 > a90, f + ': the CE ladder keeps its order (100 > 95 > 90)');
+}
+{
+  const c = css(read('ami-heatmap.html'));
+  ok(/\.hlm-from\{[^}]*color:var\(--ah-heat-sub\)/.test(c) && /\.cell-bot\{[^}]*color:var\(--ah-heat-sub\)/.test(c),
+    'ami-heatmap: grey sub-text on heat cells uses the page var (dark --text-2), not --muted (1.40-2.44:1 measured)');
+  ok(/\.hlm-amt\{color:var\(--ah-heat-amt\);\}/.test(c) && /\.hlm-pts\{color:var\(--ah-heat-pts\);\}/.test(c),
+    'ami-heatmap: ₹ / pts words on heat cells use the page vars (blue on red .55 was 2.84:1)');
+  ok(/:root\{ --ah-heat-sub:var\(--text-2\);/.test(c) && /\[data-theme="light"\]\{ --ah-heat-sub:var\(--muted\);/.test(c),
+    'ami-heatmap: the heat-word vars are set for dark and for light');
+  ok(/\.pop-hi\{background:var\(--up-surface\);/.test(c) && /\.pop-lo\{background:var\(--down-surface\);/.test(c),
+    'ami-heatmap: PoP chips sit on opaque surfaces (green on green tint was 1.63:1)');
+  ok(/\.atm-chip\{[^}]*color:var\(--on-fill/.test(c), 'ami-heatmap: ATM chip words use --on-fill (#111 on light amber was 2.66:1)');
+}
 ok(/\.s7\{[^}]*color:var\(--warn-text\)/.test(css(read('fno-table.html'))), 'fno-table: score 7-8 chip words use --warn-text (fill amber was 1.88:1 in light)');
 ok(/\.flag\{[^}]*color:var\(--warn-text\)/.test(css(read('payoff.html'))), 'payoff: the pricing flag uses --warn-text (1.93:1 in light)');
 ok(/historyColor\('--warn-text'\) : historyColor\('--blue'\)/.test(read('strike-history.html')), 'strike-history: the ▲ high arrow uses --warn-text (1.95:1 in light)');

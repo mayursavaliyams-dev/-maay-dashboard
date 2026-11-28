@@ -1,0 +1,113 @@
+{
+ "sym": "FORTIS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/FORTIS/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:39.550Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2735,
+   "netProfit": 320,
+   "opmPct": 23,
+   "eps": 4.14
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2545,
+   "netProfit": 273,
+   "opmPct": 21,
+   "eps": 3.53
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2365,
+   "netProfit": 271,
+   "opmPct": 23,
+   "eps": 3.52
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2265,
+   "netProfit": 197,
+   "opmPct": 22,
+   "eps": 2.57
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2331,
+   "netProfit": 329,
+   "opmPct": 24,
+   "eps": 4.26
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2167,
+   "netProfit": 267,
+   "opmPct": 23,
+   "eps": 3.45
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2007,
+   "netProfit": 188,
+   "opmPct": 22,
+   "eps": 2.44
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1928,
+   "netProfit": 254,
+   "opmPct": 19,
+   "eps": 3.28
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1988,
+   "netProfit": 193,
+   "opmPct": 22,
+   "eps": 2.34
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1859,
+   "netProfit": 174,
+   "opmPct": 18,
+   "eps": 2.2
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1786,
+   "netProfit": 203,
+   "opmPct": 21,
+   "eps": 2.37
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1680,
+   "netProfit": 134,
+   "opmPct": 17,
+   "eps": 1.78
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1770,
+   "netProfit": 184,
+   "opmPct": 19,
+   "eps": 2.3
+  }
+ ]
+}

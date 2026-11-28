@@ -1,0 +1,33 @@
+Expiry-Friday-5x — Approved restart blocked by existing startup-environment guard
+2026-11-08T19:56:09.002905+05:30 IST
+
+Approval / research
+Ownerએ19:39:58ISTના verified voice messageમાં pending bot restart સ્પષ્ટ મંજૂર કર્યો: “ના તો એને રિસ્ટાર્ટ કરી દો વાંધો નહીં ચાલશે”. user_message_readથી actual user history ચકાસી; આથી સવારનો explicit-approval blocker resolve થયો. એક controlled restartની મંજૂરી નોંધાયેલી છે અને ઉપયોગમાં લેવાઈ નથી.
+Current rootPID37276/boot1794092203123 (04:26:43.123IST) જ છે. Earlier freshness manifest સામે51/52files unchanged હતા; server.jsમાં પછીના documented stock-universe/registry/Greek corrections છે. Actual diff અને latest installed receipts ચકાસ્યાં; Step13/15/16ના14latest file hashes match. કોઈ concurrent code rollback/overwrite કર્યો નથી.
+
+Tests / concrete preparation
+Current integrated source સામે22/22 guarded focused suites PASS. Freshness66, special session138, snapshot Greek1976, stock Greek592, stock UI790, engine/registry lot396, instrument registry88, registry drift25/expiry40, stock universe63, stock expiry425, stock table27, stock-options29, execution-layer103, pool169/IPC67/probe69 અને readiness/UI/quality checks સમાવ્યાં. Tests isolated/synthetic/local fixtures છે; real provider/order paths વપરાયા નથી. Full repository suite ચલાવ્યો નથી.
+439current source/config/public-evidence hashes bind કર્યા. Existing configs અને14:45 strategy cutoff unchanged. Disk free આશરે5.27GiB હતું. Four warehouse helpers35972/35316/21500/21480 preserved. Existing launcher inspected: running helpers skip થાય છે; independent backfill launcher આ actionમાં નથી.
+
+Action → exact blocker
+Userની નવી explicit મંજૂરી પછી guarded scriptનું read-only preflight ચલાવ્યું; -Execute આપ્યું નહોતું. Approval reviewએ આ invocation ચલાવવા દીધું, પરંતુ existing local guard line32એ exit1 કર્યો:
+ENV_FILE_NEWER_THAN_VERIFIED_PAPER_BOOT
+.env LastWriteUTC2026-11-08T13:51:31.558334Z =19:21:31IST છે, verified current boot04:26:43IST પછીનું. તેથી current process paper છે છતાં diskની next-start settings એ જ છે એવો પુરાવો નથી. આ file unsafe છે એવો દાવો નથી; નવી startup state unverified છે.
+અહીં action અટકાવ્યો. No one-shot latch/result exists. Root stop0, launcher0, restart0. Script ફરી ચલાવી નથી; guard bypass/mtime reset/env override અથવા launcherથી indirect restart કર્યો નથી. .envનું ફક્ત size/time metadata જોયું છે: contents વાંચ્યાં/hash/copy કર્યાં નથી; credentials/settingsમાં ફેરફાર નથી.
+
+Verified after refusal
+2026-11-08T19:52:47.221409+05:30:9/9read-only checks PASS. Same root37276/boot1794092203123 healthy; uptime55564sec. Passivechild27480 unchanged/inactive/accountInventoryUNVERIFIED. Paper/executionoff/liveOrdersPossiblefalse, subscriptiondryRun, Ami disabled. FNO sessionAFTER_CLOSE. All439source hashes stable. All six relevant process PID/creation times unchanged; no service-control mutation.
+New continuous-session diagnostics and later pending backend fixes remain NOT activated; actual readiness still lacks the new sessionQualification object. Source installation/tests are not live loading proof. No live-session/5000-contract readiness claim.
+
+Separate existing blocker
+No stock-paper-backfill.js process is currently running (not merely the old36480 PID absent). Last checkpoint19:04:37IST: WAITING_DISK, cursor2193/428370, bars7,270,429, failed3. This predates the attempted preflight; it was not stopped or restarted here. Download incomplete. Disk/retention changes and a backfill launch are outside this one-root-restart action.
+
+What next / આગળનું પગલું
+Restart approval ફરી માંગવાની જરૂર નથી. Changed next-start environment માટે credential-free startup-safety evidence સ્થાપવી અને existing guard હેઠળ તે verify કરવું જરૂરી છે. Current in-memory paper stateથી disk startup mode અંગે અનુમાન નહીં. ત્યારબાદ current process/source/tests/session/hour ફરી ચકાસીને ફક્ત મંજૂર એક restart આગળ લઈ શકાય; જો source/runtime વચ્ચે બદલાઈ જાય તો પહેલાં તેની સ્થિતિ તપાસવી. કોઈ retry/task scheduled નથી.
+CAS evidence validDay8-Nov છે; next-day unknown behavior conservative છે. Tomorrow source refresh/live freshness, primary per-ID/candle/coverage અને account-wide pool capacity હજી અલગ verification છે. તેમને restart સફળતા સમજી લેવું નહીં.
+
+Evidence
+Workspace C:/Users/Admin/Documents/Codex/2026-11-08/task/approved-restart-cycle/
+approval-evidence.json;guard-result.json;blocked-runtime-verification.json;process-after-guard.json;pre-restart-checks.json;restart-source-hashes.json;prior-source-delta.json;server-current-delta.patch;later-installed-source-verification.json;backfill-before.json;disk-before.json.
+Report docs/BOT-APPROVED-RESTART-BLOCKED-2026-11-08.txt; backups/codex-approved-restart-blocked-20261108/.
+No source/config/data/credential change by this batch, no order, restart, livepool, automation, commit/push; only audit reports/project status notes saved. No edit lock held.

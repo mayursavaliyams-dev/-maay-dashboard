@@ -1,0 +1,113 @@
+{
+ "sym": "COROMANDEL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/COROMANDEL/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:37.793Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 10294,
+   "netProfit": 523,
+   "opmPct": 9,
+   "eps": 18.11
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 8165,
+   "netProfit": 382,
+   "opmPct": 9,
+   "eps": 12.91
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 6004,
+   "netProfit": 115,
+   "opmPct": 8,
+   "eps": 4.74
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 8779,
+   "netProfit": 488,
+   "opmPct": 9,
+   "eps": 17.15
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 9654,
+   "netProfit": 793,
+   "opmPct": 12,
+   "eps": 27.31
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 7042,
+   "netProfit": 502,
+   "opmPct": 11,
+   "eps": 17.13
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4988,
+   "netProfit": 578,
+   "opmPct": 8,
+   "eps": 19.67
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 6935,
+   "netProfit": 508,
+   "opmPct": 10,
+   "eps": 17.37
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 7433,
+   "netProfit": 659,
+   "opmPct": 13,
+   "eps": 22.55
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4729,
+   "netProfit": 309,
+   "opmPct": 10,
+   "eps": 10.56
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3913,
+   "netProfit": 164,
+   "opmPct": 7,
+   "eps": 5.45
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 5464,
+   "netProfit": 228,
+   "opmPct": 6,
+   "eps": 7.85
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 6988,
+   "netProfit": 755,
+   "opmPct": 15,
+   "eps": 25.71
+  }
+ ]
+}

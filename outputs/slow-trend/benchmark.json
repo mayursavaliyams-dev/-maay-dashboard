@@ -1,0 +1,118 @@
+{
+  "measuredAt": "2026-11-26T05:35:14.368Z",
+  "nodeVersion": "v26.13.1",
+  "platform": "win32/x64",
+  "source": [
+    "bt-data/one-side-1m/*__2026-11-13__2026-11-13.json.gz",
+    "data/fo-eligibility/2026-11-13.json"
+  ],
+  "methodology": "Two fresh Node processes consume the same timestamp-ordered, per-close batch tape. Source file reads, minute validation and aggregation run once in the parent. RSS sampled after each batch in the worker includes its indicator state, instrumentation and stdin buffers. High-water is the OS process maximum. Times are wall-clock in the worker and include within-batch queueing where labelled. Batch release is a local clock after parsing. No 20-session RVOL input in this one-day fixture. Baseline measures the existing computeAll indicator kernel with one newly closed bar per stock per batch, outside the running bot. Both arms cold-start with zero candles. Legacy EMA warmup publication gate and alert/transport are outside this kernel comparison.",
+  "inputTapeSha256": "8be9d07930d18488dc9cda56f9b155c2a08711d0911998caf56f3e5dddc55594",
+  "coverage": {
+    "day": "2026-11-13",
+    "firstOpenIST": "2026-11-13T09:15:00+05:30",
+    "lastCloseIST": "2026-11-13T15:15:00+05:30",
+    "inputMinutes": 78480,
+    "stocks": 218,
+    "expectedSlots": 72,
+    "finalizedBars": 15696,
+    "missingCandles": 0,
+    "missing": [],
+    "volumeUnknown": 0,
+    "optionQuotesProcessed": 0,
+    "actualFreshStocks": null,
+    "actualFreshOptions": null
+  },
+  "exactEma9Ema21VwapParity": true,
+  "before": {
+    "arm": "before",
+    "inputCount": 15696,
+    "batches": 72,
+    "indicatorVectorSha256": "73ac48bba00732ba312e5bb21a4d50524c1481a7cbe2944e837e04337858b613",
+    "rssBeforeMiB": 62.5234375,
+    "rssAfterEachBatchMiB": {
+      "count": 72,
+      "mean": 77.6708984375,
+      "p50": 81.8046875,
+      "p95": 85.57421875,
+      "max": 86.7265625
+    },
+    "processHighWaterMiB": 87.0078125,
+    "oneStockComputeMs": {
+      "count": 15696,
+      "mean": 0.03280631371049976,
+      "p50": 0.027100000000018554,
+      "p95": 0.06869999999997844,
+      "max": 1.0581999999999994
+    },
+    "localBatchReleaseToStockComputedMs": {
+      "count": 15696,
+      "mean": 3.727370973496434,
+      "p50": 2.9569999999999936,
+      "p95": 9.68380000000002,
+      "max": 15.591299999999933
+    },
+    "allStocksComputedMs": {
+      "count": 72,
+      "mean": 7.273733333333335,
+      "p50": 6.952600000000018,
+      "p95": 13.600199999999973,
+      "max": 15.592800000000011
+    },
+    "shadowWatches": null,
+    "localBatchReleaseToWatchMs": {
+      "count": 0,
+      "mean": null,
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  },
+  "after": {
+    "arm": "after",
+    "inputCount": 15696,
+    "batches": 72,
+    "indicatorVectorSha256": "73ac48bba00732ba312e5bb21a4d50524c1481a7cbe2944e837e04337858b613",
+    "rssBeforeMiB": 60.2109375,
+    "rssAfterEachBatchMiB": {
+      "count": 72,
+      "mean": 69.52240668402777,
+      "p50": 70.98828125,
+      "p95": 71.9609375,
+      "max": 72.76953125
+    },
+    "processHighWaterMiB": 72.89453125,
+    "oneStockComputeMs": {
+      "count": 15696,
+      "mean": 0.0034073904179408414,
+      "p50": 0.001999999999995339,
+      "p95": 0.005700000000004479,
+      "max": 1.6922999999999995
+    },
+    "localBatchReleaseToStockComputedMs": {
+      "count": 15696,
+      "mean": 0.4532477446483193,
+      "p50": 0.3194000000000017,
+      "p95": 1.2469000000000108,
+      "max": 4.697900000000001
+    },
+    "allStocksComputedMs": {
+      "count": 72,
+      "mean": 0.8401888888888889,
+      "p50": 0.6749999999999972,
+      "p95": 1.597299999999997,
+      "max": 4.706700000000001
+    },
+    "shadowWatches": 394,
+    "localBatchReleaseToWatchMs": {
+      "count": 394,
+      "mean": 0.42239923857868034,
+      "p50": 0.34369999999999834,
+      "p95": 1.0856000000000066,
+      "max": 2.0611999999999995
+    }
+  },
+  "feedReceiveToComputeMs": null,
+  "exchangeCloseToDeliveredAlertMs": null,
+  "unavailable": "Historical minute files contain no original feed receipt, calculation, alert dispatch or delivery clocks."
+}

@@ -60,16 +60,3 @@ test('company official feeds load with a symbol and tag their own symbol', () =>
   const b = n.ingest({ title: 'Another unrelated plain headline about weather today', link: 'https://x.test/2' }, { feedSymbol: 'BHEL' });
   assert.deepStrictEqual(b.item.symbols, []);
 });
-
-test('South Indian Bank does not tag INDIANB; real Indian Bank news still does', () => {
-  const m = buildMatcher();
-  assert.deepStrictEqual(m.match({ title: 'South Indian Bank Q2 profit rises 12%', description: 'South Indian Bank said' }), []);
-  assert.ok(m.match({ title: 'Indian Bank Q2 profit rises 12%' }).includes('INDIANB'));
-});
-
-test('job advertisements are skipped (recruitment, vacancy, hiring, walk-in, jobs)', () => {
-  const m = buildMatcher();
-  for (const t of ['Indian Bank recruitment 2026: 500 vacancies', 'SBI walk-in interview', 'Infosys hiring freshers', 'TCS jobs openings'])
-    assert.strictEqual(m.isJobAd({ title: t }), true, t);
-  assert.strictEqual(m.isJobAd({ title: 'Indian Bank Q2 profit rises 12%' }), false);
-});

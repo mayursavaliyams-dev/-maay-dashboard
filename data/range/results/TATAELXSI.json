@@ -1,0 +1,113 @@
+{
+ "sym": "TATAELXSI",
+ "standalone": true,
+ "url": "https://www.screener.in/company/TATAELXSI/",
+ "fetchedAt": "2026-11-16T14:45:17.768Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1056,
+   "netProfit": 170,
+   "opmPct": 22,
+   "eps": 27.33
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1021,
+   "netProfit": 171,
+   "opmPct": 21,
+   "eps": 27.38
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 994,
+   "netProfit": 220,
+   "opmPct": 25,
+   "eps": 35.37
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 953,
+   "netProfit": 109,
+   "opmPct": 23,
+   "eps": 17.48
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 918,
+   "netProfit": 155,
+   "opmPct": 21,
+   "eps": 24.85
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 892,
+   "netProfit": 144,
+   "opmPct": 21,
+   "eps": 23.18
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 908,
+   "netProfit": 172,
+   "opmPct": 23,
+   "eps": 27.68
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 939,
+   "netProfit": 199,
+   "opmPct": 26,
+   "eps": 31.95
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 955,
+   "netProfit": 229,
+   "opmPct": 28,
+   "eps": 36.84
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 926,
+   "netProfit": 184,
+   "opmPct": 27,
+   "eps": 29.56
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 906,
+   "netProfit": 197,
+   "opmPct": 29,
+   "eps": 31.62
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 914,
+   "netProfit": 206,
+   "opmPct": 30,
+   "eps": 33.15
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 882,
+   "netProfit": 200,
+   "opmPct": 30,
+   "eps": 32.12
+  }
+ ]
+}

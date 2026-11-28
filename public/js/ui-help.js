@@ -111,6 +111,7 @@
     { id: 'mw-spot', g: 'Move watch', t: 'Price · change', h: ['ભાવ · ફેરફાર'], d: 'Last price and % change today.', f: '(last − previous close) ÷ previous close × 100' },
     { id: 'mw-spark', g: 'Move watch', t: 'Today\'s graph', h: ['આજનો ગ્રાફ'], d: 'Small intraday line of the stock; click opens the chart drawer.', f: '—' },
     { id: 'mw-opt', g: 'Move watch', t: 'ATM · CE / PE', h: ['ATM · CE / PE'], d: 'ATM strike and the CE / PE premiums.', f: '—' },
+    { id: 'mw-ami', g: 'Move watch', t: 'AmiBroker', h: ['AmiBroker'], d: 'Latest AmiBroker export for the stock, with its age. STALE when old.', f: '—' },
     // ── Alerts ──
     { id: 'al-pri', g: 'Alerts', t: 'Pri (P1–P5)', h: ['Pri'], d: 'Priority. P1 target candidates (2X / 5X, measured), P2 trade, P3 risk & exit, P4 info, P5 system.', f: 'set per alert type in alerts-engine (config/alerts.json)' },
     { id: 'al-tag', g: 'Alerts', t: 'Tag', h: ['Tag'], d: '[INDEX] or [STOCK] — which universe raised the alert.', f: '—' },

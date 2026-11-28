@@ -1,0 +1,113 @@
+{
+ "sym": "DIXON",
+ "standalone": false,
+ "url": "https://www.screener.in/company/DIXON/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:24.096Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 21794,
+   "netProfit": 411,
+   "opmPct": 2.7,
+   "eps": 56.18
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 15548,
+   "netProfit": 718,
+   "opmPct": 3,
+   "eps": 108.6
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 10511,
+   "netProfit": 298,
+   "opmPct": 3.9,
+   "eps": 42.17
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 10672,
+   "netProfit": 321,
+   "opmPct": 3.9,
+   "eps": 47.34
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 14855,
+   "netProfit": 746,
+   "opmPct": 3.8,
+   "eps": 110.72
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 12836,
+   "netProfit": 280,
+   "opmPct": 3.8,
+   "eps": 37.2
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 10293,
+   "netProfit": 465,
+   "opmPct": 4.3,
+   "eps": 66.54
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 10454,
+   "netProfit": 216,
+   "opmPct": 3.7,
+   "eps": 28.5
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 11534,
+   "netProfit": 412,
+   "opmPct": 3.7,
+   "eps": 65.15
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 6580,
+   "netProfit": 140,
+   "opmPct": 3.8,
+   "eps": 22.34
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4658,
+   "netProfit": 97,
+   "opmPct": 3.9,
+   "eps": 15.91
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4818,
+   "netProfit": 97,
+   "opmPct": 3.8,
+   "eps": 16.12
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4943,
+   "netProfit": 113,
+   "opmPct": 4,
+   "eps": 18.02
+  }
+ ]
+}

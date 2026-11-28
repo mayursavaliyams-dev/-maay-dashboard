@@ -1,0 +1,66 @@
+Expiry-Friday-5x — read-only continuous-session freshness
+8 November2026. No strategy, risk, trading or subscription change.
+
+CAS evidence
+NSE CAS Phase1 applies to cash stocks with available derivative contracts:
+https://www.nseindia.com/static/products-services/closing-auction-session
+Latest published current-month lot file retrieved08:46IST:
+https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv
+Its Last-Modified is30-Oct2026 13:39:03UTC, not today. Parse the explicit
+“Derivatives on Individual Securities” section and NOV-26 positive lots; exclude
+index rows. Join symbol AND exact underlying ID/equity mapping to the separately
+hashed broker master retrieved today04:03IST, with active OPTSTK contracts.
+All218current broker stock underlyings match. This is a positive RULE-DERIVED
+classification, not a direct per-security exchange CAS flag or live quote proof.
+Unmatched stocks, indices, changed dates, wrong hashes/URLs, absent month/section,
+conflicting IDs, missing/unverified sources fail UNKNOWN. Never infer NON_CAS
+from absence. Every snapshot is bounded/hash-checked before parse; no runtime
+network requests. Receipt binds sources/retrieval day. Refresh evidence for a new
+day explicitly; old evidence cannot promote a tomorrow stock to known CAS.
+
+Runtime data
+data/cash-cas/current.json binds official fo/rule snapshot hashes under
+data/cash-cas/snapshots/. Broker snapshot remains the existing immutable
+data/dhan-pool/catalog/snapshots/<SHA>.csv. Primary CSV is untouched.
+cash-cas-classification.js loads once at readiness mount; retains only small
+identity maps, not the full CSV. No account credentials or settings are read.
+
+Quality semantics
+session-feed-quality.js wraps the existing raw feed-quality summarizer. Raw
+freshTradePrice/executableDepth/receipt metrics remain raw. New sessionQualification
+requires known current segment/class session, CONTINUOUS phase, current-connection
+price, finite positive price, recent receipt AND exchange trade time, and trade
+timestamp within the continuous window. A recent preopen/auction packet or held
+numeric LTP cannot become a fresh continuous trade. Depth qualification is a
+separate session/receipt metric; it is not order permission or last-trade proof.
+Known-subset counts and unknown-ID counts are distinct. Incomplete classification
+makes the aggregate headline fresh count null; known NSE segment/subset counts
+remain visible. Per-underlying rows expose public ID/symbol, CAS evidence basis,
+phase, receipt/trade ages, connection provenance, qualified true/false/null and
+reason. Maximum512rows, explicit truncation flag; current218 fit in full.
+BSE/other unverified sessions remain unknown and cannot inflate fresh counts.
+
+Readiness / probe
+GET/api/bot-readiness exposes feed.sessionQualification and
+feed.continuousKnownSubsetFresh alongside raw qualityRows. Markdown explains raw
+versus continuous freshness. Existing UI renders the additive rows. The GET-only
+market-session probe understands freshnessBasis CONTINUOUS_SESSION_EXCHANGE_TIME;
+unavailable/incomplete qualification is explicitly inconclusive, with NSE segment
+counts available separately. It does not silently fall back to raw auction prices.
+
+Today / preserved boundaries
+FNO collection14:20-15:40; current218matched stocks are CAS, continuous cash closes
+15:15. Generic candle resolver still keeps UNKNOWN conservative15:15 bounds; no
+non-CAS extension or index-CAS assumption is introduced. Existing14:45 entry-end,
+14:00 no-new threshold/score10 exception and15:15 squareoff remain unchanged.
+Special strategy unsupported/WAIT, execution disabled/paper, subscription dryRun,
+Ami disabled and live market pool inactive remain required.
+
+Activation / limitations
+Install is not runtime loading. One controlled closed-session restart may load
+the corrected diagnostics only after tests/hour/session checks; verify actual new
+boot and fields. Parent scheduled a read-only14:25IST validation; this batch creates
+no automation and makes no live acceptance claim. Account occupancy is still
+unverified. No extra provider socket, CAS auction trading or live pool is enabled.
+Existing unrelated held-LTP consumers are not rewritten by this diagnostic patch;
+they must not be treated as session-qualified without checking the new provenance.

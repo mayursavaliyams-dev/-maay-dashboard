@@ -1,0 +1,113 @@
+{
+ "sym": "MAHABANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MAHABANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:15.109Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 8606,
+   "netProfit": 2136,
+   "opmPct": 18,
+   "eps": 2.78
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 8035,
+   "netProfit": 2023,
+   "opmPct": 16,
+   "eps": 2.63
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 7755,
+   "netProfit": 2045,
+   "opmPct": 18,
+   "eps": 2.66
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 7344,
+   "netProfit": 1799,
+   "opmPct": 15,
+   "eps": 2.34
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 7128,
+   "netProfit": 1669,
+   "opmPct": 14,
+   "eps": 2.17
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 7054,
+   "netProfit": 1504,
+   "opmPct": 12,
+   "eps": 1.96
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 6731,
+   "netProfit": 1502,
+   "opmPct": 8,
+   "eps": 1.95
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 6325,
+   "netProfit": 1412,
+   "opmPct": 11,
+   "eps": 1.84
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 6017,
+   "netProfit": 1333,
+   "opmPct": 10,
+   "eps": 1.88
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 5875,
+   "netProfit": 1295,
+   "opmPct": 8,
+   "eps": 1.83
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 5467,
+   "netProfit": 1230,
+   "opmPct": 4,
+   "eps": 1.74
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 5172,
+   "netProfit": 1038,
+   "opmPct": 8,
+   "eps": 1.47
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 5068,
+   "netProfit": 920,
+   "opmPct": 5,
+   "eps": 1.3
+  }
+ ]
+}

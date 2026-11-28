@@ -12,9 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const ROOT = path.resolve(__dirname, '..'); // was old-PC hardcoded path
-const R = require('../bt-phase4-run.js');
-const H = require('../bt-phase4.js');
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const R = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-run.js');
+const H = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4.js');
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const f1 = (v) => (isNum(v) ? v.toFixed(1) : '—');
 const f2 = (v) => (isNum(v) ? v.toFixed(2) : '—');

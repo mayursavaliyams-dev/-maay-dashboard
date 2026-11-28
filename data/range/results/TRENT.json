@@ -1,0 +1,113 @@
+{
+ "sym": "TRENT",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TRENT/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:30.087Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 5873,
+   "netProfit": 468,
+   "opmPct": 18,
+   "eps": 8.7
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5755,
+   "netProfit": 518,
+   "opmPct": 19,
+   "eps": 9.73
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 5028,
+   "netProfit": 413,
+   "opmPct": 18,
+   "eps": 7.51
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 5345,
+   "netProfit": 510,
+   "opmPct": 20,
+   "eps": 9.62
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4818,
+   "netProfit": 373,
+   "opmPct": 17,
+   "eps": 7.07
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 4883,
+   "netProfit": 425,
+   "opmPct": 17,
+   "eps": 8.06
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4217,
+   "netProfit": 312,
+   "opmPct": 15,
+   "eps": 5.97
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4657,
+   "netProfit": 497,
+   "opmPct": 18,
+   "eps": 9.33
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4157,
+   "netProfit": 335,
+   "opmPct": 16,
+   "eps": 6.35
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4104,
+   "netProfit": 391,
+   "opmPct": 15,
+   "eps": 7.36
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3298,
+   "netProfit": 712,
+   "opmPct": 14,
+   "eps": 13.21
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3467,
+   "netProfit": 371,
+   "opmPct": 18,
+   "eps": 7.02
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2982,
+   "netProfit": 228,
+   "opmPct": 15,
+   "eps": 4.4
+  }
+ ]
+}

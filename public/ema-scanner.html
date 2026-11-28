@@ -257,7 +257,6 @@
   function symCell(sym, kind) {
     const idx = isIdx(sym, kind);
     return (idx ? ln(LK.chart(sym), `<b>${esc(sym)}</b>`, `Open the ${sym} chart`) : ln(LK.stock(sym), `<b>${esc(sym)}</b>`, `Open ${sym} in Stock View`))
-      + (idx ? '' : (window.agNews && typeof window.agNews.chip === 'function' ? window.agNews.chip(sym) || '' : '')) /* T302 Dhan news 📰 (js/news-chip.js) */
       + (idx ? '' : ln(LK.chart(sym), '📈', `${sym} chart`, 'ic')) + ln(LK.chain(sym), '⛓', `${sym} option chain`, 'ic') + cpBtn(sym, 'stock name');
   }
   /* owner 2026-11-13: Copy buttons for the stock and the option, outside the links (contract-name.js copies + toasts) */

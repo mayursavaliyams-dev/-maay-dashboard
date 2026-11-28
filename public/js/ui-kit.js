@@ -1157,20 +1157,6 @@
   function init() {
     applyTheme();
     a11yFloor();
-    /* owner 28-11 (screenshot): inside a hub tab the hub page already shows this top bar and the ticker, so the
-       member page drew a SECOND bar under the hub tabs. In a hub frame (same test as rail.js) no bar is built and
-       no space is reserved for it; theme and accessibility still apply. */
-    var inHub = false;
-    try { inHub = window.self !== window.top && !!window.frameElement && window.frameElement.hasAttribute('data-aghub'); }
-    catch (e) { inHub = false; agCatch('uik.inHub', e, 'cross-origin parent: treated as a normal page'); }
-    if (inHub) {
-      root.classList.add('uik-in-hub');
-      root.style.setProperty('--uik-top-h', '0px');
-      root.style.setProperty('--uik-bottom-h', '0px');
-      window.addEventListener('load', function () { a11yFloor(); setTimeout(a11yFloor, 2500); });
-      document.addEventListener('keydown', onKey);
-      return;
-    }
     window.addEventListener('load', function () { a11yFloor(); setTimeout(a11yFloor, 2500); });
     build();
     place();

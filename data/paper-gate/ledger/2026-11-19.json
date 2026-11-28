@@ -1,0 +1,22 @@
+{
+  "day": "2026-11-19",
+  "entries": [
+    {
+      "id": "signal-paper#1795081965597#b5fd82",
+      "underlying": "NIFTY",
+      "at": 1795081965597,
+      "source": "signal-paper",
+      "meta": {
+        "key": "NIFTY|IRON_CONDOR"
+      }
+    }
+  ],
+  "exits": [],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

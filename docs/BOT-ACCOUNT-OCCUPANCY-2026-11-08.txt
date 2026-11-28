@@ -1,0 +1,36 @@
+Expiry-Friday-5x — Account occupancy / capacity / controller gates
+2026-11-08T04:49:32.186466+05:30 IST
+
+Research
+Dhanના official Live Market Feed, Authentication/Profile, Releases, SDK README અને support FAQ તપાસ્યાં. Reviewed sourcesમાં account-wide active feed sockets ગણવા અથવા atomically reserve કરવા documented endpoint મળ્યો નથી; private/provider interface નથી એવો દાવો નથી. profileમાં token/data-plan મળે છે, socket census નહીં: https://dhanhq.co/docs/v2/authentication/#user-profile
+Current occupancy સ્થાપવા trusted provider-originated, account/quota-wide, current session count/IDs તથા બધા relevant clients/tokens/hostsનો scope જોઈએ. Snapshot પછી બીજા clientના open સામે continuing coordination/verified atomic allocation પણ જોઈએ. બીજો શક્ય માર્ગ: પહેલેથી તમામ clientsને નિયંત્રિત કરતું verified exclusive gateway અને reconciled inventory. હાલમાં બંનેનો પુરાવો/adapter નથી.
+Local PID/TCP count, feed.live, lease journal, public limits અથવા verified:true JSONથી free slots સાબિત થતા નથી. Depth/order-updateનાં જુદા endpoints/quotasને market-feed quota સમાન માની ગણ્યાં નથી. Extra socket ખોલીને headroom અજમાવ્યો નથી: પાંચથી વધુ થાય તો oldest feed805થી બંધ થઈ શકે છે. Source: https://dhanhq.co/docs/v2/live-market-feed/
+
+Action
+Dormant sourceમાં પાંચ filesનો focused batch installed: dhan-readonly-pool-slots.js, dhan-readonly-pool-plan.js, updated slot test, new occupancy-gates test અને docs/DHAN-ACCOUNT-OCCUPANCY-GATES-2026-11-08.txt. Original source backups અને exact hash verification રાખ્યાં.36 અન્ય code/config/catalog hashes unchanged; primary feed/master, strategy cutoffs, account/trading/data settings જાળવ્યાં.
+
+Error investigation
+Baseline regressionમાં expired lease ફરી renew થતી, occupancy proof કરતાં lease લાંબી ચાલતી, renewalમાં વધેલી account occupancy ફરી ચકાસાતી નહોતી અને lock/provider delay પછી જૂનું evidence વપરાતું હતું. Lease expiry caller બદલી શકતો હતો. Stale/uncoordinated verified:true inputથી numeric account total પણ દેખાતું હતું. આ ખામીઓ dormant/fake-provider testsમાં reproduce કરી; active live pool ચાલતો નહોતો.
+
+Solve / Tests
+હવે expired/late leases renew નહીં થાય; lease deadline=min(localTTL,inventory observedAt+30sec), age strictly<30sec. Lockની અંદર freshness/capacity ફરી ચકાસાય છે; provider count+બધી retained reservations>5 થાય તો fail closed. Caller deadline/inventory બદલી શકતો નથી. Expired/failed leasesનાં slots actual close proof સુધી જળવાય છે; capacity uncertainty માટે conservative double-counting deny કરી શકે છે. Invalid evidence માટે account total null.
+Candidate અને installed6/6 suites PASS: નવા58 checks/10groups, coordinator32, pool169, CLI19, passiveIPC67, readiness13. Syntax4/4 PASS. Fake authority/packets અને isolated Temp children જ; real provider sockets/orders0. Controller testમાં authority ગુમાવતાં ફક્ત observer બંધ થયો, unclosed slots retained રહ્યા અને primary wanted/sent સેટ યથાવત્ રહ્યો.
+Process-checkના પ્રથમ harnessએ ISO dateને ફરી stringમાં ફેરવતાં fractional seconds ગુમાવ્યાં અને false mismatch બતાવ્યો. Corrected epoch-millisecond comparisonમાં સાતેય creation times match; પ્રથમ અને corrected evidence બંને સાચવ્યાં. કોઈ process restart થયો નહોતો.
+
+Verified runtime / loading
+2026-11-08T04:46:15.378342+05:30: એ જ rootPID37276/boot1794092203123, uptime1172sec અને passivechild27480 healthy. સાતેય root/worker/warehouse/backfill processesનાં PID+creation times preserved; passiveworkerTCP/UDP0, credentials absent, activated:false/accountInventory:UNVERIFIED/countsnull. Paper/executionoff, subscriptiondryRun, Ami disabled.
+Backfill cursor1753/428370, bars5,837,977, failed3; download અધૂરું છે, recorded3 failures આ batchમાં resolve કર્યાં નથી.
+આ batchમાં ROOT/child restart0. નવા dormant modules source/testsમાં verified છે; હાલનો passivechild પહેલાનો planner module cache જ ચલાવે છે, hot-loadનો દાવો નથી. કોઈ active production coordinator નથી. Current passive status હજીસાચું UNVERIFIED છે. આગળનો સામાન્ય ROOT restart05:26:43.123 IST પહેલાં નહીં, પછી પણ existing checks જરૂરી. Restart/future task scheduled નથી.
+
+Capacity / remaining blockers
+5,000 options+218underlyings=5,218 pool IDs,2shards2,609/2,609; protected primary1socket/full5,000raw IDsથી આ design3bot sockets માગે છે. Existing90% formula પ્રમાણે combined10,218 IDs માટે raw threshold11,354નું arithmetic test પાસ થાય છે; આ ફક્ત illustrative offline math છે, configured capacity/free slots નથી. Current policy1bot socket/raw5,000/soft4,500 unchanged અને blocking છે.
+Actual account-wide occupancy/coordination, trusted production adapter/authority, reviewed capacity, live worker/controller registration, eligible/live identity/liquidity manifest અને accepted primary-health/resource baseline gates બાકી છે. Passive worker પાસે activation command નથી. ફક્ત passing tests/flags પરથી live pool ચાલુ નહીં કરવો. Live5,000 coverage હજી UNPROVEN.
+
+What next / આગળનું પગલું
+8-Nov NSE F&O14:20–15:40 ISTમાં existing GET-only held-state probeથી primary freshness/candle observations લઈ શકાય; special strategy unsupported/WAIT અને14:00 no-new/15:15 square-off unchanged. આગળની1→10→100→1,000→5,000 live stages ફક્ત account/controller/capacity/resource gates verified થયા પછી: exact per-ID manifest, sent/received/fresh counts, exchange/receipt ages, OI/depth provenance, finalized candles, reconnects અને CPU/RSS/event-loop સાથે unchanged primary baseline. Missing evidence હોય તો stage advance નહીં. હાલ યોજના તૈયાર છે; live session/stages ચલાવ્યાં નથી અને schedule નથી.
+
+Deliverables / evidence
+docs/DHAN-ACCOUNT-OCCUPANCY-GATES-2026-11-08.txt — evidence contract, software bounds and controller boundary.
+Workspace C:/Users/Admin/Documents/Codex/2026-11-08/task/occupancy-cycle/
+account-occupancy-evidence.json; market-session-validation.json; installed-checks.json; baseline-checks.json; immutability-checks.json; installed.json; runtime-before.json; runtime-after.json; process-verification-corrected.json; changes.patch.
+Backup backups/codex-pool-occupancy-gates-20261108/. No credential/account/cap/trading change, commit, push, new live socket or order by this batch.

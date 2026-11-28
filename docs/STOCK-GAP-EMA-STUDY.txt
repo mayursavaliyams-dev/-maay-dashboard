@@ -1,0 +1,48 @@
+Gap + EMA opening signal study v1. Frozen 2026-11-09 before outcome comparison.
+
+Owner proposes gap-up/gap-down with EMA to obtain a faster signal. Codex owns
+new tools/stock-gap-*, tests, isolated outputs/stock-gap-ema-study and static
+report integration. Development worktree codex/gap-ema-study-20261109. This is
+offline INFO_ONLY research, not a live/paper entry rule change or restart.
+
+Dates:2026-11-02..2026-11-06, dated NSE F&O stocks only. Dhan retained/revised
+1m history; aggregate verified full3m candles anchored09:15. At least200 valid
+completed history bars. No fills for missing/duplicate/invalid candles. Read
+NSE same-day preopen snapshot prevClose only, never indicative iep. Actual
+opening price is09:15 one-minute candle open, observed on finalized candles.
+Reference availability is max(snapshot fetchedAt,row lastUpdateAt); both must
+be on the same IST date. Prior session date is calendar-derived from prevClose
+semantics, not a literal provider field. Corporate-action adjustments UNKNOWN;
+raw gap only; no claim there were no dividends/splits. No15:14 close proxy.
+
+Two fixed, unoptimized arms: A GAP+EMA9/21; B GAP+EMA5/13. Identical other rules:
+abs(100*(actualOpen/prevClose-1)) >=0.50%; study direction=gap sign.
+Window:3m bar CLOSE09:18..10:30 inclusive, decision close+5s. Dated eligibility
+must be known by decision, eligible=true, banned=false. No backdating late
+snapshots. Full continuous session prefix and measured nonzero session volume.
+Gap-direction close beyond session open; fast/slow EMA order; both EMA slopes
+vs3bars earlier in gap direction; close beyond fast EMA; extension <=2ATR10
+and abs(move from session open)<=4%. First passing observation per arm/stock/day.
+No requirement for a new cross; no SuperTrend condition or seven-current-bar
+wait in candidate. Thus speed differences are NOT attributable to EMA alone.
+The current stock-paper ST observer waits for7current3m bars (earliest09:36:05).
+Candidate theoretical earliest09:18:05. All are research alerts;09:30 earliest
+paper entry and existing strategy/risk controls remain untouched.
+
+Compare FIRST same-direction baseline ST observation within the SAME opening
+window/cohort and after reference availability, never next baseline after the
+candidate. Signed lead=(baselineTime-candidateTime)/minutes; positive=earlier,
+zero=same, negative=later. Both/candidate-only/baseline-only/neither denominators
+reported, not unmatched leads. Existing immutable Nov2-6 baseline must match
+current input and calculation sources; changed source/input refuses comparison.
+
+Measure stock-only directional9/18minute markouts using firstminuteOPEN strictly
+AFTER decision and a continuous same-session path. Paired return comparison
+only for matched observations with BOTH horizons measured; show sample counts.
+No option fills/P&L/cost/win-probability or profitability claim. Five-day
+exploratory comparison is not independent out-of-sample validation. No parameter
+search/optimization after looking at outcomes; baseline kept immutable.
+
+No broker/AI calls, orders, credentials, current strategy changes, automatic
+deployment, task changes or bot restart. Static study report may be published
+in same bot without reload. Existing daily report and schedules preserved.

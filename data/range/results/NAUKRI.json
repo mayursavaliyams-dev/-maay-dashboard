@@ -1,0 +1,113 @@
+{
+ "sym": "NAUKRI",
+ "standalone": false,
+ "url": "https://www.screener.in/company/NAUKRI/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:41.445Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 904,
+   "netProfit": 650,
+   "opmPct": 39,
+   "eps": 7.4
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 881,
+   "netProfit": 490,
+   "opmPct": 39,
+   "eps": 6.87
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 869,
+   "netProfit": 756,
+   "opmPct": 38,
+   "eps": 8.73
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 819,
+   "netProfit": 317,
+   "opmPct": 36,
+   "eps": 4.19
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 805,
+   "netProfit": 348,
+   "opmPct": 35,
+   "eps": 4.88
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 791,
+   "netProfit": 343,
+   "opmPct": 33,
+   "eps": 4.57
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 750,
+   "netProfit": 678,
+   "opmPct": 31,
+   "eps": 7.15
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 722,
+   "netProfit": 288,
+   "opmPct": 37,
+   "eps": 3.74
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 701,
+   "netProfit": 85,
+   "opmPct": 22,
+   "eps": 0.36
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 677,
+   "netProfit": 259,
+   "opmPct": 31,
+   "eps": 3.6
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 657,
+   "netProfit": 88,
+   "opmPct": 31,
+   "eps": 0.93
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 627,
+   "netProfit": 119,
+   "opmPct": 29,
+   "eps": 2.34
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 626,
+   "netProfit": 240,
+   "opmPct": 21,
+   "eps": 3.18
+  }
+ ]
+}

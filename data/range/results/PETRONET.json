@@ -1,0 +1,113 @@
+{
+ "sym": "PETRONET",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PETRONET/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:16.846Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 7202,
+   "netProfit": 1256,
+   "opmPct": 23,
+   "eps": 8.38
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5558,
+   "netProfit": 1137,
+   "opmPct": 28,
+   "eps": 7.58
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 9442,
+   "netProfit": 1371,
+   "opmPct": 20,
+   "eps": 9.14
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 11164,
+   "netProfit": 870,
+   "opmPct": 11,
+   "eps": 5.8
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 11009,
+   "netProfit": 830,
+   "opmPct": 10,
+   "eps": 5.54
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 11880,
+   "netProfit": 842,
+   "opmPct": 10,
+   "eps": 5.61
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 12316,
+   "netProfit": 1095,
+   "opmPct": 12,
+   "eps": 7.3
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 12227,
+   "netProfit": 902,
+   "opmPct": 10,
+   "eps": 6.01
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 13024,
+   "netProfit": 871,
+   "opmPct": 9,
+   "eps": 5.8
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 13415,
+   "netProfit": 1105,
+   "opmPct": 12,
+   "eps": 7.37
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 13793,
+   "netProfit": 764,
+   "opmPct": 8,
+   "eps": 5.1
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 14747,
+   "netProfit": 1213,
+   "opmPct": 12,
+   "eps": 8.09
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 12533,
+   "netProfit": 856,
+   "opmPct": 10,
+   "eps": 5.7
+  }
+ ]
+}

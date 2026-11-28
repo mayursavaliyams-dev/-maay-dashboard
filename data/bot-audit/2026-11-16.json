@@ -1,0 +1,317 @@
+{
+ "day": "2026-11-16",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-16",
+   "at": "2026-11-16T13:04:26.463Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-15T16:48:59.735Z",
+     "until": "2026-11-16T13:04:26.392Z",
+     "logBytes": 1525610,
+     "logNote": null
+    },
+    "errorLinesTotal": 248,
+    "signatures": 21,
+    "errors": [
+     {
+      "signature": "[caught] banknifty-quote: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"faile",
+      "count": 29,
+      "example": "[caught] banknifty-quote: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x17)"
+     },
+     {
+      "signature": "[caught] oi-snap-tick: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN)",
+      "count": 28,
+      "example": "[caught] oi-snap-tick: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "[caught] agents-master: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN",
+      "count": 27,
+      "example": "[caught] agents-master: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "price: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Furt",
+      "count": 27,
+      "example": "price: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Furt"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being bl",
+      "count": 26,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x6)"
+     },
+     {
+      "signature": "[caught] sensex-quote: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"}",
+      "count": 25,
+      "example": "[caught] sensex-quote: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x25)"
+     },
+     {
+      "signature": "[caught] signal-paper-tick:SENSEX: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"f",
+      "count": 20,
+      "example": "[caught] signal-paper-tick:SENSEX: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "[caught] signal-paper-tick:NIFTY: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"fa",
+      "count": 20,
+      "example": "[caught] signal-paper-tick:NIFTY: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "price: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Furt; chain: probe queued behind the rate limiter; last chain arrived Ns ago",
+      "count": 11,
+      "example": "price: Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Furt; chain: probe queued behind the rate limiter; last chain arrived 14s ago"
+     },
+     {
+      "signature": "[caught] master-signal: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN",
+      "count": 10,
+      "example": "[caught] master-signal: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "[watchlist] error: Dhan /vN/optionchain N: <html>",
+      "count": 5,
+      "example": "[watchlist] error: Dhan /v2/optionchain 502: <html>"
+     },
+     {
+      "signature": "[watchlist] error: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"}",
+      "count": 5,
+      "example": "[watchlist] error: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"}"
+     },
+     {
+      "signature": "[caught] hl-pattern-detection: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"faile",
+      "count": 4,
+      "example": "[caught] hl-pattern-detection: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x1)"
+     },
+     {
+      "signature": "[subscriptions] positions read: The operation was aborted due to timeout",
+      "count": 4,
+      "example": "[subscriptions] positions read: The operation was aborted due to timeout"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /vN/optionchain N: <html>",
+      "count": 1,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /v2/optionchain 502: <html>"
+     },
+     {
+      "signature": "[subscriptions] alerts read: fetch failed",
+      "count": 1,
+      "example": "[subscriptions] alerts read: fetch failed"
+     },
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan not connected — Too many attempts. Please try again after sometime. (xN)",
+      "count": 1,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan not connected — Too many attempts. Please try again after sometime. (x108)"
+     },
+     {
+      "signature": "[api-calls] N-N-N: the bot passed the daily budget (bot share: N + N > N (owner N-N-N: bot N · tools N · sN N)) — counted, not refused (enforceBot false)",
+      "count": 1,
+      "example": "[api-calls] 2026-11-16: the bot passed the daily budget (bot share: 50000 + 1 > 50000 (owner 2026-10-13: bot 50000 · tools 20000 · s3 20000)) — counted, not refused (enforceBot false)"
+     },
+     {
+      "signature": "[fo-monitor] index quotes unavailable (Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"s",
+      "count": 1,
+      "example": "[fo-monitor] index quotes unavailable (Dhan /v2/marketfeed/quote 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"}) — confirmation will read UNEVALUABLE"
+     },
+     {
+      "signature": "[caught] early-signals-analytics: fetch failed (xN)",
+      "count": 1,
+      "example": "[caught] early-signals-analytics: fetch failed (x21)"
+     },
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-16: 215 underlyings — saved 211, failed (null) 4; stored +215 new, 0 upgraded, 0 already present"
+     }
+    ],
+    "boots": {
+     "count": 0,
+     "list": []
+    },
+    "watchdog": [
+     "2026-11-16 10:54:26  server is running (port 3000 listening: False, server.js pids: 17516, 36836) but /api/ops/health did not answer - left alone",
+     "2026-11-16 14:09:28  server is running (port 3000 listening: True, server.js pids: 17516, 36836) but /api/ops/health did not answer - left alone"
+    ],
+    "health": {
+     "status": "ok",
+     "bootId": 1794760747130,
+     "uptimeSec": 73519
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 1265
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-16",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-12",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-13",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "RED",
+      "signature": "[api-calls] N-N-N: the bot passed the daily budget (bot share: N + N > N (owner N-N-N: bot N · tools N · sN N)) — counted, not refused (enforceBot false)",
+      "count": 1,
+      "title_gu": "API daily budget આંકિત છે",
+      "detail_gu": "bot નું API budget 50000 limit પાર કરી ગયું છે. હાલે orders block થતી નથી, પણ નુકસાન વધી શકે છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] banknifty-quote: Dhan /vN/marketfeed/quote N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"faile",
+      "count": 29,
+      "title_gu": "Bank Nifty quote API rate-limited",
+      "detail_gu": "29 વાર 429 error આવ્યો છે. Bank Nifty ના live price માં વિલંબ છે, જે signal ની સચોટતા પર અસર કરે છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[subscriptions] positions read: The operation was aborted due to timeout",
+      "count": 4,
+      "title_gu": "Positions વાંચવામાં timeout error",
+      "detail_gu": "4 વાર timeout થયું છે. Positions યોગ્ય રીતે load થતા નથી, જે order management ને અસર કરી શકે છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "IV snapshot માં 4 stock બાકી",
+      "detail_gu": "215 માંથી 211 stock નો IV સાચવાયો, 4 નો નહીં. Trading પર અસર નથી, પણ કાલે ફરી થાય તો તપાસવું."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Bot સ્થિર ચાલતો છે",
+      "detail_gu": "Server uptime 73519 સેકન્ડ છે અને health status ok છે. Restart નથી થયું."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily research સફળ પૂર્ણ",
+      "detail_gu": "2026-11-16 ની research DONE થઈ છે અને AI key enabled છે. કોઈ issue નથી."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "API budget limit વધારો અથવા bot ના API calls ઘટાડો, જેથી 429 errors અને budget overflow બંને બંધ થાય.",
+    "langOk": true
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-16",
+   "at": "2026-11-16T13:04:55.703Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-16T13:04:26.463Z",
+     "until": "2026-11-16T13:04:55.452Z",
+     "logBytes": 340,
+     "logNote": null
+    },
+    "errorLinesTotal": 0,
+    "signatures": 0,
+    "errors": [],
+    "boots": {
+     "count": 0,
+     "list": []
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794760747130,
+     "uptimeSec": 73548
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 0,
+      "tagged": 0,
+      "calls": 0,
+      "failedBatches": 0
+     },
+     "totalTagged": 1265
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-16",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-12",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-13",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Bot સક્રિય છે, uptime 73548 સેકન્ડ",
+      "detail_gu": "Health status ok છે. બોટ સતત ચાલતું રહ્યું છે. કોઈ restart કે crash નથી. સમગ્ર sys healthy દેખાય છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Log માં કોઈ error નથી",
+      "detail_gu": "340 bytes log માં 0 error lines છે. Kોઈ signature મળ્યું નથી. સિસ્ટમ સ્વચ્છ ચાલે છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "News AI tag કરી રહ્યું છે",
+      "detail_gu": "1265 tags આખી વારાંશીમાં થયા છે. છેલ્લી run DONE. Kોઈ failed batches નથી. Nિયમ મુજબ AI tag વ્યવસ્થિત છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily research aaj DONE",
+      "detail_gu": "2026-11-16 નો research complete છે. Cost verified price table માંથી લેવામાં આવેલ છે. સમગ્ર pipeline સાચું છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "AI key active છે",
+      "detail_gu": "aiKeyNow માં enabled true છે અને API key પણ હાજર છે. Kોઈ KEY_INVALID નથી. Research ચાલે છે તેના માટે ખાસ સમસ્યા નથી."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "સમગ્ર sys healthy છે. કોઈ action ન કરવું પડે. કાલે ફરી check કરવાનું યાદ રાખવું.",
+    "langOk": true
+   }
+  }
+ ]
+}

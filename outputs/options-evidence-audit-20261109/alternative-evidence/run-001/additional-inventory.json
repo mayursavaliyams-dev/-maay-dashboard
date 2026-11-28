@@ -1,0 +1,47 @@
+{
+  "depthRowsScanned": 18934289,
+  "compressedBytes": 886915837,
+  "identityGapCounts": {
+    "tupleInPlanAtAnyTime": 608,
+    "tupleAbsentFromTruncatedPlanLogs": 11464
+  },
+  "sameDayNormalizedMasterCoverage": [
+    {
+      "day": "2026-11-02",
+      "matchingObservations": 2526,
+      "fileMtimeBeforeDecisionDiagnosticOnly": 2526,
+      "fileMtimeUTC": "2026-11-02T03:47:26.821756+00:00",
+      "identityTier": "NORMALIZED_UPSTOX; Dhan namespace and original receipt/effective time not certified"
+    },
+    {
+      "day": "2026-11-03",
+      "snapshot": null
+    },
+    {
+      "day": "2026-11-04",
+      "matchingObservations": 2509,
+      "fileMtimeBeforeDecisionDiagnosticOnly": 102,
+      "fileMtimeUTC": "2026-11-04T09:32:03.597841+00:00",
+      "identityTier": "NORMALIZED_UPSTOX; Dhan namespace and original receipt/effective time not certified"
+    },
+    {
+      "day": "2026-11-05",
+      "matchingObservations": 2516,
+      "fileMtimeBeforeDecisionDiagnosticOnly": 973,
+      "fileMtimeUTC": "2026-11-05T07:40:11.620220+00:00",
+      "identityTier": "NORMALIZED_UPSTOX; Dhan namespace and original receipt/effective time not certified"
+    },
+    {
+      "day": "2026-11-06",
+      "snapshot": null
+    }
+  ],
+  "currentDhanMaster": "data/dhan/api-scrip-master-detailed.csv mtime2026-11-06T15:45:02.896954+05:30; postdates all five target market sessions; never back-projected",
+  "pairedDistinctSignals": 4,
+  "witnessEntryTimesIST": [
+    "2026-11-02T14:58:00+05:30",
+    "2026-11-02T15:04:00+05:30",
+    "2026-11-02T15:07:00+05:30",
+    "2026-11-02T15:13:00+05:30"
+  ]
+}

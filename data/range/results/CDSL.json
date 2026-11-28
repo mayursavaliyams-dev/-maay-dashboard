@@ -1,0 +1,113 @@
+{
+ "sym": "CDSL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/CDSL/consolidated/",
+ "fetchedAt": "2026-11-16T14:36:13.114Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 394,
+   "netProfit": 173,
+   "opmPct": 58,
+   "eps": 8.32
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 293,
+   "netProfit": 118,
+   "opmPct": 47,
+   "eps": 5.62
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 263,
+   "netProfit": 80,
+   "opmPct": 44,
+   "eps": 3.84
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 304,
+   "netProfit": 133,
+   "opmPct": 52,
+   "eps": 6.38
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 319,
+   "netProfit": 140,
+   "opmPct": 55,
+   "eps": 6.71
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 259,
+   "netProfit": 102,
+   "opmPct": 50,
+   "eps": 4.9
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 224,
+   "netProfit": 100,
+   "opmPct": 49,
+   "eps": 4.8
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 278,
+   "netProfit": 130,
+   "opmPct": 58,
+   "eps": 6.22
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 322,
+   "netProfit": 162,
+   "opmPct": 62,
+   "eps": 7.75
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 257,
+   "netProfit": 134,
+   "opmPct": 60,
+   "eps": 6.42
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 241,
+   "netProfit": 129,
+   "opmPct": 61,
+   "eps": 6.18
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 214,
+   "netProfit": 107,
+   "opmPct": 61,
+   "eps": 5.14
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 207,
+   "netProfit": 109,
+   "opmPct": 62,
+   "eps": 5.21
+  }
+ ]
+}

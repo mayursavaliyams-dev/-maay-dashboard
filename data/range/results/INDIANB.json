@@ -1,0 +1,113 @@
+{
+ "sym": "INDIANB",
+ "standalone": false,
+ "url": "https://www.screener.in/company/INDIANB/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:47.356Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 19149,
+   "netProfit": 3541,
+   "opmPct": 3,
+   "eps": 26.29
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 18095,
+   "netProfit": 3357,
+   "opmPct": 8,
+   "eps": 24.92
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 17488,
+   "netProfit": 3174,
+   "opmPct": 7,
+   "eps": 23.56
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 17102,
+   "netProfit": 3148,
+   "opmPct": 8,
+   "eps": 23.36
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 16628,
+   "netProfit": 3109,
+   "opmPct": 9,
+   "eps": 23.07
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 16285,
+   "netProfit": 2277,
+   "opmPct": 9,
+   "eps": 16.9
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 15860,
+   "netProfit": 2982,
+   "opmPct": 8,
+   "eps": 22.14
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 15770,
+   "netProfit": 2910,
+   "opmPct": 8,
+   "eps": 21.6
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 15369,
+   "netProfit": 2801,
+   "opmPct": 7,
+   "eps": 20.79
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 15041,
+   "netProfit": 2571,
+   "opmPct": 8,
+   "eps": 19.08
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 14633,
+   "netProfit": 2296,
+   "opmPct": 4,
+   "eps": 17.04
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 14203,
+   "netProfit": 2207,
+   "opmPct": 5,
+   "eps": 16.37
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 13764,
+   "netProfit": 2069,
+   "opmPct": 4,
+   "eps": 16.61
+  }
+ ]
+}

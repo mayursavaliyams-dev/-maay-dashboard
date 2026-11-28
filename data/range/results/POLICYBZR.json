@@ -1,0 +1,113 @@
+{
+ "sym": "POLICYBZR",
+ "standalone": false,
+ "url": "https://www.screener.in/company/POLICYBZR/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:56.234Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2178,
+   "netProfit": 192,
+   "opmPct": 7,
+   "eps": 4.16
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1888,
+   "netProfit": 163,
+   "opmPct": 7,
+   "eps": 3.52
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2061,
+   "netProfit": 261,
+   "opmPct": 10,
+   "eps": 5.64
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1771,
+   "netProfit": 189,
+   "opmPct": 9,
+   "eps": 4.09
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1614,
+   "netProfit": 135,
+   "opmPct": 6,
+   "eps": 2.94
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1348,
+   "netProfit": 85,
+   "opmPct": 2.5,
+   "eps": 1.84
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1508,
+   "netProfit": 170,
+   "opmPct": 7,
+   "eps": 3.7
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1292,
+   "netProfit": 72,
+   "opmPct": 2.1,
+   "eps": 1.56
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1167,
+   "netProfit": 51,
+   "opmPct": -0.7,
+   "eps": 1.11
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1010,
+   "netProfit": 60,
+   "opmPct": -3.9,
+   "eps": 1.32
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1090,
+   "netProfit": 60,
+   "opmPct": 0.5,
+   "eps": 1.34
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 871,
+   "netProfit": 37,
+   "opmPct": -3.1,
+   "eps": 0.84
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 812,
+   "netProfit": -21,
+   "opmPct": -11,
+   "eps": -0.45
+  }
+ ]
+}

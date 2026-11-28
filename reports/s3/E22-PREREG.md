@@ -1,9 +1,0 @@
-# E22 PRE-REGISTRATION (frozen 2026-11-26 14:5x IST, before any data exists) — S3, backtest only
-Source: ORDER-20261126-1455 (S3). Option-flow: UNUSUAL OI. Underlying move is the outcome; no option P&L, no orders.
-RUN CONDITION (not met today): run only when >= 20 trading days of data/oneside-store/optflow/<date>.jsonl exist (recording starts 2026-11-27 09:15, so earliest ~2026-12-25) OR S1 confirms Dhan expired-options history (then a separate data-load step is added and this PREREG stays unchanged). Until then: STATUS WAITING_DATA. No re-tuning.
-Signal (fixed, S1 screen rule): for a sweep row on ATM+-2 strikes of the current expiry: strike OI change vs prevOi >= +50 % AND >= 3x the median OI change of that symbol's strikes in the same sweep.
-Direction: CE unusual OI => UP; PE unusual OI => DOWN. Event = first such signal per symbol per day per side (cooldown 60 min), 09:30-14:15 only.
-Outcome: underlying 1-min close within 60 min after the signal reaches >= 0.5 x daily ATR14 in the signal direction (HIT) before reaching 0.5 ATR against (MISS); neither => NEUTRAL. Entry reference = underlying close at signal time.
-Control: RANDOM strikes — same symbol/time/direction, a random non-flagged ATM+-2 strike on the same side; the underlying outcome is identical by construction, so the control is the BASE RATE: HIT rate of 1000 random (symbol, time, direction) draws, same size, seed 2201, from all swept symbol-times.
-Gate: HIT rate of unusual-OI events > random p95; n >= 100 events (else STATUS INSUFFICIENT_N); >= 70 % of weeks positive (HIT-MISS>0); a BUILD/DECIDE split on dates (first 50 % days build, last 50 % decide; gate on DECIDE, BUILD HIT rate must also exceed base rate). Costs not applicable (underlying only); any later option test needs its own PREREG. Trials ledger +1.
-Output: reports/s3/E22-RESULT.md (Gujarati table) + E22-result.json.

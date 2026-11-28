@@ -121,9 +121,7 @@ function streamLog(args) {
     p.on('close', (code) => (code === 0 ? resolve(r.out) : reject(new Error(`git log exited ${code}: ${err.slice(0, 300)}`))));
   });
 }
-/* the pre-push hook passes a NEW branch as one string "<sha> --not --remotes": split it into git arguments
-   (before 28-11 git got it as one revision and failed with "ambiguous argument", blocking every new-branch push) */
-function scanRange(range) { return streamLog(String(range).trim().split(/\s+/).filter(Boolean)); }
+function scanRange(range) { return streamLog([range]); }
 function scanHistory() { return streamLog(['--all']); }
 
 /* tools/secret-scan-allow.json: synthetic test values, pinned by file + fingerprint (a changed value re-flags) */

@@ -40,12 +40,12 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const RE = require(path.join(__dirname, 'reversal-engine.js'));
-const CND = require(path.join(__dirname, 'ema-scanner/candles.js'));
-const CAL = require(path.join(__dirname, 'market-calendar.js'));
-const OC = require(path.join(__dirname, 'option-config.js'));
+const RE = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/reversal-engine.js');
+const CND = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/ema-scanner/candles.js');
+const CAL = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/market-calendar.js');
+const OC = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/option-config.js');
 
-const ROOT = __dirname;
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 /* --out <file.json>: a comparison run that must not replace the canonical result the live getReversalStats reads
    (T197); the trades file goes next to it as <file>-trades.jsonl.gz */
@@ -261,7 +261,7 @@ function main() {
 
 /* model vs real option prices on the days data/blast-watch recorded (signals 6 and 7 live there too) */
 function realPriceCompare(C, esc, market, events, daysLeft, log) {
-  const ODF = require(path.join(__dirname, 'tools/opening-drive-forward.js'));
+  const ODF = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/tools/opening-drive-forward.js');
   const dir = path.join(ROOT, 'data', 'blast-watch', 'min');
   let files = []; try { files = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.jsonl\.gz$/.test(f)).sort(); } catch (_) { return { why: 'no blast-watch recordings' }; }
   const out = { days: [], rows: [], note: 'Real = the recorded per-minute LTP of the same contract (first print at/after the entry minute + the same slippage ticks); model = Black-Scholes with the previous evening ATM IV. Every confirmed, un-blocked candidate is compared (any score), because the recorded days are few.' };

@@ -1,0 +1,113 @@
+{
+ "sym": "PIDILITIND",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PIDILITIND/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:23.001Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4298,
+   "netProfit": 626,
+   "opmPct": 20,
+   "eps": 6.03
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 4552,
+   "netProfit": 884,
+   "opmPct": 26,
+   "eps": 8.57
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3583,
+   "netProfit": 584,
+   "opmPct": 23,
+   "eps": 5.69
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3710,
+   "netProfit": 624,
+   "opmPct": 24,
+   "eps": 6.07
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3554,
+   "netProfit": 585,
+   "opmPct": 24,
+   "eps": 5.69
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3753,
+   "netProfit": 678,
+   "opmPct": 25,
+   "eps": 6.61
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3141,
+   "netProfit": 428,
+   "opmPct": 20,
+   "eps": 4.15
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3369,
+   "netProfit": 557,
+   "opmPct": 24,
+   "eps": 5.43
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3235,
+   "netProfit": 540,
+   "opmPct": 24,
+   "eps": 5.26
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3395,
+   "netProfit": 571,
+   "opmPct": 24,
+   "eps": 5.57
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2902,
+   "netProfit": 304,
+   "opmPct": 20,
+   "eps": 2.96
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3130,
+   "netProfit": 511,
+   "opmPct": 24,
+   "eps": 5.02
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3076,
+   "netProfit": 459,
+   "opmPct": 22,
+   "eps": 4.43
+  }
+ ]
+}

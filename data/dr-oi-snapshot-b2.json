@@ -1,0 +1,95 @@
+{
+  "file": "oi-2026-11-16.jsonl",
+  "symbols": [
+    {
+      "symbol": "APLAPOLLO",
+      "ceP": 13,
+      "peP": 66,
+      "ceF": 399700,
+      "ceL": 450450,
+      "peF": 149800,
+      "peL": 248150
+    },
+    {
+      "symbol": "SRF",
+      "ceP": 48,
+      "peP": 0,
+      "ceF": 59800,
+      "ceL": 88800,
+      "peF": 28600,
+      "peL": 28600
+    },
+    {
+      "symbol": "PIIND",
+      "ceP": 43,
+      "peP": 5,
+      "ceF": 149625,
+      "ceL": 214025,
+      "peF": 200900,
+      "peL": 210350
+    },
+    {
+      "symbol": "KPITTECH",
+      "ceP": -1,
+      "peP": -26,
+      "ceF": 950925,
+      "ceL": 940075,
+      "peF": 378975,
+      "peL": 279775
+    },
+    {
+      "symbol": "DIVISLAB",
+      "ceP": -12,
+      "peP": -14,
+      "ceF": 151200,
+      "ceL": 132500,
+      "peF": 51800,
+      "peL": 44800
+    },
+    {
+      "symbol": "PFC",
+      "ceP": -17,
+      "peP": -5,
+      "ceF": 1847300,
+      "ceL": 1526200,
+      "peF": 724100,
+      "peL": 689000
+    },
+    {
+      "symbol": "HYUNDAI",
+      "ceP": -31,
+      "peP": -17,
+      "ceF": 56100,
+      "ceL": 38775,
+      "peF": 50600,
+      "peL": 42075
+    },
+    {
+      "symbol": "CONCOR",
+      "ceP": -4,
+      "peP": -8,
+      "ceF": 902500,
+      "ceL": 865000,
+      "peF": 443750,
+      "peL": 410000
+    },
+    {
+      "symbol": "ASTRAL",
+      "ceP": 6,
+      "peP": -5,
+      "ceF": 283900,
+      "ceL": 302175,
+      "peF": 320025,
+      "peL": 303450
+    },
+    {
+      "symbol": "CAMS",
+      "ceP": 11,
+      "peP": 5,
+      "ceF": 196350,
+      "ceL": 217800,
+      "peF": 194700,
+      "peL": 204600
+    }
+  ]
+}

@@ -46,37 +46,12 @@ const TOOLS = Object.freeze([
     sast: await h('/api/nse-official/sast'),
   }) },
   { id: 'best-of-best', desc: 'S3 frozen-study report excerpts (no-repaint / ticks / ai-agents)', fetch: (h) => h('/api/best-of-best/ai-agents') },
-  /* owner 28-11 "all day chalvi joie": the hourly Gemini summary reads the live stock-side boards too (GET-only, trimmed) */
-  { id: 'one-side', desc: 'ONE-SIDE live board (kit): active stocks STARTING/RUNNING/TIRING with score, direction, RVOL, move ATR + the ONE-SIDE / LATE alerts (news tag, phone sent)', fetch: async (h) => {
-    const b = await h('/api/continuous/board'), a = await h('/api/continuous/alerts');
-    const act = { STARTING: 1, RUNNING: 1, TIRING: 1 };
-    const rows = (b && Array.isArray(b.rows) ? b.rows : []).filter((r) => r && act[r.state])
-      .sort((x, y) => (y.score || 0) - (x.score || 0)).slice(0, 25)
-      .map((r) => ({ symbol: r.symbol, state: r.state, dir: r.dir, score: r.score, relVolume: r.relVolume, moveATR: r.moveATR, runningSinceMin: r.runningSinceMin, sector: r.sector || null }));
-    const alerts = (a && Array.isArray(a.rows) ? a.rows : []).slice(-25)
-      .map((x) => ({ symbol: x.symbol, lane: x.lane, state: x.state, dir: x.dir, score: x.score, at: x.closeHHMM || null, news: x.news || null, sent: x.sent === true }));
-    return { asOf: b && b.asOf, activeCount: rows.length, active: rows, alerts };
-  } },
-  { id: 'early915', desc: 'EARLY 9:15 board of today (09:15–09:30 A1–A7 + C1 → WATCH CALL/PUT, INFO_ONLY): WATCH and candidate rows only', fetch: async (h) => {
-    const day = new Date(Date.now() + 19800e3).toISOString().slice(0, 10);
-    const b = await h('/api/early915/board?day=' + day);
-    const rows = (b && Array.isArray(b.rows) ? b.rows : []).filter((r) => r && (/WATCH/.test(String(r.result || '')) || r.candidate))
-      .slice(0, 20).map((r) => ({ symbol: r.symbol, result: r.result, call: r.call, side: r.side, score: r.score, firstCandidateAt: r.firstCandidateAt || null, reasons: (r.reasons || []).slice(0, 3) }));
-    return { day, finalized: b && b.finalized, rows, note: rows.length ? null : 'no WATCH / candidate row today' };
-  } },
-  { id: 'fno-news', desc: 'latest F&O stock news headlines (Dhan News API mirror /dhan-news.json, newest 30)', fetch: async (h) => {
-    const j = await h('/dhan-news.json');
-    const items = (j && Array.isArray(j.rows) ? j.rows : []).slice(0, 30)
-      .map((x) => ({ symbol: x.sym || x.fno || null, headline: x.h || null, sentiment: x.s || null, link: x.c || null, day: x.d || null, why: x.x ? String(x.x).slice(0, 220) : null }));
-    return { generatedAt: j && j.generatedAt, items };
-  } },
-  { id: 'fii-dii', desc: 'NSE participant-wise OI (FII / DII / Pro / Client net contracts) + MWPL ban / near-ban list (daily, previous session)', fetch: (h) => h('/nse-positioning.json') },
 ]);
 
 const PROVIDERS = Object.freeze({
   anthropic: { host: 'api.anthropic.com', defaultModel: 'claude-haiku-4-5-20251001', env: 'ANTHROPIC_API_KEY' },
   openai:    { host: 'api.openai.com', defaultModel: 'gpt-6.1-sol', env: 'OPENAI_API_KEY' },
-  gemini:    { host: 'generativelanguage.googleapis.com', defaultModel: process.env.AI_GEMINI_MODEL || 'gemini-3.8-flash' /* 28-11: 2.5-flash retired for new keys (HTTP 404) */, env: 'GEMINI_API_KEY' },
+  gemini:    { host: 'generativelanguage.googleapis.com', defaultModel: 'gemini-2.5-flash', env: 'GEMINI_API_KEY' },
 });
 
 const SYSTEM = [
@@ -291,11 +266,7 @@ function create(opts = {}) {
     const prompt = String(req.prompt || '').trim();
     if (!prompt) return { ok: false, status: 'failed', error: 'prompt is required', taskId: req.taskId || null };
     const provider = String(req.provider || '').trim().toLowerCase() === 'auto' || !req.provider ? keyDefault() : mapProvider(req.provider);
-    /* a model name of another provider (e.g. claude-sonnet-5-5 sent while the default provider is gemini, 28-11)
-       would only produce an HTTP 404 — use this provider's own default model instead */
-    const asked = String(req.model || '').trim();
-    const family = { anthropic: /^claude/i, openai: /^(gpt|o\d|chatgpt)/i, gemini: /^gemini/i }[provider];
-    const model = asked && (!family || family.test(asked)) ? asked : PROVIDERS[provider].defaultModel;
+    const model = String(req.model || '').trim() || PROVIDERS[provider].defaultModel;
     const taskId = req.taskId || `t${new Date(now()).toISOString().slice(2, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6)}`;
     if (running.has(taskId)) return { ok: false, status: 'running', taskId, error: 'task already running — cancel it first' };
 

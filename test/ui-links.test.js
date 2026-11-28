@@ -68,7 +68,7 @@ console.log('  §1 — links.js builds one URL per entity');
 /* ── §2 — the wiring ────────────────────────────────────────────────────────*/
 console.log('\n  §2 — pages that can be opened on an instrument');
 const INST_PAGES = ['oi.html', 'heatmap.html', 'chart.html', 'greeks.html', 'capture.html',
-  'pattern-signals.html', 'pop.html', 'payoff.html', 'strategy.html'];
+  'pattern-signals.html', 'pop.html', 'payoff.html', 'signal-heatmap.html', 'strategy.html'];
 for (const f of INST_PAGES) {
   const s = read(f);
   ok(/js\/links\.js/.test(s) && /agLinks\.applyInstFromUrl\(/.test(s), `${f} reads ?inst= through links.js`);

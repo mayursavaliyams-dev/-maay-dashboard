@@ -2,7 +2,7 @@
 REM Antigravity Bot — umbrella start: server + tunnel
 REM Use this to bring everything up after a reboot.
 
-cd /d "%~dp0"
+cd /d "C:\Users\Admin\Downloads\Expiry-Friday-5x"
 
 call start-bot.bat
 timeout /t 5 /nobreak >nul

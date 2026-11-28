@@ -43,7 +43,7 @@ const path = require('path');
 const zlib = require('zlib');
 const { dataPath } = require('./data-paths.js');
 const ER = require('./expiry-roll');
-const { writeFileAtomicSync, readJsonSync } = require('./safe-write');
+const { writeFileAtomicSync } = require('./safe-write');
 
 const IST = 5.5 * 3600e3;
 const ymd = (t) => new Date(t + IST).toISOString().slice(0, 10);
@@ -193,7 +193,7 @@ function create(deps = {}) {
       }
     } catch (e) { S.lastError = `record: ${e.message}`; }
     if (typeof live === 'function') for (const sym of stocks) {
-      let l = null; try { l = live(sym); } catch (e) { S.lastError = `live ${sym}: ${e.message}`; }
+      let l = null; try { l = live(sym); } catch (_) {}
       if (!l || !(l.p > 0) || !isNum(l.at) || ymd(l.at) >= target) continue;      // a price of the target session itself is not "before" it
       const r = out.get(sym); if (!r || !isNum(r.at) || l.at > r.at) out.set(sym, { p: l.p, at: l.at, src: `ema-cross live ${ymd(l.at)}` });
     }
@@ -204,10 +204,10 @@ function create(deps = {}) {
     const keys = new Set(); if (!btstDir) return keys;
     try {
       for (const f of fs.readdirSync(btstDir).filter((x) => /^picks-\d{4}-\d{2}-\d{2}\.json$/.test(x)).sort().slice(-3)) {
-        const j = readJsonSync(path.join(btstDir, f));
+        const j = JSON.parse(fs.readFileSync(path.join(btstDir, f), 'utf8'));
         if (j && j.exitDay === target) for (const p of j.picks || []) if (p && p.key) keys.add(p.key);
       }
-    } catch (e) { S.lastError = `btst carry: ${e.message}`; }
+    } catch (_) {}
     return keys;
   }
 
@@ -217,7 +217,7 @@ function create(deps = {}) {
    */
   function ensure({ live = null, force = false } = {}) {
     const t = now(), day = ymd(t), m = minIST(t), target = targetOf(t);
-    let cfg; try { cfg = readJsonSync(cfgFile); } catch (e) { S.lastError = `watchlist file: ${e.message}`; return { ok: false, target, error: S.lastError }; }
+    let cfg; try { cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8')); } catch (e) { S.lastError = `watchlist file: ${e.message}`; return { ok: false, target, error: S.lastError }; }
     if (!force && cfg.ladder && cfg.ladder.for === target) return { ok: true, built: false, target, why: `already built for ${target}` };
     if (target === day && m >= OPEN && fs.existsSync(path.join(minDir, `${day}.jsonl.gz`)))
       return { ok: true, built: false, target, why: `session ${day} is already being recorded — the list in use is kept until it is over (keys never change mid-session)` };
@@ -254,8 +254,8 @@ function create(deps = {}) {
     return { ok: true, built: true, ...summary };
   }
   function status() {
-    let cfg = null, cfgError = null; try { cfg = readJsonSync(cfgFile); } catch (e) { cfgError = e.message; }
-    return { cfgError, for: cfg && cfg.ladder ? cfg.ladder.for : null, builtAt: cfg ? cfg.builtAt : null, expiry: cfg ? cfg.expiry : null, n: O.n, nextTarget: targetOf(), last: S.last, lastError: S.lastError,
+    let cfg = null; try { cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8')); } catch (_) {}
+    return { for: cfg && cfg.ladder ? cfg.ladder.for : null, builtAt: cfg ? cfg.builtAt : null, expiry: cfg ? cfg.expiry : null, n: O.n, nextTarget: targetOf(), last: S.last, lastError: S.lastError,
       optionSystem: osView.map((v) => ({ ...v, using: v.option ? O[v.option] : null })) };
   }
   return { ensure, status, targetOf, pricesBefore, carryFor, S, options: O, optionSystem: osView };

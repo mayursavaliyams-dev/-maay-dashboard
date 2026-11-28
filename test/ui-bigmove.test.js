@@ -1,4 +1,3 @@
-// @test:unit @test:regression
 'use strict';
 /* test/ui-bigmove.test.js — T257 Home "Big Move Watch" card (public/js/home-bigmove.js, docs/261 §3).
    Node checks: pure functions only, no DOM. Run: node test/ui-bigmove.test.js */

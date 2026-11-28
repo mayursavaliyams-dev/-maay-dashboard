@@ -1,0 +1,113 @@
+{
+ "sym": "BHEL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BHEL/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:42.370Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 9300,
+   "netProfit": 821,
+   "opmPct": 11,
+   "eps": 2.36
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 7698,
+   "netProfit": 377,
+   "opmPct": 7,
+   "eps": 1.08
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 12310,
+   "netProfit": 1290,
+   "opmPct": 14,
+   "eps": 3.71
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 8473,
+   "netProfit": 390,
+   "opmPct": 6,
+   "eps": 1.12
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 7512,
+   "netProfit": 375,
+   "opmPct": 8,
+   "eps": 1.08
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5487,
+   "netProfit": -456,
+   "opmPct": -10,
+   "eps": -1.31
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 8993,
+   "netProfit": 504,
+   "opmPct": 9,
+   "eps": 1.45
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 7277,
+   "netProfit": 135,
+   "opmPct": 4.2,
+   "eps": 0.39
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 6584,
+   "netProfit": 106,
+   "opmPct": 4.2,
+   "eps": 0.3
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 5485,
+   "netProfit": -211,
+   "opmPct": -3.1,
+   "eps": -0.61
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 8260,
+   "netProfit": 490,
+   "opmPct": 9,
+   "eps": 1.41
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 5504,
+   "netProfit": 60,
+   "opmPct": 3.9,
+   "eps": 0.17
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 5125,
+   "netProfit": -63,
+   "opmPct": -3,
+   "eps": -0.18
+  }
+ ]
+}

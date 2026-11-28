@@ -1,0 +1,113 @@
+{
+ "sym": "UNITDSPR",
+ "standalone": false,
+ "url": "https://www.screener.in/company/UNITDSPR/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:36.688Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 3264,
+   "netProfit": 428,
+   "opmPct": 20,
+   "eps": 5.88
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2708,
+   "netProfit": 463,
+   "opmPct": 16,
+   "eps": 6.37
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3054,
+   "netProfit": 539,
+   "opmPct": 19,
+   "eps": 7.41
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3691,
+   "netProfit": 418,
+   "opmPct": 17,
+   "eps": 5.75
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3173,
+   "netProfit": 464,
+   "opmPct": 21,
+   "eps": 6.38
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3021,
+   "netProfit": 417,
+   "opmPct": 21,
+   "eps": 5.73
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2946,
+   "netProfit": 421,
+   "opmPct": 17,
+   "eps": 5.79
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3433,
+   "netProfit": 335,
+   "opmPct": 16,
+   "eps": 4.61
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2844,
+   "netProfit": 341,
+   "opmPct": 18,
+   "eps": 4.69
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2761,
+   "netProfit": 485,
+   "opmPct": 26,
+   "eps": 6.67
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2783,
+   "netProfit": 241,
+   "opmPct": 12,
+   "eps": 3.31
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3002,
+   "netProfit": 350,
+   "opmPct": 16,
+   "eps": 4.81
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2869,
+   "netProfit": 339,
+   "opmPct": 16,
+   "eps": 4.66
+  }
+ ]
+}

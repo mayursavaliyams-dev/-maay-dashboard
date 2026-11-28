@@ -1,0 +1,5 @@
+  /* official NSE feeds (announcements / board meetings / SAST) for the same F&O list — 2026-11-09 */
+  try {
+    require('./nse-official-ai.js').mount(app, { getFo: () => new Set(Object.keys((_naUniverse() || {}).symbols || {})) });
+    console.log('[nse-official] mounted — /api/nse-official/{status,feed,board-meetings,sast,run} · 15 min 08-20 IST');
+  } catch (e) { console.error('[nse-official] mount failed:', e.message); }

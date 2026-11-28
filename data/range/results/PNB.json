@@ -1,0 +1,113 @@
+{
+ "sym": "PNB",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PNB/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:42.822Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 35267,
+   "netProfit": 5918,
+   "opmPct": 11,
+   "eps": 5.13
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 33589,
+   "netProfit": 5835,
+   "opmPct": 8,
+   "eps": 5.06
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 32798,
+   "netProfit": 5602,
+   "opmPct": 9,
+   "eps": 4.87
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 32889,
+   "netProfit": 5577,
+   "opmPct": 4,
+   "eps": 4.83
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 32513,
+   "netProfit": 5121,
+   "opmPct": 7,
+   "eps": 4.46
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 32572,
+   "netProfit": 2167,
+   "opmPct": 5,
+   "eps": 1.84
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 32523,
+   "netProfit": 5011,
+   "opmPct": 5,
+   "eps": 4.34
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 31895,
+   "netProfit": 4811,
+   "opmPct": 11,
+   "eps": 4.18
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 30447,
+   "netProfit": 4739,
+   "opmPct": 7,
+   "eps": 4.1
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 29145,
+   "netProfit": 3991,
+   "opmPct": 7,
+   "eps": 3.61
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 28682,
+   "netProfit": 3363,
+   "opmPct": 2,
+   "eps": 3.04
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 27852,
+   "netProfit": 2441,
+   "opmPct": 3,
+   "eps": 2.21
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 26858,
+   "netProfit": 1990,
+   "opmPct": -1,
+   "eps": 1.81
+  }
+ ]
+}

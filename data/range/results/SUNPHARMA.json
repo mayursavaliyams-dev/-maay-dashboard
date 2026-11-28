@@ -1,0 +1,113 @@
+{
+ "sym": "SUNPHARMA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SUNPHARMA/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:13.517Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 16199,
+   "netProfit": 1995,
+   "opmPct": 29,
+   "eps": 8.29
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 15300,
+   "netProfit": 2901,
+   "opmPct": 29,
+   "eps": 12.06
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 14612,
+   "netProfit": 2710,
+   "opmPct": 27,
+   "eps": 11.31
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 15521,
+   "netProfit": 3381,
+   "opmPct": 32,
+   "eps": 14.04
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 14478,
+   "netProfit": 3125,
+   "opmPct": 31,
+   "eps": 13
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 13851,
+   "netProfit": 2293,
+   "opmPct": 31,
+   "eps": 9.5
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 12959,
+   "netProfit": 2154,
+   "opmPct": 29,
+   "eps": 8.96
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 13675,
+   "netProfit": 2913,
+   "opmPct": 29,
+   "eps": 12.1
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 13291,
+   "netProfit": 3037,
+   "opmPct": 30,
+   "eps": 12.67
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 12653,
+   "netProfit": 2861,
+   "opmPct": 29,
+   "eps": 11.82
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 11983,
+   "netProfit": 2659,
+   "opmPct": 25,
+   "eps": 11.06
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 12381,
+   "netProfit": 2561,
+   "opmPct": 28,
+   "eps": 10.52
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 12192,
+   "netProfit": 2385,
+   "opmPct": 26,
+   "eps": 9.9
+  }
+ ]
+}

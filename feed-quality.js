@@ -16,17 +16,15 @@ function summarize(feed, now = Date.now(), options = {}) {
     inc('subscribed');
     const q = feed.last.get(key);
     if (!q) continue;
-    /* dhan-feed-pool.js: each key belongs to one shard; its quote must match THAT shard's current connection */
-    const cid = typeof feed.connectionIdOf === 'function' ? feed.connectionIdOf(key) : feed.connectionId;
     // OI and depth can arrive independently of a price packet after reconnect.
     // Their current connection and receipt times must be checked separately.
-    if (connected && q.oiConnection === cid && Number.isFinite(q.oi) && q.oi >= 0 && fresh(q.oiAt)) inc('freshOiReceipt');
+    if (connected && q.oiConnection === feed.connectionId && Number.isFinite(q.oi) && q.oi >= 0 && fresh(q.oiAt)) inc('freshOiReceipt');
     const bid = q.depth?.buy?.[0], ask = q.depth?.sell?.[0];
     const positive = value => Number.isFinite(value) && value > 0;
-    if (connected && q.depthConnection === cid && q.depthOk === true && fresh(q.depthAt)
+    if (connected && q.depthConnection === feed.connectionId && q.depthOk === true && fresh(q.depthAt)
       && positive(bid?.price) && positive(ask?.price) && ask.price >= bid.price
       && positive(bid?.quantity) && positive(ask?.quantity)) inc('executableDepth');
-    const currentPrice = q.priceConnection === cid;
+    const currentPrice = q.priceConnection === feed.connectionId;
     // oldConnection describes the price provenance only, not independent OI/depth.
     if (!currentPrice) { inc('oldConnection'); continue; }
     if (!(Number.isFinite(q.last_price) && q.last_price > 0)) continue;

@@ -48,7 +48,6 @@ const fs = require('fs');
 const path = require('path');
 const CFG = require('./config');
 const C = require('./candles');
-const OF = require('../option-freshness');   // 26-11 owner: option LTP freshness on the board's option legs
 const SESSION = require('./session');
 const I = require('./indicators');
 const S = require('./signals');
@@ -1169,13 +1168,12 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     const fresh = Math.max(cfg.live.boardSec, OC.quoteSec) * 1000;
     for (const [seg, all] of bySeg) {
       const ids = [];
-      for (const id of all) { const c = cachedQuote(id, fresh); const q = c ? O.parseQuote(c) : null; if (q) { if (q.recvAt == null) { const e = qcache.get(String(id)); q.recvAt = e ? e.at : null; } quotes.set(String(id), q); } else ids.push(id); }
+      for (const id of all) { const c = cachedQuote(id, fresh); const q = c ? O.parseQuote(c) : null; if (q) quotes.set(String(id), q); else ids.push(id); }
       if (!ids.length) continue;
       if (quotePaused()) break;
       try {
         const raw = await Q(seg, ids);
-        const tq = now();
-        for (const id of ids) { const q = O.parseQuote(raw && raw[String(id)]); if (q) { if (q.recvAt == null) q.recvAt = tq; quotes.set(String(id), q); } }
+        for (const id of ids) { const q = O.parseQuote(raw && raw[String(id)]); if (q) quotes.set(String(id), q); }
       } catch (e) { if (e.code !== 'QUOTE_PAUSE') err(e); }
     }
     for (const r of rows) {
@@ -1192,9 +1190,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       if (r.option && !r.option.error) for (const side of ['ce', 'pe']) {
         const leg = r._atm[side];
         const q = leg ? quotes.get(String(leg.securityId)) : null;
-        const fr = q ? OF.classify({ recvAgeMs: isNum(q.recvAt) ? Math.max(0, t - q.recvAt) : null, lttAgeMs: isNum(q.lttAt) ? Math.max(0, t - q.lttAt) : null, ltp: q.ltp, bid: q.bid, ask: q.ask }) : null;
-        r.option[side] = q ? { ltp: q.ltp, bid: q.bid, ask: q.ask, oneLot: isNum(q.ltp) && r.option.lot ? q.ltp * r.option.lot : null,
-          fresh: fr.state, freshWhy: fr.why, ref: fr.ref, refSrc: fr.refSrc } : null;
+        r.option[side] = q ? { ltp: q.ltp, bid: q.bid, ask: q.ask, oneLot: isNum(q.ltp) && r.option.lot ? q.ltp * r.option.lot : null } : null;
       }
       delete r._atm;
     }

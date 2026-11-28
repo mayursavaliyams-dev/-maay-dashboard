@@ -1,0 +1,113 @@
+{
+ "sym": "ALKEM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ALKEM/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:26.781Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4552,
+   "netProfit": 667,
+   "opmPct": 23,
+   "eps": 56.48
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3740,
+   "netProfit": 521,
+   "opmPct": 20,
+   "eps": 43.49
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3603,
+   "netProfit": 251,
+   "opmPct": 14,
+   "eps": 19.78
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3737,
+   "netProfit": 653,
+   "opmPct": 22,
+   "eps": 53.19
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4001,
+   "netProfit": 779,
+   "opmPct": 23,
+   "eps": 63.99
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3371,
+   "netProfit": 668,
+   "opmPct": 22,
+   "eps": 55.56
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3144,
+   "netProfit": 322,
+   "opmPct": 12,
+   "eps": 25.58
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3374,
+   "netProfit": 641,
+   "opmPct": 23,
+   "eps": 52.34
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3415,
+   "netProfit": 702,
+   "opmPct": 22,
+   "eps": 57.6
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3032,
+   "netProfit": 550,
+   "opmPct": 20,
+   "eps": 45.6
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2936,
+   "netProfit": 304,
+   "opmPct": 14,
+   "eps": 24.55
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3324,
+   "netProfit": 604,
+   "opmPct": 21,
+   "eps": 49.76
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3440,
+   "netProfit": 615,
+   "opmPct": 22,
+   "eps": 51.9
+  }
+ ]
+}

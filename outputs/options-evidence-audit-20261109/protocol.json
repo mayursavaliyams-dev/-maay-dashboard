@@ -1,0 +1,63 @@
+{
+  "version": "options-evidence-audit-v1",
+  "frozenAt": "2026-11-08T19:25:55.581Z",
+  "purpose": "Offline evidence feasibility audit, not a strategy performance backtest or live activation",
+  "days": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06"
+  ],
+  "replayPath": "outputs/stock-weekly-reports/2026-11-08T16-17-22-287Z-22532/replay.json",
+  "expectedReplaySha256": "cadc5a83751872f2411d519f518b198277203752c85357b93aa88770d9e6cdc5",
+  "cohorts": [
+    "SUPERTREND_EMA",
+    "ONE_SIDE_TRANSITION"
+  ],
+  "selection": "Most recent archive timestamp <= frozen decision. Select its recorded ATM strike and expiry, CE for UP, PE for DOWN. Do not switch held strike or expiry.",
+  "entry": "First minute open strictly after decision, same as frozen stock replay. Last timestamp <= target only; never nearest future quote.",
+  "exit": "Fixed 9 and 18 minute horizons from frozen underlying entry, with separate existing-entry-cutoff eligibility. Not a stop/target strategy.",
+  "timestampWarning": "Archive at is captured before await chain.getFull. Neither provider quote time nor confirmed receipt is recorded. Timestamp joins are optimistic proximity diagnostics, never proof the quote was available.",
+  "freshnessMs": 5000,
+  "sensitivityMs": [
+    60000
+  ],
+  "path": "Require valid same-key book timestamp no older than five seconds at every one-minute checkpoint from entry through horizon. This is only a diagnostic and would still not prove tick-path fills.",
+  "identity": "Require symbol, expiry, strike, side plus dated securityId and tick evidence for certification. Dated F&O membership and November lot source are tested separately; matching tuple alone is not full certification.",
+  "eligibility": "Dated official-lot cache fetchedAt <= decision; symbol present, banDateMatchesDay true, symbol not banned; lotMonth must match selected expiry month.",
+  "paperEntryWindow": {
+    "startIST": "09:30",
+    "lastEntryExclusiveIST": "14:00",
+    "basis": "stock-paper-engine.js session() + current config, diagnostic only not proof of historical config"
+  },
+  "costScenario": {
+    "label": "ILLUSTRATIVE_UNVERIFIED_REPO_DEFAULTS_NOT_NET_PNL",
+    "quantity": "One dated November lot if month matches; no fractional lots",
+    "brokeragePerOrderINR": 20,
+    "sttSellRate": 0.001,
+    "exchangeRate": 0.0003503,
+    "sebiRate": 0.000001,
+    "stampBuyRate": 0.00003,
+    "gstRate": 0.18,
+    "stressMultipliers": [
+      1,
+      1.5,
+      2
+    ],
+    "extraSlippage": "No assumed execution. Report spread floor and algebraic required rise of current bid for a flat-price one-lot round trip to break even under these scenario rates. Actual verified costs unavailable.",
+    "candidateUpdatedRates": {
+      "label": "PARENT_SUPPLIED_NSE_RATE_SCENARIO_NOT_INDEPENDENTLY_VERIFIED_IN_OFFLINE_AUDIT",
+      "sttSellRate": 0.0015,
+      "exchangeRate": 0.0003553,
+      "sources": [
+        "https://www.nseindia.com/static/products-services/equity-derivatives-securities-transaction-tax",
+        "https://nsearchives.nseindia.com/content/circulars/FA73061.pdf"
+      ],
+      "claimedEffective": "STT 2026-04-01; exchange circular applicability requires verification"
+    }
+  },
+  "outputs": "Every signal row and two horizon rows, coverage and exclusions, descriptive cost hurdles only. Net P&L, wins, win rate, expectancy and profit factor remain null when certification fails.",
+  "noChanges": "Never import bot modules, read credentials, call network, alter schedules or config, restart processes, place orders, or edit existing production/research files. Write only inside this new audit folder.",
+  "capitalPerTradeCeilingINR": 25000
+}

@@ -166,12 +166,12 @@ const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
     let tk = { claude: false, openai: false };
     const at = Date.parse('2026-10-12T10:00:00Z');
     const spL = S.createSpend({ dir: ld, pricesFile, now: () => at, log: () => {}, rateSeriesFile: path.join(tmp, 'no-usdinr.json'), keys: () => tk });
-    ok(spL.dailyReportLine(at) === 'AI ખર્ચ: આજે ₹0 · મહિને ₹0 / ₹4,500 (0%) · key: none', 'empty ledger → "AI ખર્ચ: આજે ₹0 · મહિને ₹0 / ₹4,500 (0%) · key: none"');
+    ok(spL.dailyReportLine(at) === 'AI ખર્ચ: આજે ₹0 · મહિને ₹0 (reference, list-price · fixed ₹499/mo plan — no per-use cap) · key: none', 'empty ledger → "AI ખર્ચ: આજે ₹0 · મહિને ₹0 (reference, list-price · fixed ₹499/mo plan — no per-use cap) · key: none"');
     spL.record('anthropic', 'claude-haiku-4-5', 9e6, 0);                 // ₹900 on 12-Oct (100 ₹/$)
     const yesterday = S.createSpend({ dir: ld, pricesFile, now: () => at - 864e5, log: () => {}, rateSeriesFile: path.join(tmp, 'no-usdinr.json') });
     yesterday.record('anthropic', 'claude-haiku-4-5', 2.25e6, 0);       // ₹225 on 11-Oct
     tk = { claude: true, openai: false };
-    ok(spL.dailyReportLine(at) === 'AI ખર્ચ: આજે ₹900 · મહિને ₹1,125 / ₹4,500 (25%) · key: Claude', `today / month / % with Indian grouping, key: Claude (${spL.dailyReportLine(at)})`);
+    ok(spL.dailyReportLine(at) === 'AI ખર્ચ: આજે ₹900 · મહિને ₹1,125 (reference, list-price · fixed ₹499/mo plan — no per-use cap) · key: Claude', `today / month / % with Indian grouping, key: Claude (${spL.dailyReportLine(at)})`);
     tk = { claude: false, openai: true };  ok(/· key: OpenAI$/.test(spL.dailyReportLine(at)), 'key: OpenAI');
     tk = { claude: true, openai: true };   ok(/· key: Claude\+OpenAI$/.test(spL.dailyReportLine(at)), 'key: Claude+OpenAI');
     ok(!/sk-|test-not-a-key/.test(spL.dailyReportLine(at)), 'the line carries presence only, never key text');

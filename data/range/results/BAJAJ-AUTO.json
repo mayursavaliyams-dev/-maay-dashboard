@@ -1,0 +1,113 @@
+{
+ "sym": "BAJAJ-AUTO",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BAJAJ-AUTO/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:36.042Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 25126,
+   "netProfit": 3384,
+   "opmPct": 19,
+   "eps": 125.04
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 21689,
+   "netProfit": 3189,
+   "opmPct": 21,
+   "eps": 115.41
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 17832,
+   "netProfit": 3492,
+   "opmPct": 17,
+   "eps": 131.02
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 16204,
+   "netProfit": 2750,
+   "opmPct": 23,
+   "eps": 98.38
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 15735,
+   "netProfit": 2122,
+   "opmPct": 18,
+   "eps": 75.99
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 13133,
+   "netProfit": 2210,
+   "opmPct": 21,
+   "eps": 79.15
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 12646,
+   "netProfit": 1802,
+   "opmPct": 19,
+   "eps": 64.52
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 13169,
+   "netProfit": 2196,
+   "opmPct": 21,
+   "eps": 78.62
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 13247,
+   "netProfit": 1385,
+   "opmPct": 16,
+   "eps": 49.61
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 11932,
+   "netProfit": 1942,
+   "opmPct": 20,
+   "eps": 69.55
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 11555,
+   "netProfit": 2011,
+   "opmPct": 20,
+   "eps": 72.05
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 12165,
+   "netProfit": 2033,
+   "opmPct": 20,
+   "eps": 71.78
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 10838,
+   "netProfit": 2020,
+   "opmPct": 20,
+   "eps": 71.39
+  }
+ ]
+}

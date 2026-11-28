@@ -1,0 +1,113 @@
+{
+ "sym": "ABCAPITAL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ABCAPITAL/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:39.129Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 14003,
+   "netProfit": 1353,
+   "opmPct": 13,
+   "eps": 4.7
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 12180,
+   "netProfit": 1224,
+   "opmPct": 13,
+   "eps": 4.3
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 13459,
+   "netProfit": 1047,
+   "opmPct": 11,
+   "eps": 3.86
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 11952,
+   "netProfit": 966,
+   "opmPct": 11,
+   "eps": 3.61
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 10595,
+   "netProfit": 961,
+   "opmPct": 11,
+   "eps": 3.57
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 9503,
+   "netProfit": 854,
+   "opmPct": 12,
+   "eps": 3.21
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 12214,
+   "netProfit": 886,
+   "opmPct": 10,
+   "eps": 3.32
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 9381,
+   "netProfit": 724,
+   "opmPct": 11,
+   "eps": 2.72
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 10322,
+   "netProfit": 1021,
+   "opmPct": 13,
+   "eps": 3.84
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 8673,
+   "netProfit": 779,
+   "opmPct": 11,
+   "eps": 2.92
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 10780,
+   "netProfit": 1288,
+   "opmPct": 14,
+   "eps": 4.79
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 8800,
+   "netProfit": 760,
+   "opmPct": 12,
+   "eps": 2.83
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 7607,
+   "netProfit": 725,
+   "opmPct": 13,
+   "eps": 2.71
+  }
+ ]
+}

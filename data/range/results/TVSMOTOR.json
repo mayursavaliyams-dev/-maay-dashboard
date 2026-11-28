@@ -1,0 +1,113 @@
+{
+ "sym": "TVSMOTOR",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TVSMOTOR/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:45.889Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 19474,
+   "netProfit": 1219,
+   "opmPct": 14,
+   "eps": 25.14
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 16296,
+   "netProfit": 1058,
+   "opmPct": 14,
+   "eps": 21.46
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 15053,
+   "netProfit": 820,
+   "opmPct": 14,
+   "eps": 16.24
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 14756,
+   "netProfit": 891,
+   "opmPct": 15,
+   "eps": 17.71
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 14051,
+   "netProfit": 833,
+   "opmPct": 15,
+   "eps": 16.74
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 12210,
+   "netProfit": 643,
+   "opmPct": 15,
+   "eps": 12.84
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 11542,
+   "netProfit": 698,
+   "opmPct": 16,
+   "eps": 13.64
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 11035,
+   "netProfit": 609,
+   "opmPct": 15,
+   "eps": 11.91
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 11302,
+   "netProfit": 588,
+   "opmPct": 14,
+   "eps": 11.8
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 10314,
+   "netProfit": 485,
+   "opmPct": 14,
+   "eps": 9.7
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 9942,
+   "netProfit": 412,
+   "opmPct": 15,
+   "eps": 8.15
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 10114,
+   "netProfit": 510,
+   "opmPct": 15,
+   "eps": 10.08
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 9933,
+   "netProfit": 416,
+   "opmPct": 14,
+   "eps": 8.13
+  }
+ ]
+}

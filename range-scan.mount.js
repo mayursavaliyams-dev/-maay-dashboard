@@ -26,10 +26,7 @@ const STALE_MS = 3 * 60000;                   // the order: LTP older than 3 min
 
 /** market hours in local (IST) time */
 function inWindow(now = new Date()) {
-  /* 26-11 fix: getUTCHours() is UTC on every PC (the old comment assumed IST) -> the loop ran 14:45-21:00 IST and made a
-     218-symbol Dhan quote batch every minute after the close. Shift to IST explicitly. */
-  const ist = new Date(now.getTime() + 330 * 60e3);
-  const t = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const t = now.getUTCHours() * 60 + now.getUTCMinutes();   // server clock is IST on this PC
   return t >= 9 * 60 + 15 && t <= 15 * 60 + 30;
 }
 

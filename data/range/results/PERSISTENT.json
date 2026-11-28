@@ -1,0 +1,113 @@
+{
+ "sym": "PERSISTENT",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PERSISTENT/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:33.618Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4664,
+   "netProfit": 352,
+   "opmPct": 14,
+   "eps": 22.28
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 4303,
+   "netProfit": 483,
+   "opmPct": 16,
+   "eps": 30.62
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4056,
+   "netProfit": 529,
+   "opmPct": 19,
+   "eps": 33.55
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3778,
+   "netProfit": 439,
+   "opmPct": 19,
+   "eps": 27.86
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3581,
+   "netProfit": 471,
+   "opmPct": 19,
+   "eps": 30.15
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3334,
+   "netProfit": 425,
+   "opmPct": 18,
+   "eps": 27.17
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3242,
+   "netProfit": 396,
+   "opmPct": 18,
+   "eps": 25.59
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3062,
+   "netProfit": 373,
+   "opmPct": 18,
+   "eps": 24.12
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 2897,
+   "netProfit": 325,
+   "opmPct": 17,
+   "eps": 21.02
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2737,
+   "netProfit": 306,
+   "opmPct": 17,
+   "eps": 19.89
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2591,
+   "netProfit": 315,
+   "opmPct": 18,
+   "eps": 20.47
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 2498,
+   "netProfit": 286,
+   "opmPct": 18,
+   "eps": 18.59
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 2412,
+   "netProfit": 263,
+   "opmPct": 17,
+   "eps": 17.11
+  }
+ ]
+}

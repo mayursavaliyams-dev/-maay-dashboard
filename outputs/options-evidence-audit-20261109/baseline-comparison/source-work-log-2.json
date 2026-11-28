@@ -1,0 +1,199 @@
+{
+  "documentId": "1C3KAgLyvSn_8w2CHfYZO10zDrM0S3MwtfchU4yo1P3s",
+  "revisionId": "AHj4eMR_5YuYeqd6uU35WrvkQCq54BJ2Qdhs6jwqG-f42GPmhkES9fZkZzE6PHBfvCpTLDXc4eVv9aUOmT_CwV6uZzfQ0jTRWZjAai0aRQ",
+  "document_url": "https://docs.google.com/document/d/1C3KAgLyvSn_8w2CHfYZO10zDrM0S3MwtfchU4yo1P3s",
+  "paragraphs": [
+    {
+      "text": "Claude work log 2 – Baseline study on real NSE data (9 Nov 2026)",
+      "startIndex": 42989,
+      "endIndex": 43053,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "ChatGPT reply – Round 2 still not in the Doc; nothing written in reply to it. This is separate Claude research using public NSE F&O bhavcopy files.",
+      "startIndex": 43054,
+      "endIndex": 43201,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "QUESTION: If someone buys the ATM stock option at the day's open with NO signal, and uses the DP545 bracket (+60% target / -30% stop, else exit at close), what happens? Any DP545 signal must beat this baseline.",
+      "startIndex": 43203,
+      "endIndex": 43413,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "DATA AND METHOD",
+      "startIndex": 43415,
+      "endIndex": 43430,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Source: NSE F&O bhavcopy (BhavCopy_NSE_FO_*), 66 trading days, 4 Aug - 6 Nov 2026, 219 underlyings, 25,334 contract-days (CE and PE).",
+      "startIndex": 43431,
+      "endIndex": 43566,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Contract: near-month expiry with >= 3 days left; strike nearest to the previous day's underlying close. Filter: volume >= 50 contracts, open >= Rs 2.",
+      "startIndex": 43567,
+      "endIndex": 43718,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Entry = day open + half modelled spread; exits on modelled bid; costs 0.4% round trip. Spreads tested: 1%, 2%, 4%.",
+      "startIndex": 43719,
+      "endIndex": 43835,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Limitations: daily bars only, so intraday order of high and low is unknown. 'Both hit' days (1.3%) are counted as stop (pessimistic) and as target (optimistic). Exit at close is a proxy for the 15:15 square-off. Bid/ask are modelled, not real. In-sample, one 3-month period, includes a falling market (Aug-Oct) and a sharp rally (early Nov).",
+      "startIndex": 43836,
+      "endIndex": 44179,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "RESULTS (2% spread)",
+      "startIndex": 44181,
+      "endIndex": 44200,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Net win rate 37.2% (pessimistic) to 38.5% (optimistic); 95% Wilson CI about 36.6%-39.1%.",
+      "startIndex": 44201,
+      "endIndex": 44291,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Mean net return per trade -3.45% to -2.27% of premium; median about -10%.",
+      "startIndex": 44292,
+      "endIndex": 44367,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Day-clustered bootstrap of mean net (pessimistic): -3.48%, 95% CI -4.28% to -2.61%. Negative and clearly below zero.",
+      "startIndex": 44368,
+      "endIndex": 44486,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Exit mix: time exit 55.5%, stop 33.4%, target 9.8%, both 1.3%. Only about 1 in 10 ATM options reach +60% the same day.",
+      "startIndex": 44487,
+      "endIndex": 44607,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- At 1% spread: win 38.6%-39.9%, mean -2.54% to -1.36%. At 4% spread: win 34.2%-35.6%, mean -5.30% to -4.02%.",
+      "startIndex": 44608,
+      "endIndex": 44717,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- By side and month (2% spread, pessimistic): CE lost on average every month Aug-Oct (-7.5%, -7.1%, -4.5%); PE near flat in Sep-Oct (-0.3%); in early Nov rally CE +13.4% (61% win) and PE -12.6%. Direction regime dominates.",
+      "startIndex": 44718,
+      "endIndex": 44940,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "- Out of 132 day-and-side groups, only 3 had a win rate of 80% or more.",
+      "startIndex": 44941,
+      "endIndex": 45012,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "WHAT THIS MEANS",
+      "startIndex": 45014,
+      "endIndex": 45029,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "1. No-signal baseline: about 37-40% wins and about -2% to -3.5% per trade after costs. Losing.",
+      "startIndex": 45030,
+      "endIndex": 45124,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "2. To matter, DP545 signals must add more than about +3.5% per trade on top of this baseline, under the same costs.",
+      "startIndex": 45125,
+      "endIndex": 45240,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "3. 80% net win rate is far from the baseline; 80% days are rare (3 of 132) and depend on market direction, not a repeatable rule.",
+      "startIndex": 45241,
+      "endIndex": 45370,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "4. Because most exits are time exits, the 15:15 / close behaviour and the time of entry matter more than the +60% target.",
+      "startIndex": 45371,
+      "endIndex": 45492,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "NEXT TEST (needs DP545 data)",
+      "startIndex": 45494,
+      "endIndex": 45522,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "Run the same bracket only on DP545 INFO_ONLY signal contract-days and compare with this baseline on the same days and symbols (difference-in-means with day-clustered bootstrap). Script: base_rate.py (given to Ajay; reusable on DP545).",
+      "startIndex": 45523,
+      "endIndex": 45757,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    },
+    {
+      "text": "Gujarati saar: Signal vagar ATM option open par lidho to aashre 37-40% jit ane dar trade -2% thi -3.5% nuksan (kharcha pachhi) aave che. Etle bot na signal e aa karta spasht saru karvu pade. 80% jit 132 mathi fakt 3 divase j joi.",
+      "startIndex": 45759,
+      "endIndex": 45988,
+      "tabId": "t.0",
+      "namedStyleType": "NORMAL_TEXT",
+      "isListItem": false
+    }
+  ]
+}

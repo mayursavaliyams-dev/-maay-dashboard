@@ -1,0 +1,113 @@
+{
+ "sym": "HDFCBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/HDFCBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:21.075Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 95132,
+   "netProfit": 21537,
+   "opmPct": -6,
+   "eps": 13.43
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 90575,
+   "netProfit": 20383,
+   "opmPct": -17,
+   "eps": 12.5
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 87182,
+   "netProfit": 21074,
+   "opmPct": -2,
+   "eps": 13.22
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 87067,
+   "netProfit": 20691,
+   "opmPct": -15,
+   "eps": 12.87
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 86994,
+   "netProfit": 20364,
+   "opmPct": -6,
+   "eps": 12.76
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 87372,
+   "netProfit": 17090,
+   "opmPct": -28,
+   "eps": 10.6
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 86779,
+   "netProfit": 19285,
+   "opmPct": -9,
+   "eps": 12.31
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 85040,
+   "netProfit": 18340,
+   "opmPct": -4,
+   "eps": 11.54
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 83002,
+   "netProfit": 18627,
+   "opmPct": -17,
+   "eps": 11.68
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 81546,
+   "netProfit": 17188,
+   "opmPct": -16,
+   "eps": 10.83
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 79434,
+   "netProfit": 18013,
+   "opmPct": -34,
+   "eps": 11.6
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 78008,
+   "netProfit": 17718,
+   "opmPct": -20,
+   "eps": 11.37
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 75039,
+   "netProfit": 17312,
+   "opmPct": -15,
+   "eps": 11.09
+  }
+ ]
+}

@@ -275,7 +275,7 @@ function loadRowsFor(book, norm, deps = {}) {
   const candidates = [path.join(ROOT, file), path.join(dataDir, file), path.join(dataDir, path.basename(file))];
   for (const p of candidates) {
     let raw;
-    raw = require('./safe-write').readJsonSync(p, { fallback: null }); if (raw === null) continue;
+    try { raw = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (_) { continue; }
     let rows = Array.isArray(raw) ? raw : (raw.closed || raw.book || []);
     return arr(rows).map((t, i) => ({ uniqueId: `${book.id}:${i}`, ...norm(t, i) })).filter((r) => r.uniqueId);
   }
@@ -349,7 +349,7 @@ function openMarksFor(books, deps = {}) {
     const file = src.file;
     const candidates = [path.join(ROOT, file), path.join(dataDir, file), path.join(dataDir, path.basename(file))];
     let raw = null;
-    for (const p of candidates) { const r = require('./safe-write').readJsonSync(p, { fallback: null }); if (r !== null) { raw = r; break; } }
+    for (const p of candidates) { let r; try { r = JSON.parse(fs.readFileSync(p, 'utf8')); raw = r; break; } catch (_) { continue; } }
     let positions = [];
     if (raw != null) {
       try { positions = src.positions(raw).map((p) => ({ ...(src.map(p || {})), ...(src.inTotal === false ? { includeInTotal: false } : {}) })); }

@@ -1,0 +1,27 @@
+{
+  "enabled": true,
+  "outDir": null,
+  "intervalSec": 60,
+  "offHoursIntervalSec": 600,
+  "dayFileEveryPasses": 10,
+  "optionLagSec": 150,
+  "underlyings": true,
+  "options": true,
+  "futures": true,
+  "excludeUnderlyings": ["NIFTYFPI"],
+  "deltaKeepDays": 7,
+  "eod": {
+    "enabled": true,
+    "from": "18:30",
+    "until": "23:50",
+    "retryMin": 15,
+    "morningFrom": "08:00",
+    "morningUntil": "09:10",
+    "cmSeries": ["EQ", "BE", "BZ", "SM", "ST"],
+    "bse": true,
+    "keepRawDays": 10,
+    "pauseMs": 1100,
+    "timeoutMs": 60000
+  },
+  "_note": "Free (delayed) data into AmiBroker, no paid feed (owner 2026-10-15, docs/AMIBROKER-FREE-DATA.md). outDir null = C:\\Users\\Admin\\Documents\\ami_export\\feed. 0 new Dhan calls: stocks/indices = the scanner's own REST minutes, options = the WebSocket bars the bot already writes, futures = the ids the bot already streams. Missing value = empty field, never 0. NIFTYFPI is not an NSE F&O index and is excluded by default."
+}

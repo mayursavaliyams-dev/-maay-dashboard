@@ -1,0 +1,113 @@
+{
+ "sym": "INDHOTEL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/INDHOTEL/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:51.895Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2484,
+   "netProfit": 380,
+   "opmPct": 28,
+   "eps": 2.46
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2339,
+   "netProfit": 391,
+   "opmPct": 29,
+   "eps": 2.51
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2765,
+   "netProfit": 645,
+   "opmPct": 35,
+   "eps": 4.21
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2842,
+   "netProfit": 954,
+   "opmPct": 38,
+   "eps": 6.35
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 2041,
+   "netProfit": 318,
+   "opmPct": 28,
+   "eps": 2
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2041,
+   "netProfit": 329,
+   "opmPct": 28,
+   "eps": 2.08
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2425,
+   "netProfit": 563,
+   "opmPct": 35,
+   "eps": 3.67
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 2533,
+   "netProfit": 633,
+   "opmPct": 38,
+   "eps": 4.09
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1826,
+   "netProfit": 583,
+   "opmPct": 27,
+   "eps": 3.9
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1550,
+   "netProfit": 260,
+   "opmPct": 29,
+   "eps": 1.75
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1905,
+   "netProfit": 438,
+   "opmPct": 35,
+   "eps": 2.93
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1964,
+   "netProfit": 477,
+   "opmPct": 37,
+   "eps": 3.18
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1433,
+   "netProfit": 179,
+   "opmPct": 25,
+   "eps": 1.18
+  }
+ ]
+}

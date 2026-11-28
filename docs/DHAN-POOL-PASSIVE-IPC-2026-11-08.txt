@@ -1,0 +1,45 @@
+Expiry-Friday-5x — passive server/IPC and current broker master
+8 November2026. No market-pool activation or live-slot assumption.
+
+Verified source
+Official instrument endpoint: https://images.dhan.co/api-data/api-scrip-master-detailed.csv
+Documented by: https://dhanhq.co/docs/v2/instruments/
+Fresh unauthenticated retrieval at2026-11-08 04:03:02IST, HTTP Date04:03:00IST.
+Last-Modified2026-11-07 08:20:07IST;37398199 bytes.
+SHA256 8f57811a7f39aef8c7fdb8bbc45b7d750605f77939875f7a24fe1d7498df8a66.
+This is the latest published broker snapshot retrieved now; its publication time is not today. Hash/schema/identity verification does not prove live packet availability, liquidity, tradability or orderability. No authenticated profile/token/data API was called. Existing primary data/dhan/api-scrip-master-detailed.csv is preserved (old SHA6f19feb4abd513843eaf2f139a27f17ccb660233f95ad385d11aa92c322a010d).
+New scoped inventory:75520 NSE OPTSTK option IDs,218 underlying links;1109 additions/288 removals versus the old snapshot,0 common-ID identity changes. These differences are catalog differences, not a statement that removed IDs are currently wanted by the primary. Do not automatically trim/replace primary subscriptions from this comparison.
+
+Storage / verification
+New immutable public catalog lives under data/dhan-pool/catalog/snapshots/<SHA>.csv and current.json. The receipt pins official URL, bytes, SHA256, retrieval/HTTP/publication timestamps. Worker checks size/hash BEFORE parsing and rejects changed/unverified data; no silent fallback to the primary's cached catalog. Receipt age is evaluated in IST; latest-published verification and live-identity verification are separate fields. A new receipt refresh invalidates plan metadata caches, even when bytes are unchanged.
+
+Server integration
+Scoped server.js mount starts ONE passive IPC worker at boot, without awaiting its catalog work. Graceful shutdown stops that owned worker; abrupt parent loss makes the child exit on IPC disconnect. Existing primary Dhan shared feed, subscriptions, collectors, warehouse writers, strategy cutoffs and settings remain the data authority.
+Optional bot-readiness.dataPool and Markdown rows show passive control/catalog state. Pool status never changes the primary coverage totals or the primary overall readiness/strategy decision. Missing counts stay null. Backfill getter remains unchanged.
+
+GET-only APIs
+GET /api/dhan-pool/status
+GET /api/dhan-pool/plan?stage=1|10|100|1000|5000
+GET /api/dhan-pool/manifest?stage=5000&offset=0&limit=100
+GET /api/dhan-pool/census
+Unknown query keys/stages/pages fail400. No start/activate/subscription/token/eval/refresh/order endpoint exists. Manifest pages are<=100 public identity rows, not quotes or credentials. A deterministic plan is identity/load preparation, not ATM/liquidity/trading selection.5000 options+218 underlyings plan2609/2609; it does not allocate sockets or make received/fresh counts non-null.
+
+IPC worker protections
+dhan-pool-ipc.js forks only tools/dhan-pool-passive-worker.js in the fixed project root. Minimal OS-only env excludes API keys, Dhan tokens/client settings, TRADE_MODE, NODE_OPTIONS and inherited debug flags. execArgv fixes384MiB V8 old-space; this is not an absolute OS RSS limit. Worker needs no account credential.
+The worker has application-level TCP/TLS/HTTP/fetch/UDP/listener denial, reports actual guard invariants, and imports only the public catalog/planner. It never imports or constructs the live pool/transport/account authority. There is no activation command. Its APIs always state PASSIVE_NO_NETWORK, activated:false, accountInventory:UNVERIFIED, liveReadiness:UNPROVEN. Native provider sockets are not opened.
+Fixed IPC commands status/plan/manifest/census, strict parameter schema, unique request IDs,2KiB request and64KiB response limits. Four pending requests maximum, bounded startup/request timeouts,10s heartbeat. Late/invalid/oversized replies are discarded or fail closed. Worker crash/disconnect/hang or invalid passive handshake clears held data and returns unavailable; it does not restart automatically, alter primary data or crash the root server. GET calls do not launch/restart a failed worker. Child errors are sanitized codes, not raw provider/file/env payloads.
+
+Failure semantics
+- Missing/corrupt/stale receipt: catalog unverified; invalid plan fails503. No cached catalog is silently promoted. Worker remains available for diagnostic status.
+- Snapshot SHA/size/schema mismatch: fails closed before returning a validated identity plan.
+- Child exit/timeout/bad handshake: IPC UNAVAILABLE/503; held catalog cleared, census remains unavailable/null. Primary readiness remains independent.
+- Backpressure: IPC_BACKPRESSURE for an extra request; bounded existing work only.
+- Parent disconnect/shutdown: child exits; no orphan market sockets/lease/authority exist.
+- Account capacity: always UNVERIFIED; no default zero count or fake slot grant.
+
+Tests and activation boundary
+Candidate/installed focused tests include real credential-free child IPC, forbidden activation, metadata corruption, hash tamper, stale receipt, backpressure/timeout/exit, no parent-key inheritance and primary-readiness isolation. Full current-catalog parsing runs in the capped child and is measured separately from synthetic market feed tests.
+The root restart must follow the existing<=1/hour closed-session rule; source installation is not activation proof. Verify actual new boot, child parent/PID, GET endpoints, current catalog SHA, primary health/mode, raw backfill and Ami503 afterward. This service is passive even after the root restart.
+
+Remaining blockers
+Actual account-wide socket occupancy/coordinated authority, reviewed data capacity (currently1 bot socket/raw5000 IDs), eligible live manifest/liquidity and real per-ID price/OI/depth/candle/resource coverage remain unverified. No budget, credential, primary master or trading setting is changed. The active market-data pool and its live read-only ingestion are not enabled by this passive control integration. Stage real market observations only after those gates are verified; do not substitute published-catalog validation or synthetic replay for live5000 capacity.

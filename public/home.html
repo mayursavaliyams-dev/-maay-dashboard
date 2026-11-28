@@ -26,6 +26,7 @@
   otherwise, paused while the tab is hidden). null → "—", a 404 → "Backend not mounted", never 0.
 -->
 <style>
+html:not([data-ami-enabled="true"]) #cAmiExport{display:none!important}
 body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--text);font-family:var(--font-ui)}
 .home{padding:var(--sp-3) var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
 .hh{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
@@ -160,6 +161,12 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       <div class="hc-hd"><h2 id="hIdxDiagram">NIFTY + SENSEX — index diagram</h2><span class="bd" id="bIdxDiagram"></span><a class="go" href="/index-diagram.html">Open →</a></div>
       <div class="hc-b" id="idxdiagram">Both indices on one chart: live intraday bars (NIFTY vs SENSEX), % -from-open comparison, 2/5/20-day range, dual-scale levels, session stats and a trace log — all Dhan, read-only.</div>
       <div class="hc-f" id="fIdxDiagram">/api/chart/candles (NIFTY + SENSEX) · /api/indices — Dhan, read-only</div>
+    </section>
+
+    <section class="hc w2" id="cAmiExport" aria-labelledby="hAmiExport">
+      <div class="hc-hd"><h2 id="hAmiExport">AmiBroker Export — LIVE_DASHBOARD signals + 5-min data</h2><span class="bd" id="bAmiExport"></span><a class="go" href="/ami-export-panel.html">Open →</a></div>
+      <div class="hc-b" id="amiexport">Read-only view of what AmiBroker's OWN AFL writes into Documents\ami_export: the LIVE_DASHBOARD scored signal list (direction / entry / stop / target / status) plus per-stock 5-min bars with EMA 9/21/50/200. Shown as-of the file date and flagged stale when it isn't today — no Dhan, no orders.</div>
+      <div class="hc-f" id="fAmiExport">/api/ami-export-panel/summary · /signals · /candle — AmiBroker export, read-only</div>
     </section>
 
     <section class="hc w2" id="cSignals" aria-labelledby="hSignals">

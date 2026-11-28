@@ -1,0 +1,9 @@
+{
+  "permissions": {      "Bash",
+      "PowerShell",
+      "Edit",
+      "Write",
+    "allow":
+      "Bash(node -e ':*)",
+      "Bash(curl -s http://localhost:3000/api/options/gamma-blast)"
+

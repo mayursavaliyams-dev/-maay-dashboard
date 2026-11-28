@@ -1,0 +1,113 @@
+{
+ "sym": "AUBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/AUBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:56.786Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 5612,
+   "netProfit": 858,
+   "opmPct": 7,
+   "eps": 11.42
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 5303,
+   "netProfit": 796,
+   "opmPct": 7,
+   "eps": 10.63
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 5019,
+   "netProfit": 832,
+   "opmPct": 7,
+   "eps": 11.12
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 4727,
+   "netProfit": 668,
+   "opmPct": 3,
+   "eps": 8.94
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 4511,
+   "netProfit": 561,
+   "opmPct": 0,
+   "eps": 7.52
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 4378,
+   "netProfit": 581,
+   "opmPct": -1,
+   "eps": 7.79
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 4271,
+   "netProfit": 504,
+   "opmPct": -2,
+   "eps": 6.77
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 4113,
+   "netProfit": 528,
+   "opmPct": 2,
+   "eps": 7.1
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 3911,
+   "netProfit": 571,
+   "opmPct": 3,
+   "eps": 7.68
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 3769,
+   "netProfit": 503,
+   "opmPct": 4,
+   "eps": 6.76
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 2830,
+   "netProfit": 371,
+   "opmPct": 0,
+   "eps": 5.54
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 2736,
+   "netProfit": 375,
+   "opmPct": 2,
+   "eps": 5.61
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 2531,
+   "netProfit": 402,
+   "opmPct": 5,
+   "eps": 6.01
+  }
+ ]
+}

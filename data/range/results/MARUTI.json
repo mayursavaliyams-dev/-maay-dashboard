@@ -1,0 +1,113 @@
+{
+ "sym": "MARUTI",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MARUTI/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:59.580Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 53356,
+   "netProfit": 2466,
+   "opmPct": 9,
+   "eps": 78.44
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 52470,
+   "netProfit": 3447,
+   "opmPct": 8,
+   "eps": 109.63
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 52462,
+   "netProfit": 3659,
+   "opmPct": 12,
+   "eps": 116.38
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 49904,
+   "netProfit": 3879,
+   "opmPct": 11,
+   "eps": 123.38
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 42344,
+   "netProfit": 3349,
+   "opmPct": 12,
+   "eps": 106.52
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 38605,
+   "netProfit": 3792,
+   "opmPct": 12,
+   "eps": 120.62
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 40920,
+   "netProfit": 3911,
+   "opmPct": 12,
+   "eps": 124.4
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 38764,
+   "netProfit": 3727,
+   "opmPct": 13,
+   "eps": 118.54
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 37449,
+   "netProfit": 3102,
+   "opmPct": 13,
+   "eps": 98.68
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 35779,
+   "netProfit": 3760,
+   "opmPct": 14,
+   "eps": 119.58
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 38471,
+   "netProfit": 3952,
+   "opmPct": 14,
+   "eps": 125.71
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 33513,
+   "netProfit": 3207,
+   "opmPct": 13,
+   "eps": 102
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 37339,
+   "netProfit": 3786,
+   "opmPct": 14,
+   "eps": 125.34
+  }
+ ]
+}

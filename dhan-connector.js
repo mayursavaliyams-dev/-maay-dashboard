@@ -303,26 +303,6 @@ class DhanConnector {
     const empty = { timestamp: [], open: [], high: [], low: [], close: [], volume: [] };
     const isIntraday = String(pathname).includes('charts/intraday');
     const isHistorical = String(pathname).includes('charts/historical');
-    /* T22 (2026-11-27): server.js stock-option chain asks
-       live.client._post('/v2/marketfeed/quote', { [seg]: ids }) for UCL/LCL/52W, which the
-       chain does not carry; it always failed with "no shim". The shim is deliberate and
-       small: the request shape and the reply are DHAN'S OWN ({ data: { [seg]: {id: quote} } }),
-       so nothing is translated; it rides the shared quote lane (1 req/s, dhan-rate.js) like
-       every other quote; exactly one segment and 1..1000 numeric ids, anything else throws. */
-    if (String(pathname) === '/v2/marketfeed/quote') {
-      const segs = Object.keys(body || {});
-      const ids = segs.length === 1 && Array.isArray(body[segs[0]]) ? body[segs[0]].map(Number).filter(Number.isFinite) : [];
-      if (segs.length !== 1 || !ids.length || ids.length > 1000) {
-        const e = new Error('Dhan connector: quote shim takes exactly one segment with 1..1000 numeric ids');
-        e.code = 'BAD_QUOTE_REQUEST';
-        throw e;
-      }
-      const seg = String(segs[0]).toUpperCase();
-      return this._serialiseQuote(() => {
-        this._stats.quoteCalls = (this._stats.quoteCalls || 0) + 1;
-        return this._post('/v2/marketfeed/quote', { [seg]: ids });
-      });
-    }
     if (!isIntraday && !isHistorical) {
       const e = new Error(`Dhan connector: no shim for "${pathname}" — add one deliberately rather than guessing what it should return`);
       e.code = 'NO_SHIM';

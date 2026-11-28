@@ -1,0 +1,113 @@
+{
+ "sym": "ONGC",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ONGC/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:07.548Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 198263,
+   "netProfit": 18535,
+   "opmPct": 19,
+   "eps": 13.31
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 204987,
+   "netProfit": 6554,
+   "opmPct": 8,
+   "eps": 9.46
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 173801,
+   "netProfit": 13678,
+   "opmPct": 15,
+   "eps": 8.6
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 167423,
+   "netProfit": 11946,
+   "opmPct": 15,
+   "eps": 7.96
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 157914,
+   "netProfit": 12615,
+   "opmPct": 17,
+   "eps": 8.57
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 163106,
+   "netProfit": 11554,
+   "opmPct": 16,
+   "eps": 7.79
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 167749,
+   "netProfit": 8965,
+   "opmPct": 13,
+   "eps": 5.91
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 167213,
+   "netProfit": 9747,
+   "opmPct": 15,
+   "eps": 6.82
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 159331,
+   "netProfit": 9841,
+   "opmPct": 13,
+   "eps": 8.14
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 168968,
+   "netProfit": 9776,
+   "opmPct": 13,
+   "eps": 7.93
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 172137,
+   "netProfit": 11096,
+   "opmPct": 13,
+   "eps": 7.97
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 167357,
+   "netProfit": 10511,
+   "opmPct": 12,
+   "eps": 8.51
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 147614,
+   "netProfit": 16171,
+   "opmPct": 19,
+   "eps": 10.89
+  }
+ ]
+}

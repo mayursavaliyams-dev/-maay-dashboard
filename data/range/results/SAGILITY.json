@@ -1,0 +1,113 @@
+{
+ "sym": "SAGILITY",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SAGILITY/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:11.592Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2032,
+   "netProfit": 284,
+   "opmPct": 25,
+   "eps": 0.61
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1963,
+   "netProfit": 217,
+   "opmPct": 22,
+   "eps": 0.46
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2024,
+   "netProfit": 258,
+   "opmPct": 24,
+   "eps": 0.55
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1971,
+   "netProfit": 268,
+   "opmPct": 26,
+   "eps": 0.57
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1658,
+   "netProfit": 251,
+   "opmPct": 25,
+   "eps": 0.54
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1539,
+   "netProfit": 149,
+   "opmPct": 22,
+   "eps": 0.32
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1568,
+   "netProfit": 183,
+   "opmPct": 24,
+   "eps": 0.39
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1453,
+   "netProfit": 217,
+   "opmPct": 27,
+   "eps": 0.46
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1325,
+   "netProfit": 117,
+   "opmPct": 23,
+   "eps": 0.25
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1223,
+   "netProfit": 22,
+   "opmPct": 16,
+   "eps": 0.05
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1283,
+   "netProfit": 80,
+   "opmPct": 24,
+   "eps": 0.17
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1260,
+   "netProfit": 71,
+   "opmPct": 21,
+   "eps": 0.15
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1094,
+   "netProfit": 35,
+   "opmPct": 21,
+   "eps": 0.07
+  }
+ ]
+}

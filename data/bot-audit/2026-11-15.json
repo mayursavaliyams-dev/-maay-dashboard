@@ -1,0 +1,212 @@
+{
+ "day": "2026-11-15",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-15",
+   "at": "2026-11-15T13:00:19.148Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-14T13:06:04.798Z",
+     "until": "2026-11-15T13:00:19.077Z",
+     "logBytes": 1005561,
+     "logNote": null
+    },
+    "errorLinesTotal": 5,
+    "signatures": 2,
+    "errors": [
+     {
+      "signature": "[caught] sensex-quote: Dhan not connected — could not reach the broker to check the token: fetch failed (xN)",
+      "count": 3,
+      "example": "[caught] sensex-quote: Dhan not connected — could not reach the broker to check the token: fetch failed (x1)"
+     },
+     {
+      "signature": "[caught] banknifty-quote: Dhan not connected — could not reach the broker to check the token: fetch failed (xN)",
+      "count": 2,
+      "example": "[caught] banknifty-quote: Dhan not connected — could not reach the broker to check the token: fetch failed (x1)"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-15T10:40:18.459Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794739209667,
+     "uptimeSec": 8409
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "FAILED",
+      "pending": 45,
+      "tagged": 0,
+      "calls": 4,
+      "failedBatches": 4
+     },
+     "totalTagged": 1027
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-13",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-11",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-12",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "AI_NO_ANSWER",
+   "ai": null
+  },
+  {
+   "ok": true,
+   "day": "2026-11-15",
+   "at": "2026-11-15T16:44:10.939Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-15T13:00:19.148Z",
+     "until": "2026-11-15T16:44:10.894Z",
+     "logBytes": 246795,
+     "logNote": null
+    },
+    "errorLinesTotal": 0,
+    "signatures": 0,
+    "errors": [],
+    "boots": {
+     "count": 3,
+     "list": [
+      {
+       "at": "2026-11-15T16:26:18.280Z",
+       "startedBy": "manual from a shell (WindowsTerminal.exe)",
+       "clean": false
+      },
+      {
+       "at": "2026-11-15T16:39:10.786Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": true
+      },
+      {
+       "at": "2026-11-15T16:43:59.668Z",
+       "startedBy": "START.bat (manual, attached window)",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [
+     "2026-11-15 22:04:06  no server.js process (check 1 of 2) - will start it on the next check if still missing",
+     "2026-11-15 22:09:05  no server.js process on 2 checks in a row - running start-bot.bat"
+    ],
+    "health": {
+     "status": "ok",
+     "bootId": 1794760747130,
+     "uptimeSec": 304
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "FAILED",
+      "pending": 50,
+      "tagged": 0,
+      "calls": 4,
+      "failedBatches": 4
+     },
+     "totalTagged": 1027
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-13",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-11",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-12",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "AI_NO_ANSWER",
+   "ai": null
+  },
+  {
+   "ok": true,
+   "day": "2026-11-15",
+   "at": "2026-11-15T16:48:59.735Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-15T16:44:10.939Z",
+     "until": "2026-11-15T16:48:59.708Z",
+     "logBytes": 5784,
+     "logNote": null
+    },
+    "errorLinesTotal": 0,
+    "signatures": 0,
+    "errors": [],
+    "boots": {
+     "count": 0,
+     "list": []
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1794760747130,
+     "uptimeSec": 593
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "FAILED",
+      "pending": 50,
+      "tagged": 0,
+      "calls": 4,
+      "failedBatches": 4
+     },
+     "totalTagged": 1027
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-13",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-11",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-12",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "AI_NO_ANSWER",
+   "ai": null
+  }
+ ]
+}

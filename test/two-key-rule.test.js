@@ -238,6 +238,7 @@ const KEY2 = {
   'server.js':            'ALLOW_LIVE',
   'execution-engine.js':  'ALLOW_LIVE',
   'afternoon-engine.js':  'ALLOW_LIVE',
+  'amibroker-bridge.js':  'ALLOW_LIVE',
   'limit-order-engine.js': 'ALLOW_LIVE',
   'flatten.js':           null,                 // exits only — see §3
   'stock/stock-engine.js': 'STOCK_ALLOW_LIVE',

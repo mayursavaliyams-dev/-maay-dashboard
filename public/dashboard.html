@@ -992,7 +992,10 @@
   }
 </style>
 <style>
-  /* chip style (used by the Gamma Blast v2 alert button) */
+  /* The temporary detach is fail-closed, including before the status GET completes. */
+  html:not([data-ami-enabled="true"]) #amiChip,
+  html:not([data-ami-enabled="true"]) #amiBridgeSec { display:none !important; }
+  /* ── AmiBroker bridge card ── */
   .amichip{ display:inline-flex; align-items:center; gap:6px; font-size:.6rem; font-weight:900; padding:4px 9px; border-radius:8px;
     background:var(--bg2); border:1px solid var(--line); color:var(--dim2); cursor:pointer; white-space:nowrap; }
   .amichip .d{ width:7px; height:7px; border-radius:50%; background:var(--dim2); }
@@ -1007,12 +1010,23 @@
   .abh{ font-size:.58rem; color:var(--mut); text-transform:uppercase; letter-spacing:.6px; margin:13px 0 7px; }
   .abmsg{ font-size:.62rem; padding:7px 10px; border-radius:8px; margin-top:8px; background:var(--bg2); border:1px solid var(--line); }
   .abmsg.bad{ border-color:var(--dn); color:var(--red); } .abmsg.warn{ border-color:var(--amber); color:var(--amber); }
+  .abprm{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+  .abprm label{ display:block; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .abprm .k{ font-size:.6rem; font-weight:800; }
+  .abprm .s{ font-size:.55rem; color:var(--dim2); margin-top:2px; }
+  .abprm input{ width:100%; box-sizing:border-box; margin-top:6px; background:var(--panel); border:1px solid var(--line); border-radius:7px;
+    color:var(--txt); padding:5px 8px; font-size:.75rem; font-family:ui-monospace,Menlo,monospace; }
+  .abprm input.dirty{ border-color:var(--blue); }
+  .abbtns{ display:flex; gap:8px; margin-top:9px; flex-wrap:wrap; align-items:center; }
+  .abbtns button{ background:var(--bg2); border:1px solid var(--line); border-radius:8px; color:var(--txt); padding:6px 12px; font-size:.62rem; font-weight:800; cursor:pointer; }
+  .abbtns button.pri{ background:var(--blue); border-color:var(--blue); color:var(--dh-on-blue); }
+  .abbtns button:disabled{ opacity:.5; cursor:default; }
 </style>
 <style>
   /* ═══ NO SCROLL INSIDE A PANEL (owner, 2026-09-21) ═══════════════════════
      REVERSES "THE SCREEN IS A BUDGET" (2026-09-09). That design fitted each tab
      into one screen and made every pane scroll inside itself; on the owner's
-     screen that clipped cards mid-way (Gamma-Blast, Live
+     screen that clipped cards mid-way (AmiBroker Bridge, Gamma-Blast, Live
      Signals) and hid content behind small inner scrollbars. The owner asked for
      no scrolling inside panels on any tab. So: every pane is as tall as what it
      holds, rows size to their tallest pane, and the PAGE scrolls instead.
@@ -1079,6 +1093,7 @@
     <span class="paper">● PAPER</span>
     <span class="hstat"><span class="dot off" id="botDot"></span><span id="botTxt">bot —</span></span>
     <span class="bot" id="botBtn" style="cursor:default">—</span>
+    <span class="amichip" id="amiChip" title="AmiBroker bridge"><span class="d"></span><span class="t">AMI …</span></span>
 
     <div class="dtabs" role="tablist" aria-label="Dashboard sections">
     <button role="tab" data-go="hl"      class="on" aria-selected="true">High / Low</button>
@@ -1448,6 +1463,13 @@
     <div class="card-b" id="srcBox"><div class="flat" style="font-size:.72rem">loading…</div></div>
   </div>
 
+  </section>
+  <section data-tab="signals" class="pane full" data-all="1" id="amiBridgeSec">
+  <div class="sec-h">🔌 AmiBroker Bridge <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">બ્રિજની સ્થિતિ · signals ફાઇલ · symbol list · સેટિંગ</small></div>
+  <div class="card">
+    <div class="card-h">🔌 AmiBroker Bridge <small id="abSub">—</small></div>
+    <div class="card-b" id="abBox"><div class="flat" style="font-size:.72rem">loading…</div></div>
+  </div>
   </section>
   <section data-tab="signals" class="pane compact" data-all="1">
   <div class="sec-h">⚡ Gamma-Blast <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">expiry-day option BUYING · the only buy strategy with a rationale · paper</small></div>
@@ -2385,7 +2407,7 @@ async function loadPositioning(){
   const inst = POS_INST, ix = inst.toLowerCase();
   const fmt = (v,d=1)=>{ const n=parseFloat(v); return isFinite(n)&&n!==0?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   const gj = u => fetch(`${API}${u}`, { cache:'no-store' }).then(r=>r.json()).catch(()=>null);
-  /* T216: /api/signal is the SENSEX expiry-engine signal — for any other index it answers 400 SENSEX_ONLY,
+  /* T216: /api/signal is the AmiBroker SENSEX poll — for any other index it answers 400 SENSEX_ONLY,
      so it is asked for SENSEX only; other indices show that in words, never a WAIT orb.
      T216 final (owner 2026-10-14, S1 MAILBOX 00:0x): SENSEX only is BY DESIGN (config/signal-routes.json). The page
      still never asks /api/signal for another index (a 400 is a console error); it builds the same answer from
@@ -2422,7 +2444,7 @@ async function loadPositioning(){
     document.getElementById('sigStk').textContent = sxOnly ? ((sig.byDesign === true && sig.message) ? String(sig.message) : SIG_BY_DESIGN) : `signal: ${sig.error || 'not available'}`;
     document.getElementById('sigConf').style.width = '0%';
     document.getElementById('sigRsn').textContent = sxOnly
-      ? `${inst}: ${useRoute ? useRoute + ' gave no plan right now' : 'no signal engine for this index'} · the orb reads /api/signal = the SENSEX expiry-engine signal; pick SENSEX to see it`
+      ? `${inst}: ${useRoute ? useRoute + ' gave no plan right now' : 'no signal engine for this index'} · the orb reads /api/signal = the AmiBroker SENSEX poll; pick SENSEX to see it`
       : (sig.detail || '');
     ['sigEntry', 'sigSL', 'sigT2', 'sigT3'].forEach(id => { document.getElementById(id).textContent = '—'; });
   } else if (sig) {
@@ -3385,6 +3407,149 @@ setInterval(loadIndicators, 5000);
 
   poll();
   setInterval(poll, 4000);
+})();
+</script>
+<script>
+/* AmiBroker bridge card — reads /api/amibroker/bridge-panel + /api/ami-signals/health.
+   Three values can be changed (POST /api/amibroker/params, this computer only).
+   autoTrade / allowLive are shown, never switched from here. */
+(function(){
+  var box = document.getElementById('abBox'); if(!box) return;
+  var sub = document.getElementById('abSub');
+  var chip = document.getElementById('amiChip');
+  var built = false, lastMsg = null, amiEnabled = false;
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function ago(sec){ if(sec==null) return '—'; if(sec<60) return sec+'s'; if(sec<3600) return Math.round(sec/60)+'m'; if(sec<86400) return (sec/3600).toFixed(1)+'h'; return (sec/86400).toFixed(1)+'d'; }
+  function mktOpen(){ var d=new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000); var w=d.getDay(), m=d.getHours()*60+d.getMinutes(); return w>=1&&w<=5&&!(window.AGMarket && window.AGMarket.isHoliday())&&m>=555&&m<=930; }
+  function tile(k,v,cls,s){ return '<div class="m"><div class="k">'+esc(k)+'</div><div class="v '+(cls||'')+'">'+esc(v)+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'; }
+
+  function render(p,h){
+    var b=p.bridge||{}, st=p.stats||{}, sl=p.symbolList||{}, html='';
+    /* signals file health */
+    var fileCls='ok', fileTxt='OK', fileWhy='';
+    var age = h && h.age_seconds;
+    var isV4 = h && h.build && String(h.build).indexOf('v4')===0;
+    if(!h || !h.ok){ fileCls='bad'; fileTxt='ફાઇલ નથી'; fileWhy='signals.json મળી નથી'; }
+    else if(h.error){ fileCls='bad'; fileTxt='ભૂલ'; fileWhy=h.error; }
+    else if(!isV4){ fileCls='bad'; fileTxt='જૂનું v3'; fileWhy='LIVE_DASHBOARD pane ચાર્ટ પર મૂકો — v3 ના ઘણા rows ખોટા છે'; }
+    else if(age!=null && mktOpen() && age>900){ fileCls='warn'; fileTxt='જૂની'; fileWhy='બજાર ચાલુ છે પણ '+ago(age)+' થી ફાઇલ બદલાઈ નથી'; }
+    var overall = !b.enabled ? 'bad' : fileCls;
+    if(chip){ chip.className='amichip '+overall; chip.querySelector('.t').textContent = 'AMI '+(overall==='ok'?'OK':overall==='warn'?'જૂનું':'ધ્યાન'); chip.title = fileWhy || 'AmiBroker bridge OK'; }
+    if(sub) sub.textContent = 'તાજું: '+new Date().toLocaleTimeString('en-IN',{hour12:false});
+
+    html += '<div class="abh">બ્રિજ</div><div class="abg">';
+    html += tile('બ્રિજ (enabled)', b.enabled?'ચાલુ':'બંધ', b.enabled?'ok':'bad', b.enabled?'':'.env માં AMIBROKER_BRIDGE=true');
+    html += tile('Auto-trade', b.autoTrade?'ચાલુ':'બંધ', b.autoTrade?'warn':'', 'ફક્ત જોવા માટે · .env માં બદલો');
+    html += tile('Live orders (allowLive)', b.allowLive?'ચાલુ — સાચા પૈસા':'બંધ', b.allowLive?'bad':'ok', 'ફક્ત જોવા માટે · .env માં બદલો');
+    html += tile('Mode', String(b.tradeMode||'paper').toUpperCase(), b.tradeMode==='live'?'bad':'ok');
+    html += tile('API key', b.apiKeySet?'સેટ છે':'default (કોઈ પણ મોકલી શકે)', b.apiKeySet?'ok':'warn');
+    html += '</div>';
+
+    html += '<div class="abh">Signals ફાઇલ (AmiBroker → બોટ)</div><div class="abg">';
+    html += tile('સ્થિતિ', fileTxt, fileCls, fileWhy);
+    html += tile('Build', h&&h.build ? String(h.build).split(' ')[0] : '—', isV4?'ok':'bad');
+    html += tile('છેલ્લો bar', h&&h.data_bar||'—', '', 'ફાઇલ બદલાયાને '+ago(age));
+    html += tile('Rows', h&&h.signals!=null?h.signals:'—', '', (h&&h.flagged?h.flagged+' flagged':'')+'');
+    html += tile('Skip થયેલા symbols', h&&h.skipped!=null?h.skipped:'—', h&&h.skipped>0?'warn':'', h&&h.skipped_by? Object.keys(h.skipped_by).map(function(k){return k+': '+h.skipped_by[k];}).join(' · '):'');
+    html += tile('Chart symbol', h&&h.chart||'—', '', h&&h.list?('list: '+h.list):'');
+    html += '</div>';
+
+    html += '<div class="abh">AFL થી આવતા signal (push)</div><div class="abg">';
+    html += tile('છેલ્લો signal', st.lastSignalAt? ago(st.lastSignalAgoSec)+' પહેલાં':'હજુ નથી', st.lastSignalAt?'':'warn', p.lastSignal? [p.lastSignal.action||p.lastSignal.signal, p.lastSignal.instrument, p.lastSignal.strike].filter(Boolean).join(' '):'');
+    html += tile('આજના signal', p.todaySignals!=null?p.todaySignals:'—');
+    html += tile('આવ્યા / execute', (st.signalsReceived||0)+' / '+(st.signalsExecuted||0));
+    html += tile('Duplicate / ignore', (st.duplicateSignals||0)+' / '+(st.ignoredSignals||0));
+    html += '</div>';
+
+    html += '<div class="abh">Symbol list (રોજ 09:05 પછી જાતે નવી બને)</div><div class="abg">';
+    html += tile('છેલ્લે', sl.at? new Date(sl.at).toLocaleString('en-IN',{hour12:false}) : '—', sl.result==='rebuilt'||sl.result==='unchanged'?'ok':(sl.at?'warn':''), sl.result||'');
+    html += tile('Symbols', sl.count!=null?sl.count:'—');
+    var o=sl.options||{};
+    Object.keys(o).forEach(function(k){ html += tile(k+' options', o[k].expiry||'—', '', 'ATM '+o[k].atm+' · '+o[k].strikes+' strikes'); });
+    html += '</div>';
+
+    /* editable params — the frame is built once; later refreshes replace only
+       the status part, so a value being typed is never overwritten */
+    if(!built){
+      box.innerHTML = '<div id="abTop"></div>'
+        + '<div class="abh">સેટિંગ (બદલી શકાય · તરત લાગુ · restart પછી પણ રહે)</div><div class="abprm" id="abPrm"></div>'
+        + '<div class="abbtns"><button class="pri" id="abSave" disabled>Save</button><button id="abReset">.env / default પર પાછું</button></div>'
+        + '<div id="abMsg"></div>';
+      buildParams(p.params||{});
+      built=true;
+    }
+    document.getElementById('abTop').innerHTML = html;
+    fillParams(p.params||{});
+  }
+
+  var spec={};
+  function buildParams(prm){
+    var wrap=document.getElementById('abPrm'), h='';
+    Object.keys(prm).forEach(function(k){ spec[k]=prm[k];
+      h+='<label><div class="k">'+esc(prm[k].label)+'</div><div class="s">'+esc(k)+' · '+prm[k].min+'–'+prm[k].max+' · <span data-src="'+k+'"></span></div>'
+       +'<input type="number" step="any" data-k="'+k+'" min="'+prm[k].min+'" max="'+prm[k].max+'"></label>'; });
+    wrap.innerHTML=h;
+    wrap.addEventListener('input',function(e){ var i=e.target; if(!i.dataset||!i.dataset.k) return; i.classList.add('dirty'); document.getElementById('abSave').disabled=false; });
+    document.getElementById('abSave').onclick=save;
+    document.getElementById('abReset').onclick=reset;
+  }
+  function fillParams(prm){
+    Object.keys(prm).forEach(function(k){
+      var i=document.querySelector('#abPrm input[data-k="'+k+'"]'), s=document.querySelector('#abPrm [data-src="'+k+'"]');
+      if(s) s.textContent = prm[k].source==='saved'?'dashboard થી સેવ':prm[k].source==='.env'?'.env માંથી':'default ('+prm[k].default+')';
+      if(i && !i.classList.contains('dirty') && document.activeElement!==i) i.value = +(+prm[k].value).toFixed(4);
+    });
+  }
+  function msg(t,cls){ var m=document.getElementById('abMsg'); if(m) m.innerHTML = t? '<div class="abmsg '+(cls||'')+'">'+t+'</div>' : ''; }
+  function save(){
+    if(!amiEnabled) return;
+    var body={}, bad=[];
+    [].forEach.call(document.querySelectorAll('#abPrm input.dirty'),function(i){
+      var v=Number(i.value), sp=spec[i.dataset.k];
+      if(i.value===''||!isFinite(v)||v<sp.min||v>sp.max) bad.push(esc(sp.label)+': '+sp.min+' થી '+sp.max+' વચ્ચે લખો');
+      else body[i.dataset.k]=v;
+    });
+    if(bad.length){ msg(bad.join('<br>'),'bad'); return; }
+    if(!Object.keys(body).length) return;
+    document.getElementById('abSave').disabled=true;
+    fetch('/api/amibroker/params',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+      .then(function(x){
+        if(x.j.ok){ [].forEach.call(document.querySelectorAll('#abPrm input.dirty'),function(i){i.classList.remove('dirty');}); fillParams(x.j.params); msg('સેવ થયું — આગલા signal થી લાગુ.','');
+          setTimeout(function(){msg('');},4000); }
+        else { msg(esc((x.j.errors||[x.j.error||('HTTP '+x.s)]).join(' · ')) + (x.s===403?'<br>આ સેટિંગ ફક્ત આ જ computer ના browser (localhost) થી બદલાય.':''),'bad'); document.getElementById('abSave').disabled=false; }
+      }).catch(function(e){ msg('સેવ ન થયું: '+esc(e.message),'bad'); document.getElementById('abSave').disabled=false; });
+  }
+  function reset(){
+    if(!amiEnabled) return;
+    fetch('/api/amibroker/params/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+      .then(function(x){ if(x.j.ok){ [].forEach.call(document.querySelectorAll('#abPrm input'),function(i){i.classList.remove('dirty');}); fillParams(x.j.params); document.getElementById('abSave').disabled=true; msg('.env / default પર પાછું કર્યું.',''); setTimeout(function(){msg('');},4000);} else msg(esc(x.j.error||('HTTP '+x.s)),'bad'); })
+      .catch(function(e){ msg(esc(e.message),'bad'); });
+  }
+  function load(){
+    if(!amiEnabled) return;
+    Promise.all([
+      fetch('/api/amibroker/bridge-panel').then(function(r){return r.json();}),
+      fetch('/api/ami-signals/health').then(function(r){return r.json();}).catch(function(){return null;})
+    ]).then(function(a){ try{ render(a[0],a[1]); }catch(e){ box.innerHTML='<div class="abmsg bad">card error: '+esc(e.message)+'</div>'; } })
+      .catch(function(e){ if(!built) box.innerHTML='<div class="abmsg bad">bot સાથે જોડાણ નથી: '+esc(e.message)+'</div>'; if(chip){chip.className='amichip bad'; chip.querySelector('.t').textContent='AMI ?';} });
+  }
+  if(chip) chip.addEventListener('click',function(){
+    var t=document.querySelector('.dtabs button[data-go="signals"]'); if(t) t.click();
+    setTimeout(function(){ var s=document.getElementById('amiBridgeSec'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+  });
+  // Share the rail's one read-only status request; no bridge poll while detached.
+  var ready = window.__agAmiIntegration || (window.__agAmiIntegration = fetch('/api/integrations/amibroker', {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(s){ return !!(s && s.ok === true && s.enabled === true); })
+    .catch(function(){ return false; }));
+  ready.then(function(enabled){
+    amiEnabled = enabled === true;
+    document.documentElement.setAttribute('data-ami-enabled', String(amiEnabled));
+    if(!amiEnabled) return;
+    load(); setInterval(load,15000);
+  });
 })();
 </script>
 <script src="/js/gb2-alert.js"></script>

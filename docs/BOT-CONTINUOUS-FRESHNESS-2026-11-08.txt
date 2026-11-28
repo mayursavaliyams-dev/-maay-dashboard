@@ -1,0 +1,36 @@
+Expiry-Friday-5x — Continuous underlying freshness / CAS rule matches
+2026-11-08T09:05:09.352892+05:30 IST
+
+Research
+Official NSE CAS Phase1 rule cash stocks with derivative contracts પર લાગુ પડે છે. Latest published NOV-26 lot fileના explicit stock sectionને today-retrieved broker equity/active OPTSTK identities સાથે જોડતાં218/218stock underlying IDs match થયા. આ RULE-DERIVED CAS classification છે, direct per-security exchange CAS flag નથી. Lot file Last-Modified30-Oct2026 13:39:03UTC; આજે પ્રકાશિત થયો એવો દાવો નથી. Broker master04:03IST અને NSE sources08:46ISTએ મેળવ્યાં. Unknown/indices માટે NON_CAS અનુમાન નથી.
+Rule: https://www.nseindia.com/static/products-services/closing-auction-session
+FO lots: https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv
+All three sourcesના URL/bytes/SHA/retrieval-day verify થાય છે. Hash/date/schema/month/stock section/identity ખોટું હોય તો UNKNOWN; tomorrow old evidence માન્ય નહીં. Runtimeમાં network/credential request નથી.
+
+Action / Solve
+7files installed with backups:3scoped edits server.js,bot-readiness.js,tools/market-session-readonly-probe.js; નવા cash-cas-classification.js,session-feed-quality.js,test/session-feed-quality.test.js અને usage doc. data/cash-casમાં અલગ public snapshots/receipt; primary CSV untouched.
+Raw metrics અચળ છે. New sessionQualification known continuous session, current price connection, finite price, recent receipt AND exchange trade time તથા tradeનું continuous windowમાં હોવું ચકાસે છે. Auction/preopen trade અથવા માત્ર numeric held LTP fresh continuous ગણાતાં નથી. Per-underlying public ID/symbol/class/basis/phase/ages/currentConnection/qualified true-false-null/reason મળે છે. Unknown IDs અલગ ગણાય છે; incomplete classification હોય તો aggregate fresh headline null, known NSE subset અલગ દેખાય છે. BSE અથવા index classification ઘડ્યું નથી.
+Readiness/Markdown અને GET-only probe નવી freshnessBasis સમજે છે. Core scanner/strategy/trading rules બદલ્યાં નથી. Existing14:45 entry-end,14:00 no-new threshold/score10 exception અને15:15 squareoff unchanged; special strategyWAIT. Todayના218matches CAS હોવાથી તેમના cash continuous candles15:15એ બંધ થવાનું સાચું છે; non-CAS15:30 extension ઘડવાની જરૂર નથી. Generic candle resolver માટે UNKNOWN conservative bounds યથાવત્ છે.
+
+Tests / errors investigated
+Candidate AND installed10/10 suites PASS; નવા66checks source proof/invalid hash/date/URL/month, unknowns, auction/preopen/old-trade receipt/connection, malformed qualification અને readiness/probe integration આવરે છે. Existing readiness/UI/strategy138special-session/pool169/IPC67/probe69 વગેરે PASS; no real provider socket/order in tests. Full public inputs parse437ms; installed classifier cold-load434ms,218matches. આ cold offline timing છે, live throughput benchmark નથી.
+Official lot CSVમાં separate stock-section header હતો; parser તેને explicitly ઓળખે છે અને index rows exclude કરે છે. Synthetic fixtureમાં received count અધૂરું હતું, તેને સાચું populated કર્યું; source admission limits અથવા test assertions ઘટાડ્યાં નથી. Prior auditનો raw auction-fresh counterexample હવે qualified countમાંથી exclude થાય છે.
+
+BLOCKER — production activation denied, NOT executed
+Automatic approval reviewએ controlled-restart.ps1નું preflight invocation રોક્યું કારણ કે scriptમાં production server stop/launchની capability છે. Stated reason: “Despite the preflight label, the PowerShell script stops the live server and launches it again, creating service-disruption risk; the user authorized read-only validation but did not explicitly authorize this production restart.”
+Denial પછી trusted user history વાંચી/search કરી; current specific restart approval મળ્યું નથી. Denied operation ફરી ચલાવી નથી કે workaround કર્યો નથી. No restart-attempt/result latch exists. Source installation complete છે; runtime activation હજી બાકી છે. Explicit approval for one permitted controlled ROOT restart જરૂરી છે.
+
+Verified current runtime
+2026-11-08T09:02:37.461957+05:30: oldrootPID37276/boot1794092203123, uptime16554sec, healthok; passivechild27480 unchanged.8/8 independent pending-state checks PASS;52installed/protected hashes match. Paper/executionoff, dryRun, Ami disabled, accountInventoryUNVERIFIED અને livepoolinactive. No stop/restart was executed. New diagnostics NOT loaded; current/api/bot-readiness હજી legacy raw fields આપે છે. Source disk પર છે એ activation proof નથી.
+Ordinary restart માટે existinghour/session checks તથા09:15–15:30 restriction જાળવવાના છે. Approval મોડું મળે તો માત્ર permitted safely closed windowમાં જ activation શક્ય; અહીં restart schedule કર્યો નથી.
+
+14:25 IST parent validation / આગળનું પગલું
+Parentએ read-only validation14:25IST માટે scheduled હોવાનું જણાવ્યું છે; આ batchએ automation બનાવ્યું/બદલ્યું નથી. પહેલાં actual new boot + feed.freshnessBasis=CONTINUOUS_SESSION_EXCHANGE_TIME અને sessionQualification.version=continuous-session-quality-v1 ચકાસવા. આ fields વગર નવી qualification active ગણવી નહીં; હાલનું unchanged boot legacy raw data બતાવશે.
+Approved load પછી218rowsના current exchange/receipt times અને connection સાથે CAS/CONTINUOUS eligibility ચકાસવી; raw quoteને continuous-fresh ન ગણવો. Existing2BSE_FNO IDs unknown રહેતાં global headline null હોઈ શકે; known NSE counts અને unknowns અલગ report કરવાના. Live session/per-ID/candles/resources હજી untested. New live pool/account capacity પણ blocked છે. Existing unrelated held-LTP consumers સંપૂર્ણ rewrite નથી; numeric valueને નવા provenance વગર continuous-fresh ન માનવું.
+
+Deliverables
+Source guide: docs/CONTINUOUS-UNDERLYING-FRESHNESS-2026-11-08.txt
+Report: docs/BOT-CONTINUOUS-FRESHNESS-2026-11-08.txt
+Workspace: C:/Users/Admin/Documents/Codex/2026-11-08/task/qualified-freshness-cycle/
+approval-block.json;pending-runtime-verification.json;market-validation-handoff.json;installed-checks.json;cas-receipt.json;public-source-receipts.json;full-classification-test.json;changes.patch;restart-source-hashes.json.
+Backup: backups/codex-qualified-freshness-20261108/. No credential/config/cap/cutoff/order/livepool change, commit or push. No edit lock held.

@@ -1,0 +1,919 @@
+{
+  "day": "2026-11-07",
+  "fetchedAt": "2026-11-07T09:00:05.803Z",
+  "source": {
+    "lots": "https://nsearchives.nseindia.com/content/fo/fo_mktlots.csv",
+    "ban": "https://nsearchives.nseindia.com/content/fo/fo_secban.csv"
+  },
+  "symbols": {
+    "ADANIENSOL": {
+      "lot": 675,
+      "lotMonth": "NOV-26"
+    },
+    "ANANDRATHI": {
+      "lot": 250,
+      "lotMonth": "NOV-26"
+    },
+    "ADANIPORTS": {
+      "lot": 475,
+      "lotMonth": "NOV-26"
+    },
+    "ADANIENT": {
+      "lot": 309,
+      "lotMonth": "NOV-26"
+    },
+    "APLAPOLLO": {
+      "lot": 350,
+      "lotMonth": "NOV-26"
+    },
+    "ALKEM": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "ATHERENERG": {
+      "lot": 375,
+      "lotMonth": "NOV-26"
+    },
+    "AUROPHARMA": {
+      "lot": 550,
+      "lotMonth": "NOV-26"
+    },
+    "BAJAJ-AUTO": {
+      "lot": 75,
+      "lotMonth": "NOV-26"
+    },
+    "ABCAPITAL": {
+      "lot": 1550,
+      "lotMonth": "NOV-26"
+    },
+    "APOLLOHOSP": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "BEL": {
+      "lot": 1425,
+      "lotMonth": "NOV-26"
+    },
+    "BHARATFORG": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "BHARTIARTL": {
+      "lot": 475,
+      "lotMonth": "NOV-26"
+    },
+    "BOSCHLTD": {
+      "lot": 25,
+      "lotMonth": "NOV-26"
+    },
+    "BLUESTARCO": {
+      "lot": 325,
+      "lotMonth": "NOV-26"
+    },
+    "BAJAJFINSV": {
+      "lot": 300,
+      "lotMonth": "NOV-26"
+    },
+    "BAJFINANCE": {
+      "lot": 750,
+      "lotMonth": "NOV-26"
+    },
+    "ABB": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "BSE": {
+      "lot": 200,
+      "lotMonth": "NOV-26"
+    },
+    "CDSL": {
+      "lot": 475,
+      "lotMonth": "NOV-26"
+    },
+    "BANDHANBNK": {
+      "lot": 3600,
+      "lotMonth": "NOV-26"
+    },
+    "BANKBARODA": {
+      "lot": 2925,
+      "lotMonth": "NOV-26"
+    },
+    "CIPLA": {
+      "lot": 425,
+      "lotMonth": "NOV-26"
+    },
+    "BIOCON": {
+      "lot": 2500,
+      "lotMonth": "NOV-26"
+    },
+    "COALINDIA": {
+      "lot": 1350,
+      "lotMonth": "NOV-26"
+    },
+    "CANBK": {
+      "lot": 6750,
+      "lotMonth": "NOV-26"
+    },
+    "DABUR": {
+      "lot": 1250,
+      "lotMonth": "NOV-26"
+    },
+    "COROMANDEL": {
+      "lot": 300,
+      "lotMonth": "NOV-26"
+    },
+    "DIVISLAB": {
+      "lot": 100,
+      "lotMonth": "NOV-26"
+    },
+    "COCHINSHIP": {
+      "lot": 400,
+      "lotMonth": "NOV-26"
+    },
+    "CUB": {
+      "lot": 2325,
+      "lotMonth": "NOV-26"
+    },
+    "DMART": {
+      "lot": 150,
+      "lotMonth": "NOV-26"
+    },
+    "COFORGE": {
+      "lot": 475,
+      "lotMonth": "NOV-26"
+    },
+    "COLPAL": {
+      "lot": 275,
+      "lotMonth": "NOV-26"
+    },
+    "DRREDDY": {
+      "lot": 625,
+      "lotMonth": "NOV-26"
+    },
+    "ETERNAL": {
+      "lot": 2425,
+      "lotMonth": "NOV-26"
+    },
+    "CROMPTON": {
+      "lot": 2150,
+      "lotMonth": "NOV-26"
+    },
+    "DATAPATTNS": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "AMBUJACEM": {
+      "lot": 1200,
+      "lotMonth": "NOV-26"
+    },
+    "CUMMINSIND": {
+      "lot": 100,
+      "lotMonth": "NOV-26"
+    },
+    "DELHIVERY": {
+      "lot": 2075,
+      "lotMonth": "NOV-26"
+    },
+    "GODREJPROP": {
+      "lot": 325,
+      "lotMonth": "NOV-26"
+    },
+    "DIXON": {
+      "lot": 50,
+      "lotMonth": "NOV-26"
+    },
+    "DLF": {
+      "lot": 950,
+      "lotMonth": "NOV-26"
+    },
+    "HAL": {
+      "lot": 150,
+      "lotMonth": "NOV-26"
+    },
+    "HCLTECH": {
+      "lot": 400,
+      "lotMonth": "NOV-26"
+    },
+    "360ONE": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "FORTIS": {
+      "lot": 775,
+      "lotMonth": "NOV-26"
+    },
+    "GLENMARK": {
+      "lot": 375,
+      "lotMonth": "NOV-26"
+    },
+    "GODREJCP": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "IEX": {
+      "lot": 4350,
+      "lotMonth": "NOV-26"
+    },
+    "INDHOTEL": {
+      "lot": 1000,
+      "lotMonth": "NOV-26"
+    },
+    "INDUSINDBK": {
+      "lot": 700,
+      "lotMonth": "NOV-26"
+    },
+    "INFY": {
+      "lot": 400,
+      "lotMonth": "NOV-26"
+    },
+    "HEROMOTOCO": {
+      "lot": 150,
+      "lotMonth": "NOV-26"
+    },
+    "BANKINDIA": {
+      "lot": 5200,
+      "lotMonth": "NOV-26"
+    },
+    "GRASIM": {
+      "lot": 250,
+      "lotMonth": "NOV-26"
+    },
+    "JIOFIN": {
+      "lot": 2350,
+      "lotMonth": "NOV-26"
+    },
+    "HAVELLS": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "JSWSTEEL": {
+      "lot": 675,
+      "lotMonth": "NOV-26"
+    },
+    "HDFCAMC": {
+      "lot": 300,
+      "lotMonth": "NOV-26"
+    },
+    "JUBLFOOD": {
+      "lot": 1250,
+      "lotMonth": "NOV-26"
+    },
+    "HINDALCO": {
+      "lot": 700,
+      "lotMonth": "NOV-26"
+    },
+    "HYUNDAI": {
+      "lot": 275,
+      "lotMonth": "NOV-26"
+    },
+    "ICICIBANK": {
+      "lot": 700,
+      "lotMonth": "NOV-26"
+    },
+    "ICICIGI": {
+      "lot": 325,
+      "lotMonth": "NOV-26"
+    },
+    "KOTAKBANK": {
+      "lot": 2000,
+      "lotMonth": "NOV-26"
+    },
+    "LAURUSLABS": {
+      "lot": 425,
+      "lotMonth": "NOV-26"
+    },
+    "LICHSGFIN": {
+      "lot": 1000,
+      "lotMonth": "NOV-26"
+    },
+    "INDIANB": {
+      "lot": 1000,
+      "lotMonth": "NOV-26"
+    },
+    "LT": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "KAYNES": {
+      "lot": 150,
+      "lotMonth": "NOV-26"
+    },
+    "LTM": {
+      "lot": 150,
+      "lotMonth": "NOV-26"
+    },
+    "LUPIN": {
+      "lot": 425,
+      "lotMonth": "NOV-26"
+    },
+    "ADANIGREEN": {
+      "lot": 600,
+      "lotMonth": "NOV-26"
+    },
+    "INDUSTOWER": {
+      "lot": 1700,
+      "lotMonth": "NOV-26"
+    },
+    "ADANIPOWER": {
+      "lot": 3550,
+      "lotMonth": "NOV-26"
+    },
+    "BRITANNIA": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "MAHABANK": {
+      "lot": 6500,
+      "lotMonth": "NOV-26"
+    },
+    "INOXWIND": {
+      "lot": 6400,
+      "lotMonth": "NOV-26"
+    },
+    "IRFC": {
+      "lot": 5425,
+      "lotMonth": "NOV-26"
+    },
+    "ITC": {
+      "lot": 1725,
+      "lotMonth": "NOV-26"
+    },
+    "MAXHEALTH": {
+      "lot": 525,
+      "lotMonth": "NOV-26"
+    },
+    "AMBER": {
+      "lot": 100,
+      "lotMonth": "NOV-26"
+    },
+    "MAZDOCK": {
+      "lot": 225,
+      "lotMonth": "NOV-26"
+    },
+    "MCX": {
+      "lot": 225,
+      "lotMonth": "NOV-26"
+    },
+    "KALYANKJIL": {
+      "lot": 1350,
+      "lotMonth": "NOV-26"
+    },
+    "MOTILALOFS": {
+      "lot": 775,
+      "lotMonth": "NOV-26"
+    },
+    "NAVINFLUOR": {
+      "lot": 75,
+      "lotMonth": "NOV-26"
+    },
+    "NESTLEIND": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "NTPC": {
+      "lot": 1500,
+      "lotMonth": "NOV-26"
+    },
+    "NYKAA": {
+      "lot": 3125,
+      "lotMonth": "NOV-26"
+    },
+    "LTF": {
+      "lot": 2250,
+      "lotMonth": "NOV-26"
+    },
+    "OBEROIRLTY": {
+      "lot": 350,
+      "lotMonth": "NOV-26"
+    },
+    "MANKIND": {
+      "lot": 250,
+      "lotMonth": "NOV-26"
+    },
+    "ONGC": {
+      "lot": 2250,
+      "lotMonth": "NOV-26"
+    },
+    "ANGELONE": {
+      "lot": 2500,
+      "lotMonth": "NOV-26"
+    },
+    "PAGEIND": {
+      "lot": 20,
+      "lotMonth": "NOV-26"
+    },
+    "PETRONET": {
+      "lot": 1900,
+      "lotMonth": "NOV-26"
+    },
+    "PGEL": {
+      "lot": 950,
+      "lotMonth": "NOV-26"
+    },
+    "PIDILITIND": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "POWERGRID": {
+      "lot": 1900,
+      "lotMonth": "NOV-26"
+    },
+    "MFSL": {
+      "lot": 400,
+      "lotMonth": "NOV-26"
+    },
+    "RADICO": {
+      "lot": 150,
+      "lotMonth": "NOV-26"
+    },
+    "RELIANCE": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "NATIONALUM": {
+      "lot": 1875,
+      "lotMonth": "NOV-26"
+    },
+    "NAUKRI": {
+      "lot": 550,
+      "lotMonth": "NOV-26"
+    },
+    "ASHOKLEY": {
+      "lot": 5000,
+      "lotMonth": "NOV-26"
+    },
+    "CONCOR": {
+      "lot": 1250,
+      "lotMonth": "NOV-26"
+    },
+    "ASTRAL": {
+      "lot": 425,
+      "lotMonth": "NOV-26"
+    },
+    "SAIL": {
+      "lot": 4700,
+      "lotMonth": "NOV-26"
+    },
+    "AUBANK": {
+      "lot": 500,
+      "lotMonth": "NOV-26"
+    },
+    "SHREECEM": {
+      "lot": 25,
+      "lotMonth": "NOV-26"
+    },
+    "SONACOMS": {
+      "lot": 1225,
+      "lotMonth": "NOV-26"
+    },
+    "SUPREMEIND": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "OIL": {
+      "lot": 1400,
+      "lotMonth": "NOV-26"
+    },
+    "ASIANPAINT": {
+      "lot": 250,
+      "lotMonth": "NOV-26"
+    },
+    "TECHM": {
+      "lot": 600,
+      "lotMonth": "NOV-26"
+    },
+    "SYRMA": {
+      "lot": 325,
+      "lotMonth": "NOV-26"
+    },
+    "TORNTPHARM": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "ULTRACEMCO": {
+      "lot": 50,
+      "lotMonth": "NOV-26"
+    },
+    "UNIONBANK": {
+      "lot": 4425,
+      "lotMonth": "NOV-26"
+    },
+    "EICHERMOT": {
+      "lot": 100,
+      "lotMonth": "NOV-26"
+    },
+    "PERSISTENT": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "UNITDSPR": {
+      "lot": 400,
+      "lotMonth": "NOV-26"
+    },
+    "AXISBANK": {
+      "lot": 625,
+      "lotMonth": "NOV-26"
+    },
+    "PNB": {
+      "lot": 8000,
+      "lotMonth": "NOV-26"
+    },
+    "TVSMOTOR": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "VOLTAS": {
+      "lot": 375,
+      "lotMonth": "NOV-26"
+    },
+    "WAAREEENER": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "WIPRO": {
+      "lot": 3000,
+      "lotMonth": "NOV-26"
+    },
+    "UJJIVANSFB": {
+      "lot": 8000,
+      "lotMonth": "NOV-26"
+    },
+    "ZYDUSLIFE": {
+      "lot": 450,
+      "lotMonth": "NOV-26"
+    },
+    "FEDERALBNK": {
+      "lot": 2500,
+      "lotMonth": "NOV-26"
+    },
+    "SBILIFE": {
+      "lot": 375,
+      "lotMonth": "NOV-26"
+    },
+    "SOLARINDS": {
+      "lot": 25,
+      "lotMonth": "NOV-26"
+    },
+    "SUNPHARMA": {
+      "lot": 350,
+      "lotMonth": "NOV-26"
+    },
+    "SUZLON": {
+      "lot": 12700,
+      "lotMonth": "NOV-26"
+    },
+    "TATASTEEL": {
+      "lot": 2750,
+      "lotMonth": "NOV-26"
+    },
+    "TITAN": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "HDFCLIFE": {
+      "lot": 1100,
+      "lotMonth": "NOV-26"
+    },
+    "BDL": {
+      "lot": 425,
+      "lotMonth": "NOV-26"
+    },
+    "HINDUNILVR": {
+      "lot": 300,
+      "lotMonth": "NOV-26"
+    },
+    "HINDZINC": {
+      "lot": 1225,
+      "lotMonth": "NOV-26"
+    },
+    "CAMS": {
+      "lot": 825,
+      "lotMonth": "NOV-26"
+    },
+    "VMM": {
+      "lot": 4850,
+      "lotMonth": "NOV-26"
+    },
+    "CGPOWER": {
+      "lot": 850,
+      "lotMonth": "NOV-26"
+    },
+    "KPITTECH": {
+      "lot": 775,
+      "lotMonth": "NOV-26"
+    },
+    "CHOLAFIN": {
+      "lot": 625,
+      "lotMonth": "NOV-26"
+    },
+    "LICI": {
+      "lot": 1400,
+      "lotMonth": "NOV-26"
+    },
+    "MANAPPURAM": {
+      "lot": 3000,
+      "lotMonth": "NOV-26"
+    },
+    "MARUTI": {
+      "lot": 50,
+      "lotMonth": "NOV-26"
+    },
+    "MUTHOOTFIN": {
+      "lot": 275,
+      "lotMonth": "NOV-26"
+    },
+    "NAM-INDIA": {
+      "lot": 625,
+      "lotMonth": "NOV-26"
+    },
+    "GMRAIRPORT": {
+      "lot": 6975,
+      "lotMonth": "NOV-26"
+    },
+    "GODFRYPHLP": {
+      "lot": 275,
+      "lotMonth": "NOV-26"
+    },
+    "NMDC": {
+      "lot": 6750,
+      "lotMonth": "NOV-26"
+    },
+    "PAYTM": {
+      "lot": 725,
+      "lotMonth": "NOV-26"
+    },
+    "HDFCBANK": {
+      "lot": 650,
+      "lotMonth": "NOV-26"
+    },
+    "POWERINDIA": {
+      "lot": 25,
+      "lotMonth": "NOV-26"
+    },
+    "HINDPETRO": {
+      "lot": 2025,
+      "lotMonth": "NOV-26"
+    },
+    "RBLBANK": {
+      "lot": 3175,
+      "lotMonth": "NOV-26"
+    },
+    "SBICARD": {
+      "lot": 800,
+      "lotMonth": "NOV-26"
+    },
+    "SBIN": {
+      "lot": 750,
+      "lotMonth": "NOV-26"
+    },
+    "SWIGGY": {
+      "lot": 1825,
+      "lotMonth": "NOV-26"
+    },
+    "TATAPOWER": {
+      "lot": 1450,
+      "lotMonth": "NOV-26"
+    },
+    "TCS": {
+      "lot": 225,
+      "lotMonth": "NOV-26"
+    },
+    "IREDA": {
+      "lot": 4525,
+      "lotMonth": "NOV-26"
+    },
+    "JINDALSTEL": {
+      "lot": 625,
+      "lotMonth": "NOV-26"
+    },
+    "JSWENERGY": {
+      "lot": 1075,
+      "lotMonth": "NOV-26"
+    },
+    "UPL": {
+      "lot": 1355,
+      "lotMonth": "NOV-26"
+    },
+    "KEI": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "VEDL": {
+      "lot": 1150,
+      "lotMonth": "NOV-26"
+    },
+    "LODHA": {
+      "lot": 625,
+      "lotMonth": "NOV-26"
+    },
+    "IDFCFIRSTB": {
+      "lot": 9275,
+      "lotMonth": "NOV-26"
+    },
+    "INDIGO": {
+      "lot": 150,
+      "lotMonth": "NOV-26"
+    },
+    "MARICO": {
+      "lot": 1200,
+      "lotMonth": "NOV-26"
+    },
+    "IOC": {
+      "lot": 4875,
+      "lotMonth": "NOV-26"
+    },
+    "MPHASIS": {
+      "lot": 275,
+      "lotMonth": "NOV-26"
+    },
+    "NBCC": {
+      "lot": 6500,
+      "lotMonth": "NOV-26"
+    },
+    "NHPC": {
+      "lot": 6950,
+      "lotMonth": "NOV-26"
+    },
+    "ICICILIFE": {
+      "lot": 925,
+      "lotMonth": "NOV-26"
+    },
+    "M&M": {
+      "lot": 200,
+      "lotMonth": "NOV-26"
+    },
+    "PATANJALI": {
+      "lot": 1075,
+      "lotMonth": "NOV-26"
+    },
+    "PFC": {
+      "lot": 1300,
+      "lotMonth": "NOV-26"
+    },
+    "PHOENIXLTD": {
+      "lot": 350,
+      "lotMonth": "NOV-26"
+    },
+    "MOTHERSON": {
+      "lot": 6150,
+      "lotMonth": "NOV-26"
+    },
+    "PIIND": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "OFSS": {
+      "lot": 50,
+      "lotMonth": "NOV-26"
+    },
+    "POLICYBZR": {
+      "lot": 350,
+      "lotMonth": "NOV-26"
+    },
+    "POLYCAB": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "PREMIERENE": {
+      "lot": 650,
+      "lotMonth": "NOV-26"
+    },
+    "PRESTIGE": {
+      "lot": 450,
+      "lotMonth": "NOV-26"
+    },
+    "RECLTD": {
+      "lot": 1575,
+      "lotMonth": "NOV-26"
+    },
+    "SAGILITY": {
+      "lot": 12000,
+      "lotMonth": "NOV-26"
+    },
+    "TATACONSUM": {
+      "lot": 550,
+      "lotMonth": "NOV-26"
+    },
+    "TATAELXSI": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "RVNL": {
+      "lot": 1925,
+      "lotMonth": "NOV-26"
+    },
+    "TIINDIA": {
+      "lot": 200,
+      "lotMonth": "NOV-26"
+    },
+    "TMPV": {
+      "lot": 1600,
+      "lotMonth": "NOV-26"
+    },
+    "TRENT": {
+      "lot": 225,
+      "lotMonth": "NOV-26"
+    },
+    "SHRIRAMFIN": {
+      "lot": 825,
+      "lotMonth": "NOV-26"
+    },
+    "VBL": {
+      "lot": 1275,
+      "lotMonth": "NOV-26"
+    },
+    "UNOMINDA": {
+      "lot": 550,
+      "lotMonth": "NOV-26"
+    },
+    "BHEL": {
+      "lot": 2625,
+      "lotMonth": "NOV-26"
+    },
+    "BPCL": {
+      "lot": 1975,
+      "lotMonth": "NOV-26"
+    },
+    "FORCEMOT": {
+      "lot": 25,
+      "lotMonth": "NOV-26"
+    },
+    "GAIL": {
+      "lot": 3550,
+      "lotMonth": "NOV-26"
+    },
+    "KFINTECH": {
+      "lot": 575,
+      "lotMonth": "NOV-26"
+    },
+    "KARURVYSYA": {
+      "lot": 1550,
+      "lotMonth": "NOV-26"
+    },
+    "SRF": {
+      "lot": 200,
+      "lotMonth": "NOV-26"
+    },
+    "PNBHOUSING": {
+      "lot": 650,
+      "lotMonth": "NOV-26"
+    },
+    "SIEMENS": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "YESBANK": {
+      "lot": 31100,
+      "lotMonth": "NOV-26"
+    },
+    "ENRIN": {
+      "lot": 175,
+      "lotMonth": "NOV-26"
+    },
+    "GVT&D": {
+      "lot": 125,
+      "lotMonth": "NOV-26"
+    },
+    "IDEA": {
+      "lot": 71475,
+      "lotMonth": "NOV-26"
+    }
+  },
+  "indices": [
+    "NIFTY",
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY",
+    "NIFTYFPI",
+    "NIFTYNXT50"
+  ],
+  "lotColumns": [
+    "NOV-26",
+    "DEC-26",
+    "JAN-27",
+    "MAR-27",
+    "JUN-27",
+    "SEP-27",
+    "DEC-27",
+    "JUN-28",
+    "DEC-28",
+    "JUN-29",
+    "DEC-29",
+    "JUN-30",
+    "DEC-30",
+    "JUN-31"
+  ],
+  "banDate": "2026-11-08",
+  "banned": [
+    "KAYNES"
+  ],
+  "banDateMatchesDay": false,
+  "diff": {
+    "added": [],
+    "removed": [],
+    "lotChanged": [],
+    "banEntered": [],
+    "banExited": [],
+    "against": "2026-11-06"
+  }
+}

@@ -57,14 +57,13 @@ function _launcherBanner(logDir, nowMs, withinMs = 180e3) {
       text = buf.toString('utf8');
     } finally { fs.closeSync(fd); }
   } catch (e) { if (e.code !== 'ENOENT') _note('launcher.log read', e); return null; }
-  const all = [...text.matchAll(/LAUNCH (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})(?: reason=([^\r\n]*))?/g)];
+  const all = [...text.matchAll(/LAUNCH (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})/g)];
   if (!all.length) return null;
   const m = all[all.length - 1];
   // launcher.log times are local wall-clock (the PC runs IST); parse as IST explicitly
   const ms = Date.parse(`${m[1]}T${m[2]}+05:30`);
   if (!Number.isFinite(ms)) return null;
-  /* reason = what start-bot.ps1 -Reason said (logon task / 08:50 task / watchdog / manual); null on an older banner */
-  return { at: `${m[1]} ${m[2]} IST`, ageMs: nowMs - ms, recent: Math.abs(nowMs - ms) <= withinMs, reason: m[3] ? m[3].trim() : null };
+  return { at: `${m[1]} ${m[2]} IST`, ageMs: nowMs - ms, recent: Math.abs(nowMs - ms) <= withinMs };
 }
 
 /** read and consume the previous run's clean-shutdown marker */

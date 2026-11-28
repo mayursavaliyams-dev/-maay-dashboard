@@ -1,0 +1,113 @@
+{
+ "sym": "OBEROIRLTY",
+ "standalone": false,
+ "url": "https://www.screener.in/company/OBEROIRLTY/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:01.386Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1671,
+   "netProfit": 762,
+   "opmPct": 61,
+   "eps": 20.95
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1301,
+   "netProfit": 544,
+   "opmPct": 56,
+   "eps": 14.95
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1750,
+   "netProfit": 703,
+   "opmPct": 54,
+   "eps": 19.34
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1493,
+   "netProfit": 623,
+   "opmPct": 57,
+   "eps": 17.12
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1779,
+   "netProfit": 760,
+   "opmPct": 57,
+   "eps": 20.91
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 988,
+   "netProfit": 421,
+   "opmPct": 53,
+   "eps": 11.59
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1150,
+   "netProfit": 433,
+   "opmPct": 54,
+   "eps": 11.91
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1411,
+   "netProfit": 618,
+   "opmPct": 61,
+   "eps": 17.01
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1320,
+   "netProfit": 589,
+   "opmPct": 62,
+   "eps": 16.21
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1405,
+   "netProfit": 585,
+   "opmPct": 58,
+   "eps": 16.08
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1315,
+   "netProfit": 788,
+   "opmPct": 60,
+   "eps": 21.67
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1054,
+   "netProfit": 360,
+   "opmPct": 48,
+   "eps": 9.91
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1217,
+   "netProfit": 457,
+   "opmPct": 52,
+   "eps": 12.56
+  }
+ ]
+}

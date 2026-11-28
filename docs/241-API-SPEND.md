@@ -1,4 +1,14 @@
-# 241 — Paid AI API spend ledger + budget guard (T15)
+# 241 — Paid AI API spend ledger + (reference) guard (T15)
+
+> **2026-11-03 OWNER UPDATE — metered ₹4,500 cap REMOVED.** The owner is on a **flat ₹499/month**
+> AI plan, not pay-per-use, so the 70/90/100 % cap that BLOCKED paid calls is off by default.
+> `api-spend.js` now: `FIXED_PLAN` (env `API_SPEND_FIXED_PLAN !== '0'`) → `capEnabled=false` on the
+> default live-bot instance; `guard()` returns `allowed:true` (level `ok`) regardless of monthInr and
+> only logs the reference ₹. The ledger is kept as a **list-price reference / transparency log, not a
+> bill.** `summary()` and the UI card carry `capEnabled`; the card shows a neutral "FIXED ₹499/mo"
+> pill instead of a blocking meter. Restore the metered cap with `API_SPEND_FIXED_PLAN=0` or by
+> passing an explicit `budgetInr` (tests / future metered instances still keep it).
+> Everything below is the original T15 design (still valid for metered instances).
 
 Built 2026-10-12 00:xx IST by S1 (autopilot loop 0000). Paper only. Not committed. No restart: the route goes
 live at the next allowed restart (outside 09:15–15:30, coordinator decides).

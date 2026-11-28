@@ -141,7 +141,7 @@ class RiskGuardedBroker {
       if (this[key] !== undefined) continue;
       this[key] = (...args) => broker[key](...args);
     }
-    for (const key of ['connected', 'accessToken', 'client']) {
+    for (const key of ['connected', 'accessToken', 'client', 'positionsDistinguishEmptyFromError']) {
       if (key in broker) Object.defineProperty(this, key, { get: () => broker[key], configurable: true });
     }
   }

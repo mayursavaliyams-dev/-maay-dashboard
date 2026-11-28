@@ -1,0 +1,113 @@
+{
+ "sym": "SHREECEM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SHREECEM/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:59.849Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 5897,
+   "netProfit": 263,
+   "opmPct": 17,
+   "eps": 72.57
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 6233,
+   "netProfit": 531,
+   "opmPct": 20,
+   "eps": 146.67
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 6101,
+   "netProfit": 528,
+   "opmPct": 23,
+   "eps": 145.7
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 4801,
+   "netProfit": 268,
+   "opmPct": 20,
+   "eps": 73.92
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 4761,
+   "netProfit": 310,
+   "opmPct": 20,
+   "eps": 85.51
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5281,
+   "netProfit": 644,
+   "opmPct": 25,
+   "eps": 178.12
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 5532,
+   "netProfit": 575,
+   "opmPct": 26,
+   "eps": 159.18
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4573,
+   "netProfit": 194,
+   "opmPct": 21,
+   "eps": 53.6
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4054,
+   "netProfit": 77,
+   "opmPct": 15,
+   "eps": 21.19
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 5124,
+   "netProfit": 278,
+   "opmPct": 18,
+   "eps": 77.22
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 5401,
+   "netProfit": 676,
+   "opmPct": 26,
+   "eps": 187.05
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 5193,
+   "netProfit": 702,
+   "opmPct": 24,
+   "eps": 194.53
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4774,
+   "netProfit": 447,
+   "opmPct": 19,
+   "eps": 123.79
+  }
+ ]
+}

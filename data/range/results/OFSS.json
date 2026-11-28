@@ -1,0 +1,113 @@
+{
+ "sym": "OFSS",
+ "standalone": false,
+ "url": "https://www.screener.in/company/OFSS/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:53.174Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1907,
+   "netProfit": 702,
+   "opmPct": 49,
+   "eps": 80.64
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3125,
+   "netProfit": 1416,
+   "opmPct": 60,
+   "eps": 162.57
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2065,
+   "netProfit": 842,
+   "opmPct": 51,
+   "eps": 96.71
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1966,
+   "netProfit": 610,
+   "opmPct": 42,
+   "eps": 70.06
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1789,
+   "netProfit": 546,
+   "opmPct": 42,
+   "eps": 62.82
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1852,
+   "netProfit": 642,
+   "opmPct": 46,
+   "eps": 73.87
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1716,
+   "netProfit": 644,
+   "opmPct": 45,
+   "eps": 74.13
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1715,
+   "netProfit": 541,
+   "opmPct": 42,
+   "eps": 62.35
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1674,
+   "netProfit": 578,
+   "opmPct": 45,
+   "eps": 66.6
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1741,
+   "netProfit": 617,
+   "opmPct": 49,
+   "eps": 71.12
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1642,
+   "netProfit": 560,
+   "opmPct": 45,
+   "eps": 64.62
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1824,
+   "netProfit": 741,
+   "opmPct": 48,
+   "eps": 85.51
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1444,
+   "netProfit": 417,
+   "opmPct": 39,
+   "eps": 48.2
+  }
+ ]
+}

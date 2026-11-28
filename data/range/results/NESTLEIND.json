@@ -1,0 +1,105 @@
+{
+ "sym": "NESTLEIND",
+ "standalone": false,
+ "url": "https://www.screener.in/company/NESTLEIND/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:49.063Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 6788,
+   "netProfit": 1010,
+   "opmPct": 24,
+   "eps": 5.24
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 6378,
+   "netProfit": 959,
+   "opmPct": 24,
+   "eps": 4.97
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 6748,
+   "netProfit": 1111,
+   "opmPct": 26,
+   "eps": 5.76
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 5667,
+   "netProfit": 998,
+   "opmPct": 21,
+   "eps": 5.18
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 5644,
+   "netProfit": 743,
+   "opmPct": 22,
+   "eps": 3.85
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5096,
+   "netProfit": 647,
+   "opmPct": 21,
+   "eps": 3.35
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 5504,
+   "netProfit": 873,
+   "opmPct": 25,
+   "eps": 4.53
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4780,
+   "netProfit": 688,
+   "opmPct": 23,
+   "eps": 3.57
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 5104,
+   "netProfit": 899,
+   "opmPct": 23,
+   "eps": 4.66
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4814,
+   "netProfit": 747,
+   "opmPct": 23,
+   "eps": 3.87
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4600,
+   "netProfit": 656,
+   "opmPct": 24,
+   "eps": 3.4
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 5037,
+   "netProfit": 908,
+   "opmPct": 24,
+   "eps": 4.71
+  }
+ ]
+}

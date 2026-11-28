@@ -46,31 +46,10 @@
     return Int32Array.from(idx);
   }
 
-
-  /* 26-11 owner: "One-side" column — the underlying stock's ONE-SIDE state from /api/continuous/board (INFO_ONLY).
-     os = sort rank (RUNNING 3xx, STARTING 2xx, TIRING 1xx, + score); null when IDLE / ENDED / DATA_GAP / not on the board. */
-  var OS_RANK = { RUNNING: 3, STARTING: 2, TIRING: 1 };
-  function enrich(rows, board) {
-    var by = {};
-    if (board && Array.isArray(board.rows)) board.rows.forEach(function (b) { if (b && b.symbol) by[b.symbol] = b; });
-    for (var i = 0; i < rows.length; i++) {
-      var r = rows[i], b = by[r.sym];
-      if (!b) { r.os = null; r.osState = null; continue; }
-      var since = b.asOf && b.runningSinceMin != null ? b.asOf - b.runningSinceMin * 60e3 : b.asOf || null;
-      r.osState = b.state; r.osDir = b.dir; r.osScore = b.score; r.osSince = since;
-      r.os = OS_RANK[b.state] ? OS_RANK[b.state] * 100 + (typeof b.score === 'number' ? b.score : 0) : null;
-    }
-    return rows;
-  }
-
   var isWorker = typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope;
-  if (!isWorker) { root.OptWatchCore = { filterSort: filterSort, enrich: enrich }; return; }
+  if (!isWorker) { root.OptWatchCore = { filterSort: filterSort }; return; }
 
-  var ROWS = [], VIEW = { q: '', side: '', sort: '', dir: -1 }, BOARD = null, BOARD_AT = 0;
-  function board() {   // cached 30 s; a failed read keeps the last board (column shows — when none)
-    if (Date.now() - BOARD_AT < 30000) return Promise.resolve(BOARD);
-    return fetch('/api/continuous/board', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { BOARD = j; BOARD_AT = Date.now(); return BOARD; }, function () { BOARD_AT = Date.now(); return BOARD; });
-  }
+  var ROWS = [], VIEW = { q: '', side: '', sort: '', dir: -1 };
   root.onmessage = function (e) {
     var m = e.data || {};
     if (m.cmd === 'view') {
@@ -81,10 +60,9 @@
     }
     if (m.cmd === 'load') {
       if (m.view) VIEW = m.view;
-      Promise.all([fetch(m.url, { cache: 'no-store' }).then(function (r) { return r.json(); }), board()]).then(function (both) {
-        var j = both[0];
+      fetch(m.url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
         if (!j || !j.ok) { root.postMessage({ id: m.id, kind: 'error', error: (j && j.error) || 'error' }); return; }
-        ROWS = enrich(Array.isArray(j.rows) ? j.rows : [], both[1]);
+        ROWS = Array.isArray(j.rows) ? j.rows : [];
         var meta = {}; Object.keys(j).forEach(function (k) { if (k !== 'rows') meta[k] = j[k]; });
         var o = filterSort(ROWS, VIEW);
         root.postMessage({ id: m.id, kind: 'data', meta: meta, rows: ROWS, order: o }, [o.buffer]);

@@ -332,7 +332,7 @@ class UpstoxConnector {
    *     as 0, and fixed its callers. It could not work: `leg.oi` arrived here
    *     already converted, and `_numOrNull(0)` returns 0. The repair was applied to
    *     the second launderer while the first sat one function upstream.
-   *   - the old option heatmap page (removed with AmiBroker, 26-11-2026) computed `pop = (1 - |delta|) * 100`. A leg with no
+   *   - public/ami-heatmap.html computes `pop = (1 - |delta|) * 100`. A leg with no
    *     greeks got delta 0, so the strike the vendor knew NOTHING about rendered as
    *     100% probability of profit, bright green, the safest-looking cell on the
    *     page. Absence ranked best.

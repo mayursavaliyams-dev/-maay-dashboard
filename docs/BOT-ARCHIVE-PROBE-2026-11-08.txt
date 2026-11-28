@@ -1,0 +1,39 @@
+F&O bot — Research → Action → Error → Solve → What next
+ચકાસણી: 8 નવેમ્બર 2026, આશરે02:42 IST
+
+Research
+Actual source, saved baseline, archive filenames, localhost snapshots અને worker checkpoint ફરી ચકાસ્યા. જૂના archive-listing regexમાં double escapingને કારણે .json.gz દિવસો દેખાતા નહોતા. Raw backfill getterનું fs-scope correction disk પર છે, પરંતુ02:11:31IST boot પહેલાંનો getter processમાં છે.
+
+Action / Solve
+1. opt-candles-archive.jsમાં માત્ર filename regex સુધારી. Archive writer, retention, deletion/release logic બદલ્યાં નથી. Original source backups/codex-archive-probe-20261108માં સાચવ્યો.
+2. tools/market-session-readonly-probe.js ઉમેર્યો. માત્ર localhostના ત્રણ static GET paths. Verified NSE FNO continuous sessionમાં bounded foreground samples; બંધ બજારમાં પ્રથમ calendar GET પછી skip. No redirect, no overwrite, current timestamps, same session/day/boot checks. Counts all fresh હોય તોપણ liveReadiness=UNPROVEN.
+3. બે regression tests અને docs/MARKET-SESSION-READONLY-PROBE-2026-11-08.txt ઉમેર્યાં. તમામ પાંચ installed file hashes match.
+
+Error investigation / tests
+- અગાઉ baseline તથા warehouse candidateમાં Phase0 listing failure હતી. હવે actual installed Phase0:79 assertions PASS.
+- Installed focused suites:8/8 PASS. તેમાં readiness getter/build/UI, calendar48, warehouse45, archive10 અને probe69 checks સામેલ છે. આ આખા repositoryનું npm test નથી.
+- Archive actual read-only comparison: મૂળ code40 dates; corrected fresh Node58 dates = live40 + archived18. કોઈ production history restore/delete/write નથી.
+- Probeના loopback CLI testનું પ્રથમ sandboxed run socket restrictionથી fail થયું. Approved loopback-only executionમાં69 checks PASS. તે fake HTTP tests છે; live market feed proof નથી.
+- Installed CLIનું actual localhost run02:41IST: SKIPPED_MARKET_CLOSED; samples=[]; scaleStagesExecuted=false. કોઈ broker quote refresh/subscription mutation/order નથી.
+
+Verified running state
+- Server PID24824, bootId1794084091467, boot02:11:31.467IST; /healthz200 ok. આ taskએ root restart કર્યો નથી.
+- Readiness200, overallWAIT_MARKET, special strategy permission=false.
+- AmiBroker enabled:false; actual /api/ami-signals અને /api/amibroker/bridge-panel503.
+- Raw readiness backfill હજી UNVERIFIED/null. Saved actual getterને restricted VMમાં actual static checkpoint સામે ચલાવતાં statusDOWNLOADING, cursor1535/428370, bars5,144,115, failed0 મળે છે. Static mirror200 એ જ snapshot આપે છે. Source fix verified; runtime load pending. Checkpoint પૂર્ણ historical coverageનો પુરાવો નથી.
+- Last verified helper PIDs mirror35972 / capture35316 અને backfill36480 જાળવ્યા; કોઈ helper reload આ turnમાં નથી.
+- Archive correction fresh CLIમાં verified; running rootના cached moduleએ તેને load કર્યું છે એવો દાવો નથી. Rootનો archive-writing behavior આ patchમાં unchanged છે.
+
+What next / blockers
+1. Raw getter activation pending under TEAM-PROTOCOL.md/WORKLOCK.md existing <=1 root restart/hour, closed-session rule. Last boot02:11:31.467IST; earliest next ordinary restart03:11:31.467IST. પહેલાં actual boot age, calendar અને source hashes ફરી ચકાસવા; exact root PIDનો એક controlled restart, helpers/backfill preserve; પછી new boot,health, raw checkpoint અને Ami503 verify. કોઈ restart task schedule કર્યો નથી; હાલ approval denial નથી, સમયની મર્યાદા છે.
+2. Verified NSE FNO Muhurat continuous14:20–15:40IST દરમિયાન probe run કરવો (official FAOP76940). Special strategy unsupported જ રહેશે. Existing cutoffs બદલ્યાં નથી. આ turnમાં future session test ચલાવ્યો/schedule કર્યો નથી.
+3. Actual1→10→100→1000 staged test માટે stock/CE/PE authoritative manifest, exact expiry/strike/lot અને per-ID census જરૂરી છે. Probe હાલના held aggregate feedને જુએ છે; કોઈ subset select કરતું નથી. જૂનું synthetic binary replay live scale acceptance નથી.
+4. Current ws.perConnection5000 × budgetPct90%=4500 TOTAL IDs, underlying/other consumers સહિત. તેથી5000 option-contract stage capacity blocker છે. Cap/config બદલ્યાં નથી.
+
+Deliverables / evidence
+final-cycle/manifest.json, changes.patch, installed.json
+final-cycle/installed-checks.json અને installed-*.log
+final-cycle/new-checks.json, closed-market-probe.json
+final-cycle/runtime-final-verification.json, release-evidence.json
+Root backup: backups/codex-archive-probe-20261108/
+Usage: node tools/market-session-readonly-probe.js --samples 3 --interval-ms 15000 --out market-probe-UNIQUE-TIMESTAMP.json

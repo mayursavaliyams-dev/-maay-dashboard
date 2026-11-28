@@ -300,16 +300,19 @@ t('§4 /api/regime and /api/event-filter read ONE shared regime snapshot', () =>
   assert.ok(/Promise\.all\(insts\.map\(\(i\) => _withDeadline\(\(\) => _computeRegime\(i\)/.test(snap), 'instruments in parallel, each with a deadline');
 });
 
-t('§4 confirmed-signals, gamma-blast/detect, opt-at-low/accuracy answer from snapshots', () => {
+t('§4 confirmed-signals, gamma-blast/detect, opt-at-low/accuracy, build-symbols answer from snapshots', () => {
   assert.ok(/_cfSnap\.read\(/.test(routeSrc('/api/confirmed-signals')));
   assert.ok(/await _cfSnap\.refresh\(\)/.test(SRV), 'the 60 s market-hours loop refreshes the same snapshot');
   const gb = routeSrc('/api/gamma-blast/detect');
   assert.ok(/_gbDetectSnaps\.get\(inst\)\.read\(/.test(gb));
   assert.ok(/hasOwnProperty\.call\(INSTRUMENT_META, inst\)/.test(gb), 'snapshot keys are bounded to the known instruments');
   assert.ok(/_optLowAccSnap\.read\(/.test(routeSrc('/api/opt-at-low/accuracy')));
-  /* /api/ami-signals/build-symbols was removed with AmiBroker (26-11-2026) */
+  const bs = routeSrc('/api/ami-signals/build-symbols');
+  assert.ok(/_dashSymSnap\.read\(/.test(bs));
+  assert.ok(/if \(!wantWrite\)/.test(bs) && /const b = await _buildDashboardSymbols\(\);/.test(bs),
+    '?write=1 always builds fresh — the scanned file is never written from a cached build');
   for (const r of ['/api/regime', '/api/event-filter', '/api/confirmed-signals', '/api/gamma-blast/detect',
-                   '/api/opt-at-low/accuracy']) {
+                   '/api/opt-at-low/accuracy', '/api/ami-signals/build-symbols']) {
     assert.ok(/_snapRespond\(res, r,/.test(routeSrc(r)), `${r} answers through respond() → computedAt/ageSec/stale`);
   }
 });

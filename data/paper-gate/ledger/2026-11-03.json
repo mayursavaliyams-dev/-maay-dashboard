@@ -1,0 +1,21 @@
+{
+  "day": "2026-11-03",
+  "entries": [],
+  "exits": [
+    {
+      "id": "signal-paper#1793331953726#e49350",
+      "underlying": "NIFTY",
+      "pnl": -10510.5,
+      "at": 1793679383559,
+      "reason": "STOP",
+      "source": "signal-paper"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

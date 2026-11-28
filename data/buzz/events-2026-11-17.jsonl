@@ -1,0 +1,12 @@
+{"type":"health","at":1794859693739,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794860591649}
+{"type":"health","at":1794862419835,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794863315964}
+{"type":"health","at":1794865995460,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794866894957}
+{"type":"health","at":1794870496410,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794871395991}
+{"type":"health","at":1794871422714,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794872320115}
+{"type":"health","at":1794875903423,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794876797457}
+{"type":"health","at":1794882207299,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794883099724}
+{"type":"health","at":1794882224046,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794883123674}
+{"type":"health","at":1794889740480,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794890630507}
+{"type":"health","at":1794890061295,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794890959067}
+{"type":"health","at":1794896056937,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794896948965}
+{"type":"health","at":1794896086807,"source":"gnews","name":"S4 Google News RSS (public search feed, rotated per poll)","status":"BLOCKED","runs":3,"error":"HTTP 429 (Google News)","backoffUntil":1794896985745}

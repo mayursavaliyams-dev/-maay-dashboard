@@ -1,0 +1,113 @@
+{
+ "sym": "SHRIRAMFIN",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SHRIRAMFIN/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:33.153Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 13792,
+   "netProfit": 3684,
+   "opmPct": 37,
+   "eps": 15.66
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 13400,
+   "netProfit": 3453,
+   "opmPct": 36,
+   "eps": 14.67
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 12513,
+   "netProfit": 3021,
+   "opmPct": 33,
+   "eps": 16.06
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 12171,
+   "netProfit": 2530,
+   "opmPct": 29,
+   "eps": 13.45
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 11912,
+   "netProfit": 2314,
+   "opmPct": 28,
+   "eps": 12.3
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 11536,
+   "netProfit": 2159,
+   "opmPct": 27,
+   "eps": 11.48
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 11454,
+   "netProfit": 2144,
+   "opmPct": 26,
+   "eps": 11.4
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 10698,
+   "netProfit": 3249,
+   "opmPct": 27,
+   "eps": 17.27
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 10090,
+   "netProfit": 2153,
+   "opmPct": 29,
+   "eps": 11.39
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 9605,
+   "netProfit": 2031,
+   "opmPct": 29,
+   "eps": 10.76
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 9484,
+   "netProfit": 2021,
+   "opmPct": 29,
+   "eps": 10.69
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 8922,
+   "netProfit": 1874,
+   "opmPct": 29,
+   "eps": 9.94
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 8555,
+   "netProfit": 1792,
+   "opmPct": 29,
+   "eps": 9.52
+  }
+ ]
+}

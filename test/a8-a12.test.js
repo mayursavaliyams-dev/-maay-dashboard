@@ -4,7 +4,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const crypto = require('crypto');
-const ROOT = require('path').resolve(__dirname, '..').replace(/\\/g, '/');
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
 const RUN = require(ROOT + '/bt-phase4-run.js');
 const H = require(ROOT + '/bt-phase4.js');
 const { evaluate, TRIALS } = require(ROOT + '/tools/a8-liquid25.js');

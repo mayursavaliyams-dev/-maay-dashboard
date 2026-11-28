@@ -36,8 +36,8 @@ ok(!/function paint\(/.test(code) && !/class="vsp"/.test(code) && !/tb\.innerHTM
 ok(/T\.refresh\(kind\)/.test(code) && /render\('order'\)/.test(code) && /render\('data'\)/.test(code), "a new search/sort → refresh('order'); a data tick → refresh('data')");
 ok(/void td\.offsetWidth/.test(code) && /FLASH\.set\(r\.key/.test(code), 'a live tick still restarts the LTP flash on the real cell');
 ok(/card: \{ title: \['Scrip'\], keys: \['LTP', 'Change %', 'OI'\] \}/.test(code) && /id="psort"/.test(page), 'phone: cards (Scrip · LTP · Change % · OI, chevron for every other column) and a Sort select for the hidden header arrows');
-const COLS = ['Scrip Name', 'LTP', 'Change', 'Change %', 'One-side', 'Time', 'Bid', 'Ask', 'Volume', 'OI', 'Open', 'Previous Close', 'High', 'Low', 'UCL', 'LCL', '52 Wk High', '52 Wk Low', 'Average Price'];
-ok(COLS.every((c) => code.includes(`'${c}']`)), 'same 18 columns as before + One-side (26-11 owner) = 19');
+const COLS = ['Scrip Name', 'LTP', 'Change', 'Change %', 'Time', 'Bid', 'Ask', 'Volume', 'OI', 'Open', 'Previous Close', 'High', 'Low', 'UCL', 'LCL', '52 Wk High', '52 Wk Low', 'Average Price'];
+ok(COLS.every((c) => code.includes(`'${c}']`)), 'same 18 columns as before');
 ok(["'/api/opt-watch?list='", "'/api/expiry-roll'"].every((u) => page.includes(u)) && ['q', 'side', 'ref', 'note', 'tabs', 'hd', 'tb', 'foot', 'kpi', 'roll'].every((id) => new RegExp('id="' + id + '"').test(page))
   && /new Worker\('\/js\/opt-watch-worker\.js'\)/.test(code) && /'ow_tab'/.test(code) && /'ow_sort'/.test(code) && /chart-any\.html\?q=/.test(code), 'same APIs, element IDs, worker, saved tab/sort and chart links');
 ok(!/catch\s*\(\s*_?\s*\)\s*\{\s*\}/.test(code) && !/\.catch\(\(\) => \{\}\)/.test(code) && !/catch \(_\)/.test(code), 'no silent catch in the page script (every catch goes through agCatch)');
@@ -121,8 +121,6 @@ function stub(n, rowH) {
   const grab = (re, what) => { const m = code.match(re); assert.ok(m, 'found ' + what); return m[0]; };
   const src = [
     grab(/const esc = [^\n]+/, 'esc'), grab(/const inr = [^\n]+/, 'inr'), grab(/const big = [^\n]+/, 'big'), grab(/const istOf = [^\n]+/, 'istOf'), grab(/const tm = [^\n]+/, 'tm'), grab(/const sgn = [^\n]+/, 'sgn'),
-    grab(/function osCell\(r\) \{[\s\S]*?\n {2}\}/, 'osCell'),
-    grab(/const frChip = [^\n]+/, 'frChip'), grab(/const frTitle = [^\n]+/, 'frTitle'),
     grab(/function cells\(r\) \{[\s\S]*?\n {2}\}/, 'cells'), grab(/const tdHtml = [^\n]+/, 'tdHtml'), grab(/const textOf = [^\n]+\n[^\n]+/, 'textOf'),
   ].join('\n');
   const sb = { LIVE: true, Date, Number, String, Math, encodeURIComponent };
@@ -131,17 +129,6 @@ function stub(n, rowH) {
   const h = sb.cells(evil).map((x) => sb.tdHtml(x, '')).join('');
   ok(!/<img|<script/i.test(h) && /&lt;img/.test(h) && /&quot;&gt;&lt;script&gt;/.test(h), 'symbol, name and strike are escaped in the cell HTML (no <img>/<script> gets through)');
   ok(/title="no new price for 5 min"/.test(h), 'a live price older than 2 minutes still says so (stale title kept)');
-  { const base = { kind: 'STOCK', sym: 'AAA', name: 'AAA', ltp: 10, chg: 1, chgPct: 1, at: Date.now() };
-    const td = (r) => sb.tdHtml(sb.cells(r)[4], '');
-    const run = td({ ...base, osState: 'RUNNING', osDir: 1, osScore: 8.5, osSince: Date.parse('2026-11-26T13:45:00+05:30') });
-    const st = td({ ...base, osState: 'STARTING', osDir: -1, osScore: 7.8, osSince: Date.parse('2026-11-26T10:49:00+05:30') });
-    ok(/class="up"/.test(run) && /RUNNING<\/b> ▲ 13:45/.test(run) && /class="osst"/.test(st) && /STARTING<\/b> ▼ 10:49/.test(st) && />—</.test(td({ ...base, osState: 'IDLE' })) && />—</.test(td(base)),
-      'One-side cell (26-11 owner): RUNNING ▲ 13:45 green, STARTING ▼ 10:49 amber, IDLE / not tracked → —'); }
-  { const base = { kind: 'CE', sym: 'AAA', name: 'AAA DEC 100 CE', strike: 100, type: 'CE', expiry: '2026-12-29', ltp: 5, chg: 0, chgPct: 0, at: Date.now() };
-    const tmc = (r) => sb.tdHtml(sb.cells(r)[5], '');
-    ok(/fr f/.test(tmc({ ...base, fresh: 'FRESH', freshWhy: 'trade 1 s ago', lttAgeS: 1 })) && /fr q">QUOTE/.test(tmc({ ...base, fresh: 'QUOTE_ONLY', freshWhy: 'last trade 40 s ago', lttAgeS: 40, ref: 5.1 }))
-      && /bid\/ask mid 5.1/.test(tmc({ ...base, fresh: 'QUOTE_ONLY', freshWhy: 'x', ref: 5.1 })) && /fr s">STALE/.test(tmc({ ...base, fresh: 'STALE', freshWhy: 'no packet for 40 s' })) && !/class="fr/.test(tmc(base)),
-      'Time cell (26-11 owner): FRESH dot / QUOTE (mid in title) / STALE chip; saved rows carry no chip'); }
   ok(sb.esc(`a'b"c<d>&`) === 'a&#39;b&quot;c&lt;d&gt;&amp;', 'esc covers & < > " and \'');
   ok(sb.textOf('<a class="lk">HDFCBANK <u>720</u> <span class="ce">CE</span></a><small>NFO</small>') === 'HDFCBANK 720 CE NFO' && sb.textOf('—') === '—', 'CSV text = the cell as shown ("—" stays "—")');
 }

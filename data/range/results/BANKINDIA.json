@@ -1,0 +1,113 @@
+{
+ "sym": "BANKINDIA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/BANKINDIA/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:04.223Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 21370,
+   "netProfit": 3310,
+   "opmPct": 7,
+   "eps": 7.27
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 20097,
+   "netProfit": 3304,
+   "opmPct": 8,
+   "eps": 7.25
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 19573,
+   "netProfit": 3089,
+   "opmPct": 4,
+   "eps": 6.78
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 19052,
+   "netProfit": 2814,
+   "opmPct": 7,
+   "eps": 6.18
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 18521,
+   "netProfit": 2576,
+   "opmPct": 6,
+   "eps": 5.66
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 18467,
+   "netProfit": 1831,
+   "opmPct": 4,
+   "eps": 4.02
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 18479,
+   "netProfit": 2602,
+   "opmPct": 1,
+   "eps": 5.72
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 18317,
+   "netProfit": 2638,
+   "opmPct": 9,
+   "eps": 5.79
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 17466,
+   "netProfit": 2422,
+   "opmPct": 3,
+   "eps": 5.32
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 17046,
+   "netProfit": 1890,
+   "opmPct": 6,
+   "eps": 4.15
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 16250,
+   "netProfit": 1574,
+   "opmPct": 0,
+   "eps": 3.46
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 15319,
+   "netProfit": 1931,
+   "opmPct": 9,
+   "eps": 4.24
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 15062,
+   "netProfit": 1499,
+   "opmPct": 8,
+   "eps": 3.65
+  }
+ ]
+}

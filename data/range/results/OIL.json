@@ -1,0 +1,113 @@
+{
+ "sym": "OIL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/OIL/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:09.054Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 11535,
+   "netProfit": 2521,
+   "opmPct": 34,
+   "eps": 14.2
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 12503,
+   "netProfit": 4027,
+   "opmPct": 46,
+   "eps": 22.32
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 9293,
+   "netProfit": 2424,
+   "opmPct": 35,
+   "eps": 12.91
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 8330,
+   "netProfit": 1436,
+   "opmPct": 27,
+   "eps": 7.35
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 8394,
+   "netProfit": 1644,
+   "opmPct": 27,
+   "eps": 8.78
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 7929,
+   "netProfit": 2047,
+   "opmPct": 30,
+   "eps": 11.66
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 8808,
+   "netProfit": 1497,
+   "opmPct": 29,
+   "eps": 8.05
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 8337,
+   "netProfit": 1457,
+   "opmPct": 30,
+   "eps": 8.23
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 7247,
+   "netProfit": 2069,
+   "opmPct": 35,
+   "eps": 12.4
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 8120,
+   "netProfit": 2016,
+   "opmPct": 39,
+   "eps": 11.59
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 9147,
+   "netProfit": 2333,
+   "opmPct": 36,
+   "eps": 13.16
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 9614,
+   "netProfit": 2608,
+   "opmPct": 36,
+   "eps": 14.43
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 7497,
+   "netProfit": 640,
+   "opmPct": 46,
+   "eps": 2.59
+  }
+ ]
+}

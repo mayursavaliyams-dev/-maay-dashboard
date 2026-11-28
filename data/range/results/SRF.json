@@ -1,0 +1,113 @@
+{
+ "sym": "SRF",
+ "standalone": false,
+ "url": "https://www.screener.in/company/SRF/consolidated/",
+ "fetchedAt": "2026-11-16T14:46:00.790Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4904,
+   "netProfit": 509,
+   "opmPct": 19,
+   "eps": 17.18
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 5033,
+   "netProfit": 759,
+   "opmPct": 25,
+   "eps": 25.6
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 4615,
+   "netProfit": 582,
+   "opmPct": 22,
+   "eps": 19.63
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3713,
+   "netProfit": 433,
+   "opmPct": 21,
+   "eps": 14.6
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3640,
+   "netProfit": 388,
+   "opmPct": 21,
+   "eps": 13.1
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3819,
+   "netProfit": 432,
+   "opmPct": 22,
+   "eps": 14.58
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 4313,
+   "netProfit": 526,
+   "opmPct": 22,
+   "eps": 17.75
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3491,
+   "netProfit": 271,
+   "opmPct": 18,
+   "eps": 9.14
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3424,
+   "netProfit": 201,
+   "opmPct": 16,
+   "eps": 6.79
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3464,
+   "netProfit": 252,
+   "opmPct": 17,
+   "eps": 8.51
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3570,
+   "netProfit": 422,
+   "opmPct": 19,
+   "eps": 14.24
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3053,
+   "netProfit": 253,
+   "opmPct": 19,
+   "eps": 8.55
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3177,
+   "netProfit": 301,
+   "opmPct": 20,
+   "eps": 10.15
+  }
+ ]
+}

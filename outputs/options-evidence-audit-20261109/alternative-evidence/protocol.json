@@ -1,0 +1,27 @@
+{
+  "version": "held-depth-identity-audit-v1",
+  "frozenAt": "2026-11-08T19:36:14.169956+00:00",
+  "days": [
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06"
+  ],
+  "frozenSignals": "outputs/options-evidence-audit-20261109/run-001/signals.csv",
+  "selection": "Keep original logical stock/expiry/strike/side choices. No new ATM selection or future quote selection. Missing original tuple remains excluded.",
+  "identity": "Independently reconstruct dated NSE_FNO numeric IDs from original plan rows; first observed tuple <= decision. Exclude same-day ID conflicts, multiple IDs per tuple and contradictions in available same-day normalized Upstox snapshots. Dry plans and cross-provider equality remain local evidence, not authoritative certification.",
+  "scope": "All existing depth-NSE_FNO*.jsonl.gz files for the five dates, receipt-time axis; non-depth price ticks are not fully rescanned because they lack book quantities. No BSE/index/future research.",
+  "query": "Entry and each one-minute checkpoint through18min; latest observed receive r<=target with age<=5s. Also count receipt-only upper bound and stricter normalized last-trade t lag0..60s separately. Never normalize t a second time.",
+  "book": "Positive uncrossed best bid/ask; both displayed quantities >= separately dated official lot. No depth walking, LTP or midpoint fill; no fill claim.",
+  "integrity": "Each gzip must reach valid end/CRC. Truncated prefixes quarantined, not repaired or admitted. Input/source pre/post SHA256; no overwrite.",
+  "caveats": [
+    "Depth is changed-book, one-second bucket end-state sampling, not every packet.",
+    "r is feed q.at, not persisted depthAt; collector does not store packet type or connection ID.",
+    "t is normalized last-trade time, not provider book time.",
+    "Missing same-day comparison snapshot is unknown, not conflict; current master never back-projected.",
+    "Per-contract tick/historical adjustment/source provenance and actual execution remain unverified."
+  ],
+  "netPnl": null,
+  "writes": "Only new alternative-evidence folder; no application import, provider calls, settings, orders, process or scheduler changes."
+}

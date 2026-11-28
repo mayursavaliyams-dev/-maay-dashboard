@@ -1,0 +1,113 @@
+{
+ "sym": "MCX",
+ "standalone": false,
+ "url": "https://www.screener.in/company/MCX/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:36.714Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 800,
+   "netProfit": 455,
+   "opmPct": 76,
+   "eps": 17.83
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 702,
+   "netProfit": 413,
+   "opmPct": 70,
+   "eps": 16.21
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 889,
+   "netProfit": 530,
+   "opmPct": 75,
+   "eps": 20.78
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 666,
+   "netProfit": 401,
+   "opmPct": 74,
+   "eps": 15.73
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 374,
+   "netProfit": 197,
+   "opmPct": 65,
+   "eps": 7.74
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 373,
+   "netProfit": 203,
+   "opmPct": 65,
+   "eps": 7.97
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 291,
+   "netProfit": 135,
+   "opmPct": 55,
+   "eps": 5.31
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 301,
+   "netProfit": 160,
+   "opmPct": 64,
+   "eps": 6.28
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 286,
+   "netProfit": 154,
+   "opmPct": 63,
+   "eps": 6.02
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 234,
+   "netProfit": 111,
+   "opmPct": 57,
+   "eps": 4.35
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 181,
+   "netProfit": 88,
+   "opmPct": 56,
+   "eps": 3.45
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 192,
+   "netProfit": -5,
+   "opmPct": -11,
+   "eps": -0.21
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 165,
+   "netProfit": -19,
+   "opmPct": -18,
+   "eps": -0.75
+  }
+ ]
+}

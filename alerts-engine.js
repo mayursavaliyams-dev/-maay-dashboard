@@ -30,7 +30,6 @@ const { spawn } = require('child_process');
 const { dataPath } = require('./data-paths.js');
 const { writeFileAtomicSync, writeJsonSync, readJsonSync } = require('./safe-write');
 const prob = require('./alerts-prob.js');
-const CTX = require('./alert-context.js');   // 26-11: eventAt / delay / stock track / chain link next to each alert
 const CN = require('./contract-name.js');   // owner's contract name (docs/252): 'NIFTY 14 OCT 2026 PE 24850.00'
 /* A catch that keeps its fallback still says what happened (PERF-DEBT T14): one line per site per minute. */
 const _warnAt = new Map();
@@ -925,7 +924,6 @@ class AlertsEngine {
     };
     if (a.lottery) a.fields.side = 'LOTTERY (no side)';
     a.text = formatMessage(a, this.cfg);
-    this._enrich(a, c);                                          // 26-11: eventAt / delaySec / ctx.stock / chainUrl (additive only)
     /* routing: what is delivered, and why not when it is not */
     const ch = this.cfg.channels, deliver = [];
     /* the owner's per-type mute: never a P3 alert, never a critical P5 alert (they are always delivered) */
@@ -969,47 +967,6 @@ class AlertsEngine {
     this._append(a);
     for (const fn of this.listeners) safe(() => fn(a));
     return a;
-  }
-  /* 26-11 (docs/ALERT-2940-TIMING-RESEARCH-2026-11-26.md step 1): what the owner needs NEXT TO the alert, added after the
-     message text is built so nothing existing changes. eventAt = when the condition became true (rule's own minute, or the
-     shadow TICK event when its day-low agrees with the rule's low within 1 %); delaySec = at − eventAt; null = unknown.
-     ctx.stock = the stock's one-side track from the in-process one-side scanner (no HTTP); chainUrl = the strike page. */
-  _enrich(a, c) {
-    try {
-      let ev = isNum(c.eventAt) && c.eventAt <= a.at ? c.eventAt : null, src = ev == null ? null : (c.eventSource || 'rule');
-      if (isNum(c.levelX)) a.levelX = c.levelX;
-      if (a.rule === 'milestone' && a.contract && this.tickMs && isNum(c.levelX)) {
-        const k = `${a.contract.sym}|${a.contract.type}|${Number(a.contract.strike)}|${a.contract.expiry}`;
-        const sh = safe(() => this.tickMs.lookup(k, c.levelX), null);
-        if (sh && isNum(sh.tickAt) && sh.tickAt <= a.at) {
-          a.tickEventAt = sh.tickAt; a.tickLow = sh.low;
-          const sameLow = isNum(c.lowSampled) && c.lowSampled > 0 && Math.abs(sh.low / c.lowSampled - 1) <= 0.01;
-          if (sameLow || ev == null) { ev = sh.tickAt; src = 'tick'; }
-        }
-      }
-      a.eventAt = ev; a.eventSource = src; a.delaySec = CTX.delaySec(a.at, ev);
-      const sym = a.contract && a.contract.sym ? String(a.contract.sym).toUpperCase() : this._symOfSubject(a);
-      a.chainUrl = sym ? CTX.chainUrl(sym) : null;
-      a.ctx = { stock: sym && !CTX.INDEX.has(sym) ? this._stockCtx(sym, a.contract && a.contract.type) : null };
-    } catch (e) { this.stats.enrichErrors = (this.stats.enrichErrors || 0) + 1; this.stats.lastError = `enrich: ${e.message}`; }
-  }
-  /** a STOCK alert with no contract names its stock first in the subject ("LODHA T3", "NIFTYFPI") — only a board stock counts */
-  _symOfSubject(a) {
-    if (a.tag !== 'STOCK' || !a.subject) return null;
-    const m = /^([A-Z][A-Z0-9&-]{1,20})\b/.exec(String(a.subject)); if (!m) return null;
-    const src = this._stockSource();
-    return src && typeof src.row === 'function' && src.row(m[1]) ? m[1] : null;
-  }
-  _stockSource() {
-    if (this.deps.stockSource) return typeof this.deps.stockSource === 'function' ? this.deps.stockSource() : this.deps.stockSource;
-    const m = safe(() => require('./oneside/mount'), null);
-    return m && typeof m.peek === 'function' ? safe(() => m.peek(), null) : null;
-  }
-  _stockCtx(sym, type) {
-    const src = this._stockSource(); if (!src) return null;
-    const row = typeof src.row === 'function' ? safe(() => src.row(sym), null) : null;
-    const bars = typeof src.bars === 'function' ? safe(() => src.bars(sym), null) : null;
-    return CTX.stockContext({ row, bars, optionType: type || null });
   }
   _append(a) {
     try { fs.mkdirSync(this.dir, { recursive: true }); fs.appendFileSync(this.logFile(a.day), JSON.stringify(a) + '\n'); }
@@ -1438,12 +1395,7 @@ class AlertsEngine {
       R.levels.forEach((k, i) => { if (mult >= k) lv = i; });
       if (lv < 0) continue;
       const k = R.levels[lv], mins = Math.max(0, ctx.m - (OPEN + lowI));
-      /* 26-11 timing (docs/ALERT-2940-TIMING-RESEARCH): the first sampled minute at/above k × low after the low → eventAt =
-         the END of that minute (the latest the cross can have happened in that sample); not in the series → null */
-      let evAt = null;
-      for (let j = lowI + 1; j <= Math.min(mi, NMIN - 1); j++) { const v = s.p[j]; if (!Number.isNaN(v) && v >= k * low) { evAt = Math.min(ctx.t, Date.parse(`${ctx.day}T00:00:00+05:30`) + (OPEN + j + 1) * 60e3); break; } }
       out.push({ rule: 'milestone', level: lv + 1, title: `${k}X from day low`, contract: { sym: c.sym, type: c.type, strike: c.strike, expiry: c.expiry }, price: c.ltp,
-        eventAt: evAt, eventSource: evAt == null ? null : 'minute-sample', levelX: k, lowSampled: low,
         onceKey: `milestone|${c.key}|${k}|${ctx.day}`, rank: mult, logOnly: k < R.loudFrom ? `below ${R.loudFrom}X (log only — loudFrom)` : null,
         chart: this._chartFor(c, ctx.t, 1),
         fields: { premium: c.ltp, side: c.type === 'CE' ? 'CALL' : 'PUT', extra2: [`Day low ${px(low)} at ${hm(OPEN + lowI)}`, `Now ${mult.toFixed(2)}X in ${mins} min`], ...this._sizing(c) },

@@ -1,0 +1,179 @@
+{
+ "generated": "2026-11-16",
+ "protocol": "docs/DR-IV-12Y-PROTOCOL.md",
+ "window": [
+  "2015-01-01",
+  "2026-10-08"
+ ],
+ "seed": 42,
+ "r_base": 0.065,
+ "iv_days_solved": 911667,
+ "iv_unavailable": 40425,
+ "iv_classes": {
+  "LOW": 0,
+  "MED": 394650,
+  "HIGH": 0,
+  "IV_WARMUP": 22217
+ },
+ "A_oi_signal_x_iv": {
+  "CALL": {
+   "LOW": {
+    "n_scored": 1502,
+    "hit": 768,
+    "hit_rate": 51.1,
+    "wilson95": [
+     49,
+     54
+    ],
+    "P_up": 39.3,
+    "P_dn": 37.6
+   },
+   "MED": {
+    "n_scored": 2945,
+    "hit": 1524,
+    "hit_rate": 51.7,
+    "wilson95": [
+     50,
+     54
+    ],
+    "P_up": 41.3,
+    "P_dn": 38.5
+   },
+   "HIGH": {
+    "n_scored": 1929,
+    "hit": 1020,
+    "hit_rate": 52.9,
+    "wilson95": [
+     51,
+     55
+    ],
+    "P_up": 43.8,
+    "P_dn": 39.1
+   },
+   "verdict": "NO_MEASURABLE_EDGE",
+   "lift_pp": 1.8
+  },
+  "PUT": {
+   "LOW": {
+    "n_scored": 2156,
+    "hit": 937,
+    "hit_rate": 43.5,
+    "wilson95": [
+     41,
+     46
+    ],
+    "P_up": 42.5,
+    "P_dn": 32.7
+   },
+   "MED": {
+    "n_scored": 3235,
+    "hit": 1535,
+    "hit_rate": 47.4,
+    "wilson95": [
+     46,
+     49
+    ],
+    "P_up": 42.0,
+    "P_dn": 37.9
+   },
+   "HIGH": {
+    "n_scored": 2226,
+    "hit": 1013,
+    "hit_rate": 45.5,
+    "wilson95": [
+     43,
+     48
+    ],
+    "P_up": 44.5,
+    "P_dn": 37.2
+   },
+   "verdict": "NO_MEASURABLE_EDGE",
+   "lift_pp": 2.0
+  }
+ },
+ "B_option_buy_x_iv": {
+  "CALL": {
+   "LOW": {
+    "n": 169,
+    "win_pct": 34.9,
+    "mean_pct": 2.8,
+    "trimmed10": -10.81
+   },
+   "MED": {
+    "n": 343,
+    "win_pct": 36.2,
+    "mean_pct": -7.02,
+    "trimmed10": -18.07
+   },
+   "HIGH": {
+    "n": 193,
+    "win_pct": 32.1,
+    "mean_pct": -0.26,
+    "trimmed10": -20.1
+   },
+   "NO_IV": {
+    "n": 0
+   },
+   "WARMUP": {
+    "n": 20,
+    "win_pct": 35.0,
+    "mean_pct": -3.05,
+    "trimmed10": -11.49
+   }
+  },
+  "PUT": {
+   "LOW": {
+    "n": 184,
+    "win_pct": 38.0,
+    "mean_pct": 4.5,
+    "trimmed10": -10.97
+   },
+   "MED": {
+    "n": 266,
+    "win_pct": 35.0,
+    "mean_pct": -1.65,
+    "trimmed10": -15.27
+   },
+   "HIGH": {
+    "n": 119,
+    "win_pct": 26.1,
+    "mean_pct": -13.44,
+    "trimmed10": -27.61
+   },
+   "NO_IV": {
+    "n": 0
+   },
+   "WARMUP": {
+    "n": 21,
+    "win_pct": 14.3,
+    "mean_pct": -41.25,
+    "trimmed10": -45.17
+   }
+  }
+ },
+ "C_base_iv": {
+  "LOW": {
+   "n_scored": 277834,
+   "P_up": 39.9,
+   "P_dn": 36.1,
+   "mean": 0.15
+  },
+  "MED": {
+   "n_scored": 394237,
+   "P_up": 40.4,
+   "P_dn": 38.5,
+   "mean": 0.11
+  },
+  "HIGH": {
+   "n_scored": 216187,
+   "P_up": 42.4,
+   "P_dn": 40.0,
+   "mean": 0.13
+  }
+ },
+ "sensitivity_r": {
+  "0.045": "not re-solved (class assignments frozen at r=6.5%); stability note: verdict read from cell A lift",
+  "0.085": "not re-solved (class assignments frozen at r=6.5%); stability note: verdict read from cell A lift"
+ },
+ "note": "IV = ATM Black-Scholes implied vol of the active-expiry ATM close premium, r=6.5% (4.5/8.5 sensitivity noted); class = own last-252d percentile; option P&L raw premium, no costs; buy-side only"
+}

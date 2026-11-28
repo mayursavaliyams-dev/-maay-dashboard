@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AMI × Bot | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:1500px}
+    /* wide display: lift the laptop cap so the owner's 2560px panel is not half empty */
+    @media (min-width:1900px){ main{ max-width:2400px; } }
+    @media (min-width:2560px){ main{ max-width:2800px; } }
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted);font-size:.82rem;margin-top:3px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+    .card b{display:block;font-size:1.25rem;margin-top:2px} .card span{font-size:.75rem;color:var(--muted)}
+    .warn{border-color:var(--line);background:var(--panel)} .bad{border-color:var(--line);background:color-mix(in srgb,var(--red) 8%,var(--panel))} .good{border-color:var(--line)}
+    .tw{overflow:visible;border:1px solid var(--line);border-radius:8px;background:var(--panel)} /* 2026-10-12 full-page rule: header sticks to the page */
+    .tw{overflow-x:auto;overflow-y:hidden}   /* sideways only; /js/fit.js keeps the header under the top bar and a sideways bar at the window foot */
+    table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);text-align:left;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+    td{padding:9px 10px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}
+    td.n{text-align:right;white-space:nowrap}
+    .sc{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:800}
+    .s-hi{background:color-mix(in srgb,var(--green) 8%,var(--panel));color:var(--green)} .s-mid{background:var(--panel2);color:var(--text)} .s-lo{background:color-mix(in srgb,var(--red) 8%,var(--panel));color:var(--red)}
+    .CALL{color:var(--green);font-weight:800} .PUT{color:var(--red);font-weight:800} .WAIT{color:var(--muted);font-weight:800}
+    .UP{color:var(--green)} .DOWN{color:var(--red)} .MIXED{color:var(--red)} .mut{color:var(--blue)} .small{font-size:.74rem;color:var(--blue)}
+    .rule{font-size:.78rem;color:var(--muted);margin:8px 0 12px;line-height:1.5}
+    h2{font-size:1rem;margin:18px 0 6px}
+  </style>
+<script src="/js/contract-name.js?v=20261013f"></script>
+</head>
+<body >
+<main data-fit-phone>
+  <h1>AmiBroker × Bot</h1>
+  <div class="sub">AmiBroker's EMA 9/21/50 signals (LIVE_DASHBOARD.afl → signals.json) set beside the bot's own EMA 9/21/50 on the same stock. Score 1–10 · + / − · CALL / PUT / WAIT. Alert only — no orders.</div>
+  <div class="cards" id="cards"></div>
+  <div class="rule"><b>Score rule (not a backtest):</b> <span id="rule"></span></div>
+  <div class="tw"><table class="sortable">
+    <thead><tr><th>#</th><th>Symbol</th><th>Score</th><th>+/−</th><th>Side</th><th>Bot EMA (5-min)</th><th>LTP</th><th>AmiBroker signals</th><th>Why</th></tr></thead>
+    <tbody id="tb"><tr><td colspan="9" class="mut">loading…</td></tr></tbody>
+  </table></div>
+  <h2>Alerts sent today (score ≥ <span id="alertAt">8</span>)</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Score</th><th>AmiBroker</th></tr></thead><tbody id="al"></tbody></table></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  /* T173: an AmiBroker option symbol (UNDERLYING + YYMMDD + C/P + strike — the same OPT_RE as ami-signals.js)
+     is shown as the full Dhan-style name; the expiry is the one written in the symbol itself. A non-option
+     symbol (stock, index, future) stays as AmiBroker wrote it. */
+  const AMI_OPT = /^([A-Z&:\-.]+?)(\d{6})([CP])(-?\d+(?:\.\d+)?)$/;
+  const amiContract = (sym) => {
+    const m = AMI_OPT.exec(String(sym || ''));
+    if (!m || !window.agContract) return esc(sym);
+    return agContract.html({ symbol: m[1].split(':').pop(), expiry: '20' + m[2], type: m[3] === 'C' ? 'CE' : 'PE', strike: Number(m[4]) });
+  };
+  const inr = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const tIST = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  async function load() {
+    let j; try { j = await (await fetch('/api/ami-feed', { cache: 'no-store' })).json(); } catch (_) { $('tb').innerHTML = '<tr><td colspan="9" class="mut">bot not reachable</td></tr>'; return setTimeout(load, 15000); }
+    if (!j.ok) { $('tb').innerHTML = `<tr><td colspan="9" class="mut">${esc(j.error || 'error')}</td></tr>`; return setTimeout(load, 15000); }
+    const st = j.status || {};
+    const fileCls = !st.writtenAt ? 'bad' : st.writing ? 'good' : st.market ? 'bad' : 'warn';
+    $('cards').innerHTML = [
+      [`AmiBroker last wrote`, st.writtenAt ? `${tIST(st.writtenAt)}` : 'never', st.writtenAt ? `${st.ageMin} min ago · ${esc(String(st.build || '').slice(0, 28))}` : 'signals.json not found', fileCls],
+      ['Session', esc(j.day), j.today ? 'today' : 'market shut — last session shown', ''],
+      ['AmiBroker rows for the session', j.counts.forDay, `${j.counts.amiRows} rows in the file`, ''],
+      ['Stocks', j.counts.stocks, 'with a running AmiBroker signal', ''],
+      ['CALL', j.counts.call, 'score 7+', 'good'], ['PUT', j.counts.put, 'score 7+', j.counts.put ? 'bad' : ''],
+    ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('')
+      + (st.amiError ? `<div class="card bad" style="grid-column:1/-1"><span>AmiBroker says</span><b style="font-size:.9rem">${esc(st.amiError)}</b></div>` : '')
+      + (st.writtenAt && !st.v4 ? `<div class="card warn" style="grid-column:1/-1"><span>Old engine output</span><b style="font-size:.9rem">The file was written by the old AFL (v3). Put LIVE_DASHBOARD.afl v4 on a chart in AmiBroker and leave it open in market hours.</b></div>` : '');
+    $('rule').textContent = j.rule; $('alertAt').textContent = j.alertAt;
+    $('tb').innerHTML = j.rows.map((r, i) => {
+      const cls = r.score >= 7 ? 's-hi' : r.score <= 4 ? 's-lo' : 's-mid';
+      const ami = r.ami.map((a) => `<div>${esc(a.tf)} <b class="${a.dir > 0 ? 'UP' : 'DOWN'}">${esc(a.side)}</b> ${amiContract(a.contract)} <span class="small">@${esc(a.at || '?')} · ${a.bars ?? '?'} bars · E ${inr(a.entry)} SL ${inr(a.stop)} T ${inr(a.target)}${a.flags && a.flags.length ? ' · ' + esc(a.flags.join(' ')) : ''}</span></div>`).join('');
+      return `<tr><td class="n mut">${i + 1}</td><td><b><a href="/chart-any.html?q=${encodeURIComponent(r.symbol)}" target="_blank" style="color:inherit">${esc(r.symbol)}</a></b></td><td><span class="sc ${cls}">${r.score}</span></td><td class="${r.sign === '+' ? 'UP' : 'DOWN'}"><b>${esc(r.sign)}</b></td><td class="${esc(r.side)}">${esc(r.side)}</td><td class="${esc(r.bot || '')}">${esc(r.bot || 'no prices yet')}</td><td class="n">${inr(r.ltp)}</td><td>${ami}</td><td class="small">${esc(r.why)}${r.conflict ? ' · <b class="MIXED">AmiBroker rows disagree</b>' : ''}</td></tr>`;
+    }).join('') || `<tr><td colspan="9" class="mut">No running AmiBroker signal for ${esc(j.day)} on the F&amp;O stocks.${st.writing ? '' : ' AmiBroker has not written the file recently — open AmiBroker and keep LIVE_DASHBOARD.afl on a chart.'}</td></tr>`;
+    $('al').innerHTML = (j.alerts || []).map((a) => `<tr><td>${tIST(a.at)}</td><td><b>${esc(a.symbol)}</b></td><td class="${esc(a.side)}">${esc(a.side)}</td><td>${a.score}/10 (${esc(a.sign)})</td><td class="small">${esc(a.ami)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">none yet</td></tr>';
+    setTimeout(load, j.today && st.market ? 30000 : 120000);
+  }
+  load();
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

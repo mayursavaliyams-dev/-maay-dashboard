@@ -39,6 +39,7 @@ ok(/data-agfit-d/.test(FIT) && !/h\.offsetParent === t \? h\.offsetTop/.test(FIT
 ok(!/catch\s*\(\s*\w*\s*\)\s*\{\s*\}/.test(FIT), 'fit.js: no silent catch');
 
 /* 3. Shared rail: a page-level rule must not reach the rail's links or status dots. */
+ok(!/(^|[}\s;])nav a\s*\{[^}]*padding[^}]*!important/.test(read('ami-heatmap.html')), 'ami-heatmap.html: its dense `nav a` padding no longer hits the rail ("Hme", "stlook")');
 const RAIL = read('js/rail.js');
 ok(/\/\^\(blocked\|paper\|research\)\$\/i\.test\(p\.s\)/.test(RAIL), 'rail.js: only blocked/paper/research become a status class (no bare `score` class for a page rule to stretch)');
 

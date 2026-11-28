@@ -1,0 +1,72 @@
+{
+  "version": "stock-weekly-report-v1",
+  "startedAt": "2026-11-15T13:00:02.734Z",
+  "runId": "2026-11-15T13-00-02-734Z-26452",
+  "pid": 26452,
+  "status": "COMPLETE",
+  "days": [
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13"
+  ],
+  "fingerprint": "ed4c58edb7503955ab341a6741c58925b2f0fd550aca76793d95de6bbe5831a6",
+  "healthChecks": [
+    {
+      "checkedAt": "2026-11-15T13:00:10.161Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794739209667,
+      "bootTime": "2026-11-15T10:40:09.667Z",
+      "uptimeSec": 8400
+    },
+    {
+      "checkedAt": "2026-11-15T13:01:17.710Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794739209667,
+      "bootTime": "2026-11-15T10:40:09.667Z",
+      "uptimeSec": 8468
+    },
+    {
+      "checkedAt": "2026-11-15T13:02:23.590Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794739209667,
+      "bootTime": "2026-11-15T10:40:09.667Z",
+      "uptimeSec": 8534
+    },
+    {
+      "checkedAt": "2026-11-15T13:03:27.898Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794739209667,
+      "bootTime": "2026-11-15T10:40:09.667Z",
+      "uptimeSec": 8598
+    },
+    {
+      "checkedAt": "2026-11-15T13:04:32.315Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794739209667,
+      "bootTime": "2026-11-15T10:40:09.667Z",
+      "uptimeSec": 8663
+    },
+    {
+      "checkedAt": "2026-11-15T13:04:56.013Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794739209667,
+      "bootTime": "2026-11-15T10:40:09.667Z",
+      "uptimeSec": 8686
+    }
+  ],
+  "completedSymbols": 218,
+  "totalSymbols": 218,
+  "lastSymbol": "ZYDUSLIFE",
+  "updatedAt": "2026-11-15T13:04:55.782Z",
+  "reportStatus": "PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE",
+  "finishedAt": "2026-11-15T13:04:56.048Z",
+  "report": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\2026-11-15T13-00-02-734Z-26452"
+}

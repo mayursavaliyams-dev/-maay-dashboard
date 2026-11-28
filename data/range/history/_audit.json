@@ -1,0 +1,2121 @@
+{
+ "derivedEvents": [
+  {
+   "sym": "360ONE",
+   "events": []
+  },
+  {
+   "sym": "AARTIIND",
+   "events": [
+    {
+     "exDate": "2021-06-22",
+     "factor": 0.5,
+     "observed": 0.495,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ABB",
+   "events": []
+  },
+  {
+   "sym": "ABBOTINDIA",
+   "events": []
+  },
+  {
+   "sym": "ABCAPITAL",
+   "events": []
+  },
+  {
+   "sym": "ABFRL",
+   "events": [
+    {
+     "exDate": "2025-05-22",
+     "factor": 0.3333333333333333,
+     "observed": 0.334,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ACC",
+   "events": []
+  },
+  {
+   "sym": "ADANIENSOL",
+   "events": []
+  },
+  {
+   "sym": "ADANIENT",
+   "events": [
+    {
+     "exDate": "2023-02-01",
+     "factor": 0.75,
+     "observed": 0.718,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ADANIGREEN",
+   "events": []
+  },
+  {
+   "sym": "ADANIPORTS",
+   "events": []
+  },
+  {
+   "sym": "ADANIPOWER",
+   "events": []
+  },
+  {
+   "sym": "ALKEM",
+   "events": []
+  },
+  {
+   "sym": "AMARAJABAT",
+   "events": []
+  },
+  {
+   "sym": "AMBER",
+   "events": []
+  },
+  {
+   "sym": "AMBUJACEM",
+   "events": []
+  },
+  {
+   "sym": "ANANDRATHI",
+   "events": []
+  },
+  {
+   "sym": "ANGELONE",
+   "events": [
+    {
+     "exDate": "2026-02-26",
+     "factor": 0.1,
+     "observed": 0.099,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "APLAPOLLO",
+   "events": []
+  },
+  {
+   "sym": "APLLTD",
+   "events": []
+  },
+  {
+   "sym": "APOLLOHOSP",
+   "events": []
+  },
+  {
+   "sym": "APOLLOTYRE",
+   "events": []
+  },
+  {
+   "sym": "ASHOKLEY",
+   "events": [
+    {
+     "exDate": "2020-03-19",
+     "factor": 0.75,
+     "observed": 0.748,
+     "source": "derived",
+     "unverified": true
+    },
+    {
+     "exDate": "2025-07-16",
+     "factor": 0.5,
+     "observed": 0.497,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ASIANPAINT",
+   "events": []
+  },
+  {
+   "sym": "ASTRAL",
+   "events": [
+    {
+     "exDate": "2023-03-14",
+     "factor": 0.75,
+     "observed": 0.738,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ATGL",
+   "events": []
+  },
+  {
+   "sym": "ATHERENERG",
+   "events": []
+  },
+  {
+   "sym": "ATUL",
+   "events": []
+  },
+  {
+   "sym": "AUBANK",
+   "events": [
+    {
+     "exDate": "2022-06-09",
+     "factor": 0.5,
+     "observed": 0.487,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "AUROPHARMA",
+   "events": []
+  },
+  {
+   "sym": "AXISBANK",
+   "events": []
+  },
+  {
+   "sym": "BAJAJ-AUTO",
+   "events": []
+  },
+  {
+   "sym": "BAJAJFINSV",
+   "events": [
+    {
+     "exDate": "2022-09-13",
+     "factor": 0.1,
+     "observed": 0.104,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "BAJAJHLDNG",
+   "events": []
+  },
+  {
+   "sym": "BAJFINANCE",
+   "events": [
+    {
+     "exDate": "2025-06-16",
+     "factor": 0.1,
+     "observed": 0.101,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "BALKRISIND",
+   "events": []
+  },
+  {
+   "sym": "BALRAMCHIN",
+   "events": []
+  },
+  {
+   "sym": "BANDHANBNK",
+   "events": []
+  },
+  {
+   "sym": "BANKBARODA",
+   "events": []
+  },
+  {
+   "sym": "BANKINDIA",
+   "events": []
+  },
+  {
+   "sym": "BATAINDIA",
+   "events": []
+  },
+  {
+   "sym": "BDL",
+   "events": []
+  },
+  {
+   "sym": "BEL",
+   "events": [
+    {
+     "exDate": "2022-09-15",
+     "factor": 0.3333333333333333,
+     "observed": 0.331,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "BERGEPAINT",
+   "events": []
+  },
+  {
+   "sym": "BHARATFORG",
+   "events": []
+  },
+  {
+   "sym": "BHARTIARTL",
+   "events": []
+  },
+  {
+   "sym": "BHEL",
+   "events": []
+  },
+  {
+   "sym": "BIOCON",
+   "events": []
+  },
+  {
+   "sym": "BLUESTARCO",
+   "events": []
+  },
+  {
+   "sym": "BOSCHLTD",
+   "events": []
+  },
+  {
+   "sym": "BPCL",
+   "events": [
+    {
+     "exDate": "2024-06-21",
+     "factor": 0.5,
+     "observed": 0.491,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "BRITANNIA",
+   "events": []
+  },
+  {
+   "sym": "BSE",
+   "events": [
+    {
+     "exDate": "2025-05-23",
+     "factor": 0.3333333333333333,
+     "observed": 0.35,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "BSOFT",
+   "events": []
+  },
+  {
+   "sym": "CADILAHC",
+   "events": []
+  },
+  {
+   "sym": "CAMS",
+   "events": [
+    {
+     "exDate": "2025-12-05",
+     "factor": 0.2,
+     "observed": 0.196,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "CANBK",
+   "events": [
+    {
+     "exDate": "2024-05-15",
+     "factor": 0.2,
+     "observed": 0.21,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "CANFINHOME",
+   "events": []
+  },
+  {
+   "sym": "CASTROLIND",
+   "events": []
+  },
+  {
+   "sym": "CDSL",
+   "events": []
+  },
+  {
+   "sym": "CENTURYTEX",
+   "events": []
+  },
+  {
+   "sym": "CESC",
+   "events": []
+  },
+  {
+   "sym": "CGPOWER",
+   "events": []
+  },
+  {
+   "sym": "CHAMBLFERT",
+   "events": []
+  },
+  {
+   "sym": "CHOLAFIN",
+   "events": []
+  },
+  {
+   "sym": "CIPLA",
+   "events": []
+  },
+  {
+   "sym": "COALINDIA",
+   "events": []
+  },
+  {
+   "sym": "COCHINSHIP",
+   "events": []
+  },
+  {
+   "sym": "COFORGE",
+   "events": [
+    {
+     "exDate": "2025-06-04",
+     "factor": 0.2,
+     "observed": 0.203,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "COLPAL",
+   "events": []
+  },
+  {
+   "sym": "CONCOR",
+   "events": []
+  },
+  {
+   "sym": "COROMANDEL",
+   "events": []
+  },
+  {
+   "sym": "CROMPTON",
+   "events": []
+  },
+  {
+   "sym": "CUB",
+   "events": []
+  },
+  {
+   "sym": "CUMMINSIND",
+   "events": []
+  },
+  {
+   "sym": "CYIENT",
+   "events": []
+  },
+  {
+   "sym": "DABUR",
+   "events": []
+  },
+  {
+   "sym": "DALBHARAT",
+   "events": []
+  },
+  {
+   "sym": "DATAPATTNS",
+   "events": []
+  },
+  {
+   "sym": "DEEPAKNTR",
+   "events": []
+  },
+  {
+   "sym": "DELHIVERY",
+   "events": []
+  },
+  {
+   "sym": "DELTACORP",
+   "events": []
+  },
+  {
+   "sym": "DISHTV",
+   "events": []
+  },
+  {
+   "sym": "DIVISLAB",
+   "events": []
+  },
+  {
+   "sym": "DIXON",
+   "events": []
+  },
+  {
+   "sym": "DLF",
+   "events": []
+  },
+  {
+   "sym": "DMART",
+   "events": []
+  },
+  {
+   "sym": "DRREDDY",
+   "events": [
+    {
+     "exDate": "2024-10-28",
+     "factor": 0.2,
+     "observed": 0.201,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "EICHERMOT",
+   "events": [
+    {
+     "exDate": "2020-08-24",
+     "factor": 0.1,
+     "observed": 0.1,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ENRIN",
+   "events": []
+  },
+  {
+   "sym": "EQUITAS",
+   "events": []
+  },
+  {
+   "sym": "ESCORTS",
+   "events": []
+  },
+  {
+   "sym": "ETERNAL",
+   "events": []
+  },
+  {
+   "sym": "EXIDEIND",
+   "events": []
+  },
+  {
+   "sym": "FEDERALBNK",
+   "events": []
+  },
+  {
+   "sym": "FORCEMOT",
+   "events": []
+  },
+  {
+   "sym": "FORTIS",
+   "events": []
+  },
+  {
+   "sym": "FSL",
+   "events": []
+  },
+  {
+   "sym": "GAIL",
+   "events": [
+    {
+     "exDate": "2022-09-06",
+     "factor": 0.6666666666666666,
+     "observed": 0.68,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "GLENMARK",
+   "events": []
+  },
+  {
+   "sym": "GMRAIRPORT",
+   "events": []
+  },
+  {
+   "sym": "GMRINFRA",
+   "events": []
+  },
+  {
+   "sym": "GNFC",
+   "events": []
+  },
+  {
+   "sym": "GODFRYPHLP",
+   "events": []
+  },
+  {
+   "sym": "GODREJCP",
+   "events": []
+  },
+  {
+   "sym": "GODREJPROP",
+   "events": []
+  },
+  {
+   "sym": "GRANULES",
+   "events": []
+  },
+  {
+   "sym": "GRASIM",
+   "events": []
+  },
+  {
+   "sym": "GSPL",
+   "events": []
+  },
+  {
+   "sym": "GUJGASLTD",
+   "events": []
+  },
+  {
+   "sym": "GVT&D",
+   "events": []
+  },
+  {
+   "sym": "HAL",
+   "events": [
+    {
+     "exDate": "2023-09-28",
+     "factor": 0.5,
+     "observed": 0.492,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "HAVELLS",
+   "events": []
+  },
+  {
+   "sym": "HCLTECH",
+   "events": []
+  },
+  {
+   "sym": "HDFC",
+   "events": []
+  },
+  {
+   "sym": "HDFCAMC",
+   "events": [
+    {
+     "exDate": "2025-11-26",
+     "factor": 0.5,
+     "observed": 0.502,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "HDFCBANK",
+   "events": [
+    {
+     "exDate": "2025-08-26",
+     "factor": 0.5,
+     "observed": 0.496,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "HDFCLIFE",
+   "events": []
+  },
+  {
+   "sym": "HEROMOTOCO",
+   "events": []
+  },
+  {
+   "sym": "HFCL",
+   "events": []
+  },
+  {
+   "sym": "HINDALCO",
+   "events": []
+  },
+  {
+   "sym": "HINDCOPPER",
+   "events": []
+  },
+  {
+   "sym": "HINDPETRO",
+   "events": [
+    {
+     "exDate": "2024-06-21",
+     "factor": 0.6666666666666666,
+     "observed": 0.651,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "HINDUNILVR",
+   "events": []
+  },
+  {
+   "sym": "HINDZINC",
+   "events": []
+  },
+  {
+   "sym": "HONAUT",
+   "events": []
+  },
+  {
+   "sym": "HUDCO",
+   "events": []
+  },
+  {
+   "sym": "HYUNDAI",
+   "events": []
+  },
+  {
+   "sym": "IBULHSGFIN",
+   "events": [
+    {
+     "exDate": "2020-03-19",
+     "factor": 0.6666666666666666,
+     "observed": 0.663,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ICICIBANK",
+   "events": []
+  },
+  {
+   "sym": "ICICIGI",
+   "events": []
+  },
+  {
+   "sym": "ICICILIFE",
+   "events": []
+  },
+  {
+   "sym": "ICICIPRULI",
+   "events": []
+  },
+  {
+   "sym": "IDEA",
+   "events": [
+    {
+     "exDate": "2020-01-17",
+     "factor": 0.75,
+     "observed": 0.75,
+     "source": "derived",
+     "unverified": true
+    },
+    {
+     "exDate": "2020-03-18",
+     "factor": 0.6666666666666666,
+     "observed": 0.649,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "IDFC",
+   "events": []
+  },
+  {
+   "sym": "IDFCFIRSTB",
+   "events": []
+  },
+  {
+   "sym": "IEX",
+   "events": [
+    {
+     "exDate": "2021-12-03",
+     "factor": 0.3333333333333333,
+     "observed": 0.351,
+     "source": "derived",
+     "unverified": true
+    },
+    {
+     "exDate": "2025-07-24",
+     "factor": 0.6666666666666666,
+     "observed": 0.704,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "IGL",
+   "events": [
+    {
+     "exDate": "2025-01-31",
+     "factor": 0.5,
+     "observed": 0.51,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "IIFL",
+   "events": []
+  },
+  {
+   "sym": "INDHOTEL",
+   "events": []
+  },
+  {
+   "sym": "INDIACEM",
+   "events": []
+  },
+  {
+   "sym": "INDIAMART",
+   "events": [
+    {
+     "exDate": "2023-06-21",
+     "factor": 0.5,
+     "observed": 0.506,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "INDIANB",
+   "events": []
+  },
+  {
+   "sym": "INDIGO",
+   "events": []
+  },
+  {
+   "sym": "INDUSINDBK",
+   "events": [
+    {
+     "exDate": "2025-03-11",
+     "factor": 0.75,
+     "observed": 0.728,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "INDUSTOWER",
+   "events": []
+  },
+  {
+   "sym": "INFRATEL",
+   "events": []
+  },
+  {
+   "sym": "INFY",
+   "events": []
+  },
+  {
+   "sym": "INOXWIND",
+   "events": []
+  },
+  {
+   "sym": "INTELLECT",
+   "events": []
+  },
+  {
+   "sym": "IOC",
+   "events": [
+    {
+     "exDate": "2022-06-30",
+     "factor": 0.6666666666666666,
+     "observed": 0.676,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "IPCALAB",
+   "events": [
+    {
+     "exDate": "2022-01-10",
+     "factor": 0.5,
+     "observed": 0.482,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "IRB",
+   "events": []
+  },
+  {
+   "sym": "IRCTC",
+   "events": []
+  },
+  {
+   "sym": "IREDA",
+   "events": []
+  },
+  {
+   "sym": "IRFC",
+   "events": []
+  },
+  {
+   "sym": "ITC",
+   "events": []
+  },
+  {
+   "sym": "JINDALSTEL",
+   "events": []
+  },
+  {
+   "sym": "JIOFIN",
+   "events": []
+  },
+  {
+   "sym": "JKCEMENT",
+   "events": []
+  },
+  {
+   "sym": "JSL",
+   "events": []
+  },
+  {
+   "sym": "JSWENERGY",
+   "events": []
+  },
+  {
+   "sym": "JSWSTEEL",
+   "events": []
+  },
+  {
+   "sym": "JUBLFOOD",
+   "events": [
+    {
+     "exDate": "2022-04-19",
+     "factor": 0.2,
+     "observed": 0.192,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "JUSTDIAL",
+   "events": []
+  },
+  {
+   "sym": "KALYANKJIL",
+   "events": []
+  },
+  {
+   "sym": "KARURVYSYA",
+   "events": []
+  },
+  {
+   "sym": "KAYNES",
+   "events": []
+  },
+  {
+   "sym": "KEI",
+   "events": []
+  },
+  {
+   "sym": "KFINTECH",
+   "events": []
+  },
+  {
+   "sym": "KOTAKBANK",
+   "events": [
+    {
+     "exDate": "2026-01-14",
+     "factor": 0.2,
+     "observed": 0.197,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "KPITTECH",
+   "events": []
+  },
+  {
+   "sym": "L&TFH",
+   "events": []
+  },
+  {
+   "sym": "LALPATHLAB",
+   "events": []
+  },
+  {
+   "sym": "LAURUSLABS",
+   "events": []
+  },
+  {
+   "sym": "LICHSGFIN",
+   "events": []
+  },
+  {
+   "sym": "LICI",
+   "events": [
+    {
+     "exDate": "2026-05-29",
+     "factor": 0.5,
+     "observed": 0.496,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "LODHA",
+   "events": []
+  },
+  {
+   "sym": "LT",
+   "events": []
+  },
+  {
+   "sym": "LTF",
+   "events": []
+  },
+  {
+   "sym": "LTI",
+   "events": []
+  },
+  {
+   "sym": "LTIM",
+   "events": []
+  },
+  {
+   "sym": "LTM",
+   "events": []
+  },
+  {
+   "sym": "LTTS",
+   "events": []
+  },
+  {
+   "sym": "LUPIN",
+   "events": []
+  },
+  {
+   "sym": "M&M",
+   "events": []
+  },
+  {
+   "sym": "M&MFIN",
+   "events": [
+    {
+     "exDate": "2020-07-22",
+     "factor": 0.6666666666666666,
+     "observed": 0.675,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "MAHABANK",
+   "events": []
+  },
+  {
+   "sym": "MANAPPURAM",
+   "events": []
+  },
+  {
+   "sym": "MANKIND",
+   "events": []
+  },
+  {
+   "sym": "MARICO",
+   "events": []
+  },
+  {
+   "sym": "MARUTI",
+   "events": []
+  },
+  {
+   "sym": "MAXHEALTH",
+   "events": []
+  },
+  {
+   "sym": "MAZDOCK",
+   "events": []
+  },
+  {
+   "sym": "MCDOWELL-N",
+   "events": []
+  },
+  {
+   "sym": "MCX",
+   "events": [
+    {
+     "exDate": "2026-01-02",
+     "factor": 0.2,
+     "observed": 0.202,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "METROPOLIS",
+   "events": []
+  },
+  {
+   "sym": "MFSL",
+   "events": []
+  },
+  {
+   "sym": "MGL",
+   "events": []
+  },
+  {
+   "sym": "MINDTREE",
+   "events": []
+  },
+  {
+   "sym": "MOTHERSON",
+   "events": [
+    {
+     "exDate": "2022-10-03",
+     "factor": 0.6666666666666666,
+     "observed": 0.669,
+     "source": "derived",
+     "unverified": true
+    },
+    {
+     "exDate": "2025-07-18",
+     "factor": 0.6666666666666666,
+     "observed": 0.656,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "MOTHERSUMI",
+   "events": []
+  },
+  {
+   "sym": "MOTILALOFS",
+   "events": []
+  },
+  {
+   "sym": "MPHASIS",
+   "events": []
+  },
+  {
+   "sym": "MRF",
+   "events": []
+  },
+  {
+   "sym": "MUTHOOTFIN",
+   "events": []
+  },
+  {
+   "sym": "NAM-INDIA",
+   "events": []
+  },
+  {
+   "sym": "NATIONALUM",
+   "events": []
+  },
+  {
+   "sym": "NAUKRI",
+   "events": [
+    {
+     "exDate": "2025-05-07",
+     "factor": 0.2,
+     "observed": 0.198,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "NAVINFLUOR",
+   "events": []
+  },
+  {
+   "sym": "NBCC",
+   "events": []
+  },
+  {
+   "sym": "NCC",
+   "events": []
+  },
+  {
+   "sym": "NESTLEIND",
+   "events": [
+    {
+     "exDate": "2024-01-05",
+     "factor": 0.1,
+     "observed": 0.098,
+     "source": "derived",
+     "unverified": true
+    },
+    {
+     "exDate": "2025-08-08",
+     "factor": 0.5,
+     "observed": 0.491,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "NHPC",
+   "events": []
+  },
+  {
+   "sym": "NIITTECH",
+   "events": []
+  },
+  {
+   "sym": "NMDC",
+   "events": [
+    {
+     "exDate": "2024-12-27",
+     "factor": 0.3333333333333333,
+     "observed": 0.323,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "NTPC",
+   "events": []
+  },
+  {
+   "sym": "NUVAMA",
+   "events": [
+    {
+     "exDate": "2025-12-26",
+     "factor": 0.2,
+     "observed": 0.196,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "NYKAA",
+   "events": []
+  },
+  {
+   "sym": "OBEROIRLTY",
+   "events": []
+  },
+  {
+   "sym": "OFSS",
+   "events": []
+  },
+  {
+   "sym": "OIL",
+   "events": []
+  },
+  {
+   "sym": "ONGC",
+   "events": []
+  },
+  {
+   "sym": "PAGEIND",
+   "events": []
+  },
+  {
+   "sym": "PATANJALI",
+   "events": [
+    {
+     "exDate": "2025-09-11",
+     "factor": 0.3333333333333333,
+     "observed": 0.332,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "PAYTM",
+   "events": []
+  },
+  {
+   "sym": "PEL",
+   "events": []
+  },
+  {
+   "sym": "PERSISTENT",
+   "events": [
+    {
+     "exDate": "2024-03-28",
+     "factor": 0.5,
+     "observed": 0.492,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "PETRONET",
+   "events": []
+  },
+  {
+   "sym": "PFC",
+   "events": []
+  },
+  {
+   "sym": "PFIZER",
+   "events": []
+  },
+  {
+   "sym": "PGEL",
+   "events": []
+  },
+  {
+   "sym": "PHOENIXLTD",
+   "events": []
+  },
+  {
+   "sym": "PIDILITIND",
+   "events": [
+    {
+     "exDate": "2025-09-23",
+     "factor": 0.5,
+     "observed": 0.49,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "PIIND",
+   "events": []
+  },
+  {
+   "sym": "PNB",
+   "events": []
+  },
+  {
+   "sym": "PNBHOUSING",
+   "events": []
+  },
+  {
+   "sym": "POLICYBZR",
+   "events": [
+    {
+     "exDate": "2026-09-24",
+     "factor": 0.6666666666666666,
+     "observed": 0.64,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "POLYCAB",
+   "events": []
+  },
+  {
+   "sym": "POONAWALLA",
+   "events": []
+  },
+  {
+   "sym": "POWERGRID",
+   "events": [
+    {
+     "exDate": "2021-07-29",
+     "factor": 0.75,
+     "observed": 0.734,
+     "source": "derived",
+     "unverified": true
+    },
+    {
+     "exDate": "2023-09-12",
+     "factor": 0.75,
+     "observed": 0.723,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "POWERINDIA",
+   "events": []
+  },
+  {
+   "sym": "PPLPHARMA",
+   "events": []
+  },
+  {
+   "sym": "PREMIERENE",
+   "events": []
+  },
+  {
+   "sym": "PRESTIGE",
+   "events": []
+  },
+  {
+   "sym": "PVR",
+   "events": []
+  },
+  {
+   "sym": "PVRINOX",
+   "events": []
+  },
+  {
+   "sym": "RADICO",
+   "events": []
+  },
+  {
+   "sym": "RAIN",
+   "events": []
+  },
+  {
+   "sym": "RAMCOCEM",
+   "events": []
+  },
+  {
+   "sym": "RBLBANK",
+   "events": []
+  },
+  {
+   "sym": "RECLTD",
+   "events": []
+  },
+  {
+   "sym": "RELIANCE",
+   "events": [
+    {
+     "exDate": "2024-10-28",
+     "factor": 0.5,
+     "observed": 0.502,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "RVNL",
+   "events": []
+  },
+  {
+   "sym": "SAGILITY",
+   "events": []
+  },
+  {
+   "sym": "SAIL",
+   "events": []
+  },
+  {
+   "sym": "SAMMAANCAP",
+   "events": []
+  },
+  {
+   "sym": "SBICARD",
+   "events": []
+  },
+  {
+   "sym": "SBILIFE",
+   "events": []
+  },
+  {
+   "sym": "SBIN",
+   "events": []
+  },
+  {
+   "sym": "SHREECEM",
+   "events": []
+  },
+  {
+   "sym": "SHRIRAMFIN",
+   "events": [
+    {
+     "exDate": "2025-01-10",
+     "factor": 0.2,
+     "observed": 0.189,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "SIEMENS",
+   "events": [
+    {
+     "exDate": "2025-04-07",
+     "factor": 0.6,
+     "observed": 0.571,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "SJVN",
+   "events": []
+  },
+  {
+   "sym": "SOLARINDS",
+   "events": []
+  },
+  {
+   "sym": "SONACOMS",
+   "events": []
+  },
+  {
+   "sym": "SRF",
+   "events": [
+    {
+     "exDate": "2021-10-13",
+     "factor": 0.2,
+     "observed": 0.193,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "SRTRANSFIN",
+   "events": []
+  },
+  {
+   "sym": "STAR",
+   "events": []
+  },
+  {
+   "sym": "SUNPHARMA",
+   "events": []
+  },
+  {
+   "sym": "SUNTV",
+   "events": []
+  },
+  {
+   "sym": "SUPREMEIND",
+   "events": []
+  },
+  {
+   "sym": "SUZLON",
+   "events": []
+  },
+  {
+   "sym": "SWIGGY",
+   "events": []
+  },
+  {
+   "sym": "SYNGENE",
+   "events": []
+  },
+  {
+   "sym": "SYRMA",
+   "events": []
+  },
+  {
+   "sym": "TATACHEM",
+   "events": []
+  },
+  {
+   "sym": "TATACOMM",
+   "events": []
+  },
+  {
+   "sym": "TATACONSUM",
+   "events": []
+  },
+  {
+   "sym": "TATAELXSI",
+   "events": []
+  },
+  {
+   "sym": "TATAGLOBAL",
+   "events": []
+  },
+  {
+   "sym": "TATAMOTORS",
+   "events": [
+    {
+     "exDate": "2025-10-14",
+     "factor": 0.6,
+     "observed": 0.598,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "TATAMTRDVR",
+   "events": []
+  },
+  {
+   "sym": "TATAPOWER",
+   "events": []
+  },
+  {
+   "sym": "TATASTEEL",
+   "events": [
+    {
+     "exDate": "2022-07-28",
+     "factor": 0.1,
+     "observed": 0.105,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "TATATECH",
+   "events": []
+  },
+  {
+   "sym": "TCS",
+   "events": []
+  },
+  {
+   "sym": "TECHM",
+   "events": []
+  },
+  {
+   "sym": "TIINDIA",
+   "events": []
+  },
+  {
+   "sym": "TITAGARH",
+   "events": []
+  },
+  {
+   "sym": "TITAN",
+   "events": []
+  },
+  {
+   "sym": "TMPV",
+   "events": []
+  },
+  {
+   "sym": "TORNTPHARM",
+   "events": [
+    {
+     "exDate": "2022-07-08",
+     "factor": 0.5,
+     "observed": 0.497,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "TORNTPOWER",
+   "events": []
+  },
+  {
+   "sym": "TRENT",
+   "events": [
+    {
+     "exDate": "2026-06-04",
+     "factor": 0.6666666666666666,
+     "observed": 0.666,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "TVSMOTOR",
+   "events": []
+  },
+  {
+   "sym": "UBL",
+   "events": []
+  },
+  {
+   "sym": "UJJIVAN",
+   "events": []
+  },
+  {
+   "sym": "UJJIVANSFB",
+   "events": []
+  },
+  {
+   "sym": "ULTRACEMCO",
+   "events": []
+  },
+  {
+   "sym": "UNIONBANK",
+   "events": []
+  },
+  {
+   "sym": "UNITDSPR",
+   "events": []
+  },
+  {
+   "sym": "UNOMINDA",
+   "events": []
+  },
+  {
+   "sym": "UPL",
+   "events": []
+  },
+  {
+   "sym": "VBL",
+   "events": []
+  },
+  {
+   "sym": "VEDL",
+   "events": [
+    {
+     "exDate": "2026-04-30",
+     "factor": 0.3333333333333333,
+     "observed": 0.351,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "VMM",
+   "events": []
+  },
+  {
+   "sym": "VOLTAS",
+   "events": []
+  },
+  {
+   "sym": "WAAREEENER",
+   "events": []
+  },
+  {
+   "sym": "WHIRLPOOL",
+   "events": []
+  },
+  {
+   "sym": "WIPRO",
+   "events": [
+    {
+     "exDate": "2024-12-03",
+     "factor": 0.5,
+     "observed": 0.499,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "YESBANK",
+   "events": [
+    {
+     "exDate": "2024-11-29",
+     "factor": 0.75,
+     "observed": 0.739,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ZEEL",
+   "events": [
+    {
+     "exDate": "2024-01-23",
+     "factor": 0.6666666666666666,
+     "observed": 0.664,
+     "source": "derived",
+     "unverified": true
+    }
+   ]
+  },
+  {
+   "sym": "ZOMATO",
+   "events": []
+  },
+  {
+   "sym": "ZYDUSLIFE",
+   "events": []
+  }
+ ],
+ "crossCheck": [
+  {
+   "sym": "EICHERMOT",
+   "rows": [
+    {
+     "jsonFactor": 0.1,
+     "verdict": "VERIFIED",
+     "dataFactor": 0.1,
+     "match": true
+    }
+   ]
+  },
+  {
+   "sym": "GAIL",
+   "rows": [
+    {
+     "jsonFactor": 0.75,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "HCLTECH",
+   "rows": [
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "HDFCBANK",
+   "rows": [
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "HINDPETRO",
+   "rows": [
+    {
+     "jsonFactor": 0.6667,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.6667,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "ICICIBANK",
+   "rows": [
+    {
+     "jsonFactor": 1.1549,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 1.1549,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "IDEA",
+   "rows": [
+    {
+     "jsonFactor": 1.1667,
+     "verdict": "UNCLEAR",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "INFY",
+   "rows": [
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "IOC",
+   "rows": [
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "LT",
+   "rows": [
+    {
+     "jsonFactor": 0.6667,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.6667,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "M&M",
+   "rows": [
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "RELIANCE",
+   "rows": [
+    {
+     "jsonFactor": 0.8421,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.8421,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "TATAMOTORS",
+   "rows": [
+    {
+     "jsonFactor": 1.1923,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.8182,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.6,
+     "verdict": "UNCLEAR",
+     "dataFactor": 0.6,
+     "match": true
+    },
+    {
+     "jsonFactor": 1.1923,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.8182,
+     "verdict": "NOT_ADJUSTED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.6,
+     "verdict": "UNCLEAR",
+     "dataFactor": 0.6,
+     "match": true
+    }
+   ]
+  },
+  {
+   "sym": "TCS",
+   "rows": [
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.5,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "sym": "YESBANK",
+   "rows": [
+    {
+     "jsonFactor": 0.2,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.75,
+     "verdict": "UNCLEAR",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.2,
+     "verdict": "VERIFIED",
+     "dataFactor": null,
+     "match": false
+    },
+    {
+     "jsonFactor": 0.75,
+     "verdict": "UNCLEAR",
+     "dataFactor": null,
+     "match": false
+    }
+   ]
+  }
+ ],
+ "residualFlags": [
+  {
+   "sym": "ADANIENT",
+   "residual": [
+    {
+     "date": "2023-02-02",
+     "movePct": -26.7
+    },
+    {
+     "date": "2024-11-21",
+     "movePct": -22.6
+    }
+   ]
+  },
+  {
+   "sym": "CYIENT",
+   "residual": [
+    {
+     "date": "2025-01-24",
+     "movePct": -23.4
+    }
+   ]
+  },
+  {
+   "sym": "DELTACORP",
+   "residual": [
+    {
+     "date": "2023-07-12",
+     "movePct": -23.2
+    }
+   ]
+  },
+  {
+   "sym": "IDEA",
+   "residual": [
+    {
+     "date": "2020-02-14",
+     "movePct": -24.4
+    }
+   ]
+  },
+  {
+   "sym": "INDUSINDBK",
+   "residual": [
+    {
+     "date": "2020-03-18",
+     "movePct": -23.7
+    }
+   ]
+  },
+  {
+   "sym": "INFRATEL",
+   "residual": [
+    {
+     "date": "2020-03-18",
+     "movePct": -22.9
+    }
+   ]
+  },
+  {
+   "sym": "RBLBANK",
+   "residual": [
+    {
+     "date": "2022-06-13",
+     "movePct": -22.7
+    }
+   ]
+  },
+  {
+   "sym": "RECLTD",
+   "residual": [
+    {
+     "date": "2022-08-17",
+     "movePct": -23.2
+    }
+   ]
+  }
+ ],
+ "generatedAt": "2026-11-16T14:24:40.738Z",
+ "crashDays": [
+  "2020-03-12",
+  "2020-03-23",
+  "2024-06-04"
+ ]
+}

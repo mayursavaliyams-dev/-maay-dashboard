@@ -1,0 +1,113 @@
+{
+ "sym": "PAGEIND",
+ "standalone": false,
+ "url": "https://www.screener.in/company/PAGEIND/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:13.722Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026 (S)",
+   "sales": 1440,
+   "netProfit": 203,
+   "opmPct": 21,
+   "eps": 181.59
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026 (S)",
+   "sales": 1420,
+   "netProfit": 193,
+   "opmPct": 20,
+   "eps": 172.86
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026 (S)",
+   "sales": 1253,
+   "netProfit": 179,
+   "opmPct": 21,
+   "eps": 160.24
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025 (S)",
+   "sales": 1387,
+   "netProfit": 190,
+   "opmPct": 23,
+   "eps": 169.93
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025 (S)",
+   "sales": 1291,
+   "netProfit": 195,
+   "opmPct": 22,
+   "eps": 174.61
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025 (S)",
+   "sales": 1317,
+   "netProfit": 201,
+   "opmPct": 22,
+   "eps": 180.03
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 1098,
+   "netProfit": 164,
+   "opmPct": 21,
+   "eps": 147.04
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 1313,
+   "netProfit": 205,
+   "opmPct": 23,
+   "eps": 183.49
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 1246,
+   "netProfit": 195,
+   "opmPct": 23,
+   "eps": 175.06
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 1278,
+   "netProfit": 165,
+   "opmPct": 19,
+   "eps": 148.13
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 992,
+   "netProfit": 108,
+   "opmPct": 17,
+   "eps": 97.01
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023 (S)",
+   "sales": 1226,
+   "netProfit": 152,
+   "opmPct": 18,
+   "eps": 136.59
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023 (S)",
+   "sales": 1125,
+   "netProfit": 150,
+   "opmPct": 21,
+   "eps": 134.73
+  }
+ ]
+}

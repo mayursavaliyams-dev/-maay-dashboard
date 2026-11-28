@@ -55,10 +55,8 @@ function readHiddenLine() {
           process.stdout.write('\n');
           return resolve(line);
         }
-        if (c === '\u0003') { process.stdin.setRawMode(false); process.stdout.write('\ncancelled - nothing saved\n'); process.exit(1); }
-        if (c === '\u007F' || c === '\b') { if (line) { line = line.slice(0, -1); process.stdout.write('\b \b'); } continue; }
-        if (c < ' ') continue;                 // control keys (e.g. a raw Ctrl+V byte) are not part of a key
-        line += c; process.stdout.write('*');  // owner 28-11: show that the paste arrived — one * per character, never the key
+        if (c === '\u007F' || c === '\b') { line = line.slice(0, -1); process.stdout.write('\b \b'); continue; }
+        line += c;
       }
     });
     process.stdin.once('end', () => resolve(line));

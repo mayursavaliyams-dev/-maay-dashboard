@@ -132,7 +132,7 @@ function render(md) {
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
   const out = [];
-  const lines = md.split(/\r?\n/);
+  const lines = md.split('\n');
   let i = 0;
   while (i < lines.length) {
     const l = lines[i];
@@ -182,9 +182,6 @@ function render(md) {
     if (!l.trim()) { i++; continue; }
     const buf = [];                             // paragraph
     for (; i < lines.length && lines[i].trim() && !/^(#{1,4}\s|[-*]\s|>|\||```|---+$)/.test(lines[i]); i++) buf.push(lines[i]);
-    // A line no branch above takes (e.g. a "|" row with no table separator under it) used to
-    // leave i unchanged here, so the loop never ended and the page froze. Always advance.
-    if (!buf.length) buf.push(lines[i++]);
     out.push('<p>' + inline(buf.join(' ')) + '</p>');
   }
   return out.join('\n');

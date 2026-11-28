@@ -1,0 +1,21 @@
+stocks=19 OITH=25% MVTH=1% N=5
+PIIND          sig= 2  HIT=1 AMBIG=0 MISS=1  hit%=50
+   2026-11-02 PUT CE-41.4% PE53.2% fwd5d=-20.93% HIT
+   2026-11-05 CALL CE167.5% PE-54.3% fwd5d=-3.12% MISS
+HYUNDAI        sig= 2  HIT=1 AMBIG=0 MISS=1  hit%=50
+   2026-11-04 PUT CE-45.2% PE495% fwd5d=1.94% MISS
+   2026-11-05 PUT CE-34.8% PE127.3% fwd5d=-2.12% HIT
+APLAPOLLO      sig= 1  HIT=1 AMBIG=0 MISS=0  hit%=100
+   2026-10-28 CALL CE84.6% PE-50% fwd5d=1.59% HIT
+BANDHANBNK     sig= 1  HIT=0 AMBIG=1 MISS=0
+   2026-10-29 PUT CE-27.7% PE45.5% fwd5d=-0.06% AMBIG
+DIVISLAB       sig= 1  HIT=0 AMBIG=0 MISS=1  hit%=0
+   2026-11-02 PUT CE-34.4% PE81.8% fwd5d=16.29% MISS
+VEDL           sig= 1  HIT=0 AMBIG=0 MISS=1  hit%=0
+   2026-11-04 PUT CE-44.2% PE90% fwd5d=1.19% MISS
+ASTRAL         sig= 1  HIT=0 AMBIG=0 MISS=1  hit%=0
+   2026-11-05 CALL CE154.4% PE-47.3% fwd5d=-9.65% MISS
+
+TOTAL sig CALL=5 PUT=10 HIT=3 AMBIG=1 MISS=5 noFwdData=6 | CALL hit%=33% (1/3) | PUT hit%=40% (2/5) | overall hit%(excl.ambiguous,noFwd)=38%
+CAVEAT: underlying stock fwd 5-day move; option P&L NOT measured; small sample; thresholds 25%/1%.
+(Use `node --trace-warnings ...` to show where the warning was created)

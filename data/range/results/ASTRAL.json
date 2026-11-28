@@ -1,0 +1,113 @@
+{
+ "sym": "ASTRAL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ASTRAL/consolidated/",
+ "fetchedAt": "2026-11-16T14:40:50.637Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1988,
+   "netProfit": 127,
+   "opmPct": 13,
+   "eps": 4.73
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1578,
+   "netProfit": 120,
+   "opmPct": 15,
+   "eps": 4.47
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2088,
+   "netProfit": 213,
+   "opmPct": 18,
+   "eps": 7.93
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1542,
+   "netProfit": 108,
+   "opmPct": 15,
+   "eps": 4.01
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1577,
+   "netProfit": 135,
+   "opmPct": 16,
+   "eps": 5.02
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1361,
+   "netProfit": 79,
+   "opmPct": 14,
+   "eps": 3.02
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1681,
+   "netProfit": 178,
+   "opmPct": 18,
+   "eps": 6.67
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1397,
+   "netProfit": 113,
+   "opmPct": 16,
+   "eps": 4.25
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1370,
+   "netProfit": 109,
+   "opmPct": 15,
+   "eps": 4.09
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1384,
+   "netProfit": 120,
+   "opmPct": 16,
+   "eps": 4.48
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1625,
+   "netProfit": 181,
+   "opmPct": 18,
+   "eps": 6.76
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1370,
+   "netProfit": 113,
+   "opmPct": 15,
+   "eps": 4.23
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1363,
+   "netProfit": 132,
+   "opmPct": 16,
+   "eps": 4.88
+  }
+ ]
+}

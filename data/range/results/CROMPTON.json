@@ -1,0 +1,113 @@
+{
+ "sym": "CROMPTON",
+ "standalone": false,
+ "url": "https://www.screener.in/company/CROMPTON/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:05.625Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 2263,
+   "netProfit": 124,
+   "opmPct": 9,
+   "eps": 1.85
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 2235,
+   "netProfit": 143,
+   "opmPct": 10,
+   "eps": 2.18
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 2283,
+   "netProfit": -531,
+   "opmPct": 12,
+   "eps": -8.29
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1898,
+   "netProfit": 101,
+   "opmPct": 10,
+   "eps": 1.53
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1916,
+   "netProfit": 75,
+   "opmPct": 8,
+   "eps": 1.11
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 1998,
+   "netProfit": 124,
+   "opmPct": 10,
+   "eps": 1.9
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2061,
+   "netProfit": 172,
+   "opmPct": 13,
+   "eps": 2.63
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1769,
+   "netProfit": 112,
+   "opmPct": 11,
+   "eps": 1.71
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1896,
+   "netProfit": 128,
+   "opmPct": 11,
+   "eps": 1.94
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 2138,
+   "netProfit": 152,
+   "opmPct": 11,
+   "eps": 2.36
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1961,
+   "netProfit": 133,
+   "opmPct": 10,
+   "eps": 2.15
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1693,
+   "netProfit": 85,
+   "opmPct": 9,
+   "eps": 1.34
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1782,
+   "netProfit": 101,
+   "opmPct": 10,
+   "eps": 1.52
+  }
+ ]
+}

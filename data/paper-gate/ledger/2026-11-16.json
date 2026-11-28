@@ -1,0 +1,31 @@
+{
+  "day": "2026-11-16",
+  "entries": [
+    {
+      "id": "ai-agents#1794802367457#82fccd",
+      "underlying": "SENSEX",
+      "at": 1794802367457,
+      "source": "ai-agents",
+      "meta": {
+        "key": "SENSEX|DIR|PE"
+      }
+    }
+  ],
+  "exits": [
+    {
+      "id": "ai-agents#1794802367457#82fccd",
+      "underlying": "SENSEX",
+      "pnl": 4268.26,
+      "at": 1794818051669,
+      "reason": "TARGET",
+      "source": "ai-agents"
+    }
+  ],
+  "checks": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null
+}

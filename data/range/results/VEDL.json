@@ -1,0 +1,113 @@
+{
+ "sym": "VEDL",
+ "standalone": false,
+ "url": "https://www.screener.in/company/VEDL/consolidated/",
+ "fetchedAt": "2026-11-16T14:44:04.050Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 26356,
+   "netProfit": 6202,
+   "opmPct": 38,
+   "eps": 9.33
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 24205,
+   "netProfit": 7918,
+   "opmPct": 35,
+   "eps": 14
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 24609,
+   "netProfit": 9352,
+   "opmPct": 31,
+   "eps": 17.13
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 21337,
+   "netProfit": 7807,
+   "opmPct": 31,
+   "eps": 14.6
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 16736,
+   "netProfit": 3479,
+   "opmPct": 29,
+   "eps": 4.6
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 15754,
+   "netProfit": 4457,
+   "opmPct": 27,
+   "eps": 8.14
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 16686,
+   "netProfit": 4961,
+   "opmPct": 31,
+   "eps": 8.91
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 17063,
+   "netProfit": 4876,
+   "opmPct": 29,
+   "eps": 9.07
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 37634,
+   "netProfit": 5603,
+   "opmPct": 26,
+   "eps": 11.13
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 35764,
+   "netProfit": 5095,
+   "opmPct": 28,
+   "eps": 9.7
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 35509,
+   "netProfit": 2275,
+   "opmPct": 25,
+   "eps": 3.68
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 35541,
+   "netProfit": 2868,
+   "opmPct": 24,
+   "eps": 5.42
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 38945,
+   "netProfit": -915,
+   "opmPct": 29,
+   "eps": -4.8
+  }
+ ]
+}

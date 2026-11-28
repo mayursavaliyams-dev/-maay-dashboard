@@ -1,0 +1,79 @@
+Gap + EMA opening research — 9 November 2026, IST
+
+Owner requested gap-up/down with EMA for possibly earlier signals. Implemented
+two deterministic offline arms and a Gujarati report in the existing bot.
+Development: codex/gap-ema-study-20261109 worktree. Protocol was frozen before
+outcomes in docs/STOCK-GAP-EMA-STUDY.txt; this result does not change that protocol.
+
+Report: /stock-gap-ema-study.html, Stock sidebar -> Gap + EMA Study.
+Exports: /stock-gap-ema-study.md and /stock-gap-ema-study.json (presentation data).
+Full calculations/manifests:
+outputs/stock-gap-ema-study/2026-11-08T19-13-12-803Z-38228/study.json
+Run 00:43:12.803..00:43:43.778 IST (30.975 seconds), 9 November.
+Final presentation adds the direct same-cohort comparison and compact print:
+outputs/stock-gap-ema-study/2026-11-08T19-19-46-222Z-12656/study.json
+The entire result object is byte-identical to the independently audited first
+run (SHA256 6fa2a58ecd3f0363dd5685f86a0c4e4f8b3f03c1d1924bb6870838f3ca388ce5).
+No numerical rule or observation changed. Prior report/source evidence preserved.
+
+Scope: 218 dated NSE F&O stocks, 2–6 November, 1,090 stock-session rows.
+497 rows had a raw gap >=0.5% and observable required inputs within the window;
+593 excluded rows include small gaps, unknown/late eligibility and missing data.
+Preopen references: 1,089/1,090, ALKEM on 6 November missing. Corporate-action
+adjustments remain UNKNOWN. Five-session exploratory research, not forward proof.
+
+Arm                         EMA9/21       EMA5/13
+First candidate signals     265           265
+Matched baseline            181           178
+Earlier / equal / later     121/49/11     153/15/10
+Median signed lead          +18 min       +24 min
+Candidate only              84            87
+Baseline only               56            59
+Neither (eligible cohort)   176           173
+All-candidate 9m mean        +0.104322%    +0.066145%
+All-candidate 18m mean       +0.226234%    +0.215931%
+Paired candidate 18m mean    +0.243333%    +0.251764%
+Paired baseline 18m mean     +0.091513%    +0.086941%
+
+Signed lead = first jointly observable same-direction baseline time minus
+first candidate time. Candidate-only does not prove an earlier baseline match.
+Each arm has a different matched cohort; their two baseline medians alone do
+not establish a paired 6-minute improvement from changing EMA periods.
+Descriptive direct cross-arm timing: both candidates occurred in 260 identical
+stock-session rows; EMA5/13 was earlier in 142, equal in 110 and later in 8.
+Median direct difference was 3 minutes (positive = EMA5/13 earlier).
+
+Daily eligible rows / EMA9_21 candidates / EMA5_13 candidates:
+Nov2: 92 /70 /71; Nov3: 0 /0 /0; Nov4: 56 /21 /22;
+Nov5: 202 /132 /133; Nov6: 147 /42 /39.
+Nov3 eligibility arrived after 10:30 and contributes no opening candidates.
+Nov4/6 start only after their actual eligibility receipt. Never backdated.
+
+Candidate confirmation removes the old seven-current-candle/SuperTrend wait,
+so the baseline time saving cannot be attributed to EMA periods alone. First
+theoretical and observed candidate: 09:18:05, after a completed 3m candle.
+The existing earliest paper entry is still 09:30. Early observations are not
+authorized fills. Gap formula uses actual 09:15 open, never indicative IEP.
+Before09:30 observations: 70 for EMA9/21, 143 for EMA5/13; research only.
+
+All returns above are signed underlying-stock markouts, entered at the first
+minute open strictly after the decision, with complete 9/18m paths. All 530
+candidate observations have both horizons measured. These are not option P&L,
+costed trades, portfolio returns, win probabilities or an independent sample.
+Retained REST bars can be revised; historical live arrival/delivery is unknown.
+
+Validation: 76 core +59 renderer +66 driver synthetic checks and nine reference
+fixture tests pass; nine syntax checks pass. Desktop/mobile/print-media geometry
+and static export tests pass. See outputs/stock-gap-ema-study/verification/.
+Independent arithmetic reconstruction of every candidate, first eligible
+baseline and raw markout passed. 245 evidence files and five study source hashes
+verified; 16 protected files unchanged, sidebar exactly one added line. Four
+static endpoints returned200 with exact bytes. Same runtime boot1794158942687
+remained healthy; this task did not restart it. No live delivery claim.
+
+Implementation: four new tools, four tests, frozen protocol, separate static
+report; one additive sidebar row. No live engine integration, order, broker/AI
+call, credential/config, daily task change, restart, commit or push. The existing
+daily Stock Backtest task remains separate. Next evidence step is an untuned
+forward/shadow study with timely eligibility and corporate-action validation;
+that is not claimed to have been activated by this result.

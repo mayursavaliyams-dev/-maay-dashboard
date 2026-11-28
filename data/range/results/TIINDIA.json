@@ -1,0 +1,113 @@
+{
+ "sym": "TIINDIA",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TIINDIA/consolidated/",
+ "fetchedAt": "2026-11-16T14:45:23.953Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 7330,
+   "netProfit": 421,
+   "opmPct": 10,
+   "eps": 12.87
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 6215,
+   "netProfit": 294,
+   "opmPct": 9,
+   "eps": 8.71
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 6215,
+   "netProfit": 234,
+   "opmPct": 9,
+   "eps": 4.41
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 5801,
+   "netProfit": 279,
+   "opmPct": 10,
+   "eps": 8.57
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 5523,
+   "netProfit": 302,
+   "opmPct": 10,
+   "eps": 9.65
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 5309,
+   "netProfit": 303,
+   "opmPct": 10,
+   "eps": 10.28
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 5150,
+   "netProfit": 158,
+   "opmPct": 7,
+   "eps": 2.4
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 4812,
+   "netProfit": 280,
+   "opmPct": 10,
+   "eps": 10.01
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 4925,
+   "netProfit": 299,
+   "opmPct": 10,
+   "eps": 10.69
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 4578,
+   "netProfit": 317,
+   "opmPct": 12,
+   "eps": 11.73
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 4490,
+   "netProfit": 274,
+   "opmPct": 10,
+   "eps": 9.88
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4197,
+   "netProfit": 828,
+   "opmPct": 11,
+   "eps": 27.58
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4306,
+   "netProfit": 346,
+   "opmPct": 13,
+   "eps": 13.77
+  }
+ ]
+}

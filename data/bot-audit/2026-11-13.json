@@ -1,0 +1,306 @@
+{
+ "day": "2026-11-13",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-13",
+   "at": "2026-11-13T14:30:15.468Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-12T13:02:24.487Z",
+     "until": "2026-11-13T14:30:15.416Z",
+     "logBytes": 1249350,
+     "logNote": null
+    },
+    "errorLinesTotal": 9,
+    "signatures": 7,
+    "errors": [
+     {
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being bl",
+      "count": 2,
+      "example": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x9)"
+     },
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 2,
+      "example": "[iv-snapshot] 2026-11-13: 215 underlyings — saved 211, failed (null) 4; stored +213 new, 0 upgraded, 2 already present"
+     },
+     {
+      "signature": "[paper-gate] REFUSE signal-paper SENSEX — SENSEX already has N open position(s)",
+      "count": 1,
+      "example": "[paper-gate] REFUSE signal-paper SENSEX — SENSEX already has 1 open position(s)"
+     },
+     {
+      "signature": "[caught] oi-snap-tick: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN)",
+      "count": 1,
+      "example": "[caught] oi-snap-tick: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x18)"
+     },
+     {
+      "signature": "[caught] agents-master: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN",
+      "count": 1,
+      "example": "[caught] agents-master: Dhan /v2/optionchain 429: {\"data\":{\"805\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (x7)"
+     },
+     {
+      "signature": "[dhan] token could NOT be checked — the broker was unreachable, so nothing was minted · expires N-N-NTN:N:NZ · could not reach the broker to check the token: Th",
+      "count": 1,
+      "example": "[dhan] token could NOT be checked — the broker was unreachable, so nothing was minted · expires 2026-11-14T02:17:05.000Z · could not reach the broker to check the token: The operation was aborted due to timeout"
+     },
+     {
+      "signature": "[dhan] token could NOT be checked — the broker was unreachable, so nothing was minted · expires N-N-NTN:N:NZ · could not reach the broker to check the token: fe",
+      "count": 1,
+      "example": "[dhan] token could NOT be checked — the broker was unreachable, so nothing was minted · expires 2026-11-14T02:17:05.000Z · could not reach the broker to check the token: fetch failed"
+     }
+    ],
+    "boots": {
+     "count": 4,
+     "list": [
+      {
+       "at": "2026-11-13T05:03:01.158Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      },
+      {
+       "at": "2026-11-13T10:36:02.160Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      },
+      {
+       "at": "2026-11-13T12:21:35.916Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      },
+      {
+       "at": "2026-11-13T14:25:15.344Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [
+     "2026-11-13 15:29:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 15:34:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 15:39:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 15:44:06  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 15:49:19  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 15:54:05  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 17:34:03  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 17:39:01  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 17:44:01  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 19:59:03  paused: owner stopped the bot today (STOP.bat)"
+    ],
+    "health": {
+     "status": "ok",
+     "bootId": 1794579909557,
+     "uptimeSec": 306
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 27,
+      "tagged": 27,
+      "calls": 3,
+      "failedBatches": 0
+     },
+     "totalTagged": 937
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-13",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-11",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-12",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "AMBER",
+      "signature": "[caught] oi-snap-tick: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN)",
+      "count": 1,
+      "title_gu": "Dhan API ને rate limit મળ્યો છે",
+      "detail_gu": "oi-snap-tick માં 18 વાર 429 error આવ્યો. એટલે API કામમાં હાલથી વધુ વાર બોલાવવામાં આવી રહી છે, જેથી ડેટા મેળવવાની પ્રક્રિયા ધીમી પડી શકે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] regime-spot-pcr (pcr failed: cautious score): Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being bl",
+      "count": 2,
+      "title_gu": "PCR module માં પણ 429 error",
+      "detail_gu": "regime-spot-pcr માં 9 વાર 429 error આવ્યો. આ એવું જ rate-limiting issue છે જે oi-snap-tick માં જોઈએ છે. API ની request limit ઓછી કરવી પડશે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[caught] agents-master: Dhan /vN/optionchain N: {\"data\":{\"N\":\"Too many requests. Further requests may result in the user being blocked.\"},\"status\":\"failed\"} (xN",
+      "count": 1,
+      "title_gu": "agents-master માં 7 વાર rate limit",
+      "detail_gu": "agents-master માં 7 વાર 429 error આવ્યો. આ ત્રીજું module છે જે આપકો API ને over-calling કરે છે. એક જ module નથી, બહુ જ module દરકારી છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 2,
+      "title_gu": "IV snapshot માં 4 stock બાકી રહ્યા",
+      "detail_gu": "215 માંથી 211 stock નો IV સાચવાયો, 4 નો નહીં. Trading પર અસર નથી, પણ કાલે ફરી થાય તો તપાસવું."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Token હાલ મજબૂત છે",
+      "detail_gu": "Dhan token 2026-11-14 સુધી valid છે. બ્રોકર ને reach કરીને check ન થઈ શક્યો, પણ token ની expiry date પાસે છે, એટલે હાલ ચિંતા નહીં."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Health status ok છે",
+      "detail_gu": "Bot ની health status ok છે, uptime 306 seconds છે. કોઈ crash અથવા boot issue નથી."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "News AI કામ કરી રહ્યો છે",
+      "detail_gu": "News AI 27 pending ટાગ કરી ચૂક્યા છે, કોઈ batch fail નથી. કુલ 937 tagged છે, એટલે system સાધારણ રીતે ચાલે છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Daily research DONE થઈ ગયું",
+      "detail_gu": "2026-11-13 નું daily research DONE થયું છે, verified price table વાપરીને cost ગણાયું છે. AI key પણ active છે."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "Dhan API ની request rate ઓછી કરો અથવા throttle વધારો, જેથી 429 error ખتم થાય. Module દરેક માટે delay વધારવો પડશે.",
+    "langOk": true
+   }
+  },
+  {
+   "ok": true,
+   "day": "2026-11-13",
+   "at": "2026-11-13T16:42:53.572Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-13T14:30:15.468Z",
+     "until": "2026-11-13T16:42:53.527Z",
+     "logBytes": 68683,
+     "logNote": null
+    },
+    "errorLinesTotal": 1,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "example": "[iv-snapshot] 2026-11-13: 215 underlyings — saved 211, failed (null) 4; stored +0 new, 0 upgraded, 215 already present"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-13T16:37:53.339Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [
+     "2026-11-13 21:09:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:14:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:19:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:24:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:29:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:34:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:39:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:44:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 21:49:02  paused: owner stopped the bot today (STOP.bat)",
+     "2026-11-13 22:09:06  paused: owner stopped the bot today (STOP.bat)"
+    ],
+    "health": {
+     "status": "ok",
+     "bootId": 1794587864184,
+     "uptimeSec": 309
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "DONE",
+      "pending": 4,
+      "tagged": 4,
+      "calls": 1,
+      "failedBatches": 0
+     },
+     "totalTagged": 952
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-13",
+     "status": "DONE",
+     "note": "cost from the verified price table"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-11",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-12",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "DONE",
+   "ai": {
+    "items": [
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Bot આજે ચાલ્યો અને થોડો થોડો થોડો થોડો થોડો થોડો",
+      "detail_gu": "Bot 21:44 થી 22:09 ની વચ્ચે STOP.bat દ્વારા owner દ્વારા bandh કરવામાં આવ્યું, બોટનું uptime 309 seconds છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "Health status ok અને newsAi lastResult DONE છે",
+      "detail_gu": "newsAi lastResult DONE છે, 4 tagged, failedBatches 0, totalTagged 952, dailyResearchLatest DONE છે."
+     },
+     {
+      "level": "GREEN",
+      "signature": null,
+      "count": null,
+      "title_gu": "dailyResearchLatest આજે DONE છે",
+      "detail_gu": "2026-11-13 માટે dailyResearchLatest DONE છે, cost from verified price table, aiKeyNow enabled true, hasApiKey true છે."
+     },
+     {
+      "level": "AMBER",
+      "signature": "[iv-snapshot] N-N-N: N underlyings — saved N, failed (null) N; stored +N new, N upgraded, N already present",
+      "count": 1,
+      "title_gu": "IV snapshot માં 4 underlyings ના save નિષ્ફળ થયા",
+      "detail_gu": "2026-11-13 IV snapshot માં 215 માંથી 211 save થયા, 4 failed, 0 new, 0 upgraded, 215 already present, આનાથી trading અસર નથી પણ કાલે થાય તો તપાસવું."
+     }
+    ],
+    "dropped": 0,
+    "nextStep_gu": "આજે bot ની health અને newsAi બધું ok છે, IV snapshot ના 4 failed ના માટે કાલે 215 માંથી બધા save થયા તો confirm કરવાની, અન્ય કોઈ action નથી.",
+    "langOk": true
+   }
+  }
+ ]
+}

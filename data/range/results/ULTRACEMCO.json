@@ -1,0 +1,113 @@
+{
+ "sym": "ULTRACEMCO",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ULTRACEMCO/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:24.400Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 23295,
+   "netProfit": 1501,
+   "opmPct": 16,
+   "eps": 50.69
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 24648,
+   "netProfit": 2604,
+   "opmPct": 20,
+   "eps": 88.21
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 25799,
+   "netProfit": 3000,
+   "opmPct": 22,
+   "eps": 101.22
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 21830,
+   "netProfit": 1729,
+   "opmPct": 18,
+   "eps": 58.55
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 19607,
+   "netProfit": 1238,
+   "opmPct": 16,
+   "eps": 41.79
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 21275,
+   "netProfit": 2221,
+   "opmPct": 21,
+   "eps": 75.54
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 23063,
+   "netProfit": 2475,
+   "opmPct": 20,
+   "eps": 84.23
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 17779,
+   "netProfit": 1363,
+   "opmPct": 16,
+   "eps": 47.09
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 16294,
+   "netProfit": 708,
+   "opmPct": 12,
+   "eps": 24.34
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 18819,
+   "netProfit": 1493,
+   "opmPct": 16,
+   "eps": 51.78
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 20419,
+   "netProfit": 2259,
+   "opmPct": 20,
+   "eps": 78.22
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 16740,
+   "netProfit": 1775,
+   "opmPct": 19,
+   "eps": 61.55
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 16012,
+   "netProfit": 1280,
+   "opmPct": 16,
+   "eps": 44.39
+  }
+ ]
+}

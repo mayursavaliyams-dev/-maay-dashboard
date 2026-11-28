@@ -1,0 +1,113 @@
+{
+ "sym": "RBLBANK",
+ "standalone": false,
+ "url": "https://www.screener.in/company/RBLBANK/consolidated/",
+ "fetchedAt": "2026-11-16T14:43:30.291Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 4322,
+   "netProfit": 498,
+   "opmPct": -10,
+   "eps": 3.21
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 3840,
+   "netProfit": 234,
+   "opmPct": -16,
+   "eps": 1.51
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3721,
+   "netProfit": 244,
+   "opmPct": -21,
+   "eps": 3.95
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 3667,
+   "netProfit": 228,
+   "opmPct": -21,
+   "eps": 3.69
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 3508,
+   "netProfit": 192,
+   "opmPct": -20,
+   "eps": 3.14
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 3441,
+   "netProfit": 214,
+   "opmPct": -23,
+   "eps": 3.52
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3477,
+   "netProfit": 87,
+   "opmPct": -26,
+   "eps": 1.43
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 3537,
+   "netProfit": 47,
+   "opmPct": -35,
+   "eps": 0.78
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 3531,
+   "netProfit": 232,
+   "opmPct": -18,
+   "eps": 3.81
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 3497,
+   "netProfit": 351,
+   "opmPct": -9,
+   "eps": 5.79
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 3339,
+   "netProfit": 364,
+   "opmPct": -12,
+   "eps": 6.02
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 3191,
+   "netProfit": 245,
+   "opmPct": -14,
+   "eps": 4.06
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 3008,
+   "netProfit": 331,
+   "opmPct": -20,
+   "eps": 5.51
+  }
+ ]
+}

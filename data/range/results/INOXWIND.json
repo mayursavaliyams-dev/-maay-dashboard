@@ -1,0 +1,113 @@
+{
+ "sym": "INOXWIND",
+ "standalone": false,
+ "url": "https://www.screener.in/company/INOXWIND/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:18.230Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1354,
+   "netProfit": 69,
+   "opmPct": 15,
+   "eps": 0.34
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 814,
+   "netProfit": 64,
+   "opmPct": 19,
+   "eps": 0.25
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1244,
+   "netProfit": 106,
+   "opmPct": 16,
+   "eps": 0.53
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 1207,
+   "netProfit": 127,
+   "opmPct": 23,
+   "eps": 0.68
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1119,
+   "netProfit": 121,
+   "opmPct": 20,
+   "eps": 0.53
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 826,
+   "netProfit": 97,
+   "opmPct": 22,
+   "eps": 0.64
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 1275,
+   "netProfit": 190,
+   "opmPct": 20,
+   "eps": 1.41
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 911,
+   "netProfit": 110,
+   "opmPct": 22,
+   "eps": 0.88
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 733,
+   "netProfit": 84,
+   "opmPct": 23,
+   "eps": 0.19
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 640,
+   "netProfit": 42,
+   "opmPct": 21,
+   "eps": 0.08
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 528,
+   "netProfit": 33,
+   "opmPct": 19,
+   "eps": 0.35
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 503,
+   "netProfit": 2,
+   "opmPct": 18,
+   "eps": 0.01
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 371,
+   "netProfit": -27,
+   "opmPct": 13,
+   "eps": -0.18
+  }
+ ]
+}

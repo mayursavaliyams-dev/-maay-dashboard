@@ -270,7 +270,7 @@ async function fetchRange(from, to, { dir = DIR, log = console.log } = {}) {
     const ymd = d.toISOString().slice(0, 10).replace(/-/g, ''), f = path.join(dir, `fo-${ymd}.zip`);
     if (fs.existsSync(f) || fs.existsSync(f + '.none')) continue;
     try {
-      const r = await fetch(URL(ymd), { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124', Referer: 'https://www.nseindia.in/' }, signal: AbortSignal.timeout(60000) });
+      const r = await fetch(URL(ymd), { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124', Referer: 'https://www.nseindia.com/' }, signal: AbortSignal.timeout(60000) });
       if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); unzipFirst(b); fs.writeFileSync(f, b); log(`${ymd} ok`); } else { fs.writeFileSync(f + '.none', String(r.status)); }
     } catch (e) { log(`${ymd} ${e.message}`); }
     await new Promise((z) => setTimeout(z, 400));

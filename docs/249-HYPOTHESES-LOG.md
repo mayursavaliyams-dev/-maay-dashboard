@@ -186,8 +186,25 @@ Steps: (1) optional official fetch; (2) `tools/capture-census.js` for the day �
 `bt-data/official-opt-1min/<day>.json.gz` exists, else sampled; (3) `tools/miss-study.js --since 2026-10-16`
 (growing sample; written to `data/hypotheses/miss-study-forward.json`); (4) re-derive missed rows for H1–H3, fill
 outcomes (2X hits, H3 fast lane, H4 fallback); (5) evaluate H1–H4 → `eval-latest.json`; (6) on Sundays (or
-`--weekly`) write `reports/miss-study-weekly-<ISO week>.md`. Exit code 0 even when a step reports UNAVAILABLE —
-each step's status is printed and stored. No Task Scheduler entry is created by this module.
+`--weekly`) write `reports/miss-study-weekly-<ISO week>.md`. The CLI exits with code 1 if any step fails;
+other independent steps still run, and each step's status is printed. Successful skips (such as no official
+bars or a non-trading day) are not failures. Imported `run()` still returns step results without changing
+the host process exit code. No Task Scheduler entry is created by this module.
+
+Census publication now uses the shared price-input guard. Missing, corrupt or partial observed session
+inputs are diagnostic previews, not publishable reports. Complete observed minute unions do not prove
+every contract, lot size or volume unit is verified. Selective official coverage remains a labelled lower
+bound. Existing census files are preserved: publication refuses an occupied destination. If either census
+publication step fails, step4 leaves derived outcomes unchanged; independent evaluation may still run.
+No scheduler is installed or restarted by these checks.
+
+Alert capture requires a nonempty clean log whose every row has an object envelope, nonblank rule,
+exact target day and finite timestamp inside that IST day. Unparsable, invalid or wrong-day rows,
+including mixed logs, leave capture, random recall and acceptance unknown (null), with alertInputs
+diagnostics. Independent price base rates and price publication guards are unchanged. Valid ops-only
+or nonmatching alert logs can still yield MISSED. This validates the alert envelope, not nested contract
+identity, collection completeness or delivery. Partial logs do not supply alert-derived signs or expiry.
+
 
 ## 5. Item 6a — stock EMA cross alerts stay INFO_ONLY
 

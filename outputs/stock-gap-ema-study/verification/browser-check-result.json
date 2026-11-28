@@ -1,0 +1,623 @@
+{
+  "checkedAt": "2026-11-08T19:20:52.143Z",
+  "report": "http://127.0.0.1:3000/stock-gap-ema-study.html",
+  "profile": "C:\\Users\\Admin\\AppData\\Local\\Temp\\stock-gap-ui-T42peT",
+  "profilesPreserved": true,
+  "scope": "HEADLESS_STATIC_REPORT_GET_ONLY",
+  "noPdfGenerated": true,
+  "results": [
+    {
+      "name": "desktop",
+      "pass": true,
+      "httpStatus": 200,
+      "normal": {
+        "title": "GAP + EMA — Stock અભ્યાસ",
+        "lang": "gu",
+        "clientWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "horizontalOverflow": false,
+        "tables": [
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 6,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 4,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          }
+        ],
+        "tableCount": 4,
+        "h1": "GAP + EMA\nવહેલો signal કેટલો ઉપયોગી?",
+        "h2": [
+          "કયો નિયમ કેટલો વહેલો?",
+          "પછી stockમાં શું થયું?",
+          "જો આવું થાય તો…",
+          "આગળનું પગલું"
+        ],
+        "invalidText": [],
+        "printButton": "document.querySelectorAll('details').forEach(d=>d.open=true);window.print()",
+        "downloads": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navigation": [
+          {
+            "text": "Stock Backtest",
+            "href": "/stock-weekly-backtest.html"
+          },
+          {
+            "text": "Stock Paper",
+            "href": "/stock-paper.html"
+          },
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navDisplay": "flex",
+        "pageTextCharacters": 2519,
+        "openingText": "Stock Backtest\nStock Paper\nDownload Markdown\nPrint / PDF\nHISTORICAL · EXPLORATORY · INFO_ONLY\nGAP + EMA\nવહેલો signal કેટલો ઉપયોગી?\n\n2026-11-02 → 2026-11-06 · 09/11/2026, 00:50:17 IST · EXPLORATORY / INFO_ONLY\n\nRaw gap ≥ 0.5%\nબંધ 3m candle\nEntry gate: 09:30 યથાવત્\nOption P&L: ડેટા મળ્યો નથી\nકયો નિયમ કેટલો વહેલો?\n\nBaseline: હાલનું EMA9/21 + ST10/2 · Signals: 237 · એકમ: Stock × session\n\nનિયમ\tCandidate\tBaseline સાથે જોડાયેલા\tવહેલા / સમાન / મોડા\tમધ્યમ સમયનો ફરક\nGAP + EMA 9/21\t265\t181\t121 / 49 / 11\t+18.0 મિનિટ\nGAP + EMA 5/13\t265\t178\t153 / 15 / 10\t+24.0 મિનિટ\n\n+ મિનિટ = Candidate વહેલું · − મિનિટ = મોડું. સમયનો ફરક ફક્ત જોડાયેલા signals પર છે.\n\nસીધી 5/13 vs 9/21 સરખામણી — એ જ 260 Stock × session: 5/13 વહેલું 142, સમાન 110, મોડું 8; મધ્યમ સમયલાભ +3.0 મિનિટ. આ સમાન નમૂનાની સરખામણી છે; Baseline સામેની medians અલગ નમૂના પર છે.\n\nન જોડાયેલા અને બાકાત observations અલગ રાખ્યાં છે\n\nનિયમ\tફક્ત Candidate\tફક્ત Baseline\tબંનેમાં signal નહીં\tબાકાત (INELIGIBLE)\tકુલ Stock × session\nGAP + EMA 9/21\t84\t56\t176\t593\t1,090\nGAP + EMA 5/13\t87\t59\t173\t593\t1,090\n\nકુલ = Candidate (જોડાયેલા + ફક્ત Candidate) + ફક્ત Baseline + બંનેમાં signal નહીં + બાકાત. બાકાતમાં gap 0.5%થી નાનું, eligibility અયોગ્ય/અજાણી અને જરૂરી સમયસર data ન મળ્યો હોય તેવા cases સામેલ છે.\n\nપછી stockમાં શું થયું?\nનિયમ\t+9m stock ફેરફાર\tમાપેલા નમૂના\t+18m stock ફેરફાર\tમાપેલા નમૂના\nGAP + EMA 9/21\t+0.104%\t265\t+0.226%\t265\nGAP + EMA 5/13\t+0.066%\t265\t+0.2"
+      },
+      "expanded": {
+        "title": "GAP + EMA — Stock અભ્યાસ",
+        "lang": "gu",
+        "clientWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "horizontalOverflow": false,
+        "tables": [
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 6,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 4,
+            "left": 161,
+            "right": 1279,
+            "width": 1118,
+            "wrapperWidth": 1118,
+            "wrapperScrollWidth": 1118,
+            "wrapperOverflowX": "auto"
+          }
+        ],
+        "tableCount": 4,
+        "h1": "GAP + EMA\nવહેલો signal કેટલો ઉપયોગી?",
+        "h2": [
+          "કયો નિયમ કેટલો વહેલો?",
+          "પછી stockમાં શું થયું?",
+          "જો આવું થાય તો…",
+          "આગળનું પગલું"
+        ],
+        "invalidText": [],
+        "printButton": "document.querySelectorAll('details').forEach(d=>d.open=true);window.print()",
+        "downloads": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navigation": [
+          {
+            "text": "Stock Backtest",
+            "href": "/stock-weekly-backtest.html"
+          },
+          {
+            "text": "Stock Paper",
+            "href": "/stock-paper.html"
+          },
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navDisplay": "flex",
+        "pageTextCharacters": 31393,
+        "openingText": "Stock Backtest\nStock Paper\nDownload Markdown\nPrint / PDF\nHISTORICAL · EXPLORATORY · INFO_ONLY\nGAP + EMA\nવહેલો signal કેટલો ઉપયોગી?\n\n2026-11-02 → 2026-11-06 · 09/11/2026, 00:50:17 IST · EXPLORATORY / INFO_ONLY\n\nRaw gap ≥ 0.5%\nબંધ 3m candle\nEntry gate: 09:30 યથાવત્\nOption P&L: ડેટા મળ્યો નથી\nકયો નિયમ કેટલો વહેલો?\n\nBaseline: હાલનું EMA9/21 + ST10/2 · Signals: 237 · એકમ: Stock × session\n\nનિયમ\tCandidate\tBaseline સાથે જોડાયેલા\tવહેલા / સમાન / મોડા\tમધ્યમ સમયનો ફરક\nGAP + EMA 9/21\t265\t181\t121 / 49 / 11\t+18.0 મિનિટ\nGAP + EMA 5/13\t265\t178\t153 / 15 / 10\t+24.0 મિનિટ\n\n+ મિનિટ = Candidate વહેલું · − મિનિટ = મોડું. સમયનો ફરક ફક્ત જોડાયેલા signals પર છે.\n\nસીધી 5/13 vs 9/21 સરખામણી — એ જ 260 Stock × session: 5/13 વહેલું 142, સમાન 110, મોડું 8; મધ્યમ સમયલાભ +3.0 મિનિટ. આ સમાન નમૂનાની સરખામણી છે; Baseline સામેની medians અલગ નમૂના પર છે.\n\nન જોડાયેલા અને બાકાત observations અલગ રાખ્યાં છે\n\nનિયમ\tફક્ત Candidate\tફક્ત Baseline\tબંનેમાં signal નહીં\tબાકાત (INELIGIBLE)\tકુલ Stock × session\nGAP + EMA 9/21\t84\t56\t176\t593\t1,090\nGAP + EMA 5/13\t87\t59\t173\t593\t1,090\n\nકુલ = Candidate (જોડાયેલા + ફક્ત Candidate) + ફક્ત Baseline + બંનેમાં signal નહીં + બાકાત. બાકાતમાં gap 0.5%થી નાનું, eligibility અયોગ્ય/અજાણી અને જરૂરી સમયસર data ન મળ્યો હોય તેવા cases સામેલ છે.\n\nપછી stockમાં શું થયું?\nનિયમ\t+9m stock ફેરફાર\tમાપેલા નમૂના\t+18m stock ફેરફાર\tમાપેલા નમૂના\nGAP + EMA 9/21\t+0.104%\t265\t+0.226%\t265\nGAP + EMA 5/13\t+0.066%\t265\t+0.2"
+      },
+      "print": {
+        "title": "GAP + EMA — Stock અભ્યાસ",
+        "lang": "gu",
+        "clientWidth": 794,
+        "documentWidth": 794,
+        "bodyWidth": 794,
+        "horizontalOverflow": false,
+        "tables": [
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          },
+          {
+            "rows": 3,
+            "columns": 6,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          },
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          },
+          {
+            "rows": 3,
+            "columns": 4,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          }
+        ],
+        "tableCount": 4,
+        "h1": "GAP + EMA\nવહેલો signal કેટલો ઉપયોગી?",
+        "h2": [
+          "કયો નિયમ કેટલો વહેલો?",
+          "પછી stockમાં શું થયું?",
+          "જો આવું થાય તો…",
+          "આગળનું પગલું"
+        ],
+        "invalidText": [],
+        "printButton": "document.querySelectorAll('details').forEach(d=>d.open=true);window.print()",
+        "downloads": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navigation": [
+          {
+            "text": "Stock Backtest",
+            "href": "/stock-weekly-backtest.html"
+          },
+          {
+            "text": "Stock Paper",
+            "href": "/stock-paper.html"
+          },
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navDisplay": "none",
+        "pageTextCharacters": 4553,
+        "openingText": "HISTORICAL · EXPLORATORY · INFO_ONLY\nGAP + EMA\nવહેલો signal કેટલો ઉપયોગી?\n\n2026-11-02 → 2026-11-06 · 09/11/2026, 00:50:17 IST · EXPLORATORY / INFO_ONLY\n\nRaw gap ≥ 0.5%\nબંધ 3m candle\nEntry gate: 09:30 યથાવત્\nOption P&L: ડેટા મળ્યો નથી\nકયો નિયમ કેટલો વહેલો?\n\nBaseline: હાલનું EMA9/21 + ST10/2 · Signals: 237 · એકમ: Stock × session\n\nનિયમ\tCandidate\tBaseline સાથે જોડાયેલા\tવહેલા / સમાન / મોડા\tમધ્યમ સમયનો ફરક\nGAP + EMA 9/21\t265\t181\t121 / 49 / 11\t+18.0 મિનિટ\nGAP + EMA 5/13\t265\t178\t153 / 15 / 10\t+24.0 મિનિટ\n\n+ મિનિટ = Candidate વહેલું · − મિનિટ = મોડું. સમયનો ફરક ફક્ત જોડાયેલા signals પર છે.\n\nસીધી 5/13 vs 9/21 સરખામણી — એ જ 260 Stock × session: 5/13 વહેલું 142, સમાન 110, મોડું 8; મધ્યમ સમયલાભ +3.0 મિનિટ. આ સમાન નમૂનાની સરખામણી છે; Baseline સામેની medians અલગ નમૂના પર છે.\n\nન જોડાયેલા અને બાકાત observations અલગ રાખ્યાં છે\n\nનિયમ\tફક્ત Candidate\tફક્ત Baseline\tબંનેમાં signal નહીં\tબાકાત (INELIGIBLE)\tકુલ Stock × session\nGAP + EMA 9/21\t84\t56\t176\t593\t1,090\nGAP + EMA 5/13\t87\t59\t173\t593\t1,090\n\nકુલ = Candidate (જોડાયેલા + ફક્ત Candidate) + ફક્ત Baseline + બંનેમાં signal નહીં + બાકાત. બાકાતમાં gap 0.5%થી નાનું, eligibility અયોગ્ય/અજાણી અને જરૂરી સમયસર data ન મળ્યો હોય તેવા cases સામેલ છે.\n\nપછી stockમાં શું થયું?\nનિયમ\t+9m stock ફેરફાર\tમાપેલા નમૂના\t+18m stock ફેરફાર\tમાપેલા નમૂના\nGAP + EMA 9/21\t+0.104%\t265\t+0.226%\t265\nGAP + EMA 5/13\t+0.066%\t265\t+0.216%\t265\n\nદિશા પ્રમાણે stock ભાવનો સરેરાશ ફેરફાર. +9m અને "
+      },
+      "printTablesInside": true,
+      "printScope": "PRINT_MEDIA_GEOMETRY_ONLY_NOT_PDF_PAGINATION",
+      "staticExports": {
+        "markdownStatus": 200,
+        "markdownCharacters": 32412,
+        "markdownHasTitle": true,
+        "metadataStatus": 200,
+        "metadataValid": true,
+        "generatedAt": "2026-11-08T19:20:17.669Z",
+        "days": [
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06"
+        ]
+      },
+      "errors": [],
+      "consoleErrors": [
+        {
+          "text": "Failed to load resource: net::ERR_FAILED",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "unexpectedConsole": [],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/stock-gap-ema-study.html"
+        },
+        {
+          "method": "GET",
+          "path": "/stock-gap-ema-study.md"
+        },
+        {
+          "method": "GET",
+          "path": "/stock-gap-ema-study.json"
+        }
+      ],
+      "blocked": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "screenshot": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-gap-ema-study\\verification\\desktop.png"
+    },
+    {
+      "name": "mobile",
+      "pass": true,
+      "httpStatus": 200,
+      "normal": {
+        "title": "GAP + EMA — Stock અભ્યાસ",
+        "lang": "gu",
+        "clientWidth": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "horizontalOverflow": false,
+        "tables": [
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 29,
+            "right": 678,
+            "width": 649,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 649,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 6,
+            "left": 29,
+            "right": 775,
+            "width": 746,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 746,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 29,
+            "right": 610,
+            "width": 581,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 581,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 4,
+            "left": 29,
+            "right": 547,
+            "width": 518,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 518,
+            "wrapperOverflowX": "auto"
+          }
+        ],
+        "tableCount": 4,
+        "h1": "GAP + EMA\nવહેલો signal કેટલો ઉપયોગી?",
+        "h2": [
+          "કયો નિયમ કેટલો વહેલો?",
+          "પછી stockમાં શું થયું?",
+          "જો આવું થાય તો…",
+          "આગળનું પગલું"
+        ],
+        "invalidText": [],
+        "printButton": "document.querySelectorAll('details').forEach(d=>d.open=true);window.print()",
+        "downloads": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navigation": [
+          {
+            "text": "Stock Backtest",
+            "href": "/stock-weekly-backtest.html"
+          },
+          {
+            "text": "Stock Paper",
+            "href": "/stock-paper.html"
+          },
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navDisplay": "flex",
+        "pageTextCharacters": 2519,
+        "openingText": "Stock Backtest\nStock Paper\nDownload Markdown\nPrint / PDF\nHISTORICAL · EXPLORATORY · INFO_ONLY\nGAP + EMA\nવહેલો signal કેટલો ઉપયોગી?\n\n2026-11-02 → 2026-11-06 · 09/11/2026, 00:50:17 IST · EXPLORATORY / INFO_ONLY\n\nRaw gap ≥ 0.5%\nબંધ 3m candle\nEntry gate: 09:30 યથાવત્\nOption P&L: ડેટા મળ્યો નથી\nકયો નિયમ કેટલો વહેલો?\n\nBaseline: હાલનું EMA9/21 + ST10/2 · Signals: 237 · એકમ: Stock × session\n\nનિયમ\tCandidate\tBaseline સાથે જોડાયેલા\tવહેલા / સમાન / મોડા\tમધ્યમ સમયનો ફરક\nGAP + EMA 9/21\t265\t181\t121 / 49 / 11\t+18.0 મિનિટ\nGAP + EMA 5/13\t265\t178\t153 / 15 / 10\t+24.0 મિનિટ\n\n+ મિનિટ = Candidate વહેલું · − મિનિટ = મોડું. સમયનો ફરક ફક્ત જોડાયેલા signals પર છે.\n\nસીધી 5/13 vs 9/21 સરખામણી — એ જ 260 Stock × session: 5/13 વહેલું 142, સમાન 110, મોડું 8; મધ્યમ સમયલાભ +3.0 મિનિટ. આ સમાન નમૂનાની સરખામણી છે; Baseline સામેની medians અલગ નમૂના પર છે.\n\nન જોડાયેલા અને બાકાત observations અલગ રાખ્યાં છે\n\nનિયમ\tફક્ત Candidate\tફક્ત Baseline\tબંનેમાં signal નહીં\tબાકાત (INELIGIBLE)\tકુલ Stock × session\nGAP + EMA 9/21\t84\t56\t176\t593\t1,090\nGAP + EMA 5/13\t87\t59\t173\t593\t1,090\n\nકુલ = Candidate (જોડાયેલા + ફક્ત Candidate) + ફક્ત Baseline + બંનેમાં signal નહીં + બાકાત. બાકાતમાં gap 0.5%થી નાનું, eligibility અયોગ્ય/અજાણી અને જરૂરી સમયસર data ન મળ્યો હોય તેવા cases સામેલ છે.\n\nપછી stockમાં શું થયું?\nનિયમ\t+9m stock ફેરફાર\tમાપેલા નમૂના\t+18m stock ફેરફાર\tમાપેલા નમૂના\nGAP + EMA 9/21\t+0.104%\t265\t+0.226%\t265\nGAP + EMA 5/13\t+0.066%\t265\t+0.2"
+      },
+      "expanded": {
+        "title": "GAP + EMA — Stock અભ્યાસ",
+        "lang": "gu",
+        "clientWidth": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "horizontalOverflow": false,
+        "tables": [
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 29,
+            "right": 678,
+            "width": 649,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 649,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 6,
+            "left": 29,
+            "right": 775,
+            "width": 746,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 746,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 29,
+            "right": 610,
+            "width": 581,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 581,
+            "wrapperOverflowX": "auto"
+          },
+          {
+            "rows": 3,
+            "columns": 4,
+            "left": 29,
+            "right": 547,
+            "width": 518,
+            "wrapperWidth": 332,
+            "wrapperScrollWidth": 518,
+            "wrapperOverflowX": "auto"
+          }
+        ],
+        "tableCount": 4,
+        "h1": "GAP + EMA\nવહેલો signal કેટલો ઉપયોગી?",
+        "h2": [
+          "કયો નિયમ કેટલો વહેલો?",
+          "પછી stockમાં શું થયું?",
+          "જો આવું થાય તો…",
+          "આગળનું પગલું"
+        ],
+        "invalidText": [],
+        "printButton": "document.querySelectorAll('details').forEach(d=>d.open=true);window.print()",
+        "downloads": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navigation": [
+          {
+            "text": "Stock Backtest",
+            "href": "/stock-weekly-backtest.html"
+          },
+          {
+            "text": "Stock Paper",
+            "href": "/stock-paper.html"
+          },
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navDisplay": "flex",
+        "pageTextCharacters": 31393,
+        "openingText": "Stock Backtest\nStock Paper\nDownload Markdown\nPrint / PDF\nHISTORICAL · EXPLORATORY · INFO_ONLY\nGAP + EMA\nવહેલો signal કેટલો ઉપયોગી?\n\n2026-11-02 → 2026-11-06 · 09/11/2026, 00:50:17 IST · EXPLORATORY / INFO_ONLY\n\nRaw gap ≥ 0.5%\nબંધ 3m candle\nEntry gate: 09:30 યથાવત્\nOption P&L: ડેટા મળ્યો નથી\nકયો નિયમ કેટલો વહેલો?\n\nBaseline: હાલનું EMA9/21 + ST10/2 · Signals: 237 · એકમ: Stock × session\n\nનિયમ\tCandidate\tBaseline સાથે જોડાયેલા\tવહેલા / સમાન / મોડા\tમધ્યમ સમયનો ફરક\nGAP + EMA 9/21\t265\t181\t121 / 49 / 11\t+18.0 મિનિટ\nGAP + EMA 5/13\t265\t178\t153 / 15 / 10\t+24.0 મિનિટ\n\n+ મિનિટ = Candidate વહેલું · − મિનિટ = મોડું. સમયનો ફરક ફક્ત જોડાયેલા signals પર છે.\n\nસીધી 5/13 vs 9/21 સરખામણી — એ જ 260 Stock × session: 5/13 વહેલું 142, સમાન 110, મોડું 8; મધ્યમ સમયલાભ +3.0 મિનિટ. આ સમાન નમૂનાની સરખામણી છે; Baseline સામેની medians અલગ નમૂના પર છે.\n\nન જોડાયેલા અને બાકાત observations અલગ રાખ્યાં છે\n\nનિયમ\tફક્ત Candidate\tફક્ત Baseline\tબંનેમાં signal નહીં\tબાકાત (INELIGIBLE)\tકુલ Stock × session\nGAP + EMA 9/21\t84\t56\t176\t593\t1,090\nGAP + EMA 5/13\t87\t59\t173\t593\t1,090\n\nકુલ = Candidate (જોડાયેલા + ફક્ત Candidate) + ફક્ત Baseline + બંનેમાં signal નહીં + બાકાત. બાકાતમાં gap 0.5%થી નાનું, eligibility અયોગ્ય/અજાણી અને જરૂરી સમયસર data ન મળ્યો હોય તેવા cases સામેલ છે.\n\nપછી stockમાં શું થયું?\nનિયમ\t+9m stock ફેરફાર\tમાપેલા નમૂના\t+18m stock ફેરફાર\tમાપેલા નમૂના\nGAP + EMA 9/21\t+0.104%\t265\t+0.226%\t265\nGAP + EMA 5/13\t+0.066%\t265\t+0.2"
+      },
+      "print": {
+        "title": "GAP + EMA — Stock અભ્યાસ",
+        "lang": "gu",
+        "clientWidth": 794,
+        "documentWidth": 794,
+        "bodyWidth": 794,
+        "horizontalOverflow": false,
+        "tables": [
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          },
+          {
+            "rows": 3,
+            "columns": 6,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          },
+          {
+            "rows": 3,
+            "columns": 5,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          },
+          {
+            "rows": 3,
+            "columns": 4,
+            "left": 13,
+            "right": 781,
+            "width": 768,
+            "wrapperWidth": 768,
+            "wrapperScrollWidth": 768,
+            "wrapperOverflowX": "visible"
+          }
+        ],
+        "tableCount": 4,
+        "h1": "GAP + EMA\nવહેલો signal કેટલો ઉપયોગી?",
+        "h2": [
+          "કયો નિયમ કેટલો વહેલો?",
+          "પછી stockમાં શું થયું?",
+          "જો આવું થાય તો…",
+          "આગળનું પગલું"
+        ],
+        "invalidText": [],
+        "printButton": "document.querySelectorAll('details').forEach(d=>d.open=true);window.print()",
+        "downloads": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navigation": [
+          {
+            "text": "Stock Backtest",
+            "href": "/stock-weekly-backtest.html"
+          },
+          {
+            "text": "Stock Paper",
+            "href": "/stock-paper.html"
+          },
+          {
+            "text": "Download Markdown",
+            "href": "/stock-gap-ema-study.md"
+          }
+        ],
+        "navDisplay": "none",
+        "pageTextCharacters": 4553,
+        "openingText": "HISTORICAL · EXPLORATORY · INFO_ONLY\nGAP + EMA\nવહેલો signal કેટલો ઉપયોગી?\n\n2026-11-02 → 2026-11-06 · 09/11/2026, 00:50:17 IST · EXPLORATORY / INFO_ONLY\n\nRaw gap ≥ 0.5%\nબંધ 3m candle\nEntry gate: 09:30 યથાવત્\nOption P&L: ડેટા મળ્યો નથી\nકયો નિયમ કેટલો વહેલો?\n\nBaseline: હાલનું EMA9/21 + ST10/2 · Signals: 237 · એકમ: Stock × session\n\nનિયમ\tCandidate\tBaseline સાથે જોડાયેલા\tવહેલા / સમાન / મોડા\tમધ્યમ સમયનો ફરક\nGAP + EMA 9/21\t265\t181\t121 / 49 / 11\t+18.0 મિનિટ\nGAP + EMA 5/13\t265\t178\t153 / 15 / 10\t+24.0 મિનિટ\n\n+ મિનિટ = Candidate વહેલું · − મિનિટ = મોડું. સમયનો ફરક ફક્ત જોડાયેલા signals પર છે.\n\nસીધી 5/13 vs 9/21 સરખામણી — એ જ 260 Stock × session: 5/13 વહેલું 142, સમાન 110, મોડું 8; મધ્યમ સમયલાભ +3.0 મિનિટ. આ સમાન નમૂનાની સરખામણી છે; Baseline સામેની medians અલગ નમૂના પર છે.\n\nન જોડાયેલા અને બાકાત observations અલગ રાખ્યાં છે\n\nનિયમ\tફક્ત Candidate\tફક્ત Baseline\tબંનેમાં signal નહીં\tબાકાત (INELIGIBLE)\tકુલ Stock × session\nGAP + EMA 9/21\t84\t56\t176\t593\t1,090\nGAP + EMA 5/13\t87\t59\t173\t593\t1,090\n\nકુલ = Candidate (જોડાયેલા + ફક્ત Candidate) + ફક્ત Baseline + બંનેમાં signal નહીં + બાકાત. બાકાતમાં gap 0.5%થી નાનું, eligibility અયોગ્ય/અજાણી અને જરૂરી સમયસર data ન મળ્યો હોય તેવા cases સામેલ છે.\n\nપછી stockમાં શું થયું?\nનિયમ\t+9m stock ફેરફાર\tમાપેલા નમૂના\t+18m stock ફેરફાર\tમાપેલા નમૂના\nGAP + EMA 9/21\t+0.104%\t265\t+0.226%\t265\nGAP + EMA 5/13\t+0.066%\t265\t+0.216%\t265\n\nદિશા પ્રમાણે stock ભાવનો સરેરાશ ફેરફાર. +9m અને "
+      },
+      "printTablesInside": true,
+      "printScope": "PRINT_MEDIA_GEOMETRY_ONLY_NOT_PDF_PAGINATION",
+      "staticExports": {
+        "markdownStatus": 200,
+        "markdownCharacters": 32412,
+        "markdownHasTitle": true,
+        "metadataStatus": 200,
+        "metadataValid": true,
+        "generatedAt": "2026-11-08T19:20:17.669Z",
+        "days": [
+          "2026-11-02",
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-05",
+          "2026-11-06"
+        ]
+      },
+      "errors": [],
+      "consoleErrors": [
+        {
+          "text": "Failed to load resource: net::ERR_FAILED",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        },
+        {
+          "text": "Failed to load resource: net::ERR_FAILED",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "unexpectedConsole": [],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/stock-gap-ema-study.html"
+        },
+        {
+          "method": "GET",
+          "path": "/stock-gap-ema-study.html"
+        },
+        {
+          "method": "GET",
+          "path": "/stock-gap-ema-study.md"
+        },
+        {
+          "method": "GET",
+          "path": "/stock-gap-ema-study.json"
+        }
+      ],
+      "blocked": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        },
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "screenshot": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-gap-ema-study\\verification\\mobile.png"
+    }
+  ],
+  "pass": true
+}

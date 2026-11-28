@@ -1,0 +1,50 @@
+F&O stock-option evidence audit | 9 નવેમ્બર 2026
+
+નિષ્કર્ષ: હાલના પુરાવાથી ખર્ચ બાદ 80% જીતનો દર સાબિત થતો નથી. પ્રમાણિત option tradesની સંખ્યા 0 છે; તેનો અર્થ 0% જીત કે દરેક tradeમાં નુકસાન નથી. પૂરતી execution માહિતી ઉપલબ્ધ નથી.
+
+તપાસ
+2–6 નવેમ્બરના frozen stock replayમાં 10,629 SuperTrend+EMA signals અને 2,033 one-side observations, કુલ 12,662. એ જ તારીખોની 13,133 option-chain snapshots, દરરોજ 208 stocks અને કુલ 447,855 strike rows. તારીખવાળી F&O membership, ban અને November lot-size evidence પણ ચકાસી.
+
+પરિણામ
+- 12,072 observations માટે logical contract tuple અને મેળ ખાતો dated lot મળ્યો.
+- માત્ર 34 observations પાસે entry સમયે 5 secondsની અંદર timestampવાળો nominal quote હતો.
+- entry અને 9-minute exit બંને માટે 5 secondsની અંદરના same-contract quotes: 0 pairs.
+- entry અને 18-minute exit માટે પણ 0 pairs. Tolerance 60 seconds કરીએ તો પણ 0 pairs.
+- એક stockની બે snapshots વચ્ચે સામાન્ય અંતર લગભગ 28 minutes છે.
+- archiveનું timestamp fetch શરૂ થાય તે પહેલાં લેવાય છે. Quote ખરેખર ક્યારે મળ્યો અથવા exchangeમાં ક્યારે બન્યો તે પ્રમાણિત નથી. નજીકનું timestamp executable fillનો પુરાવો નથી.
+- security ID અને tickની dated contract certification બાકી છે. Dated lot-size evidence મળ્યું છે.
+
+10 stocksનો archive મળ્યો નથી
+ANANDRATHI, COROMANDEL, CUB, DATAPATTNS, ENRIN, ICICILIFE, KARURVYSYA, NAVINFLUOR, SYRMA, UJJIVANSFB.
+
+ખર્ચ
+આ actual net-profit backtest નથી. Recorded books પર માત્ર illustrative break-even cost hurdle ગણ્યો છે, historical trades બનાવ્યા નથી. Current Stock Paper entry window 09:30–14:00 IST અને એક dated lotની premium મર્યાદા ₹25,000 હેઠળનો subset અલગ રાખ્યો છે.
+
+ST/EMA subsetમાં spread-only median hurdle આશરે 1.31% હતો. Supplied updated-rate scenarioમાં recorded bidને break-even સુધી પહોંચવા જરૂરી વધારો entry askના આશરે 1.87% જેટલો હતો; double-charge stressમાં 2.42%. આ ખર્ચનો અવરોધ છે, આગાહી અથવા નફો નહીં. Full fees independently verified નથી; વધારાનું slippage સમાવાયેલ નથી. Snapshot selection ageનો median લગભગ 14.6 minutes છે, તેથી આમાંથી actual trade return કાઢવો યોગ્ય નથી.
+
+આગળનું કામ
+1. Dated security ID, expiry, strike, tick અને lot identity ચકાસવી.
+2. Provider time અને receipt time સાથે પૂરતી વારંવાર bid/ask/depth evidence મેળવવી.
+3. તારીખ પ્રમાણે આખા broker/exchange charges ચકાસવા.
+4. Fixed entry/exit rules પર અલગ offline net backtest અને untouched forward sample. Win rate સાથે expectancy, profit factor અને drawdown પણ માપવા.
+
+આ auditમાં bot, strategy, config, schedules, credentials અથવા orders બદલ્યા નથી. Broker/AI API call કે restart કર્યો નથી.
+
+Files
+run-001/REPORT.md: technical summary.
+run-001/report.json: aggregate results, limitations અને input hashes.
+run-001/signals.csv: દરેક observationના exclusions.
+run-001/horizons.csv: દરેક observation માટે 9/18-minute quote evidence.
+run-001/cost-scenarios.csv: illustrative hurdles, actual P&L નહીં.
+protocol.json: ગણતરી પહેલાં નિર્ધારિત rules.
+audit.js, audit.test.js, verify.js: reproducible audit અને independent checks.
+
+62 isolated tests પાસ. Independent raw-file reconstructionમાં બધા signal/horizon rows ચકાસાયા. બીજી runમાં પાંચ મુખ્ય outputs byte-identical હતા. 16 input/protected-source hashes unchanged રહ્યા.
+
+Reproduce on DP545
+આ folderને repositoryના outputs/options-evidence-audit-20261109 તરીકે રાખવો. Original input files bundleમાં નથી; manifestથી તેમના hashes ચકાસાય છે.
+node outputs/options-evidence-audit-20261109/audit.test.js
+node outputs/options-evidence-audit-20261109/audit.js run-003
+node outputs/options-evidence-audit-20261109/verify.js run-003
+
+માહિતી માટે.

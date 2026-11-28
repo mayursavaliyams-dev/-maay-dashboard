@@ -1,277 +1,480 @@
 <!doctype html>
-<html lang="gu" data-ui="v2">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>World Clock &amp; Markets</title>
+<title>Market Clock | Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
 <style>
-[hidden]{display:none!important}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-ui)}
-.wc{padding:14px 16px 40px;max-width:1280px;margin:0 auto;min-width:0}
-@media (min-width:1920px){.wc{max-width:1700px}}
-h1{font-size:var(--fs-20);font-weight:900;margin:0}
-h2{font-size:var(--fs-14);font-weight:800;margin:20px 0 8px}
-.sub{color:var(--muted);font-size:var(--fs-12)}
-.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.top .ist{font:900 var(--fs-20)/1 var(--font-num);font-variant-numeric:tabular-nums}
-button.upd{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
-button.upd:disabled{opacity:.6;cursor:wait}
-button:focus-visible,a:focus-visible{outline:2px solid var(--info);outline-offset:1px}
-.grid{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md,8px);padding:12px;min-width:0}
-.dial{position:relative;width:100%;aspect-ratio:1/1}
-.dial svg{width:100%;height:100%;display:block}
-.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
-.center b{display:block;font:900 var(--fs-20)/1.1 var(--font-num)}
-.center span{font-size:11px;color:var(--muted)}
-.verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.verdict .v{border:1px solid var(--border);border-radius:6px;padding:8px 10px}
-.verdict .v b{font-size:var(--fs-16,16px)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.tile{border:1px solid var(--border);border-radius:6px;padding:7px 9px;background:var(--bg);min-width:0}
-.tile .n{font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .p{font:800 16px/1.3 var(--font-num)}
-.tile .m{font-size:11px;color:var(--muted)}
-.tile.open{border-color:var(--green-line,var(--up));box-shadow:0 0 0 1px var(--green-line,var(--up)) inset}
-.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}
-.chip{display:inline-block;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:middle}
-.chip.open{background:var(--green-dim);color:var(--up-text)}
-.chip.pre,.chip.post{background:var(--amber-dim);color:var(--warn-text)}
-.chip.closed{background:var(--surface-2);color:var(--muted)}
-.warn{color:var(--warn-text);font-weight:800}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{padding:5px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
-th{color:var(--muted);font-size:11px}
-td.n{text-align:right;font-family:var(--font-num);white-space:nowrap}
-.wrap{overflow-x:auto}
-.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted);margin-top:6px;justify-content:center}
-a{color:var(--info-text,var(--info))}
+body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--text);font-family:var(--font-ui)}
+.mc{padding:var(--sp-4);max-width:960px;margin:0 auto;min-width:0}
+.mc h1{font-size:var(--fs-20);font-weight:900;margin:0 0 4px}
+.mc .sub{color:var(--muted);font-size:var(--fs-12);margin-bottom:16px}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (min-width:1900px){ html{ font-size:18px; } }
+@media (min-width:2400px){ html{ font-size:19px; } }
+@media (max-width:768px){.mc-grid{grid-template-columns:1fr}}
+.mc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;min-width:0}
+.mc-card h2{font-size:var(--fs-14);font-weight:800;margin:0 0 8px}
+.mc-card .now{font-size:var(--fs-20);font-weight:900;font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.mc-card .status{font-size:var(--fs-12);font-weight:700;margin-top:4px}
+.mc-card .status.open{color:var(--up-text)}
+.mc-card .status.closed{color:var(--down-text)}
+.mc-table{width:100%;border-collapse:collapse;font-size:var(--fs-12);margin-top:12px}
+.mc-table th,.mc-table td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.mc-table th{font-weight:700;color:var(--muted);font-size:11px}
+.mc-table .sym{font-weight:800;font-family:var(--font-num)}
+.mc-table .loc{color:var(--muted);font-size:11px}
+.mc-table .time{font-family:var(--font-num);font-variant-numeric:tabular-nums;text-align:right}
+.mc-table .st{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;display:inline-block}
+.mc-table .st.open{background:var(--green-dim);color:var(--up-text)}
+.mc-table .st.closed{background:var(--surface-2);color:var(--muted)}
+.mc-table .st.pre{background:var(--amber-dim);color:var(--warn-text)}
+.mc-table .st.post{background:var(--surface-2);color:var(--text)}
+.mc-section{margin-top:24px}
+.mc-section h2{font-size:var(--fs-14);font-weight:800;margin:0 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px}
+/* ── Radial 24h clock diagram ───────────────────────────────────────────── */
+.mc-clock-wrap{position:relative;width:100%;max-width:520px;margin:0 auto 24px;aspect-ratio:1/1}
+.mc-clock-wrap svg{width:100%;height:100%;display:block}
+.mc-clock-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:var(--fs-12);color:var(--muted);font-weight:700;pointer-events:none}
+.mc-clock-label .clock-hist{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:var(--fs-14);font-weight:900;color:var(--text);margin-bottom:2px}
+.mc-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:var(--fs-11)}
+.mc-legend span{display:inline-flex;align-items:center;gap:4px}
+.mc-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+/* ── Animation keyframes ─────────────────────────────────────────────────── */
+@keyframes pulse{0%,100%{opacity:1;r:6}50%{opacity:0.4;r:9}}
+@keyframes needleSweep{from{opacity:0;stroke-dasharray:400;stroke-dashoffset:400}to{opacity:1;stroke-dashoffset:0}}
+.mc-dot{animation:pulse 2s ease-in-out infinite}
+.mc-needle-anim{animation:needleSweep 1.5s ease-out forwards}
+.mc-card .countdown{font-size:11px;color:var(--muted);font-family:var(--font-num);font-variant-numeric:tabular-nums;margin-top:4px}
+.mc-card .countdown.open{color:var(--up-text)}
+.mc-card .countdown.closed{color:var(--down-text)}
 </style>
 </head>
 <body>
-<div class="wc">
-  <div class="top">
-    <h1>🌍 World Clock &amp; Markets</h1>
-    <span class="ist" id="ist">—</span>
-    <button class="upd" id="upd" title="દુનિયાના ભાવ અને news હમણાં જ ફરી લાવો (~30 સેકન્ડ)">⟳ હમણાં અપડેટ કરો</button>
-    <span class="sub" id="fresh">લોડ થાય છે…</span>
+<div class="mc" id="main">
+  <div>
+    <h1>Market Clock</h1>
+    <div class="sub">Global market sessions in IST. Static schedule — no live price data, no Dhan calls.</div>
   </div>
-  <div class="sub">ભાવ: Yahoo Finance (public) · bot દર 5 મિનિટે પોતે લાવે છે · ઘડિયાળ IST માં · ચાલુ market ચમકે છે, બંધ market નું આખરી પરિણામ દેખાય છે · ⚠️ = રોજ કરતાં મોટો move · INFO_ONLY</div>
 
-  <div class="grid">
-    <div class="card">
-      <div class="dial"><svg id="dial" viewBox="0 0 800 800" role="img" aria-label="24-hour world market clock in IST"></svg>
-        <div class="center"><b id="cIst">—</b><span>IST</span></div></div>
-      <div class="legend"><span>રિંગ: બહારથી અંદર — Americas · Europe · Middle East · Asia-Pacific · India</span><span><b class="up">લીલું</b>/<b class="dn">લાલ</b> = ચાલુ market નો move</span></div>
-    </div>
-    <div>
-      <div class="card">
-        <div class="sub" style="margin-bottom:6px">દુનિયા પરથી NIFTY નો ઝોક (ભાવ 70% + news 30%) — lean, forecast નહીં</div>
-        <div class="verdict" id="verdict"></div>
+  <div class="mc-grid">
+    <section class="mc-card" id="cardNse">
+      <h2>NSE (India)</h2>
+      <div class="now" id="nseNow">—</div>
+      <div class="status" id="nseStatus">—</div>
+      <div class="countdown" id="nseCD">—</div>
+    </section>
+    <section class="mc-card" id="cardBse">
+      <h2>BSE (India)</h2>
+      <div class="now" id="bseNow">—</div>
+      <div class="status" id="bseStatus">—</div>
+      <div class="countdown" id="bseCD">—</div>
+    </section>
+  </div>
+
+  <div class="mc-section">
+    <h2>Market Clock — 24h Radial View</h2>
+    <div class="mc-clock-wrap" id="clockWrap">
+      <svg id="clockSvg" viewBox="0 0 520 520" role="img" aria-label="24-hour world market clock, sessions shown as arcs"></svg>
+      <div class="mc-clock-label">
+        <div class="clock-hist" id="clockIST">—</div>
+        IST now
       </div>
-      <h2>Markets</h2>
-      <div class="tiles" id="tiles"></div>
-      <h2>Futures · Crude · Dollar · Rates</h2>
-      <div class="tiles" id="macro"></div>
+    </div>
+    <div class="mc-legend">
+      <span><i style="background:var(--up)"></i> OPEN</span>
+      <span><i style="background:var(--warn-solid,var(--warn-text))"></i> PRE-MARKET</span>
+      <span><i style="background:var(--border)"></i> CLOSED</span>
+      <span><i style="background:var(--muted)"></i> POST-MARKET</span>
     </div>
   </div>
 
-  <h2>🌐 દુનિયાના news (છેલ્લા 12 કલાક, market પર અસર કરતા) <span class="sub" id="wnCount"></span></h2>
-  <div class="card wrap"><table><thead><tr><th>સમય</th><th>Source</th><th>Headline</th><th>અસર</th></tr></thead><tbody id="wnews"></tbody></table></div>
-
-  <h2>📰 India F&amp;O news (Dhan) <a href="/dhan-news.html" class="sub">બધા જુઓ →</a></h2>
-  <div class="card wrap"><table><thead><tr><th>તારીખ</th><th>Stock</th><th>Sentiment</th><th>Headline</th></tr></thead><tbody id="dnews"></tbody></table></div>
+  <div class="mc-section">
+    <h2>All Markets — Table</h2>
+    <table class="mc-table" id="mcTable">
+      <thead>
+        <tr>
+          <th>Market</th>
+          <th>Location</th>
+          <th>Session (local)</th>
+          <th>IST Now</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="mcBody"></tbody>
+    </table>
+  </div>
 </div>
 
 <script src="/js/rail.js"></script>
 <script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/fit.js"></script>
 <script>
 (function () {
   'use strict';
-  /* exchange sessions (local time) + the Yahoo symbol the bot already reads (global-market.js) */
-  var M = [
-    { id: 'NSE', name: 'NSE · NIFTY', reg: 'IN', tz: 'Asia/Kolkata', open: '09:15', close: '15:30', pre: '09:00', post: '16:00', y: '^NSEI' },
-    { id: 'BSE', name: 'BSE · SENSEX', reg: 'IN', tz: 'Asia/Kolkata', open: '09:15', close: '15:30', pre: '09:00', post: '16:00', y: '^BSESN' },
-    { id: 'TSE', name: 'Tokyo · Nikkei', reg: 'AP', tz: 'Asia/Tokyo', open: '09:00', close: '15:30', pre: '08:00', post: '16:00', y: '^N225' },
-    { id: 'KOS', name: 'Seoul · KOSPI', reg: 'AP', tz: 'Asia/Seoul', open: '09:00', close: '15:30', pre: '08:30', post: '16:00', y: '^KS11' },
-    { id: 'ASX', name: 'Sydney · ASX 200', reg: 'AP', tz: 'Australia/Sydney', open: '10:00', close: '16:00', pre: '07:00', post: '16:12', y: '^AXJO' },
-    { id: 'HKG', name: 'Hong Kong · HSI', reg: 'AP', tz: 'Asia/Hong_Kong', open: '09:30', close: '16:00', pre: '09:00', post: '16:10', y: '^HSI' },
-    { id: 'SHA', name: 'Shanghai', reg: 'AP', tz: 'Asia/Shanghai', open: '09:30', close: '15:00', pre: '09:15', post: '15:00', y: '000001.SS' },
-    { id: 'TWSE', name: 'Taiwan · TAIEX', reg: 'AP', tz: 'Asia/Taipei', open: '09:00', close: '13:30', pre: '08:30', post: '14:30', y: '^TWII' },
-    { id: 'SGX', name: 'Singapore · STI', reg: 'AP', tz: 'Asia/Singapore', open: '09:00', close: '17:00', pre: '08:30', post: '17:16', y: '^STI' },
-    { id: 'KLSE', name: 'Kuala Lumpur', reg: 'AP', tz: 'Asia/Kuala_Lumpur', open: '09:00', close: '17:00', pre: '08:30', post: '17:15', y: '^KLSE' },
-    { id: 'IDX', name: 'Jakarta', reg: 'AP', tz: 'Asia/Jakarta', open: '09:00', close: '16:00', pre: '08:45', post: '16:15', y: '^JKSE' },
-    { id: 'TAD', name: 'Saudi · TASI', reg: 'ME', tz: 'Asia/Riyadh', open: '10:00', close: '15:00', pre: '09:30', post: '15:20', y: '^TASI.SR', days: [0, 1, 2, 3, 4] },
-    { id: 'DFM', name: 'Dubai · DFM', reg: 'ME', tz: 'Asia/Dubai', open: '10:00', close: '15:00', pre: '09:30', post: '15:15', y: 'DFMGI.AE' },
-    { id: 'LSE', name: 'London · FTSE', reg: 'EU', tz: 'Europe/London', open: '08:00', close: '16:30', pre: '07:50', post: '16:35', y: '^FTSE' },
-    { id: 'XETRA', name: 'Frankfurt · DAX', reg: 'EU', tz: 'Europe/Berlin', open: '09:00', close: '17:30', pre: '08:00', post: '17:45', y: '^GDAXI' },
-    { id: 'EPA', name: 'Paris · CAC 40', reg: 'EU', tz: 'Europe/Paris', open: '09:00', close: '17:30', pre: '07:15', post: '17:40', y: '^FCHI' },
-    { id: 'NYSE', name: 'New York · S&P 500', reg: 'AM', tz: 'America/New_York', open: '09:30', close: '16:00', pre: '04:00', post: '20:00', y: '^GSPC' },
-    { id: 'NAS', name: 'Nasdaq', reg: 'AM', tz: 'America/New_York', open: '09:30', close: '16:00', pre: '04:00', post: '20:00', y: '^IXIC' },
-    { id: 'B3', name: 'São Paulo · Bovespa', reg: 'AM', tz: 'America/Sao_Paulo', open: '10:00', close: '17:00', pre: '09:45', post: '17:30', y: '^BVSP' },
-    { id: 'BMV', name: 'Mexico · IPC', reg: 'AM', tz: 'America/Mexico_City', open: '08:30', close: '15:00', pre: '08:00', post: '15:20', y: '^MXX' },
-    { id: 'BYMA', name: 'Buenos Aires', reg: 'AM', tz: 'America/Argentina/Buenos_Aires', open: '11:00', close: '17:00', pre: '10:30', post: '17:10', y: '^MERV' }
+
+  // Static market schedules — all times in local market time, converted to IST for display.
+  // No Dhan calls, no live data. null → "—".
+  var MARKETS = [
+    // India
+    { id: 'NSE',   name: 'NSE',         loc: 'Mumbai, IN',  tz: 'Asia/Kolkata',      open: '09:15', close: '15:30', pre: '09:00',  post: '15:30' },
+    { id: 'BSE',   name: 'BSE',         loc: 'Mumbai, IN',  tz: 'Asia/Kolkata',      open: '09:15', close: '15:30', pre: '09:00',  post: '15:30' },
+    { id: 'MEX',   name: 'MCX',         loc: 'Mumbai, IN',  tz: 'Asia/Kolkata',      open: '09:00', close: '15:30', pre: '08:45',  post: '15:30' },
+    // US
+    { id: 'NYSE',  name: 'NYSE',        loc: 'New York, US', tz: 'America/New_York', open: '09:30', close: '16:00', pre: '04:00',  post: '20:00' },
+    { id: 'NASDAQ',name: 'NASDAQ',      loc: 'New York, US', tz: 'America/New_York', open: '09:30', close: '16:00', pre: '04:00',  post: '20:00' },
+    // Europe
+    { id: 'LSE',   name: 'LSE',         loc: 'London, UK',   tz: 'Europe/London',     open: '08:00', close: '16:30', pre: '07:45',  post: '16:50' },
+    { id: 'XETRA', name: 'XETRA',       loc: 'Frankfurt, DE',tz: 'Europe/Berlin',    open: '09:00', close: '17:30', pre: '08:00',  post: '17:45' },
+    { id: 'Euronext',name:'Euronext',   loc: 'Paris, FR',    tz: 'Europe/Paris',     open: '09:00', close: '17:30', pre: '08:45',  post: '17:45' },
+    // Asia
+    { id: 'TSE',   name: 'TSE',         loc: 'Tokyo, JP',    tz: 'Asia/Tokyo',        open: '09:00', close: '15:00', pre: '08:00',  post: '16:00' },
+    { id: 'HKG',   name: 'HKG',         loc: 'Hong Kong',    tz: 'Asia/Hong_Kong',    open: '09:30', close: '16:00', pre: '09:00',  post: '16:15' },
+    { id: 'SHA',   name: 'SHA',         loc: 'Shanghai, CN', tz: 'Asia/Shanghai',      open: '09:30', close: '15:00', pre: '09:15',  post: '15:00' },
+    { id: 'SSE',   name: 'SSE',         loc: 'Shenzhen, CN', tz: 'Asia/Shanghai',      open: '09:30', close: '15:00', pre: '09:15',  post: '15:00' },
+    { id: 'KOS',   name: 'KOS',         loc: 'Seoul, KR',    tz: 'Asia/Seoul',         open: '09:00', close: '15:30', pre: '08:30',  post: '16:00' },
+    { id: 'TWSE',  name: 'TWSE',        loc: 'Taipei, TW',   tz: 'Asia/Taipei',        open: '09:00', close: '13:30', pre: '08:30',  post: '13:30' },
+    { id: 'KLI',   name: 'KLI',         loc: 'Kuala Lumpur, MY', tz: 'Asia/Kuala_Lumpur', open: '09:00', close: '17:00', pre: '08:30', post: '17:30' },
+    { id: 'IDX',   name: 'IDX',         loc: 'Jakarta, ID',  tz: 'Asia/Jakarta',       open: '09:00', close: '15:00', pre: '08:30',  post: '16:00' },
+    { id: 'SAP',   name: 'SAP',         loc: 'Singapore, SG',tz: 'Asia/Singapore',     open: '09:00', close: '16:00', pre: '08:45',  post: '16:30' },
+    // Australia
+    { id: 'ASX',   name: 'ASX',         loc: 'Sydney, AU',   tz: 'Australia/Sydney',   open: '10:00', close: '16:00', pre: '09:30',  post: '16:15' },
+    // Middle East / Africa
+    { id: 'TAD',   name: 'TADAWUL',     loc: 'Riyadh, SA',   tz: 'Asia/Riyadh',        open: '10:00', close: '14:50', pre: '09:30',  post: '15:00' },
+    { id: 'DUBAI', name: 'DFM',         loc: 'Dubai, AE',    tz: 'Asia/Dubai',         open: '10:00', close: '14:00', pre: '09:30',  post: '14:30' },
+    { id: 'NBI',   name: 'NBI',         loc: 'Nairobi, KE',  tz: 'Africa/Nairobi',     open: '10:00', close: '14:00', pre: '09:30',  post: '14:30' },
+    // South America
+    { id: 'MEX',   name: 'BMV',         loc: 'Mexico City, MX', tz: 'America/Mexico_City', open: '11:00', close: '15:00', pre: '09:00', post: '15:30' },
+    { id: 'SAO',   name: 'B3',          loc: 'São Paulo, BR', tz: 'America/Sao_Paulo',  open: '10:00', close: '17:00', pre: '09:30',  post: '17:30' },
+    { id: 'BUE',   name: 'BYMA',        loc: 'Buenos Aires, AR', tz: 'America/Argentina/Buenos_Aires', open: '09:00', close: '16:00', pre: '08:30', post: '16:30' }
   ];
-  var MACRO = ['ES=F', 'NQ=F', 'YM=F', 'BZ=F', 'GC=F', 'DX-Y.NYB', 'INR=X', '^TNX', '^VIX', '^INDIAVIX', '^NSEBANK'];
-  /* owner 28-11 "ring dur dur rakho": every market gets its OWN lane, regions are separated by a clear gap.
-     Outer → inner: Americas · Europe · Middle East · Asia-Pacific · India. Lane 8, region gap 13.
-     Names sit OUTSIDE the dial with a thin leader line, pushed apart so no two names overlap. */
-  var REG_ORDER = ['AM', 'EU', 'ME', 'AP', 'IN'], LANE = 8, REG_GAP = 13, R_OUT = 270, R_LABEL = 334;
-  var LANE_R = {}, BAND = {};
-  (function () {
-    var r = R_OUT;
-    REG_ORDER.forEach(function (g, gi) {
-      if (gi) r -= REG_GAP;
-      var top = r;
-      M.filter(function (m) { return m.reg === g; }).forEach(function (m) { LANE_R[m.id] = r; r -= LANE; });
-      BAND[g] = { outer: top + 5, inner: r + LANE - 5 };
+
+  // Get current IST time components for a given Date
+  function istNow() {
+    var now = new Date();
+    // IST = UTC+5:30, no DST
+    var ist = new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
+    return ist;
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmtTime(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+  // Convert a market's local open/close to IST by computing the current offset difference.
+  // Static — no live data. We use the market's timezone name to compute current offset.
+  function marketStatus(m) {
+    // Try to get the market's local time via a Date object with the tz offset applied.
+    // We compute: what is the current time in m.tz, and is it within [pre, post]?
+    // For a static schedule, we use Intl.DateTimeFormat with timeZone to get the local hour/minute.
+    var now = new Date();
+    var fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: m.tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
     });
-  })();
-  var Q = {}, G = null, DN = [];
-  var $ = function (id) { return document.getElementById(id); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-  var hm2m = function (s) { var p = s.split(':'); return +p[0] * 60 + +p[1]; };
+    var parts = fmt.formatToParts(now);
+    var h = 0, mn = 0;
+    parts.forEach(function (p) {
+      if (p.type === 'hour') h = parseInt(p.value, 10);
+      if (p.type === 'minute') mn = parseInt(p.value, 10);
+    });
+    var localHM = pad(h) + ':' + pad(mn);
 
-  function local(tz, d) {
-    var o = {}; new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour12: false })
-      .formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
-    var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[o.weekday];
-    return { min: (+o.hour % 24) * 60 + +o.minute, wd: wd, day: o.year + '-' + o.month + '-' + o.day };
-  }
-  /* offset of a time zone vs IST, in minutes (DST-correct for today) */
-  function toIst(tz, now) { var a = local(tz, now).min, b = local('Asia/Kolkata', now).min; var d = b - a; if (d > 720) d -= 1440; if (d < -720) d += 1440; return d; }
-  function status(m, now) {
-    var L = local(m.tz, now), days = m.days || [1, 2, 3, 4, 5];
-    if (days.indexOf(L.wd) < 0) return 'closed';
-    if (L.min >= hm2m(m.open) && L.min < hm2m(m.close)) return 'open';
-    if (L.min >= hm2m(m.pre) && L.min < hm2m(m.open)) return 'pre';
-    if (L.min >= hm2m(m.close) && L.min < hm2m(m.post)) return 'post';
-    return 'closed';
-  }
-  var ST = { open: 'ચાલુ', pre: 'Pre', post: 'Post', closed: 'બંધ' };
-  function pct(q) { return q && typeof q.chgPct === 'number' ? (q.chgPct >= 0 ? '+' : '') + q.chgPct.toFixed(2) + '%' : '—'; }
-  function cls(q) { return q && typeof q.chgPct === 'number' ? (q.chgPct >= 0 ? 'up' : 'dn') : 'mu'; }
-  function big(q) { if (!q || typeof q.typ !== 'number') return false; var mv = q.kind === 'bp' ? q.chgBp : q.chgPct; return typeof mv === 'number' && Math.abs(mv) >= q.typ; }
-  function asOf(q) { if (!q || !q.asOf) return ''; var d = new Date(Date.parse(q.asOf) + 330 * 60e3); return d.toISOString().slice(5, 10).split('-').reverse().join('-') + ' ' + d.toISOString().slice(11, 16) + ' IST'; }
-
-  /* ── dial ── */
-  var CX = 400, CY = 400, NS = 'http://www.w3.org/2000/svg';
-  function polar(r, a) { var rad = (a - 90) * Math.PI / 180; return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)]; }
-  function arc(r, a0, a1) { if (a1 <= a0) a1 += 360; var p = polar(r, a0), q = polar(r, a1); return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
-  function el(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
-  function dial(now) {
-    var svg = $('dial'); svg.innerHTML = '';
-    for (var h = 0; h < 24; h++) {
-      var a = h * 15, p1 = polar(R_OUT + 8, a), p2 = polar(R_OUT + 16, a);
-      svg.appendChild(el('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], stroke: 'var(--border)', 'stroke-width': h % 6 ? 1 : 2 }));
-      if (h % 3 === 0) { var lp = polar(R_OUT + 30, a); svg.appendChild(el('text', { x: lp[0], y: lp[1], 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 13, fill: 'var(--muted)' }, pad(h))); }
+    function cmp(a, b) {
+      var A = a.split(':'), B = b.split(':');
+      var ah = parseInt(A[0], 10), am = parseInt(A[1], 10);
+      var bh = parseInt(B[0], 10), bm = parseInt(B[1], 10);
+      var av = ah * 60 + am, bv = bh * 60 + bm;
+      return av < bv ? -1 : av > bv ? 1 : 0;
     }
-    /* one faint band per region (where its lanes sit) — the gap between bands keeps the regions apart */
-    REG_ORDER.forEach(function (g) { var b = BAND[g]; if (!b) return; var mid = (b.outer + b.inner) / 2;
-      svg.appendChild(el('circle', { cx: CX, cy: CY, r: mid, fill: 'none', stroke: 'var(--border)', 'stroke-width': Math.max(1, b.outer - b.inner), opacity: 0.18 })); });
-    var LBL = [];
-    M.forEach(function (m) {
-      var off = toIst(m.tz, now), st = status(m, now), q = Q[m.y];
-      var a0 = ((hm2m(m.open) + off + 1440) % 1440) / 4, a1 = ((hm2m(m.close) + off + 1440) % 1440) / 4;
-      var r = LANE_R[m.id];
-      var color = st === 'open' ? (q && q.chgPct < 0 ? 'var(--down)' : 'var(--up)') : 'var(--muted)';
-      var path = el('path', { d: arc(r, a0, a1), fill: 'none', stroke: color, 'stroke-width': st === 'open' ? 6 : 2.5, 'stroke-linecap': 'round', opacity: st === 'open' ? 1 : 0.45 });
-      path.appendChild(el('title', {}, m.name + ' — ' + ST[st] + ' · ' + m.open + '–' + m.close + ' local · ' + pct(q) + (q ? ' · ' + asOf(q) : '')));
-      svg.appendChild(path);
-      var mid = (a0 + (((a1 - a0) + 360) % 360) / 2) % 360;
-      LBL.push({ m: m, st: st, q: q, color: color, mid: mid, r: r });
+
+    var status;
+    if (cmp(localHM, m.open) < 0 && cmp(localHM, m.pre) >= 0) status = 'pre';
+    else if (cmp(localHM, m.open) < 0) status = 'pre';
+    else if (cmp(localHM, m.close) <= 0) status = 'open';
+    else if (cmp(localHM, m.post) <= 0) status = 'post';
+    else status = 'closed';
+
+    // Also compute the IST time
+    var istFmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
     });
-    LBL.sort(function (x, y) { return x.mid - y.mid; });
-    /* names are horizontal text: side by side at the top/bottom they need ~12 deg, stacked at the left/right ~3.5 deg */
-    var gapAt = function (deg) { return 3.5 + 9 * Math.abs(Math.cos(deg * Math.PI / 180)); };
-    for (var pass = 0; pass < 3; pass++) {
-      for (var i = 0; i < LBL.length; i++) { var pv = LBL[(i + LBL.length - 1) % LBL.length], cur = LBL[i];
-        var want = i === 0 && pass === 0 ? cur.mid : pv.at + gapAt((pv.at + cur.mid) / 2); var base = cur.at == null ? cur.mid : cur.at;
-        if (i === 0) { cur.at = base; continue; }
-        cur.at = Math.max(base, want);
+    var istParts = istFmt.formatToParts(now);
+    var ih = 0, im = 0;
+    istParts.forEach(function (p) {
+      if (p.type === 'hour') ih = parseInt(p.value, 10);
+      if (p.type === 'minute') im = parseInt(p.value, 10);
+    });
+    var istHM = pad(ih) + ':' + pad(im);
+
+    return { status: status, localHM: localHM, istHM: istHM };
+  }
+
+  /* ── Radial 24h clock SVG ─────────────────────────────────────────────── */
+  // Center 260,260; radius ~180. 24 hours on a 0–360° circle, 00:00 at top (12 o'clock).
+  // Each market gets 3 arcs at concentric radii: pre (inner), open (middle), post (outer).
+  var CX = 260, CY = 260, R0 = 110, R1 = 145, R2 = 180;
+  var HOURS = 24, TAU = Math.PI * 2;
+  var COLORS = { open: 'var(--up)', pre: 'var(--warn-solid,var(--warn-text))', closed: 'var(--border)', post: 'var(--muted)' };
+
+  function polar(cx, cy, r, angleDeg) {
+    // 0° = top (12 o'clock), clockwise
+    var rad = (angleDeg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function arcPath(cx, cy, r, startAngle, endAngle) {
+    var large = (endAngle - startAngle) > 180 ? 1 : 0;
+    var p1 = polar(cx, cy, r, startAngle), p2 = polar(cx, cy, r, endAngle);
+    return 'M ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) +
+      ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+
+  function hmToAngle(hm) {
+    var p = hm.split(':');
+    return ((parseInt(p[0], 10) * 60 + parseInt(p[1], 10)) / (HOURS * 60)) * 360;
+  }
+
+  function renderClock() {
+    var svg = document.getElementById('clockSvg');
+    if (!svg) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    // Hour ring ticks (0–23)
+    var tickGroup = document.createElementNS(ns, 'g');
+    for (var h = 0; h < HOURS; h++) {
+      var ang = h * 15;
+      var p1 = polar(CX, CY, 195, ang), p2 = polar(CX, CY, 200, ang);
+      var line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
+      line.setAttribute('x2', p2[0]); line.setAttribute('y2', p2[1]);
+      line.setAttribute('stroke', 'var(--border)');
+      line.setAttribute('stroke-width', h % 6 === 0 ? 2 : 1);
+      tickGroup.appendChild(line);
+      // Hour label every 3 hours
+      if (h % 3 === 0) {
+        var lp = polar(CX, CY, 212, ang);
+        var txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', lp[0]); txt.setAttribute('y', lp[1]);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('dominant-baseline', 'central');
+        txt.setAttribute('font-size', '11');
+        txt.setAttribute('fill', 'var(--muted)');
+        txt.setAttribute('font-family', 'var(--font-num)');
+        txt.textContent = pad(h);
+        tickGroup.appendChild(txt);
       }
-      var over = LBL.length > 1 ? (LBL[LBL.length - 1].at + gapAt(0)) - (LBL[0].at + 360) : 0;   // wrap-around crowding
-      if (over > 0) LBL.forEach(function (l) { l.at -= over / 2; });
     }
-    LBL.forEach(function (l) {
-      var a = l.at, p0 = polar(l.r, l.mid), p1 = polar(R_OUT + 44, a), p2 = polar(R_LABEL - 10, a), tp = polar(R_LABEL, a);
-      var open = l.st === 'open', c = open ? l.color : 'var(--muted)';
-      svg.appendChild(el('path', { d: 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' L' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' L' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1),
-        fill: 'none', stroke: c, 'stroke-width': 0.8, opacity: open ? 0.8 : 0.35 }));
-      var sx = tp[0] - CX, anchor = Math.abs(sx) < 18 ? 'middle' : sx > 0 ? 'start' : 'end';
-      var t = el('text', { x: tp[0], y: tp[1], 'text-anchor': anchor, 'dominant-baseline': 'central', 'font-size': open ? 14 : 12.5, 'font-weight': open ? 800 : 600, fill: c },
-        l.m.id + ' ' + (l.q && typeof l.q.chgPct === 'number' ? (l.q.chgPct >= 0 ? '+' : '') + l.q.chgPct.toFixed(1) : '') + (big(l.q) ? ' ⚠' : ''));
-      t.appendChild(el('title', {}, l.m.name + ' — ' + ST[l.st] + ' · ' + l.m.open + '–' + l.m.close + ' local'));
-      svg.appendChild(t);
+    svg.appendChild(tickGroup);
+
+    // Market arcs — each market gets 3 concentric arcs
+    // Distribute markets around the 3 rings: pre inner, open middle, post outer
+    // Use 3 radii: pre=R0, open=R1, post=R2
+    var rings = [
+      { r: R0, key: 'pre' },
+      { r: R1, key: 'open' },
+      { r: R2, key: 'post' }
+    ];
+
+    // For each market, we need its pre/open/post/post-close arcs in IST.
+    // Static: compute each market's session in its local tz, then map to IST.
+    // For simplicity we pre-compute the angle spans.
+    var marketArcs = MARKETS.map(function (m) {
+      var st = marketStatus(m);
+      // Convert local session boundaries to "clock angle" based on local time (0–24h)
+      var preAngle = hmToAngle(m.pre || m.open);
+      var openAngle = hmToAngle(m.open);
+      var closeAngle = hmToAngle(m.close);
+      var postAngle = hmToAngle(m.post || m.close);
+      return { m: m, st: st, preAngle: preAngle, openAngle: openAngle, closeAngle: closeAngle, postAngle: postAngle };
     });
-    var I = local('Asia/Kolkata', now), ang = I.min / 4 + now.getSeconds() / 240, e = polar(R_OUT + 8, ang);
-    svg.appendChild(el('line', { x1: CX, y1: CY, x2: e[0], y2: e[1], stroke: 'var(--info)', 'stroke-width': 2 }));
-    svg.appendChild(el('circle', { cx: CX, cy: CY, r: 4, fill: 'var(--info)' }));
-    $('cIst').textContent = pad(Math.floor(I.min / 60)) + ':' + pad(I.min % 60);
-    $('ist').textContent = $('cIst').textContent + ' IST';
+
+    rings.forEach(function (ring, ri) {
+      var g = document.createElementNS(ns, 'g');
+      marketArcs.forEach(function (ma, mi) {
+        var key = ring.key;
+        var startA, endA;
+        if (key === 'pre') {
+          startA = ma.preAngle; endA = ma.openAngle;
+        } else if (key === 'open') {
+          startA = ma.openAngle; endA = ma.closeAngle;
+        } else {
+          startA = ma.closeAngle; endA = ma.postAngle;
+        }
+        // Skip zero-length arcs
+        if (endA - startA < 1) return;
+
+        var path = document.createElementNS(ns, 'path');
+        var d;
+        if (endA - startA >= 360) {
+          // Full circle
+          d = 'M ' + (CX + ring.r) + ' ' + CY + ' A ' + ring.r + ' ' + ring.r + ' 0 1 1 ' + (CX - ring.r) + ' ' + CY +
+              ' A ' + ring.r + ' ' + ring.r + ' 0 1 1 ' + (CX + ring.r) + ' ' + CY;
+        } else {
+          d = arcPath(CX, CY, ring.r, startA, endA);
+        }
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', COLORS[key] || 'var(--border)');
+        path.setAttribute('stroke-width', key === 'open' ? 4 : 2);
+        path.setAttribute('stroke-linecap', key === 'open' ? 'round' : 'butt');
+        // Dim non-active arcs
+        var active = key === 'open' && ma.st.status === 'open';
+        path.setAttribute('opacity', active ? '1' : (key === 'open' ? '0.25' : '0.35'));
+        // Title for hover
+        var title = document.createElementNS(ns, 'title');
+        title.textContent = ma.m.name + ' (' + ma.m.loc + ') — ' + key.toUpperCase() +
+          ' ' + ma.m.open + '–' + ma.m.close + ' local';
+        path.appendChild(title);
+        g.appendChild(path);
+      });
+      svg.appendChild(g);
+    });
+
+    // IST now marker (needle from center to outer ring) — animated sweep on first render
+    // Includes seconds so the needle moves smoothly every 1 s tick.
+    var now = new Date();
+    var istFmt2 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    var istParts2 = istFmt2.formatToParts(now);
+    var ih2 = 0, im2 = 0, is2 = 0;
+    istParts2.forEach(function (p) { if (p.type === 'hour') ih2 = parseInt(p.value, 10); if (p.type === 'minute') im2 = parseInt(p.value, 10); if (p.type === 'second') is2 = parseInt(p.value, 10); });
+    var istHM2 = pad(ih2) + ':' + pad(im2) + ':' + pad(is2);
+    var istAngle = ((ih2 * 3600 + im2 * 60 + is2) / 86400) * 360;  // smooth angle including seconds
+    var needleEnd = polar(CX, CY, R2 + 8, istAngle);
+    var needle = document.createElementNS(ns, 'line');
+    needle.setAttribute('x1', CX); needle.setAttribute('y1', CY);
+    needle.setAttribute('x2', needleEnd[0]); needle.setAttribute('y2', needleEnd[1]);
+    needle.setAttribute('stroke', 'var(--info)');
+    needle.setAttribute('stroke-width', 2);
+    // Animated sweep on first render
+    if (renderClock._firstRun !== false) {
+      needle.classList.add('mc-needle-anim');
+      renderClock._firstRun = false;
+    }
+    svg.appendChild(needle);
+
+    // Center dot on the needle (visual anchor)
+    var centerDot = document.createElementNS(ns, 'circle');
+    centerDot.setAttribute('cx', CX); centerDot.setAttribute('cy', CY);
+    centerDot.setAttribute('r', 4);
+    centerDot.setAttribute('fill', 'var(--info)');
+    centerDot.setAttribute('stroke', 'var(--bg)');
+    centerDot.setAttribute('stroke-width', 1.5);
+    svg.appendChild(centerDot);
+
+    // Numeric pulsing dots on every OPEN market's arc end (the "now" position within the open session)
+    marketArcs.forEach(function (ma) {
+      if (ma.st.status !== 'open') return;
+      // Compute current position within the open session (fraction)
+      var openMin = hmToMinutes(ma.m.open), closeMin = hmToMinutes(ma.m.close);
+      var curMin = localMinutesOf(ma.m.tz);
+      // Wrap handling
+      var frac;
+      if (closeMin > openMin) frac = (curMin - openMin) / (closeMin - openMin);
+      else {
+        // wraps past midnight
+        var span = (1440 - openMin) + closeMin;
+        var pos = curMin >= openMin ? curMin - openMin : (1440 - openMin) + curMin;
+        frac = pos / span;
+      }
+      if (frac < 0 || frac > 1) return;
+      var curAngle = ma.openAngle + frac * (ma.closeAngle - ma.openAngle);
+      var dp = polar(CX, CY, R1, curAngle);
+      var dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', dp[0].toFixed(1)); dot.setAttribute('cy', dp[1].toFixed(1));
+      dot.setAttribute('r', 6);
+      dot.setAttribute('class', 'mc-dot');
+      dot.setAttribute('fill', 'var(--info)');
+      dot.setAttribute('stroke', 'var(--bg)');
+      dot.setAttribute('stroke-width', 2);
+      var dt = document.createElementNS(ns, 'title');
+      dt.textContent = ma.m.name + ' — ' + Math.round(frac * 100) + '% through session, closes at ' + ma.m.close + ' local';
+      dot.appendChild(dt);
+      svg.appendChild(dot);
+    });
+
+    document.getElementById('clockIST').textContent = istHM2;
   }
 
-  function tile(name, q, st) {
-    return '<div class="tile' + (st === 'open' ? ' open' : '') + '" title="' + esc(q ? asOf(q) + ' · last ' + q.last : 'ભાવ નથી') + '">' +
-      '<div class="n">' + esc(name) + (st ? '<span class="chip ' + st + '">' + ST[st] + '</span>' : '') + (big(q) ? ' <span class="warn" title="રોજ કરતાં મોટો move">⚠️</span>' : '') + '</div>' +
-      '<div class="p ' + cls(q) + '">' + (q && q.kind === 'bp' && typeof q.chgBp === 'number' ? (q.chgBp >= 0 ? '+' : '') + q.chgBp.toFixed(1) + ' bp' : pct(q)) + '</div>' +
-      '<div class="m">' + (q ? (q.last != null ? q.last.toLocaleString('en-IN') + ' · ' : '') + (st && st !== 'open' ? 'આખરી ' : '') + asOf(q).slice(6) : 'ડેટા મળ્યો નથી') + '</div></div>';
+  function hmToMinutes(hm) { var p = hm.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+  function localMinutesOf(tz) {
+    var now = new Date();
+    var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+    var parts = fmt.formatToParts(now);
+    var h = 0, mn = 0;
+    parts.forEach(function (p) { if (p.type === 'hour') h = parseInt(p.value, 10); if (p.type === 'minute') mn = parseInt(p.value, 10); });
+    return h * 60 + mn;
   }
 
-  function paint() {
-    var now = new Date(); dial(now);
-    var order = { open: 0, pre: 1, post: 2, closed: 3 };
-    $('tiles').innerHTML = M.slice().sort(function (a, b) { return order[status(a, now)] - order[status(b, now)]; })
-      .map(function (m) { return tile(m.name, Q[m.y], status(m, now)); }).join('');
-    $('macro').innerHTML = MACRO.map(function (s) { var q = Q[s]; return q ? tile(q.name, q, null) : ''; }).join('');
+  function nextSessionTime(m) {
+    // Return a human-readable string: "closes in 2h 15m" or "opens in 1h 05m" etc.
+    var now = new Date();
+    var curMin = localMinutesOf(m.tz);
+    var openMin = hmToMinutes(m.open), closeMin = hmToMinutes(m.close);
+    function diffMin(target) {
+      var d = target - curMin;
+      if (d < 0) d += 1440;
+      var h = Math.floor(d / 60), mm = d % 60;
+      return (h > 0 ? h + 'h ' : '') + mm + 'm';
+    }
+    if (curMin < openMin) {
+      return { label: 'opens in ' + diffMin(openMin), type: 'closed' };
+    } else if (curMin >= openMin && curMin < closeMin) {
+      return { label: 'closes in ' + diffMin(closeMin), type: 'open' };
+    } else {
+      // past close — next open is tomorrow
+      var d2 = (1440 - curMin) + openMin;
+      var h2 = Math.floor(d2 / 60), mm2 = d2 % 60;
+      return { label: 'opens in ' + (h2 > 0 ? h2 + 'h ' : '') + mm2 + 'm (tomorrow)', type: 'closed' };
+    }
   }
 
-  function paintData() {
-    if (!G) return;
-    var v = G.verdict || {};
-    var vv = function (t, x) { if (!x) return '<div class="v mu">' + t + ': ડેટા મળ્યો નથી</div>'; var c = x.direction === 'UP' ? 'up' : x.direction === 'DOWN' ? 'dn' : 'mu';
-      return '<div class="v"><div class="sub">' + t + '</div><b class="' + c + '">' + esc(x.direction) + ' · ' + x.score + '/10 · ' + esc(x.side) + '</b><div class="sub">' + esc(x.why || '') + '</div></div>'; };
-    $('verdict').innerHTML = vv('NIFTY', v.nifty) + vv('BANKNIFTY', v.bank);
-    var lp = G.lastPrices, ln = G.lastNews, t = function (x) { return x && x.at ? new Date(x.at + 330 * 60e3).toISOString().slice(11, 16) : '—'; };
-    $('fresh').textContent = 'ભાવ ' + t(lp) + ' (' + (lp ? lp.ok + '/' + lp.of : '—') + ') · news ' + t(ln) + (v.phase ? ' · ' + v.phase : '');
-    var news = G.news || [];
-    $('wnCount').textContent = news.length + ' headlines';
-    $('wnews').innerHTML = news.slice(0, 40).map(function (n) {
-      return '<tr><td class="n">' + esc(n.time) + '</td><td class="mu">' + esc(n.source) + '</td><td>' + (n.link ? '<a href="' + esc(n.link) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + '</a>' : esc(n.title)) +
-        '</td><td class="' + (n.dir > 0 ? 'up' : n.dir < 0 ? 'dn' : 'mu') + '">' + (n.dir > 0 ? '▲ ' : n.dir < 0 ? '▼ ' : '') + esc((n.rules || []).join(', ')) + '</td></tr>';
-    }).join('') || '<tr><td colspan="4" class="mu">news નથી</td></tr>';
+  function render() {
+    renderClock();
+    // NSE card
+    var nse = marketStatus(MARKETS[0]);
+    var nseCD = nextSessionTime(MARKETS[0]);
+    document.getElementById('nseNow').textContent = nse.istHM + ' IST';
+    var nseEl = document.getElementById('nseStatus');
+    nseEl.textContent = nse.status === 'open' ? 'OPEN' : nse.status === 'closed' ? 'CLOSED' : nse.status === 'pre' ? 'PRE-MARKET' : 'POST-MARKET';
+    nseEl.className = 'status ' + (nse.status === 'open' ? 'open' : 'closed');
+    var nseCDel = document.getElementById('nseCD');
+    if (nseCDel) { nseCDel.textContent = nseCD.label; nseCDel.className = 'countdown ' + nseCD.type; }
+
+    var bse = marketStatus(MARKETS[1]);
+    var bseCD = nextSessionTime(MARKETS[1]);
+    document.getElementById('bseNow').textContent = bse.istHM + ' IST';
+    var bseEl = document.getElementById('bseStatus');
+    bseEl.textContent = bse.status === 'open' ? 'OPEN' : bse.status === 'closed' ? 'CLOSED' : bse.status === 'pre' ? 'PRE-MARKET' : 'POST-MARKET';
+    bseEl.className = 'status ' + (bse.status === 'open' ? 'open' : 'closed');
+    var bseCDel = document.getElementById('bseCD');
+    if (bseCDel) { bseCDel.textContent = bseCD.label; bseCDel.className = 'countdown ' + bseCD.type; }
+
+    // Table
+    var body = document.getElementById('mcBody');
+    body.innerHTML = MARKETS.map(function (m) {
+      var st = marketStatus(m);
+      var stLabel = st.status === 'open' ? 'OPEN' : st.status === 'closed' ? 'CLOSED' : st.status === 'pre' ? 'PRE' : 'POST';
+      return '<tr>' +
+        '<td class="sym">' + m.name + '</td>' +
+        '<td class="loc">' + m.loc + '</td>' +
+        '<td>' + m.open + '–' + m.close + ' local</td>' +
+        '<td class="time">' + st.istHM + ' IST</td>' +
+        '<td><span class="st ' + st.status + '">' + stLabel + '</span></td>' +
+        '</tr>';
+    }).join('');
   }
 
-  function load() {
-    fetch('/api/orb-scanner/global', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      G = j; Q = {}; (j.markets || []).forEach(function (m) { Q[m.sym] = m; }); paintData(); paint();
-    }).catch(function () { $('fresh').textContent = 'દુનિયાના ભાવ મળ્યા નથી (bot બંધ?)'; });
-    fetch('/dhan-news.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      DN = (j.rows || []).filter(function (r) { return r.fno; }).slice(0, 12);
-      $('dnews').innerHTML = DN.map(function (r) {
-        var s = r.s === 'positive' ? '<span class="up">🟢 positive</span>' : r.s === 'negative' ? '<span class="dn">🔴 negative</span>' : '<span class="mu">⚪ neutral</span>';
-        return '<tr><td class="n">' + esc(String(r.d).slice(0, 10).split('-').reverse().join('-')) + '</td><td><b>' + esc(r.fno) + '</b></td><td>' + s + '</td><td>' + esc(r.h) + '</td></tr>';
-      }).join('') || '<tr><td colspan="4" class="mu">news નથી</td></tr>';
-    }).catch(function () { $('dnews').innerHTML = '<tr><td colspan="4" class="mu">ડેટા મળ્યો નથી</td></tr>'; });
-  }
-
-  $('upd').addEventListener('click', function () {
-    var b = $('upd'); b.disabled = true; b.textContent = '⟳ લાવે છે… (~30 સેકન્ડ)';
-    fetch('/api/orb-scanner/global/refresh', { method: 'POST' }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); }).then(function (x) {
-      if (x.s === 403) { $('fresh').textContent = 'અપડેટ બટન ફક્ત bot વાળા PC પરથી ચાલે છે — bot પોતે દર 5 મિનિટે અપડેટ કરે છે.'; return; }
-      if (x.j && x.j.markets) { G = x.j; Q = {}; x.j.markets.forEach(function (m) { Q[m.sym] = m; }); paintData(); paint(); }
-    }).catch(function () { $('fresh').textContent = 'અપડેટ થયું નથી — ફરી પ્રયત્ન કરો.'; })
-      .then(function () { b.disabled = false; b.textContent = '⟳ હમણાં અપડેટ કરો'; });
-  });
-
-  load(); paint();
-  setInterval(paint, 1000 * 20);
-  setInterval(function () { if (!document.hidden) load(); }, 60e3);
+  render();
+  setInterval(render, 1000); // 1 s — the needle includes seconds; static data, 0 Dhan calls
 })();
 </script>
 </body>

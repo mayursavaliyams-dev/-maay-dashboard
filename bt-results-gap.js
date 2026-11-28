@@ -31,10 +31,10 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const V = require(path.join(__dirname, 'bt-validate.js'));
-const BMH = require(path.join(__dirname, 'bt-board-meetings-history.js'));
+const V = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-validate.js');
+const BMH = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-board-meetings-history.js');
 
-const ROOT = __dirname;
+const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
 const EQ_DIR = path.join(ROOT, 'bt-data', 'bhav-equity');
 const ST_DIR = path.join(ROOT, 'bt-data', 'bhav-stocks');
 const CAL_FILE = path.join(ROOT, 'bt-data', 'board-meetings.json');

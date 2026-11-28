@@ -1,0 +1,113 @@
+{
+ "sym": "ZYDUSLIFE",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ZYDUSLIFE/consolidated/",
+ "fetchedAt": "2026-11-16T14:42:01.245Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 7910,
+   "netProfit": 928,
+   "opmPct": 24,
+   "eps": 9.28
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 8017,
+   "netProfit": 1011,
+   "opmPct": 24,
+   "eps": 9.63
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 7587,
+   "netProfit": 1341,
+   "opmPct": 34,
+   "eps": 12.65
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 6864,
+   "netProfit": 1023,
+   "opmPct": 26,
+   "eps": 10.36
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 6123,
+   "netProfit": 1239,
+   "opmPct": 33,
+   "eps": 12.51
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 6574,
+   "netProfit": 1521,
+   "opmPct": 32,
+   "eps": 14.58
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 6528,
+   "netProfit": 1244,
+   "opmPct": 33,
+   "eps": 11.64
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 5269,
+   "netProfit": 1026,
+   "opmPct": 26,
+   "eps": 10.17
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 5237,
+   "netProfit": 920,
+   "opmPct": 28,
+   "eps": 9.06
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 6208,
+   "netProfit": 1482,
+   "opmPct": 34,
+   "eps": 14.11
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 5534,
+   "netProfit": 1246,
+   "opmPct": 29,
+   "eps": 11.75
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 4505,
+   "netProfit": 790,
+   "opmPct": 24,
+   "eps": 7.8
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 4369,
+   "netProfit": 803,
+   "opmPct": 26,
+   "eps": 7.91
+  }
+ ]
+}

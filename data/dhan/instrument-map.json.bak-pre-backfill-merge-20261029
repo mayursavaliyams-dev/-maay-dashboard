@@ -1,0 +1,5670 @@
+{
+ "builtAt": "2026-10-29T12:35:17.812Z",
+ "source": "https://images.dhan.co/api-data/api-scrip-master-detailed.csv",
+ "masterBytes": 35413226,
+ "counts": {
+  "universe": 210,
+  "mapped": 210,
+  "unmapped": 0,
+  "byIsin": 210,
+  "bySymbol": 0,
+  "withoutOptions": 2,
+  "lotAgree": 166,
+  "lotDiffer": 39
+ },
+ "lotDisagreements": [
+  {
+   "sym": "ABCAPITAL",
+   "ours": 3100,
+   "theirs": 1550
+  },
+  {
+   "sym": "APOLLOHOSP",
+   "ours": 125,
+   "theirs": 75
+  },
+  {
+   "sym": "AUBANK",
+   "ours": 1000,
+   "theirs": 500
+  },
+  {
+   "sym": "BHEL",
+   "ours": 2625,
+   "theirs": 1250
+  },
+  {
+   "sym": "BLUESTARCO",
+   "ours": 325,
+   "theirs": 350
+  },
+  {
+   "sym": "BOSCHLTD",
+   "ours": 25,
+   "theirs": 15
+  },
+  {
+   "sym": "CHOLAFIN",
+   "ours": 625,
+   "theirs": 300
+  },
+  {
+   "sym": "CROMPTON",
+   "ours": 2150,
+   "theirs": 2325
+  },
+  {
+   "sym": "CUMMINSIND",
+   "ours": 200,
+   "theirs": 100
+  },
+  {
+   "sym": "DABUR",
+   "ours": 1250,
+   "theirs": 1375
+  },
+  {
+   "sym": "FORCEMOT",
+   "ours": 25,
+   "theirs": 30
+  },
+  {
+   "sym": "GODREJCP",
+   "ours": 500,
+   "theirs": 600
+  },
+  {
+   "sym": "HDFCBANK",
+   "ours": 650,
+   "theirs": 750
+  },
+  {
+   "sym": "ICICIGI",
+   "ours": 325,
+   "theirs": 350
+  },
+  {
+   "sym": "IDEA",
+   "ours": 71475,
+   "theirs": 36125
+  },
+  {
+   "sym": "INFY",
+   "ours": 400,
+   "theirs": 500
+  },
+  {
+   "sym": "IRFC",
+   "ours": 5425,
+   "theirs": 6450
+  },
+  {
+   "sym": "ITC",
+   "ours": 1725,
+   "theirs": 1975
+  },
+  {
+   "sym": "KPITTECH",
+   "ours": 775,
+   "theirs": 975
+  },
+  {
+   "sym": "LAURUSLABS",
+   "ours": 850,
+   "theirs": 425
+  },
+  {
+   "sym": "NTPC",
+   "ours": 1500,
+   "theirs": 1600
+  },
+  {
+   "sym": "NYKAA",
+   "ours": 3125,
+   "theirs": 1575
+  },
+  {
+   "sym": "OFSS",
+   "ours": 100,
+   "theirs": 50
+  },
+  {
+   "sym": "PATANJALI",
+   "ours": 1075,
+   "theirs": 1450
+  },
+  {
+   "sym": "PAYTM",
+   "ours": 725,
+   "theirs": 325
+  },
+  {
+   "sym": "PFC",
+   "ours": 1300,
+   "theirs": 1525
+  },
+  {
+   "sym": "PIIND",
+   "ours": 175,
+   "theirs": 225
+  },
+  {
+   "sym": "RBLBANK",
+   "ours": 3175,
+   "theirs": 1275
+  },
+  {
+   "sym": "RECLTD",
+   "ours": 1575,
+   "theirs": 1675
+  },
+  {
+   "sym": "RVNL",
+   "ours": 1925,
+   "theirs": 2525
+  },
+  {
+   "sym": "SOLARINDS",
+   "ours": 50,
+   "theirs": 25
+  },
+  {
+   "sym": "SWIGGY",
+   "ours": 1825,
+   "theirs": 1925
+  },
+  {
+   "sym": "TATAELXSI",
+   "ours": 125,
+   "theirs": 175
+  },
+  {
+   "sym": "TCS",
+   "ours": 225,
+   "theirs": 250
+  },
+  {
+   "sym": "TMPV",
+   "ours": 1600,
+   "theirs": 1750
+  },
+  {
+   "sym": "VEDL",
+   "ours": 1150,
+   "theirs": 1975
+  },
+  {
+   "sym": "VOLTAS",
+   "ours": 375,
+   "theirs": 475
+  },
+  {
+   "sym": "WAAREEENER",
+   "ours": 175,
+   "theirs": 225
+  },
+  {
+   "sym": "ZYDUSLIFE",
+   "ours": 900,
+   "theirs": 450
+  }
+ ],
+ "unmapped": [],
+ "map": {
+  "360ONE": {
+   "equity": {
+    "securityId": "13061",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE466L01038",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "13061",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ABB": {
+   "equity": {
+    "securityId": "13",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE117A01022",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "13",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ABCAPITAL": {
+   "equity": {
+    "securityId": "21614",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE674K01013",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "21614",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1550"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ADANIENSOL": {
+   "equity": {
+    "securityId": "10217",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE931S01010",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "10217",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "675"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 266,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ADANIENT": {
+   "equity": {
+    "securityId": "25",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE423A01024",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "25",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "309"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 216,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ADANIGREEN": {
+   "equity": {
+    "securityId": "3563",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE364U01010",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3563",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "600"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 246,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ADANIPORTS": {
+   "equity": {
+    "securityId": "15083",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE742F01042",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "15083",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "475"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 322,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ADANIPOWER": {
+   "equity": {
+    "securityId": "17388",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE814H01029",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "17388",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "3550"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "ALKEM": {
+   "equity": {
+    "securityId": "11703",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE540L01014",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "11703",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 400,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "AMBER": {
+   "equity": {
+    "securityId": "1185",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE371P01015",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "1185",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "100"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 276,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "AMBUJACEM": {
+   "equity": {
+    "securityId": "1270",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE079A01024",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1270",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1350",
+     "1200"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ANGELONE": {
+   "equity": {
+    "securityId": "324",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE732I01021",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "324",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 240,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "APLAPOLLO": {
+   "equity": {
+    "securityId": "25780",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE702C01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "25780",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 414,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "APOLLOHOSP": {
+   "equity": {
+    "securityId": "157",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE437A01024",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "157",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125",
+     "75"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 344,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ASHOKLEY": {
+   "equity": {
+    "securityId": "212",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE208A01029",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "212",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "5000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 240,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "ASIANPAINT": {
+   "equity": {
+    "securityId": "236",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE021A01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "236",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 464,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ASTRAL": {
+   "equity": {
+    "securityId": "14418",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE006I01046",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "14418",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ATHERENERG": {
+   "equity": {
+    "securityId": "757645",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE0LEZ01016",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "757645",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "375"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 312,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "AUBANK": {
+   "equity": {
+    "securityId": "21238",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE949L01017",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "21238",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 398,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "AUROPHARMA": {
+   "equity": {
+    "securityId": "275",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE406A01037",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "275",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "550"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "AXISBANK": {
+   "equity": {
+    "securityId": "5900",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE238A01034",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "5900",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "625"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 464,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BAJAJ-AUTO": {
+   "equity": {
+    "securityId": "16669",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE917I01010",
+    "tick": 100
+   },
+   "options": {
+    "underlyingSecurityId": "16669",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "75"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 438,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BAJAJFINSV": {
+   "equity": {
+    "securityId": "16675",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE918I01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "16675",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "300"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 348,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BAJAJHLDNG": {
+   "equity": {
+    "securityId": "305",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE118A01012",
+    "tick": 100
+   },
+   "options": null
+  },
+  "BAJFINANCE": {
+   "equity": {
+    "securityId": "317",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE296A01032",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "317",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "750"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 398,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BANDHANBNK": {
+   "equity": {
+    "securityId": "2263",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE545U01014",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "2263",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "3600"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 268,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "BANKBARODA": {
+   "equity": {
+    "securityId": "4668",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE028A01039",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "4668",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2925"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 350,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "BANKINDIA": {
+   "equity": {
+    "securityId": "4745",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE084A01016",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "4745",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "5200"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 220,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "BDL": {
+   "equity": {
+    "securityId": "2144",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE171Z01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "2144",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 217,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BEL": {
+   "equity": {
+    "securityId": "383",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE263A01024",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "383",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BHARATFORG": {
+   "equity": {
+    "securityId": "422",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE465A01025",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "422",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 366,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BHARTIARTL": {
+   "equity": {
+    "securityId": "10604",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE397D01024",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "10604",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "475"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 348,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BHEL": {
+   "equity": {
+    "securityId": "438",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE257A01026",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "438",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2625",
+     "1250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 174,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BIOCON": {
+   "equity": {
+    "securityId": "11373",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE376G01013",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "11373",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BLUESTARCO": {
+   "equity": {
+    "securityId": "8311",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE472A01039",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "8311",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "325",
+     "350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 298,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BOSCHLTD": {
+   "equity": {
+    "securityId": "2181",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE323A01026",
+    "tick": 500
+   },
+   "options": {
+    "underlyingSecurityId": "2181",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "25",
+     "15"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 362,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BPCL": {
+   "equity": {
+    "securityId": "526",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE029A01011",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "526",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1975"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 244,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BRITANNIA": {
+   "equity": {
+    "securityId": "547",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE216A01030",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "547",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 378,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "BSE": {
+   "equity": {
+    "securityId": "19585",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE118H01025",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "19585",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "200"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 256,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "CAMS": {
+   "equity": {
+    "securityId": "342",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE596I01020",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "342",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "825"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 274,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "CANBK": {
+   "equity": {
+    "securityId": "10794",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE476A01022",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "10794",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6750"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 464,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "CDSL": {
+   "equity": {
+    "securityId": "21174",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE736A01011",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "21174",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "475"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 256,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "CGPOWER": {
+   "equity": {
+    "securityId": "760",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE067A01029",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "760",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "850"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 318,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "CHOLAFIN": {
+   "equity": {
+    "securityId": "685",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE121A01024",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "685",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "625",
+     "300"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 348,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "CIPLA": {
+   "equity": {
+    "securityId": "694",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE059A01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "694",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 490,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "COALINDIA": {
+   "equity": {
+    "securityId": "20374",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE522F01014",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "20374",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "COCHINSHIP": {
+   "equity": {
+    "securityId": "21508",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE704P01025",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "21508",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "400"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 258,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "COFORGE": {
+   "equity": {
+    "securityId": "11543",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE591G01025",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "11543",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "475"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 348,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "COLPAL": {
+   "equity": {
+    "securityId": "15141",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE259A01022",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "15141",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 354,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "CONCOR": {
+   "equity": {
+    "securityId": "4749",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE111A01025",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "4749",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 374,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "CROMPTON": {
+   "equity": {
+    "securityId": "17094",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE299U01018",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "17094",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2150",
+     "2325"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 352,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "CUMMINSIND": {
+   "equity": {
+    "securityId": "1901",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE298A01020",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "1901",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "100"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 374,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "DABUR": {
+   "equity": {
+    "securityId": "772",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE016A01026",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "772",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1250",
+     "1375"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "DELHIVERY": {
+   "equity": {
+    "securityId": "9599",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE148O01028",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "9599",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2075"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 312,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "DIVISLAB": {
+   "equity": {
+    "securityId": "10940",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE361B01024",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "10940",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "100"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 354,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "DIXON": {
+   "equity": {
+    "securityId": "21690",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE935N01020",
+    "tick": 100
+   },
+   "options": {
+    "underlyingSecurityId": "21690",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "50"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "DLF": {
+   "equity": {
+    "securityId": "14732",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE271C01023",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "14732",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "950"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 244,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "DMART": {
+   "equity": {
+    "securityId": "19913",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE192R01011",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "19913",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 296,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "DRREDDY": {
+   "equity": {
+    "securityId": "881",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE089A01031",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "881",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "625"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 452,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "EICHERMOT": {
+   "equity": {
+    "securityId": "910",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE066A01021",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "910",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "100"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 312,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ETERNAL": {
+   "equity": {
+    "securityId": "5097",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE758T01015",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "5097",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 244,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "FEDERALBNK": {
+   "equity": {
+    "securityId": "1023",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE171A01029",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1023",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 264,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "FORCEMOT": {
+   "equity": {
+    "securityId": "11573",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE451A01017",
+    "tick": 100
+   },
+   "options": {
+    "underlyingSecurityId": "11573",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "25",
+     "30"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "FORTIS": {
+   "equity": {
+    "securityId": "14592",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE061F01013",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "14592",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "775"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 346,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "GAIL": {
+   "equity": {
+    "securityId": "4717",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE129A01019",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "4717",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "3550"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 268,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "GLENMARK": {
+   "equity": {
+    "securityId": "7406",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE935A01035",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "7406",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "375"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 454,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "GMRAIRPORT": {
+   "equity": {
+    "securityId": "13528",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE776C01039",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "13528",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6975"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 352,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "GODFRYPHLP": {
+   "equity": {
+    "securityId": "1181",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE260B01028",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "1181",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 372,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "GODREJCP": {
+   "equity": {
+    "securityId": "10099",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE102D01028",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "10099",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500",
+     "600"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 324,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "GODREJPROP": {
+   "equity": {
+    "securityId": "17875",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE484J01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "17875",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "325"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "GRASIM": {
+   "equity": {
+    "securityId": "1232",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE047A01021",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "1232",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 552,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "GVT&D": {
+   "equity": {
+    "securityId": "16783",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE200A01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "16783",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 174,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HAL": {
+   "equity": {
+    "securityId": "2303",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE066F01020",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "2303",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 360,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HAVELLS": {
+   "equity": {
+    "securityId": "9819",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE176B01034",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "9819",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 408,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HCLTECH": {
+   "equity": {
+    "securityId": "7229",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE860A01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "7229",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "400"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 240,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HDFCAMC": {
+   "equity": {
+    "securityId": "4244",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE127D01025",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "4244",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "300"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 466,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HDFCBANK": {
+   "equity": {
+    "securityId": "1333",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE040A01034",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1333",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "650",
+     "750"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HDFCLIFE": {
+   "equity": {
+    "securityId": "467",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE795G01014",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "467",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1100"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 400,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HEROMOTOCO": {
+   "equity": {
+    "securityId": "1348",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE158A01026",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "1348",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 396,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HINDALCO": {
+   "equity": {
+    "securityId": "1363",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE038A01020",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1363",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "700"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 376,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HINDPETRO": {
+   "equity": {
+    "securityId": "1406",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE094A01015",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1406",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2025"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 264,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HINDUNILVR": {
+   "equity": {
+    "securityId": "1394",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE030A01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "1394",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "300"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 376,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HINDZINC": {
+   "equity": {
+    "securityId": "1424",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE267A01025",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1424",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1225"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 220,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "HYUNDAI": {
+   "equity": {
+    "securityId": "25844",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE0V6F01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "25844",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 408,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ICICIBANK": {
+   "equity": {
+    "securityId": "4963",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE090A01021",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "4963",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "700"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 488,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ICICIGI": {
+   "equity": {
+    "securityId": "21770",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE765G01017",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "21770",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "325",
+     "350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ICICIPRULI": {
+   "equity": {
+    "securityId": "18652",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE726G01019",
+    "tick": 5
+   },
+   "options": null
+  },
+  "IDEA": {
+   "equity": {
+    "securityId": "14366",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE669E01016",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "14366",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "71475",
+     "36125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 107,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "IDFCFIRSTB": {
+   "equity": {
+    "securityId": "11184",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE092T01019",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "11184",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "9275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 324,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "IEX": {
+   "equity": {
+    "securityId": "220",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE022Q01020",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "220",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "4350"
+    ],
+    "expiries": [
+     "2026-11-23"
+    ],
+    "contracts": 164,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "INDHOTEL": {
+   "equity": {
+    "securityId": "1512",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE053A01029",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1512",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "INDIANB": {
+   "equity": {
+    "securityId": "14309",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE562A01011",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "14309",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "INDIGO": {
+   "equity": {
+    "securityId": "11195",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE646L01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "11195",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 372,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "INDUSINDBK": {
+   "equity": {
+    "securityId": "5258",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE095A01012",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "5258",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "700"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 376,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "INDUSTOWER": {
+   "equity": {
+    "securityId": "29135",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE121J01017",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "29135",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1700"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 312,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "INFY": {
+   "equity": {
+    "securityId": "1594",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE009A01021",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1594",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "400",
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 210,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "INOXWIND": {
+   "equity": {
+    "securityId": "7852",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE066P01011",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "7852",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6400"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29"
+    ],
+    "contracts": 232,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "IOC": {
+   "equity": {
+    "securityId": "1624",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE242A01010",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "1624",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "4875"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 488,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "IREDA": {
+   "equity": {
+    "securityId": "20261",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE202E01016",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "20261",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "4525"
+    ],
+    "expiries": [
+     "2026-11-23"
+    ],
+    "contracts": 164,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "IRFC": {
+   "equity": {
+    "securityId": "2029",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE053F01010",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "2029",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "5425",
+     "6450"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 312,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "ITC": {
+   "equity": {
+    "securityId": "1660",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE154A01025",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1660",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1725",
+     "1975"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 398,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "JINDALSTEL": {
+   "equity": {
+    "securityId": "6733",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE749A01030",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "6733",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "625"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 218,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "JIOFIN": {
+   "equity": {
+    "securityId": "18143",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE758E01017",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "18143",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 352,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "JSWENERGY": {
+   "equity": {
+    "securityId": "17869",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE121E01018",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "17869",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1075"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 210,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "JSWSTEEL": {
+   "equity": {
+    "securityId": "11723",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE019A01038",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "11723",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "675"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 462,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "JUBLFOOD": {
+   "equity": {
+    "securityId": "18096",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE797F01020",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "18096",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "KALYANKJIL": {
+   "equity": {
+    "securityId": "2955",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE303R01014",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "2955",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 246,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "KAYNES": {
+   "equity": {
+    "securityId": "12092",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE918Z01012",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "12092",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 264,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "KEI": {
+   "equity": {
+    "securityId": "13310",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE878B01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "13310",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 180,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "KFINTECH": {
+   "equity": {
+    "securityId": "13359",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE138Y01010",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "13359",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "575"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 172,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "KOTAKBANK": {
+   "equity": {
+    "securityId": "1922",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE237A01036",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1922",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "KPITTECH": {
+   "equity": {
+    "securityId": "9683",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE04I401011",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "9683",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "775",
+     "975"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 222,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LAURUSLABS": {
+   "equity": {
+    "securityId": "19234",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE947Q01028",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "19234",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 376,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LICHSGFIN": {
+   "equity": {
+    "securityId": "1997",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE115A01026",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "1997",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 412,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LICI": {
+   "equity": {
+    "securityId": "9480",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE0J1Y01017",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "9480",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1400"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LODHA": {
+   "equity": {
+    "securityId": "3220",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE670K01029",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3220",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "625"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LT": {
+   "equity": {
+    "securityId": "11483",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE018A01030",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "11483",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LTF": {
+   "equity": {
+    "securityId": "24948",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE498L01015",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "24948",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 220,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LTM": {
+   "equity": {
+    "securityId": "17818",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE214T01019",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "17818",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 172,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "LUPIN": {
+   "equity": {
+    "securityId": "10440",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE326A01037",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "10440",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 400,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "M&M": {
+   "equity": {
+    "securityId": "2031",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE101A01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "2031",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "200"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 244,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MAHABANK": {
+   "equity": {
+    "securityId": "11377",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE457A01014",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "11377",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "MANAPPURAM": {
+   "equity": {
+    "securityId": "19061",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE522D01027",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "19061",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "3000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 240,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MANKIND": {
+   "equity": {
+    "securityId": "15380",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE634S01028",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "15380",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 438,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MARICO": {
+   "equity": {
+    "securityId": "4067",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE196A01026",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "4067",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1200"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MARUTI": {
+   "equity": {
+    "securityId": "10999",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE585B01010",
+    "tick": 100
+   },
+   "options": {
+    "underlyingSecurityId": "10999",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "50"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 462,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MAXHEALTH": {
+   "equity": {
+    "securityId": "22377",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE027H01010",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "22377",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "525"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 400,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MAZDOCK": {
+   "equity": {
+    "securityId": "509",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE249Z01020",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "509",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "225"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 416,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MCX": {
+   "equity": {
+    "securityId": "31181",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE745G01043",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "31181",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "225"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 242,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MFSL": {
+   "equity": {
+    "securityId": "2142",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE180A01020",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "2142",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "400"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 272,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MOTHERSON": {
+   "equity": {
+    "securityId": "4204",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE775A01035",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "4204",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 242,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "MOTILALOFS": {
+   "equity": {
+    "securityId": "14947",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE338I01027",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "14947",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "775"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 210,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MPHASIS": {
+   "equity": {
+    "securityId": "4503",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE356A01018",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "4503",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "MUTHOOTFIN": {
+   "equity": {
+    "securityId": "23650",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE414G01012",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "23650",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 210,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "NAM-INDIA": {
+   "equity": {
+    "securityId": "357",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE298J01013",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "357",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "625"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 216,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "NATIONALUM": {
+   "equity": {
+    "securityId": "6364",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE139A01034",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "6364",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1875"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "NAUKRI": {
+   "equity": {
+    "securityId": "13751",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE663F01032",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "13751",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "550"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 242,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "NBCC": {
+   "equity": {
+    "securityId": "31415",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE095N01031",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "31415",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "NESTLEIND": {
+   "equity": {
+    "securityId": "17963",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE239A01024",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "17963",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 490,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "NHPC": {
+   "equity": {
+    "securityId": "17400",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE848E01016",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "17400",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6950"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "NMDC": {
+   "equity": {
+    "securityId": "15332",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE584A01023",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "15332",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "6750"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "NTPC": {
+   "equity": {
+    "securityId": "11630",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE733E01010",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "11630",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1500",
+     "1600"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 488,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "NYKAA": {
+   "equity": {
+    "securityId": "6545",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE388Y01029",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "6545",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "3125",
+     "1575"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 266,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "OBEROIRLTY": {
+   "equity": {
+    "securityId": "20242",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE093I01010",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "20242",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "OFSS": {
+   "equity": {
+    "securityId": "10738",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE881D01027",
+    "tick": 100
+   },
+   "options": {
+    "underlyingSecurityId": "10738",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "50"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 211,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "OIL": {
+   "equity": {
+    "securityId": "17438",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE274J01014",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "17438",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1400"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 372,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ONGC": {
+   "equity": {
+    "securityId": "2475",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE213A01029",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "2475",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 364,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "PAGEIND": {
+   "equity": {
+    "securityId": "14413",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE761H01022",
+    "tick": 500
+   },
+   "options": {
+    "underlyingSecurityId": "14413",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "20"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PATANJALI": {
+   "equity": {
+    "securityId": "17029",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE619A01035",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "17029",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1075",
+     "1450"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 268,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PAYTM": {
+   "equity": {
+    "securityId": "6705",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE982J01020",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "6705",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "725",
+     "325"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 348,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PERSISTENT": {
+   "equity": {
+    "securityId": "18365",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE262H01021",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "18365",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 216,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PETRONET": {
+   "equity": {
+    "securityId": "11351",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE347G01014",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "11351",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1900"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 444,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PFC": {
+   "equity": {
+    "securityId": "14299",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE134E01011",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "14299",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1300",
+     "1525"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 266,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PGEL": {
+   "equity": {
+    "securityId": "25358",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE457L01029",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "25358",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "950"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PHOENIXLTD": {
+   "equity": {
+    "securityId": "14552",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE211B01039",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "14552",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 348,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PIDILITIND": {
+   "equity": {
+    "securityId": "2664",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE318A01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "2664",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 312,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PIIND": {
+   "equity": {
+    "securityId": "24184",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE603J01030",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "24184",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175",
+     "225"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 416,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PNB": {
+   "equity": {
+    "securityId": "10666",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE160A01022",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "10666",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "8000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 450,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "PNBHOUSING": {
+   "equity": {
+    "securityId": "18908",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE572E01012",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "18908",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "650"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 218,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "POLICYBZR": {
+   "equity": {
+    "securityId": "6656",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE417T01026",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "6656",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 346,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "POLYCAB": {
+   "equity": {
+    "securityId": "9590",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE455K01017",
+    "tick": 50
+   },
+   "options": {
+    "underlyingSecurityId": "9590",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29"
+    ],
+    "contracts": 248,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "POWERGRID": {
+   "equity": {
+    "securityId": "14977",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE752E01010",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "14977",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1900"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 410,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "POWERINDIA": {
+   "equity": {
+    "securityId": "18457",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE07Y701011",
+    "tick": 500
+   },
+   "options": {
+    "underlyingSecurityId": "18457",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "25"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 246,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PREMIERENE": {
+   "equity": {
+    "securityId": "25049",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE0BS701011",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "25049",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "650"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "PRESTIGE": {
+   "equity": {
+    "securityId": "20302",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE811K01011",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "20302",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "450"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 276,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "RADICO": {
+   "equity": {
+    "securityId": "10990",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE944F01028",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "10990",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "150"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 344,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "RBLBANK": {
+   "equity": {
+    "securityId": "18391",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE976G01028",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "18391",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "3175",
+     "1275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "RECLTD": {
+   "equity": {
+    "securityId": "15355",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE020B01018",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "15355",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1575",
+     "1675"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 240,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "RELIANCE": {
+   "equity": {
+    "securityId": "2885",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE002A01018",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "2885",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "500"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 462,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "RVNL": {
+   "equity": {
+    "securityId": "9552",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE415G01027",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "9552",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1925",
+     "2525"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 308,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "SAGILITY": {
+   "equity": {
+    "securityId": "27052",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE0W2G01015",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "27052",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "12000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 180,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "SAIL": {
+   "equity": {
+    "securityId": "2963",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE114A01011",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "2963",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "4700"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 266,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "SBICARD": {
+   "equity": {
+    "securityId": "17971",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE018E01016",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "17971",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "800"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 246,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SBILIFE": {
+   "equity": {
+    "securityId": "21808",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE123W01016",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "21808",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "375"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SBIN": {
+   "equity": {
+    "securityId": "3045",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE062A01020",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "3045",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "750"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 374,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SHREECEM": {
+   "equity": {
+    "securityId": "3103",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE070A01015",
+    "tick": 500
+   },
+   "options": {
+    "underlyingSecurityId": "3103",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "25"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 346,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SHRIRAMFIN": {
+   "equity": {
+    "securityId": "4306",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE721A01047",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "4306",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "825"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 208,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SIEMENS": {
+   "equity": {
+    "securityId": "3150",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE003A01024",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3150",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SOLARINDS": {
+   "equity": {
+    "securityId": "13332",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE343H01029",
+    "tick": 100
+   },
+   "options": {
+    "underlyingSecurityId": "13332",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "25"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SONACOMS": {
+   "equity": {
+    "securityId": "4684",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE073K01018",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "4684",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1225"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 306,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SRF": {
+   "equity": {
+    "securityId": "3273",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE647A01010",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3273",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "200"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 464,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SUNPHARMA": {
+   "equity": {
+    "securityId": "3351",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE044A01036",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3351",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "350"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 354,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SUPREMEIND": {
+   "equity": {
+    "securityId": "3363",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE195A01028",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3363",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 254,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "SUZLON": {
+   "equity": {
+    "securityId": "12018",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE040H01021",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "12018",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "12700"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 172,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "SWIGGY": {
+   "equity": {
+    "securityId": "27066",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE00H001014",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "27066",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1825",
+     "1925"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 225,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TATACONSUM": {
+   "equity": {
+    "securityId": "3432",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE192A01025",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "3432",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "550"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 374,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TATAELXSI": {
+   "equity": {
+    "securityId": "3411",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE670A01012",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3411",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125",
+     "175"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 267,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TATAPOWER": {
+   "equity": {
+    "securityId": "3426",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE245A01021",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "3426",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1450"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 270,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TATASTEEL": {
+   "equity": {
+    "securityId": "3499",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE081A01020",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "3499",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "2750"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 274,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "TCS": {
+   "equity": {
+    "securityId": "11536",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE467B01029",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "11536",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "225",
+     "250"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 414,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TECHM": {
+   "equity": {
+    "securityId": "13538",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE669C01036",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "13538",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "600"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TIINDIA": {
+   "equity": {
+    "securityId": "312",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE974X01010",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "312",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "200"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 204,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TITAN": {
+   "equity": {
+    "securityId": "3506",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE280A01028",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3506",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 376,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TMPV": {
+   "equity": {
+    "securityId": "3456",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE155A01022",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "3456",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1600",
+     "1750"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 246,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TORNTPHARM": {
+   "equity": {
+    "securityId": "3518",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE685A01028",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3518",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "125"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 378,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TRENT": {
+   "equity": {
+    "securityId": "1964",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE849A01020",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "1964",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "225"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 216,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "TVSMOTOR": {
+   "equity": {
+    "securityId": "8479",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE494B01023",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "8479",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "ULTRACEMCO": {
+   "equity": {
+    "securityId": "11532",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE481G01011",
+    "tick": 100
+   },
+   "options": {
+    "underlyingSecurityId": "11532",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "50"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 410,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "UNIONBANK": {
+   "equity": {
+    "securityId": "10753",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE692A01016",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "10753",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "4425"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 272,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "UNITDSPR": {
+   "equity": {
+    "securityId": "10447",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE854D01024",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "10447",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "400"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 264,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "UNOMINDA": {
+   "equity": {
+    "securityId": "14154",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE405E01023",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "14154",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "550"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 220,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "UPL": {
+   "equity": {
+    "securityId": "11287",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE628A01036",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "11287",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1355"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 414,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "VBL": {
+   "equity": {
+    "securityId": "18921",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE200M01039",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "18921",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1275"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 310,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "VEDL": {
+   "equity": {
+    "securityId": "3063",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE205A01025",
+    "tick": 5
+   },
+   "options": {
+    "underlyingSecurityId": "3063",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "1150",
+     "1975"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 204,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "VMM": {
+   "equity": {
+    "securityId": "27969",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE01EA01019",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "27969",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "4850"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 374,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "VOLTAS": {
+   "equity": {
+    "securityId": "3718",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE226A01021",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "3718",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "375",
+     "475"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 220,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "WAAREEENER": {
+   "equity": {
+    "securityId": "25907",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE377N01017",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "25907",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "175",
+     "225"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 486,
+    "ticks": [
+     "5"
+    ]
+   }
+  },
+  "WIPRO": {
+   "equity": {
+    "securityId": "3787",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE075A01022",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "3787",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "3000"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 268,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "YESBANK": {
+   "equity": {
+    "securityId": "11915",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE528G01035",
+    "tick": 1
+   },
+   "options": {
+    "underlyingSecurityId": "11915",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "31100"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 127,
+    "ticks": [
+     "1"
+    ]
+   }
+  },
+  "ZYDUSLIFE": {
+   "equity": {
+    "securityId": "7929",
+    "segment": "E",
+    "matchedBy": "ISIN",
+    "isin": "INE010B01027",
+    "tick": 10
+   },
+   "options": {
+    "underlyingSecurityId": "7929",
+    "segment": "D",
+    "instrument": "OPTSTK",
+    "lotSizes": [
+     "450"
+    ],
+    "expiries": [
+     "2026-11-23",
+     "2026-12-29",
+     "2027-01-25"
+    ],
+    "contracts": 420,
+    "ticks": [
+     "5"
+    ]
+   }
+  }
+ }
+}

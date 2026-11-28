@@ -1,0 +1,123 @@
+{
+  "checkedAt": "2026-11-08T16:24:46.466Z",
+  "runId": "2026-11-08T16-17-22-287Z-22532",
+  "profile": "C:\\Users\\Admin\\AppData\\Local\\Temp\\stock-weekly-ui-final-Q1x6BQ",
+  "results": [
+    {
+      "name": "desktop",
+      "httpStatus": 200,
+      "normal": {
+        "title": "Stock Backtest Report",
+        "lang": "gu",
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "h1": "રોજનો Stock Backtest Report",
+        "headers": [
+          "Signal પછી શું થયું?",
+          "જો આવું થાય તો…",
+          "છેલ્લાં20 ઐતિહાસિક matches",
+          "ડેટાની મર્યાદા અને આગળનું પગલું"
+        ],
+        "tables": 3,
+        "download": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-weekly-report.md"
+          }
+        ],
+        "printButton": "window.print()",
+        "text": "HomeStock PaperDownload MarkdownPrint / PDFRefresh\nછેલ્લો automatic/manual પ્રયાસ: COMPLETE · 2026-11-08T16:24:40.705Z · 218/218 stocks\n\nCACHED એટલે સમાન dataનું અગાઉનું પરિણામ. ઉપરનો સમય મૂળ reportનો છે.\n\nરોજનો Stock Backtest Report\n\nમાપેલો સમય: 09:15–15:15 IST (1m candles 09:15–15:14). 15:15 પછીનો sampled tail વાપર્યો નથી. સંપૂર્ણ coverage આ સમયગાળા પૂરતું છે.\n\n2026-11-02 → 2026-11-06 | PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE | 08/11/2026, 21:54:41 IST\n\nEMA9/21 + SuperTrend10/2 · 3-minute\n\nહાલના નિયમોથી જૂના stock dataનો અભ્યાસ. રોજ18:30 IST · છેલ્લાં પાંચ પૂર્ણ regular sessions.\n\nદિવસ\tસંપૂર્ણ Stocks\t1m candles\tMissing minutes\tST matches\tOne-side\n2026-11-02\t218/218\t78480\t0\t2212\t436\n2026-11-03\t218/218\t78480\t0\t1930\t328\n2026-11-04\t218/218\t78480\t0\t2156\t476\n2026-11-05\t218/218\t78480\t0\t2283\t372\n2026-11-06\t218/218\t78480\t0\t2048\t421\nSignal પછી શું થયું?\nઅભ્યાસ\tસમય\tમાપેલા / કુલ\tસરેરાશ stock ફેરફાર\nSUPERTREND_EMA\t9m\t10269/10629\t+0.005%\nSUPERTREND_EMA\t18m\t9946/10629\t+0.008%\nONE_SIDE_TRANSITION\t9m\t1968/2033\t+0.001%\nONE_SIDE_TRANSITION\t18m\t1922/2033\t+0.007%\n\nઆ CALL/PUTનો નફો કે win rate નથી. Option P&L: ડેટા મળ્યો નથી. Overlapping observations સ્વતંત્ર trades નથી.\n\nજો આવું થાય તો…\n1m candl"
+      },
+      "expanded": {
+        "clientWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440
+      },
+      "print": {
+        "navDisplay": "none",
+        "buttonDisplay": [
+          "none",
+          "none"
+        ]
+      },
+      "pageErrors": [],
+      "consoleErrors": [
+        {
+          "text": "Failed to load resource: net::ERR_FAILED",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "blocked": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "requests": [
+        "http://127.0.0.1:3000/stock-weekly-backtest.html",
+        "http://127.0.0.1:3000/stock-weekly-report-status.json?t=1794155084108"
+      ],
+      "screenshot": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\ui-verification\\desktop-final.png"
+    },
+    {
+      "name": "mobile",
+      "httpStatus": 200,
+      "normal": {
+        "title": "Stock Backtest Report",
+        "lang": "gu",
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "h1": "રોજનો Stock Backtest Report",
+        "headers": [
+          "Signal પછી શું થયું?",
+          "જો આવું થાય તો…",
+          "છેલ્લાં20 ઐતિહાસિક matches",
+          "ડેટાની મર્યાદા અને આગળનું પગલું"
+        ],
+        "tables": 3,
+        "download": [
+          {
+            "text": "Download Markdown",
+            "href": "/stock-weekly-report.md"
+          }
+        ],
+        "printButton": "window.print()",
+        "text": "HomeStock PaperDownload MarkdownPrint / PDFRefresh\nછેલ્લો automatic/manual પ્રયાસ: COMPLETE · 2026-11-08T16:24:40.705Z · 218/218 stocks\n\nCACHED એટલે સમાન dataનું અગાઉનું પરિણામ. ઉપરનો સમય મૂળ reportનો છે.\n\nરોજનો Stock Backtest Report\n\nમાપેલો સમય: 09:15–15:15 IST (1m candles 09:15–15:14). 15:15 પછીનો sampled tail વાપર્યો નથી. સંપૂર્ણ coverage આ સમયગાળા પૂરતું છે.\n\n2026-11-02 → 2026-11-06 | PRICE_REPLAY_COMPLETE_OPTION_PNL_UNAVAILABLE | 08/11/2026, 21:54:41 IST\n\nEMA9/21 + SuperTrend10/2 · 3-minute\n\nહાલના નિયમોથી જૂના stock dataનો અભ્યાસ. રોજ18:30 IST · છેલ્લાં પાંચ પૂર્ણ regular sessions.\n\nદિવસ\tસંપૂર્ણ Stocks\t1m candles\tMissing minutes\tST matches\tOne-side\n2026-11-02\t218/218\t78480\t0\t2212\t436\n2026-11-03\t218/218\t78480\t0\t1930\t328\n2026-11-04\t218/218\t78480\t0\t2156\t476\n2026-11-05\t218/218\t78480\t0\t2283\t372\n2026-11-06\t218/218\t78480\t0\t2048\t421\nSignal પછી શું થયું?\nઅભ્યાસ\tસમય\tમાપેલા / કુલ\tસરેરાશ stock ફેરફાર\nSUPERTREND_EMA\t9m\t10269/10629\t+0.005%\nSUPERTREND_EMA\t18m\t9946/10629\t+0.008%\nONE_SIDE_TRANSITION\t9m\t1968/2033\t+0.001%\nONE_SIDE_TRANSITION\t18m\t1922/2033\t+0.007%\n\nઆ CALL/PUTનો નફો કે win rate નથી. Option P&L: ડેટા મળ્યો નથી. Overlapping observations સ્વતંત્ર trades નથી.\n\nજો આવું થાય તો…\n1m candl"
+      },
+      "expanded": {
+        "clientWidth": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390
+      },
+      "print": {
+        "navDisplay": "none",
+        "buttonDisplay": [
+          "none",
+          "none"
+        ]
+      },
+      "pageErrors": [],
+      "consoleErrors": [
+        {
+          "text": "Failed to load resource: net::ERR_FAILED",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "blocked": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3000/favicon.ico"
+        }
+      ],
+      "requests": [
+        "http://127.0.0.1:3000/stock-weekly-backtest.html",
+        "http://127.0.0.1:3000/stock-weekly-report-status.json?t=1794155085487"
+      ],
+      "screenshot": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\ui-verification\\mobile-final.png"
+    }
+  ]
+}

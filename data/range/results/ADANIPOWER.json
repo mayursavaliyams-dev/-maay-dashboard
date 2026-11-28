@@ -1,0 +1,113 @@
+{
+ "sym": "ADANIPOWER",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ADANIPOWER/consolidated/",
+ "fetchedAt": "2026-11-16T14:39:08.949Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 19439,
+   "netProfit": 7019,
+   "opmPct": 42,
+   "eps": 3.59
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 18902,
+   "netProfit": 4867,
+   "opmPct": 42,
+   "eps": 2.49
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 14223,
+   "netProfit": 4271,
+   "opmPct": 33,
+   "eps": 2.08
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 12451,
+   "netProfit": 2488,
+   "opmPct": 34,
+   "eps": 1.29
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 13457,
+   "netProfit": 2906,
+   "opmPct": 38,
+   "eps": 1.53
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 14109,
+   "netProfit": 3305,
+   "opmPct": 40,
+   "eps": 1.76
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 14237,
+   "netProfit": 2599,
+   "opmPct": 34,
+   "eps": 1.37
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 13671,
+   "netProfit": 2940,
+   "opmPct": 37,
+   "eps": 1.59
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 13339,
+   "netProfit": 3298,
+   "opmPct": 40,
+   "eps": 1.73
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 14956,
+   "netProfit": 3913,
+   "opmPct": 41,
+   "eps": 2.03
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 13364,
+   "netProfit": 2737,
+   "opmPct": 36,
+   "eps": 1.42
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 12991,
+   "netProfit": 2738,
+   "opmPct": 36,
+   "eps": 1.42
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 12991,
+   "netProfit": 6594,
+   "opmPct": 40,
+   "eps": 3.42
+  }
+ ]
+}

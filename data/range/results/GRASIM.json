@@ -1,0 +1,113 @@
+{
+ "sym": "GRASIM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/GRASIM/consolidated/",
+ "fetchedAt": "2026-11-16T14:38:07.305Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 50105,
+   "netProfit": 1029,
+   "opmPct": 19,
+   "eps": -3.44
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 48716,
+   "netProfit": 3846,
+   "opmPct": 23,
+   "eps": 31.53
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 51101,
+   "netProfit": 3684,
+   "opmPct": 21,
+   "eps": 27.86
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 44312,
+   "netProfit": 2233,
+   "opmPct": 20,
+   "eps": 15.23
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 39900,
+   "netProfit": 1498,
+   "opmPct": 19,
+   "eps": 8.13
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 40118,
+   "netProfit": 2771,
+   "opmPct": 22,
+   "eps": 20.87
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 44267,
+   "netProfit": 2973,
+   "opmPct": 20,
+   "eps": 21.98
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 35378,
+   "netProfit": 1734,
+   "opmPct": 19,
+   "eps": 12.45
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 34223,
+   "netProfit": 983,
+   "opmPct": 18,
+   "eps": 4.78
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 34610,
+   "netProfit": 2066,
+   "opmPct": 19,
+   "eps": 16.33
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 37727,
+   "netProfit": 2722,
+   "opmPct": 21,
+   "eps": 20.8
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 31965,
+   "netProfit": 2603,
+   "opmPct": 22,
+   "eps": 22.91
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 30221,
+   "netProfit": 2024,
+   "opmPct": 20,
+   "eps": 17.6
+  }
+ ]
+}

@@ -29,7 +29,7 @@ class Poller {
 
   async nseWarmup() {
     try {
-      const r = await fetch('https://www.nseindia.in/', { headers: { 'User-Agent': UA, Accept: 'text/html' } });
+      const r = await fetch('https://www.nseindia.com/', { headers: { 'User-Agent': UA, Accept: 'text/html' } });
       const c = r.headers.getSetCookie ? r.headers.getSetCookie() : [];
       this.nseCookie = c.map((x) => x.split(';')[0]).join('; ') || null;
     } catch (e) { this.nseCookie = null; }
@@ -46,7 +46,7 @@ class Poller {
        its first ok). So the cookie is used ONLY after NSE itself answers 403, and is dropped on any failure. */
     if (isNse && this.nseNeedsCookie) {
       if (!this.nseCookie) await this.nseWarmup();
-      if (this.nseCookie) { headers.Cookie = this.nseCookie; headers.Referer = 'https://www.nseindia.in/'; }
+      if (this.nseCookie) { headers.Cookie = this.nseCookie; headers.Referer = 'https://www.nseindia.com/'; }
     }
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 20000);

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "assertions": 139843,
+  "independentlyRescannedNewlineRecords": 11017473,
+  "depthFiles": 25,
+  "mappingRowsChecked": 12662,
+  "horizonRowsChecked": 25324,
+  "exactEndpointWitnessesChecked": 346,
+  "sourceHashesAndMtimesMatched": 48,
+  "noOverlapWithPriorCandidateSignals": true,
+  "verificationScriptSha256": "09c591e475cd8812053a86c190ba6d50395f2921c208cb58ee926e100a16d264",
+  "limits": [
+    "Filtered selected JSON rows validated, not every rejected raw line schema.",
+    "Two offline code implementations cannot establish missing provider identity or quote-time provenance.",
+    "No production test suite, bot or trading route invoked."
+  ]
+}

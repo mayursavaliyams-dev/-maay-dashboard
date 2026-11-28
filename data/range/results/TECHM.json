@@ -1,0 +1,113 @@
+{
+ "sym": "TECHM",
+ "standalone": false,
+ "url": "https://www.screener.in/company/TECHM/consolidated/",
+ "fetchedAt": "2026-11-16T14:41:15.194Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 16180,
+   "netProfit": 1610,
+   "opmPct": 18,
+   "eps": 16.18
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 15712,
+   "netProfit": 1486,
+   "opmPct": 17,
+   "eps": 14.95
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 15076,
+   "netProfit": 1356,
+   "opmPct": 17,
+   "eps": 13.82
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 14393,
+   "netProfit": 1119,
+   "opmPct": 16,
+   "eps": 11.45
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 13995,
+   "netProfit": 1202,
+   "opmPct": 15,
+   "eps": 12.19
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 13351,
+   "netProfit": 1129,
+   "opmPct": 14,
+   "eps": 11.65
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 13384,
+   "netProfit": 1142,
+   "opmPct": 14,
+   "eps": 11.92
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 13286,
+   "netProfit": 989,
+   "opmPct": 14,
+   "eps": 10.05
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 13313,
+   "netProfit": 1258,
+   "opmPct": 13,
+   "eps": 12.78
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 13006,
+   "netProfit": 865,
+   "opmPct": 12,
+   "eps": 8.71
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 12871,
+   "netProfit": 664,
+   "opmPct": 9,
+   "eps": 6.77
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 13101,
+   "netProfit": 524,
+   "opmPct": 9,
+   "eps": 5.23
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 12864,
+   "netProfit": 505,
+   "opmPct": 7,
+   "eps": 5.06
+  }
+ ]
+}

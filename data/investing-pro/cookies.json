@@ -1,0 +1,14 @@
+{
+  "_how": "PASTE your investing.com browser cookies here. Do NOT put your password anywhere. Steps below.",
+  "_steps": [
+   "1. Log in at investing.com with the PRO account (in your normal browser).",
+   "2. Press F12 -> Application tab -> Storage -> Cookies -> https://www.investing.com",
+   "3. For EACH cookie row copy its Name and Value.",
+   "4. Fill the "cookies" object below:  "Name": "Value"  (one per line).",
+   "5. Save this file. Run:  node tools/investing-pro.js probe"
+  ],
+  "_note": "Cookie values expire in ~3-7 days; re-export when probe says STALE. The password is never stored.",
+  "cookies": {
+    "EXAMPLE_NAME": "EXAMPLE_VALUE"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": "stock-weekly-report-v1",
+  "startedAt": "2026-11-10T13:00:02.113Z",
+  "runId": "2026-11-10T13-00-02-113Z-20792",
+  "pid": 20792,
+  "status": "CACHED",
+  "days": [
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09"
+  ],
+  "fingerprint": "0e4390b477fef1f4a8272e441535179b8be8d3f7b19928269a0f75d16660802f",
+  "healthChecks": [
+    {
+      "checkedAt": "2026-11-10T13:00:08.117Z",
+      "ok": true,
+      "httpStatus": 200,
+      "bootId": 1794222781671,
+      "bootTime": "2026-11-09T11:13:01.671Z",
+      "uptimeSec": 92826
+    }
+  ],
+  "completedSymbols": 218,
+  "totalSymbols": 218,
+  "finishedAt": "2026-11-10T13:00:08.375Z",
+  "report": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\outputs\\stock-weekly-reports\\2026-11-09T13-00-02-160Z-25908"
+}

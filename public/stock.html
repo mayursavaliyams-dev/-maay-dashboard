@@ -388,7 +388,7 @@ function render() {
 }
 
 /* ── CHART ────────────────────────────────────────────────────────────────
-   The chart itself lives in /js/agchart.js so that this page and
+   The chart itself lives in /js/agchart.js so that this page, AMI Signals and
    Option Chains all draw from one implementation — the roll-up rules are the
    part that has to stay honest, and three copies is three places to drift. */
 let _agc = null;
@@ -405,7 +405,7 @@ function chartTab() {
        so it redraws to the new height. Re-measured when the toolbar/legend arrive and on resize. */
     _fitChart(); setTimeout(_fitChart, 400); setTimeout(_fitChart, 1500);
   }, 0);
-  return card('Price chart', `<div id="agcBox"></div>`, 'daily candles');
+  return card('Price chart', `<div id="agcBox"></div>`, 'from AmiBroker');
 }
 function _fitChart() {
   const body = document.getElementById('body');

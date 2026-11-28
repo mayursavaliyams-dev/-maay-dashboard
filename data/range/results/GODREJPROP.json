@@ -1,0 +1,113 @@
+{
+ "sym": "GODREJPROP",
+ "standalone": false,
+ "url": "https://www.screener.in/company/GODREJPROP/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:21.023Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1935,
+   "netProfit": 145,
+   "opmPct": -24,
+   "eps": 5.12
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 506,
+   "netProfit": 349,
+   "opmPct": -58,
+   "eps": 11.62
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 3458,
+   "netProfit": 645,
+   "opmPct": 15,
+   "eps": 21.58
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 498,
+   "netProfit": 194,
+   "opmPct": -40,
+   "eps": 6.48
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 740,
+   "netProfit": 403,
+   "opmPct": -80,
+   "eps": 13.45
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 435,
+   "netProfit": 598,
+   "opmPct": -62,
+   "eps": 19.92
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 2122,
+   "netProfit": 378,
+   "opmPct": 3.5,
+   "eps": 12.68
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 969,
+   "netProfit": 158,
+   "opmPct": 1,
+   "eps": 5.4
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1093,
+   "netProfit": 334,
+   "opmPct": 2.6,
+   "eps": 12.06
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 739,
+   "netProfit": 519,
+   "opmPct": -25,
+   "eps": 18.7
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 1426,
+   "netProfit": 478,
+   "opmPct": 9,
+   "eps": 16.95
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 330,
+   "netProfit": 63,
+   "opmPct": -20,
+   "eps": 2.24
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 343,
+   "netProfit": 73,
+   "opmPct": -28,
+   "eps": 2.4
+  }
+ ]
+}

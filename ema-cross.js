@@ -269,7 +269,7 @@ module.exports = function mountEmaCross(app, deps) {
     if (W.upRunning || Date.now() < (W.upPause || 0)) return;
     const U = upstox(); if (!U || typeof U.intradayToday !== 'function') return;
     /* leave 40% of Upstox's budget for the ORB/strategy confirms (they need it while Dhan refuses) */
-    try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.upPause = Date.now() + 60e3; return; } } catch (e) { W.lastError = `upstox budget status: ${e.message}`; }
+    try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.upPause = Date.now() + 60e3; return; } } catch (_) {}
     W.upRunning = true;
     try {
       for (let n = 0; n < 200 && S.day === day; n++) {
@@ -281,7 +281,7 @@ module.exports = function mountEmaCross(app, deps) {
           if (q.upOnlyRefill) { q.upOnlyRefill = false; q.today = !it.todayRead; } else q.noUp = true;
           W.queue.push(q); W.qmap.set(q.key, q); continue;
         }
-        try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.queue.unshift(q); W.qmap.set(q.key, q); W.upPause = Date.now() + 60e3; break; } } catch (e) { W.lastError = `upstox budget status: ${e.message}`; }
+        try { const st = U.status(); if (st.used30m >= 0.6 * st.budget30m) { W.queue.unshift(q); W.qmap.set(q.key, q); W.upPause = Date.now() + 60e3; break; } } catch (_) {}
         it.warming = true;
         try {
           const desc = it.kind === 'STOCK' ? { kind: 'equity', symbol: it.sym } : { kind: 'option', symbol: it.sym, expiry: it.expiry, strike: it.strike, type: it.type };
@@ -382,9 +382,7 @@ module.exports = function mountEmaCross(app, deps) {
     /* 02-10: the full quote row for the Option Watchlist page (opt-watch.js) — read only, nothing decides on it */
     const d0 = (side) => (q.depth && Array.isArray(q.depth[side]) && q.depth[side][0] ? pos(q.depth[side][0].price) : null);
     it.q = { o: pos(q.ohlc && q.ohlc.open), h: pos(q.ohlc && q.ohlc.high), l: pos(q.ohlc && q.ohlc.low), v: num(q.volume), oi: num(q.oi), atp: pos(q.atp || q.average_price),
-             bid: d0('buy'), ask: d0('sell'), ucl: pos(q.upper_circuit_limit), lcl: pos(q.lower_circuit_limit), src: q._src || null,
-             /* 26-11 owner: when this price was traded / received (option-freshness.js), so a page never shows an old trade as current */
-             lttAt: isNum(q.lttAt) ? q.lttAt : null, recvAt: isNum(q.priceAt) ? q.priceAt : isNum(q.feedAt) ? q.feedAt : t };
+             bid: d0('buy'), ask: d0('sell'), ucl: pos(q.upper_circuit_limit), lcl: pos(q.lower_circuit_limit), src: q._src || null };
     if (it.kind !== 'STOCK' && isNum(it.q.oi) && it.q.oi > 0 && !isNum(it.oi0)) it.oi0 = it.q.oi;   // OI at the first price of the day (writer trap)
     const m = minIST(t); if (m < OPEN_MIN || m >= CLOSE_MIN) return;
     if (it.kind === 'STOCK' && SAC.earlyAlert) { try { early(it, ltp, t, day); } catch (e) { S.lastError = `early: ${e.message}`; } }

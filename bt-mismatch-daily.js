@@ -22,9 +22,9 @@
  */
 const fs = require('fs');
 const path = require('path');
-const L = require(path.join(__dirname, 'bt-oi-daily-lib.js'));
-const OM = require(path.join(__dirname, 'oi-mismatch.js'));      // pure functions only
-const V = require(path.join(__dirname, 'bt-validate.js'));
+const L = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-oi-daily-lib.js');
+const OM = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/oi-mismatch.js');      // pure functions only
+const V = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-validate.js');
 
 const OUT = path.join(L.ROOT, 'bt-data', 'mismatch-daily-result.json');
 const SEED = 2083;

@@ -1,0 +1,218 @@
+//@version=5
+// ============================================================================
+//  ONE-SIDE Intraday Backtest — Pine Script Mirror
+// ----------------------------------------------------------------------------
+//  This indicator mirrors the exact logic of oneside_backtest_v2.py:
+//    - EMA 9 / EMA 21 on 3m, 5m, 15m
+//    - Supertrend (ATR 10, mult 3) on 3m, 5m, 15m
+//    - Entry: pullback close above EMA9 + green candle + vol > 1.2x avg
+//    - SL: Supertrend line (or 3-bar low, tighter)
+//    - Target: 2R
+//    - Exits: SL / 2R / Supertrend flip / EMA cross / 15:10
+//    - Entry window: 09:30–14:30 IST, close all at 15:10
+//    - Skip if within 0.3% of prev day H/L against trade
+//
+//  HOW TO USE:
+//    1. Open 3-minute chart (RELIANCE, HDFCBANK, SBIN, etc.)
+//    2. Add this indicator
+//    3. BUY signals = long entry, SELL signals = exit/flip
+//    4. Compare with backtest results in comparison.csv
+// ============================================================================
+indicator("ONE-SIDE Backtest Mirror", overlay=true, max_labels_count=500, max_lines_count=200)
+
+// ── INPUTS ────────────────────────────────────────────────────────────────────
+gI = "Indicators"
+emaFast = input.int(9, "EMA fast", group=gI)
+emaSlow = input.int(21, "EMA slow", group=gI)
+stAtrLen = input.int(10, "Supertrend ATR length", group=gI)
+stFactor = input.float(3.0, "Supertrend multiplier", step=0.1, group=gI)
+volLen = input.int(20, "Volume MA length", group=gI)
+volMult = input.float(1.2, "Volume spike x", step=0.1, group=gI)
+
+gR = "Rules"
+entryStart = input.time(timestamp("2024-01-01T09:30:00+0530"), "Entry start", group=gR)
+entryEnd = input.time(timestamp("2024-01-01T14:30:00+0530"), "Entry end", group=gR)
+forceClose = input.time(timestamp("2024-01-01T15:10:00+0530"), "Force close", group=gR)
+maxTrades = input.int(3, "Max trades per day", group=gR)
+slLookback = input.int(3, "SL lookback bars", group=gR)
+targetR = input.float(2.0, "Target R", step=0.1, group=gR)
+prevDayPct = input.float(0.3, "Skip if within % of prev day H/L", step=0.05, group=gR)
+
+gS = "Sizing"
+capital = input.int(100000, "Capital (INR)", group=gS)
+riskPct = input.float(1.0, "Risk per trade %", step=0.1, group=gS)
+tickSize = input.float(0.05, "Tick size", group=gS)
+
+gD = "Display"
+showSignals = input.bool(true, "Show entry/exit signals", group=gD)
+showSL = input.bool(true, "Show SL line", group=gD)
+showTarget = input.bool(true, "Show target line", group=gD)
+showEMAs = input.bool(true, "Show EMAs", group=gD)
+showST = input.bool(true, "Show Supertrend line", group=gD)
+showMTF = input.bool(true, "Show MTF status", group=gD)
+
+// ── TIMEFRAMES ────────────────────────────────────────────────────────────────
+// This runs on 3m chart; request 5m and 15m for MTF
+htf5 = request.security(syminfo.tickerid, "5", [ta.ema(close, emaFast), ta.ema(close, emaSlow), ta.supertrend(stFactor, stAtrLen)])
+htf15 = request.security(syminfo.tickerid, "15", [ta.ema(close, emaFast), ta.ema(close, emaSlow), ta.supertrend(stFactor, stAtrLen)])
+
+ema5_fast = htf5[0]
+ema5_slow = htf5[1]
+st5_dir = htf5[2]
+
+ema15_fast = htf15[0]
+ema15_slow = htf15[1]
+st15_dir = htf15[2]
+
+// ── INDICATORS ON 3m ──────────────────────────────────────────────────────────
+ema3_fast = ta.ema(close, emaFast)
+ema3_slow = ta.ema(close, emaSlow)
+[st_line, st_dir] = ta.supertrend(stFactor, stAtrLen)
+vol_avg = ta.sma(volume, volLen)
+
+// ── MTF BULLISH? ─────────────────────────────────────────────────────────────
+mtf_ema_bull = ema5_fast > ema5_slow and ema15_fast > ema15_slow
+mtf_st_bull = st5_dir > 0 and st15_dir > 0
+mtf_agree = mtf_ema_bull and mtf_st_bull
+
+// ── PREV DAY H/L ─────────────────────────────────────────────────────────────
+prev_day_high = ta.highest(high[1], ta.barssince(ta.change(time("D"))))
+prev_day_low = ta.lowest(low[1], ta.barssince(ta.change(time("D"))))
+near_pd_high = prev_day_high > 0 and (prev_day_high - close) / prev_day_high < prevDayPct / 100
+near_pd_low = prev_day_low > 0 and (close - prev_day_low) / prev_day_low < prevDayPct / 100
+
+// ── ENTRY CONDITIONS ──────────────────────────────────────────────────────────
+time_in_window = time >= entryStart and time < entryEnd
+ema_bull_3m = ema3_fast > ema3_slow
+st_bull_3m = st_dir > 0
+pullback = close > ema3_fast and close > open  // green candle above EMA9
+vol_ok = volume > volMult * vol_avg
+no_conflict = st_bull_3m == ema_bull_3m
+
+entry_signal = time_in_window and ema_bull_3m and st_bull_3m and mtf_agree and pullback and vol_ok and not near_pd_high and not near_pd_low and no_conflict
+
+// ── SL & TARGET ───────────────────────────────────────────────────────────────
+bar_low_sl = ta.lowest(low, slLookback)
+bar_high_sl = ta.highest(high, slLookback)
+sl_long = math.max(st_line, bar_low_sl)
+if sl_long >= close
+    sl_long := bar_low_sl
+sl_long := math.round(sl_long / tickSize) * tickSize
+
+risk_per_share = close - sl_long
+qty = math.floor((capital * riskPct / 100) / risk_per_share)
+target_long = close + targetR * risk_per_share
+target_long := math.round(target_long / tickSize) * tickSize
+
+// ── TRACK TRADES ─────────────────────────────────────────────────────────────
+var int trades_today = 0
+var float current_sl = na
+var float current_target = na
+var int trade_qty = 0
+var bool in_trade = false
+var int entry_bar = 0
+
+// Reset at new day
+if ta.change(time("D"))
+    trades_today := 0
+    in_trade := false
+
+// Force close at 15:10
+if in_trade and time >= forceClose
+    in_trade := false
+
+// Entry
+if entry_signal and not in_trade and trades_today < maxTrades and qty > 0
+    in_trade := true
+    current_sl := sl_long
+    current_target := target_long
+    trade_qty := qty
+    entry_bar := bar_index
+    trades_today := trades_today + 1
+
+// Exit checks
+if in_trade
+    // SL hit
+    if low <= current_sl
+        in_trade := false
+    // Target hit
+    else if high >= current_target
+        in_trade := false
+    // Supertrend flip
+    else if st_dir < 0
+        in_trade := false
+    // EMA cross opposite
+    else if ema3_fast < ema3_slow
+        in_trade := false
+
+// ── PLOTTING ─────────────────────────────────────────────────────────────────
+if showEMAs
+    plot(ema3_fast, "EMA 9", color=color.new(color.blue, 0), linewidth=1)
+    plot(ema3_slow, "EMA 21", color=color.new(color.orange, 0), linewidth=1)
+
+if showST
+    plot(st_dir > 0 ? st_line : na, "Supertrend (bull)", color=color.new(color.green, 0), linewidth=2)
+    plot(st_dir < 0 ? st_line : na, "Supertrend (bear)", color=color.new(color.red, 0), linewidth=2)
+
+if in_trade and showSL
+    plot(current_sl, "SL", color=color.red, style=plot.style_linebr, linewidth=1)
+
+if in_trade and showTarget
+    plot(current_target, "Target 2R", color=color.green, style=plot.style_linebr, linewidth=1)
+
+// Entry signal
+if entry_signal and not in_trade
+    label.new(bar_index, low * 0.998, "BUY", color=color.new(color.green, 0), textcolor=color.white, style=label.style_label_up, size=size.small)
+
+// Exit signals
+if in_trade and (low <= current_sl or st_dir < 0 or ema3_fast < ema3_slow)
+    label.new(bar_index, high * 1.002, "EXIT", color=color.new(color.red, 0), textcolor=color.white, style=label.style_label_down, size=size.small)
+
+// ── MTF STATUS TABLE ──────────────────────────────────────────────────────────
+if showMTF and barstate.islast
+    ema_bull_3 = ema3_fast > ema3_slow
+    st_bull_3 = st_dir > 0
+    all_agree = ema_bull_3 and st_bull_3 and mtf_ema_bull and mtf_st_bull
+    conflict = st_bull_3 != ema_bull_3
+
+    var table mtf = table.new(position.top_right, 4, 7, border_width=1)
+    table.cell(mtf, 0, 0, "MTF Status", bgcolor=color.new(color.gray, 80), text_color=color.white)
+    table.cell(mtf, 0, 1, "3m EMA", bgcolor=ema_bull_3 ? color.new(color.green, 80) : color.new(color.red, 80))
+    table.cell(mtf, 1, 1, ema_bull_3 ? "BULL" : "BEAR", text_color=ema_bull_3 ? color.green : color.red)
+    table.cell(mtf, 0, 2, "3m ST", bgcolor=st_bull_3 ? color.new(color.green, 80) : color.new(color.red, 80))
+    table.cell(mtf, 1, 2, st_bull_3 ? "BULL" : "BEAR", text_color=st_bull_3 ? color.green : color.red)
+    table.cell(mtf, 0, 3, "5m EMA", bgcolor=mtf_ema_bull ? color.new(color.green, 80) : color.new(color.red, 80))
+    table.cell(mtf, 1, 3, mtf_ema_bull ? "BULL" : "BEAR", text_color=mtf_ema_bull ? color.green : color.red)
+    table.cell(mtf, 0, 4, "5m ST", bgcolor=mtf_st_bull ? color.new(color.green, 80) : color.new(color.red, 80))
+    table.cell(mtf, 1, 4, mtf_st_bull ? "BULL" : "BEAR", text_color=mtf_st_bull ? color.green : color.red)
+    table.cell(mtf, 0, 5, "15m EMA", bgcolor=ema15_fast > ema15_slow ? color.new(color.green, 80) : color.new(color.red, 80))
+    table.cell(mtf, 1, 5, ema15_fast > ema15_slow ? "BULL" : "BEAR", text_color=ema15_fast > ema15_slow ? color.green : color.red)
+    table.cell(mtf, 0, 6, "15m ST", bgcolor=st15_dir > 0 ? color.new(color.green, 80) : color.new(color.red, 80))
+    table.cell(mtf, 1, 6, st15_dir > 0 ? "BULL" : "BEAR", text_color=st15_dir > 0 ? color.green : color.red)
+    table.cell(mtf, 2, 0, "Signal", bgcolor=color.new(color.gray, 60))
+    table.cell(mtf, 2, 1, all_agree ? "READY" : conflict ? "CONFLICT" : "WAIT", text_color=all_agree ? color.green : conflict ? color.red : color.orange)
+    table.cell(mtf, 2, 2, "Trades today", bgcolor=color.new(color.gray, 60))
+    table.cell(mtf, 2, 3, str.tostring(trades_today) + "/" + str.tostring(maxTrades))
+
+// ── STRATEGY TESTER (for comparison with backtest) ────────────────────────────
+// This uses Pine's built-in strategy to cross-check
+// (comment out indicator() above and uncomment below for full backtest on TV)
+/*
+strategy("ONE-SIDE Backtest (TV)", overlay=false, initial_capital=100000, default_qty_type=strategy.cash, default_qty_value=10000, commission_type=strategy.commission.percent, commission_value=0.03, slippage=0.05)
+
+if entry_signal and strategy.opentrades == 0 and trades_today < maxTrades
+    strategy.entry("Long", strategy.long)
+    trades_today := trades_today + 1
+
+if strategy.opentrades > 0
+    if low <= current_sl
+        strategy.exit("SL", "Long", stop=current_sl)
+    else if high >= current_target
+        strategy.exit("TP", "Long", limit=current_target)
+    else if st_dir < 0
+        strategy.close("Long")
+    else if ema3_fast < ema3_slow
+        strategy.close("Long")
+    else if time >= forceClose
+        strategy.close("Long")
+*/

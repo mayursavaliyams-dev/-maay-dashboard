@@ -162,19 +162,18 @@ function create(opts = {}) {
     }
   };
 
-  let auditFailures = 0; let lastCredError = null;
   const audit = (action, detail) => {
     try {
       fs.mkdirSync(dir, { recursive: true });
       fs.appendFileSync(auditFile, JSON.stringify({ at: new Date(now()).toISOString(), action, ...(detail || {}) }) + '\n');
-    } catch (e) { auditFailures += 1; /* audit is best-effort; the action still happens */ }
+    } catch (_) { /* audit is best-effort; the action still happens */ }
   };
 
   /* creds: {kind:'service'|'oauth', ...} — encrypted at rest, plain only here */
   const loadCreds = () => {
     const blob = sw.readJsonSync(credsEnc, { fallback: null });
     if (!blob || typeof blob !== 'string') return null;
-    try { return JSON.parse(decWithKek(kekk(), blob)); } catch (e) { lastCredError = String(e.message).slice(0, 80); return null; }
+    try { return JSON.parse(decWithKek(kekk(), blob)); } catch (_) { return null; }
   };
 
   /* access tokens: SA = fresh exchange each call (nothing to cache), OAuth = in-memory */

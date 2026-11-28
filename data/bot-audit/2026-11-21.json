@@ -1,0 +1,137 @@
+{
+ "day": "2026-11-21",
+ "runs": [
+  {
+   "ok": true,
+   "day": "2026-11-21",
+   "at": "2026-11-21T14:57:03.287Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-20T13:01:51.500Z",
+     "until": "2026-11-21T14:57:03.198Z",
+     "logBytes": 334681,
+     "logNote": null
+    },
+    "errorLinesTotal": 0,
+    "signatures": 0,
+    "errors": [],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-21T14:52:02.924Z",
+       "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.b",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1795272713324,
+     "uptimeSec": 310
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "FAILED",
+      "pending": 61,
+      "tagged": 0,
+      "calls": 4,
+      "failedBatches": 4
+     },
+     "totalTagged": 1914
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-20",
+     "status": "FAILED",
+     "note": "ERROR: unknown"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-19",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-19",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "AI_NO_ANSWER",
+   "ai": null
+  },
+  {
+   "ok": true,
+   "day": "2026-11-21",
+   "at": "2026-11-21T16:12:38.726Z",
+   "evidence": {
+    "window": {
+     "since": "2026-11-21T14:57:03.287Z",
+     "until": "2026-11-21T16:12:38.668Z",
+     "logBytes": 62613,
+     "logNote": null
+    },
+    "errorLinesTotal": 1,
+    "signatures": 1,
+    "errors": [
+     {
+      "signature": "[subscriptions] positions read: fetch failed",
+      "count": 1,
+      "example": "[subscriptions] positions read: fetch failed"
+     }
+    ],
+    "boots": {
+     "count": 1,
+     "list": [
+      {
+       "at": "2026-11-21T16:07:38.530Z",
+       "startedBy": "start-bot.ps1 after a machine boot (at-logon task Antigravit",
+       "clean": false
+      }
+     ]
+    },
+    "watchdog": [],
+    "health": {
+     "status": "ok",
+     "bootId": 1795277249905,
+     "uptimeSec": 309
+    },
+    "newsAi": {
+     "lastResult": {
+      "status": "FAILED",
+      "pending": 62,
+      "tagged": 0,
+      "calls": 4,
+      "failedBatches": 4
+     },
+     "totalTagged": 1914
+    },
+    "dailyResearchLatest": {
+     "day": "2026-11-20",
+     "status": "FAILED",
+     "note": "ERROR: unknown"
+    },
+    "dailyResearchHistory_superseded": [
+     {
+      "day": "2026-11-19",
+      "status": "DONE"
+     },
+     {
+      "day": "2026-11-19",
+      "status": "DONE"
+     }
+    ],
+    "aiKeyNow": {
+     "enabled": true,
+     "hasApiKey": true
+    }
+   },
+   "status": "AI_NO_ANSWER",
+   "ai": null
+  }
+ ]
+}

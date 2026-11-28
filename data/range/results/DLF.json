@@ -1,0 +1,113 @@
+{
+ "sym": "DLF",
+ "standalone": false,
+ "url": "https://www.screener.in/company/DLF/consolidated/",
+ "fetchedAt": "2026-11-16T14:37:27.170Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1261,
+   "netProfit": 1301,
+   "opmPct": 1.8,
+   "eps": 5.26
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1280,
+   "netProfit": 794,
+   "opmPct": 12,
+   "eps": 3.21
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1814,
+   "netProfit": 1269,
+   "opmPct": 23,
+   "eps": 5.12
+  },
+  {
+   "end": "2025-12-31",
+   "label": "Dec 2025",
+   "sales": 2020,
+   "netProfit": 1203,
+   "opmPct": 19,
+   "eps": 4.86
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 1643,
+   "netProfit": 1180,
+   "opmPct": 17,
+   "eps": 4.77
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 2717,
+   "netProfit": 763,
+   "opmPct": 13,
+   "eps": 3.08
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025",
+   "sales": 3128,
+   "netProfit": 1282,
+   "opmPct": 31,
+   "eps": 5.18
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024",
+   "sales": 1529,
+   "netProfit": 1059,
+   "opmPct": 26,
+   "eps": 4.28
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024",
+   "sales": 1975,
+   "netProfit": 1381,
+   "opmPct": 25,
+   "eps": 5.58
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024",
+   "sales": 1362,
+   "netProfit": 645,
+   "opmPct": 17,
+   "eps": 2.61
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024",
+   "sales": 2135,
+   "netProfit": 920,
+   "opmPct": 35,
+   "eps": 3.72
+  },
+  {
+   "end": "2023-12-31",
+   "label": "Dec 2023",
+   "sales": 1521,
+   "netProfit": 656,
+   "opmPct": 34,
+   "eps": 2.65
+  },
+  {
+   "end": "2023-09-30",
+   "label": "Sep 2023",
+   "sales": 1348,
+   "netProfit": 622,
+   "opmPct": 34,
+   "eps": 2.52
+  }
+ ]
+}

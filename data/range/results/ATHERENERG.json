@@ -1,0 +1,89 @@
+{
+ "sym": "ATHERENERG",
+ "standalone": false,
+ "url": "https://www.screener.in/company/ATHERENERG/consolidated/",
+ "fetchedAt": "2026-11-16T14:35:29.859Z",
+ "asOf": "2026-09-30",
+ "quarters": [
+  {
+   "end": "2026-09-30",
+   "label": "Sep 2026",
+   "sales": 1464.24,
+   "netProfit": 1.26,
+   "opmPct": 0.78,
+   "eps": 0.03
+  },
+  {
+   "end": "2026-06-30",
+   "label": "Jun 2026",
+   "sales": 1216.92,
+   "netProfit": -51.09,
+   "opmPct": -2.73,
+   "eps": -1.33
+  },
+  {
+   "end": "2026-03-31",
+   "label": "Mar 2026",
+   "sales": 1174.66,
+   "netProfit": -100.23,
+   "opmPct": -5.92,
+   "eps": -2.62
+  },
+  {
+   "end": "2025-09-30",
+   "label": "Sep 2025",
+   "sales": 898.88,
+   "netProfit": -154.07,
+   "opmPct": -14.75,
+   "eps": -4.05
+  },
+  {
+   "end": "2025-06-30",
+   "label": "Jun 2025",
+   "sales": 644.58,
+   "netProfit": -178.23,
+   "opmPct": -20.84,
+   "eps": -4.79
+  },
+  {
+   "end": "2025-03-31",
+   "label": "Mar 2025 (S)",
+   "sales": 676.08,
+   "netProfit": -234.36,
+   "opmPct": -25.48,
+   "eps": -8.06
+  },
+  {
+   "end": "2024-12-31",
+   "label": "Dec 2024 (S)",
+   "sales": 634.9,
+   "netProfit": -197.8,
+   "opmPct": -22.16,
+   "eps": -6.81
+  },
+  {
+   "end": "2024-09-30",
+   "label": "Sep 2024 (S)",
+   "sales": 583.5,
+   "netProfit": -197.2,
+   "opmPct": -23.89,
+   "eps": -6.78
+  },
+  {
+   "end": "2024-06-30",
+   "label": "Jun 2024 (S)",
+   "sales": 360.5,
+   "netProfit": -182.9,
+   "opmPct": -35.62,
+   "eps": -6.29
+  },
+  {
+   "end": "2024-03-31",
+   "label": "Mar 2024 (S)",
+   "sales": 523.4,
+   "netProfit": -283.3,
+   "opmPct": -45.57,
+   "eps": -9.75
+  }
+ ]
+}

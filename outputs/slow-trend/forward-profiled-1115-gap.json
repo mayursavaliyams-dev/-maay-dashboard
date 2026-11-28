@@ -1,0 +1,955 @@
+{
+  "mode": "ONE_SLOT_FORWARD_SHADOW",
+  "day": "2026-11-26",
+  "started": 1795671606496,
+  "preparedAt": 1795671606681,
+  "endedAt": 1795671975209,
+  "targetStart": 1795671600000,
+  "targetClose": 1795671900000,
+  "source": "C:\\Expiry-Friday-5x\\data\\orb-scanner\\ema-cross-candles-2026-11-26.json",
+  "seedSnapshotSavedAt": 1795671570243,
+  "previous": "2026-11-25",
+  "pollMs": 350,
+  "deadline": 1795671975000,
+  "polls": 208,
+  "reads": 2,
+  "revisions": [
+    {
+      "producerSavedAt": 1795671939563,
+      "observedAt": 1795671939841,
+      "bytes": 2980768
+    }
+  ],
+  "pollErrors": [],
+  "rvolInput": {
+    "profileFile": "F:\\01\\Expiry-Friday-5x\\outputs\\slow-trend\\replay-profiles.json",
+    "profileMtime": 1795671548897.6497,
+    "expectedDays": [
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-09",
+      "2026-11-11",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-25"
+    ],
+    "profilesAtStart": 210,
+    "missingProfile": [
+      "ACUTAAS",
+      "APARINDS",
+      "COROMANDEL",
+      "CUB",
+      "DATAPATTNS",
+      "KARURVYSYA",
+      "NAVINFLUOR",
+      "SYRMA"
+    ],
+    "calculatedWithRvol": 0
+  },
+  "eligibilityFetchedAt": "2026-11-26T03:00:44.641Z",
+  "configuredStocks": 218,
+  "banned": [
+    "APLAPOLLO",
+    "MANAPPURAM"
+  ],
+  "attempted": 216,
+  "calculated": 0,
+  "shadowWatchCount": 0,
+  "missing": [
+    {
+      "symbol": "360ONE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ABB",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ABCAPITAL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ACUTAAS",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "ADANIENSOL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ADANIENT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ADANIGREEN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ADANIPORTS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ADANIPOWER",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ALKEM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "AMBER",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "AMBUJACEM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ANANDRATHI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ANGELONE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "APARINDS",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "APOLLOHOSP",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ASHOKLEY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ASIANPAINT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ASTRAL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ATHERENERG",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "AUBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "AUROPHARMA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "AXISBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BAJAJ-AUTO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BAJAJFINSV",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BAJFINANCE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BANDHANBNK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BANKBARODA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BANKINDIA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BDL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BEL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BHARATFORG",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BHARTIARTL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BHEL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BIOCON",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BLUESTARCO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BOSCHLTD",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BPCL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BRITANNIA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "BSE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CAMS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CANBK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CDSL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CGPOWER",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CHOLAFIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CIPLA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "COALINDIA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "COCHINSHIP",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "COFORGE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "COLPAL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CONCOR",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "COROMANDEL",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "CROMPTON",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "CUB",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "CUMMINSIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "DABUR",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "DATAPATTNS",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "DELHIVERY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "DIVISLAB",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "DIXON",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "DLF",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "DMART",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "DRREDDY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "EICHERMOT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ENRIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ETERNAL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "FEDERALBNK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "FORCEMOT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "FORTIS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GAIL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GLENMARK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GMRAIRPORT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GODFRYPHLP",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GODREJCP",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GODREJPROP",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GRASIM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "GVT&D",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HAL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HAVELLS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HCLTECH",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HDFCAMC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HDFCBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HDFCLIFE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HEROMOTOCO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HINDALCO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HINDPETRO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HINDUNILVR",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HINDZINC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "HYUNDAI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ICICIBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ICICIGI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ICICILIFE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "IDEA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "IDFCFIRSTB",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "INDHOTEL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "INDIANB",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "INDIGO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "INDUSINDBK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "INDUSTOWER",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "INFY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "INOXWIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "IOC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "IRFC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ITC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "JINDALSTEL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "JIOFIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "JSWENERGY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "JSWSTEEL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "JUBLFOOD",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "KALYANKJIL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "KARURVYSYA",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "KAYNES",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "KEI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "KFINTECH",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "KPITTECH",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LAURUSLABS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LICHSGFIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LICI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LODHA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LTF",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LTM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "LUPIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "M&M",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MAHABANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MANKIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MARICO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MARUTI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MAXHEALTH",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MAZDOCK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MCX",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MFSL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MOTHERSON",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MOTILALOFS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MPHASIS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "MUTHOOTFIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NAM-INDIA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NATIONALUM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NAUKRI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NAVINFLUOR",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "NBCC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NESTLEIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NHPC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NMDC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NTPC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "NYKAA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "OBEROIRLTY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "OFSS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "OIL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ONGC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PAGEIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PATANJALI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PAYTM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PERSISTENT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PETRONET",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PFC",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PGEL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PHOENIXLTD",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PIDILITIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PIIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PNB",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PNBHOUSING",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "POLICYBZR",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "POLYCAB",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "POWERGRID",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "POWERINDIA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PREMIERENE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "PRESTIGE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "RADICO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "RBLBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "RECLTD",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "RELIANCE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "RVNL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SAGILITY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SAIL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SBICARD",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SBILIFE",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SBIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SHREECEM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SHRIRAMFIN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SIEMENS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SOLARINDS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SONACOMS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SRF",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SUPREMEIND",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SUZLON",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SWIGGY",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "SYRMA",
+      "reason": "TARGET_ABSENT_OR_DUPLICATE"
+    },
+    {
+      "symbol": "TATACONSUM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TATAELXSI",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TATAPOWER",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TATASTEEL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TCS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TECHM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TIINDIA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TITAN",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TMPV",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TORNTPHARM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TRENT",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "TVSMOTOR",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "UJJIVANSFB",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ULTRACEMCO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "UNIONBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "UNITDSPR",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "UNOMINDA",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "UPL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "VBL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "VEDL",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "VMM",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "VOLTAS",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "WAAREEENER",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "WIPRO",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "YESBANK",
+      "reason": "SEED_GAP_OR_REVISION"
+    },
+    {
+      "symbol": "ZYDUSLIFE",
+      "reason": "SEED_GAP_OR_REVISION"
+    }
+  ],
+  "actualCloseToObservedStockComputeMs": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "actualCloseToShadowWatchFormedMs": {
+    "count": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+  },
+  "receiveToComputeMs": null,
+  "closeToSentMs": null,
+  "closeToDeliveredMs": null,
+  "optionQuotesRead": 0,
+  "results": [],
+  "notes": "One actual future scheduled close; local wall clocks. Poll and atomic snapshot publication delay are included. Rows require the producer WS FINAL tag, per-stock decided watermark, exact contiguous session prefix and unchanged prefix across snapshots. Seed events initialize state and are discarded. Only profiles already on disk at startup and matching the preceding 20 verified normal cash sessions enter current-day seeds and decisions. The file omits original exchange trade and receipt clocks. No external alert transport."
+}
