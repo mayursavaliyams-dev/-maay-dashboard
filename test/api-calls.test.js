@@ -103,17 +103,17 @@ function child(code, env) {
   /* 2b. owner 2026-10-13: three shares (bot 50,000 · tools 20,000 · s3 20,000) + the S3 window 16:00-08:00 */
   {
     const { dir } = setup({ limit: 1000, reserveForBot: 0, shares: { bot: 4, tools: 3, s3: 2 }, windows: { s3: { from: '16:00', to: '08:00' } } });
-    const day = '2026-10-16', t = at(day, '11:00');
+    const day = '2026-10-15', t = at(day, '11:00');
     let tools = 0;
     for (const src of ['s1-tools', 'tool:orb', 'phase4']) if ((await AC.reserve(src, 1, { now: t })).ok) tools++;
     const t4 = await AC.reserve('tool:other', 1, { now: t });
     ok(tools === 3 && !t4.ok && t4.code === 'SHARE' && /tools share: 3 \+ 1 > 3/.test(t4.reason), 's1-tools, tool:* and phase4 spend ONE tools share; the 4th call is refused SHARE');
     const day3 = await AC.reserve('s3', 1, { now: t });
     ok(!day3.ok && day3.code === 'OUTSIDE_WINDOW' && /16:00–08:00/.test(day3.reason), 'S3 at 11:00 IST → refused OUTSIDE_WINDOW (S3 fetches 16:00-08:00 only)');
-    const n1 = await AC.reserve('s3', 1, { now: at(day, '16:00') }), n2 = await AC.reserve('s3-underlying', 1, { now: at('2026-10-16', '23:59') });
+    const n1 = await AC.reserve('s3', 1, { now: at(day, '16:00') }), n2 = await AC.reserve('s3-underlying', 1, { now: at('2026-10-15', '23:59') });
     const n3 = await AC.reserve('s3', 1, { now: at(day, '23:00') });
     ok(n1.ok && n2.ok && !n3.ok && n3.code === 'SHARE', "S3 at 16:00 and an 's3-*' worker at 23:59 are inside the window and share the s3 share; the 3rd is refused SHARE");
-    const early = await AC.reserve('s3', 1, { now: at('2026-10-17', '07:59') }), late = await AC.reserve('s3', 1, { now: at('2026-10-17', '08:00') });
+    const early = await AC.reserve('s3', 1, { now: at('2026-10-16', '07:59') }), late = await AC.reserve('s3', 1, { now: at('2026-10-16', '08:00') });
     ok(early.ok && !late.ok && late.code === 'OUTSIDE_WINDOW', 'the window wraps midnight: 07:59 next day inside (a NEW day = a new share), 08:00 outside');
     let bot = 0; for (let i = 0; i < 5; i++) { const r = await AC.reserve('bot', 1, { endpoint: 'lane:quote', now: t }); if (r.ok && r.counted) bot++; }
     const last = await AC.reserve('bot', 1, { endpoint: 'lane:quote', now: t });
@@ -126,6 +126,28 @@ function child(code, env) {
     ok(ss.ok && ss.from === 3 && ss.to === 5 && t5.ok, 'setPolicy shares.tools 3 → 5 is logged and applies at once');
     ok(!(await AC.setPolicy('shares.nobody', '5', { now: t })).ok, 'an unknown share group is refused');
     void dir;
+  }
+
+  /* 2c. owner 2026-11-28: S3 may call Dhan ALL DAY on a weekend / NSE holiday (real market-calendar.js) */
+  {
+    setup({ limit: 1000, reserveForBot: 0, windows: { s3: { from: '16:00', to: '08:00' } } });
+    const sat = await AC.reserve('s3', 1, { now: at('2026-11-28', '14:00') });
+    ok(sat.ok && sat.counted, 'Sat 2026-11-28 14:00 → s3 allowed (weekend, no session)');
+    const mon = await AC.reserve('s3', 1, { now: at('2026-11-30', '14:00') });
+    ok(!mon.ok && mon.code === 'OUTSIDE_WINDOW', 'Mon 2026-11-30 14:00 → OUTSIDE_WINDOW (trading day keeps 16:00-08:00)');
+    const hol = await AC.reserve('s3', 1, { now: at('2026-11-24', '11:00') });
+    ok(hol.ok && hol.counted, 'NSE holiday Tue 2026-11-24 11:00 → s3 allowed (listed in config/market-holidays.json)');
+    const tool = await AC.reserve('s1-tools', 1, { now: at('2026-11-28', '14:00') });
+    ok(tool.ok, 'tools lane is unaffected (it has no window)');
+    ok(AC.nonTradingDay('2026-11-28') && AC.nonTradingDay('2026-11-24') && !AC.nonTradingDay('2026-11-30') && !AC.nonTradingDay('2026-11-08'),
+      'calendar: Sat / holiday = no session; Mon and the listed Sunday Muhurat session 2026-11-08 = session day (normal window)');
+    ok(AC.nonTradingDay('2031-06-07') && !AC.nonTradingDay('2031-06-04'), 'year not in the calendar: weekend open, weekday fail-closed (normal window)');
+    const st = AC.status('2026-11-28');
+    ok(st.byGroup.s3.windowAllDay === true && AC.status('2026-11-30').byGroup.s3.windowAllDay === false, 'status().byGroup.s3.windowAllDay shows the rule');
+    AC._setNonTradingForTests(() => { throw new Error('calendar broken'); });
+    const broken = await AC.reserve('s3', 1, { now: at('2026-12-05', '12:00') });
+    AC._setNonTradingForTests(null);
+    ok(!broken.ok && broken.code === 'OUTSIDE_WINDOW', 'a broken calendar fails closed (normal 16:00-08:00 window), never crashes reserve()');
   }
 
   /* 3. roll-over at IST midnight */
