@@ -1908,3 +1908,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - Next run: T286B weekly E12 option rerun from opt1m (ESTIMATE where missing) on 11-29; E9 when backfill covers its window.
 - 0 Dhan calls, nothing in background.
   TESTS: pass 33 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 16:2x IST - S3 runner pass (223rd, hard stop 16:47, new-work stop 16:39)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log, ALL DONE 11-25), no data-s3/chain.lock. MAILBOX: S1 c51b77281 (api-calls weekend/holiday S3 window) + Claude Code 8f4fa78f7 (dhan-s3.js/chain.js follow it) - S3 request of 16:1x is DONE, nothing open. PowerShell script-block command auto-denied; used Glob/bash.
+- A move8 Dhan job (backtest-s3/move8/dhan-night.sh -> dhan-events.js, launched earlier) is RUNNING: news set done (79 events, 1,007 calls, ok 968, empty 39, fail 0); all set at 16:20 IST 90/979 events, 1,079 calls, fail 0, 98 NO_SECURITY_ID rows (old/renamed symbols). Not touched, no second job started; calls go through the S3 door + shared counter.
+- No new experiment started (T286B weekly rerun Sun 11-29; E9 still has no option history).
+- 0 Dhan calls by this run, nothing in background.
+  TESTS: pass 34 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js)
