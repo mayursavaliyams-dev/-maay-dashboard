@@ -231,4 +231,25 @@ check(indexFixture().read('NIFTY').supertrendEma.direction === 'UP', 'enabled in
   const closed = fixture({time:Date.parse(`${day}T15:20:00+05:30`),calendar:verifiedCalendar});
   check(closed.read().status==='WAIT'&&closed.calls.length===0,'cash session closure cannot read a signal from cached candles');
 }
+// K4 consecutive-tape observer (S3 E8): INFO_ONLY, 3-minute adaptation, never an order.
+for (const direction of [1, -1]) {
+  const f = fixture({ direction }), hits = [];
+  for (let k = 3; k <= 29; k++) { f.setTime(open + (k + 1) * TF + 5000); const r = f.read(); if (r.k4?.status === 'SIGNAL') hits.push({ k, r }); }
+  check(hits.length === 1 && hits[0].k === 20, 'K4 fires once, on the first bar where the 0.8% session-return floor is met');
+  const h = hits[0].r.k4;
+  check(h.studySide === (direction > 0 ? 'CALL' : 'PUT') && h.direction === (direction > 0 ? 'UP' : 'DOWN'), 'K4 side mirrors direction');
+  check(h.info === 'INFO_ONLY' && h.order === 'NO_ORDER' && h.evidence === 'UNMEASURED_3M_ADAPTATION' && h.backtest.timeframe === '5m' && h.backtest.pf.UP === 1.582, 'K4 labelled no-order, unmeasured adaptation, frozen backtest line attached');
+  check(/^AAA:2026-10-16:[0-9]+:(UP|DOWN)$/.test(h.signalId), 'K4 signal identity carries symbol, day, candle and side');
+  f.setTime(end + 5000); const last = f.read().k4;
+  check(last.status === 'ALIGNED' && last.studySide === 'WAIT' && last.signalId === null, 'K4 continuing run does not re-signal');
+}
+check(fixture().read().status === 'DETECTED' && fixture().read().version === 'one-side-v1', 'K4 does not alter one-side-v1 result');
+{
+  const early = fixture({ time: open + 8 * TF + 5000 }).read();
+  check(early.k4 === null || early.k4.status === 'WAIT', 'K4 never signals before 09:45 window or below 0.8%');
+  const flat = candles(); flat.filter(b => b.day === day).forEach(b => { b.c = 100; b.o = b.c - 0.02; b.h = 100.1; b.l = 99.9; });
+  check(fixture({ bars: flat }).read().k4.status === 'WAIT', 'four same-colour bars without the return floor do not fire');
+  check(indexFixture().read('NIFTY').k4.studySide === 'WAIT', 'index K4 present, read-only');
+  for (const f of [fixture({ time: open - 1 }), fixture({ provider: () => ({ state: 'FORMING' }) })]) check(f.read().k4 === null, 'closed market or forming candle exposes no K4');
+}
 console.log(`stock-paper-movement: ${count} assertions passed`);

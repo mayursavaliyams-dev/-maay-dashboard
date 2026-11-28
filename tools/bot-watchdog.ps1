@@ -1,25 +1,24 @@
-# Bot watchdog - run by Windows Task Scheduler every 5 minutes, 24x7.
+# Bot watchdog - run by Windows Task Scheduler every minute, 24x7 (task Antigravity-Bot-Watchdog).
 #
-# Owner, 2026-09-29: the PC stays on 24x7; if the bot stops (power cut, Windows update,
-# crash) it must come back by itself.
+# Owner decision 2026-11-23 23:19 IST: "watchdog (restart if /api/health fails 2x in 60 s)".
+# Replaces the 2026-09-29 version (5-minute checks, an unanswering server was only logged).
 #
-# WHAT IT DOES
-#   1. If the owner stopped the bot today with STOP.bat (data\bot-stopped-by-owner.flag
-#      written today) it does nothing. The flag only counts on the day it was written,
-#      so the next day the watchdog works again. START.bat removes the flag.
-#   2. If the server answers /api/ops/health, all is well (miss count reset).
-#   3. If it does not answer, nothing holds port 3000 and no server.js process runs, on TWO checks in a row (5 minutes apart - never in the middle
-#      of a normal restart, which takes about 10 seconds), it runs start-bot.bat, the
-#      same guarded launcher the logon and 08:50 tasks use (it starts only what is
-#      missing, so it can never start a second server).
-#   A server process that is running but not answering is only LOGGED, never killed:
-#   killing a busy server is a decision for the owner.
+# WHAT IT DOES (one run = at most ~60 s)
+#   1. Owner stop flag (data\bot-stopped-by-owner.flag written TODAY) -> do nothing.
+#   2. GET /api/health. 200 -> done.
+#   3. Not 200 -> wait 30 s, ask again. 200 -> logged as a single miss, done.
+#   4. Two misses inside 60 s:
+#        - no server.js process         -> start-bot.ps1 -Reason "watchdog: ..."
+#        - server.js running, no answer -> stop ONLY that server.js pid, then start-bot.ps1
+#          (owner decision 23-11; helpers are left alone - the launcher skips running ones)
+#   5. Never more than one restart per 10 minutes (no restart loop while a slow boot warms up).
 #
-# Decisions go to data\logs\watchdog.log. No broker, no orders, no tokens.
-# ASCII ONLY (Windows PowerShell reads a .ps1 without a BOM as ANSI).
+# Every decision -> data\logs\watchdog.log. Every restart carries its reason into the launcher
+# banner, which boot-reasons.js copies into data\logs\boot-reasons.jsonl (field launcherBanner.reason).
+# No broker, no orders, no tokens. ASCII ONLY (Windows PowerShell reads a .ps1 without a BOM as ANSI).
 
 $ErrorActionPreference = 'Continue'
-$Root = 'C:\Users\Admin\Downloads\Expiry-Friday-5x'
+$Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 $LogDir = Join-Path $Root 'data\logs'
 if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Path $LogDir | Out-Null }
@@ -27,38 +26,37 @@ $Log = Join-Path $LogDir 'watchdog.log'
 $State = Join-Path $Root 'data\watchdog-state.json'
 $Flag = Join-Path $Root 'data\bot-stopped-by-owner.flag'
 function Say([string] $m) { Add-Content -Path $Log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + '  ' + $m) }
+function Ask() {
+    try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:3000/api/health' -UseBasicParsing -TimeoutSec 20; return ($r.StatusCode -eq 200) }
+    catch { return $false }
+}
 
 if (Test-Path $Flag) {
-    if ((Get-Item $Flag).LastWriteTime.Date -eq (Get-Date).Date) { Say 'paused: owner stopped the bot today (STOP.bat)'; exit 0 }
+    if ((Get-Item $Flag).LastWriteTime.Date -eq (Get-Date).Date) { exit 0 }   # owner stop: silent, it runs every minute
 }
 
-$misses = 0
-try { $misses = [int]((Get-Content $State -Raw | ConvertFrom-Json).misses) } catch { $misses = 0 }
+if (Ask) { exit 0 }
+Start-Sleep -Seconds 30
+if (Ask) { Say '/api/health missed once, answered 30 s later - no action'; exit 0 }
 
-# 1. does the server answer? (works whoever started it - user, logon task or the 08:50
-#    SYSTEM task, whose command line a normal user cannot read)
-$ok = $false
-try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:3000/api/ops/health' -UseBasicParsing -TimeoutSec 20; $ok = ($r.StatusCode -eq 200) } catch { $ok = $false }
-if ($ok) { '{"misses":0}' | Set-Content -Path $State; exit 0 }
+# two misses inside 60 s
+$last = 0
+try { $last = [double]((Get-Content $State -Raw | ConvertFrom-Json).lastRestartEpoch) } catch { $last = 0 }
+$nowEpoch = [double][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+if ($nowEpoch - $last -lt 600) { Say ('/api/health failed twice in 60 s but a restart was made ' + [int]($nowEpoch - $last) + ' s ago - waiting (max 1 restart / 10 min)'); exit 0 }
 
-# 2. not answering: is something still holding port 3000, or a server.js process there?
-$listening = @(Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue)
 $procs = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
            Where-Object { $_.CommandLine -and ($_.CommandLine -match 'node(\.exe)?"?\s+server\.js(\s|$)') })
-if ($listening.Count -gt 0 -or $procs.Count -gt 0) {
-    Say ('server is running (port 3000 listening: ' + ($listening.Count -gt 0) + ', server.js pids: ' + (($procs | ForEach-Object { $_.ProcessId }) -join ', ') + ') but /api/ops/health did not answer - left alone')
-    '{"misses":0}' | Set-Content -Path $State
-    exit 0
+if ($procs.Count -gt 0) {
+    $ids = ($procs | ForEach-Object { $_.ProcessId }) -join ', '
+    $reason = "watchdog: /api/health failed 2x in 60 s, server.js pid $ids not answering - stopped and restarted"
+    Say $reason
+    foreach ($p in $procs) { try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch { Say ('could not stop pid ' + $p.ProcessId + ': ' + $_.Exception.Message) } }
+    Start-Sleep -Seconds 5
+} else {
+    $reason = 'watchdog: /api/health failed 2x in 60 s and no server.js process - started'
+    Say $reason
 }
-
-$misses++
-if ($misses -lt 2) {
-    Say ('no server.js process (check ' + $misses + ' of 2) - will start it on the next check if still missing')
-    ('{"misses":' + $misses + '}') | Set-Content -Path $State
-    exit 0
-}
-
-Say 'no server.js process on 2 checks in a row - running start-bot.bat'
-'{"misses":0}' | Set-Content -Path $State
-Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', ('"' + (Join-Path $Root 'start-bot.bat') + '"') -WorkingDirectory $Root -WindowStyle Minimized | Out-Null
+('{"lastRestartEpoch":' + $nowEpoch + '}') | Set-Content -Path $State
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'start-bot.ps1') -Reason $reason | Out-Null
 exit 0

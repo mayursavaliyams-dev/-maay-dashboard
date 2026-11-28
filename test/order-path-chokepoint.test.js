@@ -95,7 +95,6 @@ console.log('1 · construction order');
     ['afternoonEngine', /const afternoonEngine\s*=\s*new AfternoonEngine\(/],
     ['niftyAfternoonEngine', /const niftyAfternoonEngine\s*=\s*new AfternoonEngine\(/],
     ['executionEngine (LimitOrderEngine)', /const executionEngine\s*=\s*new LimitOrderEngine\(/],
-    ['amiBridge.registerRoutes', /amiBridge\.registerRoutes\(/],
   ];
   for (const [label, re] of consumers) {
     const at = lineOf('server.js', re);
@@ -115,9 +114,6 @@ console.log('1 · construction order');
   ok(!/liveConnector\s*:/.test(srv),
     'server.js hands no `liveConnector` to anything — the raw handle is not in any deps object');
 
-  const depsBlock = srv.slice(srv.indexOf('amiBridge.registerRoutes'), srv.indexOf('amiBridge.registerRoutes') + 1400);
-  ok(/broker:\s*guardedBroker/.test(depsBlock), 'the AmiBroker bridge is handed guardedBroker at its registration site');
-  ok(/getRiskState:\s*_riskStateNow/.test(depsBlock), 'and the risk-state builder it needs to use it');
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -383,9 +379,6 @@ async function return_(guard, d, broker) {
      live-supervisor's table says their second key is enforced in place-guarded.js.
      A table is a claim; this reads the source. */
   {
-    const ami = code('amibroker-bridge.js');
-    ok(/placeGuarded\(\{/.test(ami), 'the AmiBroker order route calls placeGuarded');
-    ok(/liveFlag:\s*'AMIBROKER_ALLOW_LIVE'/.test(ami), "and passes its OWN second key, not the options engine's");
     const srv = code('server.js');
     const manual = srv.indexOf("strategy: 'MANUAL'"), tv = srv.indexOf("strategy: 'TV_WEBHOOK'");
     ok(manual > 0 && /placeGuarded\(\{/.test(srv.slice(manual - 400, manual)), 'the MANUAL route calls placeGuarded');

@@ -67,7 +67,6 @@ function orderSites(rel) {
 const RAW_SITES = [
   ['execution-engine.js', 0],
   ['afternoon-engine.js', 0],
-  ['amibroker-bridge.js', 0],
   ['server.js', 0],
 ];
 /* risk-guard.js used to hold a `this._broker.placeOrder(order)` call. Since
@@ -110,7 +109,7 @@ ok(/placeGuarded\(\{/.test(srv), 'server.js routes its order routes through plac
 ok(/const guardedBroker = new RiskGuardedBroker\(live,/.test(srv),
   'server.js constructs guardedBroker by wrapping `live`');
 ok(/broker: guardedBroker/.test(srv),
-  'server.js hands guardedBroker to its engines and to the AmiBroker bridge');
+  'server.js hands guardedBroker to its engines');
 
 for (const f of ['execution-engine.js', 'afternoon-engine.js']) {
   ok(!/this\.live\.placeOrder/.test(code(f)),
@@ -118,10 +117,6 @@ for (const f of ['execution-engine.js', 'afternoon-engine.js']) {
   ok(/placeGuarded\(\{/.test(code(f)), `${f} routes ENTRIES through placeGuarded — evaluated in full`);
   ok(/this\.broker\.approveReducing\(/.test(code(f)), `${f} routes EXITS through approveReducing — recorded, never refused`);
 }
-ok(!/deps\.liveConnector\.placeOrder/.test(code('amibroker-bridge.js')),
-  'amibroker-bridge.js no longer reaches `deps.liveConnector.placeOrder` [regression]');
-ok(/placeGuarded\(\{/.test(code('amibroker-bridge.js')),
-  'amibroker-bridge.js routes through placeGuarded — an ambiguous SELL is evaluated, not waved through');
 ok(/this\.broker\.placeOrder/.test(code('limit-order-engine.js')),
   'limit-order-engine.js reaches `this.broker.placeOrder` — and is handed the guard');
 
@@ -349,9 +344,6 @@ function res(status, body) {
     delete require.cache[require.resolve(path.join(ROOT, 'execution-engine.js'))];
   }
 
-  const ami = code('amibroker-bridge.js');
-  ok(/deps\.getTradeMode\(\)\s*===\s*'live'/.test(ami),
-    'amibroker-bridge reads the trade mode PER CALL — a different behaviour from the engines, in the same repo');
 
   /* ═════════════════════════════════════════════════════════════════════════
      6 · D2 — A MALFORMED TRADE LIMIT DISABLES THE TRADE LIMIT

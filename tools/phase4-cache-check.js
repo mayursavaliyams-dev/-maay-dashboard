@@ -14,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = path.resolve(__dirname, '..'); // was old-PC hardcoded path
 const P4 = path.join(ROOT, 'bt-data', 'phase4');
 const CACHE = path.join(P4, 'cache');
 const IST = 330 * 60000;

@@ -30,7 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = path.resolve(__dirname, '..'); // was hardcoded C:/Users/Admin/Downloads/... (old PC); backup backups/claude-e14-20261124
 const OUT = path.join(ROOT, 'bt-data', 'phase4');
 const CALL_DIR = path.join(OUT, 'calls');
 const IST_MS = 330 * 60000;

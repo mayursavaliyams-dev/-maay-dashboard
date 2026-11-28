@@ -57,6 +57,7 @@ const strikesOf = (W, sym, type = 'CE') => [...W.opts.values()].filter((o) => o.
 console.log('§1 ATM shift');
 {
   const w = world({ AAA: 150 });
+  w.setCfg({ recenterMin: 0 });   // old immediate re-centre; the 5-min rule has its own test (subscription-tiers)
   let clock = T; w.M.now = () => clock;
   w.M.tick(clock); while (w.M.queue.length) w.M.flush();
   ok(JSON.stringify(strikesOf(w.W, 'AAA')) === JSON.stringify([120, 130, 140, 150, 160, 170, 180]), 'price 150 → ATM 150 ± 3 = 120…180 (CE and PE) streamed');

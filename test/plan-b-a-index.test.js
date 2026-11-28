@@ -4,7 +4,7 @@
    Bonferroni trial, and never enables a family. */
 const assert = require('assert');
 const fs = require('fs');
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = require('path').resolve(__dirname, '..'); // was old-PC hardcoded path
 const H = require(ROOT + '/bt-phase4.js');
 const { indexUniverse, collect, TRIALS_A } = require(ROOT + '/tools/plan-b-a-index.js');
 const { TRIALS } = require(ROOT + '/tools/a8-liquid25.js');

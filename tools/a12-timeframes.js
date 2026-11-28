@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
+const ROOT = path.resolve(__dirname, '..');
 const A12D = path.join(ROOT, 'bt-data', 'phase4', 'a12');
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 

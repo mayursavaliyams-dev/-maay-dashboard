@@ -178,6 +178,20 @@ console.log('\n  §6 — wired');
     'broker-token reads the Dhan token through dhan-auth.view() (the TokenManager), not DHAN_ACCESS_TOKEN');
 }
 
+/* ── §N no mint during the trading session (Claude chat ORDER-1830) ───────── */
+console.log('  §N — token refresh window');
+{
+  const at = (d, h, m) => Date.UTC(2026, 10, d, h, m) - 5.5 * 3600e3;    // IST wall clock -> epoch
+  const D = A.refreshDecision;
+  ok(D(2.9, at(25, 10, 0)).mint === false, 'trading day 10:00, 2.9 h left: NO mint (was minting at <= 3 h)');
+  ok(D(0.33, at(25, 10, 0)).mint === true && D(0.33, at(25, 10, 0)).rule === 'EMERGENCY', 'trading day 10:00, 20 min left: EMERGENCY mint');
+  ok(D(2.5, at(25, 15, 41)).mint === true, 'trading day 15:41, 2.5 h left: mint (<= 3 h rule)');
+  ok(D(3.5, at(25, 15, 41)).mint === false, 'trading day 15:41, 3.5 h left: no mint yet');
+  ok(D(2.9, at(24, 10, 0)).mint === true, 'holiday 10:00, 2.9 h left: mint (<= 3 h rule)');
+  ok(D(2.9, at(25, 8, 30)).mint === true, 'trading day 08:30 (before the session): <= 3 h rule');
+  ok(D(null, at(25, 10, 0)).mint === false, 'unknown expiry: never mints here');
+}
+
 console.log(`\n${pass} assertions passed`);
 
 })().catch((e) => { console.error(e); process.exit(1); });

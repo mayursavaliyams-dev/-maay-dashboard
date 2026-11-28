@@ -26,8 +26,8 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 
-const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
-const DATA = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-data.js');
+const ROOT = path.resolve(__dirname, '..');
+const DATA = require(path.join(ROOT, 'bt-phase4-data.js'));
 const P4 = path.join(ROOT, 'bt-data', 'phase4');
 const A8D = path.join(P4, 'a8');
 const LIST_JSON = path.join(A8D, 'liquid25.json');

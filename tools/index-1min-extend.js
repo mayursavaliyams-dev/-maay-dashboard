@@ -16,7 +16,7 @@
  * process by the held token. Chart gap: DHAN_CHART_MIN_GAP_MS (set >= 1500 by the caller).
  * Read-only market data; nothing is placed.
  */
-require('dotenv').config({ path: 'C:/Users/Admin/Downloads/Expiry-Friday-5x/.env', quiet: true });
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env'), quiet: true });
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
