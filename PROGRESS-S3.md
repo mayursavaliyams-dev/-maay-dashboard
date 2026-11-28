@@ -1893,3 +1893,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - Not done (time): learn-window baseline (161 days, ~15 min) -> next run: `node backtest-s3/e10-baseline.js window learn`.
 - 0 Dhan calls (Saturday daytime, outside window), nothing in background.
   TESTS: pass 33 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)
+
+## 2026-11-28 15:2x IST - S3 runner pass (221st, hard stop 15:48, new-work stop 15:40)
+- No inbox order with an open S3 part (newest 1126-1455 has S3.done), no live night job (only night-20261124-2253.log, ALL DONE 11-25 02:49), no data-s3/chain.lock. MAILBOX: S1 15:0x answered the S3 bot-guide check (fixed in 025ccaa56) - nothing open for S3. PowerShell script-block command auto-denied; used Glob/Grep/bash.
+- T284K-E10 learn-window random baseline DONE (e10-baseline.js unchanged, `window learn`, 161/161 days, 1000 draws pooled, seed 42+yyyymmdd): random mean/p95 V0 0.5029/0.5074 (event 0.514), V1 0.5030/0.5067 (event 0.512). Small margin over random in both windows; verdict unchanged **NO EDGE** (option PF after costs < 1). STRATEGY-S3-E10 section 16 + reports/s3/E10-result.md updated. E10 baseline complete; TASKS T284K-E10 stays REVIEW.
+- Next run: T284K-E9 (blocked on option history) or next S3 TODO.
+- 0 Dhan calls (Saturday daytime, outside window), nothing in background.
+  TESTS: pass 33 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js)

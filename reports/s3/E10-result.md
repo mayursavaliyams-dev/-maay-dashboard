@@ -18,10 +18,10 @@ Option data માત્ર 2026-07-28..10-19 (section 13) — option PF OOS-onl
 |---|---|---|
 | OOS PF costs પછી ≥ 1.3 | 0.545 | FAIL |
 | n ≥ 100 | 49,746 option trades | PASS |
-| random p95 કરતાં સારું | OOS હા, થોડુંક જ: V0 0.520 vs p95 0.517, V1 0.513 vs p95 0.512 (1000 draws) — PF < 1 એટલે verdict બદલાય નહીં | — |
+| random p95 કરતાં સારું | OOS હા, થોડુંક જ: V0 0.520 vs p95 0.517, V1 0.513 vs p95 0.512; Learn: V0 0.514 vs p95 0.507, V1 0.512 vs p95 0.507 (1000 draws) — PF < 1 એટલે verdict બદલાય નહીં | — |
 | ≥ 70 % વર્ષ positive | option: 2026 એક જ વર્ષ, negative | FAIL |
 | precision ≥ V0 | 0.513 < 0.520 (OOS) | FAIL |
 | **FINAL** | | **NO EDGE** |
 
 સાદું: V1 સિગ્નલ V0 કરતાં લગભગ 4 મિનિટ વહેલો આવે છે, પણ સાચા પડવાનો દર ~51 % (સિક્કા જેવો) અને option માં costs પછી મોટું નુકસાન. Live માં કંઈ જોડ્યું નથી.
-Random baseline OOS ગણાઈ ગયો (backtest-s3/e10-baseline.js, 1000 draws, STRATEGY-S3-E10 section 16): random કરતાં થોડુંક સારું, પણ PF < 1 → NO EDGE યથાવત. Learn window baseline બાકી.
+Random baseline OOS ગણાઈ ગયો (backtest-s3/e10-baseline.js, 1000 draws, STRATEGY-S3-E10 section 16): random કરતાં થોડુંક સારું, પણ PF < 1 → NO EDGE યથાવત. Learn window baseline પણ પૂરો (161 દિવસ): random કરતાં થોડુંક સારું, verdict NO EDGE યથાવત.

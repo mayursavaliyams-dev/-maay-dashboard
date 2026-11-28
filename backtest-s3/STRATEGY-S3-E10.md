@@ -109,4 +109,7 @@ of every day are summed, then precision per draw -> mean and p95 (a per-day p95 
 (PF < 1 already fails); baseline is for completeness only.
 Result OOS 2026-07-01..11-23 (2026-11-28 14:59 IST, 100/100 days, 1000 draws pooled): random mean / p95 V0 0.5107 / 0.5166
 (event precision 0.5198 -> beats p95 by 0.003), V1 0.5068 / 0.5117 (event 0.513 -> beats p95 by 0.001). Gate still
-**NO EDGE** (PF after costs 0.565 / 0.545 < 1.3, precision >= V0 fails, years fail). Learn-window baseline not run (time).
+**NO EDGE** (PF after costs 0.565 / 0.545 < 1.3, precision >= V0 fails, years fail).
+Result LEARN 2025-11-03..2026-06-30 (2026-11-28 15:31 IST, 161/161 days, 1000 draws pooled, same code): random mean / p95
+V0 0.5029 / 0.5074 (event 0.514 underlying -> beats p95 by 0.007), V1 0.5030 / 0.5067 (event 0.512 -> beats p95 by 0.005).
+Small, consistent margin over random in both windows; verdict unchanged **NO EDGE** (option PF after costs < 1). E10 baseline complete.
