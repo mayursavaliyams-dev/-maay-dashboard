@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One-Side Tracking</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
 main{max-width:1280px;margin:0 auto;padding:14px 16px 40px}
@@ -191,7 +193,11 @@ button.btn:focus-visible{outline:2px solid var(--focus,var(--info));outline-offs
     var rows = sorted(filtered()), tb = $('rows').tBodies[0]; tb.textContent = '';
     rows.forEach(function (r) {
       var p = price[r.sym] || null, tr = el('tr');
-      var s = el('td', null, r.sym); if (r.banned === true) { s.appendChild(document.createTextNode(' ')); s.appendChild(el('span', 'pill warn', 'ban')); } tr.appendChild(s);
+      var s = el('td', null, r.sym);
+      /* T304 Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' when no news / not loaded */
+      var nw = window.agNews && typeof window.agNews.chip === 'function' ? (window.agNews.chip(r.sym) || '') : '';
+      if (nw) s.insertAdjacentHTML('beforeend', ' ' + nw);
+      if (r.banned === true) { s.appendChild(document.createTextNode(' ')); s.appendChild(el('span', 'pill warn', 'ban')); } tr.appendChild(s);
       tr.appendChild(el('td', r.state === 'TRACKED' ? 'up' : r.state === 'MARKET_CLOSED' ? 'mu' : 'wn', STATE_GU[r.state] || r.state));
       var mv = r.status === 'DETECTED' ? (r.direction === 'UP' ? '▲ UP · ' + (r.side || '') : r.direction === 'DOWN' ? '▼ DOWN · ' + (r.side || '') : 'મળી') : r.state === 'TRACKED' ? '± WAIT' : '—';
       var mvTd = el('td', r.direction === 'UP' ? 'up' : r.direction === 'DOWN' ? 'dn' : 'mu', mv);
@@ -238,7 +244,7 @@ button.btn:focus-visible{outline:2px solid var(--focus,var(--info));outline-offs
   function load() {
     var b = $('refresh'); b.disabled = true; b.textContent = '↻ લાવે છે…';
     return fetch('/one-side-coverage.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (d) { data = d; price = {}; ((d.prices && d.prices.rows) || []).forEach(function (p) { price[p.sym] = p; }); fillFilters(); renderTop(); render(); })
+      .then(function (d) { data = d; price = {}; ((d.prices && d.prices.rows) || []).forEach(function (p) { price[p.sym] = p; }); fillFilters(); renderTop(); render(); setTimeout(render, 2500); /* T304: once more after news-chip.js has its data */ })
       .catch(function (e) { $('note').textContent = 'Snapshot મળ્યો નથી (' + e.message + '). બનાવવા: node tools/one-side-coverage.js'; })
       .then(function () { b.disabled = false; b.textContent = '↻ Refresh'; });
   }

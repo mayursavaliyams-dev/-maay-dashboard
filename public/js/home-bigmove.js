@@ -28,6 +28,8 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  /* T302 Dhan news 📰 chip (js/news-chip.js, loaded by rail.js); '' when absent (node tests, no snapshot, no fresh news) */
+  function dhanNews(sym) { var g = typeof window !== 'undefined' ? window : null; return sym && g && g.agNews && typeof g.agNews.chip === 'function' ? (g.agNews.chip(sym) || '') : ''; }
   function num(v) { return v != null && v !== '' && isFinite(v) ? Number(v) : null; }
   function pct(n) {
     var x = num(n); if (x == null) return '—';
@@ -70,7 +72,7 @@
     var reason = (r.reasons && r.reasons.length) ? r.reasons[0] : null;
     var quad = r.oiQuadrant ? '<span class="mv-quad" title="OI quadrant (docs/261)">' + esc(r.oiQuadrant) + '</span>' : '';
     return '<div class="mv-row">' +
-      '<span class="mv-sym">' + esc(r.symbol || '—') + '</span>' +
+      '<span class="mv-sym">' + esc(r.symbol || '—') + dhanNews(r.symbol) + '</span>' +
       scoreCell + sideCell +
       '<span class="mv-vol">vol ' + pct(r.volRatio * 100 > 0 ? r.volRatio * 100 : r.volRatio) + '×</span>' +
       quad +

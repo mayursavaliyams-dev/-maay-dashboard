@@ -55,7 +55,16 @@ const APP = pages.filter(f => f !== 'login.html');
 
   // A page the rail does not list is only acceptable if it is deliberately
   // superseded. Anything else is unreachable — the defect this file was written for.
-  const SUPERSEDED = ['command.html', 'command-pro.html', 'login.html', 'ami-export-panel.html' /* AmiBroker temporarily detached 2026-11-08: hidden on purpose */];
+  const SUPERSEDED = ['command.html', 'command-pro.html', 'login.html'];
+  // HUBS (owner 26-11-2026, docs/RAIL-MERGE-RESEARCH-2026-11-26.md): the rail shows one entry per hub and
+  // /hub.html?h=<id> shows the members as tabs. Members keep their PAGES row (with a `hub` field), so the
+  // list above stays the single source; hub.html is reached through the generated hub entries.
+  const hubIds = [...rail.matchAll(/\{\s*id:\s*'([a-z0-9-]+)'/g)].map(m => m[1]);
+  const memberHubs = [...rail.matchAll(/hub:\s*'([a-z0-9-]+)'/g)].map(m => m[1]);
+  ok(hubIds.length >= 10 && /x\.h = '\/hub\.html\?h=' \+ x\.id/.test(rail), `rail defines ${hubIds.length} hubs, each opening /hub.html?h=<id>`);
+  ok(memberHubs.every(h => hubIds.includes(h)) && hubIds.every(h => memberHubs.includes(h)),
+    'every hub has at least one member page and every member names a defined hub');
+  if (hubIds.length) entries.push('/hub.html');
   const orphans = APP.filter(f => !entries.includes('/' + f) && !SUPERSEDED.includes(f));
   ok(orphans.length === 0,
     `no page is unreachable${orphans.length ? ': ' + orphans.join(', ') : ''}`);
@@ -125,7 +134,6 @@ const APP = pages.filter(f => f !== 'login.html');
   const rules = css => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2], at: m.index }));
   /* Overlays may scroll inside themselves (owner order 2026-10-12): each is named with why. */
   const OVERLAY_OK = {
-    'ami-heatmap.html': ['.ami-card2'],        // the AMI detail modal card (position:fixed .ami-modal)
     'dashboard.html': ['.stkscroll'],          // the high/low record modal (#recModal); in a pane it is overridden to max-height:none !important
     'news-diagram.html': ['.bzside'],          // a small floating buzz legend inside the fixed-size D1 drawing
     'stock.html': ['.ac'],                     // the search autocomplete dropdown
@@ -269,32 +277,7 @@ const APP = pages.filter(f => f !== 'login.html');
     'and are sized from the same breakpoints the CSS uses');
 }
 
-// ── the high/low mapping contract, shared by both heatmaps ───────────────────
-{
-  // Both pages answer the same question about a strike, so they must answer it the
-  // same way. signal-heatmap showed two prices and a pin; ami-heatmap showed no
-  // range at all. Each leg on both now states the session high and low, the range
-  // in points, and what one lot of that range is worth.
-  for (const f of ['signal-heatmap.html', 'ami-heatmap.html']) {
-    const s = read(f);
-    ok(/<i>pts<\/i>/.test(s), `${f} states the range in points`);
-    ok(/<i>\/lot<\/i>/.test(s), `${f} states what one lot of it is worth`);
-    ok(/instrument-meta\.js/.test(s), `${f} takes the lot from the registry, not a constant`);
-    ok(/window\.instLot/.test(s) && /return null;/.test(s),
-      `${f} fails closed when the lot is unknown`);
-  }
-
-  // A zero range is worth zero rupees, and that is a fact. Reserving null for the
-  // lot we genuinely lack is what keeps the dash meaningful — both pages first
-  // printed a dash on every strike whose high equalled its low.
-  for (const [f, fn] of [['ami-heatmap.html', 'function hlMoney'],
-                         ['signal-heatmap.html', 'function rangeMoney']]) {
-    const s = read(f);
-    const body = s.slice(s.indexOf(fn), s.indexOf(fn) + 700);
-    ok(/pts < 0/.test(body) && !/pts <= 0/.test(body),
-      `${f}: a zero range yields ₹0, not a dash — null means "no lot", never "no movement"`);
-  }
-}
+// (the high/low mapping contract of the two heat-map pages was removed with them — AmiBroker removal, 26-11-2026)
 
 // ── the measurement tool is part of the repo, not of one session ─────────────
 {

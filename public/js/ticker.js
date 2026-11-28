@@ -202,7 +202,10 @@
     if (inFlight) return inFlight;
     var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 10000);
     inFlight = fetch('/api/indices', { cache: 'no-store', signal: controller.signal })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (r) {
+        if (!r.ok) { var he = new Error('HTTP ' + r.status); he.status = r.status; throw he; }
+        return r.json();
+      })
       .then(function (d) {
         if (!d || !d.ok || !Array.isArray(d.indices)) { lastJSON = ''; render(d); return; }
         // Re-render only when something changed, so a strip that is not moving
@@ -212,7 +215,10 @@
       })
       .catch(function (e) {
         lastJSON = ''; // A recovered, unchanged quote must replace the outage message.
-        scroll.innerHTML = '<span class="agtk-err">index feed unreachable — ' + esc(e.message) + '</span>';
+        // A 404 means this page is not served by the bot (static preview, other
+        // port, restart window) - the bot itself answers /api/indices.
+        var why = e && e.status === 404 ? 'bot API not on this origin' : 'index feed unreachable';
+        scroll.innerHTML = '<span class="agtk-err">' + why + ' — ' + esc(e.message) + '</span>';
       }).finally(function () { clearTimeout(timeout); inFlight = null; });
     return inFlight;
   }

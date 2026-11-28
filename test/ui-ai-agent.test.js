@@ -1,3 +1,4 @@
+// @test:unit @test:regression
 'use strict';
 /* P0 TASK B+C — /ai-agent.html (prompt runner) + /js/ai-keys.js (key panel).
    vm-slice the keys panel's render block the way test/ui-alert-scorecard.test.js

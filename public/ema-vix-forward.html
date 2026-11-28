@@ -66,13 +66,22 @@
 </main>
 
 <script>
-const $ = (s) => document.querySelector(s);
+const $ = (id) => document.getElementById(id); // callers pass bare ids ('cards'); querySelector('cards') was null → every render threw
 const esc = (s) => String(s ?? '—').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n2 = (x) => x == null ? '—' : Number(x).toFixed(2);
 
 async function load() {
   let s, led;
-  try { s = await (await fetch('/api/ema-vix-forward/status', { cache: 'no-store' })).json(); }
+  let r;
+  try { r = await fetch('/api/ema-vix-forward/status', { cache: 'no-store' }); }
+  catch (_) { $('cards').innerHTML = '<div class="card bad"><span>bot not reachable</span></div>'; return setTimeout(load, 30000); }
+  /* UI-REORG step 6: the bot answers 404 when ema-vix-forward.js is not installed (server.js mount is skipped) —
+     say so honestly instead of "bot not reachable"; the PAPER gate stays OFF; re-check slowly (5 min). */
+  if (r.status === 404) {
+    $('cards').innerHTML = '<div class="card bad"><span>module not installed (ema-vix-forward.js absent) — PAPER gate OFF · nothing runs here</span></div>';
+    return setTimeout(load, 300000);
+  }
+  try { s = await r.json(); }
   catch (_) { $('cards').innerHTML = '<div class="card bad"><span>bot not reachable</span></div>'; return setTimeout(load, 30000); }
   if (!s.ok) { $('cards').innerHTML = `<div class="card bad"><span>${esc(s.error || 'error')}</span></div>`; return setTimeout(load, 30000); }
   try { led = await (await fetch('/api/ema-vix-forward/ledger', { cache: 'no-store' })).json(); } catch (_) { led = { rows: [] }; }

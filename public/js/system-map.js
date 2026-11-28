@@ -92,7 +92,6 @@
     '/api/sources/status':            {},
     '/api/news/status':               {},
     '/api/news-panel/sources':        {},
-    '/api/ami-feed/status':           {},
     '/api/orb-scanner/global':        { slow: true },
     '/api/blast-watch':               {},
     '/api/writing-flow/status':       {},
@@ -183,19 +182,6 @@
         if (j.lastError) return R('stale', 'error: ' + String(j.lastError).slice(0, 40), tip);
         if (ageMin(j.lastRefresh) <= (2 * (j.refreshSec || 300)) / 60 + 1) return R('ok', n0(j.items) + ' items · ' + ago(j.lastRefresh), tip);
         return R('stale', 'last refresh ' + ago(j.lastRefresh), tip);
-      } },
-    { id: 'ami', col: 'src', t: 'AmiBroker export folder', page: '/ami-feed.html',
-      f: ['ami-feed.js', 'amibroker-bridge.js', 'ami-signals.js'],
-      d: 'signals.json written by the owner\'s AmiBroker; the bot reads it. Stale rule: older than 20 min during market hours.',
-      probe: ['/api/ami-feed/status'],
-      st: function (J) {
-        var j = J('/api/ami-feed/status');
-        var tip = (j.file || 'signals.json') + ' written ' + ago(j.writtenAt) + ' · ' + n0(j.rows) + ' rows · ' + (j.staleRule || '');
-        if (j.readError || j.amiError) return R('err', 'read error', tip + ' · ' + (j.readError || j.amiError));
-        var m = j.ageMin != null ? j.ageMin : ageMin(j.writtenAt);
-        if (marketOpen() && m > 20) return R('stale', 'last write ' + ago(j.writtenAt), tip);
-        if (!marketOpen() && m > 4 * 1440) return R('stale', 'last write ' + ago(j.writtenAt), tip + ' · no write for more than 4 days');
-        return R('ok', 'written ' + ago(j.writtenAt) + ' · ' + n0(j.rows) + ' rows', tip);
       } },
     { id: 'yahoo', col: 'src', t: 'Yahoo + FRED world context', page: '/orb-scanner.html',
       f: ['global-market.js', 'world-data.js'],
@@ -497,7 +483,6 @@
     ['bhav', 'blast'], ['bhav', 'gb1'],
     ['nse', 'newspanel'], ['nse', 'movewatch'], ['nse', 'alerts'], ['nse', '/fo-monitor.html'],
     ['news', 'newspanel'], ['news', 'agents'], ['news', '/news-speed.html'],
-    ['ami', '/ami-signals.html'], ['ami', '/ami-feed.html'],
     ['yahoo', '/orb-scanner.html'],
     ['chains', 'strangle'], ['chains', 'sigpaper'], ['chains', 'gb1'], ['chains', 'directional'], ['chains', 'afternoon'], ['chains', 'alerts'], ['chains', 'riskguard'],
     ['sweep', 'ivoiema'], ['sweep', 'mismatch'], ['sweep', 'movewatch'], ['sweep', 'alerts'],

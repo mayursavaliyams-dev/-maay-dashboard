@@ -141,7 +141,7 @@
       if(r.filings) ev.push('<span class="chip" title="'+esc(r.lastFiling&&r.lastFiling.subject)+'">'+r.filings+' filing · '+esc(r.lastFiling&&r.lastFiling.time)+'</span>');
       if(r.deals) ev.push('<span class="chip">'+r.deals+' deal</span>');
       if(r.research) ev.push('<span class="chip" title="'+esc(r.lastResearch&&(r.lastResearch.broker+' '+r.lastResearch.rating+' '+r.lastResearch.target))+'">'+r.research+' report</span>');
-      return '<tr><td><b><a href="/stock.html?q='+encodeURIComponent(r.symbol)+'">'+esc(r.symbol)+'</a></b> <span class="muted" style="font-size:.66rem">'+esc(r.readAt)+'</span></td>'
+      return '<tr><td><b><a data-aglink href="/stock.html?q='+encodeURIComponent(r.symbol)+'">'+esc(r.symbol)+'</a></b> <span class="muted" style="font-size:.66rem">'+esc(r.readAt)+'</span></td>'
         +'<td>'+f(r.spot)+'</td><td class="'+(r.gapPct>0?'ok':r.gapPct<0?'bad':'')+'">'+f(r.gapPct)+'</td><td class="'+(r.movePct>0?'ok':r.movePct<0?'bad':'')+'">'+f(r.movePct)+'</td><td><b>'+f(r.rangePct)+'</b></td>'
         +'<td>'+esc(r.atm)+'</td><td title="CE '+r.ceAsk+' + PE '+r.peAsk+'">'+f(r.cost)+'</td><td>'+inr(r.capital)+'</td>'
         +'<td class="'+(r.spreadPct<=2?'ok':r.spreadPct>8?'bad':'warn')+'">'+f(r.spreadPct)+'</td><td>'+f(r.breakevenPct)+'</td><td>'+f(r.impliedMovePct)+'</td>'

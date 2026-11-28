@@ -43,7 +43,7 @@ const plainT = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/
   ok(/bars on the WebSocket now: 0 of 218 routes/.test(t) && !/Coverage 0%/.test(t), 'live: routes.covering 0 (no session) is a detail line, not a 0% headline');
   ok(/Subscription not requested yet/.test(t) && /limit 4,500/.test(t) && !/Subscription 0 \/ 4,500/.test(t), 'live subscription.lastWantAt 0 → "not requested yet", never "0 / 4,500"');
   ok(new RegExp('Feed live last message ' + (Math.round(ws.feed.lastMsgAgeSec * 10) / 10) + ' s ago').test(t) && /no coverage break/.test(t), 'live feed: live + last message age from lastMsgAgeSec (seconds)');
-  ok(!/Reconcile/.test(t) && /Index ladder not built/.test(t) && /the server sent no reason/.test(t) && !/NaN|undefined|null/.test(t), 'Reconcile field removed (owner 2026-11-12); index ladder not built, no reason → says so');
+  ok(!/Reconcile/.test(t) && /Index ladder not built/.test(t) && /the server sent no reason/.test(t) && !/NaN|undefined|null/.test(t), 'live reconcile 0 bars → "nothing checked"; index ladder not built, no reason → says so');
   const down = plainT(EL.wsHealthHtml({ ...ws, feed: { ...ws.feed, live: false, lastMsgAgeSec: 412 }, stats: { ...ws.stats, lastBreak: { at: '2026-10-12T05:00:00.000Z', why: 'no feed message for 20000 ms' } } }));
   ok(/Feed down last message 6\.9 min ago · coverage last broken 10:30 IST: no feed message for 20000 ms/.test(down) && /eml-v bad">down/.test(EL.wsHealthHtml({ ...ws, feed: { ...ws.feed, live: false } })), 'DERIVED stale feed: feed.live false → red "down", age + the server\'s own lastBreak reason');
   ok(/Feed not attached/.test(plainT(EL.wsHealthHtml({ ...ws, attached: false }))), 'DERIVED: attached false → "not attached"');
@@ -172,6 +172,19 @@ const WS = { ...HEALTH.health.ws, feed: { ...HEALTH.health.ws.feed, wanted: 4300
   ok(/id="ex_today_lat"/.test(orb) && /EmaLatency\.todayBoxHtml\(j\.latency, j\.day\)/.test(orb), 'orb-scanner EMA tab renders the box from j.latency / j.day');
   ok((orb.match(/id="ex_lat"/g) || []).length === 1 && (orb.match(/latencyNoteHtml\(/g) || []).length === 1, 'T121 note kept once — not duplicated');
   ok(!/daily-report|DAILY-REPORT\.md/i.test(orb), 'no markdown DAILY-REPORT parsing in the page');
+}
+
+// T302 (UI-REORG step 2): stock cells carry the Dhan news 📰 chip from js/news-chip.js; indices do not; guarded when absent
+{
+  const es = fs.readFileSync(path.join(__dirname, '..', 'public', 'ema-scanner.html'), 'utf8');
+  const sc = es.slice(es.indexOf('function symCell('), es.indexOf('function symCell(') + 700);
+  ok(sc.includes("(idx ? '' : (window.agNews && typeof window.agNews.chip === 'function' ? window.agNews.chip(sym) || '' : ''))"),'symCell adds the Dhan news chip for stocks only, guarded when news-chip.js is absent');
+  const f2 = fs.readFileSync(path.join(__dirname, '..', 'public', 'fno-2x.html'), 'utf8');
+  ok(f2.includes("function nw(sym){ return window.agNews && typeof window.agNews.chip==='function'") && (f2.match(/nw\((s|r)\.symbol\)/g) || []).length === 2, 'fno-2x: guarded news chip on the stock summary and the 2x contract rows');
+  const scripts = [...f2.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  ok(scripts.length > 0 && scripts.every((js) => { new vm.Script(js); return true; }), 'fno-2x inline script(s) still parse');
+  const iv = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'iv-oi-ema-view.js'), 'utf8');
+  ok(iv.includes("typeof g.agNews.chip === 'function'") && iv.includes("INDEX</span>' : dhanNews(r.symbol))"), 'IV-OI-EMA: guarded news chip on stock symbol cells, indices keep the INDEX chip only');
 }
 
 console.log(`\nui-ema-latency: ${pass} passed`);

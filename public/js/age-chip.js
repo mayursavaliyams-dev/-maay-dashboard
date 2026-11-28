@@ -2,7 +2,7 @@
    AgeChip — the age / STALE / computing… chip for S1's cached slow routes (T143, docs/233 §T143).
 
    S1's T40 (route-snapshot.js) serves /api/regime, /api/event-filter, /api/confirmed-signals,
-   /api/gamma-blast/detect, /api/opt-at-low/accuracy and /api/ami-signals/build-symbols from the
+   /api/gamma-blast/detect and /api/opt-at-low/accuracy from the
    LAST COMPUTED result, stamped with
        computedAt (ISO) · ageSec · stale · snapshot{maxAgeSec, refreshing, …}
    and answers 202 {ok:false, pending:true, reason:'COMPUTING', <empty containers>} while the
