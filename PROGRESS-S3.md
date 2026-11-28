@@ -2019,3 +2019,11 @@ TESTS: pass 0 fail 0 (no code touched)
 - T286B (weekly E12 option rerun, due Sun 11-29) NOT started: no opt1m-based rerun script exists yet and only ~15 min were left. opt1m store holds 12,463 files, days incl. 11-23, 11-25, 11-26, 11-27. Left TODO for the daytime Sunday runs (09:18-15:18).
 - 0 Dhan calls, nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
   TESTS: pass 40 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js)
+
+## 2026-11-29 00:5x IST - S3 runner pass (239th, hard stop 01:18, new-work stop 01:10)
+- Inbox: no new ORDER file (newest 1126-1455 has S3.done) - no open S3 part. No live night job (newest log night-20261124-2253), no data-s3/chain.lock. APPROVALS A34 (pip install duckdb scipy): no owner answer, T320 stays WAITING-OWNER, 5 env tests NOT RUN.
+- REPAIR (MAILBOX 00:4x S1 T316 parts 7-8 hint): the rest of the S3 paths hit by 25726f8a5 are now restored. 55 paths differed between HEAD and 25726f8a5~1 (data-s3/trials.json rolled back; 21 data-s3 files bigmove12/*.csv, e24-ckpt, e25/* and 33 REPORT-S3 outbox files deleted from HEAD). All 55 on disk, each git hash-object == 25726f8a5~1 blob (git diff only showed CRLF). git add of exactly those paths + git commit -o -> d4fb5aa93; after it HEAD vs 25726f8a5~1 = 0 differences for those paths. No content changed, no revert, no push.
+- Process note: a first scan also walked untracked data-s3 files, ran past 120 s and was moved to the background by the tool; I stopped it at once (TaskStop), it only wrote a temp list. Nothing else ran in the background.
+- Dhan counter 2026-11-29: s3 0 / 20,000 (total 802, bot only). 0 Dhan calls this run (no fetch task due).
+- T286B (Sun 11-29 weekly E12 rerun) still not started - no opt1m rerun script yet; left for the Sunday daytime runs. Temp lists data-s3/_restore2-*.txt + _commit-msg2.txt left (no delete).
+  TESTS: pass 40 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js)
