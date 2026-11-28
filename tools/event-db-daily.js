@@ -116,6 +116,11 @@ function main() {
         return out;
       });
     }
+    /* T309 (owner "task start" 28-11): NSE participant OI + combined OI / MWPL + next-day ban list (public files, 0 Dhan) */
+    step('nse-positioning', () => {
+      const out = require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'nse-positioning.js'), 'fetch', '--days', '3'], { cwd: ROOT, encoding: 'utf8', timeout: 180e3 });
+      return JSON.parse(out.trim().split('\n').pop());
+    });
     /* T306 (owner order 27-11): rebuild the Bot Guide from the live system inside this daily job (no new task) */
     step('bot-guide', () => {
       const out = require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'tools', 'bot-guide-build.js')], { cwd: ROOT, encoding: 'utf8', timeout: 180e3 });

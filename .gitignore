@@ -345,3 +345,5 @@ data/market-movers/
 public/preopen-gap.json
 # generated daily PDFs (tools/page-pdf.js)
 reports/daily-pdf/
+public/nse-positioning.json
+bt-data/nse-positioning/
