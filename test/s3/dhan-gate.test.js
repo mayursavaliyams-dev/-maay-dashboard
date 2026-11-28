@@ -35,6 +35,22 @@ const ok = (c, m) => { n++; assert.ok(c, m); console.log(`  ✓ ${m}`); };
     const r = await S.post('/v2/charts/intraday', {});
     ok(r && r.ok && order.join(',') === 'gate,send', 'allowed → counted first, then sent');
   }
+  /* owner 2026-11-28: weekend / NSE holiday → S3 window open all day (rule from api-calls.js + market-calendar.js) */
+  {
+    const t = (s) => Date.parse(s + '+05:30');
+    const ist = (ms) => new Date(ms + 330 * 60e3).toISOString().slice(0, 16);
+    ok(S.inWindow(t('2026-11-28T14:00:00')), 'Sat 2026-11-28 14:00 → inside the S3 window');
+    ok(!S.inWindow(t('2026-11-30T14:00:00')) && S.inWindow(t('2026-11-30T16:00:00')) && !S.inWindow(t('2026-12-01T08:00:00')), 'Mon 14:00 outside, 16:00 inside, Tue 08:00 outside (trading days unchanged)');
+    ok(S.inWindow(t('2026-11-24T11:00:00')), 'NSE holiday Tue 2026-11-24 11:00 → inside');
+    ok(!S.inWindow(t('2026-11-08T11:00:00')), 'listed special session (Muhurat Sunday 2026-11-08) is a session day → 11:00 outside');
+    ok(ist(S.openUntil(t('2026-11-27T17:00:00'))) === '2026-11-30T08:00' && ist(S.openUntil(t('2026-11-23T20:00:00'))) === '2026-11-25T08:00',
+      'openUntil: Fri 17:00 → Mon 08:00 (whole weekend); Mon night before a holiday → the morning after the holiday');
+    ok(ist(S.openUntil(t('2026-11-30T14:00:00'))) === '2026-12-01T08:00', 'openUntil while closed → the end of the next window');
+    ok(!S.pastStopAt('07:30', t('2026-11-28T14:00:00')) && S.pastStopAt('15:00', t('2026-11-28T15:10:00')), 'pastStopAt on a weekend afternoon counts from 08:00 (07:30 = tomorrow, 15:00 = passed)');
+    S._setNonTrading(() => { throw new Error('calendar broken'); });
+    ok(!S.inWindow(t('2026-11-28T14:00:00')), 'calendar error → fail closed (normal 16:00–08:00)');
+    S._setNonTrading(null);
+  }
   /* chain pre-check: read-only counter status → wait reason or null (no spawn, no refused entry while the day is full) */
   ok(/tool limit/.test(S.counterWait({ ok: true, exists: true, total: 48399, toolLimit: 36000, remainingForTools: 0 })), 'counterWait: day over the tool limit → wait');
   ok(/no counter file/.test(S.counterWait({ ok: true, exists: false })), 'counterWait: no counter file → wait (0 calls)');

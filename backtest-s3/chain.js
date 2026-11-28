@@ -35,8 +35,9 @@ const now = () => new Date(Date.now() + 19800e3).toISOString().slice(11, 19);
 const day = () => new Date(Date.now() + 19800e3).toISOString().slice(0, 10);
 /* detached (no console): the chain's own lines go to data-s3/logs/chain-main-<day>.log too */
 const log = (...a) => { const line = [now(), ...a].join(' '); console.log(line); try { fs.appendFileSync(path.join(ROOT, 'data-s3', 'logs', `chain-main-${day()}.log`), line + '\n'); } catch (_) { /* log dir */ } };
-/** the night window has an end: 08:00 IST of the morning after the start */
-const nightEnd = (() => { const [, b] = S.nightOf(); return S.inWindow() ? b : b + 24 * 3600e3; })();   // outside: tomorrow's 08:00
+/** the open window has an end: 08:00 IST after the night — or, over a weekend / NSE holiday, the 08:00 of the next
+    trading day (owner 2026-11-28: S3 may use Dhan all day when there is no session). Outside: the next window's end. */
+const nightEnd = S.openUntil();
 
 function takeLock() {
   try { const pid = Number(fs.readFileSync(LOCK, 'utf8').split(/\s/)[0]); if (pid && pid !== process.pid && alive(pid)) return pid; } catch (_) { /* no lock */ }
@@ -58,7 +59,7 @@ async function worker(job, slot) {
   let failReruns = 0, waitWhy = null;
   for (;;) {
     if (Date.now() >= nightEnd) { log(job.name, 'night window over — worker ends'); return; }
-    if (!S.inWindow()) { log(job.name, 'before 16:00 — waiting'); await sleep(PAUSE_STOP_MS); continue; }
+    if (!S.inWindow()) { log(job.name, 'outside the S3 window (trading day 08:00–16:00) — waiting'); await sleep(PAUSE_STOP_MS); continue; }
     /* read-only counter look first: no spawn (and no refused entry in the shared counter) while the day is full */
     let why; try { why = S.counterWait(require(path.join(ROOT, 'api-calls.js')).status()); } catch (e) { why = `counter check failed (${e.message})`; }
     if (why) { if (why.replace(/\d+/g, '#') !== waitWhy) log(job.name, 'waiting —', why); waitWhy = why.replace(/\d+/g, '#'); await sleep(PAUSE_STOP_MS); continue; }
