@@ -618,6 +618,12 @@
       u.id = 'agud-js'; u.src = '/js/updown-filter.js?v=20261128'; u.defer = true;
       document.head.appendChild(u);
     }
+    /* 28-11 owner #10: phone layout — a table wider than a phone becomes cards (mobile-fit.js); same one-loader rule */
+    if (!document.getElementById('agmf-js')) {
+      var mf = document.createElement('script');
+      mf.id = 'agmf-js'; mf.src = '/js/mobile-fit.js?v=20261128'; mf.defer = true;
+      document.head.appendChild(mf);
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); loadTicker(); loadNewsChip(); });

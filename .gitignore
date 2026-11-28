@@ -347,3 +347,6 @@ public/preopen-gap.json
 reports/daily-pdf/
 public/nse-positioning.json
 bt-data/nse-positioning/
+
+# owner 28-11 feature #1: last market-session answers (last-session.js), runtime data
+data/last-session/
