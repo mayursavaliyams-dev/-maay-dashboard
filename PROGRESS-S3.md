@@ -2034,3 +2034,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - T286B (Sun 11-29 weekly E12 option rerun) still not started: e12-run.js reads the oneside store only, an opt1m-based rerun script + tests does not fit the ~15 min left. Left TODO for the Sunday daytime runs (09:18-15:18).
 - Nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
   TESTS: pass 40 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js)
+
+## 2026-11-29 01:5x IST - S3 runner pass (241st, hard stop 02:18, new-work stop 02:10)
+- Inbox: same 15 ORDER files without S3.done (11-24 1235 .. 11-25 1640), none has a "## S3" section; newest S3 order 1126-1455 already done. No live night job (newest log night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: no new line since 01:0x. APPROVALS A34 (pip install duckdb scipy): no owner answer, T320 stays WAITING-OWNER, 5 env tests NOT RUN.
+- Dhan: 0 calls this run (no fetch task due).
+- T286B (Sun 11-29 weekly E12 option rerun) still not started: needs a new opt1m-based rerun script + tests, too big for this ~20-min pass. Left TODO for the Sunday daytime runs (09:18-15:18).
+- Nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
+  TESTS: pass 40 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js)
