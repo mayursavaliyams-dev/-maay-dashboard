@@ -1950,3 +1950,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - FIX (test isolation): test/s3/dhan-gate.test.js failed 1 inside the window because dhan-s3.js post() reads the REAL night count from the S3 log (19,950 tonight) and threw "night budget reached" before the stubbed gate. Added test-only hook `_setNightCount(fn)` in backtest-s3/dhan-s3.js (default unchanged: real nightCount); the test sets it to 0, plus one new case: night budget reached -> S3_STOP, counter never asked, nothing sent. No limit changed.
 - 0 Dhan calls by this run, nothing in background.
   TESTS: pass 34 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js; dhan-gate inner checks 19 passed)
+
+## 2026-11-28 19:5x IST - S3 runner pass (229th, hard stop 20:18, new-work stop 20:10)
+- Inbox: unmarked ORDER files are the old 11-24/11-25 ones already handled in earlier passes (newest 1126-1455 has S3.done) - no open S3 part. No live night job, no data-s3/chain.lock. MAILBOX (last write 16:53) / APPROVALS (11-27): nothing new open for S3.
+- move8 negative-controls Dhan job (from another session): node part still stopped since 18:53 (S3 day cap 19,950 / 20,000); data-s3/move8/dhan/ 205 dirs, last write 18:49; bash wrapper PIDs 13924/21792 still alive. Not touched, no second job started; resumes from its checkpoint after the IST day change.
+- No new experiment started (short pass; T286B weekly rerun Sun 11-29; E9 still has no option history).
+- 0 Dhan calls by this run, nothing in background.
+  TESTS: pass 34 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js)
