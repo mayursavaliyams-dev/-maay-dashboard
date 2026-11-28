@@ -20,7 +20,7 @@ h2{font-size:var(--fs-14);font-weight:800;margin:20px 0 8px}
 button.upd{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
 button.upd:disabled{opacity:.6;cursor:wait}
 button:focus-visible,a:focus-visible{outline:2px solid var(--info);outline-offset:1px}
-.grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
+.grid{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
 @media (max-width:900px){.grid{grid-template-columns:1fr}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md,8px);padding:12px;min-width:0}
 .dial{position:relative;width:100%;aspect-ratio:1/1}
@@ -64,7 +64,7 @@ a{color:var(--info-text,var(--info))}
 
   <div class="grid">
     <div class="card">
-      <div class="dial"><svg id="dial" viewBox="0 0 560 560" role="img" aria-label="24-hour world market clock in IST"></svg>
+      <div class="dial"><svg id="dial" viewBox="0 0 800 800" role="img" aria-label="24-hour world market clock in IST"></svg>
         <div class="center"><b id="cIst">—</b><span>IST</span></div></div>
       <div class="legend"><span>રિંગ: બહારથી અંદર — Americas · Europe · Middle East · Asia-Pacific · India</span><span><b class="up">લીલું</b>/<b class="dn">લાલ</b> = ચાલુ market નો move</span></div>
     </div>
@@ -117,7 +117,20 @@ a{color:var(--info-text,var(--info))}
     { id: 'BYMA', name: 'Buenos Aires', reg: 'AM', tz: 'America/Argentina/Buenos_Aires', open: '11:00', close: '17:00', pre: '10:30', post: '17:10', y: '^MERV' }
   ];
   var MACRO = ['ES=F', 'NQ=F', 'YM=F', 'BZ=F', 'GC=F', 'DX-Y.NYB', 'INR=X', '^TNX', '^VIX', '^INDIAVIX', '^NSEBANK'];
-  var RING = { AM: 238, EU: 206, ME: 178, AP: 150, IN: 116 };
+  /* owner 28-11 "ring dur dur rakho": every market gets its OWN lane, regions are separated by a clear gap.
+     Outer → inner: Americas · Europe · Middle East · Asia-Pacific · India. Lane 8, region gap 13.
+     Names sit OUTSIDE the dial with a thin leader line, pushed apart so no two names overlap. */
+  var REG_ORDER = ['AM', 'EU', 'ME', 'AP', 'IN'], LANE = 8, REG_GAP = 13, R_OUT = 270, R_LABEL = 334;
+  var LANE_R = {}, BAND = {};
+  (function () {
+    var r = R_OUT;
+    REG_ORDER.forEach(function (g, gi) {
+      if (gi) r -= REG_GAP;
+      var top = r;
+      M.filter(function (m) { return m.reg === g; }).forEach(function (m) { LANE_R[m.id] = r; r -= LANE; });
+      BAND[g] = { outer: top + 5, inner: r + LANE - 5 };
+    });
+  })();
   var Q = {}, G = null, DN = [];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -147,33 +160,56 @@ a{color:var(--info-text,var(--info))}
   function asOf(q) { if (!q || !q.asOf) return ''; var d = new Date(Date.parse(q.asOf) + 330 * 60e3); return d.toISOString().slice(5, 10).split('-').reverse().join('-') + ' ' + d.toISOString().slice(11, 16) + ' IST'; }
 
   /* ── dial ── */
-  var CX = 280, CY = 280, NS = 'http://www.w3.org/2000/svg';
+  var CX = 400, CY = 400, NS = 'http://www.w3.org/2000/svg';
   function polar(r, a) { var rad = (a - 90) * Math.PI / 180; return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)]; }
   function arc(r, a0, a1) { if (a1 <= a0) a1 += 360; var p = polar(r, a0), q = polar(r, a1); return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }
   function el(tag, at, txt) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
   function dial(now) {
     var svg = $('dial'); svg.innerHTML = '';
     for (var h = 0; h < 24; h++) {
-      var a = h * 15, p1 = polar(252, a), p2 = polar(258, a);
+      var a = h * 15, p1 = polar(R_OUT + 8, a), p2 = polar(R_OUT + 16, a);
       svg.appendChild(el('line', { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], stroke: 'var(--border)', 'stroke-width': h % 6 ? 1 : 2 }));
-      if (h % 3 === 0) { var lp = polar(270, a); svg.appendChild(el('text', { x: lp[0], y: lp[1], 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 11, fill: 'var(--muted)' }, pad(h))); }
+      if (h % 3 === 0) { var lp = polar(R_OUT + 30, a); svg.appendChild(el('text', { x: lp[0], y: lp[1], 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 13, fill: 'var(--muted)' }, pad(h))); }
     }
-    Object.keys(RING).forEach(function (k) { svg.appendChild(el('circle', { cx: CX, cy: CY, r: RING[k], fill: 'none', stroke: 'var(--border)', 'stroke-width': 0.5, opacity: 0.6 })); });
-    var idx = {};
+    /* one faint band per region (where its lanes sit) — the gap between bands keeps the regions apart */
+    REG_ORDER.forEach(function (g) { var b = BAND[g]; if (!b) return; var mid = (b.outer + b.inner) / 2;
+      svg.appendChild(el('circle', { cx: CX, cy: CY, r: mid, fill: 'none', stroke: 'var(--border)', 'stroke-width': Math.max(1, b.outer - b.inner), opacity: 0.18 })); });
+    var LBL = [];
     M.forEach(function (m) {
       var off = toIst(m.tz, now), st = status(m, now), q = Q[m.y];
       var a0 = ((hm2m(m.open) + off + 1440) % 1440) / 4, a1 = ((hm2m(m.close) + off + 1440) % 1440) / 4;
-      var n = idx[m.reg] = (idx[m.reg] || 0) + 1, r = RING[m.reg] + (n % 2 ? 0 : 7);
+      var r = LANE_R[m.id];
       var color = st === 'open' ? (q && q.chgPct < 0 ? 'var(--down)' : 'var(--up)') : 'var(--muted)';
-      var path = el('path', { d: arc(r, a0, a1), fill: 'none', stroke: color, 'stroke-width': st === 'open' ? 6 : 3, 'stroke-linecap': 'round', opacity: st === 'open' ? 1 : 0.35 });
+      var path = el('path', { d: arc(r, a0, a1), fill: 'none', stroke: color, 'stroke-width': st === 'open' ? 6 : 2.5, 'stroke-linecap': 'round', opacity: st === 'open' ? 1 : 0.45 });
       path.appendChild(el('title', {}, m.name + ' — ' + ST[st] + ' · ' + m.open + '–' + m.close + ' local · ' + pct(q) + (q ? ' · ' + asOf(q) : '')));
       svg.appendChild(path);
-      var mid = a0 + (((a1 - a0) + 360) % 360) / 2, lp = polar(r + (n % 2 ? -11 : 11), mid);
-      var t = el('text', { x: lp[0], y: lp[1], 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': st === 'open' ? 10 : 9, 'font-weight': st === 'open' ? 800 : 600,
-        fill: st === 'open' ? color : 'var(--muted)' }, m.id + ' ' + (q && typeof q.chgPct === 'number' ? (q.chgPct >= 0 ? '+' : '') + q.chgPct.toFixed(1) : '') + (big(q) ? ' ⚠' : ''));
+      var mid = (a0 + (((a1 - a0) + 360) % 360) / 2) % 360;
+      LBL.push({ m: m, st: st, q: q, color: color, mid: mid, r: r });
+    });
+    LBL.sort(function (x, y) { return x.mid - y.mid; });
+    /* names are horizontal text: side by side at the top/bottom they need ~12 deg, stacked at the left/right ~3.5 deg */
+    var gapAt = function (deg) { return 3.5 + 9 * Math.abs(Math.cos(deg * Math.PI / 180)); };
+    for (var pass = 0; pass < 3; pass++) {
+      for (var i = 0; i < LBL.length; i++) { var pv = LBL[(i + LBL.length - 1) % LBL.length], cur = LBL[i];
+        var want = i === 0 && pass === 0 ? cur.mid : pv.at + gapAt((pv.at + cur.mid) / 2); var base = cur.at == null ? cur.mid : cur.at;
+        if (i === 0) { cur.at = base; continue; }
+        cur.at = Math.max(base, want);
+      }
+      var over = LBL.length > 1 ? (LBL[LBL.length - 1].at + gapAt(0)) - (LBL[0].at + 360) : 0;   // wrap-around crowding
+      if (over > 0) LBL.forEach(function (l) { l.at -= over / 2; });
+    }
+    LBL.forEach(function (l) {
+      var a = l.at, p0 = polar(l.r, l.mid), p1 = polar(R_OUT + 44, a), p2 = polar(R_LABEL - 10, a), tp = polar(R_LABEL, a);
+      var open = l.st === 'open', c = open ? l.color : 'var(--muted)';
+      svg.appendChild(el('path', { d: 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' L' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' L' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1),
+        fill: 'none', stroke: c, 'stroke-width': 0.8, opacity: open ? 0.8 : 0.35 }));
+      var sx = tp[0] - CX, anchor = Math.abs(sx) < 18 ? 'middle' : sx > 0 ? 'start' : 'end';
+      var t = el('text', { x: tp[0], y: tp[1], 'text-anchor': anchor, 'dominant-baseline': 'central', 'font-size': open ? 14 : 12.5, 'font-weight': open ? 800 : 600, fill: c },
+        l.m.id + ' ' + (l.q && typeof l.q.chgPct === 'number' ? (l.q.chgPct >= 0 ? '+' : '') + l.q.chgPct.toFixed(1) : '') + (big(l.q) ? ' ⚠' : ''));
+      t.appendChild(el('title', {}, l.m.name + ' — ' + ST[l.st] + ' · ' + l.m.open + '–' + l.m.close + ' local'));
       svg.appendChild(t);
     });
-    var I = local('Asia/Kolkata', now), ang = I.min / 4 + now.getSeconds() / 240, e = polar(250, ang);
+    var I = local('Asia/Kolkata', now), ang = I.min / 4 + now.getSeconds() / 240, e = polar(R_OUT + 8, ang);
     svg.appendChild(el('line', { x1: CX, y1: CY, x2: e[0], y2: e[1], stroke: 'var(--info)', 'stroke-width': 2 }));
     svg.appendChild(el('circle', { cx: CX, cy: CY, r: 4, fill: 'var(--info)' }));
     $('cIst').textContent = pad(Math.floor(I.min / 60)) + ':' + pad(I.min % 60);
