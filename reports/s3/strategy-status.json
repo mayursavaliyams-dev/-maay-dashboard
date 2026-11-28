@@ -1,0 +1,246 @@
+{
+ "createdAt": "2026-11-27T02:28:37.560Z",
+ "note": "completed studies only; evidence strength, not a trade signal; none wired live",
+ "strategies": [
+  {
+   "id": "ONE-SIDE",
+   "status": "NO EDGE",
+   "evidence": [
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-01",
+     "n": 14969,
+     "pf": 0.969,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "months<70%"
+     ]
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-02",
+     "n": 3815,
+     "pf": 1.092,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3"
+     ]
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-03",
+     "n": 4862,
+     "pf": 1.062,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "months<70%"
+     ]
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-15",
+     "n": 6344,
+     "pf": 1.05,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "months<70%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LATE ONE-SIDE",
+   "status": "NO EDGE (E24 V3 = live window 10:00-15:00 rv>=3, 247 days 2025-11-24..2026-11-23)",
+   "evidence": [
+    {
+     "file": "reports/s3/E24-AGGREGATE.json",
+     "row": "V3",
+     "n": 1345,
+     "pf": 1.054,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "DECIDE PF<1.3",
+      "DECIDE months<70%"
+     ]
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-17",
+     "n": 1345,
+     "pf": 1.051,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "months<70%"
+     ]
+    },
+    {
+     "file": "reports/s3/E16-RESULT.json",
+     "row": "E16-H1",
+     "n": 903,
+     "pf": 1.145,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "months<70%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LATE3",
+   "status": "MIXED (hours 10-14 are separate lanes)",
+   "evidence": [
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-04",
+     "n": 555,
+     "pf": 0.912,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "not>random p95",
+      "months<70%"
+     ]
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-05",
+     "n": 362,
+     "pf": 1.31,
+     "verdict": "PROMISING",
+     "gateFails": []
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-06",
+     "n": 250,
+     "pf": 1.103,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3"
+     ]
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-07",
+     "n": 211,
+     "pf": 0.78,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "not>random p95",
+      "months<70%"
+     ]
+    },
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-08",
+     "n": 183,
+     "pf": 1.348,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "months<70%"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LATE11",
+   "status": "PROMISING (single cell, unconfirmed: 1 of 18 E12b lanes, n 362)",
+   "evidence": [
+    {
+     "file": "reports/s3/E12b-result.json",
+     "row": "E12-05",
+     "n": 362,
+     "pf": 1.31,
+     "verdict": "PROMISING",
+     "gateFails": []
+    }
+   ]
+  },
+  {
+   "id": "EARLY 9:15",
+   "status": "NO EDGE",
+   "evidence": [
+    {
+     "file": "reports/s3/e14-early915-2026-11-24.md",
+     "row": "T1/T4/T6",
+     "verdict": "NO EDGE"
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "status": "NOT TESTED",
+   "evidence": []
+  },
+  {
+   "id": "C3",
+   "status": "NOT TESTED",
+   "evidence": []
+  },
+  {
+   "id": "RANDOM",
+   "status": "BASELINE",
+   "evidence": []
+  },
+  {
+   "id": "E20_NIFTY",
+   "status": "NO EDGE",
+   "evidence": [
+    {
+     "file": "reports/s3/E20-result.json",
+     "row": "main 0.03%",
+     "n": 125,
+     "pf": 0.609,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "not>random p95",
+      "months<70%",
+      "BUILD PF<1.1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E18_ORB",
+   "status": "NO EDGE",
+   "evidence": [
+    {
+     "file": "reports/s3/E18-result.json",
+     "row": "all",
+     "n": 2026,
+     "pf": 1.188,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "BUILD PF<1.1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E19_NOISE",
+   "status": "NO EDGE",
+   "evidence": [
+    {
+     "file": "reports/s3/E19-result.json",
+     "row": "A",
+     "n": 22330,
+     "pf": 0.887,
+     "verdict": "NO EDGE",
+     "gateFails": [
+      "PF<1.3",
+      "months<70%",
+      "BUILD PF<1.1"
+     ]
+    }
+   ]
+  }
+ ]
+}

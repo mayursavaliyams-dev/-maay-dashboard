@@ -1,0 +1,32 @@
+{
+ "study": "S3-E23 R3 VCP",
+ "prereg": "reports/s3/E23-PREREG.md",
+ "createdAt": "2026-11-26T13:32:29.108Z",
+ "row": {
+  "id": "R3",
+  "split": "2023-06-09",
+  "sessions": 1704,
+  "buildN": 165,
+  "buildPf": 1.0277504284136971,
+  "decideN": 182,
+  "decidePf": 0.770902007185607,
+  "win": 50.54945054945055,
+  "avgNet": -0.48261097347280996,
+  "monthsPos": 0.4857142857142857,
+  "baselinePf": 1.0914640368986237,
+  "randomP95": 1.5507299014613574,
+  "gateFails": [
+   "PF<1.3",
+   "not>random p95",
+   "not>baseline",
+   "months<70%",
+   "BUILD PF<1.1"
+  ],
+  "verdict": "NO EDGE"
+ },
+ "caveats": [
+  "survivorship: current F&O list",
+  "raw bhav prices, no corporate-action adjustment (splits can fake signals)",
+  "underlying only"
+ ]
+}

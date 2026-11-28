@@ -1,0 +1,805 @@
+{
+ "study": "E14 EARLY 9:15",
+ "frozen": "backtest-s3/STRATEGY-S3-E14.md",
+ "createdAt": "2026-11-24T21:14:12.461Z",
+ "FROZEN": {
+  "stopAtr": 0.5,
+  "costPct": 0.06,
+  "entryMin": 571,
+  "exitMin": 915,
+  "seed": 1409,
+  "gapDropPct": 20,
+  "opt": {
+   "delta": 0.5,
+   "premiumPct": 2.25,
+   "thetaPctPerDay": 4,
+   "costPct": 1
+  },
+  "gate": {
+   "pf": 1.3,
+   "n": 100,
+   "monthsPos": 0.7,
+   "nJudge": 30
+  }
+ },
+ "window": {
+  "from": "2026-05-25",
+  "to": "2026-11-23",
+  "sessions": 125
+ },
+ "data": {
+  "m1Files": 1321,
+  "futFiles": 434,
+  "stocksWithM1": 220,
+  "c1TestableDays": 18,
+  "c1Span": [
+   "2026-10-22",
+   "2026-11-20"
+  ]
+ },
+ "skipped": {
+  "noBars0915": 0,
+  "gapOver20": 12,
+  "noLevels": 0,
+  "noEntryBar": 0,
+  "banUnknownDays": 26,
+  "banned": 188,
+  "c1Untestable": 197,
+  "c1Testable": 36
+ },
+ "arms": {
+  "T1": {
+   "n": 10,
+   "win": 50,
+   "pf": 0.7651736331874806,
+   "avgR": -0.1738752022567341,
+   "avgNet": -0.16350930575577116,
+   "months": {
+    "2026-10": 1.6678136511928463,
+    "2026-11": -3.302906708750558
+   },
+   "monthsPos": 0.5,
+   "optAvg": -5.759940127906025,
+   "optPf": 0.6385815354141889,
+   "random": {
+    "runs": 1000,
+    "daysUsed": 5,
+    "p95Pf": 3.316871414262369,
+    "p50Pf": 0.8570329224587449,
+    "p95Mean": 0.6976744344655421,
+    "meanOfMeans": -0.06617461016112904
+   },
+   "beatsRandom": false,
+   "verdict": "—",
+   "gateFails": [
+    "n<100",
+    "PF<1.3",
+    "not>random p95",
+    "months<70%"
+   ],
+   "up": {
+    "n": 3,
+    "win": 66.66666666666666,
+    "pf": 1.9984767619892438,
+    "avgR": 0.21686466115225786,
+    "avgNet": 0.4370623520066283,
+    "months": {
+     "2026-10": 1.3111870560198848
+    },
+    "monthsPos": 1,
+    "optAvg": 7.052052266813962,
+    "optPf": 1.6933578706109809
+   },
+   "down": {
+    "n": 7,
+    "win": 42.857142857142854,
+    "pf": 0.4785160474425104,
+    "avgR": -0.34133514371773066,
+    "avgNet": -0.42089715908251374,
+    "months": {
+     "2026-10": 0.3566265951729617,
+     "2026-11": -3.302906708750558
+    },
+    "monthsPos": 0.5,
+    "optAvg": -11.250794011357447,
+    "optPf": 0.3888179868121727
+   },
+   "expWeek": {
+    "n": 5,
+    "win": 60,
+    "pf": 1.6907091160154046,
+    "avgR": 0.1437432528956323,
+    "avgNet": 0.33356273023856925,
+    "months": {
+     "2026-10": 1.6678136511928463
+    },
+    "monthsPos": 1,
+    "optAvg": 5.008771783079318,
+    "optPf": 1.4496097388634515
+   },
+   "normal": {
+    "n": 5,
+    "win": 40,
+    "pf": 0.2738227483839906,
+    "avgR": -0.49149365740910056,
+    "avgNet": -0.6605813417501116,
+    "months": {
+     "2026-11": -3.302906708750558
+    },
+    "monthsPos": 0,
+    "optAvg": -16.528652038891373,
+    "optPf": 0.20281655561931247
+   }
+  },
+  "T2": {
+   "n": 3,
+   "win": 66.66666666666666,
+   "pf": 1.9984767619892438,
+   "avgR": 0.21686466115225786,
+   "avgNet": 0.4370623520066283,
+   "months": {
+    "2026-10": 1.3111870560198848
+   },
+   "monthsPos": 1,
+   "optAvg": 7.052052266813962,
+   "optPf": 1.6933578706109809,
+   "random": {
+    "runs": 1000,
+    "daysUsed": 1,
+    "p95Pf": null,
+    "p50Pf": 0.7428640191512481,
+    "p95Mean": 1.2648721754700771,
+    "meanOfMeans": -0.10628909593788435
+   },
+   "beatsRandom": false,
+   "verdict": "—",
+   "gateFails": [
+    "n<100",
+    "not>random p95"
+   ],
+   "up": {
+    "n": 3,
+    "win": 66.66666666666666,
+    "pf": 1.9984767619892438,
+    "avgR": 0.21686466115225786,
+    "avgNet": 0.4370623520066283,
+    "months": {
+     "2026-10": 1.3111870560198848
+    },
+    "monthsPos": 1,
+    "optAvg": 7.052052266813962,
+    "optPf": 1.6933578706109809
+   },
+   "down": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "expWeek": {
+    "n": 3,
+    "win": 66.66666666666666,
+    "pf": 1.9984767619892438,
+    "avgR": 0.21686466115225786,
+    "avgNet": 0.4370623520066283,
+    "months": {
+     "2026-10": 1.3111870560198848
+    },
+    "monthsPos": 1,
+    "optAvg": 7.052052266813962,
+    "optPf": 1.6933578706109809
+   },
+   "normal": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   }
+  },
+  "T3": {
+   "n": 7,
+   "win": 42.857142857142854,
+   "pf": 0.4785160474425104,
+   "avgR": -0.34133514371773066,
+   "avgNet": -0.42089715908251374,
+   "months": {
+    "2026-10": 0.3566265951729617,
+    "2026-11": -3.302906708750558
+   },
+   "monthsPos": 0.5,
+   "optAvg": -11.250794011357447,
+   "optPf": 0.3888179868121727,
+   "random": {
+    "runs": 1000,
+    "daysUsed": 4,
+    "p95Pf": 5.099963758630673,
+    "p50Pf": 0.8122196570028103,
+    "p95Mean": 0.8876715726518313,
+    "meanOfMeans": -0.05952611992804299
+   },
+   "beatsRandom": false,
+   "verdict": "—",
+   "gateFails": [
+    "n<100",
+    "PF<1.3",
+    "not>random p95",
+    "months<70%"
+   ],
+   "up": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "down": {
+    "n": 7,
+    "win": 42.857142857142854,
+    "pf": 0.4785160474425104,
+    "avgR": -0.34133514371773066,
+    "avgNet": -0.42089715908251374,
+    "months": {
+     "2026-10": 0.3566265951729617,
+     "2026-11": -3.302906708750558
+    },
+    "monthsPos": 0.5,
+    "optAvg": -11.250794011357447,
+    "optPf": 0.3888179868121727
+   },
+   "expWeek": {
+    "n": 2,
+    "win": 50,
+    "pf": 1.3237785064545877,
+    "avgR": 0.03406114051069398,
+    "avgNet": 0.17831329758648085,
+    "months": {
+     "2026-10": 0.3566265951729617
+    },
+    "monthsPos": 1,
+    "optAvg": 1.943851057477353,
+    "optPf": 1.154342987806829
+   },
+   "normal": {
+    "n": 5,
+    "win": 40,
+    "pf": 0.2738227483839906,
+    "avgR": -0.49149365740910056,
+    "avgNet": -0.6605813417501116,
+    "months": {
+     "2026-11": -3.302906708750558
+    },
+    "monthsPos": 0,
+    "optAvg": -16.528652038891373,
+    "optPf": 0.20281655561931247
+   }
+  },
+  "T4": {
+   "n": 0,
+   "win": null,
+   "pf": null,
+   "avgR": null,
+   "avgNet": null,
+   "months": {},
+   "monthsPos": null,
+   "optAvg": null,
+   "optPf": null,
+   "random": {
+    "runs": 0,
+    "p95Pf": null,
+    "p50Pf": null,
+    "p95Mean": null
+   },
+   "beatsRandom": false,
+   "verdict": "—",
+   "gateFails": [
+    "n<100",
+    "PF<1.3",
+    "not>random p95",
+    "months<70%"
+   ],
+   "up": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "down": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "expWeek": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "normal": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   }
+  },
+  "T5": {
+   "n": 0,
+   "win": null,
+   "pf": null,
+   "avgR": null,
+   "avgNet": null,
+   "months": {},
+   "monthsPos": null,
+   "optAvg": null,
+   "optPf": null,
+   "random": {
+    "runs": 0,
+    "p95Pf": null,
+    "p50Pf": null,
+    "p95Mean": null
+   },
+   "beatsRandom": false,
+   "verdict": "—",
+   "gateFails": [
+    "n<100",
+    "PF<1.3",
+    "not>random p95",
+    "months<70%"
+   ],
+   "up": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "down": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "expWeek": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "normal": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   }
+  },
+  "T6": {
+   "n": 206,
+   "win": 43.203883495145625,
+   "pf": 1.0145911281947455,
+   "avgR": 0.014853992850880895,
+   "avgNet": 0.00906885021489913,
+   "months": {
+    "2026-05": 1.366241248272829,
+    "2026-06": -0.06760764571486622,
+    "2026-07": 5.25986978783191,
+    "2026-08": -4.892711991056498,
+    "2026-09": -2.9009383605546235,
+    "2026-10": 8.424231760209691,
+    "2026-11": -5.320901654719219
+   },
+   "monthsPos": 0.42857142857142855,
+   "optAvg": -2.202534720143558,
+   "optPf": 0.8515219187176574,
+   "random": {
+    "runs": 1000,
+    "daysUsed": 100,
+    "p95Pf": 1.2257097635871481,
+    "p50Pf": 0.9150523149113734,
+    "p95Mean": 0.10609866171311856,
+    "meanOfMeans": -0.044852834348328596
+   },
+   "beatsRandom": false,
+   "verdict": "NO EDGE",
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%"
+   ],
+   "up": {
+    "n": 109,
+    "win": 40.36697247706422,
+    "pf": 0.8756393258500093,
+    "avgR": -0.04508484725886463,
+    "avgNet": -0.07657124127824537,
+    "months": {
+     "2026-05": 1.366241248272829,
+     "2026-06": 0.21031986217085308,
+     "2026-07": -2.5027034363377685,
+     "2026-08": -4.673079290499601,
+     "2026-09": -10.673337298470944,
+     "2026-10": 6.070648552341688,
+     "2026-11": 1.8556450631941948
+    },
+    "monthsPos": 0.5714285714285714,
+    "optAvg": -4.210280387222983,
+    "optPf": 0.7174175859129835
+   },
+   "down": {
+    "n": 97,
+    "win": 46.391752577319586,
+    "pf": 1.1676638958279089,
+    "avgR": 0.0822079472010073,
+    "avgNet": 0.10530359220204089,
+    "months": {
+     "2026-06": -0.2779275078857204,
+     "2026-07": 7.762573224169678,
+     "2026-08": -0.21963270055689776,
+     "2026-09": 7.77239893791632,
+     "2026-10": 2.353583207868003,
+     "2026-11": -7.176546717913414
+    },
+    "monthsPos": 0.5,
+    "optAvg": 0.05359185420343025,
+    "optPf": 1.003630693519186
+   },
+   "expWeek": {
+    "n": 47,
+    "win": 38.297872340425535,
+    "pf": 1.146328053886228,
+    "avgR": 0.09195390888329051,
+    "avgNet": 0.09472750293578462,
+    "months": {
+     "2026-05": -0.3128891865097917,
+     "2026-06": -0.7183297555571082,
+     "2026-07": 7.653741429766564,
+     "2026-08": 1.2033035475708906,
+     "2026-09": -1.6286473531159844,
+     "2026-10": 1.574181228742467,
+     "2026-11": -3.319167272915162
+    },
+    "monthsPos": 0.42857142857142855,
+    "optAvg": -0.2943202657296104,
+    "optPf": 0.9810228748592598
+   },
+   "normal": {
+    "n": 159,
+    "win": 44.65408805031446,
+    "pf": 0.973527055306107,
+    "avgR": -0.007936548366246444,
+    "avgNet": -0.01625163203592861,
+    "months": {
+     "2026-05": 1.6791304347826208,
+     "2026-06": 0.650722109842242,
+     "2026-07": -2.393871641934654,
+     "2026-08": -6.0960155386273875,
+     "2026-09": -1.2722910074386384,
+     "2026-10": 6.850050531467225,
+     "2026-11": -2.001734381804058
+    },
+    "monthsPos": 0.42857142857142855,
+    "optAvg": -2.766598112328813,
+    "optPf": 0.810953745128213
+   }
+  },
+  "T7": {
+   "n": 0,
+   "win": null,
+   "pf": null,
+   "avgR": null,
+   "avgNet": null,
+   "months": {},
+   "monthsPos": null,
+   "optAvg": null,
+   "optPf": null,
+   "random": {
+    "runs": 0,
+    "p95Pf": null,
+    "p50Pf": null,
+    "p95Mean": null
+   },
+   "beatsRandom": false,
+   "verdict": "—",
+   "gateFails": [
+    "n<100",
+    "PF<1.3",
+    "not>random p95",
+    "months<70%"
+   ],
+   "up": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "down": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "expWeek": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   },
+   "normal": {
+    "n": 0,
+    "win": null,
+    "pf": null,
+    "avgR": null,
+    "avgNet": null,
+    "months": {},
+    "monthsPos": null,
+    "optAvg": null,
+    "optPf": null
+   }
+  }
+ },
+ "t7vsT1": {
+  "t1StockDays": 10,
+  "t7StockDays": 0,
+  "overlap": 0
+ },
+ "tradesSample": {
+  "T1": [
+   {
+    "side": "DOWN",
+    "entry": 362.3,
+    "exit": 356.8,
+    "how": "LASTBAR",
+    "gross": 1.5180789401048853,
+    "net": 1.4580789401048853,
+    "R": 1.125734134594894,
+    "optPct": 29.076420891219673,
+    "holdMin": 343,
+    "day": "2026-10-22",
+    "s": "ABCAPITAL",
+    "expWeek": true,
+    "rvol": 1.7
+   },
+   {
+    "side": "DOWN",
+    "entry": 363.55,
+    "exit": 367.3362,
+    "how": "STOP",
+    "gross": -1.0414523449319235,
+    "net": -1.1014523449319236,
+    "R": -1.057611853573506,
+    "optPct": -25.188718776264967,
+    "holdMin": 98,
+    "day": "2026-10-22",
+    "s": "BEL",
+    "expWeek": true,
+    "rvol": 1.6
+   },
+   {
+    "side": "UP",
+    "entry": 460.25,
+    "exit": 470.8,
+    "how": "LASTBAR",
+    "gross": 2.292232482346553,
+    "net": 2.232232482346553,
+    "R": 1.4511395015431134,
+    "optPct": 46.27983294103451,
+    "holdMin": 343,
+    "day": "2026-10-27",
+    "s": "JSWENERGY",
+    "expWeek": true,
+    "rvol": 4.11
+   }
+  ],
+  "T2": [
+   {
+    "side": "UP",
+    "entry": 460.25,
+    "exit": 470.8,
+    "how": "LASTBAR",
+    "gross": 2.292232482346553,
+    "net": 2.232232482346553,
+    "R": 1.4511395015431134,
+    "optPct": 46.27983294103451,
+    "holdMin": 343,
+    "day": "2026-10-27",
+    "s": "JSWENERGY",
+    "expWeek": true,
+    "rvol": 4.11
+   },
+   {
+    "side": "UP",
+    "entry": 130.49,
+    "exit": 131.08,
+    "how": "LASTBAR",
+    "gross": 0.4521419265844152,
+    "net": 0.3921419265844152,
+    "R": 0.24733239885929886,
+    "optPct": 5.388931701875892,
+    "holdMin": 343,
+    "day": "2026-10-27",
+    "s": "BANKINDIA",
+    "expWeek": true,
+    "rvol": 2.7
+   },
+   {
+    "side": "UP",
+    "entry": 4886.5,
+    "exit": 4825.263,
+    "how": "STOP",
+    "gross": -1.2531873529110833,
+    "net": -1.3131873529110833,
+    "R": -1.0478779169456387,
+    "optPct": -30.51260784246852,
+    "holdMin": 156,
+    "day": "2026-10-27",
+    "s": "HAL",
+    "expWeek": true,
+    "rvol": 2.03
+   }
+  ],
+  "T3": [
+   {
+    "side": "DOWN",
+    "entry": 362.3,
+    "exit": 356.8,
+    "how": "LASTBAR",
+    "gross": 1.5180789401048853,
+    "net": 1.4580789401048853,
+    "R": 1.125734134594894,
+    "optPct": 29.076420891219673,
+    "holdMin": 343,
+    "day": "2026-10-22",
+    "s": "ABCAPITAL",
+    "expWeek": true,
+    "rvol": 1.7
+   },
+   {
+    "side": "DOWN",
+    "entry": 363.55,
+    "exit": 367.3362,
+    "how": "STOP",
+    "gross": -1.0414523449319235,
+    "net": -1.1014523449319236,
+    "R": -1.057611853573506,
+    "optPct": -25.188718776264967,
+    "holdMin": 98,
+    "day": "2026-10-22",
+    "s": "BEL",
+    "expWeek": true,
+    "rvol": 1.6
+   },
+   {
+    "side": "DOWN",
+    "entry": 166.79,
+    "exit": 169.72305,
+    "how": "STOP",
+    "gross": -1.7585286887703153,
+    "net": -1.8185286887703154,
+    "R": -1.034119431990593,
+    "optPct": -40.558415306007014,
+    "holdMin": 45,
+    "day": "2026-11-06",
+    "s": "SAIL",
+    "expWeek": false,
+    "rvol": 2.03
+   }
+  ],
+  "T4": [],
+  "T5": [],
+  "T6": [
+   {
+    "side": "UP",
+    "entry": 769.2,
+    "exit": 769.4,
+    "how": "TIME",
+    "gross": 0.02600104004159279,
+    "net": -0.03399895995840721,
+    "R": -0.021941438040109763,
+    "optPct": -4.091532443520161,
+    "holdMin": 344,
+    "day": "2026-05-25",
+    "s": "CAMS",
+    "expWeek": true,
+    "rvol": 2.72
+   },
+   {
+    "side": "UP",
+    "entry": 456.85,
+    "exit": 455.85,
+    "how": "TIME",
+    "gross": -0.2188902265513845,
+    "net": -0.2788902265513845,
+    "R": -0.1790448486892491,
+    "optPct": -9.533560590030767,
+    "holdMin": 344,
+    "day": "2026-05-25",
+    "s": "DELHIVERY",
+    "expWeek": true,
+    "rvol": 2.18
+   },
+   {
+    "side": "UP",
+    "entry": 79.35,
+    "exit": 80.73,
+    "how": "TIME",
+    "gross": 1.7391304347826209,
+    "net": 1.6791304347826208,
+    "R": 1.3792143263806318,
+    "optPct": 33.97800966183602,
+    "holdMin": 344,
+    "day": "2026-05-27",
+    "s": "NHPC",
+    "expWeek": false,
+    "rvol": 2.09
+   }
+  ],
+  "T7": []
+ }
+}

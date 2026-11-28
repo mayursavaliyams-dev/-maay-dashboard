@@ -1,0 +1,9 @@
+{
+ "createdAt": "2026-11-27T02:29:39.371Z",
+ "note": "live scanner vs held-bar replay; INFO_ONLY, 0 Dhan",
+ "day": "2026-11-23",
+ "verdict": "NO DATA",
+ "missing": [
+  "data\\continuous\\2026-11-23.jsonl"
+ ]
+}
