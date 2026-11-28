@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock 360</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1280px;margin:0 auto;padding:14px 16px 60px}
+@media(min-width:1920px){main{max-width:1700px}}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:0 0 6px}
+.sub,.mu{color:var(--muted);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+input[type=search]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;min-width:220px;text-transform:uppercase}
+button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+a{color:var(--info-text,var(--info))}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:10px 12px;min-width:0;overflow-x:auto}
+.big{font-size:26px;font-weight:800;font-family:var(--font-num,inherit)}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.warn{color:var(--warn-text)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
+.kv b{font-weight:600;color:var(--muted)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:11px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit);white-space:nowrap}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;margin:1px 2px 1px 0}
+.pill.up{border-color:var(--up-text)}.pill.dn{border-color:var(--down-text)}.pill.warn{border-color:var(--warn-text)}
+.links a{margin-right:10px;white-space:nowrap}
+ul{margin:4px 0;padding-left:18px}li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔭 Stock 360 <span class="sub">એક stock — બધી માહિતી એક જગ્યાએ · INFO_ONLY · order નહીં</span></h1>
+  <form class="bar" id="f" autocomplete="off">
+    <input type="search" id="q" list="syms" placeholder="F&O stock (દા.ત. RELIANCE)" aria-label="F&O stock">
+    <datalist id="syms"></datalist>
+    <button type="submit">ખોલો</button>
+    <span class="sub" id="meta"></span>
+  </form>
+  <div id="out"><div class="card mu">ઉપર stock નું નામ લખો.</div></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var num = function (v, d) { return v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: d == null ? 2 : d }); };
+  var pct = function (v) { return v == null || !isFinite(v) ? '—' : '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : 'mu') + '">' + (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%</span>'; };
+  var hm = function (ms) { if (!ms) return '—'; var t = typeof ms === 'number' ? ms : Date.parse(ms); if (!isFinite(t)) return esc(ms); var d = new Date(t + 330 * 60e3).toISOString(); return d.slice(8, 10) + '-' + d.slice(5, 7) + ' ' + d.slice(11, 16); };
+  var NO = '<span class="mu">ડેટા મળ્યો નથી</span>';
+  var get = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); };
+  var safeUrl = function (u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : null; };
+
+  /* static snapshots (one fetch each, shared by every stock) */
+  var STATIC = {};
+  ['one-side-coverage', 'dhan-news', 'nse-positioning', 'event-board', 'market-movers', 'alert-capture'].forEach(function (k) {
+    STATIC[k] = get('/' + k + '.json').catch(function () { return null; });
+  });
+  STATIC['one-side-coverage'].then(function (j) {
+    if (!j || !j.rows) return;
+    $('syms').innerHTML = j.rows.map(function (r) { return '<option value="' + esc(r.sym) + '">'; }).join('');
+  });
+
+  function card(title, body, cls) { return '<section class="card' + (cls ? ' ' + cls : '') + '"><h2>' + title + '</h2>' + body + '</section>'; }
+
+  function priceCard(mw, sym) {
+    var r = mw && mw.row;
+    if (!r) return card('💹 ભાવ', NO);
+    return card('💹 ભાવ <span class="mu">(છેલ્લો વાંચેલો ' + hm(r.at) + ')</span>',
+      '<div class="big">₹' + num(r.spot) + ' ' + pct(r.chgPct) + '</div>' +
+      '<div class="kv"><b>Prev close</b><span>₹' + num(r.prevClose) + '</span><b>ATM / expiry</b><span>' + num(r.atm) + ' · ' + esc(r.expiry || '—') + '</span>' +
+      '<b>ATM CE / PE</b><span>₹' + num(r.ce) + ' / ₹' + num(r.pe) + ' <span class="mu">(spread ' + num(r.spreadCe) + '% / ' + num(r.spreadPe) + '%)</span></span>' +
+      '<b>IV</b><span>' + num(r.iv) + '% <span class="mu">· percentile ' + num(r.ivPct, 0) + (r.ivStale ? ' · STALE' : '') + '</span></span>' +
+      '<b>OI ફેરફાર</b><span>' + pct(r.oiChgPct) + '</span><b>સમય</b><span>' + hm(r.at) + ' IST</span></div>' +
+      '<div class="links" style="margin-top:6px"><a href="/chart-any.html?q=' + encodeURIComponent(sym) + '" target="_blank" rel="noopener">📈 Chart</a>' +
+      '<a href="/chart-any.html?q=' + encodeURIComponent(sym) + '&type=CE&strike=' + encodeURIComponent(r.atm || '') + (r.expiry ? '&expiry=' + r.expiry : '') + '" target="_blank" rel="noopener">CE chart</a>' +
+      '<a href="/chart-any.html?q=' + encodeURIComponent(sym) + '&type=PE&strike=' + encodeURIComponent(r.atm || '') + (r.expiry ? '&expiry=' + r.expiry : '') + '" target="_blank" rel="noopener">PE chart</a></div>');
+  }
+
+  function emaCard(es) {
+    if (!es || !es.timeframes) return card('📐 EMA / SuperTrend', NO);
+    var tfs = Object.keys(es.timeframes).sort(function (a, b) { return Number(a) - Number(b); });
+    var rows = tfs.map(function (tf) {
+      var l = es.timeframes[tf] && es.timeframes[tf].last; if (!l) return '';
+      var up = l.emaFast > l.emaSlow;
+      return '<tr><td>' + esc(tf) + 'm</td><td class="n">' + num(l.close) + '</td><td class="' + (up ? 'up' : 'dn') + '">' + (up ? '▲ 9>21' : '▼ 9<21') + '</td>' +
+        '<td class="' + (l.stDir === 'UP' ? 'up' : 'dn') + '">' + esc(l.stDir || '—') + '</td><td class="n">' + num(l.rsi, 0) + '</td><td class="n">' + num(l.adx, 0) + '</td>' +
+        '<td class="n">' + (l.relVol == null ? '—' : num(l.relVol, 1) + '×') + '</td><td class="' + (l.close > l.vwap ? 'up' : 'dn') + '">' + (l.vwap == null ? '—' : l.close > l.vwap ? 'ઉપર' : 'નીચે') + '</td></tr>';
+    }).join('');
+    return card('📐 EMA / SuperTrend <span class="mu">(છેલ્લી બંધ candle · ' + (es.ageSec != null ? Math.round(es.ageSec / 60) + ' min જૂની' : '') + ')</span>',
+      '<table><thead><tr><th>TF</th><th class="n">Close</th><th>EMA</th><th>ST</th><th class="n">RSI</th><th class="n">ADX</th><th class="n">RVOL</th><th>VWAP</th></tr></thead><tbody>' + (rows || '<tr><td colspan="8">' + NO + '</td></tr>') + '</tbody></table>');
+  }
+
+  function signalCard(sym, os, ac, mm) {
+    var o = os && os.rows && os.rows.filter(function (r) { return r.sym === sym; })[0];
+    var a = ac && ac.rows && ac.rows.filter(function (r) { return r.sym === sym; })[0];
+    var h = '<div class="kv">';
+    h += '<b>One-side</b><span>' + (o ? esc(o.side || o.status || '—') + (o.direction ? ' · ' + esc(o.direction) : '') + (o.movePct != null ? ' · ' + pct(o.movePct) : '') + ' <span class="mu">' + esc(o.whyGu || '') + '</span>' : NO) + '</span>';
+    ['CE', 'PE'].forEach(function (k) {
+      var x = a && a[k];
+      h += '<b>Bot alert ' + k + '</b><span>' + (x && x.alertHm ? esc(x.alertHm) + ' · ' + esc(x.source || '') + (x.top ? ' · ' + num(x.top.strike, 0) + ' @ ₹' + num(x.top.entry) + ' → high ₹' + num(x.top.exitHi) + ' (' + num(x.top.x) + '×)' : '') : '<span class="mu">આ દિવસે નહીં</span>') + '</span>';
+    });
+    var hits = [];
+    (mm && mm.lists || []).forEach(function (l) { (l.rows || []).forEach(function (r) { if (r.sym === sym) hits.push(esc(l.title) + ' #' + r.rank + (r.strike ? ' (' + esc(r.name) + ')' : '')); }); });
+    h += '<b>Market Movers</b><span>' + (hits.length ? hits.slice(0, 4).join('<br>') + (hits.length > 4 ? '<br><span class="mu">+' + (hits.length - 4) + '</span>' : '') : '<span class="mu">યાદીમાં નથી</span>') + '</span>';
+    h += '</div><div class="sub">દિવસ: one-side ' + esc(os && os.day || '—') + ' · alert ' + esc(ac && ac.day || '—') + ' · movers ' + esc(mm && mm.day || '—') + '</div>';
+    return card('🎯 Bot ના સંકેત', h);
+  }
+
+  function posCard(sym, np, src) {
+    var x = null;
+    if (np && np.mwpl) ['ban', 'near', 'top'].forEach(function (k) { (np.mwpl[k] || []).forEach(function (r) { if (!x && r.sym === sym) x = r; }); });
+    var nextBan = np && np.banList && (np.banList.symbols || []).indexOf(sym) >= 0;
+    var h = '<div class="kv"><b>Ban</b><span>' + (x && x.ban || (src && src.inBan) ? '<span class="dn">🚫 BAN માં</span>' : '<span class="up">ban માં નથી</span>') + (nextBan ? ' · <span class="dn">આગલા session ના ban list માં</span>' : '') + '</span>';
+    h += '<b>MWPL વપરાયું</b><span>' + (x ? '<span class="' + (x.usedPct >= 80 ? 'warn' : '') + '">' + num(x.usedPct, 1) + '%</span>' + (x.chgPct != null ? ' <span class="mu">(' + (x.chgPct > 0 ? '+' : '') + x.chgPct + ' pts)</span>' : '') : '<span class="mu">ટોપ 40 માં નથી (80% થી ઘણું નીચે)</span>') + '</span>';
+    h += '</div><div class="sub">NSE દિવસ ' + esc(np && np.day || '—') + '</div>';
+    if (src && src.research && src.research.length) {
+      h += '<h2 style="margin-top:8px">🧾 Broker rating</h2><ul>' + src.research.slice(0, 4).map(function (r) {
+        var u = safeUrl(r.pdf);
+        return '<li>' + esc(r.date) + ' · <b>' + esc(r.broker) + '</b> ' + esc(r.rating) + ' · target ₹' + num(r.target, 0) + (u ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">PDF</a>' : '') + '</li>';
+      }).join('') + '</ul>';
+    }
+    return card('🏦 Ban / MWPL', h);
+  }
+
+  function newsCard(sym, dn, mw, eb, ai) {
+    var items = [];
+    (dn && dn.rows || []).forEach(function (r) { if (r.sym === sym || r.fno === sym) items.push({ t: Date.parse(r.d + 'T12:00:00+05:30'), d: r.d, src: 'Dhan', s: r.s, h: r.h }); });
+    (mw && mw.news || []).forEach(function (n) { items.push({ t: n.at, src: n.src, h: n.title, u: n.link }); });
+    (ai && ai.items || []).slice(0, 8).forEach(function (n) { items.push({ t: Date.parse(n.publishedAt), src: n.source, h: n.title, u: n.url }); });
+    var seen = {};
+    items = items.filter(function (x) { var k = String(x.h).slice(0, 80).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; })
+      .sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, 15);
+    var ev = (eb && eb.events || []).filter(function (e) { return e.sym === sym; }).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, 5);
+    var h = items.length ? '<ul>' + items.map(function (x) {
+      var u = safeUrl(x.u);
+      return '<li><span class="mu">' + (x.d ? esc(x.d) : hm(x.t)) + ' · ' + esc(x.src || '') + '</span> ' + (x.s ? '<span class="pill ' + (x.s === 'positive' ? 'up' : x.s === 'negative' ? 'dn' : '') + '">' + esc(x.s) + '</span>' : '') +
+        (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.h) + '</a>' : esc(x.h)) + '</li>';
+    }).join('') + '</ul>' : NO;
+    if (ev.length) h += '<h2 style="margin-top:8px">🗂 Event DB (છેલ્લા 5)</h2><table><thead><tr><th>દિવસ</th><th>પ્રકાર</th><th>Headline</th><th>પુરાવો</th></tr></thead><tbody>' + ev.map(function (e) {
+      return '<tr><td>' + esc(String(e.at || '').slice(0, 10)) + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.headline) + '</td><td>' + (e.primary ? '✅ NSE' : '<span class="mu">' + esc(e.confidence || '') + '</span>') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    return card('📰 News', h + '<div class="sub">News એ સંકેત છે, ભાવની ખાતરી નહીં. Headline માંનું લખાણ ક્યારેય સૂચના તરીકે વાપરાતું નથી.</div>');
+  }
+
+  function factCard(mw) {
+    var f = mw && mw.facts || [], m = mw && mw.meetings || [];
+    var h = '';
+    if (m.length) h += '<b>બોર્ડ મીટિંગ:</b><ul>' + m.slice(0, 3).map(function (x) { return '<li>' + esc(x.date || x.at || '') + ' ' + esc(x.purpose || x.title || '') + '</li>'; }).join('') + '</ul>';
+    if (f.length) h += '<ul>' + f.slice(0, 4).map(function (x) { return '<li>' + esc(x.gu || x.en) + ' <span class="mu">(' + esc(x.src || '') + ')</span></li>'; }).join('') + '</ul>';
+    return card('📚 માપેલા તથ્યો', h || NO);
+  }
+
+  function links(sym) {
+    var s = encodeURIComponent(sym);
+    return '<div class="card links"><h2>🔗 બીજાં page પર આ stock</h2>' +
+      '<a href="/stock.html?s=' + s + '">Stock View (agents)</a><a href="/stock-hl.html">Stock High Low</a><a href="/option-chains.html">Option Chains</a>' +
+      '<a href="/dhan-news.html?q=' + s + '">Dhan News</a><a href="/move-watch.html">Move Watch</a><a href="/one-side-coverage.html">One-Side</a><a href="/nse-positioning.html">Ban / MWPL</a></div>';
+  }
+
+  function open(sym) {
+    sym = String(sym || '').trim().toUpperCase().replace(/[^A-Z0-9&-]/g, '');
+    if (!sym) return;
+    $('q').value = sym;
+    try { history.replaceState(null, '', '?s=' + encodeURIComponent(sym)); } catch (e) { $('meta').textContent = ''; }
+    document.title = sym + ' · Stock 360';
+    $('out').innerHTML = '<div class="card mu">' + esc(sym) + ' લોડ થાય છે…</div>';
+    var e = encodeURIComponent(sym);
+    var live = [get('/api/move-watch/' + e), get('/api/ema-scanner/symbol/' + e), get('/api/sources/stock/' + e), get('/api/news-ai/stock/' + e)]
+      .map(function (p) { return p.catch(function () { return null; }); });
+    Promise.all(live.concat([STATIC['one-side-coverage'], STATIC['dhan-news'], STATIC['nse-positioning'], STATIC['event-board'], STATIC['market-movers'], STATIC['alert-capture']])).then(function (v) {
+      var mw = v[0], es = v[1], src = v[2], ai = v[3], os = v[4], dn = v[5], np = v[6], eb = v[7], mm = v[8], ac = v[9];
+      var known = os && os.rows && os.rows.some(function (r) { return r.sym === sym; });
+      $('meta').textContent = known ? '' : '⚠️ ' + sym + ' આજની F&O યાદીમાં મળ્યો નથી';
+      $('out').innerHTML = '<div class="grid">' + priceCard(mw && mw.ok !== false ? mw : null, sym) + signalCard(sym, os, ac, mm) + posCard(sym, np, src) + '</div>' +
+        '<div class="grid" style="margin-top:10px">' + emaCard(es && es.ok !== false ? es : null) + factCard(mw) + '</div>' +
+        '<div style="margin-top:10px">' + newsCard(sym, dn, mw, eb, ai && ai.ok !== false ? ai : null) + '</div>' +
+        '<div style="margin-top:10px">' + links(sym) + '</div>';
+    });
+  }
+
+  $('f').addEventListener('submit', function (ev) { ev.preventDefault(); open($('q').value); });
+  var first = new URLSearchParams(location.search).get('s') || new URLSearchParams(location.search).get('q');
+  if (first) open(first);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

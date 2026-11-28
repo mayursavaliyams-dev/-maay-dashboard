@@ -82,6 +82,7 @@
 
     /* STOCK — the equity side, kept apart from the index-option side because the
        instruments, the lot sizes and the strategies have nothing in common. */
+    { h: '/stock-360.html',        i: '🔭', t: 'Stock 360',      k: 'stock', s: 'એક stock · ભાવ · સંકેત · ban · news', hub: 'stock' },
     { h: '/stock.html',            i: '📊', t: 'Stock View',     k: 'stock', hub: 'stock' },
     { h: '/stock-paper.html',      i: '▤',  t: 'Stock Paper',    k: 'stock', s: 'Paper · News + OI', hub: 'stock' },
     { h: '/live-edge.html',         i: '⚡', t: 'LIVE EDGE', k: 'stock', s: 'One-side · options · movers · strategies', hub: 'oneside' },
