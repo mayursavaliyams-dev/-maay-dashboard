@@ -124,7 +124,9 @@ async function pollOnce({ now = Date.now(), fetchImpl = fetch, creds = credentia
   if (!sum.ok && !sum.code) sum.code = 'UNKNOWN';
   if (sum.ok && sum.code) sum.ok = false;
   fs.writeFileSync(statusFile, JSON.stringify(sum, null, 1));
-  if (out.length && !process.env.DHAN_NEWS_NO_EXPORT) { try { exportSnapshot({ dir }); } catch (_) {} }
+  /* 28-11 fix: export only from the REAL store. A poll on another dir (a test's temp dir) used to rewrite
+     public/dhan-news.json with that dir's rows — the full test run left the live page with 3 test headlines. */
+  if (out.length && path.resolve(dir) === path.resolve(DIR()) && !process.env.DHAN_NEWS_NO_EXPORT) { try { exportSnapshot({ dir }); } catch (_) {} }
   return sum;
 }
 
@@ -148,7 +150,7 @@ async function backfill({ fetchImpl = fetch, creds = credentials(), uni, dir = D
     if (res.calls % 25 === 0) log(`backfill ${res.calls}/${uni.secIds.length} received ${res.received} added ${res.added}`);
     if (gapMs) await new Promise((r) => setTimeout(r, gapMs));
   }
-  exportSnapshot({ dir });
+  if (path.resolve(dir) === path.resolve(DIR()) && !process.env.DHAN_NEWS_NO_EXPORT) exportSnapshot({ dir });   // 28-11: never from a test's temp dir
   return res;
 }
 

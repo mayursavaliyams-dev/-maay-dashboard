@@ -67,6 +67,7 @@
     { h: '/bot-audit.html',        i: '🩺', t: 'Bot Health Audit (AI)', k: 'live', s: 'રોજ 18:30 · 🔴🟡🟢', hub: 'status' },
     { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live', hub: 'home' },
     { h: '/system-map.html',       i: '🗺', t: 'System Map',     k: 'live', s: 'Pages · engines · data', hub: 'status' },
+    { h: '/dhan-data.html',        i: '🔌', t: 'Dhan Data Map',  k: 'live', s: 'Dhan માંથી શું આવે · ક્યાં જાય', hub: 'status' },
     { h: '/alerts.html',           i: '🔔', t: 'Alerts',         k: 'live', s: '2X · 5X first', hub: 'alerts' },
     { h: '/notifications.html',    i: '✉', t: 'Notifications',  k: 'live', s: 'Inbox', hub: 'alerts' },
     { h: '/news-panel.html',       i: '📰', t: 'News Panel',     k: 'live', s: 'All sources 24×7', hub: 'news' },

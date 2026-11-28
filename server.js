@@ -197,6 +197,8 @@ try { require('./contract-name.mount').installJsonHook(app); } catch (e) { conso
 // Owner 28-11-2026 (feature #1): keep the last market-session answer of a few live pages (config/last-session.json)
 // so a closed-market page can show "📼 છેલ્લું session" instead of blanks. Answers are never changed. 0 Dhan.
 try { const _ls = require('./last-session.js'); _ls.installHook(app); _ls.mount(app); } catch (e) { console.error('[last-session] not mounted:', e.message); }
+// Owner 28-11-2026: Dhan Data page — GET /api/dhan-data/lanes (dhan-rate lane stats, read only, 0 Dhan).
+try { require('./dhan-data-map.js').mount(app); } catch (e) { console.error('[dhan-data-map] not mounted:', e.message); }
 
 // ── AUTH (opt-in · no-op unless AUTH_ENABLED=true) ───────────────────────────
 const auth = require('./auth');
