@@ -1,0 +1,6 @@
+{
+  "_doc": "option-freshness.js (owner 26-11-2026): FRESH = a packet <= freshRecvMs ago AND last trade <= freshTradeMs ago (LTP is live); QUOTE_ONLY = packets < staleRecvMs but last trade older (bid/ask mid is the live reference); STALE = no packet >= staleRecvMs. Measured 26-11: option new-trade delivery p90 8.6 s, p99 22.7 s (illiquid contracts); stocks p90 0.07 s. Read every 30 s, no restart.",
+  "freshRecvMs": 3000,
+  "freshTradeMs": 60000,
+  "staleRecvMs": 30000
+}

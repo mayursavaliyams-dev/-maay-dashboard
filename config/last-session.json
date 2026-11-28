@@ -1,0 +1,7 @@
+{
+  "about": "Owner 28-11-2026 feature #1: GET paths whose last non-empty market-session answer is kept in data/last-session/ (last-session.js). Pages show it when the market is closed, with a banner. Add a path here only for a page that is blank after the close.",
+  "paths": ["/api/fno-table", "/api/fno-table/chain", "/api/stock-options/table", "/api/early915/board", "/api/continuous/board"],
+  "minGapSec": 60,
+  "maxKeysPerPath": 300,
+  "maxBytes": 5000000
+}

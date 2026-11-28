@@ -1,0 +1,39 @@
+{
+  "_about": "Indirect (second-order) news links, owner 27-11-2026: a world driver moves -> which NSE F&O stocks are hit, which way, and why. dir +1 = stock tends to move WITH the driver, -1 = against. lag 'next' = driver closes before India opens (US/futures), 'same' = trades during the India session. Each link is MEASURED by tools/indirect-news-study.js before the generator may use it (status set by the study).",
+  "drivers": [
+    { "id": "crude",   "sym": "BZ=F",     "name": "Brent crude",        "lag": "next" },
+    { "id": "natgas",  "sym": "NG=F",     "name": "US natural gas",     "lag": "next" },
+    { "id": "gold",    "sym": "GC=F",     "name": "Gold",               "lag": "next" },
+    { "id": "silver",  "sym": "SI=F",     "name": "Silver",             "lag": "next" },
+    { "id": "copper",  "sym": "HG=F",     "name": "Copper",             "lag": "next" },
+    { "id": "aluminium","sym": "ALI=F",   "name": "Aluminium",          "lag": "next" },
+    { "id": "nasdaq",  "sym": "^IXIC",    "name": "Nasdaq",             "lag": "next" },
+    { "id": "sox",     "sym": "^SOX",     "name": "US semiconductors",  "lag": "next" },
+    { "id": "uspharma","sym": "XPH",      "name": "US pharma ETF",      "lag": "next" },
+    { "id": "usdinr",  "sym": "INR=X",    "name": "USD/INR (rupee weak = up)", "lag": "same" },
+    { "id": "dxy",     "sym": "DX-Y.NYB", "name": "US dollar index",    "lag": "next" },
+    { "id": "us10y",   "sym": "^TNX",     "name": "US 10Y yield",       "lag": "next" },
+    { "id": "hsi",     "sym": "^HSI",     "name": "Hang Seng (China)",  "lag": "same" },
+    { "id": "sugar",   "sym": "SB=F",     "name": "Sugar",              "lag": "next" }
+  ],
+  "links": [
+    { "driver": "crude",  "dir": -1, "stocks": ["BPCL", "HINDPETRO", "IOC"], "why": "oil marketing: costlier crude squeezes fuel margins" },
+    { "driver": "crude",  "dir": -1, "stocks": ["ASIANPAINT", "PIDILITIND"], "why": "crude-linked raw materials" },
+    { "driver": "crude",  "dir": -1, "stocks": ["INDIGO"], "why": "jet fuel is the biggest airline cost" },
+    { "driver": "crude",  "dir": 1,  "stocks": ["ONGC", "OIL"], "why": "upstream producers earn more per barrel" },
+    { "driver": "natgas", "dir": -1, "stocks": ["GAIL", "PETRONET"], "why": "gas cost / LNG volumes" },
+    { "driver": "gold",   "dir": 1,  "stocks": ["MUTHOOTFIN", "MANAPPURAM"], "why": "gold-loan collateral value rises" },
+    { "driver": "silver", "dir": 1,  "stocks": ["HINDZINC", "VEDL"], "why": "silver is a large Hindustan Zinc revenue line" },
+    { "driver": "copper", "dir": 1,  "stocks": ["HINDALCO", "VEDL"], "why": "copper / base-metal realisations" },
+    { "driver": "aluminium","dir": 1, "stocks": ["HINDALCO", "NATIONALUM", "VEDL"], "why": "aluminium realisations" },
+    { "driver": "nasdaq", "dir": 1,  "stocks": ["INFY", "TCS", "WIPRO", "HCLTECH", "TECHM", "PERSISTENT", "COFORGE", "MPHASIS", "KPITTECH"], "why": "US tech mood = Indian IT clients' spending mood" },
+    { "driver": "sox",    "dir": 1,  "stocks": ["KAYNES", "DIXON"], "why": "global electronics / semiconductor cycle" },
+    { "driver": "uspharma","dir": 1, "stocks": ["SUNPHARMA", "DRREDDY", "CIPLA", "LUPIN", "AUROPHARMA", "ZYDUSLIFE", "DIVISLAB"], "why": "US generics pricing / sector mood" },
+    { "driver": "usdinr", "dir": 1,  "stocks": ["INFY", "TCS", "WIPRO", "HCLTECH", "TECHM"], "why": "weaker rupee lifts dollar earners" },
+    { "driver": "usdinr", "dir": -1, "stocks": ["BPCL", "HINDPETRO", "IOC"], "why": "weaker rupee raises crude import bill" },
+    { "driver": "dxy",    "dir": -1, "stocks": ["TATASTEEL", "JSWSTEEL", "SAIL", "JINDALSTEL", "HINDALCO", "VEDL", "NMDC"], "why": "strong dollar weighs on commodity prices" },
+    { "driver": "us10y",  "dir": -1, "stocks": ["BAJFINANCE", "HDFCBANK"], "why": "higher global yields = foreign selling of rate-sensitive financials" },
+    { "driver": "hsi",    "dir": 1,  "stocks": ["TATASTEEL", "JSWSTEEL", "SAIL", "JINDALSTEL", "HINDALCO", "VEDL", "NMDC"], "why": "China demand / stimulus mood for metals" },
+    { "driver": "sugar",  "dir": 1,  "stocks": ["UPL"], "why": "agri-input demand (weak link, test only)" }
+  ]
+}

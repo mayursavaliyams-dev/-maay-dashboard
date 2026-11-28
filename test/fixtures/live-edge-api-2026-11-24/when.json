@@ -1,0 +1,1 @@
+{"nifty10":null,"expiryWeek":null,"asOf":null,"rule":"nifty10 = NIFTY 09:59 close vs 09:15 open, ±0.2 % (kit strategies.js); expiryWeek = ≤ 3 trading days to the stock expiry"}
