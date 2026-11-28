@@ -1,0 +1,1188 @@
+{
+ "generatedAt": "2026-11-27T01:55:35.998Z",
+ "note": "coverage only, no outcome",
+ "total": {
+  "milestone-1.5": {
+   "n": 13731,
+   "mappable": 1333,
+   "noTicks": 4277,
+   "noPlan": 76,
+   "unmapped": 8045,
+   "conflict": 0,
+   "noPrice": 0
+  },
+  "milestone-2": {
+   "n": 6151,
+   "mappable": 715,
+   "noTicks": 1710,
+   "noPlan": 14,
+   "unmapped": 3712,
+   "conflict": 0,
+   "noPrice": 0
+  },
+  "milestone-3": {
+   "n": 2553,
+   "mappable": 308,
+   "noTicks": 708,
+   "noPlan": 3,
+   "unmapped": 1534,
+   "conflict": 0,
+   "noPrice": 0
+  },
+  "milestone-5": {
+   "n": 1174,
+   "mappable": 93,
+   "noTicks": 304,
+   "noPlan": 0,
+   "unmapped": 777,
+   "conflict": 0,
+   "noPrice": 0
+  },
+  "milestone-25": {
+   "n": 281,
+   "mappable": 13,
+   "noTicks": 22,
+   "noPlan": 0,
+   "unmapped": 246,
+   "conflict": 0,
+   "noPrice": 0
+  },
+  "milestone-10": {
+   "n": 600,
+   "mappable": 53,
+   "noTicks": 106,
+   "noPlan": 0,
+   "unmapped": 441,
+   "conflict": 0,
+   "noPrice": 0
+  },
+  "cand5x": {
+   "n": 533,
+   "mappable": 131,
+   "noTicks": 7,
+   "noPlan": 13,
+   "unmapped": 382,
+   "conflict": 0,
+   "noPrice": 0
+  },
+  "cand2x": {
+   "n": 431,
+   "mappable": 163,
+   "noTicks": 0,
+   "noPlan": 0,
+   "unmapped": 268,
+   "conflict": 0,
+   "noPrice": 0
+  }
+ },
+ "byDay": {
+  "2026-10-24": {},
+  "2026-10-25": {},
+  "2026-10-26": {
+   "milestone-1.5": {
+    "n": 136,
+    "mappable": 0,
+    "noTicks": 136,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 20,
+    "mappable": 0,
+    "noTicks": 20,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 4,
+    "mappable": 0,
+    "noTicks": 4,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-10-27": {
+   "milestone-5": {
+    "n": 290,
+    "mappable": 0,
+    "noTicks": 290,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 599,
+    "mappable": 0,
+    "noTicks": 599,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 750,
+    "mappable": 0,
+    "noTicks": 750,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-25": {
+    "n": 19,
+    "mappable": 0,
+    "noTicks": 19,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 105,
+    "mappable": 0,
+    "noTicks": 105,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 103,
+    "mappable": 0,
+    "noTicks": 103,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-10-28": {
+   "milestone-1.5": {
+    "n": 513,
+    "mappable": 0,
+    "noTicks": 513,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 19,
+    "mappable": 0,
+    "noTicks": 19,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 127,
+    "mappable": 0,
+    "noTicks": 127,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 1,
+    "mappable": 0,
+    "noTicks": 1,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-10-29": {
+   "milestone-3": {
+    "n": 24,
+    "mappable": 0,
+    "noTicks": 24,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 109,
+    "mappable": 0,
+    "noTicks": 109,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 465,
+    "mappable": 0,
+    "noTicks": 465,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 8,
+    "mappable": 0,
+    "noTicks": 8,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-10-30": {
+   "milestone-25": {
+    "n": 3,
+    "mappable": 0,
+    "noTicks": 3,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 1,
+    "mappable": 0,
+    "noTicks": 1,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 1,
+    "mappable": 0,
+    "noTicks": 1,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 4,
+    "mappable": 0,
+    "noTicks": 4,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 154,
+    "mappable": 0,
+    "noTicks": 154,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 721,
+    "mappable": 0,
+    "noTicks": 721,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-10-31": {},
+  "2026-11-01": {},
+  "2026-11-02": {
+   "milestone-2": {
+    "n": 187,
+    "mappable": 0,
+    "noTicks": 187,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 837,
+    "mappable": 0,
+    "noTicks": 837,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 16,
+    "mappable": 0,
+    "noTicks": 16,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-03": {
+   "milestone-2": {
+    "n": 84,
+    "mappable": 0,
+    "noTicks": 84,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 525,
+    "mappable": 0,
+    "noTicks": 525,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand5x": {
+    "n": 7,
+    "mappable": 0,
+    "noTicks": 7,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 10,
+    "mappable": 0,
+    "noTicks": 10,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 2,
+    "mappable": 0,
+    "noTicks": 2,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-04": {
+   "milestone-1.5": {
+    "n": 977,
+    "mappable": 0,
+    "noTicks": 977,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 279,
+    "mappable": 0,
+    "noTicks": 279,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 32,
+    "mappable": 0,
+    "noTicks": 32,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 2,
+    "mappable": 0,
+    "noTicks": 2,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-05": {
+   "cand2x": {
+    "n": 24,
+    "mappable": 22,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 2,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 7,
+    "mappable": 6,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 150,
+    "mappable": 51,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 99,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 546,
+    "mappable": 122,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 424,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 43,
+    "mappable": 22,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 21,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 1122,
+    "mappable": 183,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 939,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand5x": {
+    "n": 12,
+    "mappable": 12,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-25": {
+    "n": 5,
+    "mappable": 2,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 3,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-06": {
+   "milestone-1.5": {
+    "n": 820,
+    "mappable": 115,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 705,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 409,
+    "mappable": 89,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 320,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 177,
+    "mappable": 53,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 124,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-25": {
+    "n": 1,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 60,
+    "mappable": 11,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 49,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 9,
+    "mappable": 9,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-07": {},
+  "2026-11-08": {
+   "cand5x": {
+    "n": 13,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 13,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 14,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 14,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 76,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 76,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 3,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 3,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-09": {
+   "cand2x": {
+    "n": 23,
+    "mappable": 23,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 224,
+    "mappable": 40,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 184,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 920,
+    "mappable": 149,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 771,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 43,
+    "mappable": 23,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 20,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 9,
+    "mappable": 8,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand5x": {
+    "n": 18,
+    "mappable": 18,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-10": {},
+  "2026-11-11": {
+   "cand5x": {
+    "n": 23,
+    "mappable": 7,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 16,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 1184,
+    "mappable": 125,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1059,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 424,
+    "mappable": 68,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 356,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 102,
+    "mappable": 34,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 68,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 2,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 2,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-12": {
+   "cand2x": {
+    "n": 39,
+    "mappable": 38,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 773,
+    "mappable": 73,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 700,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 189,
+    "mappable": 34,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 155,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 31,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 31,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand5x": {
+    "n": 22,
+    "mappable": 22,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 6,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 6,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 2,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 2,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-13": {
+   "milestone-25": {
+    "n": 1,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 888,
+    "mappable": 25,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 863,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 139,
+    "mappable": 3,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 136,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 14,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 14,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-14": {},
+  "2026-11-15": {},
+  "2026-11-16": {
+   "cand5x": {
+    "n": 28,
+    "mappable": 8,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 20,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 1978,
+    "mappable": 123,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1855,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 718,
+    "mappable": 72,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 646,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-25": {
+    "n": 84,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 84,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 90,
+    "mappable": 10,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 80,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 234,
+    "mappable": 29,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 205,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 46,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 46,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-17": {
+   "milestone-5": {
+    "n": 617,
+    "mappable": 22,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 595,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 1222,
+    "mappable": 81,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1141,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 432,
+    "mappable": 31,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 401,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 874,
+    "mappable": 34,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 840,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-25": {
+    "n": 168,
+    "mappable": 11,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 157,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 422,
+    "mappable": 32,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 390,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand5x": {
+    "n": 36,
+    "mappable": 2,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 34,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-19": {
+   "milestone-1.5": {
+    "n": 13,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 13,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 7,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 7,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 3,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 3,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 1,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-20": {
+   "milestone-1.5": {
+    "n": 125,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 125,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 51,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 51,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 4,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 4,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 1,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-21": {},
+  "2026-11-22": {},
+  "2026-11-23": {
+   "cand2x": {
+    "n": 282,
+    "mappable": 30,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 252,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand5x": {
+    "n": 280,
+    "mappable": 23,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 257,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 161,
+    "mappable": 23,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 138,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 9,
+    "mappable": 5,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 4,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 92,
+    "mappable": 12,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 80,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 16,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 16,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 2,
+    "mappable": 0,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 2,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-24": {},
+  "2026-11-25": {
+   "cand5x": {
+    "n": 33,
+    "mappable": 14,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 19,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 217,
+    "mappable": 116,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 101,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 654,
+    "mappable": 380,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 274,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 84,
+    "mappable": 39,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 45,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 7,
+    "mappable": 4,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 3,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand2x": {
+    "n": 26,
+    "mappable": 13,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 13,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  },
+  "2026-11-26": {
+   "cand2x": {
+    "n": 37,
+    "mappable": 37,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "cand5x": {
+    "n": 61,
+    "mappable": 25,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 36,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-1.5": {
+    "n": 460,
+    "mappable": 124,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 336,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-2": {
+    "n": 120,
+    "mappable": 67,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 53,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-5": {
+    "n": 18,
+    "mappable": 16,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 2,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-3": {
+    "n": 34,
+    "mappable": 33,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 1,
+    "conflict": 0,
+    "noPrice": 0
+   },
+   "milestone-10": {
+    "n": 6,
+    "mappable": 6,
+    "noTicks": 0,
+    "noPlan": 0,
+    "unmapped": 0,
+    "conflict": 0,
+    "noPrice": 0
+   }
+  }
+ }
+}
