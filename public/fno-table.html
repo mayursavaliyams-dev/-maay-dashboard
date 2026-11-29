@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>F&amp;O Table 210 | Antigravity Pro</title>
+  <title>F&amp;O Table | Antigravity Pro</title>
 <script src="/js/last-session.js?v=20261128"></script><!-- owner 28-11 #1: closed market -> last session data -->
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
@@ -60,7 +60,7 @@
 <main data-fit-phone>
   <div class="top">
     <div>
-      <h1>▤ F&amp;O Table 210</h1>
+      <h1>▤ F&amp;O Table <span id="fcount"></span></h1>
       <div class="sub">બધા F&amp;O સ્ટોક એક ટેબલમાં — ભાવ, Volume, <b>OI અને OI ફેરફાર</b>, PCR, IV, Bid/Ask, ban અને <b>સ્કોર 1–10 + દિશા</b>. કોઈ પણ કોલમ દબાવો એટલે ક્રમ બદલાશે. સ્ટોકની હરોળ દબાવો એટલે 6 CALL + 6 PUT ખૂલશે. <b>કોઈ ખરીદ/વેચાણ સલાહ નથી.</b></div>
     </div>
     <div><span class="muted mono" id="upd">—</span> <button id="ref">તાજું કરો</button></div>
@@ -177,6 +177,7 @@
       const j = await (await fetch('/api/fno-table', {cache:'no-store'})).json();
       if (!j.ok) throw new Error(j.error || 'failed');
       data = j;
+      if ($('fcount')) $('fcount').textContent = j.count ? '(' + j.count + ')' : '';
       const ok = j.rows.filter((r) => r.status === 'OK');
       const up = ok.filter((r) => r.chgPct > 0).length, dn = ok.filter((r) => r.chgPct < 0).length;
       const hi = ok.filter((r) => r.score >= 7).length;
@@ -196,7 +197,10 @@
     try { const j = await (await fetch('/api/watchlists')).json();
       WL = new Map((j.lists || []).map((l) => [l.id, l]));
       $('wl').innerHTML = '<option value="">બધા F&amp;O સ્ટોક</option>' + (j.lists || []).map((l) => `<option value="${esc(l.id)}">${esc(l.name)} (${l.symbols.length})</option>`).join('');
-      if (!WL.has(wlSel)) { const fo = (j.lists || []).find((l) => l.name === 'F&O 210'); wlSel = wlSel ? '' : (fo ? fo.id : ''); }
+      /* 29-11-2026: the default is EVERY stock in today's NSE F&O list (218). The old "F&O 210" watchlist was the
+         default before; it missed 12 stocks added since (ANANDRATHI, CUB, COROMANDEL …) and still held 4 removed ones.
+         A watchlist is now only a filter the owner picks. */
+      if (wlSel && !WL.has(wlSel)) wlSel = '';
       $('wl').value = wlSel; render();
     } catch (e) { /* the table still works on all stocks */ }
   }

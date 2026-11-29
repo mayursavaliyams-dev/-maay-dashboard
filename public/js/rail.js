@@ -125,7 +125,7 @@
     { h: '/oi-panel.html',         i: '🧮', t: 'OI Panel',       k: 'options', s: 'Build-up · PCR', hub: 'chain' },
     { h: '/writing-board.html',    i: '✍', t: 'Writing Board',  k: 'options', s: 'CE / PE writing', hub: 'scanners' },
     { h: '/blast-watch.html',      i: '🚀', t: 'Blast Watch',    k: 'options', s: 'Premium ×2 alert', hub: 'scanners' },
-    { h: '/fno-table.html',        i: '▤',  t: 'F&O Table 210', k: 'options', s: 'Live', hub: 'tables' },
+    { h: '/fno-table.html',        i: '▤',  t: 'F&O Table', k: 'options', s: 'Live · બધા F&O stocks', hub: 'tables' },
     { h: '/orb-scanner.html',      i: '⏱', t: 'ORB · EMA-X · BTST', k: 'options', s: 'Live', hub: 'scanners' },
     { h: '/ema-scanner.html',      i: '〽', t: 'EMA 9/21 Scanner', k: 'options', s: 'Stocks 3/5/15m', hub: 'scanners' },
     { h: '/ema-vix-forward.html',  i: '📈', t: 'EMA + VIX Forward', k: 'old', s: 'Module missing (ema-vix-forward.js) — not running', hub: 'old' },
