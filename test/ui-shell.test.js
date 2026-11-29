@@ -137,6 +137,7 @@ const APP = pages.filter(f => f !== 'login.html');
     'dashboard.html': ['.stkscroll'],          // the high/low record modal (#recModal); in a pane it is overridden to max-height:none !important
     'news-diagram.html': ['.bzside'],          // a small floating buzz legend inside the fixed-size D1 drawing
     'stock.html': ['.ac'],                     // the search autocomplete dropdown
+    'pro-chart.html': ['.res'],                // the symbol / option search dropdown (owner 29-11, Pro Chart phase 1)
   };
   const capped = [];
   for (const f of liveP) {
