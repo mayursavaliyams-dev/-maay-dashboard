@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain Graph</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+@media(min-width:1920px){main{max-width:1800px}}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:22px 0 8px}
+.sub{color:var(--muted);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tile b{display:block;font:600 18px/1.2 var(--font-num,inherit)}
+.tile span{color:var(--muted);font-size:12px}
+.flt{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.flt button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+.flt button.on{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff}
+.wrap{border:1px solid var(--line);border-radius:8px;overflow-x:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-size:11px}
+td.l,th.l{text-align:left;white-space:normal}
+.up{color:var(--up)}.dn{color:var(--down)}
+.why{color:var(--muted);font-size:11px}
+.ok{color:var(--up);font-weight:700}.no{color:var(--muted)}
+.box{border:1px solid var(--line);border-left:3px solid var(--accent,#2962ff);border-radius:6px;background:var(--panel);padding:8px 12px;margin-top:10px}
+.big{border-left-color:var(--down)}
+</style>
+</head>
+<body>
+<main>
+  <h1>🕸 Chain Graph — track → વિદેશી stocks → ભારતીય stocks (2001 થી)</h1>
+  <div class="sub" id="meta">લોડ થાય છે…</div>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>💥 મોટી events (F&amp;O બજાર એક દિવસમાં ±3% કે વધુ) — આગલી રાત્રે કઈ chain ચાલુ હતી</h2>
+  <div class="wrap"><table><thead><tr><th class="l">તારીખ</th><th>બજાર</th><th class="l">આગલી રાત્રે 2σ+ ચાલ (track / વિદેશી stock)</th></tr></thead><tbody id="big"></tbody></table></div>
+
+  <h2>🎯 Group ની મોટી ચાલ (3σ) પહેલાં જોડાયેલી chain કેટલી વાર ચાલુ હતી</h2>
+  <div class="wrap"><table><thead><tr><th class="l">Group</th><th>મોટા દિવસ</th><th>જોડાયેલી chain ચાલુ (મોટા દિવસે)</th><th>સામાન્ય દિવસે</th><th class="l">જોડાયેલા sources</th><th class="l">સૌથી મોટા 3 દિવસ</th></tr></thead><tbody id="bg"></tbody></table></div>
+
+  <h2>🔗 દરેક કડી (edge)</h2>
+  <div class="flt" id="flt"><button data-f="ALL" class="on">બધી</button><button data-f="track-peer">track → વિદેશી stock</button><button data-f="peer-india">વિદેશી stock → ભારત</button><button data-f="track-india">track → ભારત</button><button data-f="adr-india">ADR → ભારત</button><button data-f="india-peer">ભારત → વિદેશ</button><button data-f="STABLE">✅ બધા યુગમાં સ્થિર</button></div>
+  <div class="wrap"><table><thead><tr><th class="l">કડી</th><th>પ્રકાર</th><th>દિવસ</th><th>corr</th><th>સામાન્ય ચાલ (z≥1): n / સાચું</th><th>મોટી ચાલ (z≥2): n / સાચું / સરેરાશ</th><th>યુગ પ્રમાણે સાચું %</th><th>સ્થિર</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+  <h2>⛓ 2-કડી chain: track ચાલે → વિદેશી stock હા પાડે / ના પાડે → ભારત</h2>
+  <div class="wrap"><table><thead><tr><th class="l">Path</th><th>બધા: n / સાચું / સરેરાશ</th><th>વિદેશી stock હા (confirm)</th><th>વિદેશી stock ના (diverge)</th></tr></thead><tbody id="hop"></tbody></table></div>
+
+  <div class="box"><b>કેવી રીતે માપ્યું</b><ul>
+    <li>ભારત: 2001-11 થી દરેક દિવસના F&amp;O stocks (તે દિવસે F&amp;O માં હતા એ જ — survivorship નહીં). Split/bonus વાળા દિવસ કાઢ્યા. વળતર = બજારની સરેરાશ કરતાં વધારે (excess).</li>
+    <li>વિદેશ: Yahoo daily 2000 થી (track, વિદેશી stocks adjusted close, ADR). અમેરિકા/commodity નો બંધ ભાવ ભારત બંધ થયા પછી → ભારતનું <b>આગલું</b> session. Asia (HSI, Shanghai) ભારત પહેલાં બંધ → એ જ દિવસ (લખેલું છે).</li>
+    <li>z = આ ચાલ છેલ્લા 250 દિવસના સામાન્ય કરતાં કેટલી મોટી (પહેલાંના દિવસો પરથી જ, look-ahead નહીં). "સાચું" = target એ chain કહે એ દિશામાં ગયો.</li>
+    <li>સ્થિર = 2001-08, 2009-15, 2016-20, 2021-26 માંથી (20+ દિવસ વાળા) દરેક યુગમાં 50% થી વધુ.</li>
+    <li>INDA/EEM જેવી કડીઓ આંશિક રીતે યાંત્રિક છે (INDA માં ભારતીય stocks જ છે) — એ "chain" નહીં પણ arbitrage છે.</li>
+    <li>INFO_ONLY · ખર્ચ બાદ નથી · trade ની સલાહ નથી.</li>
+  </ul></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var pc = function (x) { return x == null ? '—' : '<span class="' + (x > 0 ? 'up' : x < 0 ? 'dn' : '') + '">' + (x > 0 ? '+' : '') + Number(x).toFixed(2) + '%</span>'; };
+  var R = null, F = 'ALL';
+  function act(list) { return (list || []).map(function (a) { return esc(a.src) + ' ' + (a.pct > 0 ? '+' : '') + a.pct + '%'; }).join(', ') || '<span class="why">કોઈ 2σ ચાલ નહીં (ભારતની પોતાની / news event)</span>'; }
+  function edges() {
+    $('tb').innerHTML = (R.edges || []).filter(function (e) { return !e.error && (F === 'ALL' || (F === 'STABLE' ? e.stable : e.kind === F)); }).sort(function (a, b) { return (b.z2.hit || 0) - (a.z2.hit || 0); }).map(function (e) {
+      return '<tr><td class="l"><b>' + esc(e.from) + '</b> → <b>' + esc(e.to) + '</b>' + (e.mode === 'same' ? ' <span class="why">(એ જ દિવસ)</span>' : '') + (e.sign < 0 ? ' <span class="why">(ઊલટી દિશા)</span>' : '') + '</td><td>' + esc(e.kind) + '</td><td>' + e.days + '<div class="why">' + esc(e.first || '') + ' થી</div></td><td>' + (e.corr == null ? '—' : e.corr) + '</td><td>' + (e.z1.n || 0) + ' / ' + (e.z1.hit == null ? '—' : e.z1.hit + '%') + '</td><td>' + (e.z2.n || 0) + ' / ' + (e.z2.hit == null ? '—' : '<b>' + e.z2.hit + '%</b>') + ' / ' + pc(e.z2.mean) + '</td><td>' + e.eras.map(function (x) { return x.n >= 20 ? x.hit + '%' : '—'; }).join(' · ') + '</td><td>' + (e.stable ? '<span class="ok">✅</span>' : '<span class="no">—</span>') + '</td></tr>';
+    }).join('');
+  }
+  $('flt').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (!b) return; F = b.dataset.f; $('flt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); edges(); });
+  fetch('/chain-graph.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    R = j;
+    $('meta').textContent = 'ભારત ' + j.india.from + ' → ' + j.india.to + ' (' + j.india.sessions + ' sessions) · બનાવ્યું ' + String(j.generatedAt).slice(0, 16).replace('T', ' ') + ' UTC · 0 broker calls';
+    var st = (j.edges || []).filter(function (e) { return e.stable; }).length;
+    $('tiles').innerHTML = [['કડીઓ (edges)', (j.edges || []).length], ['✅ બધા યુગમાં સ્થિર', st], ['2-કડી paths', (j.twoHop || []).length], ['💥 મોટા બજાર દિવસ (±3%)', j.bigMarketCount]]
+      .map(function (t) { return '<div class="tile"><b>' + t[1] + '</b><span>' + t[0] + '</span></div>'; }).join('');
+    $('big').innerHTML = (j.bigMarket || []).map(function (b) { return '<tr><td class="l">' + esc(b.d) + '</td><td>' + pc(b.pct) + '</td><td class="l">' + act(b.before) + '</td></tr>'; }).join('');
+    $('bg').innerHTML = (j.bigGroups || []).sort(function (a, b) { return (b.linkedBeforeBig || 0) - (a.linkedBeforeBig || 0); }).map(function (g) {
+      return '<tr><td class="l"><b>' + esc(g.group) + '</b></td><td>' + g.bigDays + '</td><td>' + (g.linkedBeforeBig == null ? '—' : '<b>' + g.linkedBeforeBig + '%</b>') + '</td><td>' + (g.linkedBaseRate == null ? '—' : g.linkedBaseRate + '%') + '</td><td class="l why">' + esc(g.linkedSources.join(', ')) + '</td><td class="l">' + g.top.slice(0, 3).map(function (t) { return esc(t.d) + ' ' + pc(t.excessPct) + ' <span class="why">' + act(t.before.slice(0, 2)) + '</span>'; }).join('<br>') + '</td></tr>';
+    }).join('');
+    edges();
+    $('hop').innerHTML = (j.twoHop || []).map(function (h) {
+      var c = function (x) { return (x.n || 0) + ' / ' + (x.hit == null ? '—' : '<b>' + x.hit + '%</b>') + ' / ' + pc(x.mean); };
+      return '<tr><td class="l">' + esc(h.path) + '</td><td>' + c(h.all) + '</td><td>' + c(h.confirmed) + '</td><td>' + c(h.diverged) + '</td></tr>';
+    }).join('');
+  }).catch(function () { $('meta').textContent = 'ડેટા મળ્યો નથી — node tools/chain-graph-backtest.js ચલાવો'; });
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>
