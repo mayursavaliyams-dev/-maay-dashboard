@@ -1,6 +1,6 @@
 # data-retention.ps1 - keeps C:\Expiry-Friday-5x light (owner order 26-11-2026: "data should never keep growing").
 # Rules (owner said yes to all 26-11 ~21:40):
-#   ticks          keep newest 20 day-folders on C:, older day-folders MOVE to E:\Expiry-Friday-5x-archive\ticks
+#   ticks          keep newest 30 day-folders on C: (owner 29-11: ~one monthly expiry, for Pro Chart second/tick bars), older day-folders MOVE to E:\Expiry-Friday-5x-archive\ticks
 #   ws-bars        keep newest 20 day entries on C:, older MOVE to E:\Expiry-Friday-5x-archive\ws-bars
 #   iv-history     oi-*.jsonl older than 10 days -> gzip in place (.jsonl.gz), original removed after verify
 #   raw-journal    *.jsonl / *.ndjson older than 7 days -> gzip in place, original removed after verify
@@ -46,9 +46,9 @@ function Compress-File($f) {
     Remove-Item -LiteralPath $f.FullName -Force
   }
 }
-# 1 ticks: keep newest 20 day folders
+# 1 ticks: keep newest 30 day folders (owner 29-11-2026)
 $t = Join-Path $Root 'data\ticks'
-if (Test-Path $t) { Get-ChildItem $t -Directory | Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } | Sort-Object Name -Descending | Select-Object -Skip 20 | ForEach-Object { Move-ToArchive $_.FullName 'ticks' } }
+if (Test-Path $t) { Get-ChildItem $t -Directory | Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } | Sort-Object Name -Descending | Select-Object -Skip 30 | ForEach-Object { Move-ToArchive $_.FullName 'ticks' } }
 # 2 ws-bars: keep newest 20 day entries (folders or files named by date)
 $w = Join-Path $Root 'data\ema-scanner\ws-bars'
 if (Test-Path $w) {

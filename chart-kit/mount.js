@@ -12,6 +12,7 @@ const zlib = require('zlib');
 const { BarStore, compact, TFS, rollingBars, istDay } = require('./store');
 const { LocalBars } = require('./local');
 const DAILY = require('./daily');
+const X = require('./xbars');
 const DAILY_TFS = Object.freeze(['D', 'W', 'M']);
 let _daily = null;
 function dailySrc() { return _daily || (_daily = require('../daily-candles.js').shared()); }
@@ -61,6 +62,56 @@ function resolveTarget(q) {
   return { symbol, target: t, kind: t.kind || null };
 }
 
+/** non-minute bars for one instrument. Ticks come from the bot's own tick archive (data/ticks, the days it keeps);
+ *  range/renko/LB/kagi/P&F fall back to 1-minute closes for a day the archive does not hold (labelled per day). */
+async function xbarsAnswer(r, spec, q, t0) {
+  const tg = r.target, seg = String(tg.segment).toUpperCase(), id = Number(tg.securityId);
+  const to = q.to ? Number(q.to) : null;
+  /* `to` pages back by whole days: the days strictly before the day of `to` */
+  const prevDay = (d) => new Date(Date.parse(d + 'T00:00:00Z') - 86400e3).toISOString().slice(0, 10);
+  const endDay = Number.isFinite(to) && to > 0 ? prevDay(istDay(to * 1000)) : istDay(Date.now());
+  const held = X.tickDays().filter((d) => d <= endDay);
+  const maxDays = spec.needTicks ? (seg === 'NSE_FNO' ? 2 : 5) : 20;
+  const nDays = Math.max(1, Math.min(maxDays, parseInt(q.days, 10) || (spec.needTicks ? 1 : 5)));
+  const S = store();
+  /* tick days: trading days only (a weekend folder holds a few stray packets), newest first until nDays have ticks */
+  const tday = (d) => { try { return S.isTradingDay(d); } catch (_) { return true; } };
+  const heldT = held.filter(tday);
+  const days = spec.needTicks ? heldT.slice(-nDays) : S.tradingDaysBack(endDay, nDays).reverse();
+  const base = { ok: true, symbol: r.symbol, kind: r.kind, tf: tfLabel(spec), spec: { kind: spec.kind, n: spec.n, rev: spec.rev ?? null, label: spec.label },
+    key: `${seg}:${id}`, heldTickDays: { count: X.tickDays().length, first: X.tickDays()[0] || null, last: X.tickDays().slice(-1)[0] || null } };
+  if (!days.length) return { ...base, ok: false, error: 'ડેટા મળ્યો નથી — tick archive માં આ દિવસ નથી', ...compact([]), count: 0, more: false, days: [] };
+  const ticks = [], prices = [], sources = [];
+  const minuteDays = [];
+  for (const d of days) {
+    const tk = held.includes(d) && !spec.closes ? await X.ticksFor(seg, id, d) : null;   // line break is drawn on closes, not on every tick
+    if (tk && tk.length) { for (const a of tk) { ticks.push(a); prices.push([Math.floor(a[0] / 1000), a[1]]); } sources.push({ day: d, from: 'ticks', n: tk.length, truncated: !!tk.truncated }); }
+    else if (spec.needTicks) sources.push({ day: d, from: null, n: 0, note: 'ડેટા મળ્યો નથી' });
+    else minuteDays.push(d);
+  }
+  if (minuteDays.length) {
+    const map = await S.minutes(tg, minuteDays);
+    for (const d of minuteDays) {
+      const rows = map.get(d) || [];
+      sources.push({ day: d, from: rows.length ? '1-minute closes' : null, n: rows.length });
+      for (const row of rows) if (row.close > 0) prices.push([Math.round(row.ts / 1000), row.close]);
+    }
+    prices.sort((a, b) => a[0] - b[0]);
+    sources.sort((a, b) => (a.day < b.day ? -1 : 1));
+  }
+  const out = X.build(spec, ticks, prices);
+  const bars = out.bars.map((b) => ({ ...b, oi: null }));
+  /* paging back: time-like bars (seconds, ticks) page by whole held tick days. Price-built bars (range/renko/LB/kagi/P&F)
+     carry state from their first price, so they are one series of `days` (no paging: no stitched boxes, no Dhan walk) */
+  const more = spec.needTicks ? heldT.some((d) => d < days[0]) : false;
+  return { ...base, ...compact(bars), count: bars.length, more, days, sources, line: !!out.line, box: out.box ?? null,
+    timeIsOrder: !['sec'].includes(spec.kind), oldestDay: days[0] || null,
+    timing: { serverMs: Date.now() - t0, dhanCalls: 0 },
+    source: spec.needTicks ? 'bot tick archive data/ticks (Dhan feed packets the bot recorded; kept ~30 days)' : 'tick archive where held, else 1-minute closes (chart-kit store)',
+    note: spec.kind === 'sec' ? null : 'times only rise; several bricks in one second are 1 s apart (order, not clock)', at: new Date().toISOString() };
+}
+function tfLabel(spec) { return { sec: spec.n + 'S', tick: 'T' + spec.n, range: 'R' + spec.n, renko: 'RENKO' + spec.n, lb: 'LB' + spec.n, kagi: 'KAGI' + spec.n, pnf: 'PNF' + spec.n + 'X' + spec.rev }[spec.kind]; }
+
 function mount(app, opts = {}) {
   if (opts.prewarm !== false) startPrewarm();
   if (opts.localIndex !== false) local().index();          // background build of the backtest-store index
@@ -71,8 +122,8 @@ function mount(app, opts = {}) {
       if (req.query.rolling) {
         const sym = String(req.query.symbol || '').trim().toUpperCase(), type = String(req.query.rolling).toUpperCase(), off = Number(req.query.offset || 0);
         if (!/^[A-Z0-9&_-]{1,30}$/.test(sym) || !['CE', 'PE'].includes(type) || !Number.isInteger(off) || Math.abs(off) > 3) return res.status(400).json({ ok: false, error: 'rolling needs symbol, CE|PE and offset -3..3' });
-        const tf = parseInt(req.query.tf, 10) || 5;
-        if (!TFS.includes(tf)) return res.status(400).json({ ok: false, error: 'tf must be one of ' + TFS.join(','), tfs: TFS });
+        const tf = /^\d*$/.test(String(req.query.tf || '')) ? (parseInt(req.query.tf, 10) || 5) : NaN;
+        if (!TFS.includes(tf)) return res.status(400).json({ ok: false, error: 'rolling history has minute bars only; tf must be one of ' + TFS.join(','), tfs: TFS });
         const to = req.query.to ? Number(req.query.to) : null;
         if (!local().idx) { await local().ready(); }
         const out = rollingBars(local(), sym, type, off, tf, { to: Number.isFinite(to) && to > 0 ? to : null, limit: parseInt(req.query.limit, 10) || 1500 });
@@ -84,6 +135,9 @@ function mount(app, opts = {}) {
       if (r.error) return res.status(r.code).json({ ok: false, error: r.error, symbol: r.symbol || null });
       /* phase 1: D / W / M from end-of-day files (2001→ stocks, renames joined, plain split/bonus gaps back-adjusted) */
       const tfRaw = String(req.query.tf || '').toUpperCase();
+      /* phase 5: seconds / ticks / range / renko / line break / kagi / P&F (docs/CHART-KIT-PLAN-2026-11-29.md) */
+      const spec = X.parseSpec(tfRaw);
+      if (spec) return sendJson(req, res, await xbarsAnswer(r, spec, req.query, t0));
       if (DAILY_TFS.includes(tfRaw)) {
         if (r.kind === 'option') return res.status(400).json({ ok: false, error: 'D / W / M are for stocks and indices; an option contract uses minute bars' });
         let hit = _dailyCache.get(r.symbol);
@@ -102,7 +156,7 @@ function mount(app, opts = {}) {
           source: 'end-of-day files on disk (NSE bhavcopy 2001→ / NSE index archive; Yahoo daily before 2014 for NIFTY/SENSEX). Split/bonus gaps back-adjusted only for plain ratios — listed in adjustments.',
           at: new Date().toISOString() });
       }
-      const tf = parseInt(req.query.tf, 10) || 5;
+      const tf = /^\d*$/.test(tfRaw) ? (parseInt(req.query.tf, 10) || 5) : NaN;
       if (!TFS.includes(tf)) return res.status(400).json({ ok: false, error: 'tf must be one of ' + TFS.join(','), tfs: TFS });
       const to = req.query.to ? Number(req.query.to) : null;
       const limit = parseInt(req.query.limit, 10) || 1500;

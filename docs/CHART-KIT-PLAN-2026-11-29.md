@@ -192,3 +192,30 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
 ### Not built
 - Nested drawing groups.
 - Dragging a drawing's points to edit it. For now, delete it and redraw.
+
+## Phase 4 — DONE 29-11 (commit 52f2b652a)
+1 / 2 / 4 / 6 / 8 / 16 chart grids, Stock + CALL + PUT, Stock + CALL + PUT + NIFTY; per-cell symbol (Enter), time and crosshair sync (checkboxes).
+
+## Phase 5 — DONE 29-11: bars that are not clock minutes
+**Where the data comes from:** the bot's own tick archive `data/ticks/<day>/<SEG>-<HH>.jsonl.gz` (Dhan feed packets it already records). No Dhan call.
+- One instrument's ticks are cut out of a day once (fast `"id":N,` pre-test) → cache `data/chart-kit/ticks/<day>/<SEG>_<ID>.json.gz`. A stock day: ~1 s first time, ~5 ms after. An option day (NSE_FNO, ~530 MB/day) is slower the first time (~15 s).
+- Packets with a broken exchange time (outside that IST day) are dropped. Weekend folders with stray packets are skipped (trading days only).
+
+| tf | what | built from |
+|---|---|---|
+| 1S 5S 15S 30S | N-second bars | ticks (1 day default, `days` up to 5; options 2) |
+| T100 T500 T1000 | N-tick bars | ticks |
+| R0.1 … | range bars, % of first price | ticks, else 1-minute closes |
+| RENKO0.1 … | renko, fixed box % of first price | ticks, else 1-minute closes |
+| LB3 | 3-line break | 1-minute closes |
+| KAGI0.5 / KAGI1 | kagi (line) | ticks, else 1-minute closes |
+| PNF0.5X3 | point & figure (X = up candle, O = down candle) | ticks, else 1-minute closes |
+
+- `/api/bars?symbol=&tf=5S[&days=][&to=]` — the answer lists the source per day (`sources`) and the page shows "N દિવસ (ticks / 1m)".
+- Seconds / tick bars page back by whole held days. Price-built bars are ONE series of `days` (no paging: a box stays one size, no Dhan walk).
+- Price-built bar times only rise: several bricks in one second are 1 s apart (order, not clock).
+- Today: the page re-asks every 15 s (no WS fold for these bars).
+- ATM-history (rolling) charts have minute bars only; the page says so.
+- **Retention:** `tools/data-retention.ps1` now keeps **30** tick day-folders on C: (was 20). Older ones still MOVE to `E:\Expiry-Friday-5x-archive\ticks` — deleting the E: copies waits for the owner's yes (sizes shown in the report).
+- Fixed on the way: a destroyed chart's late fetch could paint on a removed chart ("Object is disposed") — destroy now bumps the load generation.
+- Tests: `test/chart-kit-xbars.test.js` 21 checks. Headless: 5S/T100/RENKO/KAGI/P&F/LB3 → 0 page errors, Dhan 0.

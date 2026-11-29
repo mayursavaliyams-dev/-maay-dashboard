@@ -15,6 +15,10 @@
 
   function css(name, fb) { try { var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || fb; } catch (_) { return fb; } }
   var isDaily = function (tf) { return tf === 'D' || tf === 'W' || tf === 'M'; };
+  /* phase 5: 5S, T100, R0.2, RENKO0.5, LB3, KAGI1, PNF1X3 — bars that are not clock minutes (server builds them) */
+  var isX = function (tf) { return typeof tf === 'string' && !isDaily(tf); };
+  var normTf = function (t) { var u = String(t).toUpperCase(); return isDaily(u) || !/^\d+$/.test(u) ? u : Number(u); };
+  var tfText = function (tf) { return isDaily(tf) || isX(tf) ? String(tf) : tf + 'm'; };
   /* the bucket a time falls in — the SAME rule as the server (minutes from 09:15 IST; D = the day, W = Monday, M = the 1st, at 09:15) */
   function bucketOf(tSec, tf) {
     var local = tSec + IST, day = Math.floor(local / 86400), m = Math.floor((local % 86400) / 60);
@@ -266,14 +270,14 @@
       var b = st.data[i], p = i > 0 ? st.data[i - 1] : null, ch = p ? (b.close / p.close - 1) * 100 : null;
       var v = st.vol[i] && st.vol[i].time === b.time ? st.vol[i].value : null;
       var col = ch == null ? '' : ch >= 0 ? css('--up', '#26a69a') : css('--down', '#ef5350');
-      legend.innerHTML = '<b>' + (st.label || st.sym) + '</b> ' + (isDaily(st.tf) ? st.tf : st.tf + 'm') + ' · ' + (isDaily(st.tf) ? istYmd(b.time) : istStamp(b.time)) +
+      legend.innerHTML = '<b>' + (st.label || st.sym) + '</b> ' + tfText(st.tf) + ' · ' + (isDaily(st.tf) ? istYmd(b.time) : istStamp(b.time)) +
         ' &nbsp;O ' + nf(b.open) + ' H ' + nf(b.high) + ' L ' + nf(b.low) + ' C ' + nf(b.close) +
         (ch == null ? '' : ' <span style="color:' + col + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</span>') + (v != null ? ' · Vol ' + nf(v) : '') +
         st.compares.map(function (c) { return ' · <span style="color:' + c.color + '">' + c.sym + '</span>'; }).join('');
     }
     chart.subscribeCrosshairMove(function (param) { paintLegend(param && param.time != null ? param.time : null); });
 
-    function meter(x) { if (opts.onMeter) try { opts.onMeter(x); } catch (_) { skipped('meter hook (cosmetic)'); } }
+    function meter(x) { if (st.dead) return; if (opts.onMeter) try { opts.onMeter(x); } catch (_) { skipped('meter hook (cosmetic)'); } }
     function q(extra, sym) {
       var p = new URLSearchParams({ symbol: sym || st.sym, tf: String(st.tf) });
       if (!sym) ['strike', 'type', 'expiry', 'rolling', 'offset'].forEach(function (k) { if (opts[k] != null && opts[k] !== '') p.set(k, opts[k]); });
@@ -311,7 +315,18 @@
       if (st.inds.length) scheduleInds(1000);
       meter({ live: 'WS', lastTickAt: Date.now() });
     }
+    function refreshX() {                                           // X bars of today: rebuilt by the server every 15 s
+      var last = st.data[st.data.length - 1], today = istYmd(Date.now() / 1000);
+      if (!last || istYmd(last.time) !== today || document.hidden) return;
+      var g = st.gen;
+      fetchBars({}).then(function (j) {
+        if (g !== st.gen || !j.ok || !j.t.length) return;
+        var rows = toRows(j); if (rows.c.length < st.data.length) return;
+        st.data = rows.c; st.vol = rows.v; paintAll(); paintLegend(null); meter({ live: 'REST 15s (ticks)' });
+      }).catch(function () { skipped('X-bar refresh failed (retried in 15 s)'); });
+    }
     function refreshTail() {                                        // REST fallback when the WS is quiet
+      if (isX(st.tf)) return refreshX();
       if (Date.now() - st.lastWs < 60e3 || document.hidden) return;
       var g = st.gen;
       fetchBars({ limit: 5 }).then(function (j) {
@@ -327,7 +342,7 @@
     function loadOlder() {
       if (st.loadingOlder || !st.more || !st.data.length) return;
       st.loadingOlder = true; var g = st.gen;
-      fetchBars({ to: st.data[0].time, limit: 1500 }).then(function (j) {
+      fetchBars(isX(st.tf) ? { to: st.data[0].time } : { to: st.data[0].time, limit: 1500 }).then(function (j) {
         st.loadingOlder = false;
         if (g !== st.gen || !j.ok) return;
         var rows = toRows(j);
@@ -346,7 +361,7 @@
     /* ── compare: another symbol on the same chart, both in % from the first visible bar ── */
     function loadCompare(c) {
       return fetchBars({ limit: Math.max(st.data.length, 300) }, c.sym).then(function (j) {
-        if (!j.ok) { c.error = j.error || 'ડેટા મળ્યો નથી'; return; }
+        if (st.dead) return; if (!j.ok) { c.error = j.error || 'ડેટા મળ્યો નથી'; return; }
         c.series.setData(j.t.map(function (t, i) { return { time: t, value: j.c[i] }; }));
       }).catch(function () { c.error = 'load failed'; });
     }
@@ -374,14 +389,14 @@
     function load(sym, tf, more) {
       if (more) Object.keys(more).forEach(function (k) { opts[k] = more[k]; });
       st.sym = String(sym || st.sym || 'NIFTY').toUpperCase();
-      var t = tf != null ? tf : st.tf != null ? st.tf : 5; st.tf = isDaily(String(t).toUpperCase()) ? String(t).toUpperCase() : Number(t);
+      var t = tf != null ? tf : st.tf != null ? st.tf : 5; st.tf = normTf(t);
       st.label = opts.strike && opts.type ? st.sym + ' ' + opts.strike + ' ' + opts.type : opts.rolling ? st.sym + ' ' + opts.rolling + ' ATM' : st.sym;
       st.gen++;
       var g = st.gen; if (st.unsub) { st.unsub(); st.unsub = null; }
       st.data = []; st.vol = []; st.minutes = {}; st.ha = [];
-      chart.applyOptions({ timeScale: { timeVisible: !isDaily(st.tf) } });
+      chart.applyOptions({ timeScale: { timeVisible: !isDaily(st.tf), secondsVisible: isX(st.tf) } });
       meter({ state: 'loading', symbol: st.sym, tf: st.tf });
-      return fetchBars({ limit: isDaily(st.tf) ? 10000 : (opts.limit || 1500) }).then(function (j) {
+      return fetchBars(isX(st.tf) ? {} : { limit: isDaily(st.tf) ? 10000 : (opts.limit || 1500) }).then(function (j) {
         if (g !== st.gen) return j;
         if (!j.ok) { main.setData([]); volume.setData([]); legend.textContent = ''; meter({ state: 'error', error: j.error || 'ડેટા મળ્યો નથી' }); return j; }
         var p0 = performance.now();
@@ -392,10 +407,11 @@
         st.compares.forEach(loadCompare);
         paintLegend(null);
         var paintMs = Math.round(performance.now() - p0);
-        if (j.key) st.unsub = wsSub(j.key, applyLive);          // a rolling (backtest) series has no live key
+        st.xInfo = isX(st.tf) ? { sources: j.sources || [], spec: j.spec || null, note: j.note || null, box: j.box ?? null } : null;
+        if (j.key && !isX(st.tf)) st.unsub = wsSub(j.key, applyLive);   // a rolling (backtest) series has no live key; X bars refresh by REST
         if (opts.onLoad) try { opts.onLoad(j); } catch (_) { skipped("caller's onLoad hook"); }
         meter({ state: j.count ? 'ok' : 'empty', symbol: st.sym, tf: st.tf, bars: j.count, fetchMs: j._fetchMs, serverMs: j.timing && j.timing.serverMs,
-          dhanCalls: j.timing && j.timing.dhanCalls, paintMs: paintMs, key: j.key, kind: j.kind, adjustments: j.adjustments || null });
+          dhanCalls: j.timing && j.timing.dhanCalls, paintMs: paintMs, key: j.key, kind: j.kind, adjustments: j.adjustments || null, x: st.xInfo });
         return j;
       }).catch(function (e) { meter({ state: 'error', error: String(e && e.message || e) }); });
     }
@@ -410,7 +426,7 @@
       attachPrimitive: function (pr) { st.prims.push(pr); main.attachPrimitive(pr); },
       el: el,
       addIndicator: addIndicator, removeIndicator: removeIndicator, updateIndicator: updateIndicator, indicators: function () { return st.inds; },
-      destroy: function () { clearInterval(st.poll); if (st.unsub) st.unsub(); chart.remove(); } };
+      destroy: function () { st.gen++; st.dead = true; clearInterval(st.poll); if (st.unsub) st.unsub(); clearTimeout(st.indTimer); chart.remove(); } };   /* gen++: a fetch still in flight for this chart is ignored */
   }
   root.ChartKit = { create: create, bucketOf: bucketOf, haBar: haBar, TYPES: TYPES,
     TFS: [1, 2, 3, 5, 10, 15, 25, 30, 45, 60, 75, 125, 'D', 'W', 'M'] };
