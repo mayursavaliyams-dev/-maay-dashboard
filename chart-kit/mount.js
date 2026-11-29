@@ -79,20 +79,27 @@ async function xbarsAnswer(r, spec, q, t0) {
   /* tick days: trading days only (a weekend folder holds a few stray packets), newest first until nDays have ticks */
   const tday = (d) => { try { return S.isTradingDay(d); } catch (_) { return true; } };
   const heldT = held.filter(tday);
-  const days = spec.needTicks ? heldT.slice(-nDays) : S.tradingDaysBack(endDay, nDays).reverse();
+  const got = spec.needTicks ? await daysWithTicks(heldT, nDays, seg, id) : null;
+  const days = spec.needTicks ? got.days : S.tradingDaysBack(endDay, nDays).reverse();
   const base = { ok: true, symbol: r.symbol, kind: r.kind, tf: tfLabel(spec), spec: { kind: spec.kind, n: spec.n, rev: spec.rev ?? null, label: spec.label },
     key: `${seg}:${id}`, heldTickDays: { count: X.tickDays().length, first: X.tickDays()[0] || null, last: X.tickDays().slice(-1)[0] || null } };
   if (!days.length) return { ...base, ok: false, error: 'ડેટા મળ્યો નથી — tick archive માં આ દિવસ નથી', ...compact([]), count: 0, more: false, days: [] };
   const ticks = [], prices = [], sources = [];
   const minuteDays = [];
   for (const d of days) {
-    const tk = held.includes(d) && !spec.closes ? await X.ticksFor(seg, id, d) : null;   // line break is drawn on closes, not on every tick
+    const tk = got ? got.ticks.get(d) : held.includes(d) && !spec.closes ? await X.ticksFor(seg, id, d) : null;   // line break is drawn on closes, not on every tick
     if (tk && tk.length) { for (const a of tk) { ticks.push(a); prices.push([Math.floor(a[0] / 1000), a[1]]); } sources.push({ day: d, from: 'ticks', n: tk.length, truncated: !!tk.truncated }); }
     else if (spec.needTicks) sources.push({ day: d, from: null, n: 0, note: 'ડેટા મળ્યો નથી' });
     else minuteDays.push(d);
   }
   if (minuteDays.length) {
-    const map = await S.minutes(tg, minuteDays);
+    /* today's 1-minute rows are one Dhan read: before 09:15 there is nothing to read, and a failed read of today must
+       not sink the past days (measured 30-11 00:48: a 502 on RENKO from today's read) */
+    const todayD = istDay(Date.now()), m0 = new Date(Date.now() + 5.5 * 3600e3), preOpen = m0.getUTCHours() * 60 + m0.getUTCMinutes() < 9 * 60 + 15;
+    if (preOpen) { const k = minuteDays.indexOf(todayD); if (k >= 0) minuteDays.splice(k, 1); }
+    let map;
+    try { map = await S.minutes(tg, minuteDays); }
+    catch (e) { const past = minuteDays.filter((d) => d !== todayD); map = await S.minutes(tg, past); minuteDays.splice(0, minuteDays.length, ...past); sources.push({ day: todayD, from: null, n: 0, note: 'આજનો data મળ્યો નથી: ' + String(e.message || e).slice(0, 60) }); }
     for (const d of minuteDays) {
       const rows = map.get(d) || [];
       sources.push({ day: d, from: rows.length ? '1-minute closes' : null, n: rows.length });
@@ -111,6 +118,16 @@ async function xbarsAnswer(r, spec, q, t0) {
     timing: { serverMs: Date.now() - t0, dhanCalls: 0 },
     source: spec.needTicks ? 'bot tick archive data/ticks (Dhan feed packets the bot recorded; kept ~30 days)' : 'tick archive where held, else 1-minute closes (chart-kit store)',
     note: spec.kind === 'sec' ? null : 'times only rise; several bricks in one second are 1 s apart (order, not clock)', at: new Date().toISOString() };
+}
+/* the newest `n` held days that really have ticks for this instrument (a day that has just started, or a stock that
+   did not trade, is skipped instead of showing an empty chart). Looks at most n + 3 days back. → { days, ticks: Map } */
+async function daysWithTicks(heldDays, n, seg, id) {
+  const days = [], ticks = new Map();
+  for (let i = heldDays.length - 1, looked = 0; i >= 0 && days.length < n && looked < n + 3; i--, looked++) {
+    const tk = await X.ticksFor(seg, id, heldDays[i]);
+    if (tk && tk.length) { days.unshift(heldDays[i]); ticks.set(heldDays[i], tk); }
+  }
+  return { days, ticks };
 }
 function tfLabel(spec) { return { sec: spec.n + 'S', tick: 'T' + spec.n, range: 'R' + spec.n, renko: 'RENKO' + spec.n, lb: 'LB' + spec.n, kagi: 'KAGI' + spec.n, pnf: 'PNF' + spec.n + 'X' + spec.rev }[spec.kind]; }
 
@@ -347,10 +364,10 @@ function mount(app, opts = {}) {
       const endDay = Number.isFinite(to) && to > 0 ? istDay(to * 1000 - 1) : istDay(Date.now());
       const held = X.tickDays().filter((d) => d <= endDay && tday(d));
       const nDays = Math.max(1, Math.min(seg === 'NSE_FNO' ? 2 : 5, parseInt(req.query.days, 10) || 1));
-      const days = held.slice(-nDays);
+      const got = await daysWithTicks(held, nDays, seg, id), days = got.days;
       if (!days.length) return res.json({ ok: false, error: 'ડેટા મળ્યો નથી — tick archive માં દિવસ નથી', days: [] });
       const ticks = [];
-      for (const d of days) { const tk = await X.ticksFor(seg, id, d); if (tk) for (const a of tk) ticks.push(a); }
+      for (const d of days) for (const a of got.ticks.get(d)) ticks.push(a);
       const step = Number(req.query.step) > 0 ? Number(req.query.step) : null;
       const fp = OF.footprint(ticks, tf, step);
       return sendJson(req, res, { ok: true, symbol: r.symbol, key: `${seg}:${id}`, tf, days, step: fp.step, bars: fp.bars, rules: fp.rules,
