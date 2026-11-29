@@ -96,6 +96,7 @@
     { h: '/news-radar.html',      i: '📡', t: 'News Radar', k: 'stock', s: 'F&O RSS · score 1-10', hub: 'news' },
     { h: '/rss-feeds.html',       i: '📰', t: 'RSS Feeds', k: 'stock', s: 'Add · verify · F&O matches', hub: 'news' },
     { h: '/event-board.html',      i: '🗂', t: 'Event Board', k: 'stock', s: 'મોટા સમાચાર · 3/5 દિવસની ચાલ', hub: 'news' },
+    { h: '/impact-chains.html',    i: '🔗', t: 'Impact Chains', k: 'stock', s: 'આ થાય તો આ થાય · backtest', hub: 'news' },
     { h: '/all-stock-news.html',   i: '🗞️', t: 'All Stock News', k: 'stock', s: 'Court · Fraud · People', hub: 'news' },
     { h: '/news-ai.html',          i: '🤖', t: 'News → Stock (AI)', k: 'stock', s: 'AI · આગળની તારીખ', hub: 'news' },
     { h: '/universe.html',         i: '🗂️', t: 'Stock Universe', k: 'stock', s: 'Research', hub: 'stock' },

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impact Chains</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+@media(min-width:1920px){main{max-width:1800px}}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:22px 0 8px}
+.sub{color:var(--muted);font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tile b{display:block;font:600 18px/1.2 var(--font-num,inherit)}
+.tile span{color:var(--muted);font-size:12px}
+.flt{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.flt button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+.flt button.on{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff}
+.wrap{border:1px solid var(--line);border-radius:8px;overflow-x:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-size:11px}
+td.l,th.l{text-align:left;white-space:normal}
+.v{font-weight:700;padding:1px 7px;border-radius:9px;font-size:11px}
+.v.WORKS{background:color-mix(in srgb,var(--up) 22%,transparent);color:var(--up)}
+.v.WEAK{background:color-mix(in srgb,var(--amber,orange) 22%,transparent);color:var(--amber,orange)}
+.v.NO{background:color-mix(in srgb,var(--muted) 20%,transparent);color:var(--muted)}
+.v.REVERSED{background:color-mix(in srgb,var(--down) 22%,transparent);color:var(--down)}
+.up{color:var(--up)}.dn{color:var(--down)}
+.why{color:var(--muted);font-size:11px}
+.box{border:1px solid var(--line);border-left:3px solid var(--accent,#2962ff);border-radius:6px;background:var(--panel);padding:8px 12px;margin-top:10px}
+.box li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>🔗 Impact Chains — "આ થાય તો આ થાય" ની ચકાસણી</h1>
+  <div class="sub" id="meta">લોડ થાય છે…</div>
+  <div class="tiles" id="tiles"></div>
+  <div class="box" id="concl"></div>
+  <h2>📊 Chains (વિશ્વ બજાર → NSE stocks, આગલા દિવસે)</h2>
+  <div class="flt" id="flt"><button data-f="ALL" class="on">બધા</button><button data-f="WORKS">✅ કામ કરે</button><button data-f="WEAK">🟡 નબળું</button><button data-f="NO EDGE">⚪ edge નથી</button><button data-f="LINKED">🔗 જોડેલી chains</button></div>
+  <div class="wrap"><table><thead><tr><th class="l">Chain</th><th class="l">અસર કોને</th><th>દાવો</th><th>Events (2015-21 / 2022-26)</th><th>1 દિવસ (બજાર કરતાં વધારે)</th><th>સાચું %</th><th>t</th><th>09:15 open પછી</th><th>3 દિવસ</th><th>5 દિવસ</th><th>નિર્ણય</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <h2>📰 News (કંપની events)</h2>
+  <div class="sub" id="nmeta"></div>
+  <div class="wrap"><table><thead><tr><th class="l">Event</th><th>n</th><th>1 દિવસનું કદ / સામાન્ય દિવસ</th><th>દિશાવાળા n</th><th>દિશામાં 1 દિવસ</th><th>સાચું %</th><th>t</th><th>3 દિવસ</th><th>5 દિવસ</th></tr></thead><tbody id="nb"></tbody></table></div>
+  <div class="box"><b>કેવી રીતે માપ્યું</b><ul>
+    <li>Trigger: crude, rupee, US 10Y, dollar, metals, gas, sugar, Hang Seng, Nasdaq, SOX, US pharma ના રોજના ભાવ (2015-11 થી). આ બજારો ભારત બંધ થયા પછી બંધ થાય છે, એટલે અસર આગલા ભારતીય session થી માપી (look-ahead નહીં).</li>
+    <li>અસર = stock group નું વળતર − બધા stocks નું સરેરાશ વળતર (NSE bhavcopy, prev close adjusted). 5 session ની અંદર ફરી trigger હોય તો ગણ્યો નથી.</li>
+    <li>2015–2021 પર નિયમ જોયો, 2022–2026 (out-of-sample) પર ચકાસ્યો. ✅ = બંને સમયમાં સાચી દિશા + 2022–26 માં t ≥ 2 અને ≥ 55% સાચું.</li>
+    <li>"09:15 open પછી" = gap પછી trader ને ખરેખર મળી શકે એટલો ભાગ (open → close).</li>
+    <li>News: event ની તારીખથી માપ્યું; media ના ઘણા સમાચાર ભાવ હલ્યા પછી આવે છે, એટલે news ના આંકડા "સાથે થયું" બતાવે છે, trade કરી શકાય એવું નહીં. ફક્ત નવેમ્બર 2026 સુધીના ~5 મહિના.</li>
+  </ul></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var pc = function (x) { return x == null ? '—' : '<span class="' + (x > 0 ? 'up' : x < 0 ? 'dn' : '') + '">' + (x * 100).toFixed(2) + '%</span>'; };
+  var R = null, F = 'ALL';
+  function rows() {
+    var out = [];
+    (R.results || []).forEach(function (c) {
+      (c.targets || []).forEach(function (t) {
+        if (F === 'LINKED' ? !c.linked : (F !== 'ALL' && t.verdict !== F)) return;
+        var o = t.oos || {};
+        out.push('<tr><td class="l">' + esc(c.label) + '<div class="why">' + esc(c.why || '') + '</div></td><td class="l">' + esc(t.group) + '<div class="why">' + esc((t.symbols || []).join(', ')) + '</div></td><td>' + (t.sign > 0 ? '▲' : '▼') + '</td><td>' + (t.ins.n || 0) + ' / ' + (o.n || 0) + '</td><td>' + pc(o.mean1) + '</td><td>' + (o.hit1 == null ? '—' : o.hit1 + '%') + '</td><td>' + (o.t1 == null ? '—' : o.t1.toFixed(1)) + '</td><td>' + pc(o.meanOC) + '</td><td>' + pc(o.mean3) + '</td><td>' + pc(o.mean5) + '</td><td><span class="v ' + (t.verdict === 'NO EDGE' ? 'NO' : t.verdict) + '">' + esc(t.verdict) + '</span></td></tr>');
+      });
+    });
+    $('tb').innerHTML = out.join('') || '<tr><td class="l" colspan="11">ડેટા મળ્યો નથી</td></tr>';
+  }
+  $('flt').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (!b) return; F = b.dataset.f; $('flt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); rows(); });
+  fetch('/impact-chains.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    R = j;
+    var tally = {}; (j.results || []).forEach(function (c) { (c.targets || []).forEach(function (t) { tally[t.verdict] = (tally[t.verdict] || 0) + 1; }); });
+    $('meta').textContent = 'બનાવ્યું ' + String(j.generatedAt).slice(0, 16).replace('T', ' ') + ' UTC · ભાવ ' + j.priceDays.from + ' → ' + j.priceDays.to + ' · out-of-sample ' + j.oosFrom + ' થી · 0 broker calls';
+    $('tiles').innerHTML = [['Chains', (j.results || []).length], ['✅ કામ કરે', tally.WORKS || 0], ['🟡 નબળું', tally.WEAK || 0], ['⚪ edge નથી', tally['NO EDGE'] || 0], ['🔴 ઊલટું', tally.REVERSED || 0]]
+      .map(function (t) { return '<div class="tile"><b>' + t[1] + '</b><span>' + t[0] + '</span></div>'; }).join('');
+    var works = []; (j.results || []).forEach(function (c) { (c.targets || []).forEach(function (t) { if (t.verdict === 'WORKS') works.push(esc(c.label) + ' → <b>' + esc(t.group) + '</b> ' + (t.sign > 0 ? '▲' : '▼') + ' (' + (t.oos.mean1 * 100).toFixed(2) + '%, ' + t.oos.hit1 + '% સાચું)'); }); });
+    $('concl').innerHTML = '<b>નિષ્કર્ષ: 2022–26 માં સાબિત થયેલી chains</b><ul>' + (works.map(function (w) { return '<li>' + w + '</li>'; }).join('') || '<li>કોઈ નહીં</li>') + '</ul>';
+    rows();
+    var N = j.news;
+    if (N && N.types) {
+      $('nmeta').textContent = N.events + ' stock-events · ' + (N.span ? N.span.from + ' → ' + N.span.to : '') + ' · સામાન્ય દિવસે stock નું |હલનચલન| ' + (N.normalAbs1 * 100).toFixed(2) + '%';
+      $('nb').innerHTML = N.types.map(function (t) { var d = t.directional; return '<tr><td class="l">' + esc(t.type) + '</td><td>' + t.n + '</td><td>' + (t.sizeVsNormal == null ? '—' : t.sizeVsNormal.toFixed(2) + '×') + '</td><td>' + (d ? d.n : '—') + '</td><td>' + (d ? pc(d.mean1) : '—') + '</td><td>' + (d ? d.hit1 + '%' : '—') + '</td><td>' + (d && d.t1 != null ? d.t1.toFixed(1) : '—') + '</td><td>' + (d ? pc(d.mean3) : '—') + '</td><td>' + (d ? pc(d.mean5) : '—') + '</td></tr>'; }).join('');
+    } else $('nmeta').textContent = 'ડેટા મળ્યો નથી';
+  }).catch(function () { $('meta').textContent = 'ડેટા મળ્યો નથી — node tools/impact-chain-backtest.js ચલાવો'; });
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>

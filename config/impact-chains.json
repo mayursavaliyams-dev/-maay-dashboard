@@ -1,0 +1,784 @@
+{
+  "_about": "Impact chains (owner order 29-11-2026): cause → effect rules analysts use, written so they can be TESTED. Each chain: a trigger on a daily world series (bt-data/world-daily, closes after the Indian session) and target groups of NSE stocks with the direction analysts expect. tools/impact-chain-backtest.js measures each group's return in EXCESS of the equal-weight market over the next 1/3/5 Indian sessions. A chain is a hypothesis until the backtest says otherwise.",
+  "version": 1,
+  "groups": {
+    "OMC": [
+      "BPCL",
+      "HINDPETRO",
+      "IOC"
+    ],
+    "UPSTREAM_OIL": [
+      "ONGC",
+      "OIL"
+    ],
+    "PAINTS": [
+      "ASIANPAINT",
+      "BERGEPAINT"
+    ],
+    "AVIATION": [
+      "INDIGO"
+    ],
+    "TYRES": [
+      "APOLLOTYRE",
+      "BALKRISIND",
+      "MRF"
+    ],
+    "IT": [
+      "TCS",
+      "INFY",
+      "HCLTECH",
+      "WIPRO",
+      "TECHM",
+      "LTIM",
+      "PERSISTENT",
+      "COFORGE",
+      "MPHASIS"
+    ],
+    "PHARMA_EXPORT": [
+      "SUNPHARMA",
+      "DRREDDY",
+      "CIPLA",
+      "LUPIN",
+      "AUROPHARMA",
+      "DIVISLAB",
+      "ZYDUSLIFE"
+    ],
+    "PVT_BANKS": [
+      "HDFCBANK",
+      "ICICIBANK",
+      "KOTAKBANK",
+      "AXISBANK",
+      "INDUSINDBK"
+    ],
+    "PSU_BANKS": [
+      "SBIN",
+      "BANKBARODA",
+      "PNB",
+      "CANBK",
+      "UNIONBANK"
+    ],
+    "NBFC": [
+      "BAJFINANCE",
+      "BAJAJFINSV",
+      "SHRIRAMFIN",
+      "CHOLAFIN",
+      "LICHSGFIN"
+    ],
+    "REALTY": [
+      "DLF",
+      "GODREJPROP",
+      "OBEROIRLTY",
+      "PRESTIGE",
+      "LODHA"
+    ],
+    "STEEL": [
+      "TATASTEEL",
+      "JSWSTEEL",
+      "SAIL",
+      "JINDALSTEL",
+      "NMDC"
+    ],
+    "NONFERROUS": [
+      "HINDALCO",
+      "VEDL",
+      "NATIONALUM",
+      "HINDCOPPER"
+    ],
+    "COPPER": [
+      "HINDCOPPER",
+      "HINDALCO",
+      "VEDL"
+    ],
+    "ALUMINIUM": [
+      "HINDALCO",
+      "NATIONALUM",
+      "VEDL"
+    ],
+    "SILVER_ZINC": [
+      "HINDZINC",
+      "VEDL"
+    ],
+    "GOLD_LOAN": [
+      "MUTHOOTFIN",
+      "MANAPPURAM"
+    ],
+    "JEWELLERY": [
+      "TITAN",
+      "KALYANKJIL"
+    ],
+    "CITY_GAS": [
+      "IGL",
+      "MGL",
+      "GUJGASLTD"
+    ],
+    "GAS_TRANSMIT": [
+      "GAIL",
+      "PETRONET"
+    ],
+    "SUGAR": [
+      "BALRAMCHIN"
+    ],
+    "EMS": [
+      "DIXON",
+      "KAYNES",
+      "AMBER",
+      "PGEL"
+    ],
+    "AUTO": [
+      "MARUTI",
+      "M&M",
+      "TATAMOTORS",
+      "BAJAJ-AUTO",
+      "HEROMOTOCO",
+      "EICHERMOT",
+      "TVSMOTOR"
+    ],
+    "HIGH_BETA": [
+      "ADANIENT",
+      "ADANIPORTS",
+      "TATAPOWER",
+      "IRFC",
+      "RVNL",
+      "SAIL",
+      "PNB",
+      "BANKBARODA"
+    ]
+  },
+  "chains": [
+    {
+      "id": "crude_up",
+      "trigger": {
+        "series": "BZ_F",
+        "pctMin": 3
+      },
+      "label": "Brent crude ≥ +3% in a day",
+      "why": "input cost up for refiners selling at controlled prices, paint (crude derivatives), aviation fuel, tyres (synthetic rubber); realisation up for producers",
+      "targets": [
+        [
+          "OMC",
+          -1
+        ],
+        [
+          "PAINTS",
+          -1
+        ],
+        [
+          "AVIATION",
+          -1
+        ],
+        [
+          "TYRES",
+          -1
+        ],
+        [
+          "UPSTREAM_OIL",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "crude_down",
+      "trigger": {
+        "series": "BZ_F",
+        "pctMax": -3
+      },
+      "label": "Brent crude ≤ −3% in a day",
+      "why": "the same chain in reverse",
+      "targets": [
+        [
+          "OMC",
+          1
+        ],
+        [
+          "PAINTS",
+          1
+        ],
+        [
+          "AVIATION",
+          1
+        ],
+        [
+          "TYRES",
+          1
+        ],
+        [
+          "UPSTREAM_OIL",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "rupee_weak",
+      "trigger": {
+        "series": "INR_X",
+        "pctMin": 0.5
+      },
+      "label": "USD/INR ≥ +0.5% (rupee weaker)",
+      "why": "exporters earn dollars (IT, pharma); oil importers pay more",
+      "targets": [
+        [
+          "IT",
+          1
+        ],
+        [
+          "PHARMA_EXPORT",
+          1
+        ],
+        [
+          "OMC",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "rupee_strong",
+      "trigger": {
+        "series": "INR_X",
+        "pctMax": -0.5
+      },
+      "label": "USD/INR ≤ −0.5% (rupee stronger)",
+      "why": "the same chain in reverse",
+      "targets": [
+        [
+          "IT",
+          -1
+        ],
+        [
+          "PHARMA_EXPORT",
+          -1
+        ],
+        [
+          "OMC",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "us_yield_up",
+      "trigger": {
+        "series": "_TNX",
+        "absMin": 0.1
+      },
+      "label": "US 10-year yield ≥ +10 bp in a day",
+      "why": "higher US yields pull foreign money out of emerging markets; rate-sensitive sectors fall",
+      "targets": [
+        [
+          "PVT_BANKS",
+          -1
+        ],
+        [
+          "NBFC",
+          -1
+        ],
+        [
+          "REALTY",
+          -1
+        ],
+        [
+          "HIGH_BETA",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "us_yield_down",
+      "trigger": {
+        "series": "_TNX",
+        "absMax": -0.1
+      },
+      "label": "US 10-year yield ≤ −10 bp in a day",
+      "why": "the same chain in reverse",
+      "targets": [
+        [
+          "PVT_BANKS",
+          1
+        ],
+        [
+          "NBFC",
+          1
+        ],
+        [
+          "REALTY",
+          1
+        ],
+        [
+          "HIGH_BETA",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "dollar_up",
+      "trigger": {
+        "series": "DX_Y_NYB",
+        "pctMin": 0.7
+      },
+      "label": "Dollar index ≥ +0.7%",
+      "why": "strong dollar = weaker metal prices and FII outflow",
+      "targets": [
+        [
+          "STEEL",
+          -1
+        ],
+        [
+          "NONFERROUS",
+          -1
+        ],
+        [
+          "IT",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "copper_up",
+      "trigger": {
+        "series": "HG_F",
+        "pctMin": 3
+      },
+      "label": "Copper ≥ +3%",
+      "why": "copper producers' realisation",
+      "targets": [
+        [
+          "COPPER",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "copper_down",
+      "trigger": {
+        "series": "HG_F",
+        "pctMax": -3
+      },
+      "label": "Copper ≤ −3%",
+      "why": "the same chain in reverse",
+      "targets": [
+        [
+          "COPPER",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "aluminium_up",
+      "trigger": {
+        "series": "ALI_F",
+        "pctMin": 2.5
+      },
+      "label": "Aluminium ≥ +2.5%",
+      "why": "aluminium producers' realisation",
+      "targets": [
+        [
+          "ALUMINIUM",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "china_up",
+      "trigger": {
+        "series": "_HSI",
+        "pctMin": 2.5
+      },
+      "label": "Hang Seng ≥ +2.5% (China hope / stimulus)",
+      "why": "China is the marginal buyer of steel and base metals",
+      "targets": [
+        [
+          "STEEL",
+          1
+        ],
+        [
+          "NONFERROUS",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "china_down",
+      "trigger": {
+        "series": "_HSI",
+        "pctMax": -2.5
+      },
+      "label": "Hang Seng ≤ −2.5%",
+      "why": "the same chain in reverse",
+      "targets": [
+        [
+          "STEEL",
+          -1
+        ],
+        [
+          "NONFERROUS",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "gold_up",
+      "trigger": {
+        "series": "GC_F",
+        "pctMin": 1.5
+      },
+      "label": "Gold ≥ +1.5%",
+      "why": "gold-loan books grow in value (more lending room); jewellers' inventory gains vs demand loss",
+      "targets": [
+        [
+          "GOLD_LOAN",
+          1
+        ],
+        [
+          "JEWELLERY",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "silver_up",
+      "trigger": {
+        "series": "SI_F",
+        "pctMin": 3
+      },
+      "label": "Silver ≥ +3%",
+      "why": "Hindustan Zinc is a large silver producer",
+      "targets": [
+        [
+          "SILVER_ZINC",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "gas_up",
+      "trigger": {
+        "series": "NG_F",
+        "pctMin": 6
+      },
+      "label": "Natural gas (Henry Hub) ≥ +6%",
+      "why": "input cost for city gas; trading margin for GAIL",
+      "targets": [
+        [
+          "CITY_GAS",
+          -1
+        ],
+        [
+          "GAS_TRANSMIT",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "sugar_up",
+      "trigger": {
+        "series": "SB_F",
+        "pctMin": 3
+      },
+      "label": "Raw sugar ≥ +3%",
+      "why": "sugar mills' realisation",
+      "targets": [
+        [
+          "SUGAR",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "nasdaq_up",
+      "trigger": {
+        "series": "_IXIC",
+        "pctMin": 2
+      },
+      "label": "Nasdaq ≥ +2%",
+      "why": "US tech demand / sentiment for Indian IT services",
+      "targets": [
+        [
+          "IT",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "nasdaq_down",
+      "trigger": {
+        "series": "_IXIC",
+        "pctMax": -2
+      },
+      "label": "Nasdaq ≤ −2% (global risk-off)",
+      "why": "IT sentiment + global risk-off hits high-beta",
+      "targets": [
+        [
+          "IT",
+          -1
+        ],
+        [
+          "HIGH_BETA",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "chips_up",
+      "trigger": {
+        "series": "_SOX",
+        "pctMin": 3
+      },
+      "label": "US semiconductor index ≥ +3%",
+      "why": "global electronics cycle → Indian electronics manufacturers",
+      "targets": [
+        [
+          "EMS",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "us_pharma_up",
+      "trigger": {
+        "series": "XPH",
+        "pctMin": 2
+      },
+      "label": "US pharma ETF ≥ +2%",
+      "why": "US generic pricing / sentiment → Indian exporters",
+      "targets": [
+        [
+          "PHARMA_EXPORT",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "gold_down",
+      "trigger": {
+        "series": "GC_F",
+        "pctMax": -1.5
+      },
+      "label": "Gold ≤ −1.5%",
+      "why": "collateral value falls (LTV room shrinks); the reverse of gold_up",
+      "targets": [
+        [
+          "GOLD_LOAN",
+          -1
+        ],
+        [
+          "JEWELLERY",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "silver_down",
+      "trigger": {
+        "series": "SI_F",
+        "pctMax": -3
+      },
+      "label": "Silver ≤ −3%",
+      "why": "the reverse of silver_up",
+      "targets": [
+        [
+          "SILVER_ZINC",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "aluminium_down",
+      "trigger": {
+        "series": "ALI_F",
+        "pctMax": -2.5
+      },
+      "label": "Aluminium ≤ −2.5%",
+      "why": "the reverse of aluminium_up",
+      "targets": [
+        [
+          "ALUMINIUM",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "link_crude_rupee",
+      "trigger": {
+        "all": [
+          {
+            "series": "BZ_F",
+            "pctMin": 2
+          },
+          {
+            "series": "INR_X",
+            "pctMin": 0.3
+          }
+        ]
+      },
+      "label": "LINKED: crude ≥ +2% AND rupee weaker ≥ 0.3% the same day",
+      "why": "two costs hit importers at once (oil priced in dollars + a dearer dollar)",
+      "targets": [
+        [
+          "OMC",
+          -1
+        ],
+        [
+          "AVIATION",
+          -1
+        ],
+        [
+          "PAINTS",
+          -1
+        ],
+        [
+          "UPSTREAM_OIL",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "link_riskoff",
+      "trigger": {
+        "all": [
+          {
+            "series": "_IXIC",
+            "pctMax": -1.5
+          },
+          {
+            "series": "_TNX",
+            "absMin": 0.05
+          }
+        ]
+      },
+      "label": "LINKED: Nasdaq ≤ −1.5% AND US 10Y ≥ +5 bp",
+      "why": "US sell-off driven by rates → FII outflow from Indian financials and high beta",
+      "targets": [
+        [
+          "PVT_BANKS",
+          -1
+        ],
+        [
+          "NBFC",
+          -1
+        ],
+        [
+          "HIGH_BETA",
+          -1
+        ],
+        [
+          "IT",
+          -1
+        ]
+      ]
+    },
+    {
+      "id": "link_metals",
+      "trigger": {
+        "all": [
+          {
+            "series": "HG_F",
+            "pctMin": 2
+          },
+          {
+            "series": "_HSI",
+            "pctMin": 1.5
+          }
+        ]
+      },
+      "label": "LINKED: copper ≥ +2% AND Hang Seng ≥ +1.5% (China demand)",
+      "why": "price AND demand signal agree",
+      "targets": [
+        [
+          "STEEL",
+          1
+        ],
+        [
+          "NONFERROUS",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "link_dollar_metals",
+      "trigger": {
+        "all": [
+          {
+            "series": "DX_Y_NYB",
+            "pctMax": -0.5
+          },
+          {
+            "series": "HG_F",
+            "pctMin": 1.5
+          }
+        ]
+      },
+      "label": "LINKED: dollar ≤ −0.5% AND copper ≥ +1.5%",
+      "why": "weak dollar lifts dollar-priced metals",
+      "targets": [
+        [
+          "NONFERROUS",
+          1
+        ],
+        [
+          "STEEL",
+          1
+        ]
+      ]
+    }
+  ],
+  "news": {
+    "_about": "NEWS chains: company events from data/events/events.db. Most event types carry no direction by themselves; where the headline says it, a keyword rule gives the expected sign. Every type is also measured for SIZE (average |excess move| vs an ordinary stock-day).",
+    "rules": [
+      {
+        "type": "ORDER_WIN",
+        "sign": 1
+      },
+      {
+        "type": "FRAUD_GOVERNANCE",
+        "sign": -1
+      },
+      {
+        "type": "BLOCK_DEAL",
+        "sign": -1
+      },
+      {
+        "type": "PLEDGE",
+        "sign": -1,
+        "match": "pledge|encumb"
+      },
+      {
+        "type": "ANALYST_RATING",
+        "sign": 1,
+        "match": "upgrade|\bbuy\b|outperform|overweight|target (raised|hiked|increase)|raises target|top pick"
+      },
+      {
+        "type": "ANALYST_RATING",
+        "sign": -1,
+        "match": "downgrade|\bsell\b|underperform|underweight|target (cut|lowered|reduce)|cuts target|reduce rating"
+      },
+      {
+        "type": "CREDIT_RATING",
+        "sign": 1,
+        "match": "upgrad|positive outlook|reaffirm"
+      },
+      {
+        "type": "CREDIT_RATING",
+        "sign": -1,
+        "match": "downgrad|negative outlook|watch with negative"
+      },
+      {
+        "type": "USFDA",
+        "sign": -1,
+        "match": "warning letter|import alert|\boai\b|observation|483"
+      },
+      {
+        "type": "USFDA",
+        "sign": 1,
+        "match": "\beir\b|approval|approved|clean|zero observation|nai"
+      },
+      {
+        "type": "RESULTS",
+        "sign": 1,
+        "match": "profit (rises|jumps|surges|up|soars|grows)|beats|record (profit|revenue)|net profit up"
+      },
+      {
+        "type": "RESULTS",
+        "sign": -1,
+        "match": "profit (falls|drops|declines|down|slumps|plunges)|misses|loss widens|net loss"
+      }
+    ]
+  }
+}
