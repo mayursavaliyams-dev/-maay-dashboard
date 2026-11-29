@@ -170,6 +170,22 @@ function chartAlerts(opts = {}) {
    Mounted AFTER route-guard (server.js) so its POST routes are gated like every other mutating route. */
 function mountAlerts(app, opts = {}) {
   const AL = chartAlerts(opts);
+  /* phase 11: AI rule maker + chart explain (POST, so here behind route-guard) + the mapping tables */
+  const AI = require('./ai');
+  const aiDeps = () => {
+    const C = require('../claude-ai');
+    return { ask: C.ask, model: process.env.AI_GU_MODEL || undefined, why: () => { const a = C.aiAvailable(); return a.reason || 'gateway / budget guard'; },
+      compile: (f) => require('../public/js/chart-kit/formula.js').compile(f),
+      normalise: (r) => require('./alerts').normalise(r, require('../public/js/chart-kit/indicators.js')) };
+  };
+  app.get('/api/chart-kit/ai/map', (_req, res) => { let av = null; try { av = require('../claude-ai').aiAvailable(); } catch (e) { av = { reason: e.message }; }
+    res.json({ ok: true, cap: AI.capState(Date.now()), ai: av, phrases: AI.MAP, apis: AI.API_MAP }); });
+  app.post('/api/chart-kit/ai/rule', express.json({ limit: '16kb' }), async (req, res) => {
+    try { res.json(await AI.ruleFromText(req.body || {}, aiDeps())); } catch (e) { res.status(500).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
+  });
+  app.post('/api/chart-kit/ai/explain', express.json({ limit: '64kb' }), async (req, res) => {
+    try { res.json(await AI.explain(req.body || {}, aiDeps())); } catch (e) { res.status(500).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
+  });
   const alertRoute = (fn) => (req, res) => { try { const out = fn(req); res.status(out.error ? 400 : 200).json(out.error ? { ok: false, error: out.error } : { ok: true, ...out }); } catch (e) { res.status(500).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); } };
   app.get('/api/chart-alerts', (req, res) => res.json({ ok: true, rules: AL.list(req.query.symbol), status: AL.status() }));
   app.post('/api/chart-alerts', express.json({ limit: '64kb' }), alertRoute((req) => AL.add(req.body)));

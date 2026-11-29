@@ -77,6 +77,11 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:3px}
 .heat div{padding:5px 4px;border-radius:4px;font-size:11px;text-align:center;cursor:pointer;color:#fff;line-height:1.25}
 .heat div.hit{outline:2px solid #f6c343}
+.aip{width:min(720px,calc(100vw - 28px))}
+.aip textarea{width:100%;min-height:48px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+.aip pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12.5px/1.5 inherit;max-height:46vh;overflow:auto}
+.aip table{width:100%;border-collapse:collapse;font-size:12px}.aip td,.aip th{padding:3px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.aip code{font:11.5px ui-monospace,Consolas,monospace;color:var(--accent,#2962ff)}
 .stp table{width:100%;border-collapse:collapse;font-size:12.5px}.stp td{padding:2px 3px}
 .stp select,.stp input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 4px;font:inherit}
 .stp canvas{width:100%;height:220px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:6px 0}
@@ -145,6 +150,7 @@ body.embed .note{display:none}
   <label title="Option chart પર model IV (Black-Scholes) ડાબી axis"><input type="checkbox" id="ivOn"> IV</label>
   <button class="go" id="stBtn" type="button" title="Option strategy: legs, payoff, સેવ">📐 Strategy</button></span>
   <span class="sep"></span>
+  <button class="go" id="aiBtn" type="button" title="AI: શબ્દોમાંથી screener / alert, chart સમજાવો, API table">🤖 AI</button>
   <button class="go" id="scBtn" type="button" title="Formula screener: F&O stocks, D / W">🔎 Screener</button>
   <label title="Candle patterns (bar પર નિશાન)"><input type="checkbox" id="cpOn"> Candles</label>
   <label title="Auto chart patterns: double top/bottom, H&S, triangles (zig-zag)"><input type="checkbox" id="chpOn"> Patterns</label>
@@ -206,6 +212,24 @@ body.embed .note{display:none}
   </div>
 </div>
 <div class="altoast" id="altoast" hidden></div>
+<div class="indp aip" id="aip" hidden>
+  <div class="ih"><b style="flex:1">🤖 Chart AI <span class="m" id="aiCap" style="color:var(--muted);font-weight:400"></span></b>
+    <div class="grp" id="aiTabs"><button type="button" data-t="rule" class="on">શબ્દો → rule</button><button type="button" data-t="explain">Chart સમજાવો</button><button type="button" data-t="map">API table</button></div>
+    <button class="go" id="aiX" type="button" aria-label="બંધ">✕</button></div>
+  <div class="ib">
+    <div data-tab="rule">
+      <textarea id="aiText" placeholder="દા.ત. ‘EMA 20 ઉપર બંધ અને volume બમણું’ અથવા ‘RELIANCE 1400 ઉપર જાય ત્યારે કહેજો’"></textarea>
+      <div style="display:flex;gap:6px;margin:4px 0"><button class="go" id="aiScreen" type="button">🔎 Screener બનાવો</button><button class="go" id="aiAlert" type="button">🔔 Alert બનાવો</button></div>
+      <div id="aiRuleOut"></div>
+    </div>
+    <div data-tab="explain" hidden>
+      <div style="margin:4px 0"><button class="go" id="aiExplain" type="button" style="background:var(--accent,#2962ff);color:#fff">🤖 આ chart સમજાવો</button> <span class="m" id="aiExMsg" style="color:var(--muted)"></span></div>
+      <pre id="aiExOut"></pre>
+    </div>
+    <div data-tab="map" hidden><div id="aiMap"></div></div>
+    <div class="m" style="color:var(--muted);font-size:11.5px;margin-top:6px">AI નો જવાબ screener / alert ના પોતાના validator માંથી પાસ થાય ત્યારે જ વપરાય. દિવસની મર્યાદા ઉપર લખી છે. INFO_ONLY — score = પુરાવાની તાકાત, સંભાવના નહીં · કોઈ order નહીં.</div>
+  </div>
+</div>
 <div class="indp scp" id="scp" hidden>
   <div class="ih"><b style="flex:1">🔎 Formula screener <span class="m" id="scInfo" style="color:var(--muted);font-weight:400"></span></b><select id="scPreset"><option value="">Preset…</option></select><button class="go" id="scX" type="button" aria-label="બંધ">✕</button></div>
   <div class="ib">
@@ -421,6 +445,7 @@ body.embed .note{display:none}
     ivSeries = [];
   }
   function paintOptInfo(x) {
+    if (x && x.spot != null) lastOptInfo = { expiry: x.expiry, spot: x.spot, straddle: x.straddle && Math.round(x.straddle.value * 100) / 100, expectedMovePct: x.straddle && Math.round(x.straddle.pct * 100) / 100, maxPain: x.maxPain, pcr: x.pcr && Math.round(x.pcr * 100) / 100 };
     if (!oState.em && oState.oi === 'off' && !oState.ov) { $('oinfo').textContent = ''; return; }
     if (x.error) { $('oinfo').textContent = 'Options: ' + x.error; return; }
     if (x.spot == null) return;
@@ -998,6 +1023,52 @@ body.embed .note{display:none}
     var top = SC.last.rows.slice(0, 16).map(function (r) { return r.symbol; }), n = top.length <= 4 ? 4 : top.length <= 8 ? 8 : 16;
     S.cells = top.concat(S.cells.slice(top.length)); lsSet('pc.cells', JSON.stringify(S.cells)); S.layout = n; $('scp').hidden = true; open(top[0]);
   });
+
+  /* ── phase 11: AI panel ── */
+  var lastOptInfo = null;
+  function aiCapPaint(c) { if (c) $('aiCap').textContent = 'આજે ' + c.used + ' / ' + c.cap; }
+  function aiTab(t) { $('aiTabs').querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); document.querySelectorAll('#aip [data-tab]').forEach(function (d) { d.hidden = d.dataset.tab !== t; }); if (t === 'map') aiMap(); }
+  function aiMap() {
+    fetch('/api/chart-kit/ai/map', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      aiCapPaint(j.cap);
+      $('aiMap').innerHTML = '<h4 style="margin:4px 0">શબ્દો → formula / alert</h4><table data-no-tools><tbody>' + j.phrases.map(function (m) { return '<tr><td>' + esc(m[0]) + '</td><td><code>' + esc(m[1]) + '</code></td></tr>'; }).join('') + '</tbody></table>' +
+        '<h4 style="margin:10px 0 4px">Chart feature → API (અને મળતી જૂની APIs)</h4><table data-no-tools><thead><tr><th>Feature</th><th>નવી API</th><th>મળતી APIs</th><th>Data</th></tr></thead><tbody>' + j.apis.map(function (a) { return '<tr><td>' + esc(a[0]) + '</td><td><code>' + esc(a[1]) + '</code></td><td><code>' + esc(a[2]) + '</code></td><td>' + esc(a[3]) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        '<div class="m" style="color:var(--muted);margin-top:4px">AI: ' + (j.ai && j.ai.reason ? 'બંધ — ' + esc(j.ai.reason) : 'ચાલુ (' + esc((j.ai && j.ai.model) || '') + ')') + '</div>';
+    }).catch(function (e) { $('aiMap').textContent = 'ભૂલ: ' + e.message; });
+  }
+  function aiRule(kind) {
+    var text = $('aiText').value.trim(); if (!text) return;
+    $('aiRuleOut').textContent = 'AI વિચારે છે…';
+    alPost('/api/chart-kit/ai/rule', { text: text, kind: kind, symbol: (panes[active] && panes[active].state.sym) || S.sym }).then(function (j) {
+      aiCapPaint(j.cap);
+      if (!j.ok) { $('aiRuleOut').textContent = 'ના: ' + j.error; return; }
+      if (kind === 'screen') {
+        $('aiRuleOut').innerHTML = '<div>' + esc(j.gu) + '</div><div><code>' + esc(j.formula) + '</code>' + (j.sort ? ' · sort <code>' + esc(j.sort) + '</code>' : '') + '</div><button class="go" id="aiUseScreen" type="button">▶ Screener માં ચલાવો</button>';
+        $('aiUseScreen').addEventListener('click', function () { $('scF').value = j.formula; $('scSort').value = j.sort || 'chg'; $('aip').hidden = true; $('scp').hidden = false; scPresetPaint(); scRun(); });
+      } else {
+        $('aiRuleOut').innerHTML = '<div>' + esc(j.gu) + '</div><div><code>' + esc(j.rule.name) + '</code></div><button class="go" id="aiUseAlert" type="button">💾 આ alert બનાવો</button>';
+        $('aiUseAlert').addEventListener('click', function () { alCreate(Object.assign({}, j.rule, { origin: j.rule.symbols ? 'watchlist' : 'builder' })).then(function (r) { $('aiRuleOut').insertAdjacentHTML('beforeend', '<div>' + (r && r.ok ? '✓ alert બન્યું' : 'ના: ' + esc(r && r.error)) + '</div>'); }); });
+      }
+    }).catch(function (e) { $('aiRuleOut').textContent = 'ભૂલ: ' + e.message; });
+  }
+  function aiExplain() {
+    var k = panes[active] || panes[0]; if (!k || k.state.data.length < 10) { $('aiExMsg').textContent = 'chart માં પૂરતા bars નથી'; return; }
+    var d = k.state.data.slice(-80), vb = {}; k.state.vol.forEach(function (x) { vb[x.time] = x.value; });
+    var inds = {};
+    (k.indicators() || []).forEach(function (x) { Object.keys(x.series || {}).forEach(function (o) { try { var arr = x.series[o].data(); for (var i = arr.length - 1; i >= 0; i--) if (arr[i].value != null) { inds[x.id + '(' + Object.values(x.params || {}).join(',') + ').' + o] = Math.round(arr[i].value * 100) / 100; break; } } catch (e) { agWarn('indicator read', e); } }); });
+    var pl = pats[active] ? pats[active].list() : { c: [], ch: [] };
+    var patsOut = (pl.ch || []).map(function (p) { return p.name + (p.confirmed ? ' (confirmed)' : ''); }).concat((pl.c || []).filter(function (p) { return p.i >= k.state.data.length - 5; }).map(function (p) { return p.name + ' (last 5 bars)'; }));
+    $('aiExMsg').textContent = 'AI વાંચે છે… (' + d.length + ' bars)'; $('aiExOut').textContent = '';
+    alPost('/api/chart-kit/ai/explain', { symbol: k.state.label || k.state.sym, tf: String(k.state.tf), bars: d.map(function (b) { return [b.time, b.open, b.high, b.low, b.close, vb[b.time] == null ? null : vb[b.time]]; }), indicators: inds, patterns: patsOut, options: lastOptInfo })
+      .then(function (j) { aiCapPaint(j.cap); $('aiExMsg').textContent = j.ok ? (j.note || '') : ''; $('aiExOut').textContent = j.ok ? j.text : 'ના: ' + j.error; })
+      .catch(function (e) { $('aiExMsg').textContent = 'ભૂલ: ' + e.message; });
+  }
+  $('aiBtn').addEventListener('click', function () { var p = $('aip'); p.hidden = !p.hidden; if (!p.hidden) fetch('/api/chart-kit/ai/map', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { aiCapPaint(j.cap); }).catch(function (e) { agWarn('ai cap', e); }); });
+  $('aiX').addEventListener('click', function () { $('aip').hidden = true; });
+  $('aiTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) aiTab(b.dataset.t); });
+  $('aiScreen').addEventListener('click', function () { aiRule('screen'); });
+  $('aiAlert').addEventListener('click', function () { aiRule('alert'); });
+  $('aiExplain').addEventListener('click', aiExplain);
 
   /* ── phase 8: chart alerts (server-evaluated; bot inbox + browser notification) ── */
   var AL = { rules: [], seen: null, lines: [], drag: null, status: null };

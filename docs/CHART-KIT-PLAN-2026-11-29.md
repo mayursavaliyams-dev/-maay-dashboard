@@ -267,3 +267,13 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
   - Speed: history is warmed in the background 2 min after start and once a day after 08:45 (cold inside the bot ≈ 2 min; warm ≈ 15–25 ms per screen).
 - **Candles** checkbox: 13 candle patterns marked on bars (▲ bull / ▼ bear / ◆ doji). **Patterns** checkbox: zig-zag (3 %) chart patterns — double top/bottom, head & shoulders (+ inverse), ascending / descending / symmetrical triangle — lines through the pivots, neckline dashed, ✓ when the neckline broke. A shape, not a forecast: nothing here is backtested.
 - Tests: `test/chart-kit-screener.test.js` 23 checks. Headless: RELIANCE D patterns (Double bottom ✓), screener 69/218 in 15 ms, engulfing preset 6, bad formula message, heatmap 218 tiles, 16-chart grid → 0 page errors.
+
+## Phase 11 — DONE 30-11: Chart AI (rule maker, explain, API table)
+- **🤖 AI** panel, 3 tabs:
+  1. **શબ્દો → rule:** Gujarati / English → a screener formula or an alert rule. The model's answer is used only if the screener's own parser / the alert engine's own validator accept it; one retry carries the validator's error; then a plain refusal. "▶ Screener માં ચલાવો" / "💾 આ alert બનાવો".
+  2. **Chart સમજાવો:** the active chart's last 80 bars, the indicators on it (last values), patterns found and the option context go to Claude as data; the answer comes in the owner's format (score 1–10 table, + / − / ±, CALL / PUT / WAIT, if-then flow with trigger / confirmation / invalidation / no-chase, `ડેટા મળ્યો નથી`, આગળનું પગલું). INFO_ONLY.
+  3. **API table:** phrase → formula / alert examples (all compile) and chart feature → new API → similar older bot APIs → data source.
+- **Daily cap (set by Claude, as the owner asked):** `CHART_AI_DAILY_CAP` = **60 calls per IST day** for chart AI, counted in `data/chart-kit/ai-usage.json`, on top of the bot-wide api-spend guard in `claude-ai.js`. Reason: the gateway allows 60 requests/minute in a 5-hour window; 60/day for charts leaves almost all of it to the bot's other AI jobs. Over the cap → no call.
+- Routes: `GET /api/chart-kit/ai/map`, `POST /api/chart-kit/ai/rule`, `POST /api/chart-kit/ai/explain` (POSTs behind route-guard).
+- **Live result 30-11 00:20:** the Anthropic gateway key **expired on 21-11-2026** — the gateway answers "Your API key expired…" as normal text. That is now detected as a key problem (no retry, clear Gujarati message). **The owner must renew the key in `.env` himself**; the AI features then work with no code change. Real answers could not be checked tonight.
+- Tests: `test/chart-kit-ai.test.js` 15 checks with a fake model (validator gate, retry, refusal, key-expired text, cap, explain format, maps).
