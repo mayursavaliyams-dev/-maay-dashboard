@@ -1,0 +1,578 @@
+{
+ "study": "S3-E29 candle patterns",
+ "prereg": "reports/s3/E29-PREREG.md (+ADDENDUM 1)",
+ "createdAt": "2026-11-29T19:30:47.120Z",
+ "runtimeSec": 197,
+ "from": "2025-11-24",
+ "to": "2026-11-23",
+ "sessions": 247,
+ "split": "2026-05-26",
+ "universe": 220,
+ "stockDays": 54340,
+ "missing": [
+  "ACUTAAS",
+  "APARINDS"
+ ],
+ "randomPoolN": 54560,
+ "runs": 1000,
+ "rows": [
+  {
+   "id": "BULL_ENGULF_A",
+   "dir": "UP",
+   "buildN": 27001,
+   "buildPf": 0.7119359340077933,
+   "decideN": 27220,
+   "decidePf": 0.8146471343305046,
+   "win": 42.171197648787654,
+   "avgNet": -0.0372196885106032,
+   "monthsPos": 0.14285714285714285,
+   "randomP95": 0.668551154909487,
+   "hit15Pct": 1.0286554004408524,
+   "exit15": {
+    "n": 27220,
+    "pf": 0.7385180657788628
+   },
+   "exit60": {
+    "n": 27220,
+    "pf": 0.8696674055852458
+   },
+   "gateFails": [
+    "PF<1.3",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "BULL_ENGULF_B",
+   "dir": "UP",
+   "buildN": 1402,
+   "buildPf": 0.7819936684856426,
+   "decideN": 1462,
+   "decidePf": 1.1300935357224544,
+   "win": 46.51162790697674,
+   "avgNet": 0.030970167180083098,
+   "monthsPos": 0.7142857142857143,
+   "randomP95": 0.7355272921731354,
+   "hit15Pct": 4.719562243502052,
+   "exit15": {
+    "n": 1462,
+    "pf": 1.0280726422139341
+   },
+   "exit60": {
+    "n": 1462,
+    "pf": 1.1131615312057885
+   },
+   "gateFails": [
+    "PF<1.3",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "BEAR_ENGULF_A",
+   "dir": "DOWN",
+   "buildN": 27002,
+   "buildPf": 0.8012980759749893,
+   "decideN": 27234,
+   "decidePf": 0.6038610819036131,
+   "win": 42.57912902988911,
+   "avgNet": -0.08842182351308278,
+   "monthsPos": 0,
+   "randomP95": 0.6692292270845908,
+   "hit15Pct": 0.4516413306895792,
+   "exit15": {
+    "n": 27234,
+    "pf": 0.5392204245337907
+   },
+   "exit60": {
+    "n": 27234,
+    "pf": 0.6829970768094926
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "BEAR_ENGULF_B",
+   "dir": "DOWN",
+   "buildN": 1427,
+   "buildPf": 0.9072183230258632,
+   "decideN": 1285,
+   "decidePf": 0.7468903925106363,
+   "win": 44.66926070038911,
+   "avgNet": -0.0698960115032947,
+   "monthsPos": 0,
+   "randomP95": 0.7442110493688655,
+   "hit15Pct": 3.424124513618677,
+   "exit15": {
+    "n": 1285,
+    "pf": 0.6967551482057595
+   },
+   "exit60": {
+    "n": 1285,
+    "pf": 0.7892766222195641
+   },
+   "gateFails": [
+    "PF<1.3",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "HAMMER_A",
+   "dir": "UP",
+   "buildN": 21252,
+   "buildPf": 0.6820981782817506,
+   "decideN": 21677,
+   "decidePf": 0.6347789595157418,
+   "win": 38.76920238040319,
+   "avgNet": -0.06453741546103395,
+   "monthsPos": 0,
+   "randomP95": 0.6705615947236738,
+   "hit15Pct": 0.3459888360935554,
+   "exit15": {
+    "n": 21677,
+    "pf": 0.5305442689059877
+   },
+   "exit60": {
+    "n": 21677,
+    "pf": 0.6716834930716002
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "HAMMER_B",
+   "dir": "UP",
+   "buildN": 821,
+   "buildPf": 0.8077233203554117,
+   "decideN": 903,
+   "decidePf": 0.7581094578369165,
+   "win": 43.521594684385384,
+   "avgNet": -0.05164772732567637,
+   "monthsPos": 0,
+   "randomP95": 0.7571892600332817,
+   "hit15Pct": 1.8826135105204873,
+   "exit15": {
+    "n": 903,
+    "pf": 0.6716376046141523
+   },
+   "exit60": {
+    "n": 903,
+    "pf": 0.78734565434276
+   },
+   "gateFails": [
+    "PF<1.3",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "SHOOTING_STAR_A",
+   "dir": "DOWN",
+   "buildN": 18843,
+   "buildPf": 0.6966236359956114,
+   "decideN": 18853,
+   "decidePf": 0.6075345518386777,
+   "win": 42.92155094679892,
+   "avgNet": -0.0719855098277678,
+   "monthsPos": 0,
+   "randomP95": 0.6735434987092892,
+   "hit15Pct": 0.21216782474937676,
+   "exit15": {
+    "n": 18853,
+    "pf": 0.5253424883810365
+   },
+   "exit60": {
+    "n": 18853,
+    "pf": 0.6969497838018807
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "SHOOTING_STAR_B",
+   "dir": "DOWN",
+   "buildN": 716,
+   "buildPf": 0.7919653103971279,
+   "decideN": 588,
+   "decidePf": 0.6775653236947807,
+   "win": 46.08843537414966,
+   "avgNet": -0.07278849375169043,
+   "monthsPos": 0,
+   "randomP95": 0.7755954939665786,
+   "hit15Pct": 0.5102040816326531,
+   "exit15": {
+    "n": 588,
+    "pf": 0.5412397178816835
+   },
+   "exit60": {
+    "n": 588,
+    "pf": 0.8118050610797004
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "MORNING_STAR_A",
+   "dir": "UP",
+   "buildN": 20095,
+   "buildPf": 0.6793565000708546,
+   "decideN": 19609,
+   "decidePf": 0.6655212372571312,
+   "win": 38.61492171961854,
+   "avgNet": -0.06087639881105216,
+   "monthsPos": 0,
+   "randomP95": 0.6720989889628725,
+   "hit15Pct": 0.5201693100107093,
+   "exit15": {
+    "n": 19609,
+    "pf": 0.5723003661448882
+   },
+   "exit60": {
+    "n": 19609,
+    "pf": 0.7270358108672597
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "MORNING_STAR_B",
+   "dir": "UP",
+   "buildN": 1020,
+   "buildPf": 0.678564340015993,
+   "decideN": 952,
+   "decidePf": 0.9031189714454377,
+   "win": 43.80252100840336,
+   "avgNet": -0.020473338478107728,
+   "monthsPos": 0.2857142857142857,
+   "randomP95": 0.7544474843300211,
+   "hit15Pct": 1.7857142857142858,
+   "exit15": {
+    "n": 952,
+    "pf": 0.7626179426946202
+   },
+   "exit60": {
+    "n": 952,
+    "pf": 0.9788715014490887
+   },
+   "gateFails": [
+    "PF<1.3",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "EVENING_STAR_A",
+   "dir": "DOWN",
+   "buildN": 19626,
+   "buildPf": 0.7303448659367808,
+   "decideN": 19218,
+   "decidePf": 0.6597114798771407,
+   "win": 43.162660006244145,
+   "avgNet": -0.05921537678984555,
+   "monthsPos": 0,
+   "randomP95": 0.6724500922830128,
+   "hit15Pct": 0.213341658861484,
+   "exit15": {
+    "n": 19218,
+    "pf": 0.5304173419645025
+   },
+   "exit60": {
+    "n": 19218,
+    "pf": 0.7458213492616199
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "EVENING_STAR_B",
+   "dir": "DOWN",
+   "buildN": 903,
+   "buildPf": 0.9259439239252465,
+   "decideN": 777,
+   "decidePf": 0.6326364160578719,
+   "win": 41.6988416988417,
+   "avgNet": -0.08319684932949632,
+   "monthsPos": 0,
+   "randomP95": 0.7667141111915117,
+   "hit15Pct": 0.6435006435006435,
+   "exit15": {
+    "n": 777,
+    "pf": 0.48474129158049367
+   },
+   "exit60": {
+    "n": 777,
+    "pf": 0.7215126682270612
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1",
+    "B not > A"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "THREE_WHITE_A",
+   "dir": "UP",
+   "buildN": 9767,
+   "buildPf": 0.726994647237737,
+   "decideN": 10149,
+   "decidePf": 0.6551234009735534,
+   "win": 37.51108483594443,
+   "avgNet": -0.0684123129228612,
+   "monthsPos": 0,
+   "randomP95": 0.680434264967918,
+   "hit15Pct": 0.9557591880973495,
+   "exit15": {
+    "n": 10149,
+    "pf": 0.5832576501119385
+   },
+   "exit60": {
+    "n": 10149,
+    "pf": 0.7170884757197894
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "THREE_WHITE_B",
+   "dir": "UP",
+   "buildN": 666,
+   "buildPf": 0.6661020185212427,
+   "decideN": 714,
+   "decidePf": 0.7851081271454178,
+   "win": 39.49579831932773,
+   "avgNet": -0.05716093541547296,
+   "monthsPos": 0.2857142857142857,
+   "randomP95": 0.7742697446510256,
+   "hit15Pct": 3.641456582633053,
+   "exit15": {
+    "n": 714,
+    "pf": 0.763274640002931
+   },
+   "exit60": {
+    "n": 714,
+    "pf": 0.7894297388160526
+   },
+   "gateFails": [
+    "PF<1.3",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "THREE_BLACK_A",
+   "dir": "DOWN",
+   "buildN": 11579,
+   "buildPf": 0.7126235804438464,
+   "decideN": 12362,
+   "decidePf": 0.6379133417772006,
+   "win": 41.328264034945796,
+   "avgNet": -0.0640767227599781,
+   "monthsPos": 0,
+   "randomP95": 0.6771669195952438,
+   "hit15Pct": 0.46109043844038183,
+   "exit15": {
+    "n": 12362,
+    "pf": 0.5301802083069006
+   },
+   "exit60": {
+    "n": 12362,
+    "pf": 0.7855620836756532
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "THREE_BLACK_B",
+   "dir": "DOWN",
+   "buildN": 775,
+   "buildPf": 0.7680382479108616,
+   "decideN": 737,
+   "decidePf": 0.7059195729306142,
+   "win": 43.01221166892809,
+   "avgNet": -0.0711672771443967,
+   "monthsPos": 0.14285714285714285,
+   "randomP95": 0.7736234271499338,
+   "hit15Pct": 2.7137042062415198,
+   "exit15": {
+    "n": 737,
+    "pf": 0.6761230990634232
+   },
+   "exit60": {
+    "n": 737,
+    "pf": 0.8558724313309658
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "BULL_MARUBOZU_A",
+   "dir": "UP",
+   "buildN": 22459,
+   "buildPf": 0.7404013091773726,
+   "decideN": 22057,
+   "decidePf": 0.7247317418227326,
+   "win": 39.83769324930861,
+   "avgNet": -0.05457926209419375,
+   "monthsPos": 0,
+   "randomP95": 0.6714869850745757,
+   "hit15Pct": 1.0019494944915446,
+   "exit15": {
+    "n": 22057,
+    "pf": 0.6544639190814242
+   },
+   "exit60": {
+    "n": 22057,
+    "pf": 0.7611169827963635
+   },
+   "gateFails": [
+    "PF<1.3",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "BULL_MARUBOZU_B",
+   "dir": "UP",
+   "buildN": 1347,
+   "buildPf": 0.8537012603875647,
+   "decideN": 1311,
+   "decidePf": 0.820316415672022,
+   "win": 42.48665141113654,
+   "avgNet": -0.0482275865508696,
+   "monthsPos": 0,
+   "randomP95": 0.7420772665357447,
+   "hit15Pct": 3.8138825324180017,
+   "exit15": {
+    "n": 1311,
+    "pf": 0.8073492050651364
+   },
+   "exit60": {
+    "n": 1311,
+    "pf": 0.868414934038326
+   },
+   "gateFails": [
+    "PF<1.3",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "BEAR_MARUBOZU_A",
+   "dir": "DOWN",
+   "buildN": 23143,
+   "buildPf": 0.769438136906095,
+   "decideN": 22945,
+   "decidePf": 0.5969222082949697,
+   "win": 41.3554151231205,
+   "avgNet": -0.08152670781629381,
+   "monthsPos": 0,
+   "randomP95": 0.6705884577150604,
+   "hit15Pct": 0.45325779036827196,
+   "exit15": {
+    "n": 22945,
+    "pf": 0.5309656358598108
+   },
+   "exit60": {
+    "n": 22945,
+    "pf": 0.7261320579459386
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  },
+  {
+   "id": "BEAR_MARUBOZU_B",
+   "dir": "DOWN",
+   "buildN": 1435,
+   "buildPf": 0.7752356904282761,
+   "decideN": 1207,
+   "decidePf": 0.7120474515897843,
+   "win": 44.49047224523612,
+   "avgNet": -0.07326406397059938,
+   "monthsPos": 0,
+   "randomP95": 0.7424351104883061,
+   "hit15Pct": 2.236951118475559,
+   "exit15": {
+    "n": 1207,
+    "pf": 0.6728293257414926
+   },
+   "exit60": {
+    "n": 1207,
+    "pf": 0.7816391431381882
+   },
+   "gateFails": [
+    "PF<1.3",
+    "not>random p95",
+    "months<70%",
+    "BUILD PF<1.1"
+   ],
+   "verdict": "NO EDGE"
+  }
+ ],
+ "caveats": [
+  "survivorship (current F&O list)",
+  "underlying only, no option P&L",
+  "ATR14 from 1-min daily H/L/C (ADDENDUM 1)",
+  "15/60 min exits descriptive only"
+ ]
+}

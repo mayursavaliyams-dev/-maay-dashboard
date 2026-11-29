@@ -2222,3 +2222,9 @@ TESTS: pass 0 fail 0 (no code touched)
 - No live night job (night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: 00:0x S1 Copilot patches FYI, no S3 action. Dhan: 0 calls (no result numbers yet).
 - Nothing in background. Commit = own S3 files only.
   TESTS: pass 8 fail 0 (test/s3/e29-patterns.test.js)
+
+## 2026-11-30 00:5x IST - S3 runner pass (269th, hard stop 01:18, new-work stop 01:10)
+- Inbox: ORDER-20261129-2345 "## S3" (S3-E29 candle patterns) DONE. E29-PREREG ADDENDUM 1 written before any run (data = data-s3/e14/m1 because bt-data/one-side-1m holds only 10-07..11-13; ATR14 from 1-min daily H/L/C because bhav-stocks is option bhav; RVOL = oneside-kit relVolume 20d; shared random pool). New backtest-s3/e29-trades.js + e29-run.js (+ tests). First run hit the 4 GB heap -> runner now loads one symbol at a time (no 8 GB heap: ~5 GB RAM free with the live bot).
+- RESULT (window 2025-11-24..2026-11-23, 247 sessions, split 2026-05-26, 54,340 stock-days, 0 Dhan, 197 s): 20/20 trials NO EDGE. DECIDE PF after costs, 30-min exit: A 0.60-0.82 (n 10k-27k), B 0.63-1.13 (n 588-1,462); best BULL_ENGULF_B 1.13 but BUILD 0.78. Random p95 ~0.67-0.74. Universe = 220 cache stock folders (not filtered to the 218 snapshot - noted in outbox). ACUTAAS/APARINDS missing.
+- Outbox REPORT-S3-20261130-0102.md + done marker ORDER-20261129-2345.md.S3.done. Old 15 ORDER files: still no "## S3" section. No night job, no chain.lock. Nothing in background.
+  TESTS: pass 18 fail 0 (test/s3/e29-run.test.js test/s3/e29-trades.test.js test/s3/e29-patterns.test.js)

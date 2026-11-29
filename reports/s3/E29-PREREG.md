@@ -24,3 +24,10 @@ CONTROL: per trial 1000 random (stock, time 09:30..14:15, direction) draws, same
 GATE per trial (same as E23): DECIDE PF >= 1.3 after costs, n >= 100, PF > random p95, >= 70 % months positive, BUILD PF >= 1.1. Variant B must also beat its own variant A PF in DECIDE. Otherwise NO EDGE / INSUFFICIENT_N. No re-tuning after seeing results; any change = new PREREG.
 
 Output: reports/s3/E29-RESULT.md (Gujarati table, one row per trial) + E29-result.json. Runner backtest-s3/e29-run.js + test/s3/e29-run.test.js (not yet written; next run).
+
+## ADDENDUM 1 (2026-11-30 00:5x IST, written BEFORE any E29 run, before any outcome was seen) - data-source corrections only
+Found while writing the runner. Pattern logic, variants, trade rules, exits, gate, seed and trial count are UNCHANGED.
+- DATA: bt-data/one-side-1m holds only 2026-10-07..2026-11-13 (872 files), so it cannot cover 2025-11-24..2026-11-23. The runner uses the held 1-min cache that does cover the window: data-s3/e14/m1 (220 symbol folders, from 2025-10-13; loader e12b-run.loadM1). Window and split unchanged.
+- ATR14: bt-data/bhav-stocks is the OPTION bhavcopy (underlying close only, no underlying high/low), so a true ATR14 cannot be built from it. ATR14 = simple mean true range of the 14 prior held sessions, daily H/L/C aggregated from the same 1-min cache (prior sessions only, no look-ahead).
+- RVOL (E12b = vendor/oneside-kit lib/features.js relVolume): cumulative volume today up to the pattern bar close / mean same-time cumulative volume of the 20 prior held sessions; fewer than 20 prior sessions -> RVOL missing -> variant B false.
+- RANDOM CONTROL: one shared pool of random (stock, day, entry time 09:30..14:15, direction) trades with the same 30-min exit/stop/costs (seed 2901); each of the 1000 runs samples the trial's DECIDE n from that pool. Same control, sampled for CPU.
