@@ -2165,3 +2165,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - Status-only pass: T286B first weekly pass complete (run 247, NO EDGE, reports/s3/E12O-REPORT-2026-11-29.md); rerun when new opt1m days exist (Mon 11-30). T222/T254/T269 WAITING-OWNER. No code change.
 - Nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
   TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
+
+## 2026-11-29 17:2x IST - S3 runner pass (260th, hard stop 17:48, new-work stop 17:40)
+- Inbox: same 15 ORDER files without S3.done (11-24 1235 .. 11-25 1640), none has a "## S3" section; no new ORDER (newest 1126-1455 done). No live night job (newest log night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: no new line since 16:55 S3 daily report part. APPROVALS: A34 no owner answer, T320 stays WAITING-OWNER.
+- move8-ctrl check: worker PID 7508 (backtest-s3/move8/dhan-events.js --set ctrl, not started by this runner) is ALIVE; log data-s3/logs/move8-dhan-ctrl.log last line 17:20 IST: events 7430, calls 4068, ok 3953, empty 114, fail 1. Shared counter 2026-11-29: s3 4,079 / 20,000, refused 0. Not touched.
+- Dhan: this runner made 0 calls. Status-only pass: T286B rerun waits on new opt1m days (Mon 11-30); T222/T254/T269 WAITING-OWNER. No code change.
+- Nothing in background started by this run. Commit = PROGRESS-S3.md only via git commit -o.
+  TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
