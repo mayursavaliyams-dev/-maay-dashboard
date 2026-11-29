@@ -70,6 +70,7 @@
     </div>
     <input id="sym" list="symList" value="NIFTY" autocomplete="off" spellcheck="false" placeholder="NIFTY / RELIANCE">
     <datalist id="symList"></datalist>
+    <a class="go" id="toPro" href="/pro-chart.html" title="નવો Pro Chart: 60 indicators, drawings, replay, alerts, screener, options tools" style="padding:4px 9px;border:1px solid var(--line);border-radius:6px;text-decoration:none;color:inherit;white-space:nowrap" onmouseenter="this.href='/pro-chart.html?symbol='+encodeURIComponent(SYM)+'&amp;tf='+encodeURIComponent(TF)+(KIND!=='spot'?'&amp;layout=3':'')">📈 Pro Chart</a>
     <select id="expiry" style="display:none"></select>
     <select id="strike" style="display:none"></select>
     <div class="seg" id="tfSeg">

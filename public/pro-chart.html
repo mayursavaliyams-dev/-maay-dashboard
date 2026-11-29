@@ -276,6 +276,7 @@ body.embed .note{display:none}
 <script src="/js/chart-kit/orderflow.js?v=20261130b"></script>
 <script src="/js/chart-kit/options.js?v=20261130b"></script>
 <script src="/js/chart-kit/patterns.js?v=20261130a"></script>
+<script src="/js/contract-name.js?v=20261013f"></script>
 <script>
 (function () {
   'use strict';
@@ -1136,7 +1137,7 @@ body.embed .note{display:none}
     $('alCount').textContent = rows.length + ' / ' + AL.rules.length + (AL.status ? ' · ' + (AL.status.inSession ? 'ચાલુ (market)' : 'market બંધ — evaluate થતું નથી') : '');
     $('alList').innerHTML = rows.map(function (r) {
       var st = r.status && r.status.items && r.status.items[0];
-      return '<div class="row' + (r.enabled ? '' : ' off') + '"><input type="checkbox" data-en="' + r.id + '"' + (r.enabled ? ' checked' : '') + ' title="ચાલુ / બંધ"><div class="tx"><b>' + esc(r.symbols ? r.symbols.length + ' stocks' : r.symbol + (r.strike != null ? ' ' + r.strike + ' ' + r.type : '')) + '</b> · ' + esc(r.text) + ' · ' + r.tf + 'm<small>' +
+      return '<div class="row' + (r.enabled ? '' : ' off') + '"><input type="checkbox" data-en="' + r.id + '"' + (r.enabled ? ' checked' : '') + ' title="ચાલુ / બંધ"><div class="tx"><b>' + esc(r.symbols ? r.symbols.length + ' stocks' : r.strike != null && window.agContract ? agContract.text({ symbol: r.symbol, expiry: r.expiry, type: r.type, strike: r.strike }) : r.symbol) + '</b> · ' + esc(r.text) + ' · ' + r.tf + 'm<small>' +
         (r.mode === 'once' ? 'એક વાર' : 'દર ' + r.cooldownSec + ' s') + ' · fired ' + (r.fires || 0) + (r.firedAt ? ' (છેલ્લું ' + istHms(r.firedAt) + ')' : '') + (st ? ' · ' + esc(st.how) + (st.value != null ? ' · હાલ ' + (Math.round(st.value * 100) / 100) : '') : '') + '</small></div><button class="go" type="button" data-del="' + r.id + '" aria-label="કાઢો">🗑</button></div>';
     }).join('') || '<div class="m" style="color:var(--muted)">આ symbol પર alert નથી.</div>';
   }

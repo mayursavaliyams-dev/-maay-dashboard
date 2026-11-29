@@ -144,7 +144,7 @@
 
     /* CHARTS — price, drawn. */
     { h: '/chart-any.html',        i: '🕯️', t: 'Any Chart',      k: 'charts', s: 'CE/PE', hub: 'charts' },
-    { h: '/pro-chart.html',        i: '📈', t: 'Pro Chart',      k: 'charts', s: 'ઝડપી chart · તબક્કો 0', hub: 'charts' },
+    { h: '/pro-chart.html',        i: '📈', t: 'Pro Chart',      k: 'charts', s: 'Indicators · replay · alerts · screener', hub: 'charts' },
 
     /* ENGINES — the things that decide, as opposed to the things that display. */
     { h: '/agents.html',           i: '🤖', t: 'AI Agents',      k: 'engines', hub: 'engines' },

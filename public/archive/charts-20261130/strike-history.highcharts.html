@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strike History</title>
+  <script src="/vendor/highstock.js"></script>
+  <script src="/js/contract-name.js?v=20261013f"></script>
+  <script src="/js/bars-chip.js"></script>
+  <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color:var(--text);
+      background:radial-gradient(circle at top left, rgba(245, 158, 11, 0.16), transparent 28%),
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 24%),
+        linear-gradient(180deg, var(--panel) 0%, var(--panel) 100%);
+      padding: 24px;
+    }
+    .shell { max-width: 1180px; margin: 0 auto; }
+    .hero {
+      display: flex; justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap;
+      margin-bottom: 18px; padding: 18px 20px; border:1px solid var(--line); border-radius: 18px;
+      background:var(--panel); backdrop-filter: blur(10px);
+    }
+    .eyebrow { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.16em; color:var(--muted); }
+    .title { margin-top: 8px; font-size: 2rem; font-weight: 800; color:var(--text); }
+    .meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .pill {
+      padding: 7px 12px; border-radius: 999px; background:var(--panel); border:1px solid var(--line);
+      color:var(--text); font-size: 0.84rem;
+    }
+    .muted { color:var(--muted); }
+    .stack { display: grid; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card {
+      border:1px solid var(--line); border-radius: 18px; padding: 18px; background:var(--panel);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
+    }
+    .card.ce { border-color: rgba(16, 185, 129, 0.35); }
+    .card.pe { border-color: rgba(239, 68, 68, 0.35); }
+    .card.focus { box-shadow: 0 0 0 1px #f8fafc inset, 0 22px 40px rgba(0, 0, 0, 0.26); }
+    .card-hdr { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .card-title { font-size: 1.05rem; font-weight: 800; }
+    .card-title.ce { color:var(--gain); }
+    .card-title.pe { color:var(--loss); }
+    .ltp { margin-top: 14px; font-size: 2rem; font-weight: 800; }
+    .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .stat {
+      background:var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 12px;
+    }
+    .stat label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color:var(--muted); }
+    .stat strong { display: block; margin-top: 8px; font-size: 1.15rem; }
+    .stat span { display: block; margin-top: 4px; font-size: 0.84rem; color:var(--muted); }
+    .chart-card {
+      border:1px solid var(--line); border-radius: 18px; padding: 18px; background:var(--panel);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
+    }
+    .chart-head {
+      display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chart-title { font-size: 1.02rem; font-weight: 800; color:var(--text); }
+    .chart-subtitle { font-size: 0.84rem; color:var(--muted); }
+    .chart-wrap {
+      position: relative; overflow: hidden; border-radius: 16px; border:1px solid var(--line);
+      background:linear-gradient(180deg, var(--panel) 0%, var(--panel) 100%);
+      padding: 14px;
+    }
+    .chart-svg { width: 100%; height: 360px; display: block; }
+    .scseg { display:inline-flex; gap:3px; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:3px; }
+    .scseg button { background:none; border:0; color:var(--muted); font-size:0.72rem; font-weight:800; padding:4px 11px; border-radius:6px; cursor:pointer; }
+    .scseg button.on { background:rgba(122,162,255,.2); color:var(--blue); }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; color:var(--text); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 999px; }
+    .legend-swatch.ce { background:var(--gain); }
+    .legend-swatch.pe { background:var(--loss); }
+    .legend-swatch.low { background:var(--blue); }
+    .legend-swatch.high { background:var(--warn); }
+    .timeline { margin-top: 18px; display: grid; gap: 10px; }
+    .timeline-block {
+      background:var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 12px;
+    }
+    .timeline-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .timeline-title.low { color:var(--blue); }
+    .timeline-title.high { color:var(--warn-text); }
+    .timeline-title.live { color:var(--gain); }
+    .list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .list li {
+      display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; color:var(--text);
+      padding: 8px 10px; border-radius: 10px; background:var(--panel2);
+    }
+    .empty { margin-top: 10px; color:var(--muted); font-size: 0.9rem; }
+    .error {
+      border:1px solid rgba(239, 68, 68, 0.4); background:rgba(127, 29, 29, 0.22);
+      color:var(--loss); border-radius: 14px; padding: 14px; margin-top: 18px;
+    }
+    /* T115 honesty states (Part B3/B5/B8) */
+    .sh-fresh.ok { color: var(--gain); }
+    .sh-fresh.wait { color: var(--muted); }
+    .sh-fresh.stale, .sh-fresh.closed { color: var(--warn-text, var(--amber)); border-color: var(--amber-line, var(--line)); font-weight: 800; }
+    .est-tag { color: var(--warn-text, var(--amber)); font-weight: 800; }
+    .hind-tag { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--warn-text, var(--amber)); border: 1px solid var(--amber-line, var(--line)); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+    .sh-more { margin-top: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--blue); border-radius: 8px; padding: 5px 10px; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .shell.is-stale .card, .shell.is-stale .chart-card { opacity: .62; }
+    @media (max-width: 900px) {
+      body { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .title { font-size: 1.6rem; }
+      .ltp { font-size: 1.7rem; }
+      .chart-svg { height: 280px; }
+    }
+    /* AG-WIDE-DISPLAY — the owner runs a 32-inch panel. The cap above was written for a
+     laptop; on 2560px it left roughly a thousand pixels of empty margin on each
+     side while the tables stayed cramped. Same steps capture/greeks/pop use. */
+  @media (min-width:1900px){ .shell{ max-width:2400px; } }
+  @media (min-width:2560px){ .shell{ max-width:2800px; } }
+</style>
+</head>
+<body  data-workspace="options">
+  <div class="shell">
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Option Strike Details</div>
+        <div class="title" id="heroTitle">Loading...</div>
+        <div class="meta">
+          <div class="pill" id="heroSpot">Spot —</div>
+          <div class="pill" id="heroAtm">ATM —</div>
+          <div class="pill" id="heroTime">Updated —</div>
+          <div class="pill sh-fresh wait" id="shFresh" title="Freshness of the strike-history read (its ts). STALE after 3 min in market hours, or when the last read failed — the cards then show the last good read.">LOADING</div>
+        </div>
+      </div>
+      <div class="muted" id="heroFocus">Loading strike history… (this read can take 10–15 s)</div>
+    </section>
+
+    <section class="stack">
+      <!-- LIVE premium candles (Highcharts) + EMA — opens for the selected strike -->
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">📊 Live Premium Candles <span id="scLtp" style="font-weight:800"></span></div>
+            <div class="chart-subtitle" id="scSub">Candlestick of this strike's option premium with EMA 9 / EMA 21</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="scseg" id="scType">
+              <button data-v="CE" class="on">CE</button><button data-v="PE">PE</button>
+            </div>
+            <div class="scseg" id="scTf">
+              <button data-v="1">1m</button><button data-v="3">3m</button><button data-v="5" class="on">5m</button><button data-v="15">15m</button>
+            </div>
+          </div>
+        </div>
+        <div id="strikeCandle" style="height:420px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"></div>
+        <div id="scEmpty" style="display:none;padding:26px;text-align:center;color:var(--muted);font-size:0.9rem"></div>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">Strike Price Chart</div>
+            <div class="chart-subtitle">Session low/high records and latest premium for both CE and PE</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch ce"></span>CE latest</span>
+            <span class="legend-item"><span class="legend-swatch pe"></span>PE latest</span>
+            <span class="legend-item"><span class="legend-swatch low"></span>Low records</span>
+            <span class="legend-item"><span class="legend-swatch high"></span>High records</span>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <svg class="chart-svg" id="strikeChart" viewBox="0 0 1040 360" preserveAspectRatio="none"></svg>
+        </div>
+        <!-- Buy-low / Sell-high signal + backtest on this strike's session records -->
+        <div id="bsBox" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+      </article>
+
+      <section class="grid">
+        <article class="card ce" id="ceCard"></article>
+        <article class="card pe" id="peCard"></article>
+      </section>
+    </section>
+
+    <div id="errorBox"></div>
+  </div>
+
+  <script>
+const historyColor = token => getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    const params = new URLSearchParams(location.search);
+    const INST = (params.get('inst') || 'NIFTY').toUpperCase();
+    let STRIKE = parseInt(params.get('strike') || '0', 10);
+    const TYPE = (params.get('type') || '').toUpperCase();
+    const FOCUS = (params.get('focus') || '').toLowerCase();
+    /* T173: the chain's own expiry (/api/options/chain → expiry), so every title names the whole
+       contract ("NIFTY 28 OCT 2026 CE 24850.00"). /api/option-strike-history sends no expiry;
+       until the chain answers, the name honestly says "(expiry unknown)". */
+    let CHAIN_EXP = params.get('expiry') || null;
+    const ctrObj = (type, strike) => ({ symbol: INST, expiry: CHAIN_EXP, type, strike: strike != null ? strike : STRIKE });
+    const ctrHtml = (type, copy) => `<span class="sh-ctr" data-t="${type}">${agContract.html(ctrObj(type), copy ? {} : { copy: false })}</span>`;
+    function refreshCtrNames() {
+      document.querySelectorAll('.sh-ctr[data-t]').forEach(el => {
+        el.innerHTML = agContract.html(ctrObj(el.dataset.t), el.closest('.timeline-title.live') ? {} : { copy: false });
+      });
+    }
+    const KOLKATA_TIME = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+
+    function fmtPrice(v) {
+      const n = (v === null || v === undefined || v === '') ? NaN : Number(v);   // T115: Number(null) is 0 — a missing price is "—"
+      return Number.isFinite(n) ? n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+    }
+    function fmtNum(v) {
+      const n = (v === null || v === undefined || v === '') ? NaN : Number(v);
+      return Number.isFinite(n) ? n.toLocaleString('en-IN') : '—';
+    }
+    function fmtHms(hms) {
+      if (!hms) return '—';
+      // Epoch timestamps are absolute; Intl applies the Kolkata offset once.
+      if (typeof hms === 'number' || /^\d{10,}$/.test(String(hms))) {
+        let epoch = Number(hms);
+        if (String(Math.trunc(epoch)).length === 10) epoch *= 1000;
+        const date = new Date(epoch);
+        return Number.isNaN(date.getTime()) ? '—' : `${KOLKATA_TIME.format(date).toUpperCase()} IST`;
+      }
+      // Server HH:MM:SS values are already Kolkata time.
+      const [H, m, s] = String(hms).split(':').map(Number);
+      if (!Number.isFinite(H) || !Number.isFinite(m)) return '—';
+      const h12 = ((H + 11) % 12) + 1;
+      const ss = Number.isFinite(s) ? `:${String(s).padStart(2, '0')}` : '';
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')}${ss} ${H < 12 ? 'AM' : 'PM'} IST`;
+    }
+    function fmtKolkataTime(value = Date.now()) {
+      const date = value instanceof Date ? value : new Date(value);
+      return Number.isNaN(date.getTime()) ? '—' : `${KOLKATA_TIME.format(date).toUpperCase()} IST`;
+    }
+    const shCatch = (tag, e, why) => (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })(tag, e, why);
+    function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    /* T115 Part B3: /api/option-strike-history sends `iv` without its source. The
+       chain (/api/options/chain, already read by this page) carries ivSource per leg,
+       so the page reads it every 30 s for this strike. Not 'feed', or a placeholder
+       value (15/14/12) = ESTIMATED. Unknown source is said in words. */
+    const IV_SRC = { CE: null, PE: null, at: null };
+    const IV_PLACEHOLDERS = [15, 14, 12];
+    function ivText(leg, type) {
+      const iv = Number(leg && leg.iv);
+      if (!leg || leg.iv == null || !Number.isFinite(iv) || iv <= 0) return 'IV —';
+      const src = IV_SRC[type];
+      const est = (src && src !== 'feed') || IV_PLACEHOLDERS.indexOf(iv) >= 0;
+      if (est) return `IV ${fmtPrice(iv)}% <b class="est-tag" title="IV source ${escH(src || 'placeholder value')} — estimated, not read from the feed">ESTIMATED</b>`;
+      if (src === 'feed') return `IV ${fmtPrice(iv)}% · feed`;
+      return `IV ${fmtPrice(iv)}% <span title="the IV source could not be checked yet (chain not read)">· source ?</span>`;
+    }
+    function chgText(v) {
+      if (v === null || v === undefined || v === '') return '—';
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '—';
+      return n === 0 ? '0 <span style="font-size:.7rem;color:var(--muted)">(may be unknown)</span>' : fmtNum(n);
+    }
+    /* Part B8: freshness of the strike read. ts = when the server built the reply. */
+    const SH_STALE_MS = 180000;
+    function freshOf(data, readFailed, nowMs) {
+      if (!data) return readFailed ? { cls: 'stale', txt: 'NO DATA · read failed' } : { cls: 'wait', txt: 'LOADING' };
+      const open = !data.marketStatus || data.marketStatus === 'MARKET_OPEN';
+      if (readFailed) return { cls: 'stale', txt: 'STALE · read failed' };
+      if (!open) return { cls: 'closed', txt: 'CLOSED · ' + String(data.marketStatus).replace(/_/g, ' ').toLowerCase() };
+      const ts = Number(data.ts);
+      if (!Number.isFinite(ts) || ts <= 0) return { cls: 'stale', txt: 'time not sent' };
+      const age = Math.max(0, (nowMs || Date.now()) - ts);
+      return age > SH_STALE_MS ? { cls: 'stale', txt: 'STALE ' + Math.round(age / 60000) + 'm' } : { cls: 'ok', txt: 'FRESH' };
+    }
+    function paintFresh(readFailed) {
+      const el = document.getElementById('shFresh'); if (!el) return;
+      const st = freshOf(_lastData, readFailed);
+      el.className = 'pill sh-fresh ' + st.cls; el.textContent = st.txt;
+      const shell = document.querySelector('.shell'); if (shell) shell.classList.toggle('is-stale', st.cls === 'stale' && !!_lastData);
+    }
+    async function loadIvSource() {
+      if (!STRIKE) return;
+      try {
+        const r = await fetch(`/api/options/chain?instrument=${encodeURIComponent(INST)}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const cd = await r.json();
+        if (cd.expiry && cd.expiry !== CHAIN_EXP) { CHAIN_EXP = cd.expiry; refreshCtrNames(); }
+        const row = (cd.strikes || []).find(s => Number(s.strike) === Number(STRIKE));
+        IV_SRC.CE = row && row.ce ? (row.ce.ivSource || null) : null;
+        IV_SRC.PE = row && row.pe ? (row.pe.ivSource || null) : null;
+        IV_SRC.at = Date.now();
+        for (const t of ['CE', 'PE']) {
+          const el = document.querySelector('#' + t.toLowerCase() + 'Card .sh-iv');
+          if (el && _lastData) el.innerHTML = ivText(_lastData[t.toLowerCase()], t);
+        }
+      } catch (e) {
+        shCatch('strike-history.ivSource', e, 'IV shows "source ?"');
+        IV_SRC.CE = IV_SRC.PE = null;
+      }
+    }
+    /* Owner rule 2026-10-12 14:40: no inner scrollbars. A timeline shows the newest
+       SH_ROWS rows and a button that expands it in the page (it used to be a 340 px
+       inner scroll box; the server keeps up to 500 ticks per leg). */
+    const SH_ROWS = 12;
+    const SH_ALL = {};
+    function moreBtn(key, n) {
+      if (n <= SH_ROWS) return '';
+      return `<button type="button" class="sh-more" data-more="${key}">${SH_ALL[key] ? 'show newest ' + SH_ROWS : 'show all ' + n}</button>`;
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('.sh-more'); if (!b) return;
+      const key = b.dataset.more; SH_ALL[key] = !SH_ALL[key];
+      const type = key.split('-')[1];
+      if (_lastData) renderCard(type, _lastData[type.toLowerCase()]);
+    });
+    function renderTimeline(entries, strike, type, kind) {
+      if (!entries || !entries.length) return '<div class="empty">No record yet</div>';
+      const all = [...entries].reverse(), key = kind + '-' + type, rows = SH_ALL[key] ? all : all.slice(0, SH_ROWS + 1);
+      const arrow = kind === 'high' ? '▲' : '▼';
+      const col   = kind === 'high' ? historyColor('--warn-text') : historyColor('--blue');
+      return `<ul class="list">${rows.slice(0, SH_ALL[key] ? rows.length : SH_ROWS).map((e, i) => {
+        const prev = rows[i + 1];
+        let deltaHtml = '';
+        if (prev && Number.isFinite(e.price) && Number.isFinite(prev.price)) {
+          const d = +(e.price - prev.price).toFixed(2);
+          const dc = d >= 0 ? historyColor('--gain') : historyColor('--loss');
+          deltaHtml = `<span style="color:${dc};font-size:0.78rem;min-width:54px;text-align:right">${d >= 0 ? '+' : ''}${d}</span>`;
+        }
+        return `<li>
+          <span style="color:${col};font-weight:700;min-width:18px">${arrow}</span>
+          <strong style="flex:1">₹${fmtPrice(e.price)}</strong>
+          ${deltaHtml}
+          <span style="color:var(--muted);min-width:88px;text-align:right">${fmtHms(e.time)}</span>
+        </li>`;
+      }).join('')}</ul>${moreBtn(key, all.length)}`;
+    }
+    function renderTickTimeline(entries, strike, type) {
+      if (!entries || !entries.length) return '<div class="empty">Waiting for live price changes</div>';
+      // Show all ticks from session start, newest first
+      const all = [...entries].reverse(), key = 'tick-' + type, rows = SH_ALL[key] ? all : all.slice(0, SH_ROWS + 1);
+      const col = type === 'CE' ? historyColor('--gain') : historyColor('--loss');
+      return `<ul class="list" id="tickList-${type}">${rows.slice(0, SH_ALL[key] ? rows.length : SH_ROWS).map((e, i) => {
+        const prev = rows[i + 1];
+        let deltaHtml = '';
+        if (prev && Number.isFinite(e.price) && Number.isFinite(prev.price)) {
+          const d = +(e.price - prev.price).toFixed(2);
+          const dc = d >= 0 ? historyColor('--gain') : historyColor('--loss');
+          deltaHtml = `<span style="color:${dc};font-size:0.78rem;min-width:54px;text-align:right">${d >= 0 ? '+' : ''}${d}</span>`;
+        }
+        return `<li>
+          <span style="color:${col};font-weight:700;min-width:18px">●</span>
+          <strong style="flex:1">₹${fmtPrice(e.price)}</strong>
+          ${deltaHtml}
+          <span style="color:var(--muted);min-width:88px;text-align:right">${fmtHms(e.time)}</span>
+        </li>`;
+      }).join('')}</ul>${moreBtn(key, all.length)}`;
+    }
+    // Resolve a point's timestamp to EPOCH ms so all series share one scale.
+    // Prefer explicit epoch ts; else parse "hh:mm:ss" as today's IST clock time and
+    // convert back to an epoch ms (NOT bare ms-of-day — that mixes scales and breaks
+    // the time axis when one point lacks a ts).
+    function _toMs(entry) {
+      if (Number.isFinite(Number(entry.ts)) && Number(entry.ts) > 1e11) return Number(entry.ts);
+      const s = String(entry.time || '');
+      const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+      if (!m) return 0;
+      let h = +m[1]; const mm = +m[2], ss = +(m[3] || 0), ap = (m[4] || '').toUpperCase();
+      if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+      const istMs = ((h * 60 + mm) * 60 + ss) * 1000;        // ms-of-day in IST
+      const todayUtcMidnight = Math.floor((Date.now() + 5.5 * 3600 * 1000) / 86400000) * 86400000 - 5.5 * 3600 * 1000;
+      return todayUtcMidnight + istMs;                        // epoch ms (UTC)
+    }
+    function normalizeSeries(leg, tag, color) {
+      const lowHistory = Array.isArray(leg?.lowHistory) ? leg.lowHistory : [];
+      const highHistory = Array.isArray(leg?.highHistory) ? leg.highHistory : [];
+      const mk = (entry, idx, kind) => ({
+        key: `${tag}-${kind}-${idx}`,
+        time: String(entry.time || ''),
+        ts: _toMs(entry),
+        price: Number(entry.price),
+        kind, tag, color
+      });
+      const tickHistory = Array.isArray(leg?.tickHistory) ? leg.tickHistory : [];
+      const lowSeries  = lowHistory.map((e, i) => mk(e, i, 'low')).filter(e => Number.isFinite(e.price) && e.time);
+      const highSeries = highHistory.map((e, i) => mk(e, i, 'high')).filter(e => Number.isFinite(e.price) && e.time);
+      // full tick path — the genuine session low/high lives here (markers are sparse)
+      const tickSeries = tickHistory.map((e, i) => mk(e, i, 'tick')).filter(e => Number.isFinite(e.price) && e.price > 0);
+      tickSeries.sort((a, b) => a.ts - b.ts);
+      if (Number.isFinite(Number(leg?.ltp))) {
+        const latestTime = String(leg.lastAt || leg.highAt || leg.lowAt || highHistory.at(-1)?.time || lowHistory.at(-1)?.time || '');
+        if (latestTime) {
+          highSeries.push({ key: `${tag}-ltp`, time: latestTime, ts: _toMs({ time: latestTime, ts: leg.lastTs }), price: Number(leg.ltp), kind: 'ltp', tag, color });
+        }
+      }
+      // Sort each series chronologically so the line goes strictly left→right.
+      lowSeries.sort((a, b) => a.ts - b.ts);
+      highSeries.sort((a, b) => a.ts - b.ts);
+      return { lowSeries, highSeries, tickSeries };
+    }
+    function buildPath(points, xScale, yScale) {
+      return points.map((point, idx) => `${idx === 0 ? 'M' : 'L'} ${xScale(point.ts).toFixed(2)} ${yScale(point.price).toFixed(2)}`).join(' ');
+    }
+    // epoch-ms → "h:mm AM/PM" IST label for x-axis ticks (data ts is epoch UTC ms).
+    function _tsLabel(ts) {
+      const ist = ts + 5.5 * 3600 * 1000;           // shift to IST
+      let ms = ((ist % 86400000) + 86400000) % 86400000;
+      let h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+      const ap = h >= 12 ? 'PM' : 'AM'; let hh = h % 12; if (hh === 0) hh = 12;
+      return `${hh}:${String(m).padStart(2,'0')} ${ap}`;
+    }
+    function renderChart(data) {
+      const svg = document.getElementById('strikeChart');
+      const ce = normalizeSeries(data.ce, 'CE', historyColor('--gain'));
+      const pe = normalizeSeries(data.pe, 'PE', historyColor('--loss'));
+      const allTimes = [...ce.lowSeries, ...ce.highSeries, ...pe.lowSeries, ...pe.highSeries].map(entry => entry.time);
+      const allPrices = [...ce.lowSeries, ...ce.highSeries, ...pe.lowSeries, ...pe.highSeries].map(entry => entry.price);
+
+      if (!allTimes.length || !allPrices.length) {
+        svg.innerHTML = `<text x="50%" y="50%" fill="var(--muted)" font-size="18" text-anchor="middle">No strike chart data yet</text>`;
+        return;
+      }
+
+      const width = 1040;
+      const height = 360;
+      const pad = { top: 22, right: 22, bottom: 42, left: 66 };
+      const minPrice = Math.min(...allPrices);
+      const maxPrice = Math.max(...allPrices);
+      const pricePad = Math.max((maxPrice - minPrice) * 0.12, 1);
+      const yMin = Math.max(0, minPrice - pricePad);
+      const yMax = maxPrice + pricePad;
+
+      // TIME-BASED x-axis: position = real timestamp, so the line runs strictly
+      // left→right in chronological order (fixes the spaghetti/zig-zag).
+      const allTs = [...ce.lowSeries, ...ce.highSeries, ...pe.lowSeries, ...pe.highSeries].map(p => p.ts).filter(Number.isFinite);
+      const tMin = Math.min(...allTs), tMax = Math.max(...allTs);
+      const xScale = (ts) => {
+        if (tMax === tMin) return width / 2;
+        return pad.left + ((ts - tMin) / (tMax - tMin)) * (width - pad.left - pad.right);
+      };
+      const yScale = (price) => pad.top + ((yMax - price) / (yMax - yMin || 1)) * (height - pad.top - pad.bottom);
+
+      const gridLines = 5;
+      const yTicks = Array.from({ length: gridLines }, (_, idx) => yMin + ((yMax - yMin) / (gridLines - 1)) * idx).reverse();
+      // 5 evenly-spaced time ticks across the real time span.
+      const xTicks = Array.from({ length: 5 }, (_, i) => tMin + ((tMax - tMin) / 4) * i);
+
+      const series = [
+        { label: 'CE Low', points: ce.lowSeries, stroke: historyColor('--blue'), dash: '6 4' },
+        { label: 'CE High', points: ce.highSeries, stroke: historyColor('--gain'), dash: '' },
+        { label: 'PE Low', points: pe.lowSeries, stroke: historyColor('--blue'), dash: '6 4' },
+        { label: 'PE High', points: pe.highSeries, stroke: historyColor('--loss'), dash: '' }
+      ].filter(entry => entry.points.length);
+
+      const circles = series.flatMap(entry => entry.points.map(point => {
+        const radius = point.kind === 'ltp' ? 5.5 : 4;
+        const fill = point.kind === 'ltp' ? entry.stroke : historyColor('--panel');
+        return `<circle cx="${xScale(point.ts).toFixed(2)}" cy="${yScale(point.price).toFixed(2)}" r="${radius}" fill="${fill}" stroke="${entry.stroke}" stroke-width="2">
+          <title>${entry.label} | ${fmtPrice(point.price)} | ${fmtHms(point.time)}</title>
+        </circle>`;
+      })).join('');
+
+      // ── BUY@low / SELL@high signal: realistic capture — the best chronologically
+      // valid pair where SELL happens AFTER BUY (max forward gain). Merges low+high
+      // records into one time-sorted price path, then finds best buy-then-sell.
+      function bsSignal(leg, tag) {
+        // Merge the FULL tick path with the low/high markers so BUY lands on the
+        // genuine session low (markers alone are sparse → missed lower entries).
+        const pts = [...(leg.tickSeries||[]), ...leg.lowSeries, ...leg.highSeries]
+          .filter(p => Number.isFinite(p.price) && p.price > 0)
+          .sort((a, b) => a.ts - b.ts);
+        if (pts.length < 2) return null;
+        let minSoFar = pts[0], buy = pts[0], sell = pts[0], best = -Infinity;
+        for (const p of pts) {
+          if (p.price < minSoFar.price) minSoFar = p;          // track the LOWEST price seen so far
+          const g = (p.price - minSoFar.price) / minSoFar.price;
+          if (g > best) { best = g; buy = minSoFar; sell = p; } // best sell after that low
+        }
+        const gainPct = buy.price > 0 ? ((sell.price - buy.price) / buy.price) * 100 : null;   // T115: no price → unknown, not 0 %
+        return { tag, buy, sell, gainPct };
+      }
+      const ceBS = bsSignal(ce, 'CE'), peBS = bsSignal(pe, 'PE');
+      const markerSvg = [ceBS, peBS].filter(Boolean).map(s => {
+        const bx = xScale(s.buy.ts), by = yScale(s.buy.price), sx = xScale(s.sell.ts), sy = yScale(s.sell.price);
+        return `
+          <g>
+            <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.7"></line>
+            <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="var(--panel)" stroke="var(--gain)" stroke-width="2.5"></circle>
+            <title>Hindsight: session low ${s.tag} and the highest price after it. Known only after the fact — not a signal, not an order.</title>
+            <text x="${bx.toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="var(--gain)" font-size="11" font-weight="700" text-anchor="middle">LOW ${s.tag}</text>
+            <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="var(--panel)" stroke="var(--loss)" stroke-width="2.5"></circle>
+            <text x="${sx.toFixed(1)}" y="${(sy - 12).toFixed(1)}" fill="var(--loss)" font-size="11" font-weight="700" text-anchor="middle">HIGH ${s.tag}</text>
+          </g>`;
+      }).join('');
+
+      // backtest box (buy lowest low → sell highest high after it)
+      renderBsBox(ceBS, peBS);
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${width}" height="${height}" rx="14" fill="transparent"></rect>
+        ${yTicks.map(price => `
+          <g>
+            <line x1="${pad.left}" y1="${yScale(price).toFixed(2)}" x2="${width - pad.right}" y2="${yScale(price).toFixed(2)}" stroke="rgba(148, 163, 184, 0.14)" stroke-width="1"></line>
+            <text x="${pad.left - 12}" y="${(yScale(price) + 4).toFixed(2)}" fill="var(--muted)" font-size="12" text-anchor="end">${fmtPrice(price)}</text>
+          </g>
+        `).join('')}
+        ${xTicks.map((ts, i) => `
+          <g>
+            <line x1="${xScale(ts).toFixed(2)}" y1="${pad.top}" x2="${xScale(ts).toFixed(2)}" y2="${height - pad.bottom}" stroke="rgba(148, 163, 184, 0.08)" stroke-width="1"></line>
+            <text x="${xScale(ts).toFixed(2)}" y="${height - 14}" fill="var(--muted)" font-size="12" text-anchor="${i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle'}">${_tsLabel(ts)}</text>
+          </g>
+        `).join('')}
+        ${series.map(entry => `
+          <path d="${buildPath(entry.points, xScale, yScale)}" fill="none" stroke="${entry.stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${entry.dash ? `stroke-dasharray="${entry.dash}"` : ''}></path>
+        `).join('')}
+        ${circles}
+        ${markerSvg}
+      `;
+    }
+    // Render the buy-low/sell-high backtest summary cards.
+    function renderBsBox(ceBS, peBS) {
+      const box = document.getElementById('bsBox');
+      if (!box) return;
+      const card = (s, label, color) => {
+        const hind = '<span class="hind-tag" title="Computed after the fact from the whole session. Nobody knows the low while it is happening — this is not a signal, a backtest or an order.">HINDSIGHT</span>';
+        if (!s) return `<div style="background:var(--panel);border:1px solid rgba(120,140,170,.18);border-radius:12px;padding:14px"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase">${label} — Buy Low / Sell High ${hind}</div><div style="color:var(--muted);font-size:12px;margin-top:8px">No record data yet</div></div>`;
+        const known = s.gainPct !== null && Number.isFinite(s.gainPct);
+        const profit = known && s.gainPct >= 0;
+        return `<div style="background:var(--panel);border:1px solid ${!known ? 'var(--line)' : profit ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'};border-radius:12px;padding:14px;font-family:'IBM Plex Mono',monospace">
+          <div style="font-size:11px;letter-spacing:1px;color:${color};text-transform:uppercase;font-weight:700">${label} — Buy Low → Sell High ${hind}</div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px">
+            <span><span style="color:var(--gain)">LOW</span> ₹${fmtPrice(s.buy.price)} <span style="color:var(--muted);font-size:10px">@${escH(s.buy.time)}</span></span>
+            <span><span style="color:var(--loss)">HIGH after</span> ₹${fmtPrice(s.sell.price)} <span style="color:var(--muted);font-size:10px">@${escH(s.sell.time)}</span></span>
+          </div>
+          <div style="margin-top:10px;font-size:22px;font-weight:700;color:${!known ? 'var(--muted)' : profit ? historyColor('--gain') : historyColor('--loss')}">${!known ? '—' : (profit ? '+' : '') + s.gainPct.toFixed(1) + '%'}</div>
+          <div style="font-size:10px;color:var(--muted)">hindsight max capture: the session low and the highest price after it, gross, no costs — not a signal</div>
+        </div>`;
+      };
+      box.innerHTML = card(ceBS, 'CE', historyColor('--gain')) + card(peBS, 'PE', historyColor('--loss'));
+    }
+    function renderCard(type, leg) {
+      const card = document.getElementById(type.toLowerCase() + 'Card');
+      const focusClass = TYPE === type ? ' focus' : '';
+      if (!leg) {
+        card.className = `card ${type.toLowerCase()}${focusClass}`;
+        card.innerHTML = `<div class="card-hdr"><div class="card-title ${type.toLowerCase()}">${type}</div><div class="muted">No data</div></div>`;
+        return;
+      }
+      card.className = `card ${type.toLowerCase()}${focusClass}`;
+      card.innerHTML = `
+        <div class="card-hdr">
+          <div class="card-title ${type.toLowerCase()}">${type}</div>
+          <div class="muted">OI ${fmtNum(leg.oi)} | Vol ${fmtNum(leg.volume)}</div>
+        </div>
+        <div class="ltp">${fmtPrice(leg.ltp)}</div>
+        <div class="stat-row">
+          <div class="stat">
+            <label>Session Low</label>
+            <strong>${fmtPrice(leg.sessionLow != null ? leg.sessionLow : leg.low)}</strong>
+            <span>@ ${fmtHms(leg.lowAt)}</span>
+          </div>
+          <div class="stat">
+            <label>Session High</label>
+            <strong>${fmtPrice(leg.sessionHigh != null ? leg.sessionHigh : leg.high)}</strong>
+            <span>@ ${fmtHms(leg.highAt)}</span>
+          </div>
+          <div class="stat">
+            <label>Bid / Ask</label>
+            <strong>${fmtPrice(leg.bid)} / ${fmtPrice(leg.ask)}</strong>
+            <span class="sh-iv">${ivText(leg, type)}</span>
+          </div>
+          <div class="stat">
+            <label>Change OI</label>
+            <strong class="sh-chg">${chgText(leg.changeOI)}</strong>
+            <span title="The feed can send 0 for a value it does not have, so a 0 here may mean unknown.">feed · 0 may mean unknown</span>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-block">
+            <div class="timeline-title live">Live Price Update Timeline — ${ctrHtml(type, true)}</div>
+            ${renderTickTimeline(leg.tickHistory, STRIKE, type)}
+          </div>
+          <div class="timeline-block">
+            <div class="timeline-title low">Low Record Timeline — ${ctrHtml(type)}</div>
+            ${renderTimeline(leg.lowHistory, STRIKE, type, 'low')}
+          </div>
+          <div class="timeline-block">
+            <div class="timeline-title high">High Record Timeline — ${ctrHtml(type)}</div>
+            ${renderTimeline(leg.highHistory, STRIKE, type, 'high')}
+          </div>
+        </div>`;
+    }
+
+    let _lastData = null;
+    let _loadBusy = false;
+    let _queuedFastOnly = null;
+
+    // Fast tick update — only patches LTP + live tick list, no DOM rebuild
+    function patchLive(data) {
+      for (const type of ['CE', 'PE']) {
+        const leg = data[type.toLowerCase()];
+        if (!leg) continue;
+
+        // LTP
+        const card = document.getElementById(type.toLowerCase() + 'Card');
+        if (!card) continue;
+        const ltpEl = card.querySelector('.ltp');
+        if (ltpEl) ltpEl.textContent = fmtPrice(leg.ltp);
+
+        // Tick timeline — rebuild this one block (list + its show-all button)
+        const tb = card.querySelector('.timeline-block:first-child');
+        if (tb) tb.innerHTML = `<div class="timeline-title live">Live Price Update Timeline — ${ctrHtml(type, true)}</div>${renderTickTimeline(leg.tickHistory, STRIKE, type)}`;
+
+        // Session High/Low @ time
+        const stats = card.querySelectorAll('.stat');
+        if (stats[0]) stats[0].querySelector('strong').textContent = fmtPrice(leg.sessionLow != null ? leg.sessionLow : leg.low);
+        if (stats[0]) stats[0].querySelector('span').textContent = '@ ' + fmtHms(leg.lowAt);
+        if (stats[1]) stats[1].querySelector('strong').textContent = fmtPrice(leg.sessionHigh != null ? leg.sessionHigh : leg.high);
+        if (stats[1]) stats[1].querySelector('span').textContent = '@ ' + fmtHms(leg.highAt);
+      }
+      document.getElementById('heroTime').textContent =
+        `Updated ${fmtKolkataTime(data.ts)}`;
+    }
+
+    async function loadStrikeHistory(fastOnly = false) {
+      if (_loadBusy) {
+        // A queued full render always takes priority over a fast patch.
+        _queuedFastOnly = _queuedFastOnly === false ? false : fastOnly;
+        return;
+      }
+      _loadBusy = true;
+      try {
+      // Auto-load ATM strike if none specified
+      if (!STRIKE) {
+        try {
+          const chainRes = await fetch(`/api/options/chain?instrument=${INST}`, { cache: 'no-store' });
+          if (chainRes.ok) { const cd = await chainRes.json(); STRIKE = cd.atmStrike || 0; if (cd.expiry) CHAIN_EXP = cd.expiry; }
+        } catch (e) { shCatch('strike-history.atm', e, 'errorBox says no strike'); }
+      }
+      document.getElementById('heroTitle').textContent = `${INST} ${STRIKE || '—'} Strike`;
+      if (!STRIKE) {
+        document.getElementById('errorBox').innerHTML = '<div class="error">No strike selected — open from OI Heatmap or add ?strike=23400 to URL</div>';
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/option-strike-history?inst=${encodeURIComponent(INST)}&strike=${encodeURIComponent(STRIKE)}`,
+          { cache: 'no-store' }
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load strike history');
+
+        _lastData = data;
+        document.getElementById('heroTitle').textContent = `${data.inst} ${data.strike}${data.isATM ? ' ATM' : ''}`;
+        document.getElementById('heroSpot').textContent = `Spot ${fmtPrice(data.spot)}`;
+        document.getElementById('heroAtm').textContent = `ATM ${data.atm != null ? data.atm : '—'}`;
+        document.getElementById('heroTime').textContent =
+          `Updated ${fmtKolkataTime(data.ts)}`;
+        document.getElementById('heroFocus').textContent = TYPE
+          ? `${TYPE} ${FOCUS || 'history'} record with full strike chart`
+          : 'Tracking live strike history with CE and PE chart';
+
+        if (fastOnly && document.getElementById('ceCard').querySelector('.ltp')) {
+          // Card already rendered — just patch live fields
+          patchLive(data);
+        } else {
+          renderChart(data);
+          renderCard('CE', data.ce);
+          renderCard('PE', data.pe);
+        }
+        document.getElementById('errorBox').innerHTML = '';
+        paintFresh(false);
+        if (IV_SRC.at === null) { IV_SRC.at = 0; loadIvSource(); }
+      } catch (err) {
+        shCatch('strike-history.load', err, 'errorBox + STALE badge say so');
+        paintFresh(true);
+        document.getElementById('errorBox').innerHTML = `<div class="error">${escH(err.message)}${_lastData ? ' — showing the last good read (' + escH(fmtKolkataTime(_lastData.ts)) + ')' : ''}</div>`;
+      }
+      } finally {
+        _loadBusy = false;
+        if (_queuedFastOnly !== null) {
+          const nextFastOnly = _queuedFastOnly;
+          _queuedFastOnly = null;
+          loadStrikeHistory(nextFastOnly);
+        }
+      }
+    }
+
+    // Rebuild H/L timelines every 5s; patch live price fields between renders.
+    loadStrikeHistory();
+    setInterval(() => loadStrikeHistory(false), 5000);
+    setInterval(() => loadStrikeHistory(true),  2000);
+    setInterval(loadIvSource, 30000);   // T115: ivSource for this strike (chain)
+
+    // ───────── LIVE PREMIUM CANDLES (Highcharts + EMA) ─────────
+    let SC_TYPE = (TYPE === 'PE') ? 'PE' : 'CE';   // honour the ?type= the bot passed
+    let SC_TF = 5, scChart = null;
+    // reflect the passed type on the toggle
+    document.querySelectorAll('#scType button').forEach(b => b.classList.toggle('on', b.dataset.v === SC_TYPE));
+
+    function scSeg(id, cb) {
+      document.getElementById(id).addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b));
+        cb(b.dataset.v);
+      });
+    }
+    scSeg('scType', v => { SC_TYPE = v; scLoad(true); });
+    scSeg('scTf', v => { SC_TF = +v; scLoad(true); });
+
+    function scBuild(d) {
+      const col = SC_TYPE === 'CE' ? historyColor('--gain') : historyColor('--loss');
+      scChart = Highcharts.stockChart('strikeCandle', {
+        chart: { backgroundColor: 'transparent', style: { fontFamily: 'inherit' } },
+        time: { timezone: 'Asia/Kolkata', timezoneOffset: -330 },
+        rangeSelector: { enabled: false }, scrollbar: { enabled: false }, credits: { enabled: false },
+        navigator: { enabled: true, height: 26, maskFill: 'rgba(122,162,255,.08)' },
+        xAxis: { lineColor: historyColor('--line'), tickColor: historyColor('--line'), labels: { style: { color: historyColor('--muted'), fontSize: '10px' } } },
+        yAxis: [{ labels: { style: { color: historyColor('--muted'), fontSize: '10px' }, align: 'left', x: 4 }, gridLineColor: historyColor('--line'), opposite: true }],
+        tooltip: { backgroundColor: historyColor('--panel'), borderColor: historyColor('--line'), style: { color: historyColor('--text'), fontSize: '11px' }, shared: true },
+        legend: { enabled: true, itemStyle: { color: historyColor('--muted'), fontSize: '10px' }, itemHoverStyle: { color: historyColor('--text') } },
+        series: [
+          { type: 'candlestick', id: 'prem', name: agContract.text(ctrObj(SC_TYPE, d.strike)), data: d.candles,
+            color: historyColor('--loss'), lineColor: historyColor('--loss'), upColor: historyColor('--gain'), upLineColor: historyColor('--gain'),
+            dataGrouping: { enabled: false }, showInLegend: false },
+          { type: 'line', name: 'EMA 9', data: d.ema9, color: historyColor('--warn'), lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
+          { type: 'line', name: 'EMA 21', data: d.ema21, color: historyColor('--blue'), lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
+        ],
+      });
+    }
+
+    async function scLoad(rebuild) {
+      if (!STRIKE) return;
+      try {
+        const d = await (await fetch(`/api/strike-chart?inst=${INST}&strike=${STRIKE}&type=${SC_TYPE}&tf=${SC_TF}`, { cache: 'no-store' })).json();
+        const empty = document.getElementById('scEmpty'), box = document.getElementById('strikeCandle');
+        document.getElementById('scLtp').textContent = d.ltp ? `· ₹${d.ltp}` : '';
+        document.getElementById('scSub').textContent = d.source === 'live-ticks'
+          ? 'Live premium candles (builds through the session) + EMA 9 / EMA 21'
+          : 'Intraday premium candles + EMA 9 / EMA 21';
+        BarsChip.mount('scSub', d);   // T141: official / sampled from the payload's bars label
+        if (!d.ok || !d.candles || !d.candles.length) {
+          if (scChart) { scChart.destroy(); scChart = null; }
+          box.style.display = 'none'; empty.style.display = 'block';
+          empty.textContent = (d.marketStatus && d.marketStatus !== 'MARKET_OPEN')
+            ? '⏸ Live premium candles build during market hours (9:15 AM – 3:30 PM IST). Nothing to plot right now.'
+            : '⏳ Waiting for the first ticks on this strike…';
+          return;
+        }
+        box.style.display = 'block'; empty.style.display = 'none';
+        if (!scChart || rebuild) { if (scChart) { scChart.destroy(); scChart = null; } scBuild(d); return; }
+        scChart.get('prem').setData(d.candles, false);
+        scChart.series[1].setData(d.ema9, false);
+        scChart.series[2].setData(d.ema21, false);
+        scChart.redraw();
+      } catch (e) {   // T111: was silent — a stale premium chart stayed on screen
+        (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })('strike-history.scLoad', e, 'scSub says so');
+        const sub = document.getElementById('scSub'); if (sub) sub.textContent = '⚠ premium candles failed to load (' + ((e && e.message) || e) + ') — chart is from the last good read';
+      }
+    }
+    scLoad(true);
+    setInterval(() => scLoad(false), 5000);
+  </script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

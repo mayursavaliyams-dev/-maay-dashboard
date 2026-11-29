@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Strike History</title>
-  <script src="/vendor/highstock.js"></script>
+  <script src="/vendor/lightweight-charts-5.3.0.js"></script>
   <script src="/js/contract-name.js?v=20261013f"></script>
   <script src="/js/bars-chip.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
@@ -140,7 +140,7 @@
     </section>
 
     <section class="stack">
-      <!-- LIVE premium candles (Highcharts) + EMA — opens for the selected strike -->
+      <!-- LIVE premium candles (Lightweight Charts, Pro Chart kit phase 12) + EMA — opens for the selected strike -->
       <article class="chart-card">
         <div class="chart-head">
           <div>
@@ -697,7 +697,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
     setInterval(() => loadStrikeHistory(true),  2000);
     setInterval(loadIvSource, 30000);   // T115: ivSource for this strike (chain)
 
-    // ───────── LIVE PREMIUM CANDLES (Highcharts + EMA) ─────────
+    // ───────── LIVE PREMIUM CANDLES (Lightweight Charts + EMA) ─────────
     let SC_TYPE = (TYPE === 'PE') ? 'PE' : 'CE';   // honour the ?type= the bot passed
     let SC_TF = 5, scChart = null;
     // reflect the passed type on the toggle
@@ -713,26 +713,34 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
     scSeg('scType', v => { SC_TYPE = v; scLoad(true); });
     scSeg('scTf', v => { SC_TF = +v; scLoad(true); });
 
+    /* phase 12 (30-11-2026): Highcharts → Lightweight Charts v5.3 (Apache 2.0, the Pro Chart engine). The old
+       Highcharts page is archived at /archive/charts-20261130/strike-history.highcharts.html. Same data, same API. */
+    const LC = window.LightweightCharts;
+    const IST_S = 19800;
+    const toBars = (rows) => (rows || []).filter((r) => r && r[1] != null).map((r) => ({ time: Math.floor(r[0] / 1000), open: r[1], high: r[2], low: r[3], close: r[4] }));
+    const toLine = (rows) => (rows || []).filter((r) => r && r[1] != null).map((r) => ({ time: Math.floor(r[0] / 1000), value: r[1] }));
+    const hhmm = (t) => { const d = new Date((t + IST_S) * 1000); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+    let scSer = null;
     function scBuild(d) {
-      const col = SC_TYPE === 'CE' ? historyColor('--gain') : historyColor('--loss');
-      scChart = Highcharts.stockChart('strikeCandle', {
-        chart: { backgroundColor: 'transparent', style: { fontFamily: 'inherit' } },
-        time: { timezone: 'Asia/Kolkata', timezoneOffset: -330 },
-        rangeSelector: { enabled: false }, scrollbar: { enabled: false }, credits: { enabled: false },
-        navigator: { enabled: true, height: 26, maskFill: 'rgba(122,162,255,.08)' },
-        xAxis: { lineColor: historyColor('--line'), tickColor: historyColor('--line'), labels: { style: { color: historyColor('--muted'), fontSize: '10px' } } },
-        yAxis: [{ labels: { style: { color: historyColor('--muted'), fontSize: '10px' }, align: 'left', x: 4 }, gridLineColor: historyColor('--line'), opposite: true }],
-        tooltip: { backgroundColor: historyColor('--panel'), borderColor: historyColor('--line'), style: { color: historyColor('--text'), fontSize: '11px' }, shared: true },
-        legend: { enabled: true, itemStyle: { color: historyColor('--muted'), fontSize: '10px' }, itemHoverStyle: { color: historyColor('--text') } },
-        series: [
-          { type: 'candlestick', id: 'prem', name: agContract.text(ctrObj(SC_TYPE, d.strike)), data: d.candles,
-            color: historyColor('--loss'), lineColor: historyColor('--loss'), upColor: historyColor('--gain'), upLineColor: historyColor('--gain'),
-            dataGrouping: { enabled: false }, showInLegend: false },
-          { type: 'line', name: 'EMA 9', data: d.ema9, color: historyColor('--warn'), lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
-          { type: 'line', name: 'EMA 21', data: d.ema21, color: historyColor('--blue'), lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
-        ],
+      const box = document.getElementById('strikeCandle');
+      box.innerHTML = '';
+      scChart = LC.createChart(box, {
+        autoSize: true,
+        layout: { background: { color: 'transparent' }, textColor: historyColor('--muted'), fontSize: 10 },
+        grid: { vertLines: { color: historyColor('--line') }, horzLines: { color: historyColor('--line') } },
+        rightPriceScale: { borderColor: historyColor('--line') },
+        timeScale: { borderColor: historyColor('--line'), timeVisible: true, secondsVisible: false, tickMarkFormatter: (t) => hhmm(t) },
+        localization: { timeFormatter: (t) => new Date((t + IST_S) * 1000).toISOString().slice(0, 10) + ' ' + hhmm(t) },
       });
+      scSer = {
+        prem: scChart.addSeries(LC.CandlestickSeries, { upColor: historyColor('--gain'), downColor: historyColor('--loss'), borderUpColor: historyColor('--gain'), borderDownColor: historyColor('--loss'), wickUpColor: historyColor('--gain'), wickDownColor: historyColor('--loss'), title: agContract.text(ctrObj(SC_TYPE, d.strike)) }),
+        e9: scChart.addSeries(LC.LineSeries, { color: historyColor('--warn'), lineWidth: 1.4, title: 'EMA 9', priceLineVisible: false, lastValueVisible: false }),
+        e21: scChart.addSeries(LC.LineSeries, { color: historyColor('--blue'), lineWidth: 1.4, title: 'EMA 21', priceLineVisible: false, lastValueVisible: false }),
+      };
+      scSet(d); scChart.timeScale().fitContent();
     }
+    function scSet(d) { scSer.prem.setData(toBars(d.candles)); scSer.e9.setData(toLine(d.ema9)); scSer.e21.setData(toLine(d.ema21)); }
+    function scDestroy() { if (scChart) { scChart.remove(); scChart = null; scSer = null; } }
 
     async function scLoad(rebuild) {
       if (!STRIKE) return;
@@ -745,7 +753,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           : 'Intraday premium candles + EMA 9 / EMA 21';
         BarsChip.mount('scSub', d);   // T141: official / sampled from the payload's bars label
         if (!d.ok || !d.candles || !d.candles.length) {
-          if (scChart) { scChart.destroy(); scChart = null; }
+          scDestroy();
           box.style.display = 'none'; empty.style.display = 'block';
           empty.textContent = (d.marketStatus && d.marketStatus !== 'MARKET_OPEN')
             ? '⏸ Live premium candles build during market hours (9:15 AM – 3:30 PM IST). Nothing to plot right now.'
@@ -753,11 +761,8 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           return;
         }
         box.style.display = 'block'; empty.style.display = 'none';
-        if (!scChart || rebuild) { if (scChart) { scChart.destroy(); scChart = null; } scBuild(d); return; }
-        scChart.get('prem').setData(d.candles, false);
-        scChart.series[1].setData(d.ema9, false);
-        scChart.series[2].setData(d.ema21, false);
-        scChart.redraw();
+        if (!scChart || rebuild) { scDestroy(); scBuild(d); return; }
+        scSet(d);
       } catch (e) {   // T111: was silent — a stale premium chart stayed on screen
         (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })('strike-history.scLoad', e, 'scSub says so');
         const sub = document.getElementById('scSub'); if (sub) sub.textContent = '⚠ premium candles failed to load (' + ((e && e.message) || e) + ') — chart is from the last good read';

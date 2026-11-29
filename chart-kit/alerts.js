@@ -292,7 +292,7 @@ class ChartAlerts {
     const at = this.now();
     r.firedAt = new Date(at).toISOString(); r.fires = (r.fires || 0) + 1;
     if (r.mode === 'once' && !r.symbols) { r.enabled = false; this.reindex(); }
-    const title = `🔔 ${s}${r.strike != null ? ' ' + r.strike + ' ' + r.type : ''}: ${ruleText(r)}`.slice(0, 160);
+    const title = `🔔 ${s}${r.strike != null ? ' ' + (r.expiry || 'expiry ?') + ' ' + r.type + ' ' + r.strike : ''}: ${ruleText(r)}`.slice(0, 160);   // full contract: symbol expiry type strike
     const body = [`${r.name}`, `હાલ: ${fmt(value)} · ${istStamp(at)} IST · ${r.tf}m`, r.mode === 'once' ? (r.symbols ? 'watchlist: આ stock માટે આજે એક વાર' : 'એક વાર — alert હવે બંધ') : `ફરી: ${r.cooldownSec} s પછી`, 'INFO_ONLY — chart alert, કોઈ order નહીં'].join('\n');
     const row = { id: `chart-alert:${r.id}:${s}:${at}`, rule: r.id, symbol: s, at: new Date(at).toISOString(), value, title };
     this.fires.push(row); this.fires = this.fires.slice(-300);
