@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dhan Console</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1200px;margin:0 auto;padding:14px 16px 48px}
+@media(min-width:1920px){main{max-width:1500px}}
+h1{font-size:19px;margin:0}
+h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:12px}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.pill{display:inline-block;border:1px solid var(--amber-line,var(--line));color:var(--warn-text);border-radius:999px;padding:1px 9px;font-size:11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:12px 14px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--bg)}
+.kpi b{display:block;font-size:20px;font-family:var(--font-num,inherit)}
+.bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--info)}
+.bar i.warn{background:var(--warn-text)}.bar i.bad{background:var(--down-text)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit);white-space:nowrap}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols2{grid-template-columns:1fr}}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.msg{max-width:100%}
+.msg.me{align-self:flex-end;background:color-mix(in srgb,var(--info) 14%,var(--panel));border:1px solid var(--line);border-radius:12px 12px 2px 12px;padding:6px 12px;font-family:var(--font-num,inherit)}
+.msg.bot{align-self:stretch;border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:10px 12px;background:var(--panel)}
+.msg .foot{color:var(--muted);font-size:11px;margin-top:8px}
+.ask{display:flex;gap:8px;margin-top:10px}
+.ask input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:15px var(--font-num,inherit);text-transform:uppercase}
+.ask button,.chips button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.ask button.go{background:var(--info);color:#fff;border-color:var(--info);font-weight:700}
+.ask input:focus-visible,.ask button:focus-visible,.chips button:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{padding:4px 10px;font-size:12px}
+.ltp{font-size:26px;font-weight:800;font-family:var(--font-num,inherit)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 14px;font-size:13px;margin-top:6px}
+.qgrid span{color:var(--muted);font-size:11px;display:block}
+.depth td.b{color:var(--up-text)}.depth td.s{color:var(--down-text)}
+tr.atm td{background:color-mix(in srgb,var(--info) 10%,transparent);font-weight:700}
+td.k{text-align:center;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.nitem{border-bottom:1px solid var(--line);padding:6px 0}
+.nitem:last-child{border-bottom:0}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 7px;font-size:11px;color:var(--muted);margin-right:4px}
+.err{border-left:3px solid var(--down-text);padding-left:10px}
+.msg a{color:var(--info);text-decoration:underline;text-underline-offset:2px}
+.wrap{overflow-x:auto}
+@media(max-width:640px){
+  main{padding:10px 10px 40px}
+  .chain .hide-sm{display:none}
+  .ltp{font-size:22px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><h1>🟦 Dhan Console</h1><span class="pill">INFO_ONLY · read-only · paper</span></div>
+  <div class="sub">અહીંથી Dhan ને સીધું પૂછો: stock નો ભાવ, 5-level depth, option chain અને news. દરેક Dhan call bot ના counter માં ગણાય છે. Order નહીં.</div>
+
+  <section class="card" aria-labelledby="hCalls">
+    <h2 id="hCalls">આજના Dhan calls <span class="sub" id="callsAt"></span></h2>
+    <div class="kpis" id="kpis"><div class="kpi"><span class="sub">લોડ થાય છે…</span></div></div>
+    <div class="cols2">
+      <div><b class="sub">કોણે કેટલા (source)</b><div class="wrap"><table id="bySource" data-no-tools></table></div></div>
+      <div><b class="sub">છેલ્લા 7 દિવસ</b><div class="wrap"><table id="days" data-no-tools></table></div></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="hChat">
+    <h2 id="hChat">Dhan ને પૂછો</h2>
+    <div class="sub">લખો: <b>SBIN</b> (બધું) · <b>SBIN quote</b> (ભાવ + depth) · <b>SBIN chain</b> · <b>SBIN news</b> · <b>calls</b> · <b>help</b></div>
+    <div class="chips" id="chips"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form class="ask" id="askForm" autocomplete="off">
+      <input id="q" type="text" maxlength="60" placeholder="SBIN chain" aria-label="Command for Dhan">
+      <button type="submit" class="go" id="go">પૂછો</button>
+      <button type="button" id="clear" title="Clear the chat on this screen">Clear</button>
+    </form>
+  </section>
+</main>
+<script src="/js/contract-name.js?v=20261013f"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var D = '—';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var isNum = function (x) { return typeof x === 'number' && isFinite(x); };
+  var num = function (x, d) { return isNum(x) ? x.toLocaleString('en-IN', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) : D; };
+  var int = function (x) { return isNum(x) ? Math.round(x).toLocaleString('en-IN') : D; };
+  var sg = function (x, d) { return isNum(x) ? (x > 0 ? '+' : '') + num(x, d) : D; };
+  var cls = function (x) { return isNum(x) ? (x > 0 ? 'up' : x < 0 ? 'dn' : '') : 'mu'; };
+  var ist = function (iso) { var t = Date.parse(iso); return isFinite(t) ? new Date(t + 19800000).toISOString().slice(5, 16).replace('T', ' ') + ' IST' : D; };
+
+  /* ---- calls panel ---- */
+  function drawCalls(c) {
+    if (!c || c.ok === false) { $('kpis').innerHTML = '<div class="kpi err">Call counter unavailable</div>'; return; }
+    var pct = isNum(c.total) && isNum(c.limit) && c.limit ? c.total / c.limit * 100 : null;
+    var bar = function (p) { return '<div class="bar"><i class="' + (p >= 90 ? 'bad' : p >= 70 ? 'warn' : '') + '" style="width:' + Math.min(100, p || 0).toFixed(1) + '%"></i></div>'; };
+    var k = '<div class="kpi"><span class="sub">આજે કુલ</span><b>' + int(c.total) + '</b><span class="sub">/ ' + int(c.limit) + ' (' + (pct == null ? D : pct.toFixed(1) + '%') + ')</span>' + bar(pct) + '</div>';
+    Object.keys(c.byGroup || {}).forEach(function (g) {
+      var x = c.byGroup[g];
+      k += '<div class="kpi"><span class="sub">' + esc(g) + (x.enforced ? '' : ' · count only') + '</span><b>' + int(x.used) + '</b><span class="sub">/ ' + int(x.share) + (x.window ? ' · ' + esc(x.window.from) + '–' + esc(x.window.to) : '') + '</span>' + bar(x.pct) + '</div>';
+    });
+    if (c.console) k += '<div class="kpi"><span class="sub">આ console થી</span><b>' + int(c.console.used) + '</b><span class="sub">/ ' + int(c.console.cap) + ' per day</span>' + bar(c.console.cap ? c.console.used / c.console.cap * 100 : 0) + '</div>';
+    $('kpis').innerHTML = k;
+    var src = Object.keys(c.bySource || {}).map(function (s) { return [s, c.bySource[s]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    $('bySource').innerHTML = '<thead><tr><th>Source</th><th class="n">Calls</th><th class="n">%</th></tr></thead><tbody>'
+      + (src.length ? src.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="n">' + int(r[1]) + '</td><td class="n">' + (isNum(c.total) && c.total ? (r[1] / c.total * 100).toFixed(1) + '%' : D) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="mu">' + D + '</td></tr>') + '</tbody>';
+    var days = (c.days || []).slice().reverse();
+    var max = days.reduce(function (a, d) { return Math.max(a, d.total || 0); }, 0) || 1;
+    $('days').innerHTML = '<thead><tr><th>Day</th><th class="n">Calls</th><th style="width:45%"></th><th class="n">Refused</th></tr></thead><tbody>'
+      + (days.length ? days.map(function (d) { return '<tr><td>' + esc(d.day) + '</td><td class="n">' + int(d.total) + '</td><td><div class="bar"><i style="width:' + ((d.total || 0) / max * 100).toFixed(1) + '%"></i></div></td><td class="n">' + int(d.refused) + '</td></tr>'; }).join('') : '<tr><td colspan="4" class="mu">' + D + '</td></tr>') + '</tbody>';
+    $('callsAt').textContent = c.updatedAt ? '· updated ' + ist(c.updatedAt) : '';
+  }
+  function loadCalls() { fetch('/api/dhan-console/calls', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { ok: false }; }, function () { return { ok: false }; }).then(drawCalls); }
+
+  /* ---- answers ---- */
+  function quoteHtml(q) {
+    if (!q) return '';
+    if (!q.ok) return '<div class="err">Quote: ' + esc(q.error) + '</div>';
+    var dp = q.depth || { buy: [], sell: [] }, n = Math.max(dp.buy.length, dp.sell.length);
+    var rows = ''; for (var i = 0; i < n; i++) { var b = dp.buy[i] || {}, s = dp.sell[i] || {};
+      if (b.price == null && s.price == null) continue;   // empty level on both sides (off-hours) — not a quote
+      rows += '<tr><td class="n">' + int(b.orders) + '</td><td class="n">' + int(b.qty) + '</td><td class="n b">' + num(b.price) + '</td><td class="n s">' + num(s.price) + '</td><td class="n">' + int(s.qty) + '</td><td class="n">' + int(s.orders) + '</td></tr>'; }
+    return '<div><b>' + esc(q.symbol) + '</b> <span class="sub">NSE · id ' + esc(q.securityId) + (q.via ? ' · ' + esc(q.via) : '') + ' · last trade ' + esc(q.lastTradeTime || D) + '</span></div>'
+      + '<div><span class="ltp">' + num(q.ltp) + '</span> <b class="' + cls(q.change) + '">' + sg(q.change) + ' (' + sg(q.changePct) + '%)</b></div>'
+      + '<div class="qgrid"><div><span>Open</span>' + num(q.open) + '</div><div><span>High</span>' + num(q.high) + '</div><div><span>Low</span>' + num(q.low) + '</div><div><span>Prev close</span>' + num(q.prevClose) + '</div>'
+      + '<div><span>Avg price</span>' + num(q.avgPrice) + '</div><div><span>Volume</span>' + int(q.volume) + '</div><div><span>Buy qty total</span>' + int(q.buyQty) + '</div><div><span>Sell qty total</span>' + int(q.sellQty) + '</div>'
+      + '<div><span>Circuit</span>' + num(q.lowerCircuit) + ' – ' + num(q.upperCircuit) + '</div><div><span>52 week</span>' + num(q.w52Low) + ' – ' + num(q.w52High) + '</div></div>'
+      + (rows ? '<div class="wrap" style="margin-top:8px"><table class="depth" data-no-tools><thead><tr><th class="n">Orders</th><th class="n">Bid qty</th><th class="n">Bid</th><th class="n">Ask</th><th class="n">Ask qty</th><th class="n">Orders</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="sub">Depth: ' + D + ' (Dhan sent none)</div>');
+  }
+  function chainHtml(c) {
+    if (!c) return '';
+    if (!c.ok) return '<div class="err">Option chain: ' + esc(c.error) + (c.expiry ? ' (expiry ' + esc(c.expiry) + ')' : '') + '</div>';
+    var name = function (type, k) { return window.agContract ? window.agContract.text({ symbol: c.symbol, expiry: c.expiry, type: type, strike: k }) : c.symbol + ' ' + type + ' ' + k; };
+    var leg = function (l, side) {
+      if (!l) return '<td class="n" colspan="5">' + D + '</td>';
+      var cells = ['<td class="n hide-sm ' + cls(l.oiChange) + '">' + sg(l.oiChange, 0) + '</td>', '<td class="n">' + int(l.oi) + '</td>', '<td class="n hide-sm">' + int(l.volume) + '</td>', '<td class="n hide-sm">' + (isNum(l.iv) ? l.iv.toFixed(1) + '%' : D) + '</td>', '<td class="n"><b>' + num(l.ltp) + '</b></td>'];
+      return (side === 'PE' ? cells.reverse() : cells).join('');
+    };
+    return '<div style="margin-top:12px"><b>Option chain</b> <span class="sub">expiry ' + esc(c.expiry || D) + ' · spot ' + num(c.spot) + ' · ATM ' + num(c.atm, 0) + ' · lot ' + int(c.lot) + ' · ' + esc(c.source) + '</span></div>'
+      + '<div class="wrap"><table class="chain" data-no-tools><thead><tr><th class="n hide-sm">CE OI chg</th><th class="n">CE OI</th><th class="n hide-sm">CE vol</th><th class="n hide-sm">CE IV</th><th class="n">CE LTP</th><th class="n" style="text-align:center">Strike</th><th class="n">PE LTP</th><th class="n hide-sm">PE IV</th><th class="n hide-sm">PE vol</th><th class="n">PE OI</th><th class="n hide-sm">PE OI chg</th></tr></thead><tbody>'
+      + c.rows.map(function (r) { return '<tr class="' + (r.atm ? 'atm' : '') + '" title="' + esc(name('CE', r.strike) + ' · ' + name('PE', r.strike)) + '">' + leg(r.ce, 'CE') + '<td class="n k">' + num(r.strike, r.strike % 1 ? 2 : 0) + '</td>' + leg(r.pe, 'PE') + '</tr>'; }).join('')
+      + '</tbody></table></div>' + (c.expiries && c.expiries.length ? '<div class="sub">Other expiries: ' + c.expiries.map(function (e) { return '<a href="#" data-ask="' + esc(c.symbol + ' chain ' + e) + '">' + esc(e) + '</a>'; }).join(' · ') + '</div>' : '');
+  }
+  function newsHtml(n) {
+    if (!n) return '';
+    var it = n.items || [];
+    return '<div style="margin-top:12px"><b>News</b> <span class="sub">' + it.length + ' items · 0 Dhan calls · ' + esc((n.sources || []).join(', ') || D) + (n.ban && n.ban.inBan ? ' · <b class="dn">IN F&amp;O BAN</b>' : '') + '</span></div>'
+      + (it.length ? it.map(function (x) { return '<div class="nitem"><span class="chip">' + esc(x.src) + '</span><span class="sub">' + esc(x.day ? String(x.day).slice(0, 16).replace('T', ' ') : D) + (x.sentiment ? ' · ' + esc(x.sentiment) : '') + '</span><div>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '</div>' + (x.why ? '<div class="sub">' + esc(x.why) + '</div>' : '') + '</div>'; }).join('') : '<div class="sub">ડેટા મળ્યો નથી — આ stock માટે bot પાસે હાલ કોઈ news નથી.</div>');
+  }
+  function answerHtml(a) {
+    var h = '';
+    if (a.kind === 'help') h = '<b>Commands</b><ul>' + (a.commands || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>';
+    else if (a.kind === 'calls') { h = '<b>Dhan calls today: ' + int(a.total) + ' / ' + int(a.limit) + '</b><div class="sub">by source: ' + Object.keys(a.bySource || {}).map(function (s) { return esc(s) + ' ' + int(a.bySource[s]); }).join(' · ') + '</div>'; drawCalls(a); }
+    else if (a.kind === 'error' || a.ok === false && !a.quote && !a.chain) h = '<div class="err">' + esc(a.error || 'failed') + '</div>';
+    else h = quoteHtml(a.quote) + chainHtml(a.chain) + newsHtml(a.news);
+    return h + '<div class="foot">' + esc(ist(a.at)) + ' · ' + (isNum(a.ms) ? (a.ms / 1000).toFixed(1) + ' s' : D) + ' · Dhan calls during this answer: ' + (a.dhanCalls == null ? D : int(a.dhanCalls)) + (isNum(a.consoleUsed) ? ' · console today ' + int(a.consoleUsed) + ' / ' + int(a.consoleCap) : '') + ' · INFO_ONLY</div>';
+  }
+
+  /* ---- chat ---- */
+  var KEY = 'ag-dhan-console', hist = [];
+  try { hist = JSON.parse(sessionStorage.getItem(KEY) || '[]') || []; } catch (e) { hist = []; }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(hist.slice(-12))); } catch (e) { /* storage blocked: chat lives on this screen only */ } }
+  function push(role, html) { var d = document.createElement('div'); d.className = 'msg ' + role; d.innerHTML = html; $('chat').appendChild(d); return d; }
+  function ask(text) {
+    text = String(text || '').trim(); if (!text) return;
+    push('me', esc(text.toUpperCase()));
+    var wait = push('bot', '<span class="sub">Dhan ને પૂછું છું…</span>');
+    $('go').disabled = true;
+    fetch('/api/dhan-console/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) })
+      .then(function (r) { return r.json().then(function (j) { return j; }, function () { return { ok: false, kind: 'error', error: 'HTTP ' + r.status + (r.status === 404 ? ' — the console route loads after the next bot restart' : '') }; }); },
+        function (e) { return { ok: false, kind: 'error', error: 'bot not reachable: ' + (e && e.message || e) }; })
+      .then(function (a) { wait.innerHTML = answerHtml(a); hist.push({ q: text, a: a }); save(); wait.scrollIntoView({ block: 'nearest' }); if (a.kind !== 'calls') loadCalls(); })
+      .then(function () { $('go').disabled = false; });
+  }
+  $('askForm').addEventListener('submit', function (e) { e.preventDefault(); var v = $('q').value; $('q').value = ''; ask(v); });
+  $('clear').addEventListener('click', function () { hist = []; save(); $('chat').innerHTML = ''; });
+  $('chat').addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-ask]'); if (a) { e.preventDefault(); ask(a.getAttribute('data-ask')); } });
+  ['SBIN', 'RELIANCE quote', 'HDFCBANK chain', 'TATASTEEL news', 'calls', 'help'].forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = function () { ask(c); }; $('chips').appendChild(b);
+  });
+  hist.forEach(function (h) { push('me', esc(String(h.q).toUpperCase())); push('bot', answerHtml(h.a)); });
+  loadCalls();
+  setInterval(loadCalls, 60000);
+})();
+</script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

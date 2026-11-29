@@ -200,6 +200,7 @@ try { const _ls = require('./last-session.js'); _ls.installHook(app); _ls.mount(
 // Owner 28-11-2026: Dhan Data page — GET /api/dhan-data/lanes (dhan-rate lane stats, read only, 0 Dhan).
 try { require('./dhan-data-map.js').mount(app); } catch (e) { console.error('[dhan-data-map] not mounted:', e.message); }
 try { require('./process-memory.js').mount(app); console.log('[process-memory] mounted — GET /api/process/memory, 15-min heap log data/logs/server-heap-YYYYMM.log'); } catch (e) { console.error('[process-memory] not mounted:', e.message); }
+try { require('./chart-kit/mount.js').mount(app); console.log('[chart-kit] mounted — GET /api/bars, /api/chart-kit/status, WS /ws/chart-kit after listen (Pro Chart phase 0, read only)'); } catch (e) { console.error('[chart-kit] not mounted:', e.message); }
 
 // ── AUTH (opt-in · no-op unless AUTH_ENABLED=true) ───────────────────────────
 const auth = require('./auth');
@@ -14980,6 +14981,19 @@ try {
   console.log('[oneside] mounted — /api/continuous/{board,sectors,status,alerts,:symbol} + /api/edge/* (INFO_ONLY)');
 } catch (e) { console.error('[oneside] mount failed:', e.message); }
 /* <<< oneside mount <<< */
+/* >>> dhan-console mount (S2 2026-11-29, owner: Dhan table — call count + type a stock, Dhan detail on demand, chat commands).
+   Read-only: quote + depth (live.quoteBatch) and option chain (_stockChain) through the bot's counted Dhan lanes; news = held
+   sources (0 Dhan). Own cap DHAN_CONSOLE_CAP (default 300/day). See dhan-console/mount.js. */
+try {
+  require('./dhan-console/mount')(app, {
+    quoteRest: (live && live.client && typeof live.client._post === 'function') ? ((seg, ids) => live.client._post('/v2/marketfeed/quote', { [seg]: ids })) : null,
+    quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
+    chain: _stockChain,
+    fetchLocal: (p) => _stFetch(p, 15000),
+  });
+  console.log('[dhan-console] mounted — GET /api/dhan-console/calls, POST /api/dhan-console/ask (read-only, counted)');
+} catch (e) { console.error('[dhan-console] mount failed:', e.message); }
+/* <<< dhan-console mount <<< */
 try { require('./signal-ledger/mount')(app); console.log('[scorecard] mounted — /api/scorecard, /api/scorecard/first-seen (INFO_ONLY, read-only)'); } catch (e) { console.error('[scorecard] mount failed:', e.message); }
 /* >>> rss-feeds mount (S1 2026-11-24, Claude chat "RSS FEEDS") — owner RSS/Atom/RDF feeds → verified → polled → matched F&O
    news into data/oneside-store/news/<date>.jsonl (ONE-SIDE NEWS tag). INFO_ONLY, no AI, no order code. See rss-feeds/mount.js. */
@@ -15335,6 +15349,7 @@ const _ndHttpServer = app.listen(PORT, '0.0.0.0', async () => {
 try { require('./news-diagram.mount.js').attachWs(_ndHttpServer); } catch (e) { console.error('[news-diagram] ws attach failed:', e.message); }
 try { require('./outlook.mount.js').attachWs(_ndHttpServer); } catch (e) { console.error('[outlook] ws attach failed:', e.message); }
 try { require('./watchlist-fo.mount.js').attachWs(_ndHttpServer); } catch (e) { console.error('[watchlist-fo] ws attach failed:', e.message); }
+try { require('./chart-kit/mount.js').attachWs(_ndHttpServer); } catch (e) { console.error('[chart-kit] ws attach failed:', e.message); }
 
 // ==================== GRACEFUL SHUTDOWN ====================
 // Bug fix: previously NO exit handler existed, so on Ctrl+C / PM2 restart / SIGTERM

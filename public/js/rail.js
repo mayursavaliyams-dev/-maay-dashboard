@@ -162,6 +162,7 @@
     { h: '/screener.html',         i: '🔍', t: 'Screener',      k: 'data', hub: 'tables' },
     { h: '/fno-suite.html',        i: '🧮', t: 'F&O Suite',     k: 'data', s: 'Screener · lots · AI', hub: 'tables' },   // owner 2026-10-26 "all feature screener + AI bot"
     { h: '/dhan-live-options.html', i: '⚡', t: 'Dhan Live Options', k: 'data', s: 'Live chain · OI ladder', hub: 'chain' },
+    { h: '/dhan-console.html',   i: '🟦', t: 'Dhan Console', k: 'data', s: 'Calls today · ask any stock' },   // owner 29-11
     { h: '/index-diagram.html',    i: '🧭', t: 'Index Diagram',  k: 'data', s: 'NIFTY + SENSEX', hub: 'data' },
     { h: '/market-data.html',      i: '▦',  t: 'Market Data',   k: 'data', hub: 'tables' },
     { h: '/strike-history.html',   i: '🕘', t: 'Strike History', k: 'data', hub: 'chain' },
