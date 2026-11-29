@@ -255,7 +255,7 @@ function main() {
   // per group: how often a big excess day was preceded by a big move in a source the graph links to it (vs base rate)
   const linkedSrc = (g) => {
     const s = new Set();
-    for (const e of G.edges) if ((e.kind === 'peer-india' || e.kind === 'track-india') && e.to === g) s.add(e.from);
+    for (const e of G.edges) if ((e.kind === 'peer-india' || e.kind === 'track-india' || e.kind === 'adr-india') && e.to === g) s.add(e.from);
     for (const e of G.edges) if (e.kind === 'track-peer' && G.edges.some((x) => x.kind === 'peer-india' && x.from === e.to && x.to === g)) s.add(e.from);
     for (const ed of edges) if (ed.to === g && ed.fromChain) s.add(ed.from);
     return [...s];
