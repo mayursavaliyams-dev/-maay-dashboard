@@ -13,6 +13,7 @@ const { BarStore, compact, TFS, rollingBars, istDay } = require('./store');
 const { LocalBars } = require('./local');
 const DAILY = require('./daily');
 const X = require('./xbars');
+const OF = require('./orderflow');
 const DAILY_TFS = Object.freeze(['D', 'W', 'M']);
 let _daily = null;
 function dailySrc() { return _daily || (_daily = require('../daily-candles.js').shared()); }
@@ -179,6 +180,32 @@ function mount(app, opts = {}) {
   });
   /* what the 3-chart panel needs for one stock: expiries, the ATM strike near the last price, the CE/PE contracts,
      and what the backtest store holds for it */
+  /* phase 7: footprint + delta per minute bar from the tick archive (APPROXIMATE side: quote rule, else tick rule) */
+  app.get('/api/chart-kit/orderflow', async (req, res) => {
+    const t0 = Date.now();
+    try {
+      const r = resolveTarget(req.query);
+      if (r.error) return res.status(r.code).json({ ok: false, error: r.error });
+      const tf = parseInt(req.query.tf, 10) || 5;
+      if (!TFS.includes(tf) || tf > 60) return res.status(400).json({ ok: false, error: 'footprint: minute timeframe 1..60' });
+      const tg = r.target, seg = String(tg.segment).toUpperCase(), id = Number(tg.securityId);
+      const S = store(), tday = (d) => { try { return S.isTradingDay(d); } catch (e) { return d.length === 10; } };
+      const to = req.query.to ? Number(req.query.to) : null;
+      const endDay = Number.isFinite(to) && to > 0 ? istDay(to * 1000 - 1) : istDay(Date.now());
+      const held = X.tickDays().filter((d) => d <= endDay && tday(d));
+      const nDays = Math.max(1, Math.min(seg === 'NSE_FNO' ? 2 : 5, parseInt(req.query.days, 10) || 1));
+      const days = held.slice(-nDays);
+      if (!days.length) return res.json({ ok: false, error: 'ડેટા મળ્યો નથી — tick archive માં દિવસ નથી', days: [] });
+      const ticks = [];
+      for (const d of days) { const tk = await X.ticksFor(seg, id, d); if (tk) for (const a of tk) ticks.push(a); }
+      const step = Number(req.query.step) > 0 ? Number(req.query.step) : null;
+      const fp = OF.footprint(ticks, tf, step);
+      return sendJson(req, res, { ok: true, symbol: r.symbol, key: `${seg}:${id}`, tf, days, step: fp.step, bars: fp.bars, rules: fp.rules,
+        profile: OF.profile(ticks, fp.step || 1),
+        approximate: true, method: 'side = quote rule (price ≥ ask BUY, ≤ bid SELL) when the packet has bid/ask, else tick rule; a packet\'s whole volume goes to its last price',
+        timing: { serverMs: Date.now() - t0, dhanCalls: 0, ticks: ticks.length }, source: 'bot tick archive data/ticks', at: new Date().toISOString() });
+    } catch (e) { return res.status(502).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
+  });
   app.get('/api/chart-kit/options', async (req, res) => {
     try {
       const H = hist(), sym = String(req.query.symbol || '').trim().toUpperCase();

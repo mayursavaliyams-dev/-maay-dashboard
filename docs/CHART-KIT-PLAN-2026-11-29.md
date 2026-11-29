@@ -229,3 +229,13 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
 - Changing symbol / timeframe / layout ends the replay cleanly.
 - Files: `public/js/chart-kit/replay.js` (new), `core.js` (hold flag, repaint, fetchRaw), `pro-chart.html`.
 - Tests: `test/chart-kit-replay.test.js` 16 checks; headless: date start, steps, paper trade (+3 pts), play 10/s, 1-minute unit (1,755 frames), click-to-start, tf change → 0 page errors.
+
+## Phase 7 — DONE 29-11: Volume Profile, TPO, Footprint / Delta (approximate)
+- **VP** (2nd row): બંધ / દેખાતો ભાગ / છેલ્લું session / Fixed range (2 clicks on the chart). Built in the page from the chart's bars: a bar's volume is spread evenly over its high–low (**અંદાજ**, labelled). POC (gold line) and 70 % value area (darker) shown; the info row prints POC and VA.
+- **TPO**: 30-minute letters (A, B, C…) per session for up to the last 5 visible sessions, timeframe ≤ 30 minutes; POC row gold, value area bright.
+- **Footprint**: `GET /api/chart-kit/orderflow?symbol=&tf=5&days=2` from the tick archive (0 Dhan). Each packet's traded volume (cumulative difference) gets a side by the **quote rule** (price ≥ ask BUY, ≤ bid SELL) when the packet carries bid/ask, else the **tick rule**, else UNKNOWN (counted, not guessed). Per bar: rows of `sell × buy` at a readable step (~0.05 % of price) when bars are wide (≥ 60 px), delta under each bar (≥ 30 px), CVD in the info row with "% classed by bid/ask". RELIANCE 26–27 Nov: 92 % of volume classed by bid/ask.
+- Tick cut-out cache now keeps bid/ask (file name `.v2.json.gz`; old 4-column cut files are left in place, not reused).
+- Fixed-range clicks are read from DOM pointer events (the chart's own click event drops a 2nd click within ~0.4 s).
+- Files: `chart-kit/orderflow.js`, `public/js/chart-kit/orderflow.js`, route in `chart-kit/mount.js`, `pro-chart.html`. `window.ProChart` gives read-only handles for headless checks.
+- Tests: `test/chart-kit-orderflow.test.js` 13 checks. Headless: VP visible/session/fixed, TPO, footprint → 0 page errors.
+- Not built: a separate delta / CVD pane; footprint for "ATM ઇતિહાસ" (no contract key).

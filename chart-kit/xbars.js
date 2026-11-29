@@ -29,9 +29,9 @@ const note = (why) => { quiet.n++; quiet.last = why; };
 
 function tickDays() { try { return fs.readdirSync(TICKS).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort(); } catch (_) { return []; } }
 
-/** every tick of one instrument on one day → [[tMs, ltp, ltq|null, cumVol|null]] (cached) */
+/** every tick of one instrument on one day → [[tMs, ltp, ltq|null, cumVol|null, bid|null, ask|null]] (cached) */
 async function ticksFor(seg, id, day) {
-  const cf = path.join(CACHE, day, `${seg}_${id}.json.gz`);
+  const cf = path.join(CACHE, day, `${seg}_${id}.v2.json.gz`);   // v2 rows: [t, ltp, ltq, cumVol, bid, ask]
   const d0 = Date.parse(day + 'T00:00:00+05:30'), d1 = d0 + 86400e3;
   const inDay = (a) => a[0] >= d0 && a[0] < d1;              // a packet with a broken / zero exchange time is left out
   try {
@@ -50,7 +50,7 @@ async function ticksFor(seg, id, day) {
         if (line.indexOf(needle) < 0) continue;
         let j; try { j = JSON.parse(line); } catch (_) { continue; }    // a truncated last line of a stream is skipped
         if (j.id !== Number(id) || !(j.ltp > 0)) continue;
-        const row = [j.t, j.ltp, j.ltq ?? null, j.vol ?? null];
+        const row = [j.t, j.ltp, j.ltq ?? null, j.vol ?? null, j.bid ?? null, j.ask ?? null];
         if (inDay(row)) out.push(row);
       }
     } catch (_) { /* a truncated gzip stream: keep what was read (counted below) */ out.truncated = true; }

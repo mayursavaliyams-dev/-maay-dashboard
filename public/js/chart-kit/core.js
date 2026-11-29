@@ -428,7 +428,8 @@
       repaint: function () { paintAll(); paintLegend(null); },
       setComparesVisible: function (on) { st.compares.forEach(function (c) { c.series.applyOptions({ visible: !!on }); }); },
       loadOlder: function () { loadOlder(); },
-      fetchRaw: function (extra) { return fetchBars(extra); },   // same instrument, other params (e.g. tf=1 minutes for replay)
+      fetchRaw: function (extra) { return fetchBars(extra); },
+      optsOf: function () { return opts; },   // same instrument, other params (e.g. tf=1 minutes for replay)
       attachPrimitive: function (pr) { st.prims.push(pr); main.attachPrimitive(pr); },
       el: el,
       addIndicator: addIndicator, removeIndicator: removeIndicator, updateIndicator: updateIndicator, indicators: function () { return st.inds; },

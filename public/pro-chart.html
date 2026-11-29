@@ -114,11 +114,16 @@ body.embed .note{display:none}
   <button class="go" id="indBtn" type="button">📊 Indicators</button>
   <span class="chips" id="chips"></span>
   <span class="sep"></span>
+  <label title="Volume profile (chart ના bars થી અંદાજ)">VP <select id="vpMode"><option value="off">બંધ</option><option value="visible">દેખાતો ભાગ</option><option value="session">છેલ્લું session</option><option value="fixed">Fixed range (2 click)</option></select></label>
+  <label title="Market profile: 30 મિનિટના letters"><input type="checkbox" id="tpoOn"> TPO</label>
+  <label title="Footprint + delta: tick archive માંથી, buy/sell બાજુ અંદાજે (approx)"><input type="checkbox" id="fpOn"> Footprint</label>
+  <span class="sep"></span>
   <button class="go" id="rpBtn" type="button" title="Bar Replay: ભૂતકાળમાં જઈ bar-by-bar ચલાવો (paper, page માં જ)">⏮ Replay</button>
   <span class="sep"></span>
   <button class="go" id="csv" type="button">⬇ CSV</button><button class="go" id="png" type="button">⬇ PNG</button>
   <span class="m" id="adj" style="color:var(--muted);margin-left:auto"></span>
 </div>
+<div class="m" id="finfo" style="padding:2px 10px;color:var(--muted);font-size:12px;min-height:16px"></div>
 <div class="rpbar" id="rp" hidden>
   <b>⏮ Replay</b>
   <span id="rpPick" class="m">chart પર start bar પર click કરો, અથવા</span>
@@ -162,9 +167,10 @@ body.embed .note{display:none}
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
 <script src="/js/chart-kit/indicators.js?v=20261130a"></script>
-<script src="/js/chart-kit/core.js?v=20261130e"></script>
+<script src="/js/chart-kit/core.js?v=20261130f"></script>
 <script src="/js/chart-kit/drawings.js?v=20261130c"></script>
 <script src="/js/chart-kit/replay.js?v=20261130b"></script>
+<script src="/js/chart-kit/orderflow.js?v=20261130b"></script>
 <script>
 (function () {
   'use strict';
@@ -224,8 +230,11 @@ body.embed .note{display:none}
   function kitOpts(i, limit) {
     return { onMeter: meterFor(i), limit: limit, chartType: S.ctype, scale: S.scale, sessionBreaks: S.breaks,
       onInds: i === 0 ? function (list, ms) { indErr = {}; list.forEach(function (x, k) { if (x.error) indErr[k] = x.error; }); indMs = ms; paintChips(); } : null,
-      onLoad: i === 0 ? function (j) { var a = j.adjustments || [], ja = j.joined || [];
-        $('adj').textContent = (ja.length ? 'જૂનું નામ જોડ્યું: ' + ja.map(function (x) { return x.old; }).join(', ') + ' · ' : '') + (a.length ? a.length + ' split/bonus ગોઠવ્યા (' + a.map(function (x) { return x.day; }).join(', ') + ')' : '') + ((j.unadjusted || []).length ? ' · ગોઠવ્યા નથી: ' + j.unadjusted.map(function (x) { return x.day + ' ' + x.gapPct + '%'; }).join(', ') : ''); } : null };
+      onLoad: function (j) {
+        if (flows[i]) flows[i].reload();
+        if (i !== 0) return;
+        var a = j.adjustments || [], ja = j.joined || [];
+        $('adj').textContent = (ja.length ? 'જૂનું નામ જોડ્યું: ' + ja.map(function (x) { return x.old; }).join(', ') + ' · ' : '') + (a.length ? a.length + ' split/bonus ગોઠવ્યા (' + a.map(function (x) { return x.day; }).join(', ') + ')' : '') + ((j.unadjusted || []).length ? ' · ગોઠવ્યા નથી: ' + j.unadjusted.map(function (x) { return x.day + ' ' + x.gapPct + '%'; }).join(', ') : ''); } };
   }
   /* ── phase 2: indicators (same set on every chart of the layout; indicator-on-indicator via "source") ── */
   var IND = window.ChartKitInd ? window.ChartKitInd.LIST : [], indErr = {}, indMs = null, editIdx = null;
@@ -312,7 +321,33 @@ body.embed .note{display:none}
 
   /* ── phase 3: drawing tools — one drawer per chart, saved per symbol / contract; tools act on the ACTIVE chart ── */
   var drawers = [], active = 0, dState = { magnet: true, locked: false, hidden: false };
+  /* ── phase 7: volume profile / TPO / footprint on every chart of the layout ── */
+  var flows = [], fState = { vp: lsGet('pc.vp') || 'off', tpo: lsGet('pc.tpo') === '1', fp: lsGet('pc.fp') === '1' }, fPick = null;
+  function fmtP(x) { return x == null ? '—' : (Math.round(x * 100) / 100).toLocaleString('en-IN'); }
+  function attachFlows() {
+    flows = panes.map(function (k, i) {
+      if (!window.ChartKitFlow) return null;
+      var f = window.ChartKitFlow.attach(k, { onInfo: i === 0 ? paintFlowInfo : null });
+      f.setVP(fState.vp === 'fixed' ? 'off' : fState.vp); f.setTPO(fState.tpo); f.setFootprint(fState.fp);
+      return f;
+    });
+  }
+  var lastFlowInfo = {};
+  function paintFlowInfo(x) {
+    Object.keys(x || {}).forEach(function (k) { lastFlowInfo[k] = x[k]; });
+    var I = lastFlowInfo, parts = [];
+    if (fState.vp !== 'off' && I.vp) parts.push(typeof I.vp === 'string' ? I.vp : 'VP POC ' + fmtP(I.vp.poc) + ' · VA ' + fmtP(I.vp.val) + '–' + fmtP(I.vp.vah) + ' (' + I.vp.bars + ' bars, અંદાજ)');
+    if (fState.tpo && I.tpo) parts.push(typeof I.tpo === 'string' ? I.tpo : 'TPO POC ' + fmtP(I.tpo.poc) + ' · VA ' + fmtP(I.tpo.val) + '–' + fmtP(I.tpo.vah));
+    if (fState.fp && I.fp) {
+      if (typeof I.fp === 'string') parts.push(I.fp);
+      else { var r = I.fp.rules || {}, tot = (r.quote || 0) + (r.tick || 0) + (r.unknown || 0);
+        parts.push('Footprint ' + I.fp.days.join(', ') + ' · step ' + I.fp.step + ' · CVD ' + (Number.isFinite(I.fp.cvd) ? (I.fp.cvd >= 0 ? '+' : '') + Math.round(I.fp.cvd).toLocaleString('en-IN') : '—') + ' · bid/ask થી ' + (tot ? Math.round(r.quote / tot * 100) + '%' : '—') + ' (approx)'); }
+    }
+    if (fPick) parts.unshift('Fixed range: chart પર શરૂઆત અને અંત bar પર click કરો');
+    $('finfo').textContent = parts.join(' · ');
+  }
   function attachDrawers(keys) {
+    attachFlows();
     drawers.forEach(function (d) { if (d) d.destroy(); });
     drawers = panes.map(function (k, i) {
       if (!window.ChartKitDraw) return null;
@@ -344,7 +379,7 @@ body.embed .note{display:none}
   $('ddel').addEventListener('click', function () { if (drawers[active]) drawers[active].deleteSelected(); paintDraw(); });
   $('dclear').addEventListener('click', function () { if (drawers[active]) drawers[active].clear(); paintDraw(); });
 
-  function destroyAll() { if (typeof rpEnd === 'function') rpEnd(true); panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
+  function destroyAll() { if (typeof rpEnd === 'function') rpEnd(true); if (fPick) fPick.off(); panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
 
   /* the three charts follow the stock chart's time window (each has its own bar count, so time, not index) */
   var syncing = false;
@@ -534,6 +569,34 @@ body.embed .note{display:none}
   $('res').addEventListener('mousedown', function (e) { var d = e.target.closest('div[data-i]'); if (d) { e.preventDefault(); pick(R[Number(d.dataset.i)]); } });
   $('sym').addEventListener('blur', function () { setTimeout(function () { $('res').hidden = true; }, 150); });
   $('go').addEventListener('click', function () { var v = String($('sym').value || '').trim().toUpperCase(); if (v) open(v); });
+  $('vpMode').value = fState.vp === 'fixed' ? 'off' : fState.vp; $('tpoOn').checked = fState.tpo; $('fpOn').checked = fState.fp;
+  $('vpMode').addEventListener('change', function () {
+    fState.vp = $('vpMode').value; lsSet('pc.vp', fState.vp === 'fixed' ? 'off' : fState.vp);
+    if (fState.vp === 'fixed') {
+      var k = panes[active] || panes[0], f = flows[active] || flows[0]; if (!k || !f) return;
+      $('finfo').textContent = 'Fixed range: chart પર શરૂઆત અને અંત bar પર click કરો';
+      /* clicks read from DOM pointer events: the chart's own click event drops a 2nd click within ~0.4 s */
+      var pts = [], down = null;
+      if (fPick) fPick.off();
+      var onDown = function (e) { down = { x: e.clientX, y: e.clientY }; };
+      var onUp = function (e) {
+        if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) { down = null; return; }
+        down = null;
+        var t = k.chart.timeScale().coordinateToTime(e.clientX - k.el.getBoundingClientRect().left); if (t == null) return;
+        pts.push(t);
+        if (pts.length === 2) { f.setFixed(pts[0], pts[1]); fPick.off(); }
+      };
+      k.el.addEventListener('pointerdown', onDown); k.el.addEventListener('pointerup', onUp);
+      fPick = { off: function () { k.el.removeEventListener('pointerdown', onDown); k.el.removeEventListener('pointerup', onUp); fPick = null; paintFlowInfo({}); } };
+      return;
+    }
+    if (fPick) fPick.off();
+    flows.forEach(function (f) { if (f) f.setVP(fState.vp); });
+    if (fState.vp === 'off') { lastFlowInfo.vp = null; paintFlowInfo({}); }
+  });
+  $('tpoOn').addEventListener('change', function () { fState.tpo = $('tpoOn').checked; lsSet('pc.tpo', fState.tpo ? '1' : '0'); flows.forEach(function (f) { if (f) f.setTPO(fState.tpo); }); if (!fState.tpo) { lastFlowInfo.tpo = null; paintFlowInfo({}); } });
+  $('fpOn').addEventListener('change', function () { fState.fp = $('fpOn').checked; lsSet('pc.fp', fState.fp ? '1' : '0'); flows.forEach(function (f) { if (f) f.setFootprint(fState.fp); }); if (!fState.fp) { lastFlowInfo.fp = null; paintFlowInfo({}); } });
+
   /* ── phase 6: Bar Replay on the active chart (no look-ahead; paper in the page only) ── */
   var RP = null, rpKit = null, rpPicking = false, rpClick = null;
   var nf2 = function (x) { return x == null ? '—' : (Math.round(x * 100) / 100).toLocaleString('en-IN'); };
@@ -602,6 +665,7 @@ body.embed .note{display:none}
     else if (e.key === 'ArrowLeft' && e.shiftKey) { RP.back(1); e.preventDefault(); }
   });
 
+  window.ProChart = { panes: function () { return panes; }, flows: function () { return flows; }, drawers: function () { return drawers; } };   // read-only handles for headless checks
   $('sym').value = S.sym;
   open();
 
