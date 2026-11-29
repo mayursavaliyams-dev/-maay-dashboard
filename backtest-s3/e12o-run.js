@@ -81,7 +81,8 @@ function main() {
       }
     }
   }
-  const result = E12.SUB.map((s) => ({ id: s[0], def: s[1], ...summarize(rows[s[0]]) }));
+  const result = E12.SUB.map((s) => ({ id: s[0], def: s[1], ...summarize(rows[s[0]]),
+    legs: rows[s[0]].map((r) => ({ day: r.day, symbol: r.symbol, und: r.und.net, label: r.opt.label, net: r.opt.net })) }));
   const out = { study: 'S3-E12 option rerun (T286B)', window: { days: optDays, sessions: optDays.length }, dayInfo, optCostPct: OPT_COST,
     caveats: [`${optDays.length} sessions only - context, no out-of-sample, no edge claim`, '2026-11-23 opt1m partial', 'first bar volume from cumulative counter = unverified',
       'STALE (v=0) and ESTIMATE legs excluded from option PF', 'survivorship: current F&O list', 'paper, INFO_ONLY'],

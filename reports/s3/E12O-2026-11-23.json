@@ -41,7 +41,877 @@
     "total": 124,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "360ONE",
+     "und": 1.495261416280605,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ABCAPITAL",
+     "und": 0.20372572524574983,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENSOL",
+     "und": 0.9463061854286865,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENT",
+     "und": 1.6962552816254448,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIGREEN",
+     "und": 1.4090302987499244,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPORTS",
+     "und": -0.36315701442609005,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ALKEM",
+     "und": 0.9157049468240803,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AMBUJACEM",
+     "und": 1.3982023884349493,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ANGELONE",
+     "und": 1.1123329425556858,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "APLAPOLLO",
+     "und": 10.532991913746631,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ASHOKLEY",
+     "und": 1.1576938369781362,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AUBANK",
+     "und": -1.57598981963041,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AUROPHARMA",
+     "und": -1.2426134237418212,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AXISBANK",
+     "und": 0.9424171761694802,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BAJAJFINSV",
+     "und": 0.6109991018122283,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BAJFINANCE",
+     "und": 1.4820581756058167,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANDHANBNK",
+     "und": 0.8953956834532355,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKBARODA",
+     "und": 2.0297860372387784,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKINDIA",
+     "und": 1.445296413306081,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BHARTIARTL",
+     "und": 0.5785755570056992,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BHEL",
+     "und": 2.127720536344392,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BOSCHLTD",
+     "und": -0.16256410256410256,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BPCL",
+     "und": 0.7838818565400918,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BSE",
+     "und": -0.3245573341172094,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CANBK",
+     "und": 1.0860258780037053,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CDSL",
+     "und": 1.1154708964735969,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CHOLAFIN",
+     "und": 0.6698875432525953,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CONCOR",
+     "und": 2.093247050738755,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CUB",
+     "und": -1.7807658321060371,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "DMART",
+     "und": 1.4348677172184419,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ENRIN",
+     "und": -1.899309657235191,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ETERNAL",
+     "und": -1.3100740857814563,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FEDERALBNK",
+     "und": -1.2733072407045054,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FORTIS",
+     "und": 0.1727433086298741,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GAIL",
+     "und": 1.6060496112550937,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GMRAIRPORT",
+     "und": 1.401960180821387,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GRASIM",
+     "und": -0.1901913813305559,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GVT&D",
+     "und": -1.2945976706614215,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HAL",
+     "und": -0.20449959163158124,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCBANK",
+     "und": 2.5911766458147154,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCLIFE",
+     "und": 1.354609053497942,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HINDPETRO",
+     "und": 1.5007010362031528,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIBANK",
+     "und": 1.8000914596465294,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIGI",
+     "und": -0.46860957642726386,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IDFCFIRSTB",
+     "und": 0.05682242990653544,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IEX",
+     "und": 1.2858950201884252,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDIANB",
+     "und": 0.6944763827639242,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDIGO",
+     "und": -0.011119720477219645,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDUSINDBK",
+     "und": -1.6691494835914755,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INOXWIND",
+     "und": 2.502704471101424,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IOC",
+     "und": 2.17629260406845,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IREDA",
+     "und": -2.189405329374068,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IRFC",
+     "und": 2.2110799710074844,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JSWENERGY",
+     "und": 1.3409993141961465,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KOTAKBANK",
+     "und": 1.0791534911126297,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LICHSGFIN",
+     "und": 0.4786875612145068,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LT",
+     "und": 1.8468555998948428,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LUPIN",
+     "und": 0.18181360201511107,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAHABANK",
+     "und": -0.22354901359500826,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MANKIND",
+     "und": 0.37625052160388456,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MARUTI",
+     "und": -1.4826194715476106,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAZDOCK",
+     "und": 0.7425505716798668,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "NAM-INDIA",
+     "und": -0.20506769825918764,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "NBCC",
+     "und": 1.1468089430894344,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "NTPC",
+     "und": 0.5040864932623037,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PFC",
+     "und": -1.3301091482926464,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PHOENIXLTD",
+     "und": -0.476977570995918,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNB",
+     "und": 1.4269151467089611,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNBHOUSING",
+     "und": -0.4523575571477234,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POWERGRID",
+     "und": 1.2850401643937852,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RBLBANK",
+     "und": -0.48124074546847945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RECLTD",
+     "und": 0.6359769139365172,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RELIANCE",
+     "und": 1.0653196930946358,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RVNL",
+     "und": 2.0629521150503085,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBICARD",
+     "und": -1.4087211478477786,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBIN",
+     "und": 1.7254039965247572,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SHREECEM",
+     "und": 1.4790686661404893,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SHRIRAMFIN",
+     "und": -1.6230987931944618,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SUPREMEIND",
+     "und": 0.7446518937608018,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SUZLON",
+     "und": 1.7964018564018556,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TMPV",
+     "und": 1.457450682852807,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ULTRACEMCO",
+     "und": 0.7009633639287676,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UNIONBANK",
+     "und": 1.556486269319841,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "WAAREEENER",
+     "und": 1.9448899755501148,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ABB",
+     "und": 0.17235550392099913,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPOWER",
+     "und": 2.0800961629112815,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CIPLA",
+     "und": 0.2894508629296884,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MCX",
+     "und": -2.14394273354619,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POLYCAB",
+     "und": 0.18788958863727726,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POWERINDIA",
+     "und": -1.4437327033412082,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SOLARINDS",
+     "und": 1.1059289646982617,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TATAPOWER",
+     "und": 2.6766863905325446,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UJJIVANSFB",
+     "und": -1.643365356902681,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "VBL",
+     "und": -0.29512814483893723,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ASTRAL",
+     "und": 0.6434850812646595,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BDL",
+     "und": 0.4955284830173901,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BIOCON",
+     "und": 1.393287197231834,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CAMS",
+     "und": -1.1445383759732974,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "COCHINSHIP",
+     "und": 2.3571888988361684,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "DRREDDY",
+     "und": -0.12518432679074842,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FORCEMOT",
+     "und": 0.01488766849725412,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCAMC",
+     "und": 0.27458492880776236,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JIOFIN",
+     "und": 1.4025392552714306,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "NHPC",
+     "und": 0.4407247331664191,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RADICO",
+     "und": -0.5420891973106813,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBILIFE",
+     "und": 0.10611295681063124,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UPL",
+     "und": 1.2963501849568513,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "YESBANK",
+     "und": 0.22058361391695125,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KARURVYSYA",
+     "und": -1.7888352707249848,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LICI",
+     "und": 0.07426095447331982,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "OIL",
+     "und": 0.5153199483386275,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PAGEIND",
+     "und": 1.4081892332789558,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PREMIERENE",
+     "und": 1.5228902851619166,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SUNPHARMA",
+     "und": 0.8034473936680548,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SWIGGY",
+     "und": 0.19386438000676331,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TRENT",
+     "und": 1.1633549582947145,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HYUNDAI",
+     "und": 1.4990507726269358,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KFINTECH",
+     "und": -0.641645842309347,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LTF",
+     "und": -1.7329483058049646,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "OFSS",
+     "und": -1.2931682003939724,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PRESTIGE",
+     "und": -0.8092657195947972,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GODREJPROP",
+     "und": -0.6703604778548604,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POLICYBZR",
+     "und": 2.4559594442358197,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TATASTEEL",
+     "und": 2.715290957923011,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-02",
@@ -60,7 +930,240 @@
     "total": 33,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "360ONE",
+     "und": 1.495261416280605,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENSOL",
+     "und": 0.9463061854286865,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENT",
+     "und": 1.6962552816254448,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIGREEN",
+     "und": 1.4090302987499244,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "APLAPOLLO",
+     "und": 10.532991913746631,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AUBANK",
+     "und": -1.57598981963041,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AXISBANK",
+     "und": 0.9424171761694802,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BAJAJFINSV",
+     "und": 0.6109991018122283,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKBARODA",
+     "und": 2.0297860372387784,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CANBK",
+     "und": 1.0860258780037053,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CUB",
+     "und": -1.7807658321060371,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FEDERALBNK",
+     "und": -1.2733072407045054,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCBANK",
+     "und": 2.5911766458147154,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIGI",
+     "und": -0.46860957642726386,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IDFCFIRSTB",
+     "und": 0.05682242990653544,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IEX",
+     "und": 1.2858950201884252,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDUSINDBK",
+     "und": -1.6691494835914755,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IREDA",
+     "und": -2.189405329374068,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAHABANK",
+     "und": -0.22354901359500826,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MARUTI",
+     "und": -1.4826194715476106,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PHOENIXLTD",
+     "und": -0.476977570995918,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RBLBANK",
+     "und": -0.48124074546847945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RVNL",
+     "und": 2.0629521150503085,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SHRIRAMFIN",
+     "und": -1.6230987931944618,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UNIONBANK",
+     "und": 1.556486269319841,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPOWER",
+     "und": 2.0800961629112815,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "YESBANK",
+     "und": 0.22058361391695125,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KARURVYSYA",
+     "und": -1.7888352707249848,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LICI",
+     "und": 0.07426095447331982,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HYUNDAI",
+     "und": 1.4990507726269358,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PRESTIGE",
+     "und": -0.8092657195947972,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POLICYBZR",
+     "und": 2.4559594442358197,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TATASTEEL",
+     "und": 2.715290957923011,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-03",
@@ -79,7 +1182,387 @@
     "total": 54,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "ABCAPITAL",
+     "und": 0.2992814371257485,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPORTS",
+     "und": -0.42610878661087864,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "APLAPOLLO",
+     "und": -1.6174812112140142,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AUBANK",
+     "und": -1.5723193311942556,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AXISBANK",
+     "und": 0.8860805235453091,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKBARODA",
+     "und": 1.942565564424175,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKINDIA",
+     "und": 1.3414634751333194,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BHEL",
+     "und": 1.792944647704465,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BPCL",
+     "und": 0.7516883116883115,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CANBK",
+     "und": 0.8662689885142647,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CHOLAFIN",
+     "und": 0.5301461829994636,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CUB",
+     "und": -1.786747141793073,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ETERNAL",
+     "und": -1.3104199355769417,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FEDERALBNK",
+     "und": -1.2749715853419603,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GMRAIRPORT",
+     "und": 1.4303846153846127,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCBANK",
+     "und": 2.422692766770107,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IDFCFIRSTB",
+     "und": -0.00155464640561407,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IEX",
+     "und": 1.3566591948354687,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDUSINDBK",
+     "und": -1.669397222914619,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IOC",
+     "und": 2.1565330458802268,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IREDA",
+     "und": -2.193239392516055,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IRFC",
+     "und": 1.9862525729507174,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KOTAKBANK",
+     "und": 1.040304548580404,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAHABANK",
+     "und": -0.33629963160048715,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PFC",
+     "und": -1.3312793962794023,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNB",
+     "und": 1.4789696169088589,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNBHOUSING",
+     "und": -0.6325027770657137,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POWERGRID",
+     "und": 1.155862326973438,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RBLBANK",
+     "und": -0.4940610238733679,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RECLTD",
+     "und": 0.5009382967873457,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBICARD",
+     "und": -1.410136137686402,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBIN",
+     "und": 1.6314514305591827,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SHRIRAMFIN",
+     "und": -1.623731979196048,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ULTRACEMCO",
+     "und": 0.6542296523035869,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UNIONBANK",
+     "und": 1.4121196629745267,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENSOL",
+     "und": 0.7799973120086015,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENT",
+     "und": 1.4102630997125833,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIGREEN",
+     "und": 1.0388231958032044,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPOWER",
+     "und": 1.9692590844738134,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ANGELONE",
+     "und": 0.7343512797881697,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CIPLA",
+     "und": 0.15423980575590945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "DMART",
+     "und": 1.4491066782306972,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCLIFE",
+     "und": 0.9813080895008526,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HINDPETRO",
+     "und": 1.2861538461538462,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIBANK",
+     "und": 1.3247491306507813,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JSWENERGY",
+     "und": 1.07948919449902,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAZDOCK",
+     "und": 0.4417367811655806,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "NAM-INDIA",
+     "und": -0.38942544327100975,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RVNL",
+     "und": 1.690304055840517,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AMBUJACEM",
+     "und": 0.8876876421531463,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JIOFIN",
+     "und": 1.4555591426777974,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HYUNDAI",
+     "und": 1.4809383624655013,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANDHANBNK",
+     "und": 0.9295863299004654,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POLICYBZR",
+     "und": 1.8817475728155295,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-04",
@@ -94,7 +1577,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-05",
@@ -109,7 +1593,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-06",
@@ -124,7 +1609,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-07",
@@ -139,7 +1625,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-08",
@@ -154,7 +1641,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-09",
@@ -173,7 +1661,23 @@
     "total": 2,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "APLAPOLLO",
+     "und": 10.532991913746631,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TATASTEEL",
+     "und": 2.715290957923011,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-10",
@@ -192,7 +1696,72 @@
     "total": 9,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIGREEN",
+     "und": 1.4090302987499244,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FEDERALBNK",
+     "und": -1.2733072407045054,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCBANK",
+     "und": 2.5911766458147154,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SHRIRAMFIN",
+     "und": -1.6230987931944618,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKINDIA",
+     "und": 1.3414634751333194,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KOTAKBANK",
+     "und": 1.040304548580404,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBIN",
+     "und": 1.6314514305591827,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ANGELONE",
+     "und": 0.7343512797881697,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIBANK",
+     "und": 1.3247491306507813,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-11",
@@ -211,7 +1780,380 @@
     "total": 53,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "360ONE",
+     "und": 1.495261416280605,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENSOL",
+     "und": 0.9463061854286865,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENT",
+     "und": 1.6962552816254448,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AUBANK",
+     "und": -1.57598981963041,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AXISBANK",
+     "und": 0.9424171761694802,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BAJAJFINSV",
+     "und": 0.6109991018122283,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKBARODA",
+     "und": 2.0297860372387784,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CANBK",
+     "und": 1.0860258780037053,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CUB",
+     "und": -1.7807658321060371,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIGI",
+     "und": -0.46860957642726386,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IDFCFIRSTB",
+     "und": 0.05682242990653544,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IEX",
+     "und": 1.2858950201884252,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDUSINDBK",
+     "und": -1.6691494835914755,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IREDA",
+     "und": -2.189405329374068,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAHABANK",
+     "und": -0.22354901359500826,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MARUTI",
+     "und": -1.4826194715476106,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PHOENIXLTD",
+     "und": -0.476977570995918,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RBLBANK",
+     "und": -0.48124074546847945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RVNL",
+     "und": 2.0629521150503085,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UNIONBANK",
+     "und": 1.556486269319841,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ABCAPITAL",
+     "und": 0.2992814371257485,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPORTS",
+     "und": -0.42610878661087864,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPOWER",
+     "und": 2.0800961629112815,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BHEL",
+     "und": 1.792944647704465,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BPCL",
+     "und": 0.7516883116883115,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CHOLAFIN",
+     "und": 0.5301461829994636,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ETERNAL",
+     "und": -1.3104199355769417,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GMRAIRPORT",
+     "und": 1.4303846153846127,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IOC",
+     "und": 2.1565330458802268,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IRFC",
+     "und": 1.9862525729507174,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PFC",
+     "und": -1.3312793962794023,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNB",
+     "und": 1.4789696169088589,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNBHOUSING",
+     "und": -0.6325027770657137,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POWERGRID",
+     "und": 1.155862326973438,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RECLTD",
+     "und": 0.5009382967873457,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBICARD",
+     "und": -1.410136137686402,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ULTRACEMCO",
+     "und": 0.6542296523035869,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CIPLA",
+     "und": 0.15423980575590945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "DMART",
+     "und": 1.4491066782306972,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCLIFE",
+     "und": 0.9813080895008526,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HINDPETRO",
+     "und": 1.2861538461538462,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JSWENERGY",
+     "und": 1.07948919449902,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAZDOCK",
+     "und": 0.4417367811655806,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "NAM-INDIA",
+     "und": -0.38942544327100975,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "YESBANK",
+     "und": 0.22058361391695125,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AMBUJACEM",
+     "und": 0.8876876421531463,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JIOFIN",
+     "und": 1.4555591426777974,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KARURVYSYA",
+     "und": -1.7888352707249848,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LICI",
+     "und": 0.07426095447331982,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HYUNDAI",
+     "und": 1.4990507726269358,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PRESTIGE",
+     "und": -0.8092657195947972,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANDHANBNK",
+     "und": 0.9295863299004654,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POLICYBZR",
+     "und": 2.4559594442358197,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-12",
@@ -226,7 +2168,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-13",
@@ -241,7 +2184,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-14",
@@ -256,7 +2200,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-15",
@@ -275,7 +2220,457 @@
     "total": 64,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "360ONE",
+     "und": 1.495261416280605,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENSOL",
+     "und": 0.9463061854286865,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIENT",
+     "und": 1.6962552816254448,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIGREEN",
+     "und": 1.4090302987499244,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "APLAPOLLO",
+     "und": 10.532991913746631,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AUBANK",
+     "und": -1.57598981963041,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AXISBANK",
+     "und": 0.9424171761694802,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BAJAJFINSV",
+     "und": 0.6109991018122283,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKBARODA",
+     "und": 2.0297860372387784,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CANBK",
+     "und": 1.0860258780037053,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CUB",
+     "und": -1.7807658321060371,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FEDERALBNK",
+     "und": -1.2733072407045054,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCBANK",
+     "und": 2.5911766458147154,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIGI",
+     "und": -0.46860957642726386,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IDFCFIRSTB",
+     "und": 0.05682242990653544,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IEX",
+     "und": 1.2858950201884252,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDUSINDBK",
+     "und": -1.6691494835914755,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IREDA",
+     "und": -2.189405329374068,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAHABANK",
+     "und": -0.22354901359500826,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MARUTI",
+     "und": -1.4826194715476106,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PHOENIXLTD",
+     "und": -0.476977570995918,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RBLBANK",
+     "und": -0.48124074546847945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RVNL",
+     "und": 2.0629521150503085,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SHRIRAMFIN",
+     "und": -1.6230987931944618,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UNIONBANK",
+     "und": 1.556486269319841,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ABCAPITAL",
+     "und": 0.2992814371257485,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPORTS",
+     "und": -0.42610878661087864,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ADANIPOWER",
+     "und": 2.0800961629112815,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANKINDIA",
+     "und": 1.3414634751333194,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BHEL",
+     "und": 1.792944647704465,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BPCL",
+     "und": 0.7516883116883115,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CHOLAFIN",
+     "und": 0.5301461829994636,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ETERNAL",
+     "und": -1.3104199355769417,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "GMRAIRPORT",
+     "und": 1.4303846153846127,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IOC",
+     "und": 2.1565330458802268,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "IRFC",
+     "und": 1.9862525729507174,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KOTAKBANK",
+     "und": 1.040304548580404,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PFC",
+     "und": -1.3312793962794023,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNB",
+     "und": 1.4789696169088589,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PNBHOUSING",
+     "und": -0.6325027770657137,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POWERGRID",
+     "und": 1.155862326973438,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RECLTD",
+     "und": 0.5009382967873457,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBICARD",
+     "und": -1.410136137686402,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SBIN",
+     "und": 1.6314514305591827,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ULTRACEMCO",
+     "und": 0.6542296523035869,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ANGELONE",
+     "und": 0.7343512797881697,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CIPLA",
+     "und": 0.15423980575590945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "DMART",
+     "und": 1.4491066782306972,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HDFCLIFE",
+     "und": 0.9813080895008526,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HINDPETRO",
+     "und": 1.2861538461538462,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "ICICIBANK",
+     "und": 1.3247491306507813,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JSWENERGY",
+     "und": 1.07948919449902,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAZDOCK",
+     "und": 0.4417367811655806,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "NAM-INDIA",
+     "und": -0.38942544327100975,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "YESBANK",
+     "und": 0.22058361391695125,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "AMBUJACEM",
+     "und": 0.8876876421531463,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "JIOFIN",
+     "und": 1.4555591426777974,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "KARURVYSYA",
+     "und": -1.7888352707249848,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "LICI",
+     "und": 0.07426095447331982,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "HYUNDAI",
+     "und": 1.4990507726269358,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "PRESTIGE",
+     "und": -0.8092657195947972,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "BANDHANBNK",
+     "und": 0.9295863299004654,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "POLICYBZR",
+     "und": 2.4559594442358197,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TATASTEEL",
+     "und": 2.715290957923011,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-16",
@@ -294,7 +2689,79 @@
     "total": 10,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": [
+    {
+     "day": "2026-11-23",
+     "symbol": "APLAPOLLO",
+     "und": 10.532991913746631,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "TATASTEEL",
+     "und": 2.715290957923011,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "CUB",
+     "und": -1.7807658321060371,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "FEDERALBNK",
+     "und": -1.2733072407045054,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RVNL",
+     "und": 2.0629521150503085,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "RBLBANK",
+     "und": -0.48124074546847945,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "INDUSINDBK",
+     "und": -1.6691494835914755,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "SHRIRAMFIN",
+     "und": -1.6230987931944618,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "UNIONBANK",
+     "und": 1.556486269319841,
+     "label": "ESTIMATE",
+     "net": null
+    },
+    {
+     "day": "2026-11-23",
+     "symbol": "MAHABANK",
+     "und": -0.22354901359500826,
+     "label": "ESTIMATE",
+     "net": null
+    }
+   ]
   },
   {
    "id": "E12-17",
@@ -309,7 +2776,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   },
   {
    "id": "E12-18",
@@ -324,7 +2792,8 @@
     "total": 0,
     "pf": null,
     "meanNet": null
-   }
+   },
+   "legs": []
   }
  ],
  "runtimeSec": 63

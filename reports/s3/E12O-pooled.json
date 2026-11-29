@@ -1,0 +1,312 @@
+{
+ "study": "S3-E12 option rerun pooled (T286B)",
+ "sources": [
+  "E12O-2026-11-23.json",
+  "E12O-2026-11-25.json",
+  "E12O-2026-11-26.json",
+  "E12O-2026-11-27.json"
+ ],
+ "days": [
+  "2026-11-23",
+  "2026-11-25",
+  "2026-11-26",
+  "2026-11-27"
+ ],
+ "filesWithoutLegs": 0,
+ "rows": [
+  {
+   "id": "E12-01",
+   "def": "STARTING 09:30-10:00",
+   "n": 255,
+   "und": {
+    "pf": 1.569,
+    "meanNet": 0.278
+   },
+   "opt": {
+    "OPT1M": 71,
+    "STALE": 47,
+    "ESTIMATE": 137,
+    "pf": 0.677,
+    "meanNet": -3.458
+   }
+  },
+  {
+   "id": "E12-02",
+   "def": "STARTING + RVOL>=1.5 09:30-10:00",
+   "n": 63,
+   "und": {
+    "pf": 1.905,
+    "meanNet": 0.513
+   },
+   "opt": {
+    "OPT1M": 16,
+    "STALE": 10,
+    "ESTIMATE": 37,
+    "pf": 1.093,
+    "meanNet": 0.769
+   }
+  },
+  {
+   "id": "E12-03",
+   "def": "RUNNING 09:30-10:00",
+   "n": 93,
+   "und": {
+    "pf": 1.937,
+    "meanNet": 0.412
+   },
+   "opt": {
+    "OPT1M": 25,
+    "STALE": 9,
+    "ESTIMATE": 59,
+    "pf": 0.618,
+    "meanNet": -3.923
+   }
+  },
+  {
+   "id": "E12-04",
+   "def": "LATE STARTING RVOL>=3 hour 10",
+   "n": 9,
+   "und": {
+    "pf": 0.808,
+    "meanNet": -0.153
+   },
+   "opt": {
+    "OPT1M": 7,
+    "STALE": 2,
+    "ESTIMATE": 0,
+    "pf": 1.888,
+    "meanNet": 5.887
+   }
+  },
+  {
+   "id": "E12-05",
+   "def": "LATE STARTING RVOL>=3 hour 11",
+   "n": 2,
+   "und": {
+    "pf": 1.401,
+    "meanNet": 0.197
+   },
+   "opt": {
+    "OPT1M": 2,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "pf": 0.564,
+    "meanNet": -3.511
+   }
+  },
+  {
+   "id": "E12-06",
+   "def": "LATE STARTING RVOL>=3 hour 12",
+   "n": 4,
+   "und": {
+    "pf": 0.148,
+    "meanNet": -0.97
+   },
+   "opt": {
+    "OPT1M": 2,
+    "STALE": 1,
+    "ESTIMATE": 1,
+    "pf": 0.905,
+    "meanNet": -0.717
+   }
+  },
+  {
+   "id": "E12-07",
+   "def": "LATE STARTING RVOL>=3 hour 13",
+   "n": 1,
+   "und": {
+    "pf": 0,
+    "meanNet": -0.086
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "pf": 0,
+    "meanNet": -1.132
+   }
+  },
+  {
+   "id": "E12-08",
+   "def": "LATE STARTING RVOL>=3 hour 14",
+   "n": 3,
+   "und": {
+    "pf": 0.018,
+    "meanNet": -0.519
+   },
+   "opt": {
+    "OPT1M": 2,
+    "STALE": 1,
+    "ESTIMATE": 0,
+    "pf": 0,
+    "meanNet": -12.745
+   }
+  },
+  {
+   "id": "E12-09",
+   "def": "ONE-SIDE lane, news BEFORE",
+   "n": 30,
+   "und": {
+    "pf": 1.688,
+    "meanNet": 0.471
+   },
+   "opt": {
+    "OPT1M": 19,
+    "STALE": 7,
+    "ESTIMATE": 4,
+    "pf": 0.792,
+    "meanNet": -2.095
+   }
+  },
+  {
+   "id": "E12-10",
+   "def": "ONE-SIDE lane, news AFTER",
+   "n": 24,
+   "und": {
+    "pf": 3.27,
+    "meanNet": 0.761
+   },
+   "opt": {
+    "OPT1M": 8,
+    "STALE": 6,
+    "ESTIMATE": 10,
+    "pf": 1.004,
+    "meanNet": 0.023
+   }
+  },
+  {
+   "id": "E12-11",
+   "def": "ONE-SIDE lane, news NONE",
+   "n": 63,
+   "und": {
+    "pf": 1.69,
+    "meanNet": 0.303
+   },
+   "opt": {
+    "OPT1M": 6,
+    "STALE": 2,
+    "ESTIMATE": 55,
+    "pf": 0.36,
+    "meanNet": -10.219
+   }
+  },
+  {
+   "id": "E12-12",
+   "def": "LATE lane, news BEFORE",
+   "n": 10,
+   "und": {
+    "pf": 0.539,
+    "meanNet": -0.335
+   },
+   "opt": {
+    "OPT1M": 10,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "pf": 0.535,
+    "meanNet": -4.095
+   }
+  },
+  {
+   "id": "E12-13",
+   "def": "LATE lane, news AFTER",
+   "n": 5,
+   "und": {
+    "pf": 1.224,
+    "meanNet": 0.143
+   },
+   "opt": {
+    "OPT1M": 3,
+    "STALE": 2,
+    "ESTIMATE": 0,
+    "pf": null,
+    "meanNet": 21.068
+   }
+  },
+  {
+   "id": "E12-14",
+   "def": "LATE lane, news NONE",
+   "n": 2,
+   "und": {
+    "pf": 0.03,
+    "meanNet": -0.476
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 1,
+    "ESTIMATE": 0,
+    "pf": 0,
+    "meanNet": -16.124
+   }
+  },
+  {
+   "id": "E12-15",
+   "def": "ONE-SIDE ALL",
+   "n": 117,
+   "und": {
+    "pf": 1.915,
+    "meanNet": 0.44
+   },
+   "opt": {
+    "OPT1M": 33,
+    "STALE": 15,
+    "ESTIMATE": 69,
+    "pf": 0.694,
+    "meanNet": -3.059
+   }
+  },
+  {
+   "id": "E12-16",
+   "def": "ONE-SIDE TOP10/day",
+   "n": 40,
+   "und": {
+    "pf": 1.566,
+    "meanNet": 0.417
+   },
+   "opt": {
+    "OPT1M": 17,
+    "STALE": 10,
+    "ESTIMATE": 13,
+    "pf": 0.924,
+    "meanNet": -0.828
+   }
+  },
+  {
+   "id": "E12-17",
+   "def": "LATE ALL",
+   "n": 17,
+   "und": {
+    "pf": 0.687,
+    "meanNet": -0.211
+   },
+   "opt": {
+    "OPT1M": 14,
+    "STALE": 3,
+    "ESTIMATE": 0,
+    "pf": 1.059,
+    "meanNet": 0.438
+   }
+  },
+  {
+   "id": "E12-18",
+   "def": "LATE TOP10/day",
+   "n": 17,
+   "und": {
+    "pf": 0.687,
+    "meanNet": -0.211
+   },
+   "opt": {
+    "OPT1M": 14,
+    "STALE": 3,
+    "ESTIMATE": 0,
+    "pf": 1.059,
+    "meanNet": 0.438
+   }
+  }
+ ],
+ "caveats": [
+  "4 sessions max - context only, no out-of-sample, no random baseline yet, no edge claim",
+  "only OPT1M legs in option PF; option cost 1 % premium round trip",
+  "survivorship: current F&O list",
+  "paper, INFO_ONLY"
+ ]
+}
