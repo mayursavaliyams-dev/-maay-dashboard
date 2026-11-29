@@ -704,7 +704,10 @@
   async function load() {
     try {
       const r = await fetch(`/api/stock-options/table?staleMin=${encodeURIComponent(OPT.stale)}`, { cache: 'no-store' });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      if (!r.ok) {   // review 30-11: say WHY (e.g. STALE_ELIGIBILITY_SNAPSHOT after midnight, refreshed from the NSE lot file in the morning)
+        let why = ''; try { const j = await r.json(); why = [j.code, j.universe && j.universe.reason].filter(Boolean).join(' · '); } catch (_) { why = ''; }
+        throw new Error(`HTTP ${r.status}${why ? ' · ' + why : ''}`);
+      }
       DATA = await r.json();
       header();
       $('updated').textContent = W().updated(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));

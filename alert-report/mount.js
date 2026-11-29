@@ -88,7 +88,7 @@ module.exports = function mountAlertReport(app, deps = {}) {
   }
   function jobs() {
     let f = []; try { f = fs.readdirSync(BT).filter((x) => /^bt[a-z0-9]+\.progress\.json$/.test(x)); } catch (_) { f = []; }
-    return f.map((x) => { const id = x.replace('.progress.json', ''); const p = readJson(path.join(BT, x)) || {}; return { id, status: p.status, rule: p.rule, from: p.from, to: p.to, filter: p.filter || 'none', trades: p.trades, at: p.at }; })
+    return f.map((x) => { const id = x.replace('.progress.json', ''); const p = readJson(path.join(BT, x)) || {}; return { id, status: p.status, rule: p.rule, from: p.from, to: p.to, filter: p.filter || 'none', trades: p.trades, at: p.at, error: p.status === 'FAILED' ? String(p.error || '').slice(0, 200) : undefined }; })
       .sort((a, b) => (a.id < b.id ? 1 : -1)).slice(0, 30);
   }
   function research() {

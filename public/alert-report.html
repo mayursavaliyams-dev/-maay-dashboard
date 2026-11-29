@@ -54,8 +54,9 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
 .task:last-child{border-bottom:0}
 .pp{flex:0 0 auto;font-weight:800;font-size:12px;border-radius:6px;padding:1px 7px;border:1px solid var(--line)}
 .p1{color:var(--down-text);border-color:var(--down-text)}.p2{color:var(--warn-text);border-color:var(--amber-line,var(--line))}.p3{color:var(--info)}.p4{color:var(--muted)}
-.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:860px){.cols2{grid-template-columns:1fr}}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cols2>div{min-width:0}
+@media(max-width:1700px){.cols2{grid-template-columns:minmax(0,1fr)}}   /* 6-column tables need the full width (review 30-11: +414 px at 1440) */
 .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--info);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
 @media(max-width:640px){main{padding:10px 10px 48px}.rule{max-width:none}}
 </style>
@@ -207,8 +208,8 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
   function jobs() {
     jget('/api/alert-report/jobs').then(function (j) {
       var L = j.jobs || [];
-      $('bJobs').innerHTML = '<thead><tr><th>Job</th><th>Rule</th><th>Period</th><th class="n">Trades</th><th>Status</th><th></th></tr></thead><tbody>'
-        + (L.length ? L.map(function (x) { return '<tr><td>' + esc(x.id) + '</td><td>' + esc(x.rule) + '</td><td>' + esc(x.from) + ' → ' + esc(x.to) + '</td><td class="n">' + int(x.trades) + '</td><td>' + esc(x.status) + '</td><td>' + (x.status === 'DONE' ? '<button type="button" class="btn" data-open="' + esc(x.id) + '">Open</button>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="6" class="mu">No backtest yet.</td></tr>') + '</tbody>';
+      $('bJobs').innerHTML = '<thead><tr><th>Open</th><th>Rule</th><th>Filter</th><th>Period</th><th class="n">Trades</th><th>Status</th><th>Job</th></tr></thead><tbody>'
+        + (L.length ? L.map(function (x) { return '<tr><td>' + (x.status === 'DONE' ? '<button type="button" class="btn" data-open="' + esc(x.id) + '">Open</button>' : '') + '</td><td>' + esc(x.rule) + '</td><td>' + esc(x.filter || 'none') + '</td><td>' + esc(x.from) + ' → ' + esc(x.to) + '</td><td class="n">' + int(x.trades) + '</td><td>' + esc(x.status) + (x.status === 'FAILED' && x.error ? ' <span class="sub">' + esc(String(x.error).slice(0, 80)) + '</span>' : '') + '</td><td class="sub">' + esc(x.id) + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="mu">No backtest yet.</td></tr>') + '</tbody>';
     });
   }
   $('bJobs').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) { JOB = b.getAttribute('data-open'); T.off = 0; watch(); } });
@@ -243,7 +244,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
       + '<div class="kpi"><span class="sub">CALL alerts</span><b>' + int(ci.n) + '</b><span class="sub">close edge ' + sg(ci.h.close.edge) + '</span></div>'
       + '<div class="kpi"><span class="sub">PUT alerts</span><b>' + int(pu.n) + '</b><span class="sub">close edge ' + sg(pu.h.close.edge) + '</span></div>'
       + '<div class="kpi"><span class="sub">ATM option (median, close)</span><b>' + (isNum(c.optMedianPct) ? sg(c.optMedianPct, 1) + '%' : D) + '</b><span class="sub">up in ' + f1(c.optUpPct) + '% · ' + int(c.optN) + ' with data</span></div></div>'
-      + '<div class="sub" style="margin-top:6px">' + (s.filter && s.filter !== 'none' ? '<b>Filter: ' + esc(s.filterName) + '</b> — kept ' + int(S.all.n) + ' of ' + int(s.beforeFilter) + ' alerts · ' : 'No filter (the live rule) · ') + 'Rule params: ' + esc(JSON.stringify(s.ruleParams)) + '</div></div>';
+      + '<div class="sub" style="margin-top:6px;overflow-wrap:anywhere">' + (s.filter && s.filter !== 'none' ? '<b>Filter: ' + esc(s.filterName) + '</b> — kept ' + int(S.all.n) + ' of ' + int(s.beforeFilter) + ' alerts · ' : 'No filter (the live rule) · ') + 'Rule params: ' + esc(JSON.stringify(s.ruleParams)) + '</div></div>';
     h += '<h2>By side</h2><div class="wrap"><table>' + head + '<tbody>' + block('All', S.all) + block('CALL (up)', S.side.CALL) + block('PUT (down)', S.side.PUT) + '</tbody></table></div>';
     h += '<div class="cols2"><div><h2>By month</h2><div class="wrap"><table>' + head + '<tbody>' + Object.keys(S.month).map(function (k) { return block(k, S.month[k]); }).join('') + '</tbody></table></div></div>'
       + '<div><h2>By hour of the alert</h2><div class="wrap"><table>' + head + '<tbody>' + Object.keys(S.hour).map(function (k) { return block(k, S.hour[k]); }).join('') + '</tbody></table></div></div></div>';
