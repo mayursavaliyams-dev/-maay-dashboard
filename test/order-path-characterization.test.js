@@ -346,32 +346,23 @@ function res(status, body) {
 
 
   /* ═════════════════════════════════════════════════════════════════════════
-     6 · D2 — A MALFORMED TRADE LIMIT DISABLES THE TRADE LIMIT
-     The shipped expression is extracted from server.js and evaluated, so this
-     tests the code rather than a copy of it.
+     6 · D2 — VALIDATED DAILY TRADE LIMIT
+     Both engines must use the shared validated helper; malformed values are refused.
      ═════════════════════════════════════════════════════════════════════════ */
-  console.log('\n── 6 · malformed numeric config (D2) ──');
+  console.log('\n── 6 · validated daily trade limit (D2) ──');
 
-  const EXPR = 'parseInt(process.env.MAX_TRADES_PER_DAY || 2)';
-  ok(code('server.js').includes(EXPR), `server.js contains the expression \`${EXPR}\``);
-
-  const savedMax = process.env.MAX_TRADES_PER_DAY;
-  const evalMax = () => eval(EXPR);                                   // the shipped expression, verbatim
-  try {
-    delete process.env.MAX_TRADES_PER_DAY;
-    ok(evalMax() === 2, 'absent MAX_TRADES_PER_DAY falls back to 2');
-    process.env.MAX_TRADES_PER_DAY = '';
-    ok(evalMax() === 2, 'empty MAX_TRADES_PER_DAY falls back to 2');
-    process.env.MAX_TRADES_PER_DAY = '5';
-    ok(evalMax() === 5, 'a numeric value is honoured');
-    process.env.MAX_TRADES_PER_DAY = 'abc';
-    const bad = evalMax();
-    defect(Number.isNaN(bad), 'a malformed MAX_TRADES_PER_DAY evaluates to NaN');
-    defect((3 >= bad) === false && (999999 >= bad) === false,
-      'and `tradesToday >= NaN` is false for every count — the daily trade limit is silently DISABLED');
-  } finally {
-    if (savedMax === undefined) delete process.env.MAX_TRADES_PER_DAY; else process.env.MAX_TRADES_PER_DAY = savedMax;
-  }
+  const server = code('server.js');
+  const safeGetters = server.match(/getMaxTrades:\s*\(\)\s*=>\s*_maxTradesPerDay\(\)/g) || [];
+  ok(safeGetters.length === 2, 'SENSEX and NIFTY engine getters use the validated daily cap');
+  ok(!/getMaxTrades:\s*\(\)\s*=>\s*parseInt\(process\.env\.MAX_TRADES_PER_DAY/.test(server),
+    'engine getters do not parse the cap directly');
+  const { readLimit } = require(path.join(ROOT, 'limits.js'));
+  const invalid = readLimit('MAX_TRADES_PER_DAY', { default: 2, min: 0, max: 1000, integer: true, env: { MAX_TRADES_PER_DAY: 'abc' } });
+  ok(!invalid.ok && invalid.value === null, 'a malformed daily cap is refused by readLimit');
+  const valid = readLimit('MAX_TRADES_PER_DAY', { default: 2, min: 0, max: 1000, integer: true, env: { MAX_TRADES_PER_DAY: '5' } });
+  ok(valid.ok && valid.value === 5, 'a valid daily cap retains its configured value');
+  const absent = readLimit('MAX_TRADES_PER_DAY', { default: 2, min: 0, max: 1000, integer: true, env: {} });
+  ok(absent.ok && absent.value === 2, 'an absent daily cap retains the existing default');
 
   /* ═════════════════════════════════════════════════════════════════════════
      8 · THE RISK LAYER REFUSES TO OPEN A POSITION IT DOES NOT ALREADY HOLD
