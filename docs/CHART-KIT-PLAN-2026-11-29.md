@@ -219,3 +219,13 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
 - **Retention:** `tools/data-retention.ps1` now keeps **30** tick day-folders on C: (was 20). Older ones still MOVE to `E:\Expiry-Friday-5x-archive\ticks` — deleting the E: copies waits for the owner's yes (sizes shown in the report).
 - Fixed on the way: a destroyed chart's late fetch could paint on a removed chart ("Object is disposed") — destroy now bumps the load generation.
 - Tests: `test/chart-kit-xbars.test.js` 21 checks. Headless: 5S/T100/RENKO/KAGI/P&F/LB3 → 0 page errors, Dhan 0.
+
+## Phase 6 — DONE 29-11: Bar Replay
+- **⏮ Replay** button (2nd row). Start by clicking a bar on the chart, or typing a date-time and pressing "ત્યાંથી શરૂ". A date older than the loaded bars loads older pages first (at most 15).
+- Step back / Play-Pause / Step forward, speed 1–25 steps per second; Shift+→ / Shift+← step.
+- **એકમ:** `1 bar`, or `1 minute (bar અંદર)` — a 15m/1h bar forms minute by minute from 1-minute bars (up to 5,000 minutes after the start). Seconds/ticks replay = choose a 5S / T100 timeframe (phase 5) and replay its bars.
+- **No look-ahead:** the chart's data holds only bars up to the replay point, so indicators, the legend, the drawing magnet and Auto Fib see the past only. Live ticks, the 15 s refresh and older-history loading pause; compare lines are hidden during replay.
+- **Paper in the page only:** Buy / Sell / Flat at the replay close, one position at a time; summary shows trades, wins, points, % and ₹ only when the contract lot is known (no invented rupees). Nothing goes to the bot or a broker.
+- Changing symbol / timeframe / layout ends the replay cleanly.
+- Files: `public/js/chart-kit/replay.js` (new), `core.js` (hold flag, repaint, fetchRaw), `pro-chart.html`.
+- Tests: `test/chart-kit-replay.test.js` 16 checks; headless: date start, steps, paper trade (+3 pts), play 10/s, 1-minute unit (1,755 frames), click-to-start, tf change → 0 page errors.

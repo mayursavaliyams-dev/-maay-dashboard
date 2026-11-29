@@ -16,6 +16,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .bar h1{font-size:15px;margin:0 8px 0 0}
 .bar input,.bar select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
 .bar input{width:150px;text-transform:uppercase}
+.bar input[type=checkbox]{width:auto;padding:0;margin:0 3px 0 0}
+#syncs label{display:inline-flex;align-items:center;margin-right:8px;white-space:nowrap}
 .grp{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 .grp button,.go{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
 .grp button.on{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff}
@@ -56,6 +58,11 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .indp .it:hover{background:var(--bg)}
 .indp .it small{color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
+.rpbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent,#2962ff) 8%,var(--bg))}
+.rpbar[hidden]{display:none}
+.rpbar input,.rpbar select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.rpbar .buy{color:#fff;background:#26a69a;border-color:#26a69a}.rpbar .sell{color:#fff;background:#ef5350;border-color:#ef5350}
+.rpbar .sum{font-variant-numeric:tabular-nums;color:var(--muted)}
 .chip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:1px 4px 1px 8px;font-size:11.5px;background:var(--bg)}
 .chip button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:0 3px}
 .chip.err{border-color:var(--down)}
@@ -107,8 +114,26 @@ body.embed .note{display:none}
   <button class="go" id="indBtn" type="button">📊 Indicators</button>
   <span class="chips" id="chips"></span>
   <span class="sep"></span>
+  <button class="go" id="rpBtn" type="button" title="Bar Replay: ભૂતકાળમાં જઈ bar-by-bar ચલાવો (paper, page માં જ)">⏮ Replay</button>
+  <span class="sep"></span>
   <button class="go" id="csv" type="button">⬇ CSV</button><button class="go" id="png" type="button">⬇ PNG</button>
   <span class="m" id="adj" style="color:var(--muted);margin-left:auto"></span>
+</div>
+<div class="rpbar" id="rp" hidden>
+  <b>⏮ Replay</b>
+  <span id="rpPick" class="m">chart પર start bar પર click કરો, અથવા</span>
+  <input type="datetime-local" id="rpDate" aria-label="replay start date">
+  <button class="go" id="rpGo" type="button">ત્યાંથી શરૂ</button>
+  <label>એકમ <select id="rpUnit"><option value="bar">1 bar</option><option value="1m">1 minute (bar અંદર)</option></select></label>
+  <span class="sep"></span>
+  <button class="go" id="rpBack" type="button" title="એક પગલું પાછળ (Shift+←)">◀</button>
+  <button class="go" id="rpPlay" type="button" title="Play / Pause">▶</button>
+  <button class="go" id="rpStep" type="button" title="એક પગલું આગળ (Shift+→)">▶|</button>
+  <label>ઝડપ <select id="rpSpeed"><option value="1">1/s</option><option value="2" selected>2/s</option><option value="5">5/s</option><option value="10">10/s</option><option value="25">25/s</option></select></label>
+  <span class="sep"></span>
+  <button class="go buy" id="rpBuy" type="button" title="Paper Buy (page માં જ)">Buy</button><button class="go sell" id="rpSell" type="button" title="Paper Sell">Sell</button><button class="go" id="rpFlat" type="button">Flat</button>
+  <span class="sum" id="rpSum"></span>
+  <button class="go" id="rpStop" type="button" style="margin-left:auto">✕ Replay બંધ</button>
 </div>
 <div class="bar3" id="draw">
   <b style="margin-right:4px">✏️</b>
@@ -137,8 +162,9 @@ body.embed .note{display:none}
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
 <script src="/js/chart-kit/indicators.js?v=20261130a"></script>
-<script src="/js/chart-kit/core.js?v=20261130d"></script>
+<script src="/js/chart-kit/core.js?v=20261130e"></script>
 <script src="/js/chart-kit/drawings.js?v=20261130c"></script>
+<script src="/js/chart-kit/replay.js?v=20261130a"></script>
 <script>
 (function () {
   'use strict';
@@ -318,7 +344,7 @@ body.embed .note{display:none}
   $('ddel').addEventListener('click', function () { if (drawers[active]) drawers[active].deleteSelected(); paintDraw(); });
   $('dclear').addEventListener('click', function () { if (drawers[active]) drawers[active].clear(); paintDraw(); });
 
-  function destroyAll() { panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
+  function destroyAll() { if (typeof rpEnd === 'function') rpEnd(true); panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
 
   /* the three charts follow the stock chart's time window (each has its own bar count, so time, not index) */
   var syncing = false;
@@ -508,6 +534,74 @@ body.embed .note{display:none}
   $('res').addEventListener('mousedown', function (e) { var d = e.target.closest('div[data-i]'); if (d) { e.preventDefault(); pick(R[Number(d.dataset.i)]); } });
   $('sym').addEventListener('blur', function () { setTimeout(function () { $('res').hidden = true; }, 150); });
   $('go').addEventListener('click', function () { var v = String($('sym').value || '').trim().toUpperCase(); if (v) open(v); });
+  /* ── phase 6: Bar Replay on the active chart (no look-ahead; paper in the page only) ── */
+  var RP = null, rpKit = null, rpPicking = false, rpClick = null;
+  var nf2 = function (x) { return x == null ? '—' : (Math.round(x * 100) / 100).toLocaleString('en-IN'); };
+  function istText(t) { var d = new Date((t + 19800) * 1000); return d.toISOString().slice(0, 16).replace('T', ' '); }
+  function rpPaint(st) {
+    if (!st || !st.on) { $('rpPlay').textContent = '▶'; return; }
+    $('rpPlay').textContent = st.playing ? '⏸' : '▶';
+    var s = st.summary || {}, o = s.open;
+    $('rpSum').textContent = istText(st.at) + ' · ' + (st.i + 1) + '/' + st.n + (st.end ? ' (અંત)' : '') + ' · trades ' + (s.trades || 0) + ' (' + (s.wins || 0) + ' જીત) · ' +
+      (s.points >= 0 ? '+' : '') + nf2(s.points) + ' pts / ' + (s.pct >= 0 ? '+' : '') + nf2(s.pct) + '%' + (s.rupees != null ? ' · ₹' + nf2(s.rupees) + ' (lot ' + s.lot + ')' : '') +
+      (o ? ' · ખુલ્લું ' + o.side + ' @' + nf2(o.entry) + ' (' + (o.pts >= 0 ? '+' : '') + nf2(o.pts) + ')' : '');
+  }
+  function rpEnd(silent) {
+    if (RP) { RP.stop(); RP = null; }
+    if (rpKit && rpClick) { try { rpKit.chart.unsubscribeClick(rpClick); } catch (_) { /* chart already removed */ } }
+    rpKit = null; rpClick = null; rpPicking = false;
+    if (!silent) $('rp').hidden = true; else if (!$('rp').hidden) $('rpSum').textContent = 'chart બદલાયો — Replay ફરી ખોલો';
+  }
+  function rpStartAt(t) {
+    var k = panes[active] || panes[0]; if (!k || !k.state.data.length) return;
+    if (RP) RP.stop();
+    RP = ChartKitReplay.attach(k, { onState: function (st) {
+      if (st && st.on === false) { var s = st.summary; $('rpSum').textContent = s ? 'Replay પૂરું · trades ' + s.trades + ' · ' + (s.points >= 0 ? '+' : '') + nf2(s.points) + ' pts / ' + nf2(s.pct) + '%' : ''; }
+      else rpPaint(st);
+    } });
+    var unit = $('rpUnit').value, tf = k.state.tf;
+    var go = function (mins) { RP.start(t, { minutes: mins, lot: k.state.lot }); rpPicking = false; $('rpPick').textContent = mins ? '1-minute પગલાં' : (unit === '1m' ? '1-minute bars નથી — 1 bar પગલાં' : ''); };
+    if (unit === '1m' && typeof tf === 'number' && tf > 1) {
+      $('rpSum').textContent = '1-minute bars લોડ થાય છે…';
+      k.fetchRaw({ tf: '1', to: String(t + 14 * 86400), limit: '5000' }).then(function (j) {
+        var mins = j && j.ok ? j.t.map(function (x, i) { return { time: x, open: j.o[i], high: j.h[i], low: j.l[i], close: j.c[i], v: j.v ? j.v[i] : null }; }) : null;
+        go(mins && mins.length ? mins : null);
+      }).catch(function () { go(null); });
+    } else go(null);
+  }
+  function rpCoverAndStart(t, tries) {         // a date older than the loaded bars: load older pages first (bounded)
+    var k = panes[active] || panes[0]; if (!k) return;
+    var d = k.state.data;
+    if (d.length && t < d[0].time && k.state.more && (tries || 0) < 15) {
+      $('rpSum').textContent = 'જૂનો data લોડ થાય છે…'; k.loadOlder();
+      setTimeout(function () { rpCoverAndStart(t, (tries || 0) + 1); }, 900); return;
+    }
+    if (d.length && t < d[0].time) { $('rpSum').textContent = 'ડેટા મળ્યો નથી — આ તારીખ loaded bars પહેલાંની છે'; return; }
+    rpStartAt(t);
+  }
+  $('rpBtn').addEventListener('click', function () {
+    if (!$('rp').hidden) { rpEnd(false); return; }
+    var k = panes[active] || panes[0]; if (!k) return;
+    $('rp').hidden = false; rpPicking = true; $('rpPick').textContent = 'chart પર start bar પર click કરો, અથવા'; $('rpSum').textContent = '';
+    rpKit = k; rpClick = function (param) { if (rpPicking && param && param.time != null) rpStartAt(param.time); };
+    k.chart.subscribeClick(rpClick);
+    var d = k.state.data; if (d.length) $('rpDate').value = istText(d[Math.max(0, d.length - 200)].time).replace(' ', 'T');
+  });
+  $('rpGo').addEventListener('click', function () { var v = $('rpDate').value; if (!v) return; var t = Math.floor(Date.parse(v + ':00+05:30') / 1000); if (isFinite(t)) rpCoverAndStart(t); });
+  $('rpStep').addEventListener('click', function () { if (RP) RP.step(1); });
+  $('rpBack').addEventListener('click', function () { if (RP) RP.back(1); });
+  $('rpPlay').addEventListener('click', function () { if (!RP) return; var s = RP.state(); if (s.playing) { RP.pause(); rpPaint(RP.state()); } else RP.play(Number($('rpSpeed').value)); });
+  $('rpSpeed').addEventListener('change', function () { if (RP && RP.state().playing) RP.play(Number($('rpSpeed').value)); });
+  $('rpBuy').addEventListener('click', function () { if (RP) RP.buy(); });
+  $('rpSell').addEventListener('click', function () { if (RP) RP.sell(); });
+  $('rpFlat').addEventListener('click', function () { if (RP) RP.flat(); });
+  $('rpStop').addEventListener('click', function () { rpEnd(false); });
+  document.addEventListener('keydown', function (e) {
+    if (!RP || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return;
+    if (e.key === 'ArrowRight' && e.shiftKey) { RP.step(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' && e.shiftKey) { RP.back(1); e.preventDefault(); }
+  });
+
   $('sym').value = S.sym;
   open();
 

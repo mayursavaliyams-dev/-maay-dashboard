@@ -290,6 +290,7 @@
     }
     function applyLive(m) {
       st.lastWs = Date.now();
+      if (st.hold) return;                                         // bar replay: the chart shows the past only
       if (!st.data.length) return;
       var bt = bucketOf(m.t, st.tf), last = st.data[st.data.length - 1];
       if (bt < last.time) return;                                   // older than the chart's last bar: never repaints
@@ -326,6 +327,7 @@
       }).catch(function () { skipped('X-bar refresh failed (retried in 15 s)'); });
     }
     function refreshTail() {                                        // REST fallback when the WS is quiet
+      if (st.hold) return;
       if (isX(st.tf)) return refreshX();
       if (Date.now() - st.lastWs < 60e3 || document.hidden) return;
       var g = st.gen;
@@ -340,7 +342,7 @@
       }).catch(function () { skipped('REST tail refresh failed (retried in 15 s)'); });
     }
     function loadOlder() {
-      if (st.loadingOlder || !st.more || !st.data.length) return;
+      if (st.hold || st.loadingOlder || !st.more || !st.data.length) return;
       st.loadingOlder = true; var g = st.gen;
       fetchBars(isX(st.tf) ? { to: st.data[0].time } : { to: st.data[0].time, limit: 1500 }).then(function (j) {
         st.loadingOlder = false;
@@ -400,7 +402,7 @@
         if (g !== st.gen) return j;
         if (!j.ok) { main.setData([]); volume.setData([]); legend.textContent = ''; meter({ state: 'error', error: j.error || 'ડેટા મળ્યો નથી' }); return j; }
         var p0 = performance.now();
-        var rows = toRows(j); st.data = rows.c; st.vol = rows.v; st.oi = rows.oi; st.more = j.more; st.key = j.key; st.lastMinT = j.lastMinT; st.volBucket = null;
+        var rows = toRows(j); st.data = rows.c; st.vol = rows.v; st.oi = rows.oi; st.more = j.more; st.key = j.key; st.lastMinT = j.lastMinT; st.volBucket = null; st.lot = j.resolved && j.resolved.lot || null; st.hold = false;
         paintAll();
         volume.applyOptions({ visible: rows.hasV });
         chart.timeScale().scrollToRealTime();
@@ -423,6 +425,10 @@
       addCompare: addCompare, clearCompare: clearCompare,
       setSessionBreaks: function (on) { breaks.setOn(on); },
       exportCsv: exportCsv, exportPng: exportPng,
+      repaint: function () { paintAll(); paintLegend(null); },
+      setComparesVisible: function (on) { st.compares.forEach(function (c) { c.series.applyOptions({ visible: !!on }); }); },
+      loadOlder: function () { loadOlder(); },
+      fetchRaw: function (extra) { return fetchBars(extra); },   // same instrument, other params (e.g. tf=1 minutes for replay)
       attachPrimitive: function (pr) { st.prims.push(pr); main.attachPrimitive(pr); },
       el: el,
       addIndicator: addIndicator, removeIndicator: removeIndicator, updateIndicator: updateIndicator, indicators: function () { return st.inds; },
