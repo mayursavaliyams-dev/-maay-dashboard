@@ -2407,7 +2407,20 @@
         "verified": true,
         "verifiedAt": "2026-11-08",
         "source": "https://nsearchives.nseindia.com/content/circulars/FAOP74467.zip",
-        "effectiveSource": "https://nsearchives.nseindia.com/content/circulars/FAOP75472.pdf"
+        "effectiveSource": "https://nsearchives.nseindia.com/content/circulars/FAOP75472.pdf",
+        "to": "2026-12-06"
+      },
+      {
+        "from": "2026-12-07",
+        "open": "09:15",
+        "close": "15:45",
+        "preOpen": "09:00",
+        "expiringIndexClose": "15:30",
+        "note": "index + stock derivatives trade to 15:45 (stock also on expiry day); EXPIRING index contracts stop 15:30 (para 4.2.4-4.2.5). Expiry settlement price = VWAP of the last 30 min of cash CTS, 15:00-15:30 (para 4.9.1).",
+        "verified": true,
+        "verifiedAt": "2026-11-29",
+        "source": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792079571420.pdf",
+        "sourceNote": "SEBI circular HO/47/11/11(3)2025-MRD-POD2/I/23843/2026 dated 2026-10-15, para 4.2 + 6.1 (read in full 2026-11-29). NSE implementing circulars dated 2026-11-06 (CMTR/FAOP numbers not yet located) - CAS_MATCHING 15:40-15:45 is from a secondary report (Kotak Neo 2026-11-09), not from a primary text."
       }
     ],
     "NSE_CASH": [
@@ -2458,7 +2471,52 @@
         ],
         "verified": true,
         "verifiedAt": "2026-11-08",
-        "source": "https://nsearchives.nseindia.com/content/circulars/CMTR74466.zip"
+        "source": "https://nsearchives.nseindia.com/content/circulars/CMTR74466.zip",
+        "to": "2026-12-06"
+      },
+      {
+        "from": "2026-12-07",
+        "open": "09:15",
+        "closeByClass": {
+          "CAS": "15:30",
+          "NON_CAS": "15:30"
+        },
+        "preOpen": "09:00",
+        "otherPhases": [
+          {
+            "name": "CAS_TRANSITION",
+            "open": "15:30",
+            "close": "15:31"
+          },
+          {
+            "name": "CAS_ORDER_ENTRY",
+            "open": "15:31",
+            "close": "15:40",
+            "note": "limit+market 15:31-15:36, limit only 15:36-15:40, random close 15:38-15:40 (para 4.2.1-4.2.2)"
+          },
+          {
+            "name": "CAS_MATCHING",
+            "open": "15:40",
+            "close": "15:45",
+            "secondary": true
+          },
+          {
+            "name": "CAS_BUFFER",
+            "open": "15:45",
+            "close": "15:50",
+            "secondary": true
+          },
+          {
+            "name": "POSTCLOSE",
+            "open": "15:50",
+            "close": "16:00"
+          }
+        ],
+        "note": "CAS reference price = VWAP of the last 15 min of CTS (15:15-15:30), para 4.3.1. Continuous trading now ends 15:30 for every class.",
+        "verified": true,
+        "verifiedAt": "2026-11-29",
+        "source": "https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792079571420.pdf",
+        "sourceNote": "SEBI circular HO/47/11/11(3)2025-MRD-POD2/I/23843/2026 dated 2026-10-15, para 4.2 + 6.1 (read in full 2026-11-29). NSE implementing circulars dated 2026-11-06 (CMTR/FAOP numbers not yet located) - CAS_MATCHING 15:40-15:45 is from a secondary report (Kotak Neo 2026-11-09), not from a primary text."
       }
     ]
   },

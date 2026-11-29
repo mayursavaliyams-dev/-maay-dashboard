@@ -93,3 +93,31 @@ SEBI/NSE તારીખો (subagent search; primary source ખોલી શક
 ## 5. ફેરફારવાળી files
 
 `start-bot.ps1`, `server.js` (+3/−2), `redis-store.js`, `event-engine.js`, `process-memory.js` (નવું), `public/dhan-data.html`, `public/bot-guide.html`, `catch-triage.json`, `event-db/participant-oi.js`, `tools/daily-oi-archive.js`, `tools/claude-fetch-direct-ema-st-12m.js`, tests (process-memory નવો, ai-keys, perf-scan, repo-integrity, writing-flow, bt-lookahead-sweep, iv-snapshot, first-cycle, stock-gap-ema, testing-rule, ema-scanner, event-db-participant-oi, 11 marker-only). Scheduled tasks: Antigravity-Bot-0850, Antigravity-Bot-AtLogon (quote fix), Claude-Process-Watcher (10-min trigger). Data: `bt-data/phase4/a8/liquid25.json` (E: backup માંથી copy). કોઈ file delete નથી.
+
+## 6. SEBI 7-12-2026 નિયમ — primary source માંથી ચકાસ્યો (29-11, "START" પછી)
+
+Source: SEBI circular **HO/47/11/11(3)2025-MRD-POD2/I/23843/2026, 15-10-2026** (PDF આખી વાંચી, 7 પાના):
+https://www.sebi.gov.in/sebi_data/attachdocs/oct-2026/1792079571420.pdf
+
+| વાત | 06-12 સુધી (હાલ) | **07-12-2026 થી** | Para |
+|---|---|---|---|
+| Cash continuous trading (CAS stocks) | 15:15 સુધી | **15:30 સુધી** | 4.2.1 |
+| Closing auction (CAS) | 15:15–15:35 | **15:30–15:40** (order entry 15:31, random close 15:38–15:40) | 4.2.1–4.2.2 |
+| CAS reference price | — | છેલ્લા 15 મિનિટ (15:15–15:30) નો VWAP | 4.3.1 |
+| Index derivatives | 15:40 | **15:45**; expiry દિવસે expiring index **15:30** એ બંધ | 4.2.4 |
+| Stock derivatives | 15:40 | **15:45**, expiry દિવસે પણ | 4.2.5 |
+| Post-close (cash) | 15:50–16:00 | 15:50–16:00 | 4.2.6 |
+| Expiry settlement price | CAS closing price | **છેલ્લા 30 મિનિટ (15:00–15:30) નો VWAP**: index માટે constituents નો, stock માટે બધા exchange નો | 4.9.1 |
+| Iceberg order carry-forward | — | 08-02-2027 થી | 6.2 |
+
+NSE ના implementing circulars 06-11-2026 ના છે, પણ તેમના નંબર મળ્યા નથી. CAS matching 15:40–15:45 ફક્ત Kotak Neo ના 09-11 ના લેખમાં છે (secondary).
+
+**કરેલો ફેરફાર:** `config/market-holidays.json` માં NSE_CASH અને NSE_FNO નો નવો regime `from: 2026-12-07` ઉમેર્યો. જૂના regime ને `to: 2026-12-06` આપ્યું; backup `backups/market-holidays.json.pre-sebi-20261207*`. Calendar 30 સેકન્ડમાં પોતે reload થાય છે, restart જરૂરી નથી.
+- ચકાસણી: 04-12 15:20 → CAS ચાલુ; 07-12 15:20 → MARKET_OPEN; 07-12 15:42 F&O → OPEN.
+- 23 calendar/session/scanner suites pass. ema-scanner નો fail બીજા session ના estate-boundary edit થી છે.
+
+**તમારો નિર્ણય બાકી (strategy policy, મેં બદલ્યું નથી):**
+1. Stock scanner / EMA candle 15:15 એ અટકે છે (`config/ema-scanner.json` `equityIntradayEndHHMM: 15:15`, scorecard `closeHHMM`). 7-12 થી stocks 15:30 સુધી continuous ચાલશે, તો 15:15–15:30 ના 5 candle લેવા?
+2. Paper cutoffs (14:45 entry, 15:15 square-off) એમ જ રાખવા?
+3. Expiry-day strategies: settlement હવે 15:00–15:30 VWAP, closing auction નહીં.
+4. BSE (SENSEX expiry) નો આવો circular ચકાસ્યો નથી.
