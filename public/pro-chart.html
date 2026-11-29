@@ -24,6 +24,14 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .opt b{font:600 13px var(--font-num,inherit);min-width:64px;text-align:center}
 #grid{flex:1;display:grid;gap:4px;padding:4px;min-height:0}
 #grid.l1{grid-template:1fr / 1fr}
+#grid.g2{grid-template-columns:1fr 1fr}
+#grid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+#grid.g6{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+#grid.g8{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+#grid.g16{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+#grid.g8 .pane,#grid.g16 .pane{min-height:180px}
+.pane .hd input.cs{width:92px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:600 11.5px inherit;text-transform:uppercase}
+@media (max-width:700px){#grid.g2,#grid.g4,#grid.g6,#grid.g8,#grid.g16{grid-template-columns:1fr;grid-template-rows:none}#grid.g2 .pane,#grid.g4 .pane,#grid.g6 .pane,#grid.g8 .pane,#grid.g16 .pane{min-height:300px}}
 #grid.l3{grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr}
 #grid.l3 .p0{grid-column:1 / span 2}
 .pane{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-height:220px;background:var(--panel)}
@@ -71,7 +79,8 @@ body.embed .note{display:none}
   <div class="grp" id="tfs"></div>
   <select id="tfmore" aria-label="બીજા timeframe"><option value="">બીજા…</option><option>2</option><option>25</option><option>45</option><option>75</option></select>
   <span class="sep"></span>
-  <div class="grp" id="lay"><button type="button" data-l="1">1 chart</button><button type="button" data-l="3">Stock + CALL + PUT</button></div>
+  <div class="grp" id="lay"><button type="button" data-l="1">1</button><button type="button" data-l="2">2</button><button type="button" data-l="4">4</button><button type="button" data-l="6">6</button><button type="button" data-l="8">8</button><button type="button" data-l="16">16</button><button type="button" data-l="3">Stock + CALL + PUT</button><button type="button" data-l="5" title="Stock + CALL + PUT + NIFTY">+ NIFTY</button></div>
+  <span class="grp" id="syncs" title="charts વચ્ચે sync"><label><input type="checkbox" id="syTime" checked> સમય</label><label><input type="checkbox" id="syCross" checked> crosshair</label></span>
   <span class="opt" id="optbar" hidden>
     <span class="sep"></span>
     <div class="grp" id="mode"><button type="button" data-m="contract" title="ચાલુ contract (live)">Contract</button><button type="button" data-m="rolling" title="Backtest માંથી ATM rolling ઇતિહાસ (Dhan call નહીં)">ATM ઇતિહાસ</button></div>
@@ -139,6 +148,9 @@ body.embed .note{display:none}
     tf: parseTf(p.get('tf')) || parseTf(lsGet('pc.tf')) || 5,
     ctype: p.get('type') || lsGet('pc.type') || 'candles', scale: lsGet('pc.scale') || 'normal', breaks: lsGet('pc.breaks') !== '0',
     cmp: [],
+    cells: (function () { try { var x = JSON.parse(lsGet('pc.cells') || 'null'); return Array.isArray(x) ? x : null; } catch (_) { return null; } })() ||
+      ['NIFTY', 'BANKNIFTY', 'RELIANCE', 'HDFCBANK', 'ICICIBANK', 'INFY', 'TCS', 'SBIN', 'BHARTIARTL', 'ITC', 'LT', 'AXISBANK', 'KOTAKBANK', 'TATASTEEL', 'MARUTI', 'SUNPHARMA'],
+    syTime: lsGet('pc.syTime') !== '0', syCross: lsGet('pc.syCross') !== '0',
     inds: (function () { try { var x = JSON.parse(lsGet('pc.inds') || '[]'); return Array.isArray(x) ? x.slice(0, 20) : []; } catch (_) { return []; } })(),
     layout: Number(p.get('layout')) || Number(lsGet('pc.layout')) || 1,
     mode: p.get('mode') || lsGet('pc.mode') || 'contract',
@@ -297,9 +309,28 @@ body.embed .note{display:none}
   var syncing = false;
   function syncFrom(src) {
     src.chart.timeScale().subscribeVisibleTimeRangeChange(function (r) {
-      if (syncing || !r) return; syncing = true;
+      if (syncing || !r || !S.syTime) return; syncing = true;
       panes.forEach(function (k) { if (k !== src) { try { k.chart.timeScale().setVisibleRange(r); } catch (_) { /* that chart has no bars there yet */ } } });
       syncing = false;
+    });
+  }
+  /* phase 4: every chart drives the others (time window + crosshair) */
+  var xSync = false;
+  function syncAll() {
+    panes.forEach(function (src) {
+      syncFrom(src);
+      src.chart.subscribeCrosshairMove(function (param) {
+        if (xSync || !S.syCross) return; xSync = true;
+        panes.forEach(function (k) {
+          if (k === src) return;
+          try {
+            var m = k.main && k.main();
+            if (!param || param.time == null || !m) k.chart.clearCrosshairPosition();
+            else { var d = k.state.data, bar = null; for (var i = d.length - 1; i >= 0; i--) if (d[i].time <= param.time) { bar = d[i]; break; } if (bar) k.chart.setCrosshairPosition(bar.close, bar.time, m); else k.chart.clearCrosshairPosition(); }
+          } catch (_) { /* the other chart has no bar at that time */ }
+        });
+        xSync = false;
+      });
     });
   }
 
@@ -307,11 +338,34 @@ body.embed .note{display:none}
     if (S.mode === 'rolling') return S.sym + ' ' + type + ' · ATM ઇતિહાસ';
     return S.sym + ' ' + (S.strike != null ? S.strike : '—') + ' ' + type + (S.expiry ? ' · ' + S.expiry : '');
   }
+  function cellHtml(i, sym) {
+    return '<div class="pane p' + i + '"><div class="hd"><input class="cs" data-cell="' + i + '" value="' + esc(sym) + '" aria-label="symbol ' + (i + 1) + '"><span class="m" id="m' + i + '">—</span></div><div class="cv" id="cv' + i + '"></div><div class="msg" id="g' + i + '">લોડ થાય છે…</div></div>';
+  }
+  function buildGrid(n) {
+    var g = $('grid'); g.className = 'g' + n; $('optbar').hidden = true;
+    var syms = S.cells.slice(0, n); while (syms.length < n) syms.push('NIFTY');
+    syms[0] = S.sym;
+    g.innerHTML = syms.map(function (x, i) { return cellHtml(i, x); }).join('');
+    syms.forEach(function (x, i) { var k = ChartKit.create($('cv' + i), kitOpts(i, n >= 8 ? 600 : 1000)); panes.push(k); k.load(x, S.tf); });
+    S.cmp.forEach(function (c) { panes[0].addCompare(c); });
+    applyInds(); attachDrawers(syms); syncAll();
+    g.querySelectorAll('input[data-cell]').forEach(function (inp) {
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        var i = Number(inp.dataset.cell), v = inp.value.trim().toUpperCase(); if (!v) return;
+        if (i === 0) { S.sym = v; $('sym').value = v; }
+        S.cells[i] = v; lsSet('pc.cells', JSON.stringify(S.cells)); persist();
+        panes[i].load(v, S.tf);
+        if (drawers[i]) drawers[i].load('pc.draw.' + v);
+      });
+    });
+  }
   function build() {
     destroyAll();
     var g = $('grid');
-    g.className = S.layout === 3 ? 'l3' : 'l1';
-    if (S.layout !== 3) {
+    if ([2, 4, 6, 8, 16].indexOf(S.layout) >= 0) return buildGrid(S.layout);
+    g.className = S.layout === 3 || S.layout === 5 ? 'l3' : 'l1';
+    if (S.layout !== 3 && S.layout !== 5) {
       g.innerHTML = paneHtml(0, S.sym, '');
       panes.push(ChartKit.create($('cv0'), kitOpts(0)));
       panes[0].load(S.sym, S.tf);
@@ -324,15 +378,17 @@ body.embed .note{display:none}
     $('optbar').hidden = false;
     var bt = S.mode === 'rolling' ? ' <span class="tag bt">backtest</span>' : '';
     g.innerHTML = paneHtml(0, S.sym + ' · stock', '') + paneHtml(1, optionTitle('CE'), '<span class="tag ce">CALL</span>' + bt) + paneHtml(2, optionTitle('PE'), '<span class="tag pe">PUT</span>' + bt);
+    if (S.layout === 5) { g.className = 'g4'; g.insertAdjacentHTML('beforeend', paneHtml(3, 'NIFTY · index', '')); }
     var stock = ChartKit.create($('cv0'), kitOpts(0));
     /* option charts open with ~5 sessions (fewer Dhan windows on a cold contract); older loads on scroll */
     var ce = ChartKit.create($('cv1'), kitOpts(1, 400));
     var pe = ChartKit.create($('cv2'), kitOpts(2, 400));
     panes = [stock, ce, pe];
-    syncFrom(stock);
+    if (S.layout === 5) { var nf = ChartKit.create($('cv3'), kitOpts(3)); panes.push(nf); nf.load('NIFTY', isDaily(S.tf) ? S.tf : S.tf); }
+    syncAll();
     stock.load(S.sym, S.tf);
     applyInds();
-    attachDrawers([S.sym, S.mode === 'rolling' ? S.sym + '_CE_ATM' : S.sym + '_' + S.strike + 'CE_' + S.expiry, S.mode === 'rolling' ? S.sym + '_PE_ATM' : S.sym + '_' + S.strike + 'PE_' + S.expiry]);
+    attachDrawers([S.sym, S.mode === 'rolling' ? S.sym + '_CE_ATM' : S.sym + '_' + S.strike + 'CE_' + S.expiry, S.mode === 'rolling' ? S.sym + '_PE_ATM' : S.sym + '_' + S.strike + 'PE_' + S.expiry, 'NIFTY']);
     S.cmp.forEach(function (c) { stock.addCompare(c); });
     if (isDaily(S.tf)) { ['g1', 'g2'].forEach(function (id) { var e = $(id); if (e) { e.hidden = false; e.textContent = 'Option contract ના D / W / M bars નથી — minute timeframe પસંદ કરો'; } }); return; }
     loadOptions(ce, pe);
@@ -372,7 +428,7 @@ body.embed .note{display:none}
     lsSet('pc.type', S.ctype); lsSet('pc.scale', S.scale); lsSet('pc.breaks', S.breaks ? '1' : '0');
     var u = new URL(location.href);
     u.searchParams.set('symbol', S.sym); u.searchParams.set('tf', String(S.tf)); u.searchParams.set('layout', String(S.layout));
-    if (S.layout === 3) { u.searchParams.set('mode', S.mode); if (S.expiry) u.searchParams.set('expiry', S.expiry); if (S.strike != null) u.searchParams.set('strike', String(S.strike)); }
+    if (S.layout === 3 || S.layout === 5) { u.searchParams.set('mode', S.mode); if (S.expiry) u.searchParams.set('expiry', S.expiry); if (S.strike != null) u.searchParams.set('strike', String(S.strike)); }
     else ['mode', 'expiry', 'strike'].forEach(function (k) { u.searchParams.delete(k); });
     history.replaceState(null, '', u);
   }
@@ -387,7 +443,7 @@ body.embed .note{display:none}
   function open(newSym) {
     if (newSym) { S.sym = newSym; S.expiry = null; S.strike = null; }
     marks(); persist();
-    if (S.layout === 3) fetchOptions().then(function () { persist(); build(); }); else build();
+    if (S.layout === 3 || S.layout === 5) fetchOptions().then(function () { persist(); build(); }); else build();
   }
   $('tfs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tf]'); if (!b) return; S.tf = parseTf(b.dataset.tf); open(); });
   $('tfmore').addEventListener('change', function () { var t = parseTf($('tfmore').value); if (t) { S.tf = t; open(); } });
@@ -401,6 +457,9 @@ body.embed .note{display:none}
   $('csv').addEventListener('click', function () { panes.forEach(function (k) { k.exportCsv(); }); });
   $('png').addEventListener('click', function () { panes.forEach(function (k) { k.exportPng(); }); });
   $('lay').addEventListener('click', function (e) { var b = e.target.closest('button[data-l]'); if (!b) return; S.layout = Number(b.dataset.l); open(); });
+  $('syTime').checked = S.syTime; $('syCross').checked = S.syCross;
+  $('syTime').addEventListener('change', function () { S.syTime = $('syTime').checked; lsSet('pc.syTime', S.syTime ? '1' : '0'); });
+  $('syCross').addEventListener('change', function () { S.syCross = $('syCross').checked; lsSet('pc.syCross', S.syCross ? '1' : '0'); });
   $('mode').addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; S.mode = b.dataset.m; open(); });
   $('exp').addEventListener('change', function () { S.expiry = $('exp').value; S.strike = null; open(); });
   $('kdn').addEventListener('click', function () { stepStrike(-1); });
