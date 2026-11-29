@@ -121,3 +121,9 @@ NSE ના implementing circulars 06-11-2026 ના છે, પણ તેમન�
 2. Paper cutoffs (14:45 entry, 15:15 square-off) એમ જ રાખવા?
 3. Expiry-day strategies: settlement હવે 15:00–15:30 VWAP, closing auction નહીં.
 4. BSE (SENSEX expiry) નો આવો circular ચકાસ્યો નથી.
+
+**Owner નો જવાબ (29-11):** "હા, 15:30 સુધી લંબાવો, cutoff એમ જ રાખો".
+- `config/ema-scanner.json` માં `session.equityIntradayEndFrom: [{from: 2026-12-07, hhmm: 15:30}]` ઉમેર્યું. `ema-scanner/config.js` માં નવો `equityEndMinFor(cfg, day)`, અને `ema-scanner/index.js` ની 7 જગ્યાએ એ દિવસનો સમય વપરાય છે.
+- Cutoffs બદલ્યા નથી: છેલ્લો signal 14:45, square-off 15:15.
+- 06-12 સુધી કંઈ બદલાતું નથી. Test `test/ema-scanner-equity-end.test.js` 12 pass; scanner ના બીજા suites pass. Commit `fb499e8b2`.
+- **07-12 એ ચકાસવું:** Dhan intraday API stock ના 15:15–15:29 minutes આપે છે કે નહીં. હાલ 15:14 પર અટકે છે, કારણ કે continuous trading ત્યાં પૂરું થાય છે.
