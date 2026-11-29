@@ -82,7 +82,7 @@
   /* master table — a data table wider than the viewport gets a scroll-x wrapper;
      KPIs / filters / notes above never need it (owner rule 2026-10-12: full-page vertical scroll) */
   .at-scroll{ overflow-x:auto; border:1px solid var(--border); border-radius:12px; background:var(--panel); }
-  table{ border-collapse:collapse; font-size:0.7rem; min-width:1240px; }
+  table{ border-collapse:collapse; font-size:0.7rem; min-width:100%; }   /* S2 29-11: was 1240px — the shared auto-fit now hides columns instead */
   th{ text-align:left; color:var(--blue); font-size:0.54rem; text-transform:uppercase; letter-spacing:.05em; padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap; }
   td{ padding:6px 10px; border-bottom:1px solid var(--line, var(--border)); vertical-align:top; font-variant-numeric:tabular-nums; white-space:nowrap; }
   tr:hover td{ background:rgba(91,156,255,.04); }

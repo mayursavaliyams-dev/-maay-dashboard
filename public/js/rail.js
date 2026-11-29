@@ -628,7 +628,7 @@
     /* 28-11 owner #10: phone layout — a table wider than a phone becomes cards (mobile-fit.js); same one-loader rule */
     if (!document.getElementById('agmf-js')) {
       var mf = document.createElement('script');
-      mf.id = 'agmf-js'; mf.src = '/js/mobile-fit.js?v=20261129'; mf.defer = true;
+      mf.id = 'agmf-js'; mf.src = '/js/mobile-fit.js?v=20261129b'; mf.defer = true;
       document.head.appendChild(mf);
     }
   }

@@ -291,6 +291,13 @@ table.uit button.uit-chev{display:none}
 /* S2 29-11: the toolbar is inserted next to the table box; inside a page grid (e.g. option-chains table | news) it must
    span the whole row, not take a column of its own and push the table into the narrow side column */
 .uit-bar.uit-bar-own{grid-column:1/-1}
+/* S2 29-11 table standard: row pages for long tables + the "columns hidden to fit" chip */
+.uit-pg{display:inline-flex;align-items:center;gap:4px;margin-left:4px}
+.uit-pg[hidden],.uit-fit[hidden]{display:none}
+.uit-pg .uit-pg-t{color:var(--muted);font-variant-numeric:tabular-nums;padding:0 2px;white-space:nowrap}
+.uit-pg select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font:inherit}
+.uit-pg .uit-b[disabled]{opacity:.4;cursor:default}
+.uit-b.uit-fit{color:var(--warn-text);border-color:var(--amber-line,var(--border))}
 .uit-q{width:130px;min-height:28px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);padding:2px 8px;font:inherit}
 .uit-n{color:var(--muted);font-variant-numeric:tabular-nums}
 .uit-b{min-height:28px;padding:0 9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel2);color:var(--text);font:inherit;font-weight:800;cursor:pointer}

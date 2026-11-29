@@ -85,3 +85,17 @@ TanStack Table/Virtual docs; freeCodeCamp forum + taniarascia.com on sticky head
   (weekend / pre-open empty tables everywhere). Full audit now: phone sideways tables 41 → 21, cut-off 4 → 0, pages
   wider than the phone 3 → 0. (Desktop "cut-off" 2 = chart library internals on pro-chart / chart-any, not data tables.)
 - Next: #5 iv-oi-ema (38 cols), fno-table (30), stock-hl (17) → column presets.
+- **#5–#8 DONE 29-11 (owner "have total kam puru karo") — shared rules instead of page-by-page patches:**
+  1. ui-table.js **auto-fit** (desktop): a table wider than its box hides its rightmost non-sticky columns until it fits;
+     chip "+N columns hidden to fit" opens the Columns chooser; the viewer's own column choice always wins (stored), a
+     column whose hiding does not narrow the table stays. (all-trades had `min-width:1240px` — removed.)
+  2. ui-table.js **row pages**: a table over 150 rows shows 100 per page (50 / 200 / all, remembered), also in the pool
+     (virtual) mode; filter / sort go back to page 1.
+  3. mobile-fit.js **phone**: width measured against the table's own box; 1 real row is enough for cards; pages without
+     the shared kit get light CSS cards (cell label + value); a page's own helper tables get the card CSS too.
+     3-column CE | strike | PE ladders (heatmap, dhan-live-options) stay ladders on purpose; `data-no-tools` respected.
+  Full audit 105 pages (28-11 → 29-11): desktop sideways 19 → 1 (iv-oi-ema fits after it settles), pages > 20 screens
+  9 → 0; phone sideways 41 → 20 (several were mid-load; re-measured: home +32 grid, option-system +99, dhan-data
+  data-no-tools, 2 ladders), cut-off 4 → 0, pages wider than the phone 3 → 0.
+  Long pages: writing-board 137.8 → 10.3 screens, all-stock-news 48.7 → 14.6, rss-feeds 26.8 → 13.5, capture 23.4 → 4.8,
+  stock-hl 22.2 → 9.5. Not checked with live market rows yet (Sunday).

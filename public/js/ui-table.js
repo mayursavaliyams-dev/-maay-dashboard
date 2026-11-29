@@ -79,6 +79,14 @@
     this.defHidden = Array.isArray(this.o.defaultHidden) ? this.o.defaultHidden.slice() : [];
     var hs = store(this.hideKey);
     this.hidden = Array.isArray(hs) ? hs : this.defHidden.slice();   // header LABELS hidden
+    /* table standard v1 (S2 29-11, owner: "table aam-tem jay, scrolling issue"):
+       autoHidden = columns hidden ONLY so a too-wide table fits its box on a desktop (rightmost first, never the
+       sticky ones). Not stored: once the viewer picks columns themself, their choice wins and auto-fit stops.
+       page / per = row pages for a long DOM table (> PAGE_FROM rows): 100 per page, "all" on choice. */
+    this.userChose = Array.isArray(hs);
+    this.autoHidden = [];
+    this.page = 0; this.per = store(this.key + '-per'); if (this.per !== 0 && this.per !== 50 && this.per !== 100 && this.per !== 200) this.per = 100;
+    this.pgSig = '';
     this.dense = store(this.key + '-dense') === true;
     this.sort = null;                                       // { label, dir }
     this.q = '';
@@ -255,6 +263,7 @@
   Table.prototype.vwin = function (force) {
     var tb = this.t.tBodies[0]; if (!tb || !this.pool) return;
     var vis = this.pool.filter(function (tr) { return !tr.classList.contains('uit-hide'); });
+    if (this.pgSlice) vis = vis.slice(this.pgSlice[0], this.pgSlice[1]);   // row pages (S2 29-11)
     var sc = this.scroller(), avg = this.avg || 30;
     var top = sc === window ? 0 : sc.getBoundingClientRect().top;
     var vh = sc === window ? window.innerHeight : sc.clientHeight;
@@ -303,6 +312,97 @@
     return -1;
   }
 
+  /* the generated CSS (number alignment, hidden columns, sticky leading columns) from the EFFECTIVE hidden list */
+  Table.prototype.hiddenAll = function () { return this.hidden.concat(this.autoHidden || []); };
+  Table.prototype.restyle = function () {
+    var L = this.L || this.labels(), num = this.num || [], id = '#' + this.id, css = '', hide = this.hiddenAll();
+    L.forEach(function (lab, i) {
+      var n = i + 1;
+      if (num[i]) css += id + ' > * > tr > :nth-child(' + n + '){text-align:right;font-variant-numeric:tabular-nums}';
+      if (lab && hide.indexOf(lab) >= 0) css += id + ' > * > tr > :nth-child(' + n + '){display:none !important}';
+    });
+    css += id + ' > tbody > tr.uit-pg-hide{display:none !important}';
+    var stick = this.o.stick == null ? 1 : this.o.stick, left = 0;
+    var hr = this.t.tHead ? this.t.tHead.rows[this.t.tHead.rows.length - 1] : null;
+    if (hr && !window.matchMedia(MOBILE).matches) for (var s = 0; s < stick && s < hr.cells.length; s++) {
+      var hc = hr.cells[s];
+      if (hide.indexOf(L[s]) >= 0) continue;
+      css += id + ' > tbody > tr > td:nth-child(' + (s + 1) + '){position:sticky;left:' + left + 'px;z-index:1;background:var(--panel)}'
+        + id + ' > thead > tr > th:nth-child(' + (s + 1) + '){position:sticky;left:' + left + 'px;z-index:3}';
+      if (s === stick - 1) css += id + ' > tbody > tr > td:nth-child(' + (s + 1) + '){box-shadow:1px 0 0 var(--border)}';
+      left += hc.getBoundingClientRect().width;
+    }
+    this.style.textContent = css;
+  };
+  /* desktop auto-fit: while the table is wider than its scrolling box, hide the rightmost visible non-sticky column */
+  Table.prototype.fit = function () {
+    var mobile = window.matchMedia(MOBILE).matches;
+    if (this.o.autoFit === false || this.userChose || mobile) { if (this.autoHidden.length) { this.autoHidden = []; this.restyle(); } this.chip(); return; }
+    var box = null; for (var a = this.t.parentElement; a && a !== document.body; a = a.parentElement) { var ox = getComputedStyle(a).overflowX; if (ox === 'auto' || ox === 'scroll') { box = a; break; } }
+    if (!box) { this.chip(); return; }
+    var L = this.L || this.labels(), stick = this.o.stick == null ? 1 : this.o.stick, guard = 0, skip = [];
+    while (box.scrollWidth > box.clientWidth + 2 && guard++ < 60) {
+      var hide = this.hiddenAll(), j = -1;
+      for (var k = L.length - 1; k >= Math.max(stick, 1); k--) if (L[k] && hide.indexOf(L[k]) < 0 && skip.indexOf(L[k]) < 0) { j = k; break; }
+      if (j < 0) break;
+      var before = box.scrollWidth;
+      this.autoHidden.push(L[j]); this.restyle();
+      if (box.scrollWidth >= before) { this.autoHidden.pop(); this.restyle(); skip.push(L[j]); }   // hiding this one did not narrow the table (fixed width / tiny column): keep it, try the next
+    }
+    this.chip();
+  };
+  /* the "N columns hidden to fit" chip beside Columns (click = open the chooser) */
+  Table.prototype.chip = function () {
+    if (!this.bar) return;
+    var c = this.bar.querySelector('.uit-fit');
+    var n = (this.autoHidden || []).length;
+    if (!n) { if (c) c.hidden = true; return; }
+    if (!c) { c = document.createElement('button'); c.type = 'button'; c.className = 'uit-b uit-fit'; var self = this;
+      c.addEventListener('click', function (e) { e.stopPropagation(); var b = self.bar.querySelector('.uit-cols-b'); if (b) b.click(); });
+      var w = this.bar.querySelector('.uit-cols-w'); w.parentNode.insertBefore(c, w.nextSibling); }
+    c.hidden = false; c.textContent = '+' + n + ' column' + (n > 1 ? 's' : '') + ' hidden to fit';
+    c.title = 'Hidden so the table fits the screen: ' + this.autoHidden.join(', ') + '. Click → Columns to show any of them.';
+  };
+  /* long DOM tables: pages of 100 (50 / 200 / all). Rows hidden by the filter do not count; detail rows follow their row. */
+  var PAGE_FROM = 150;
+  Table.prototype.paginate = function (rows) {
+    var self = this, vis = rows.filter(function (tr) { return !tr.classList.contains('uit-hide'); });
+    var on = !this.src && this.o.pages !== false && rows.length > PAGE_FROM && this.per > 0;
+    var sig = this.q + '|' + (this.sort ? this.sort.label + this.sort.dir : '') + '|' + rows.length;
+    if (sig !== this.pgSig) { this.pgSig = sig; this.page = 0; }
+    var pages = on ? Math.max(1, Math.ceil(vis.length / this.per)) : 1;
+    if (this.page > pages - 1) this.page = pages - 1;
+    var a = this.page * this.per, b = a + this.per;
+    /* pool mode (the helper draws only the rows near the screen): vwin() draws from this page's slice */
+    this.pgSlice = on && this.pool ? [a, b] : null;
+    if (this.pool) { rows.forEach(function (tr) { if (tr.classList.contains('uit-pg-hide')) tr.classList.remove('uit-pg-hide'); }); this.pager(on || (rows.length > PAGE_FROM && this.per === 0), vis.length, pages); return; }
+    vis.forEach(function (tr, i) {
+      var out = on && (i < a || i >= b);
+      tr.classList.toggle('uit-pg-hide', out);
+      var nx = tr.nextElementSibling;
+      while (nx && (nx.classList.contains('detail') || nx.classList.contains('full'))) { nx.classList.toggle('uit-pg-hide', out); nx = nx.nextElementSibling; }
+    });
+    if (!on) rows.forEach(function (tr) { if (tr.classList.contains('uit-pg-hide')) tr.classList.remove('uit-pg-hide'); });
+    this.pager(on || (rows.length > PAGE_FROM && this.per === 0), vis.length, pages);
+  };
+  Table.prototype.pager = function (show, n, pages) {
+    if (!this.bar) return;
+    var g = this.bar.querySelector('.uit-pg'), self = this;
+    if (!show) { if (g) g.hidden = true; return; }
+    if (!g) {
+      g = document.createElement('span'); g.className = 'uit-pg'; this.bar.appendChild(g);
+      g.addEventListener('click', function (e) { var b = e.target.closest('[data-pg]'); if (!b || b.disabled) return; self.page += Number(b.getAttribute('data-pg')); self.decorate(); var top = self.bar.getBoundingClientRect().top; if (top < 0) self.bar.scrollIntoView({ block: 'start' }); });
+      g.addEventListener('change', function (e) { if (!e.target.hasAttribute('data-per')) return; self.per = Number(e.target.value) || 0; store(self.key + '-per', self.per); self.page = 0; self.decorate(); });
+    }
+    g.hidden = false;
+    var a = n ? (this.per ? this.page * this.per : 0) + 1 : 0, b = this.per ? Math.min(n, (this.page + 1) * this.per) : n;
+    var html = '<button type="button" class="uit-b" data-pg="-1"' + (this.page <= 0 ? ' disabled' : '') + ' aria-label="Previous page">◀</button>'
+      + '<span class="uit-pg-t">' + a.toLocaleString('en-IN') + '–' + b.toLocaleString('en-IN') + ' of ' + n.toLocaleString('en-IN') + '</span>'
+      + '<button type="button" class="uit-b" data-pg="1"' + (this.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Next page">▶</button>'
+      + '<select data-per aria-label="Rows per page">' + [50, 100, 200, 0].map(function (v) { return '<option value="' + v + '"' + (v === self.per ? ' selected' : '') + '>' + (v ? v + ' / page' : 'all rows') + '</option>'; }).join('') + '</select>';
+    if (g.__h !== html) { g.innerHTML = html; g.__h = html; }
+  };
+
   /* ── one pass over the table: labels, roles, generated CSS, filter, sort ── */
   Table.prototype.decorate = function () {
     this.busy = true;
@@ -325,30 +425,16 @@
         if (!keys.length) for (var i = 0; i < L.length && keys.length < 3; i++) if (i !== title && i !== score && i !== side && num[i]) keys.push(i);
         keys = keys.slice(0, 3);
         this.roles = { title: title, score: score, side: side, keys: keys };
-        var css = '', hide = this.hidden;
-        L.forEach(function (lab, i) {
-          var n = i + 1;
-          if (num[i]) css += id + ' > * > tr > :nth-child(' + n + '){text-align:right;font-variant-numeric:tabular-nums}';
-          if (lab && hide.indexOf(lab) >= 0) css += id + ' > * > tr > :nth-child(' + n + '){display:none !important}';
-        });
-        /* sticky leading columns: left offsets measured from the header cells */
-        var stick = this.o.stick == null ? 1 : this.o.stick, left = 0;
-        var hr = this.t.tHead ? this.t.tHead.rows[this.t.tHead.rows.length - 1] : null;
-        if (hr && !window.matchMedia(MOBILE).matches) for (var s = 0; s < stick && s < hr.cells.length; s++) {
-          var hc = hr.cells[s];
-          if (hide.indexOf(L[s]) >= 0) continue;
-          css += id + ' > tbody > tr > td:nth-child(' + (s + 1) + '){position:sticky;left:' + left + 'px;z-index:1;background:var(--panel)}'
-            + id + ' > thead > tr > th:nth-child(' + (s + 1) + '){position:sticky;left:' + left + 'px;z-index:3}';
-          if (s === stick - 1) css += id + ' > tbody > tr > td:nth-child(' + (s + 1) + '){box-shadow:1px 0 0 var(--border)}';
-          left += hc.getBoundingClientRect().width;
-        }
-        this.style.textContent = css;
+        this.num = num; this.fitDone = false; this.L = L;
+        this.autoHidden = [];                                   // labels / width changed: fit again from scratch
+        this.restyle();
         this.paintChooser();
       }
       /* per row: labels for the card view, roles, the chevron (virtual: only the rows drawn) */
       this.L = L;
       if (!this.pool) rows.forEach(function (tr) { self.decorateRow(tr); });
-      if (!this.src) { this.applyFilter(rows); if (this.sort) this.applySort(rows); }   // source mode: the page filters + sorts its full data
+      if (!this.src) { this.applyFilter(rows); if (this.sort) this.applySort(rows); this.paginate(rows); }   // source mode: the page filters + sorts its full data
+      this.fit();                                             // every pass: rows arrive after the first (empty) draw
       if (this.pool) { this.vRange = null; this.vwin(true); }
       else if (!this.src && this.t.hasAttribute('data-uit-virtual')) { this.t.removeAttribute('data-uit-virtual'); this.t.removeAttribute('aria-rowcount'); }
       var info = this.bar && this.bar.querySelector('.uit-n');
@@ -428,7 +514,7 @@
     this.bar = bar;
   };
   Table.prototype.paintChooser = function () {
-    var box = this.bar.querySelector('.uit-cols'), L = this.labels(), hide = this.hidden;
+    var box = this.bar.querySelector('.uit-cols'), L = this.labels(), hide = this.hiddenAll();
     box.innerHTML = '<div class="uit-cols-hd">Columns</div>' + L.map(function (l, i) {
       if (!l) return '';
       return '<label><input type="checkbox" data-l="' + esc(l) + '"' + (hide.indexOf(l) < 0 ? ' checked' : '') + (i === 0 ? ' disabled' : '') + '> ' + esc(l) + '</label>';
@@ -437,11 +523,14 @@
   };
   /* T104: hidden-column state — one stored list per view (this.hideKey); every write goes through store() (try/catch) */
   Table.prototype.setHidden = function (label, hide) {
+    if (this.autoHidden && this.autoHidden.length) { this.hidden = this.hiddenAll(); this.autoHidden = []; }
+    this.userChose = true;
     var i = this.hidden.indexOf(label);
     if (!hide && i >= 0) this.hidden.splice(i, 1); else if (hide && i < 0) this.hidden.push(label);
     store(this.hideKey, this.hidden); this.sig = ''; this.decorate();
   };
   Table.prototype.resetHidden = function (list) {
+    this.autoHidden = []; this.userChose = true;
     this.hidden = (list || []).slice(); store(this.hideKey, this.hidden); this.sig = ''; this.decorate();
   };
   Table.prototype.view = function (name, defaults) {
@@ -489,7 +578,7 @@
     }, true);
   };
   Table.prototype.csv = function () {
-    var L = this.labels(), hide = this.hidden, all = this.rows();
+    var L = this.labels(), hide = this.hiddenAll(), all = this.rows();
     var cols = L.map(function (l, i) { return hide.indexOf(l) < 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     var clean = window.__agCsv && __agCsv.cleanCell ? __agCsv.cleanCell : function (s) { return s; };
     var field = window.__agCsv && __agCsv.csvField ? __agCsv.csvField : function (s) { s = String(s == null ? '' : s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };

@@ -56,4 +56,20 @@ ok('mobile-fit: an empty table on a phone hides its header (no 16 headers pushin
   const s = read('js/mobile-fit.js');
   assert.ok(s.includes('table.ag-mf-empty thead{display:none}') && s.includes('function markEmpty(phone)') && s.includes('markEmpty(phone);'));
 });
+ok('ui-table auto-fit (#5-#8): desktop hides rightmost non-sticky columns until the table fits; never when the viewer chose columns; keeps a column whose hiding does not help; chip shows the count', () => {
+  const s = read('js/ui-table.js');
+  assert.ok(s.includes('Table.prototype.fit = function') && s.includes('this.userChose || mobile') && s.includes('skip.push(L[j])'));
+  assert.ok(s.includes("' hidden to fit'") && s.includes('Table.prototype.hiddenAll'));
+  assert.ok(s.includes('if (this.autoHidden && this.autoHidden.length) { this.hidden = this.hiddenAll(); this.autoHidden = []; }'), 'a viewer change keeps what they saw, then their choice wins');
+});
+ok('ui-table pages: a table over 150 rows shows 100 per page (50 / 200 / all), also in pool (virtual) mode', () => {
+  const s = read('js/ui-table.js');
+  assert.ok(s.includes('var PAGE_FROM = 150;') && s.includes('Table.prototype.paginate') && s.includes('if (this.pgSlice) vis = vis.slice(this.pgSlice[0], this.pgSlice[1]);'));
+});
+ok('mobile-fit phone: light cards on pages without the shared kit; width measured against the table box; 1 row enough; 3-column ladders stay ladders', () => {
+  const s = read('js/mobile-fit.js');
+  assert.ok(s.includes('function light()') && s.includes('table.ag-mf-cards td[data-label]::before') && s.includes('function boxWidth(t)'));
+  assert.ok(s.includes('head.cells.length < 4)') && s.includes('rows < (phone ? 1 : wide ? 1 : 5)'));
+});
+ok('all-trades: no fixed 1240 px table width (auto-fit can work)', () => { assert.ok(!/min-width:1240px/.test(read('all-trades.html'))); });
 console.log('ui-table-standard: ' + n + ' tests — ' + (process.exitCode ? 'FAILED' : 'all passed'));
