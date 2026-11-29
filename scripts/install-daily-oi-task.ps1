@@ -1,14 +1,20 @@
 # Installs the daily OI archive scheduled task (research-only, 16:10 IST).
 # Runs tools/daily-oi-archive.js --all; writes only under data/daily-oi-archive/.
+param([switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-$Ps1 = 'C:\Users\Admin\Downloads\Expiry-Friday-5x\scripts\run-daily-oi-archive.ps1'
+$Root = Split-Path -Parent $PSScriptRoot
+$Ps1 = Join-Path $Root 'scripts\run-daily-oi-archive.ps1'
 if (-not (Test-Path -LiteralPath $Ps1)) { throw "launcher missing: $Ps1" }
 $Exe = 'powershell.exe'
 $Arg = "-NoProfile -ExecutionPolicy Bypass -File `"$Ps1`""
+$Task = 'Claude-Daily-OI-Archive'
+if ($DryRun) {
+    [pscustomobject]@{ mode = 'DRY_RUN'; root = $Root; task = $Task; executable = $Exe; arguments = $Arg; script = $Ps1 } | ConvertTo-Json -Compress
+    exit 0
+}
 $Action = New-ScheduledTaskAction -Execute $Exe -Argument $Arg
 $Trigger = New-ScheduledTaskTrigger -Daily -At '16:10PM'
 $Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-$Task = 'Claude-Daily-OI-Archive'
 if (Get-ScheduledTask -TaskName $Task -ErrorAction SilentlyContinue) {
     Unregister-ScheduledTask -TaskName $Task -Confirm:$false
 }

@@ -2,8 +2,15 @@
 # digests (data/daily-oi-archive/). RESEARCH-ONLY: no Dhan calls, no network,
 # no bot restart, writes only under data/daily-oi-archive/. Idempotent:
 # existing day digests are skipped, never overwritten.
-$root = "C:\Users\Admin\Downloads\Expiry-Friday-5x"
-$node = "C:\Program Files\nodejs\node.exe"
-if (-not (Test-Path $node)) { $node = "node" }
-& $node "$root\tools\daily-oi-archive.js" --all 2>&1 | Out-File "$root\data\daily-oi-archive\task-log.txt" -Append
+param([switch]$DryRun)
+$root = Split-Path -Parent $PSScriptRoot
+$nodeCommand = Get-Command node -ErrorAction SilentlyContinue
+$node = if ($nodeCommand) { $nodeCommand.Source } else { 'node' }
+$script = Join-Path $root 'tools\daily-oi-archive.js'
+$log = Join-Path $root 'data\daily-oi-archive\task-log.txt'
+if ($DryRun) {
+  [pscustomobject]@{ mode = 'DRY_RUN'; root = $root; node = $node; script = $script; log = $log } | ConvertTo-Json -Compress
+  exit 0
+}
+& $node $script --all 2>&1 | Out-File -LiteralPath $log -Append
 exit 0

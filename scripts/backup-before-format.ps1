@@ -2,10 +2,16 @@
 # Copies the bot and everything it needs outside its folder to ONE folder on E: (a different physical disk than C:).
 # Copy only: never deletes or changes the source. Robocopy without /MIR or /PURGE, so nothing in the target is removed either.
 # Usage:  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup-before-format.ps1 [-Dest E:\Expiry-Friday-5x-SAFE-20261113]
-param([string]$Dest = 'E:\Expiry-Friday-5x-SAFE-20261113')
+param([string]$Dest = 'E:\Expiry-Friday-5x-SAFE-20261113', [switch]$DryRun)
 $ErrorActionPreference = 'Stop'
-$Root = 'C:\Users\Admin\Downloads\Expiry-Friday-5x'
-$Home2 = 'C:\Users\Admin'
+$Root = Split-Path -Parent $PSScriptRoot
+$Home2 = $env:USERPROFILE
+$ProjectSlug = $Root -replace ':', '-' -replace '\\', '-'
+$ClaudeProject = Join-Path (Join-Path $Home2 '.claude\projects') $ProjectSlug
+if ($DryRun) {
+  [pscustomobject]@{ mode = 'DRY_RUN'; root = $Root; home = $Home2; destination = $Dest; claudeProject = $ClaudeProject } | ConvertTo-Json -Compress
+  exit 0
+}
 New-Item -ItemType Directory -Force -Path $Dest, "$Dest\_logs", "$Dest\scheduled-tasks" | Out-Null
 $report = [ordered]@{ startedAt = (Get-Date).ToString('s'); dest = $Dest; parts = @() }
 
@@ -29,7 +35,7 @@ Copy-Part 'bot' $Root "$Dest\Expiry-Friday-5x"
 # 2. the git worktrees of other sessions (Codex branches)
 Copy-Part 'worktrees' "$Root.worktrees" "$Dest\Expiry-Friday-5x.worktrees"
 # 3. Claude Code notes for this project (memory, chat history), global CLAUDE.md, settings, skills
-Copy-Part 'claude-project' "$Home2\.claude\projects\C--Users-Admin-Downloads-Expiry-Friday-5x" "$Dest\user-profile\.claude\projects\C--Users-Admin-Downloads-Expiry-Friday-5x"
+Copy-Part 'claude-project' $ClaudeProject (Join-Path "$Dest\user-profile\.claude\projects" $ProjectSlug)
 Copy-Part 'claude-skills' "$Home2\.claude\skills" "$Dest\user-profile\.claude\skills"
 foreach ($f in 'CLAUDE.md', 'settings.json', 'settings.local.json') { if (Test-Path "$Home2\.claude\$f") { Copy-Item -LiteralPath "$Home2\.claude\$f" -Destination "$Dest\user-profile\.claude\$f" -Force } }
 # 4. Codex settings and history WITHOUT its login files (log in again after the format)
