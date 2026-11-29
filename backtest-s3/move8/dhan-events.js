@@ -19,7 +19,9 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const SET = opt('--set', 'news'), MAX = Number(opt('--max', 0));
 const plus1 = (d) => new Date(Date.parse(d + 'T00:00:00Z') + 86400e3).toISOString().slice(0, 10);
 const map = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'dhan', 'instrument-map.json'), 'utf8')).map;
-const secId = (sym) => (map[sym] && map[sym].equity && map[sym].equity.securityId) ? String(map[sym].equity.securityId) : null;
+let EXTRA = {}; try { EXTRA = JSON.parse(fs.readFileSync(path.join(D, 'extra-ids.json'), 'utf8')).ids || {}; } catch (_) { /* optional */ }
+// current F&O map first; else Dhan scrip-master NSE_EQ id (symbols no longer F&O, renamed via NSE symbol changes) — data-s3/move8/extra-ids.json
+const secId = (sym) => (map[sym] && map[sym].equity && map[sym].equity.securityId) ? String(map[sym].equity.securityId) : (EXTRA[sym] ? String(EXTRA[sym]) : null);
 const held = (f) => { try { return fs.statSync(f).size > 20; } catch (_) { return false; } };
 const save = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, zlib.gzipSync(JSON.stringify(o))); };
 function pack(d) {
