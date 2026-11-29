@@ -8,6 +8,7 @@
  * Read only. Paper bot: no order code here.
  */
 const path = require('path');
+const express = require('express');
 const zlib = require('zlib');
 const { BarStore, compact, TFS, rollingBars, istDay } = require('./store');
 const { LocalBars } = require('./local');
@@ -112,6 +113,34 @@ async function xbarsAnswer(r, spec, q, t0) {
     note: spec.kind === 'sec' ? null : 'times only rise; several bricks in one second are 1 s apart (order, not clock)', at: new Date().toISOString() };
 }
 function tfLabel(spec) { return { sec: spec.n + 'S', tick: 'T' + spec.n, range: 'R' + spec.n, renko: 'RENKO' + spec.n, lb: 'LB' + spec.n, kagi: 'KAGI' + spec.n, pnf: 'PNF' + spec.n + 'X' + spec.rev }[spec.kind]; }
+
+let _alerts = null;
+function chartAlerts(opts = {}) {
+  if (_alerts) return _alerts;
+  const { ChartAlerts } = require('./alerts');
+  let isTradingDay = null;
+  try { const MC = require('../market-calendar'); isTradingDay = (d) => MC.isExchangeTradingDay(d, 'NSE_FNO') === true; } catch (e) { isTradingDay = null; }
+  _alerts = new ChartAlerts({
+    file: path.join(__dirname, '..', 'data', 'chart-kit', 'alerts.json'),
+    resolve: (r, sym) => { const t = resolveTarget({ symbol: sym, strike: r.strike, type: r.type, expiry: r.expiry }); return t.error ? null : t.target; },
+    store: store(), peekFeed: () => { try { return require('../dhan-tick-feed').peek(); } catch (e) { return null; } },
+    alerts: opts.alerts || null, IND: require('../public/js/chart-kit/indicators.js'), isTradingDay,
+  });
+  if (opts.alertsRun !== false) _alerts.start();
+  return _alerts;
+}
+
+/* phase 8: the owner's chart alerts (server-evaluated; bot inbox + browser notification).
+   Mounted AFTER route-guard (server.js) so its POST routes are gated like every other mutating route. */
+function mountAlerts(app, opts = {}) {
+  const AL = chartAlerts(opts);
+  const alertRoute = (fn) => (req, res) => { try { const out = fn(req); res.status(out.error ? 400 : 200).json(out.error ? { ok: false, error: out.error } : { ok: true, ...out }); } catch (e) { res.status(500).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); } };
+  app.get('/api/chart-alerts', (req, res) => res.json({ ok: true, rules: AL.list(req.query.symbol), status: AL.status() }));
+  app.post('/api/chart-alerts', express.json({ limit: '64kb' }), alertRoute((req) => AL.add(req.body)));
+  app.post('/api/chart-alerts/:id', express.json({ limit: '64kb' }), alertRoute((req) => AL.update(String(req.params.id), req.body || {})));
+  app.post('/api/chart-alerts/:id/delete', alertRoute((req) => AL.remove(String(req.params.id))));
+  return AL;
+}
 
 function mount(app, opts = {}) {
   if (opts.prewarm !== false) startPrewarm();
@@ -298,4 +327,4 @@ function startPrewarm() {
 
 function attachWs(server) { _ws = attach(server, _live); return _ws; }
 
-module.exports = { _setLocal: (l) => { _local = l; }, mount, attachWs, prewarmRun, _prewarm, _live: () => _live, _setStore: (s) => { _store = s; }, _setHist: (h) => { _hist = h; } };
+module.exports = { chartAlerts, mountAlerts, _setLocal: (l) => { _local = l; }, mount, attachWs, prewarmRun, _prewarm, _live: () => _live, _setStore: (s) => { _store = s; }, _setHist: (h) => { _hist = h; } };

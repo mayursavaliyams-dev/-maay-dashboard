@@ -462,6 +462,8 @@ installRouteGuard(app, {
   ],
 });
 console.log(`[route-guard] mutating routes gated by default; ${app.__routeGuard.entries.length} allowlisted, ${app.__routeGuard.preExisting.length} registered before the guard`);
+// Owner 29-11-2026 Pro Chart phase 8: chart alerts (POST routes, so after the guard) → bot inbox + browser notification, INFO_ONLY.
+try { require('./chart-kit/mount.js').mountAlerts(app, { alerts: alerter }); console.log('[chart-alerts] mounted — /api/chart-alerts (server-evaluated, bot inbox)'); } catch (e) { console.error('[chart-alerts] not mounted:', e.message); }
 
 /* ── THE PORTFOLIO STATE EVERY ORDER IS EVALUATED AGAINST ────────────────────
    Until 2026-07-31 nothing in this file called `requestApproval`, so the risk

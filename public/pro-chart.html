@@ -60,6 +60,15 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .rpbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent,#2962ff) 8%,var(--bg))}
 .rpbar[hidden]{display:none}
+.alp .ib label{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0}
+.alp select,.alp input,.alp textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.alp .cr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+.alp .row{display:flex;gap:6px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.alp .row .tx{flex:1;min-width:0}.alp .row .tx b{font-size:12.5px}.alp .row .tx small{display:block;color:var(--muted)}
+.alp .row.off{opacity:.55}
+.alp h4{margin:8px 0 4px;font-size:13px}
+.altoast{position:fixed;right:16px;bottom:64px;z-index:60;width:min(360px,calc(100vw - 32px));background:var(--panel);border:1px solid #f6c343;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px #0008;font-size:13px}
+.altoast[hidden]{display:none}
 .rpbar input,.rpbar select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
 .rpbar .buy{color:#fff;background:#26a69a;border-color:#26a69a}.rpbar .sell{color:#fff;background:#ef5350;border-color:#ef5350}
 .rpbar .sum{font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -118,6 +127,8 @@ body.embed .note{display:none}
   <label title="Market profile: 30 મિનિટના letters"><input type="checkbox" id="tpoOn"> TPO</label>
   <label title="Footprint + delta: tick archive માંથી, buy/sell બાજુ અંદાજે (approx)"><input type="checkbox" id="fpOn"> Footprint</label>
   <span class="sep"></span>
+  <button class="go" id="alBtn" type="button" title="Chart alerts: server પર ચાલે, bot inbox + browser notification">🔔 Alerts</button><button class="go" id="alPrice" type="button" title="Chart પર click: તે ભાવ પર alert (ક્રોસ)">🔔+ ભાવ</button>
+  <span class="sep"></span>
   <button class="go" id="rpBtn" type="button" title="Bar Replay: ભૂતકાળમાં જઈ bar-by-bar ચલાવો (paper, page માં જ)">⏮ Replay</button>
   <span class="sep"></span>
   <button class="go" id="csv" type="button">⬇ CSV</button><button class="go" id="png" type="button">⬇ PNG</button>
@@ -155,6 +166,23 @@ body.embed .note{display:none}
   <span class="m" id="dinfo" style="color:var(--muted)"></span>
 </div>
 <div id="grid" class="l1"></div>
+<div class="indp alp" id="alp" hidden>
+  <div class="ih"><b style="flex:1">🔔 Chart alerts</b><label style="font-size:12px"><input type="checkbox" id="alOnly" checked> આ symbol</label><button class="go" id="alX" type="button" aria-label="બંધ">✕</button></div>
+  <div class="ib">
+    <h4>નવું alert</h4>
+    <div><label>Symbol <input id="alSym" style="width:110px;text-transform:uppercase"></label><label>TF <select id="alTf"><option>1</option><option>3</option><option selected>5</option><option>15</option><option>30</option><option>60</option></select></label></div>
+    <div><label title="ખાલી = ઉપરનો એક symbol. ભરો = દરેક stock માટે (ભાવ / % / high-low જ)">Watchlist <input id="alWatch" placeholder="RELIANCE, SBIN, TCS … (ખાલી રાખો)" style="width:230px;text-transform:uppercase"></label></div>
+    <div id="alConds"></div>
+    <div style="margin:4px 0"><button class="go" id="alAddC" type="button">+ શરત (AND)</button> <button class="go" id="alFromDraw" type="button" title="Chart પર પસંદ કરેલી trend / ray / horizontal line">✏️ પસંદ કરેલી line પરથી</button></div>
+    <div><label>વાર <select id="alMode"><option value="once">એક વાર</option><option value="every">દર વખતે</option></select></label><label>ફરી ક્યારે <input id="alCool" type="number" value="300" min="10" style="width:70px"> s</label></div>
+    <div><label style="width:100%">નામ <input id="alName" placeholder="(આપમેળે)" style="flex:1;min-width:200px"></label></div>
+    <div style="margin:6px 0"><button class="go" id="alSave" type="button" style="background:var(--accent,#2962ff);color:#fff">💾 Alert બનાવો</button> <span class="m" id="alMsg" style="color:var(--muted)"></span></div>
+    <h4>Alerts <span class="m" id="alCount" style="color:var(--muted);font-weight:400"></span></h4>
+    <div id="alList"></div>
+    <div class="m" style="color:var(--muted);font-size:11.5px;margin-top:6px">ભાવની શરત: bot ના live ticks પર (સેકન્ડમાં). Indicator / close: દરેક બંધ થયેલા bar પર. ફક્ત NSE trading દિવસ 09:15–15:30. Bot inbox + browser notification · INFO_ONLY, કોઈ order નહીં.</div>
+  </div>
+</div>
+<div class="altoast" id="altoast" hidden></div>
 <div class="indp" id="indp" hidden>
   <div class="ih"><input id="indq" placeholder="શોધો: RSI, EMA, VWAP…" autocomplete="off"><select id="tpl" title="Templates"><option value="">Templates…</option></select><button class="go" id="indX" type="button" aria-label="બંધ">✕</button></div>
   <div class="ib">
@@ -167,7 +195,7 @@ body.embed .note{display:none}
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
 <script src="/js/chart-kit/indicators.js?v=20261130a"></script>
-<script src="/js/chart-kit/core.js?v=20261130f"></script>
+<script src="/js/chart-kit/core.js?v=20261130g"></script>
 <script src="/js/chart-kit/drawings.js?v=20261130c"></script>
 <script src="/js/chart-kit/replay.js?v=20261130b"></script>
 <script src="/js/chart-kit/orderflow.js?v=20261130b"></script>
@@ -232,6 +260,7 @@ body.embed .note{display:none}
       onInds: i === 0 ? function (list, ms) { indErr = {}; list.forEach(function (x, k) { if (x.error) indErr[k] = x.error; }); indMs = ms; paintChips(); } : null,
       onLoad: function (j) {
         if (flows[i]) flows[i].reload();
+        if (i === 0 && typeof alLines === 'function') alLines();
         if (i !== 0) return;
         var a = j.adjustments || [], ja = j.joined || [];
         $('adj').textContent = (ja.length ? 'જૂનું નામ જોડ્યું: ' + ja.map(function (x) { return x.old; }).join(', ') + ' · ' : '') + (a.length ? a.length + ' split/bonus ગોઠવ્યા (' + a.map(function (x) { return x.day; }).join(', ') + ')' : '') + ((j.unadjusted || []).length ? ' · ગોઠવ્યા નથી: ' + j.unadjusted.map(function (x) { return x.day + ' ' + x.gapPct + '%'; }).join(', ') : ''); } };
@@ -320,6 +349,7 @@ body.embed .note{display:none}
   });
 
   /* ── phase 3: drawing tools — one drawer per chart, saved per symbol / contract; tools act on the ACTIVE chart ── */
+  var selDraw = null;
   var drawers = [], active = 0, dState = { magnet: true, locked: false, hidden: false };
   /* ── phase 7: volume profile / TPO / footprint on every chart of the layout ── */
   var flows = [], fState = { vp: lsGet('pc.vp') || 'off', tpo: lsGet('pc.tpo') === '1', fp: lsGet('pc.fp') === '1' }, fPick = null;
@@ -348,10 +378,12 @@ body.embed .note{display:none}
   }
   function attachDrawers(keys) {
     attachFlows();
+    if (typeof alDragSetup === 'function' && panes[0]) alDragSetup(panes[0]);
+    if (typeof alPick !== 'undefined' && alPick) alPick.off();
     drawers.forEach(function (d) { if (d) d.destroy(); });
     drawers = panes.map(function (k, i) {
       if (!window.ChartKitDraw) return null;
-      var dr = window.ChartKitDraw.attach(k, { storageKey: 'pc.draw.' + keys[i], askText: function () { return $('noteText').value.trim(); },
+      var dr = window.ChartKitDraw.attach(k, { storageKey: 'pc.draw.' + keys[i], askText: function () { return $('noteText').value.trim(); }, onSelect: function (d) { selDraw = d; },
         onTool: function () { paintDraw(); }, onChange: function () { paintDraw(); } });
       dr.setMagnet(dState.magnet); dr.setLocked(dState.locked); dr.setHidden(dState.hidden);
       var paneEl = k.el && k.el.parentNode;
@@ -664,6 +696,176 @@ body.embed .note{display:none}
     if (e.key === 'ArrowRight' && e.shiftKey) { RP.step(1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' && e.shiftKey) { RP.back(1); e.preventDefault(); }
   });
+
+  /* ── phase 8: chart alerts (server-evaluated; bot inbox + browser notification) ── */
+  var AL = { rules: [], seen: null, lines: [], drag: null, status: null };
+  var IND_LIST = (window.ChartKitInd && window.ChartKitInd.LIST) || [];
+  var OPND = [['price', 'ભાવ (live)'], ['value', 'આંકડો'], ['chg', '% ફેરફાર'], ['dayHigh', 'દિવસ high'], ['dayLow', 'દિવસ low'], ['close', 'Close (bar)'], ['ind', 'Indicator…']];
+  var OPS = [['xup', 'ઉપર ક્રોસ'], ['xdn', 'નીચે ક્રોસ'], ['x', 'ક્રોસ (કોઈ પણ)'], ['gt', 'ઉપર છે'], ['lt', 'નીચે છે']];
+  function opndHtml(side, o) {
+    o = o || {};
+    var h = '<select data-s="' + side + '" data-f="k">' + (o.k === 'line' ? '<option value="line" selected>✏️ line</option>' : '') + OPND.map(function (x) { return '<option value="' + x[0] + '"' + (o.k === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>';
+    h += '<input data-s="' + side + '" data-f="v" type="number" step="any" style="width:90px" value="' + (o.v != null ? o.v : '') + '"' + (o.k === 'value' ? '' : ' hidden') + '>';
+    h += '<select data-s="' + side + '" data-f="id"' + (o.k === 'ind' ? '' : ' hidden') + '>' + IND_LIST.filter(function (d) { return d.group !== 'F&O'; }).map(function (d) { return '<option value="' + d.id + '"' + (o.id === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select>';
+    h += '<input data-s="' + side + '" data-f="p" placeholder="14 / n=20" style="width:70px" title="settings: એક આંકડો = પહેલું input, અથવા k=v,k=v"' + (o.k === 'ind' ? '' : ' hidden') + ' value="' + esc(o.p || '') + '">';
+    h += '<select data-s="' + side + '" data-f="out"' + (o.k === 'ind' ? '' : ' hidden') + '></select>';
+    if (o.k === 'line') h += '<span class="m" data-s="' + side + '" data-f="line" data-line="' + esc(JSON.stringify(o)) + '">✏️ ' + (o.ray ? 'ray' : 'trend line') + '</span>';
+    return h;
+  }
+  function condRow(c) {
+    c = c || { left: { k: 'price' }, op: 'xup', right: { k: 'value' } };
+    var d = document.createElement('div'); d.className = 'cr';
+    d.innerHTML = opndHtml('L', c.left) + '<select data-f="op">' + OPS.map(function (x) { return '<option value="' + x[0] + '"' + (c.op === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' + opndHtml('R', c.right) + '<button class="go" type="button" data-rmc aria-label="શરત કાઢો">✕</button>';
+    $('alConds').appendChild(d); fixOuts(d);
+    return d;
+  }
+  function fixOuts(row) {
+    ['L', 'R'].forEach(function (sd) {
+      var k = row.querySelector('[data-s="' + sd + '"][data-f="k"]'); if (!k) return;
+      var isInd = k.value === 'ind', isVal = k.value === 'value';
+      var line = row.querySelector('[data-s="' + sd + '"][data-f="line"]'); if (line && k.value !== 'line') line.remove();
+      row.querySelector('[data-s="' + sd + '"][data-f="v"]').hidden = !isVal;
+      ['id', 'p', 'out'].forEach(function (f) { row.querySelector('[data-s="' + sd + '"][data-f="' + f + '"]').hidden = !isInd; });
+      if (isInd) {
+        var id = row.querySelector('[data-s="' + sd + '"][data-f="id"]').value, def = IND_LIST.filter(function (x) { return x.id === id; })[0], out = row.querySelector('[data-s="' + sd + '"][data-f="out"]');
+        var cur = out.value; out.innerHTML = def ? def.outputs.map(function (q) { return '<option' + (q.k === cur ? ' selected' : '') + '>' + q.k + '</option>'; }).join('') : '';
+      }
+    });
+  }
+  function readOpnd(row, sd) {
+    var g = function (f) { var e = row.querySelector('[data-s="' + sd + '"][data-f="' + f + '"]'); return e ? e.value : ''; };
+    var lineEl = row.querySelector('[data-s="' + sd + '"][data-f="line"]');
+    if (lineEl) return JSON.parse(lineEl.dataset.line);
+    var k = g('k');
+    if (k === 'value') return { k: 'value', v: Number(g('v')) };
+    if (k === 'ind') {
+      var def = IND_LIST.filter(function (x) { return x.id === g('id'); })[0], params = {}, txt = g('p').trim();
+      if (def && txt) txt.split(',').forEach(function (part, i) { var kv = part.split('='); if (kv.length === 2) params[kv[0].trim()] = Number(kv[1]); else if (i === 0 && def.inputs[0]) params[def.inputs[0].k] = Number(kv[0]); });
+      return { k: 'ind', id: g('id'), params: params, out: g('out') };
+    }
+    return { k: k };
+  }
+  function alReset(c) { $('alConds').innerHTML = ''; condRow(c); $('alSym').value = (panes[active] && panes[active].state.sym) || S.sym; $('alName').value = ''; $('alWatch').value = ''; }
+  function alPost(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}), credentials: 'same-origin' }).then(function (r) { return r.json(); }); }
+  function alCreate(rule) {
+    $('alMsg').textContent = 'સેવ થાય છે…';
+    return alPost('/api/chart-alerts', rule).then(function (j) {
+      $('alMsg').textContent = j.ok ? '✓ બન્યું: ' + j.rule.name : 'ના: ' + j.error;
+      if (j.ok && window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) { agWarn('notification permission', e); }
+      alLoad(); return j;
+    }).catch(function (e) { $('alMsg').textContent = 'ભૂલ: ' + e.message; });
+  }
+  function agWarn(tag, e) { if (window.agCatch) window.agCatch('pro-chart.' + tag, e, 'browser refused; alerts still reach the bot inbox'); }
+  function istHms(iso) { return iso ? new Date(Date.parse(iso) + 19800e3).toISOString().slice(5, 16).replace('T', ' ') : '—'; }
+  function alPaint() {
+    var sym = (panes[0] && panes[0].state.sym) || S.sym, only = $('alOnly').checked;
+    var rows = AL.rules.filter(function (r) { return !only || r.symbol === sym || (r.symbols && r.symbols.indexOf(sym) >= 0); });
+    $('alCount').textContent = rows.length + ' / ' + AL.rules.length + (AL.status ? ' · ' + (AL.status.inSession ? 'ચાલુ (market)' : 'market બંધ — evaluate થતું નથી') : '');
+    $('alList').innerHTML = rows.map(function (r) {
+      var st = r.status && r.status.items && r.status.items[0];
+      return '<div class="row' + (r.enabled ? '' : ' off') + '"><input type="checkbox" data-en="' + r.id + '"' + (r.enabled ? ' checked' : '') + ' title="ચાલુ / બંધ"><div class="tx"><b>' + esc(r.symbols ? r.symbols.length + ' stocks' : r.symbol + (r.strike != null ? ' ' + r.strike + ' ' + r.type : '')) + '</b> · ' + esc(r.text) + ' · ' + r.tf + 'm<small>' +
+        (r.mode === 'once' ? 'એક વાર' : 'દર ' + r.cooldownSec + ' s') + ' · fired ' + (r.fires || 0) + (r.firedAt ? ' (છેલ્લું ' + istHms(r.firedAt) + ')' : '') + (st ? ' · ' + esc(st.how) + (st.value != null ? ' · હાલ ' + (Math.round(st.value * 100) / 100) : '') : '') + '</small></div><button class="go" type="button" data-del="' + r.id + '" aria-label="કાઢો">🗑</button></div>';
+    }).join('') || '<div class="m" style="color:var(--muted)">આ symbol પર alert નથી.</div>';
+  }
+  function alLoad() {
+    return fetch('/api/chart-alerts', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) return;
+      AL.rules = j.rules; AL.status = j.status;
+      var fires = (j.status && j.status.fires) || [];
+      if (AL.seen) fires.forEach(function (f) { if (!AL.seen[f.id]) alToast(f); });
+      AL.seen = {}; fires.forEach(function (f) { AL.seen[f.id] = 1; });
+      if (!$('alp').hidden) alPaint();
+      alLines();
+    }).catch(function (e) { agWarn('alerts load', e); });
+  }
+  function alToast(f) {
+    var t = $('altoast'); t.hidden = false; t.textContent = f.title + ' · ' + istHms(f.at);
+    clearTimeout(AL.toastT); AL.toastT = setTimeout(function () { t.hidden = true; }, 12000);
+    if (window.Notification && Notification.permission === 'granted') try { new Notification(f.title, { body: 'Pro Chart alert · INFO_ONLY', tag: f.id }); } catch (e) { agWarn('notification', e); }
+  }
+  /* price lines for this chart's simple price alerts; drag one to move its level */
+  function alLines() {
+    var k = panes[0]; if (!k || !k.main()) return;
+    AL.lines.forEach(function (x) { try { x.series.removePriceLine(x.line); } catch (e) { agWarn('price line remove', e); } });
+    AL.lines = [];
+    var sym = k.state.sym, m = k.main();
+    AL.rules.forEach(function (r) {
+      if (r.symbol !== sym || !r.enabled || r.conds.length !== 1) return;
+      var c = r.conds[0]; if (c.left.k !== 'price' || c.right.k !== 'value') return;
+      var line = m.createPriceLine({ price: c.right.v, color: '#f6c343', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '🔔 ' + ({ xup: '↑', xdn: '↓', x: '↕', gt: '>', lt: '<' }[c.op] || '') });
+      AL.lines.push({ series: m, line: line, rule: r, price: c.right.v });
+    });
+  }
+  function alDragSetup(k) {
+    if (!k || k._alDrag) return; k._alDrag = true;
+    k.el.addEventListener('pointerdown', function (e) {
+      if (k !== panes[0] || !AL.lines.length || (drawers[0] && drawers[0].tool())) return;
+      var y = e.clientY - k.el.getBoundingClientRect().top, m = k.main(); if (!m) return;
+      var hit = AL.lines.filter(function (x) { var ly = m.priceToCoordinate(x.price); return ly != null && Math.abs(ly - y) <= 5; })[0];
+      if (!hit) return;
+      AL.drag = { k: k, x: hit }; k.chart.applyOptions({ handleScroll: false, handleScale: false }); e.preventDefault();
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!AL.drag || AL.drag.k !== k) return;
+      var m = k.main(), p = m && m.coordinateToPrice(e.clientY - k.el.getBoundingClientRect().top); if (p == null) return;
+      AL.drag.x.price = Math.round(p * 100) / 100; AL.drag.x.line.applyOptions({ price: AL.drag.x.price });
+    });
+    window.addEventListener('pointerup', function () {
+      if (!AL.drag || AL.drag.k !== k) return;
+      var x = AL.drag.x; AL.drag = null; k.chart.applyOptions({ handleScroll: true, handleScale: true });
+      var c = x.rule.conds[0];
+      alPost('/api/chart-alerts/' + x.rule.id, { conds: [{ left: c.left, op: c.op, right: { k: 'value', v: x.price } }], name: '' }).then(function (j) { $('alMsg').textContent = j.ok ? '✓ ભાવ ' + x.price + ' પર ખસેડ્યું' : 'ના: ' + j.error; alLoad(); });
+    });
+  }
+  $('alBtn').addEventListener('click', function () { var p = $('alp'); p.hidden = !p.hidden; if (!p.hidden) { if (!$('alConds').children.length) alReset(); alLoad().then(alPaint); } });
+  $('alX').addEventListener('click', function () { $('alp').hidden = true; });
+  $('alOnly').addEventListener('change', alPaint);
+  $('alAddC').addEventListener('click', function () { if ($('alConds').children.length < 5) condRow(); });
+  $('alConds').addEventListener('change', function (e) { var row = e.target.closest('.cr'); if (row) fixOuts(row); });
+  $('alConds').addEventListener('click', function (e) { if (e.target.closest('[data-rmc]') && $('alConds').children.length > 1) e.target.closest('.cr').remove(); });
+  $('alFromDraw').addEventListener('click', function () {
+    var d = selDraw; if (!d) { $('alMsg').textContent = 'પહેલાં chart પર line પર click કરી પસંદ કરો'; return; }
+    var right;
+    if (d.type === 'hline') right = { k: 'value', v: d.pts[0].p };
+    else if (d.type === 'trend' || d.type === 'ray') right = { k: 'line', t1: d.pts[0].t, p1: d.pts[0].p, t2: d.pts[1].t, p2: d.pts[1].p, ray: d.type === 'ray' };
+    else { $('alMsg').textContent = 'Trend / Ray / H-line પર જ alert બને'; return; }
+    $('alConds').innerHTML = ''; condRow({ left: { k: 'price' }, op: 'x', right: right }); $('alMsg').textContent = 'Line મૂકી — 💾 દબાવો';
+  });
+  $('alSave').addEventListener('click', function () {
+    var conds = [].map.call($('alConds').children, function (row) { return { left: readOpnd(row, 'L'), op: row.querySelector('[data-f="op"]').value, right: readOpnd(row, 'R') }; });
+    var watch = $('alWatch').value.split(/[\s,]+/).map(function (x) { return x.trim().toUpperCase(); }).filter(Boolean);
+    var k = panes[active] || panes[0], o = k && k.optsOf ? k.optsOf() : {};
+    var sym = $('alSym').value.trim().toUpperCase();
+    var rule = { symbol: watch.length ? null : sym, symbols: watch.length ? watch : null, tf: Number($('alTf').value), conds: conds, mode: $('alMode').value, cooldownSec: Number($('alCool').value), name: $('alName').value.trim(),
+      origin: watch.length ? 'watchlist' : conds.some(function (c) { return c.right.k === 'line'; }) ? 'drawing' : conds.some(function (c) { return c.left.k === 'ind' || c.right.k === 'ind'; }) ? 'indicator' : 'builder' };
+    if (!watch.length && k && k.state.sym === sym && o.strike != null && o.type) { rule.strike = o.strike; rule.type = o.type; rule.expiry = o.expiry; }
+    alCreate(rule);
+  });
+  $('alList').addEventListener('change', function (e) { var c = e.target.closest('[data-en]'); if (c) alPost('/api/chart-alerts/' + c.dataset.en, { enabled: c.checked }).then(alLoad); });
+  $('alList').addEventListener('click', function (e) { var b = e.target.closest('[data-del]'); if (b && confirm('આ alert કાઢવું છે?')) alPost('/api/chart-alerts/' + b.dataset.del + '/delete').then(alLoad); });
+  /* quick price alert: one click on the chart */
+  var alPick = null;
+  $('alPrice').addEventListener('click', function () {
+    var k = panes[active] || panes[0]; if (!k) return;
+    if (alPick) { alPick.off(); return; }
+    $('alPrice').classList.add('on');
+    var down = null;
+    var onDown = function (e) { down = { x: e.clientX, y: e.clientY }; };
+    var onUp = function (e) {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) { down = null; return; }
+      down = null;
+      var m = k.main(), p = m && m.coordinateToPrice(e.clientY - k.el.getBoundingClientRect().top); if (p == null) return;
+      var last = k.state.data.length ? k.state.data[k.state.data.length - 1].close : p, o = k.optsOf ? k.optsOf() : {};
+      p = Math.round(p * 100) / 100;
+      var rule = { symbol: k.state.sym, conds: [{ left: { k: 'price' }, op: p >= last ? 'xup' : 'xdn', right: { k: 'value', v: p } }], tf: 5, mode: 'once', origin: 'price' };
+      if (o.strike != null && o.type) { rule.strike = o.strike; rule.type = o.type; rule.expiry = o.expiry; }
+      alPick.off(); alCreate(rule).then(function (j) { if (j && j.ok) alToast({ id: 'new', title: '🔔 બન્યું: ' + j.rule.name, at: new Date().toISOString() }); });
+    };
+    k.el.addEventListener('pointerdown', onDown); k.el.addEventListener('pointerup', onUp);
+    alPick = { off: function () { k.el.removeEventListener('pointerdown', onDown); k.el.removeEventListener('pointerup', onUp); alPick = null; $('alPrice').classList.remove('on'); } };
+  });
+  setInterval(function () { if (!document.hidden) alLoad(); }, 15e3);
+  alLoad();
 
   window.ProChart = { panes: function () { return panes; }, flows: function () { return flows; }, drawers: function () { return drawers; } };   // read-only handles for headless checks
   $('sym').value = S.sym;

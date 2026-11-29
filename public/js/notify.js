@@ -131,7 +131,7 @@
       var sysBefore = {}; (S.system || []).forEach(function (r) { sysBefore[r.id + '|' + r.at] = 1; });
       S.system = ((res[1] || {}).rows || []).filter(function (r) { return !r.stale; });
       /* owner 29-11-2026: proven impact-chain alerts also raise a browser notification (when enabled) */
-      if (!first) S.system.forEach(function (r) { if (r.kind === 'impact-chain' && !sysBefore[r.id + '|' + r.at]) desktopSystem(r); });
+      if (!first) S.system.forEach(function (r) { if ((r.kind === 'impact-chain' || r.kind === 'chart-alert') && !sysBefore[r.id + '|' + r.at]) desktopSystem(r); });   /* 29-11: the owner's chart alerts (Pro Chart) too */
       S.loadedAt = Date.now(); S.error = null;
       if (!first) S.list.forEach(function (x) { if (x.notable && !before[x.id]) desktop(x); });
       paint();

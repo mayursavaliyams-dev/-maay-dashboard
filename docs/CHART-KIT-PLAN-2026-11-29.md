@@ -239,3 +239,13 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
 - Files: `chart-kit/orderflow.js`, `public/js/chart-kit/orderflow.js`, route in `chart-kit/mount.js`, `pro-chart.html`. `window.ProChart` gives read-only handles for headless checks.
 - Tests: `test/chart-kit-orderflow.test.js` 13 checks. Headless: VP visible/session/fixed, TPO, footprint → 0 page errors.
 - Not built: a separate delta / CVD pane; footprint for "ATM ઇતિહાસ" (no contract key).
+
+## Phase 8 — DONE 29-11: chart alerts (server-evaluated → bot inbox + browser notification)
+- **Engine** `chart-kit/alerts.js`, rules in `data/chart-kit/alerts.json` (atomic writes). Up to **1,000** alerts, **no expiry**. Delete is soft (kept in the file's `deleted` list).
+- **Conditions** (AND, up to 5): ભાવ (live), આંકડો, % ફેરફાર (vs prev close), દિવસ high / low, Close (bar), Indicator (any of the 60, same code as the chart), a drawn trend / ray line (its price at that moment). Operators: ઉપર ક્રોસ, નીચે ક્રોસ, ક્રોસ, ઉપર છે, નીચે છે. A "cross" needs the other side seen first (the first look only sets the side).
+- **Kinds:** quick price alert (`🔔+ ભાવ`, one click on the chart; the line shows dashed gold and can be **dragged** to a new level) · indicator alerts · drawing alerts (select a trend / ray / H-line → "પસંદ કરેલી line પરથી") · multi-condition builder · **watchlist** alerts (many stocks, price / % / high-low only; "એક વાર" = once per stock per day) · second-level: price conditions run on every live tick.
+- **Cost / caps:** price conditions use the bot's one Dhan feed (0 extra calls). An instrument with no tick for 2 min is polled every 60 s (≤ 20 instruments). Bar / indicator conditions run once per closed bar from the chart-kit store (≤ 25 instruments). Only NSE trading days 09:15–15:30 IST. Over a cap → the alert's status says so.
+- **Delivery:** bot inbox (`alerts.send`, kind `chart-alert`, INFO_ONLY) → the 🔔 drawer on every page; `notify.js` raises a browser notification for `chart-alert` like `impact-chain`. Pro Chart itself checks every 15 s and shows a toast + notification at once.
+- **Routes:** `GET /api/chart-alerts`, `POST /api/chart-alerts`, `POST /api/chart-alerts/:id`, `POST /api/chart-alerts/:id/delete` — mounted after route-guard, so the POSTs are gated (loopback / token) like every mutating route.
+- Tests: `test/chart-kit-alerts.test.js` 22 checks. Headless: quick price alert, EMA builder, watchlist, line drag (1395.45 → 1387.2 saved), toggle, delete → 0 page errors.
+- **Monday first live check:** a real price alert firing during market hours (built and tested offline on a Sunday).
