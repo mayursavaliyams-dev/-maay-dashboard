@@ -60,10 +60,13 @@
     var candles = chart.addSeries(LC.CandlestickSeries, { upColor: css('--up', '#26a69a'), downColor: css('--down', '#ef5350'),
       borderVisible: false, wickUpColor: css('--up', '#26a69a'), wickDownColor: css('--down', '#ef5350') });
     var volume = chart.addSeries(LC.HistogramSeries, { priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false }, 1);
-    try { chart.panes()[1].setHeight(90); } catch (_) { /* older build without pane heights */ }
+    /* named catch (perf-budget: no silent catch): optional/cosmetic failures are counted, never thrown */
+    var quiet = { n: 0, last: null };
+    function skipped(why) { quiet.n++; quiet.last = why; }
+    try { chart.panes()[1].setHeight(90); } catch (_) { skipped('older build without pane heights'); }
 
-    var st = { sym: null, tf: null, q: '', key: null, data: [], vol: [], more: false, loadingOlder: false, unsub: null, lastWs: 0, poll: null, minutes: {}, gen: 0 };
-    function meter(x) { if (opts.onMeter) try { opts.onMeter(x); } catch (_) { /* meter is cosmetic */ } }
+    var st = { sym: null, tf: null, q: '', key: null, data: [], vol: [], more: false, loadingOlder: false, unsub: null, lastWs: 0, poll: null, minutes: {}, gen: 0, quiet: quiet };
+    function meter(x) { if (opts.onMeter) try { opts.onMeter(x); } catch (_) { skipped('meter hook (cosmetic)'); } }
     function q(extra) {
       var p = new URLSearchParams({ symbol: st.sym, tf: String(st.tf) });
       ['strike', 'type', 'expiry', 'rolling', 'offset'].forEach(function (k) { if (opts[k] != null && opts[k] !== '') p.set(k, opts[k]); });
@@ -145,7 +148,7 @@
         chart.timeScale().scrollToRealTime();
         var paintMs = Math.round(performance.now() - p0);
         if (j.key) st.unsub = wsSub(j.key, applyLive);          // a rolling (backtest) series has no live key
-        if (opts.onLoad) try { opts.onLoad(j); } catch (_) { /* caller's hook */ }
+        if (opts.onLoad) try { opts.onLoad(j); } catch (_) { skipped("caller's onLoad hook"); }
         meter({ state: j.count ? 'ok' : 'empty', symbol: st.sym, tf: st.tf, bars: j.count, fetchMs: j._fetchMs, serverMs: j.timing && j.timing.serverMs,
           dhanCalls: j.timing && j.timing.dhanCalls, paintMs: paintMs, key: j.key, kind: j.kind });
         return j;

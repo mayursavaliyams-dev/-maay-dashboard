@@ -69,7 +69,8 @@ class LocalBars {
     if (this.files.has(file)) { const v = this.files.get(file); this.files.delete(file); this.files.set(file, v); return v; }
     let rows = null;
     try {
-      const j = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
+      const text = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8');
+      const j = JSON.parse(text); /* validated below: OFFICIAL_1M rows or DATA t/o/h/l/c shape, else badFiles++ */
       if (j && j.kind === 'OFFICIAL_1M' && Array.isArray(j.rows)) {
         rows = j.rows.filter((r) => Array.isArray(r) && r.length >= 5).map((r) => ({ ts: r[0], open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] ?? null, oi: null }));
       } else if (j && j.status === 'DATA' && Number(j.interval) === 1 && Array.isArray(j.t)
