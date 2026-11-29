@@ -66,7 +66,7 @@
     function meter(x) { if (opts.onMeter) try { opts.onMeter(x); } catch (_) { /* meter is cosmetic */ } }
     function q(extra) {
       var p = new URLSearchParams({ symbol: st.sym, tf: String(st.tf) });
-      ['strike', 'type', 'expiry'].forEach(function (k) { if (opts[k]) p.set(k, opts[k]); });
+      ['strike', 'type', 'expiry', 'rolling', 'offset'].forEach(function (k) { if (opts[k] != null && opts[k] !== '') p.set(k, opts[k]); });
       Object.keys(extra || {}).forEach(function (k) { p.set(k, extra[k]); });
       return '/api/bars?' + p.toString();
     }
@@ -129,12 +129,13 @@
     }
     chart.timeScale().subscribeVisibleLogicalRangeChange(function (r) { if (r && r.from < 30) loadOlder(); });
 
-    function load(sym, tf) {
+    function load(sym, tf, more) {
+      if (more) Object.keys(more).forEach(function (k) { opts[k] = more[k]; });
       st.sym = String(sym || st.sym || 'NIFTY').toUpperCase(); st.tf = Number(tf || st.tf || 5); st.gen++;
       var g = st.gen; if (st.unsub) { st.unsub(); st.unsub = null; }
       st.data = []; st.vol = []; st.minutes = {};
       meter({ state: 'loading', symbol: st.sym, tf: st.tf });
-      return fetchBars({ limit: 1500 }).then(function (j) {
+      return fetchBars({ limit: opts.limit || 1500 }).then(function (j) {
         if (g !== st.gen) return j;
         if (!j.ok) { candles.setData([]); volume.setData([]); meter({ state: 'error', error: j.error || 'ડેટા મળ્યો નથી' }); return j; }
         var p0 = performance.now();
@@ -143,13 +144,14 @@
         if (!rows.hasV) volume.applyOptions({ visible: false }); else volume.applyOptions({ visible: true });
         chart.timeScale().scrollToRealTime();
         var paintMs = Math.round(performance.now() - p0);
-        st.unsub = wsSub(j.key, applyLive);
+        if (j.key) st.unsub = wsSub(j.key, applyLive);          // a rolling (backtest) series has no live key
+        if (opts.onLoad) try { opts.onLoad(j); } catch (_) { /* caller's hook */ }
         meter({ state: j.count ? 'ok' : 'empty', symbol: st.sym, tf: st.tf, bars: j.count, fetchMs: j._fetchMs, serverMs: j.timing && j.timing.serverMs,
           dhanCalls: j.timing && j.timing.dhanCalls, paintMs: paintMs, key: j.key, kind: j.kind });
         return j;
       }).catch(function (e) { meter({ state: 'error', error: String(e && e.message || e) }); });
     }
-    st.poll = setInterval(refreshTail, 15e3);
+    st.poll = setInterval(function () { if (st.key) refreshTail(); }, 15e3);
     if (opts.symbol) load(opts.symbol, opts.tf);
     return { load: load, chart: chart, candles: candles, volume: volume, state: st,
       destroy: function () { clearInterval(st.poll); if (st.unsub) st.unsub(); chart.remove(); } };

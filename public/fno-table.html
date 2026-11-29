@@ -45,6 +45,15 @@
     .chain th{position:static;cursor:default}
     .chains{display:flex;gap:18px;flex-wrap:wrap}
     .note{font-size:.74rem;color:var(--muted);line-height:1.55;margin-top:10px}
+    /* owner 29-11: a stock opened from this table opens its 3 charts (stock + CALL + PUT) — Pro Chart in a frame */
+    [hidden]{display:none!important}
+    .cpanel{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--panel);overflow:hidden}
+    .cpanel .ch{display:flex;gap:10px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);font-size:.82rem}
+    .cpanel .ch b{font-size:.9rem}
+    .cpanel .ch a,.cpanel .ch button{margin-left:auto;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer;text-decoration:none}
+    .cpanel .ch button{margin-left:6px}
+    .cpanel iframe{display:block;width:100%;height:600px;border:0}
+    @media (max-width:700px){.cpanel iframe{height:900px}}
   </style>
 </head>
 <body  data-workspace="options">
@@ -69,6 +78,7 @@
     </span>
     <label class="muted" style="font-size:.78rem"><input type="checkbox" id="auto" checked style="padding:0"> દર 60 સેકન્ડે તાજું</label>
   </div>
+  <div class="cpanel" id="cpanel" hidden><div class="ch"><b id="cpsym">—</b><span class="muted">Stock + CALL + PUT · Pro Chart</span><a id="cpbig" href="/pro-chart.html" target="_blank" rel="noopener">↗ મોટો chart</a><button type="button" id="cpx" aria-label="chart બંધ કરો">✕</button></div><iframe id="cpframe" data-aghub title="Stock + CALL + PUT chart" loading="lazy"></iframe></div>
   <div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="tb"><tr><td class="l muted" colspan="30">loading…</td></tr></tbody></table></div>
   <div class="note" id="notes"></div>
 </main>
@@ -136,9 +146,22 @@
       if (openSym === r.symbol) html.push(`<tr class="chain"><td class="l" colspan="${COLS.length}" id="ch-${esc(r.symbol)}">loading chain…</td></tr>`);
     }
     $('tb').innerHTML = html.join('') || `<tr><td class="l muted" colspan="${COLS.length}">કોઈ સ્ટોક નથી</td></tr>`;
-    $('tb').querySelectorAll('tr.row').forEach((tr) => tr.onclick = () => { openSym = openSym === tr.dataset.s ? null : tr.dataset.s; render(); });
+    $('tb').querySelectorAll('tr.row').forEach((tr) => tr.onclick = () => { openSym = openSym === tr.dataset.s ? null : tr.dataset.s; showChart(openSym); render(); });
     if (openSym) loadChain(openSym);
   }
+  /* the chart panel lives OUTSIDE the table body, so the 60 s table refresh never reloads the charts */
+  let chartSym = null;
+  function showChart(sym){
+    const box = $('cpanel'); if (!box) return;
+    if (!sym) { box.hidden = true; chartSym = null; $('cpframe').src = 'about:blank'; return; }
+    if (sym === chartSym && !box.hidden) return;
+    chartSym = sym; box.hidden = false;
+    $('cpsym').textContent = sym;
+    $('cpbig').href = '/pro-chart.html?symbol=' + encodeURIComponent(sym) + '&layout=3';
+    $('cpframe').src = '/pro-chart.html?symbol=' + encodeURIComponent(sym) + '&layout=3&embed=1';
+    try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) { /* older browser */ }
+  }
+  $('cpx').onclick = () => { openSym = null; showChart(null); render(); };
   async function loadChain(sym){
     const el = document.getElementById('ch-' + sym); if (!el) return;
     try {

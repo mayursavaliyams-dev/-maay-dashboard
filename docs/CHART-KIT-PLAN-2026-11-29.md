@@ -73,3 +73,23 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
   - Cold (nothing on disk): about 6 s for 21 days of 1m from Dhan; NIFTY 15m with 120 days took 38 s once. The prewarm avoids this for the default views.
 - Parity: the last 200 RELIANCE 5m bars are identical (OHLC and volume) to the existing `/api/chart/candles`.
 - `test/chart-kit.test.js`: 39 checks pass (aggregation, disk cache across restart, trading days, today TTL, shared reads, failure not cached, paging, live bar, gzip route, 404/400, WebSocket, prewarm).
+
+## Owner order 29-11 (evening): backtest data + F&O table → Stock + CALL + PUT — DONE
+- `chart-kit/local.js`: reads bars the backtests already hold before anything asks Dhan.
+  - Stock 1-min comes from `bt-data/stock-paper-1m-20261020/cache` (14-day EQ windows) and from `bt-data/one-side-1m`.
+  - Rolling nearest-month ATM±3 CALL/PUT 1-min also comes from the backfill cache.
+  - The index is built in the background (a synchronous build took 3.7 s; the async build no longer blocks the server). Files that do not say DATA are ignored.
+  - Measured: for HDFCBANK 15m × 2,000 bars, 62 days came from the backtest store and only 19 from Dhan.
+- Store order is now: memory → chart-kit disk → backtest store → Dhan (once).
+- New routes:
+  - `GET /api/bars?symbol=X&rolling=CE|PE&offset=0`: the rolling ATM history. It makes 0 Dhan calls and each bar carries its strike.
+  - `GET /api/chart-kit/options?symbol=X`: expiries, strikes, spot, ATM, and what the backtest store holds.
+- `/pro-chart.html?layout=3`: one panel with 3 charts (stock + CALL + PUT) sharing one time window.
+  - "Contract" mode shows the live contract, with expiry, ◀ strike ▶ and ATM.
+  - "ATM ઇતિહાસ" mode shows the rolling ATM history from the backtests.
+- `fno-table.html`: clicking a stock opens the 3-chart panel above the table. It sits in a hub frame, so it shows no rail, and the 60 s table refresh does not reload it. "↗ મોટો chart" opens the full page.
+- Measured:
+  - Warm (data already held): clicking a row in the F&O table → all 3 charts in **306 ms**.
+  - A cold option contract: ~2.1 s (the option charts open with ~5 sessions, older on scroll).
+  - A cold stock: up to ~6.6 s until the 08:40 prewarm has run.
+- `test/chart-kit.test.js`: 47 checks.

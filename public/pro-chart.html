@@ -14,16 +14,29 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif);display:flex;flex-direction:column}
 .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 .bar h1{font-size:15px;margin:0 8px 0 0}
-.bar input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:170px;font:inherit;text-transform:uppercase}
-.tfs{display:flex;flex-wrap:wrap;gap:3px}
-.tfs button,.go{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
-.tfs button.on{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff}
-.meter{margin-left:auto;color:var(--muted);font:12px/1.3 var(--font-num,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.meter b{color:var(--text)}
-#chart{flex:1;min-height:420px;position:relative}
-.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;font-size:14px}
+.bar input,.bar select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+.bar input{width:150px;text-transform:uppercase}
+.grp{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.grp button,.go{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
+.grp button.on{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.opt{display:flex;gap:4px;align-items:center}
+.opt b{font:600 13px var(--font-num,inherit);min-width:64px;text-align:center}
+#grid{flex:1;display:grid;gap:4px;padding:4px;min-height:0}
+#grid.l1{grid-template:1fr / 1fr}
+#grid.l3{grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr}
+#grid.l3 .p0{grid-column:1 / span 2}
+.pane{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-height:220px;background:var(--panel)}
+.pane .cv{position:absolute;inset:26px 0 0 0}
+.pane .hd{position:absolute;left:0;right:0;top:0;height:26px;display:flex;gap:8px;align-items:center;padding:0 8px;font-size:12px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.pane .hd b{font-size:12.5px}
+.pane .hd .m{margin-left:auto;color:var(--muted);font:11px var(--font-num,inherit);overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:9px;border:1px solid var(--line)}
+.tag.ce{color:var(--up);border-color:var(--up)}.tag.pe{color:var(--down);border-color:var(--down)}.tag.bt{color:var(--amber,orange);border-color:var(--amber,orange)}
+.msg{position:absolute;inset:26px 0 0 0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;font-size:13px;text-align:center;padding:10px}
 .note{padding:4px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
-@media (max-width:600px){.bar input{width:120px}.meter{margin-left:0;width:100%}#chart{min-height:360px}}
+body.embed .note{display:none}
+@media (max-width:700px){#grid.l3{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr 1fr}#grid.l3 .p0{grid-column:1}.bar input{width:110px}.pane{min-height:240px}}
 </style>
 </head>
 <body>
@@ -32,54 +45,161 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
   <input id="sym" list="syms" value="NIFTY" aria-label="symbol" autocomplete="off">
   <datalist id="syms"></datalist>
   <button class="go" id="go" type="button">ખોલો</button>
-  <div class="tfs" id="tfs"></div>
-  <div class="meter" id="meter">—</div>
+  <div class="grp" id="tfs"></div>
+  <span class="sep"></span>
+  <div class="grp" id="lay"><button type="button" data-l="1">1 chart</button><button type="button" data-l="3">Stock + CALL + PUT</button></div>
+  <span class="opt" id="optbar" hidden>
+    <span class="sep"></span>
+    <div class="grp" id="mode"><button type="button" data-m="contract" title="ચાલુ contract (live)">Contract</button><button type="button" data-m="rolling" title="Backtest માંથી ATM rolling ઇતિહાસ (Dhan call નહીં)">ATM ઇતિહાસ</button></div>
+    <select id="exp" aria-label="expiry"></select>
+    <button class="go" id="kdn" type="button" aria-label="strike down">◀</button><b id="kval">—</b><button class="go" id="kup" type="button" aria-label="strike up">▶</button>
+    <button class="go" id="katm" type="button">ATM</button>
+  </span>
 </div>
-<div id="chart"><div class="msg" id="msg">લોડ થાય છે…</div></div>
-<div class="note">તબક્કો 0 (પાયો): ભૂતકાળના દિવસ disk માં (Dhan ને એક જ વાર પૂછાય), આજનો data 15 s cache, live candle WebSocket થી. Chart: TradingView Lightweight Charts™ v5.3.0 (Apache 2.0) · ફક્ત જોવા માટે, કોઈ order નહીં.</div>
+<div id="grid" class="l1"></div>
+<div class="note">ભૂતકાળનો data: પહેલાં backtest store (bt-data) માંથી, પછી disk cache, છેલ્લે Dhan એક જ વાર · આજનો data 15 s cache · live candle WebSocket થી · "ATM ઇતિહાસ" = nearest-month ATM નો rolling ઇતિહાસ (strike spot સાથે બદલાય; એક contract નથી). Chart: TradingView Lightweight Charts™ v5.3.0 (Apache 2.0) · ફક્ત જોવા માટે, કોઈ order નહીં.</div>
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
-<script src="/js/chart-kit/core.js?v=20261129a"></script>
+<script src="/js/chart-kit/core.js?v=20261129c"></script>
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } }
   var p = new URLSearchParams(location.search);
+  if (p.get('embed') === '1') document.body.classList.add('embed');
   var TF_SHOW = [1, 3, 5, 10, 15, 30, 60, 125];
-  var tf = Number(p.get('tf')) || Number(localStorageGet('pc.tf')) || 5, sym = (p.get('symbol') || localStorageGet('pc.sym') || 'NIFTY').toUpperCase();
-  function localStorageGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
-  function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } }
-  var M = {};
-  function meter(x) {
-    Object.keys(x).forEach(function (k) { M[k] = x[k]; });
-    var parts = [];
-    if (M.state === 'error') { $('msg').hidden = false; $('msg').textContent = 'ડેટા મળ્યો નથી — ' + (M.error || ''); }
-    else if (M.state === 'empty') { $('msg').hidden = false; $('msg').textContent = 'ડેટા મળ્યો નથી (આ સમયમાં candle નથી)'; }
-    else if (M.state === 'loading') { $('msg').hidden = false; $('msg').textContent = 'લોડ થાય છે…'; }
-    else $('msg').hidden = true;
-    if (M.bars != null) parts.push('<b>' + M.bars + '</b> bars');
-    if (M.fetchMs != null) parts.push('data <b>' + M.fetchMs + ' ms</b>');
-    if (M.serverMs != null) parts.push('server ' + M.serverMs + ' ms');
-    if (M.paintMs != null) parts.push('paint ' + M.paintMs + ' ms');
-    if (M.dhanCalls != null) parts.push('Dhan calls ' + M.dhanCalls);
-    if (M.live) parts.push('live: ' + esc(M.live));
-    $('meter').innerHTML = parts.join(' · ') || '—';
+  var S = {
+    sym: (p.get('symbol') || lsGet('pc.sym') || 'NIFTY').toUpperCase(),
+    tf: Number(p.get('tf')) || Number(lsGet('pc.tf')) || 5,
+    layout: Number(p.get('layout')) || Number(lsGet('pc.layout')) || 1,
+    mode: p.get('mode') || lsGet('pc.mode') || 'contract',
+    expiry: p.get('expiry') || null, strike: p.get('strike') ? Number(p.get('strike')) : null,
+    opt: null,
+  };
+  var panes = [];
+
+  function paneHtml(i, title, tag) {
+    return '<div class="pane p' + i + '"><div class="hd"><b>' + esc(title) + '</b>' + (tag || '') + '<span class="m" id="m' + i + '">—</span></div><div class="cv" id="cv' + i + '"></div><div class="msg" id="g' + i + '">લોડ થાય છે…</div></div>';
   }
-  var kit = ChartKit.create($('chart'), { onMeter: meter });
-  function tfButtons() {
-    $('tfs').innerHTML = TF_SHOW.map(function (t) { return '<button type="button" data-tf="' + t + '" class="' + (t === tf ? 'on' : '') + '">' + (t >= 60 ? (t === 60 ? '1h' : t + 'm') : t + 'm') + '</button>'; }).join('');
+  function meterFor(i) {
+    var M = {};
+    return function (x) {
+      Object.keys(x).forEach(function (k) { M[k] = x[k]; });
+      var g = $('g' + i), m = $('m' + i); if (!g || !m) return;
+      if (M.state === 'error') { g.hidden = false; g.textContent = 'ડેટા મળ્યો નથી — ' + (M.error || ''); }
+      else if (M.state === 'empty') { g.hidden = false; g.textContent = 'ડેટા મળ્યો નથી (આ સમયમાં candle નથી)'; }
+      else if (M.state === 'loading') { g.hidden = false; g.textContent = 'લોડ થાય છે…'; }
+      else g.hidden = true;
+      var parts = [];
+      if (M.bars != null) parts.push(M.bars + ' bars');
+      if (M.fetchMs != null) parts.push(M.fetchMs + ' ms');
+      if (M.dhanCalls != null) parts.push('Dhan ' + M.dhanCalls);
+      if (M.live) parts.push(M.live);
+      m.textContent = parts.join(' · ') || '—';
+      if (M.state === 'loading') M = { state: 'loading' };
+    };
   }
-  function open() {
-    sym = String($('sym').value || sym).trim().toUpperCase(); if (!sym) return;
-    localStorageSet('pc.sym', sym); localStorageSet('pc.tf', String(tf));
-    var u = new URL(location.href); u.searchParams.set('symbol', sym); u.searchParams.set('tf', String(tf)); history.replaceState(null, '', u);
-    M = {}; kit.load(sym, tf);
+  function destroyAll() { panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
+
+  /* the three charts follow the stock chart's time window (each has its own bar count, so time, not index) */
+  var syncing = false;
+  function syncFrom(src) {
+    src.chart.timeScale().subscribeVisibleTimeRangeChange(function (r) {
+      if (syncing || !r) return; syncing = true;
+      panes.forEach(function (k) { if (k !== src) { try { k.chart.timeScale().setVisibleRange(r); } catch (_) { /* that chart has no bars there yet */ } } });
+      syncing = false;
+    });
   }
-  $('tfs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tf]'); if (!b) return; tf = Number(b.dataset.tf); tfButtons(); open(); });
-  $('go').addEventListener('click', open);
-  $('sym').addEventListener('keydown', function (e) { if (e.key === 'Enter') open(); });
-  $('sym').value = sym; tfButtons(); open();
+
+  function optionTitle(type) {
+    if (S.mode === 'rolling') return S.sym + ' ' + type + ' · ATM ઇતિહાસ';
+    return S.sym + ' ' + (S.strike != null ? S.strike : '—') + ' ' + type + (S.expiry ? ' · ' + S.expiry : '');
+  }
+  function build() {
+    destroyAll();
+    var g = $('grid');
+    g.className = S.layout === 3 ? 'l3' : 'l1';
+    if (S.layout !== 3) {
+      g.innerHTML = paneHtml(0, S.sym, '');
+      panes.push(ChartKit.create($('cv0'), { onMeter: meterFor(0) }));
+      panes[0].load(S.sym, S.tf);
+      $('optbar').hidden = true;
+      return;
+    }
+    $('optbar').hidden = false;
+    var bt = S.mode === 'rolling' ? ' <span class="tag bt">backtest</span>' : '';
+    g.innerHTML = paneHtml(0, S.sym + ' · stock', '') + paneHtml(1, optionTitle('CE'), '<span class="tag ce">CALL</span>' + bt) + paneHtml(2, optionTitle('PE'), '<span class="tag pe">PUT</span>' + bt);
+    var stock = ChartKit.create($('cv0'), { onMeter: meterFor(0) });
+    /* option charts open with ~5 sessions (fewer Dhan windows on a cold contract); older loads on scroll */
+    var ce = ChartKit.create($('cv1'), { onMeter: meterFor(1), limit: 400 });
+    var pe = ChartKit.create($('cv2'), { onMeter: meterFor(2), limit: 400 });
+    panes = [stock, ce, pe];
+    syncFrom(stock);
+    stock.load(S.sym, S.tf);
+    loadOptions(ce, pe);
+  }
+  function loadOptions(ce, pe) {
+    if (S.mode === 'rolling') {
+      ce.load(S.sym, S.tf, { rolling: 'CE', offset: 0, strike: null, type: null, expiry: null });
+      pe.load(S.sym, S.tf, { rolling: 'PE', offset: 0, strike: null, type: null, expiry: null });
+      return;
+    }
+    if (S.strike == null) {
+      ['g1', 'g2'].forEach(function (id) { var e = $(id); if (e) { e.hidden = false; e.textContent = 'ડેટા મળ્યો નથી — ATM strike મળ્યો નથી'; } });
+      return;
+    }
+    ce.load(S.sym, S.tf, { rolling: null, offset: null, strike: S.strike, type: 'CE', expiry: S.expiry });
+    pe.load(S.sym, S.tf, { rolling: null, offset: null, strike: S.strike, type: 'PE', expiry: S.expiry });
+  }
+  function fetchOptions() {
+    var q = '/api/chart-kit/options?symbol=' + encodeURIComponent(S.sym) + (S.expiry ? '&expiry=' + encodeURIComponent(S.expiry) : '');
+    return fetch(q, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) {
+      S.opt = o.ok ? o : null;
+      if (!o.ok) { S.strike = null; return; }
+      S.expiry = o.expiry;
+      if (S.strike == null || o.strikes.indexOf(S.strike) < 0) S.strike = o.atm;
+      $('exp').innerHTML = (o.expiries || []).map(function (e) { return '<option' + (e === o.expiry ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('');
+      $('kval').textContent = S.strike != null ? String(S.strike) : '—';
+      $('katm').title = 'ATM ' + (o.atm != null ? o.atm : '—') + ' · spot ' + (o.spot != null ? o.spot : '—');
+    }).catch(function () { S.opt = null; });
+  }
+  function stepStrike(d) {
+    if (!S.opt || !S.opt.strikes || !S.opt.strikes.length) return;
+    var a = S.opt.strikes, i = a.indexOf(S.strike); if (i < 0) i = a.indexOf(S.opt.atm);
+    i = Math.max(0, Math.min(a.length - 1, i + d)); S.strike = a[i]; $('kval').textContent = String(S.strike); persist(); build();
+  }
+  function persist() {
+    lsSet('pc.sym', S.sym); lsSet('pc.tf', String(S.tf)); lsSet('pc.layout', String(S.layout)); lsSet('pc.mode', S.mode);
+    var u = new URL(location.href);
+    u.searchParams.set('symbol', S.sym); u.searchParams.set('tf', String(S.tf)); u.searchParams.set('layout', String(S.layout));
+    if (S.layout === 3) { u.searchParams.set('mode', S.mode); if (S.expiry) u.searchParams.set('expiry', S.expiry); if (S.strike != null) u.searchParams.set('strike', String(S.strike)); }
+    else ['mode', 'expiry', 'strike'].forEach(function (k) { u.searchParams.delete(k); });
+    history.replaceState(null, '', u);
+  }
+  function marks() {
+    $('tfs').innerHTML = TF_SHOW.map(function (t) { return '<button type="button" data-tf="' + t + '" class="' + (t === S.tf ? 'on' : '') + '">' + (t === 60 ? '1h' : t + 'm') + '</button>'; }).join('');
+    $('lay').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.l) === S.layout); });
+    $('mode').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === S.mode); });
+  }
+  function open(newSym) {
+    if (newSym) { S.sym = newSym; S.expiry = null; S.strike = null; }
+    marks(); persist();
+    if (S.layout === 3) fetchOptions().then(function () { persist(); build(); }); else build();
+  }
+  $('tfs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tf]'); if (!b) return; S.tf = Number(b.dataset.tf); open(); });
+  $('lay').addEventListener('click', function (e) { var b = e.target.closest('button[data-l]'); if (!b) return; S.layout = Number(b.dataset.l); open(); });
+  $('mode').addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; S.mode = b.dataset.m; open(); });
+  $('exp').addEventListener('change', function () { S.expiry = $('exp').value; S.strike = null; open(); });
+  $('kdn').addEventListener('click', function () { stepStrike(-1); });
+  $('kup').addEventListener('click', function () { stepStrike(1); });
+  $('katm').addEventListener('click', function () { if (S.opt) { S.strike = S.opt.atm; $('kval').textContent = String(S.strike); persist(); build(); } });
+  $('go').addEventListener('click', function () { var v = String($('sym').value || '').trim().toUpperCase(); if (v) open(v); });
+  $('sym').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var v = String($('sym').value || '').trim().toUpperCase(); if (v) open(v); } });
+  $('sym').value = S.sym;
+  open();
   fetch('/api/chart/universe', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (u) {
     var list = (u.indices || []).concat(u.stocks || []);
     $('syms').innerHTML = list.map(function (s) { return '<option value="' + esc(typeof s === 'string' ? s : s.symbol) + '">'; }).join('');

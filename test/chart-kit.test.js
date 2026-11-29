@@ -154,5 +154,34 @@ class FakeHist {
     const pw = await M.prewarmRun('2026-11-30');
     ok(!pw.running && pw.done === 1 && pw.failed === pw.symbols - 1 && pw.doneAt, 'prewarm: AAA warmed; the index names this fake cannot resolve are counted as failed');
   }
+
+  console.log('§5 backtest store (bt-data) as a source');
+  {
+    const { LocalBars } = require('../chart-kit/local');
+    const { rollingBars } = require('../chart-kit/store');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ck-bt-'));
+    const dirA = path.join(root, 'stock-paper-1m-20261020', 'cache', 'AAA', '2026');
+    fs.mkdirSync(dirA, { recursive: true }); fs.mkdirSync(path.join(root, 'one-side-1m'), { recursive: true });
+    const arr = (day, n, base) => { const t0 = at(day, '09:15') / 1000; const o = { status: 'DATA', interval: 1, timestampUnit: 'seconds', t: [], o: [], h: [], l: [], c: [], v: [] }; for (let i = 0; i < n; i++) { o.t.push(t0 + i * 60); o.o.push(base + i); o.h.push(base + i + 1); o.l.push(base + i - 1); o.c.push(base + i); o.v.push(5); } return o; };
+    const eq = arr('2026-10-14', 375, 500); const eq2 = arr('2026-10-15', 375, 600); ['t', 'o', 'h', 'l', 'c', 'v'].forEach((k) => { eq[k] = eq[k].concat(eq2[k]); });
+    fs.writeFileSync(path.join(dirA, 'AAA_EQ_2026-10-14_2026-10-15.json.gz'), zlib.gzipSync(JSON.stringify(eq)));
+    const ce = arr('2026-10-15', 375, 20); ce.strike = ce.t.map((_, i) => (i < 200 ? 500 : 510));
+    fs.writeFileSync(path.join(dirA, 'AAA_CE_ATM_2026-10-15_2026-10-15.json.gz'), zlib.gzipSync(JSON.stringify(ce)));
+    fs.writeFileSync(path.join(dirA, 'AAA_PE_ATM_2026-10-15_2026-10-15.json.gz'), zlib.gzipSync(JSON.stringify({ status: 'EMPTY', t: [] })));
+    fs.writeFileSync(path.join(root, 'one-side-1m', 'AAA__2026-10-16__2026-10-16.json.gz'), zlib.gzipSync(JSON.stringify({ kind: 'OFFICIAL_1M', rows: [[at('2026-10-16', '09:15'), 1, 2, 0.5, 1.5, 9]] })));
+    const L = new LocalBars({ root });
+    ok(L.index().size === 0, 'the index builds in the background: the first call does not block (and holds nothing yet)');
+    await L.ready();
+    ok(L.stockDay('AAA', '2026-10-15').length === 375 && L.stockDay('AAA', '2026-10-15')[0].open === 600, 'a 14-day EQ window file answers one day of stock 1-min');
+    ok(L.stockDay('AAA', '2026-10-16').length === 1, 'one-side-1m files are a second source');
+    ok(L.stockDay('AAA', '2026-10-20') === null && L.stockDay('ZZZ', '2026-10-15') === null, 'a day / symbol not held → null (the store then asks Dhan)');
+    ok(L.rollingDay('AAA', 'PE', 0, '2026-10-15') === null, 'a non-DATA file (EMPTY) is ignored, never half-read');
+    const rb = rollingBars(L, 'AAA', 'CE', 0, 5, { limit: 100, today: '2026-10-29' });
+    ok(rb.bars.length === 75 && rb.bars[0].strike === 500 && rb.bars[74].strike === 510, 'rolling ATM CALL: 5-min bars carry the strike of their last minute (the strike rolls with spot)');
+    const H2 = new FakeHist({}); const S5 = new BarStore({ hist: H2, dir: null, now: () => at('2026-10-17', '12:00'), local: (t, d) => L.stockDay('AAA', d) });
+    const r5 = await S5.bars({ securityId: '1', segment: 'NSE_EQ', symbol: 'AAA' }, 15, { limit: 60 });   // 4 days: 10-13 (not held) + 10-14..10-16 (held)
+    ok(r5.bars.length > 0 && S5.stats.localHits >= 2, 'the store reads held days from the backtest store first');
+    ok(H2.calls.length === 1 && H2.calls[0][0] === '2026-10-13' && H2.calls[0][1] === '2026-10-13' && !H2.calls.some(([f, t]) => (f <= '2026-10-15' && t >= '2026-10-14')), 'and asks Dhan only for the days the backtests do not hold');
+  }
   console.log(`\n${n} assertions passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

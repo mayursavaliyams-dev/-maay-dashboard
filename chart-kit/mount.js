@@ -9,17 +9,21 @@
  */
 const path = require('path');
 const zlib = require('zlib');
-const { BarStore, compact, TFS } = require('./store');
+const { BarStore, compact, TFS, rollingBars, istDay } = require('./store');
+const { LocalBars } = require('./local');
 const { LiveBars, attach } = require('./live');
 
-let _store = null, _live = new LiveBars(), _ws = null, _hist = null;
+let _store = null, _live = new LiveBars(), _ws = null, _hist = null, _local = null;
+function local() { return _local || (_local = new LocalBars()); }
 
 function hist() { return _hist || (_hist = new (require('../dhan-history'))({})); }
 function store() {
   if (_store) return _store;
   let isTradingDay = null;
   try { const MC = require('../market-calendar'); isTradingDay = (d) => MC.isExchangeTradingDay(d, 'NSE_FNO') === true; } catch (_) { isTradingDay = null; }
-  _store = new BarStore({ hist: hist(), dir: path.join(__dirname, '..', 'data', 'chart-kit', '1m'), isTradingDay });
+  /* stock days the backtests already hold are read from bt-data first (owner 29-11: "backtesting માંથી data") */
+  const held = (target, day) => (String(target.segment).toUpperCase() === 'NSE_EQ' && target.symbol ? local().stockDay(target.symbol, day) : null);
+  _store = new BarStore({ hist: hist(), dir: path.join(__dirname, '..', 'data', 'chart-kit', '1m'), isTradingDay, local: held });
   return _store;
 }
 
@@ -54,9 +58,23 @@ function resolveTarget(q) {
 
 function mount(app, opts = {}) {
   if (opts.prewarm !== false) startPrewarm();
+  if (opts.localIndex !== false) local().index();          // background build of the backtest-store index
   app.get('/api/bars', async (req, res) => {
     const t0 = Date.now();
     try {
+      /* ROLLING nearest-month ATM±k CALL/PUT from the backtest store (no Dhan): ?symbol=X&rolling=CE|PE&offset=0 */
+      if (req.query.rolling) {
+        const sym = String(req.query.symbol || '').trim().toUpperCase(), type = String(req.query.rolling).toUpperCase(), off = Number(req.query.offset || 0);
+        if (!/^[A-Z0-9&_-]{1,30}$/.test(sym) || !['CE', 'PE'].includes(type) || !Number.isInteger(off) || Math.abs(off) > 3) return res.status(400).json({ ok: false, error: 'rolling needs symbol, CE|PE and offset -3..3' });
+        const tf = parseInt(req.query.tf, 10) || 5;
+        if (!TFS.includes(tf)) return res.status(400).json({ ok: false, error: 'tf must be one of ' + TFS.join(','), tfs: TFS });
+        const to = req.query.to ? Number(req.query.to) : null;
+        if (!local().idx) { await local().ready(); }
+        const out = rollingBars(local(), sym, type, off, tf, { to: Number.isFinite(to) && to > 0 ? to : null, limit: parseInt(req.query.limit, 10) || 1500 });
+        return sendJson(req, res, { ok: true, symbol: sym, kind: 'rolling-option', tf, key: null, rolling: { type, offset: off, identity: 'ROLLING_MONTH_NEAREST_ATM — the strike follows spot; not one contract' },
+          ...compact(out.bars), count: out.bars.length, more: out.more, oldestDay: out.oldestDay, heldDays: out.heldDays,
+          timing: { serverMs: Date.now() - t0, dhanCalls: 0 }, source: 'bt-data backtest store (Dhan rollingoption, fetched earlier)', at: new Date().toISOString() });
+      }
       const r = resolveTarget(req.query);
       if (r.error) return res.status(r.code).json({ ok: false, error: r.error, symbol: r.symbol || null });
       const tf = parseInt(req.query.tf, 10) || 5;
@@ -80,10 +98,29 @@ function mount(app, opts = {}) {
       return res.status(e && e.code === 'BAD_TF' ? 400 : 502).json({ ok: false, error: String(e && e.message || e).slice(0, 200), code: e && e.code || null });
     }
   });
+  /* what the 3-chart panel needs for one stock: expiries, the ATM strike near the last price, the CE/PE contracts,
+     and what the backtest store holds for it */
+  app.get('/api/chart-kit/options', async (req, res) => {
+    try {
+      const H = hist(), sym = String(req.query.symbol || '').trim().toUpperCase();
+      if (!/^[A-Z0-9&_-]{1,30}$/.test(sym)) return res.status(400).json({ ok: false, error: 'symbol required' });
+      const t = H.resolve(sym); if (!t) return res.status(404).json({ ok: false, error: 'unknown symbol', symbol: sym });
+      const today = istDay(Date.now());
+      const expiries = (H.expiries(sym) || []).filter((e) => e >= today);
+      const expiry = req.query.expiry && expiries.includes(String(req.query.expiry)) ? String(req.query.expiry) : (expiries[0] || null);
+      const strikes = expiry ? (H.strikes(sym, expiry) || []).map(Number).filter(Number.isFinite).sort((a, b) => a - b) : [];
+      let spot = Number(req.query.spot);
+      if (!(spot > 0)) { try { const b = await store().bars(t, 1, { limit: 10 }); spot = b.bars.length ? b.bars[b.bars.length - 1].c : null; } catch (_) { spot = null; } }
+      let atm = null; if (spot > 0 && strikes.length) atm = strikes.reduce((a, b) => (Math.abs(b - spot) < Math.abs(a - spot) ? b : a));
+      res.json({ ok: true, symbol: sym, kind: t.kind, spot, expiry, expiries: expiries.slice(0, 6), atm, strikes,
+        held: local().coverage(sym), note: atm === null ? 'ATM not known (no listed strikes or no last price)' : undefined });
+    } catch (e) { res.status(500).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
+  });
   app.get('/api/chart-kit/status', (_req, res) => {
     const S = _store;
     res.json({ ok: true, tfs: TFS, store: S ? { ...S.stats, memDays: S.mem.size, todayKeys: S.today.size } : null,
       prewarm: { days: PREWARM_DAYS, window: '08:40-09:00 IST, trading days', lastDay: _prewarm.lastDay, running: _prewarm.running, startedAt: _prewarm.startedAt, doneAt: _prewarm.doneAt, symbols: _prewarm.symbols, done: _prewarm.done, failed: _prewarm.failed, lastError: _prewarm.lastError },
+      local: _local ? _local.stats : null,
       live: _live.status(), ws: _ws ? { attached: _ws.attached, path: _ws.path, reason: _ws.reason, clients: _ws.attached ? _ws.clients() : 0 } : null });
   });
 }
@@ -126,4 +163,4 @@ function startPrewarm() {
 
 function attachWs(server) { _ws = attach(server, _live); return _ws; }
 
-module.exports = { mount, attachWs, prewarmRun, _prewarm, _live: () => _live, _setStore: (s) => { _store = s; }, _setHist: (h) => { _hist = h; } };
+module.exports = { _setLocal: (l) => { _local = l; }, mount, attachWs, prewarmRun, _prewarm, _live: () => _live, _setStore: (s) => { _store = s; }, _setHist: (h) => { _hist = h; } };

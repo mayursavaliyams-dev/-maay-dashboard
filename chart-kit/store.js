@@ -58,13 +58,14 @@ function aggregate(rows, tf) {
 /** bars → compact parallel arrays */
 function compact(bars) {
   const r2 = (x) => (x === null ? null : Math.round(x * 100) / 100);
-  const hasV = bars.some((b) => b.v !== null), hasOi = bars.some((b) => b.oi !== null);
+  const hasV = bars.some((b) => b.v !== null), hasOi = bars.some((b) => b.oi !== null), hasK = bars.some((b) => b.strike != null);
   const out = { t: [], o: [], h: [], l: [], c: [] };
-  if (hasV) out.v = []; if (hasOi) out.oi = [];
+  if (hasV) out.v = []; if (hasOi) out.oi = []; if (hasK) out.strike = [];
   for (const b of bars) {
     out.t.push(b.t); out.o.push(r2(b.o)); out.h.push(r2(b.h)); out.l.push(r2(b.l)); out.c.push(r2(b.c));
     if (hasV) out.v.push(b.v === null ? null : Math.round(b.v));
     if (hasOi) out.oi.push(b.oi);
+    if (hasK) out.strike.push(b.strike ?? null);
   }
   return out;
 }
@@ -77,8 +78,11 @@ class BarStore {
    * @param {function} [o.now]
    * @param {function} [o.isTradingDay]  (day) => boolean
    */
-  constructor({ hist, dir, now = Date.now, isTradingDay = null, todayTtlMs = 15000, memDays = 4000, maxLookbackDays = 400 } = {}) {
+  constructor({ hist, dir, now = Date.now, isTradingDay = null, todayTtlMs = 15000, memDays = 4000, maxLookbackDays = 400, local = null } = {}) {
     this.hist = hist; this.dir = dir; this.now = now; this.todayTtlMs = todayTtlMs;
+    /* local(target, day) → rows | null: 1-min bars the bot already holds from its backtests (chart-kit/local.js).
+       Consulted before Dhan, so a held day costs no broker call. */
+    this.local = local;
     this.isTradingDay = isTradingDay || ((d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w > 0 && w < 6; });
     this.mem = new Map();          // key|day -> rows (past days, LRU by re-insert)
     this.memDays = memDays;
@@ -132,6 +136,9 @@ class BarStore {
       if (this.mem.has(mk)) { this.stats.memHits++; out.set(d, this.mem.get(mk)); continue; }
       const disk = this._readDisk(key, d);
       if (disk) { this.stats.diskHits++; this._remember(mk, disk); out.set(d, disk); continue; }
+      let held = null;
+      if (this.local) { try { held = this.local(target, d); } catch (_) { held = null; } }
+      if (held && held.length) { this.stats.localHits = (this.stats.localHits || 0) + 1; this._remember(mk, held); out.set(d, held); continue; }
       missing.push(d);
     }
     if (missing.length) {
@@ -189,4 +196,26 @@ class BarStore {
   }
 }
 
-module.exports = { BarStore, aggregate, compact, TFS, istDay, minOfDay, OPEN_MIN };
+/** bars of a ROLLING nearest-month ATM±k option series held from the backtests (no Dhan call ever).
+    rows carry .strike per minute; each bar reports the strike of its last minute. */
+function rollingBars(local, sym, type, offset, tf, { to = null, limit = 1500, today = null } = {}) {
+  if (!TFS.includes(tf)) throw Object.assign(new Error('tf must be one of ' + TFS.join(',')), { code: 'BAD_TF' });
+  limit = Math.max(10, Math.min(5000, Math.floor(limit) || 1500));
+  const endDay = to ? istDay(to * 1000 - 1) : (today || istDay(Date.now()));
+  const all = local.rollingDays(sym, type, offset).filter((d) => d <= endDay);
+  const need = Math.ceil(limit * tf / 375) + 1;
+  const days = all.slice(-need);
+  const rows = [];
+  for (const d of days) for (const r of (local.rollingDay(sym, type, offset, d) || [])) rows.push(r);
+  let bars = aggregate(rows, tf);
+  /* strike of each bar = strike of the last minute inside it */
+  const strikeAt = new Map(); for (const r of rows) if (r.strike !== undefined) strikeAt.set(r.ts, r.strike);
+  const lastStrike = []; { let i = 0; for (const b of bars) { let s = null; while (i < rows.length && Math.round(rows[i].ts / 1000) < b.t + tf * 60) { if (rows[i].strike !== undefined) s = rows[i].strike; i++; } lastStrike.push(s); } }
+  bars = bars.map((b, i) => ({ ...b, strike: lastStrike[i] }));
+  if (to) bars = bars.filter((b) => b.t < to);
+  const more = bars.length > limit || all.length > days.length;
+  if (bars.length > limit) bars = bars.slice(bars.length - limit);
+  return { bars, more, days: days.length, oldestDay: days[0] || null, heldDays: all.length };
+}
+
+module.exports = { rollingBars, BarStore, aggregate, compact, TFS, istDay, minOfDay, OPEN_MIN };
