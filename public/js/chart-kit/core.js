@@ -1,16 +1,29 @@
-/* chart-kit/core.js — Pro Chart client core (phase 0, docs/CHART-KIT-PLAN-2026-11-29.md).
+/* chart-kit/core.js — Pro Chart client core (phases 0–1, docs/CHART-KIT-PLAN-2026-11-29.md).
  * Needs /vendor/lightweight-charts-5.3.0.js (Apache 2.0, TradingView). GET only, no order code.
- *   ChartKit.create(el, { symbol, tf, strike, type, expiry, onMeter }) → { load(sym, tf), destroy() }
+ *   ChartKit.create(el, { symbol, tf, strike, type, expiry, onMeter, onLoad, limit, chartType, scale, sessionBreaks })
+ *     → { load(sym, tf, more), setType(t), setScale(m), addCompare(sym), clearCompare(), setSessionBreaks(on), exportCsv(), exportPng(), destroy() }
  * Data: /api/bars (compact arrays, cached on the server). Older history loads when the view nears the left edge.
- * Live: WS /ws/chart-kit forming 1-minute bar, folded into the tf bucket; 15 s REST refresh when no WS bar comes. */
+ * Live: WS /ws/chart-kit forming 1-minute bar, folded into the tf bucket (minutes, D, W, M); 15 s REST refresh when no WS bar comes.
+ * Phase 1: chart types (candles, hollow, bars, line, step, area, baseline, Heikin Ashi), normal / log / percent scale,
+ * OHLC legend, compare symbols, session breaks, CSV / PNG export. */
 (function (root) {
   'use strict';
   var LC = root.LightweightCharts;
   var OPEN_MIN = 9 * 60 + 15, IST = 19800;
+  var TYPES = ['candles', 'hollow', 'bars', 'line', 'step', 'area', 'baseline', 'heikin'];
+  var CMP_COLORS = ['#f6c343', '#b388ff', '#4fc3f7', '#ff8a65'];
 
   function css(name, fb) { try { var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || fb; } catch (_) { return fb; } }
-  function bucketOf(tSec, tf) {                       // IST minute-of-day bucket start, same rule as the server
+  var isDaily = function (tf) { return tf === 'D' || tf === 'W' || tf === 'M'; };
+  /* the bucket a time falls in — the SAME rule as the server (minutes from 09:15 IST; D = the day, W = Monday, M = the 1st, at 09:15) */
+  function bucketOf(tSec, tf) {
     var local = tSec + IST, day = Math.floor(local / 86400), m = Math.floor((local % 86400) / 60);
+    if (isDaily(tf)) {
+      var d = new Date(day * 86400000);
+      if (tf === 'W') d = new Date((day - ((d.getUTCDay() + 6) % 7)) * 86400000);
+      if (tf === 'M') d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+      return Math.round(d.getTime() / 1000) + OPEN_MIN * 60 - IST;
+    }
     var b = Math.floor((m - OPEN_MIN) / tf);
     return (day * 86400 + (OPEN_MIN + b * tf) * 60) - IST;
   }
@@ -22,15 +35,22 @@
     }
     return { c: c, v: v, hasV: !!j.v };
   }
+  /* Heikin Ashi from plain candles; `prev` = the previous HA bar (or null) */
+  function haBar(b, prev) {
+    var c = (b.open + b.high + b.low + b.close) / 4, o = prev ? (prev.open + prev.close) / 2 : (b.open + b.close) / 2;
+    return { time: b.time, open: o, high: Math.max(b.high, o, c), low: Math.min(b.low, o, c), close: c };
+  }
   /* LWC shows times in UTC; the axis must read IST */
   function istFmt(t) { var d = new Date((t + IST) * 1000); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
   function istDay(t) { var d = new Date((t + IST) * 1000); return ('0' + d.getUTCDate()).slice(-2) + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2); }
+  function istYmd(t) { return new Date((t + IST) * 1000).toISOString().slice(0, 10); }
+  function istStamp(t) { return new Date((t + IST) * 1000).toISOString().slice(0, 16).replace('T', ' '); }
 
-  var _ws = null, _wsSubs = {}, _wsOpenAt = 0;
+  var _ws = null, _wsSubs = {};
   function ws() {
     if (_ws && (_ws.readyState === 0 || _ws.readyState === 1)) return _ws;
     try { _ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/chart-kit'); } catch (_) { _ws = null; return null; }
-    _ws.onopen = function () { _wsOpenAt = Date.now(); Object.keys(_wsSubs).forEach(function (k) { _ws.send(JSON.stringify({ type: 'sub', key: k })); }); };
+    _ws.onopen = function () { Object.keys(_wsSubs).forEach(function (k) { _ws.send(JSON.stringify({ type: 'sub', key: k })); }); };
     _ws.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.type === 'bar' && _wsSubs[m.key]) _wsSubs[m.key].forEach(function (f) { f(m); }); };
     _ws.onclose = function () { setTimeout(function () { if (Object.keys(_wsSubs).length) ws(); }, 3000); };
     return _ws;
@@ -44,38 +64,133 @@
     };
   }
 
+  /* session breaks: a thin vertical line at the first bar of every session (intraday only) — a series primitive */
+  function SessionBreaks() {
+    var self = this; self.on = true; self.times = []; self.chart = null; self.series = null;
+    var renderer = { draw: function (target) {
+      if (!self.on || !self.chart || !self.times.length) return;
+      target.useBitmapCoordinateSpace(function (scope) {
+        var ctx = scope.context, ts = self.chart.timeScale(), h = scope.bitmapSize.height, r = scope.horizontalPixelRatio;
+        ctx.save(); ctx.strokeStyle = css('--line', '#333'); ctx.globalAlpha = 0.9; ctx.lineWidth = Math.max(1, Math.round(r)); ctx.setLineDash([4 * r, 4 * r]);
+        for (var i = 0; i < self.times.length; i++) {
+          var x = ts.timeToCoordinate(self.times[i]); if (x == null) continue;
+          var px = Math.round(x * r) + 0.5; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+        }
+        ctx.restore();
+      });
+    } };
+    var view = { renderer: function () { return renderer; }, zOrder: function () { return 'bottom'; } };
+    self.attached = function (p) { self.chart = p.chart; self.series = p.series; self.request = p.requestUpdate; };
+    self.detached = function () { self.chart = null; };
+    self.paneViews = function () { return [view]; };
+    self.updateAllViews = function () { /* the renderer reads the live state */ };
+    self.setTimes = function (bars) {
+      self.times = []; var last = null;
+      for (var i = 0; i < bars.length; i++) { var d = istYmd(bars[i].time); if (last !== null && d !== last) self.times.push(bars[i].time); last = d; }
+      if (self.request) self.request();
+    };
+    self.setOn = function (on) { self.on = !!on; if (self.request) self.request(); };
+  }
+
   function create(el, opts) {
     opts = opts || {};
     if (!LC) throw new Error('lightweight-charts 5.3.0 not loaded');
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
     var chart = LC.createChart(el, {
       autoSize: true,
       layout: { background: { color: css('--panel', '#111') }, textColor: css('--text', '#ddd'), attributionLogo: true, panes: { separatorColor: css('--line', '#333') } },
       grid: { vertLines: { color: css('--line', '#2a2a2a') }, horzLines: { color: css('--line', '#2a2a2a') } },
       rightPriceScale: { borderColor: css('--line', '#333') },
       timeScale: { borderColor: css('--line', '#333'), timeVisible: true, secondsVisible: false, rightOffset: 6,
-        tickMarkFormatter: function (t, type) { return type <= 2 ? istDay(t) : istFmt(t); } },
-      localization: { timeFormatter: function (t) { return istDay(t) + ' ' + istFmt(t); } },
+        tickMarkFormatter: function (t, type) { var d = new Date((t + IST) * 1000); return type === 0 ? String(d.getUTCFullYear()) : type === 1 ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + " '" + String(d.getUTCFullYear()).slice(2) : type === 2 ? istDay(t) : istFmt(t); } },
+      localization: { timeFormatter: function (t) { return isDaily(st.tf) ? istYmd(t) : istDay(t) + ' ' + istFmt(t); } },
       crosshair: { mode: LC.CrosshairMode.Normal },
     });
-    var candles = chart.addSeries(LC.CandlestickSeries, { upColor: css('--up', '#26a69a'), downColor: css('--down', '#ef5350'),
-      borderVisible: false, wickUpColor: css('--up', '#26a69a'), wickDownColor: css('--down', '#ef5350') });
     var volume = chart.addSeries(LC.HistogramSeries, { priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false }, 1);
     /* named catch (perf-budget: no silent catch): optional/cosmetic failures are counted, never thrown */
     var quiet = { n: 0, last: null };
     function skipped(why) { quiet.n++; quiet.last = why; }
     try { chart.panes()[1].setHeight(90); } catch (_) { skipped('older build without pane heights'); }
 
-    var st = { sym: null, tf: null, q: '', key: null, data: [], vol: [], more: false, loadingOlder: false, unsub: null, lastWs: 0, poll: null, minutes: {}, gen: 0, quiet: quiet };
+    var st = { sym: null, tf: null, key: null, data: [], vol: [], more: false, loadingOlder: false, unsub: null, lastWs: 0, poll: null, minutes: {}, gen: 0, quiet: quiet,
+      type: TYPES.indexOf(opts.chartType) >= 0 ? opts.chartType : 'candles', scale: opts.scale || 'normal', compares: [], ha: [] };
+    var main = null;
+    var breaks = new SessionBreaks(); breaks.on = opts.sessionBreaks !== false;
+
+    /* ── the main series by chart type ── */
+    function mainSeries(type) {
+      var up = css('--up', '#26a69a'), dn = css('--down', '#ef5350'), acc = css('--accent', '#2962ff');
+      if (type === 'bars') return chart.addSeries(LC.BarSeries, { upColor: up, downColor: dn, thinBars: false });
+      if (type === 'line') return chart.addSeries(LC.LineSeries, { color: acc, lineWidth: 2 });
+      if (type === 'step') return chart.addSeries(LC.LineSeries, { color: acc, lineWidth: 2, lineType: LC.LineType.WithSteps });
+      if (type === 'area') return chart.addSeries(LC.AreaSeries, { lineColor: acc, topColor: acc + '55', bottomColor: acc + '05', lineWidth: 2 });
+      if (type === 'baseline') return chart.addSeries(LC.BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: up, bottomLineColor: dn, topFillColor1: up + '40', topFillColor2: up + '05', bottomFillColor1: dn + '05', bottomFillColor2: dn + '40' });
+      if (type === 'hollow') return chart.addSeries(LC.CandlestickSeries, { upColor: 'rgba(0,0,0,0)', downColor: dn, borderVisible: true, borderUpColor: up, borderDownColor: dn, wickUpColor: up, wickDownColor: dn });
+      return chart.addSeries(LC.CandlestickSeries, { upColor: up, downColor: dn, borderVisible: false, wickUpColor: up, wickDownColor: dn });
+    }
+    var isOhlc = function (t) { return t === 'candles' || t === 'hollow' || t === 'bars' || t === 'heikin'; };
+    function shape(bars) {
+      if (st.type === 'heikin') { st.ha = []; var prev = null; for (var i = 0; i < bars.length; i++) { prev = haBar(bars[i], prev); st.ha.push(prev); } return st.ha; }
+      if (isOhlc(st.type)) return bars;
+      return bars.map(function (b) { return { time: b.time, value: b.close }; });
+    }
+    function shapeOne(bar) {
+      if (st.type === 'heikin') { var n = st.ha.length, prev = n && st.ha[n - 1].time < bar.time ? st.ha[n - 1] : (n > 1 ? st.ha[n - 2] : null); var h = haBar(bar, prev);
+        if (n && st.ha[n - 1].time === bar.time) st.ha[n - 1] = h; else st.ha.push(h); return h; }
+      if (isOhlc(st.type)) return bar;
+      return { time: bar.time, value: bar.close };
+    }
+    function setMain(type) {
+      /* the NEW series is added before the old one goes: removing the only series of pane 0 first would delete that
+         pane, and the volume pane would slide up under the price series (measured 29-11) */
+      var old = main;
+      st.type = TYPES.indexOf(type) >= 0 ? type : 'candles';
+      main = mainSeries(st.type);
+      if (old) { try { old.detachPrimitive(breaks); } catch (_) { skipped('primitive not attached'); } chart.removeSeries(old); }
+      main.attachPrimitive(breaks);
+      if (st.data.length) { main.setData(shape(st.data)); if (st.type === 'baseline') main.applyOptions({ baseValue: { type: 'price', price: st.data[0].close } }); }
+      applyScale();
+    }
+    function applyScale() {
+      var M = LC.PriceScaleMode, mode = st.compares.length ? M.Percentage : st.scale === 'log' ? M.Logarithmic : st.scale === 'percent' ? M.Percentage : M.Normal;
+      chart.priceScale('right').applyOptions({ mode: mode });
+    }
+    function paintAll() {
+      main.setData(shape(st.data)); volume.setData(st.vol);
+      if (st.type === 'baseline' && st.data.length) main.applyOptions({ baseValue: { type: 'price', price: st.data[0].close } });
+      breaks.setTimes(isDaily(st.tf) ? [] : st.data);
+    }
+    setMain(st.type);
+
+    /* ── legend (OHLC / change / volume of the bar under the crosshair, else the last bar) ── */
+    var legend = document.createElement('div');
+    legend.style.cssText = 'position:absolute;left:8px;top:6px;z-index:3;font:11.5px/1.35 var(--font-num,monospace);color:' + css('--text', '#ddd') + ';pointer-events:none;background:' + css('--panel', '#111') + 'cc;padding:2px 6px;border-radius:4px;white-space:nowrap';
+    el.appendChild(legend);
+    var nf = function (x) { return x == null ? '—' : Number(x).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+    function paintLegend(t) {
+      if (!st.data.length) { legend.textContent = ''; return; }
+      var i = st.data.length - 1;
+      if (t != null) { for (var k = st.data.length - 1; k >= 0; k--) if (st.data[k].time <= t) { i = k; break; } }
+      var b = st.data[i], p = i > 0 ? st.data[i - 1] : null, ch = p ? (b.close / p.close - 1) * 100 : null;
+      var v = st.vol[i] && st.vol[i].time === b.time ? st.vol[i].value : null;
+      var col = ch == null ? '' : ch >= 0 ? css('--up', '#26a69a') : css('--down', '#ef5350');
+      legend.innerHTML = '<b>' + (st.label || st.sym) + '</b> ' + (isDaily(st.tf) ? st.tf : st.tf + 'm') + ' · ' + (isDaily(st.tf) ? istYmd(b.time) : istStamp(b.time)) +
+        ' &nbsp;O ' + nf(b.open) + ' H ' + nf(b.high) + ' L ' + nf(b.low) + ' C ' + nf(b.close) +
+        (ch == null ? '' : ' <span style="color:' + col + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</span>') + (v != null ? ' · Vol ' + nf(v) : '') +
+        st.compares.map(function (c) { return ' · <span style="color:' + c.color + '">' + c.sym + '</span>'; }).join('');
+    }
+    chart.subscribeCrosshairMove(function (param) { paintLegend(param && param.time != null ? param.time : null); });
+
     function meter(x) { if (opts.onMeter) try { opts.onMeter(x); } catch (_) { skipped('meter hook (cosmetic)'); } }
-    function q(extra) {
-      var p = new URLSearchParams({ symbol: st.sym, tf: String(st.tf) });
-      ['strike', 'type', 'expiry', 'rolling', 'offset'].forEach(function (k) { if (opts[k] != null && opts[k] !== '') p.set(k, opts[k]); });
+    function q(extra, sym) {
+      var p = new URLSearchParams({ symbol: sym || st.sym, tf: String(st.tf) });
+      if (!sym) ['strike', 'type', 'expiry', 'rolling', 'offset'].forEach(function (k) { if (opts[k] != null && opts[k] !== '') p.set(k, opts[k]); });
       Object.keys(extra || {}).forEach(function (k) { p.set(k, extra[k]); });
       return '/api/bars?' + p.toString();
     }
-    function fetchBars(extra) {
+    function fetchBars(extra, sym) {
       var t0 = performance.now();
-      return fetch(q(extra), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { j._fetchMs = Math.round(performance.now() - t0); return j; });
+      return fetch(q(extra, sym), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { j._fetchMs = Math.round(performance.now() - t0); return j; });
     }
     function applyLive(m) {
       st.lastWs = Date.now();
@@ -92,7 +207,7 @@
       /* a minute REST already counted (t <= lastMinT) keeps its OHLC effect but adds no volume twice */
       if (st.lastMinT == null || m.t > st.lastMinT) st.minutes[m.t] = m;
       if (m.h > bar.high) bar.high = m.h; if (m.l < bar.low) bar.low = m.l; bar.close = m.c;
-      candles.update(bar);
+      main.update(shapeOne(bar));
       var vol = st.volBase;
       Object.keys(st.minutes).forEach(function (k) { var x = st.minutes[k]; if (x.v != null) vol += x.v; });
       if (m.v != null || st.minutes[m.t]) {
@@ -100,6 +215,7 @@
         if (st.vol.length && st.vol[st.vol.length - 1].time === bt) st.vol[st.vol.length - 1] = vb; else st.vol.push(vb);
         volume.update(vb);
       }
+      paintLegend(null);
       meter({ live: 'WS', lastTickAt: Date.now() });
     }
     function refreshTail() {                                        // REST fallback when the WS is quiet
@@ -108,11 +224,12 @@
       fetchBars({ limit: 5 }).then(function (j) {
         if (g !== st.gen || !j.ok || !j.t.length) return;
         var rows = toRows(j);
-        rows.c.forEach(function (b) { if (!st.data.length || b.time >= st.data[st.data.length - 1].time) { if (st.data.length && b.time === st.data[st.data.length - 1].time) st.data[st.data.length - 1] = b; else st.data.push(b); candles.update(b); } });
+        rows.c.forEach(function (b) { if (!st.data.length || b.time >= st.data[st.data.length - 1].time) { if (st.data.length && b.time === st.data[st.data.length - 1].time) st.data[st.data.length - 1] = b; else st.data.push(b); main.update(shapeOne(b)); } });
         rows.v.forEach(function (b) { if (st.vol.length && st.vol[st.vol.length - 1].time === b.time) st.vol[st.vol.length - 1] = b; else if (!st.vol.length || b.time > st.vol[st.vol.length - 1].time) st.vol.push(b); volume.update(b); });
         st.lastMinT = j.lastMinT; st.volBucket = null;
+        paintLegend(null);
         meter({ live: 'REST 15s' });
-      }).catch(function () { /* next tick retries */ });
+      }).catch(function () { skipped('REST tail refresh failed (retried in 15 s)'); });
     }
     function loadOlder() {
       if (st.loadingOlder || !st.more || !st.data.length) return;
@@ -125,39 +242,79 @@
         var olderC = rows.c.filter(function (b) { return b.time < first; }), olderV = rows.v.filter(function (b) { return b.time < first; });
         if (!olderC.length) { st.more = false; return; }
         st.data = olderC.concat(st.data); st.vol = olderV.concat(st.vol);
-        candles.setData(st.data); volume.setData(st.vol);
+        paintAll();
         st.more = j.more;
         meter({ bars: st.data.length, olderMs: j._fetchMs });
-      }).catch(function () { st.loadingOlder = false; });
+      }).catch(function () { st.loadingOlder = false; skipped('older history load failed'); });
     }
     chart.timeScale().subscribeVisibleLogicalRangeChange(function (r) { if (r && r.from < 30) loadOlder(); });
 
+    /* ── compare: another symbol on the same chart, both in % from the first visible bar ── */
+    function loadCompare(c) {
+      return fetchBars({ limit: Math.max(st.data.length, 300) }, c.sym).then(function (j) {
+        if (!j.ok) { c.error = j.error || 'ડેટા મળ્યો નથી'; return; }
+        c.series.setData(j.t.map(function (t, i) { return { time: t, value: j.c[i] }; }));
+      }).catch(function () { c.error = 'load failed'; });
+    }
+    function addCompare(sym) {
+      sym = String(sym || '').trim().toUpperCase(); if (!sym || sym === st.sym || st.compares.some(function (c) { return c.sym === sym; })) return null;
+      var color = CMP_COLORS[st.compares.length % CMP_COLORS.length];
+      var c = { sym: sym, color: color, series: chart.addSeries(LC.LineSeries, { color: color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: sym }) };
+      st.compares.push(c); applyScale(); paintLegend(null);
+      return loadCompare(c);
+    }
+    function clearCompare() { st.compares.forEach(function (c) { chart.removeSeries(c.series); }); st.compares = []; applyScale(); paintLegend(null); }
+
+    /* ── export ── */
+    function download(name, href) { var a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+    function fileStem() { return (st.label || st.sym || 'chart').replace(/[^A-Za-z0-9_-]+/g, '_') + '_' + st.tf; }
+    function exportCsv() {
+      var rows = ['time_ist,open,high,low,close,volume'];
+      for (var i = 0; i < st.data.length; i++) { var b = st.data[i], v = st.vol[i] && st.vol[i].time === b.time ? st.vol[i].value : ''; rows.push([isDaily(st.tf) ? istYmd(b.time) : istStamp(b.time), b.open, b.high, b.low, b.close, v].join(',')); }
+      var url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+      download(fileStem() + '.csv', url); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return rows.length - 1;
+    }
+    function exportPng() { var cv = chart.takeScreenshot(); download(fileStem() + '.png', cv.toDataURL('image/png')); return true; }
+
     function load(sym, tf, more) {
       if (more) Object.keys(more).forEach(function (k) { opts[k] = more[k]; });
-      st.sym = String(sym || st.sym || 'NIFTY').toUpperCase(); st.tf = Number(tf || st.tf || 5); st.gen++;
+      st.sym = String(sym || st.sym || 'NIFTY').toUpperCase();
+      var t = tf != null ? tf : st.tf != null ? st.tf : 5; st.tf = isDaily(String(t).toUpperCase()) ? String(t).toUpperCase() : Number(t);
+      st.label = opts.strike && opts.type ? st.sym + ' ' + opts.strike + ' ' + opts.type : opts.rolling ? st.sym + ' ' + opts.rolling + ' ATM' : st.sym;
+      st.gen++;
       var g = st.gen; if (st.unsub) { st.unsub(); st.unsub = null; }
-      st.data = []; st.vol = []; st.minutes = {};
+      st.data = []; st.vol = []; st.minutes = {}; st.ha = [];
+      chart.applyOptions({ timeScale: { timeVisible: !isDaily(st.tf) } });
       meter({ state: 'loading', symbol: st.sym, tf: st.tf });
-      return fetchBars({ limit: opts.limit || 1500 }).then(function (j) {
+      return fetchBars({ limit: isDaily(st.tf) ? 10000 : (opts.limit || 1500) }).then(function (j) {
         if (g !== st.gen) return j;
-        if (!j.ok) { candles.setData([]); volume.setData([]); meter({ state: 'error', error: j.error || 'ડેટા મળ્યો નથી' }); return j; }
+        if (!j.ok) { main.setData([]); volume.setData([]); legend.textContent = ''; meter({ state: 'error', error: j.error || 'ડેટા મળ્યો નથી' }); return j; }
         var p0 = performance.now();
         var rows = toRows(j); st.data = rows.c; st.vol = rows.v; st.more = j.more; st.key = j.key; st.lastMinT = j.lastMinT; st.volBucket = null;
-        candles.setData(st.data); volume.setData(st.vol);
-        if (!rows.hasV) volume.applyOptions({ visible: false }); else volume.applyOptions({ visible: true });
+        paintAll();
+        volume.applyOptions({ visible: rows.hasV });
         chart.timeScale().scrollToRealTime();
+        st.compares.forEach(loadCompare);
+        paintLegend(null);
         var paintMs = Math.round(performance.now() - p0);
         if (j.key) st.unsub = wsSub(j.key, applyLive);          // a rolling (backtest) series has no live key
         if (opts.onLoad) try { opts.onLoad(j); } catch (_) { skipped("caller's onLoad hook"); }
         meter({ state: j.count ? 'ok' : 'empty', symbol: st.sym, tf: st.tf, bars: j.count, fetchMs: j._fetchMs, serverMs: j.timing && j.timing.serverMs,
-          dhanCalls: j.timing && j.timing.dhanCalls, paintMs: paintMs, key: j.key, kind: j.kind });
+          dhanCalls: j.timing && j.timing.dhanCalls, paintMs: paintMs, key: j.key, kind: j.kind, adjustments: j.adjustments || null });
         return j;
       }).catch(function (e) { meter({ state: 'error', error: String(e && e.message || e) }); });
     }
     st.poll = setInterval(function () { if (st.key) refreshTail(); }, 15e3);
     if (opts.symbol) load(opts.symbol, opts.tf);
-    return { load: load, chart: chart, candles: candles, volume: volume, state: st,
+    return { load: load, chart: chart, volume: volume, state: st, main: function () { return main; },
+      setType: function (t) { setMain(t); paintLegend(null); },
+      setScale: function (m) { st.scale = m; applyScale(); },
+      addCompare: addCompare, clearCompare: clearCompare,
+      setSessionBreaks: function (on) { breaks.setOn(on); },
+      exportCsv: exportCsv, exportPng: exportPng,
       destroy: function () { clearInterval(st.poll); if (st.unsub) st.unsub(); chart.remove(); } };
   }
-  root.ChartKit = { create: create, bucketOf: bucketOf, TFS: [1, 2, 3, 5, 10, 15, 25, 30, 45, 60, 75, 125] };
+  root.ChartKit = { create: create, bucketOf: bucketOf, haBar: haBar, TYPES: TYPES,
+    TFS: [1, 2, 3, 5, 10, 15, 25, 30, 45, 60, 75, 125, 'D', 'W', 'M'] };
 })(window);

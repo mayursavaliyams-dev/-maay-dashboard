@@ -34,6 +34,11 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .tag{font-size:10.5px;padding:1px 6px;border-radius:9px;border:1px solid var(--line)}
 .tag.ce{color:var(--up);border-color:var(--up)}.tag.pe{color:var(--down);border-color:var(--down)}.tag.bt{color:var(--amber,orange);border-color:var(--amber,orange)}
 .msg{position:absolute;inset:26px 0 0 0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;font-size:13px;text-align:center;padding:10px}
+.bar2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--line);background:var(--panel);font-size:12px}
+.bar2 label{display:flex;gap:4px;align-items:center;color:var(--muted)}
+.res{position:absolute;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:6px;max-height:320px;overflow:auto;min-width:260px;box-shadow:0 6px 18px #0006}
+.res div{padding:5px 9px;cursor:pointer;white-space:nowrap}.res div:hover,.res div.on{background:var(--bg)}
+.res small{color:var(--muted);margin-left:6px}
 .note{padding:4px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
 body.embed .note{display:none}
 @media (max-width:700px){#grid.l3{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr 1fr}#grid.l3 .p0{grid-column:1}.bar input{width:110px}.pane{min-height:240px}}
@@ -42,10 +47,10 @@ body.embed .note{display:none}
 <body>
 <div class="bar">
   <h1>📈 Pro Chart</h1>
-  <input id="sym" list="syms" value="NIFTY" aria-label="symbol" autocomplete="off">
-  <datalist id="syms"></datalist>
+  <span style="position:relative"><input id="sym" value="NIFTY" aria-label="symbol" autocomplete="off" placeholder="RELIANCE / NIFTY / RELIANCE 1380 CE"><div class="res" id="res" hidden></div></span>
   <button class="go" id="go" type="button">ખોલો</button>
   <div class="grp" id="tfs"></div>
+  <select id="tfmore" aria-label="બીજા timeframe"><option value="">બીજા…</option><option>2</option><option>25</option><option>45</option><option>75</option></select>
   <span class="sep"></span>
   <div class="grp" id="lay"><button type="button" data-l="1">1 chart</button><button type="button" data-l="3">Stock + CALL + PUT</button></div>
   <span class="opt" id="optbar" hidden>
@@ -56,11 +61,21 @@ body.embed .note{display:none}
     <button class="go" id="katm" type="button">ATM</button>
   </span>
 </div>
+<div class="bar2">
+  <label>પ્રકાર <select id="ctype"><option value="candles">Candles</option><option value="hollow">Hollow candles</option><option value="heikin">Heikin Ashi</option><option value="bars">OHLC bars</option><option value="line">Line</option><option value="step">Step line</option><option value="area">Area</option><option value="baseline">Baseline</option></select></label>
+  <div class="grp" id="scale"><button type="button" data-s="normal">Normal</button><button type="button" data-s="log">Log</button><button type="button" data-s="percent">%</button></div>
+  <label><input type="checkbox" id="breaks" checked> દિવસ વિભાજક</label>
+  <span class="sep"></span>
+  <label>સરખાવો <input id="cmp" placeholder="NIFTY" style="width:110px;text-transform:uppercase"></label><button class="go" id="cmpAdd" type="button">+</button><button class="go" id="cmpClr" type="button" title="compare કાઢો">✕</button>
+  <span class="sep"></span>
+  <button class="go" id="csv" type="button">⬇ CSV</button><button class="go" id="png" type="button">⬇ PNG</button>
+  <span class="m" id="adj" style="color:var(--muted);margin-left:auto"></span>
+</div>
 <div id="grid" class="l1"></div>
-<div class="note">ભૂતકાળનો data: પહેલાં backtest store (bt-data) માંથી, પછી disk cache, છેલ્લે Dhan એક જ વાર · આજનો data 15 s cache · live candle WebSocket થી · "ATM ઇતિહાસ" = nearest-month ATM નો rolling ઇતિહાસ (strike spot સાથે બદલાય; એક contract નથી). Chart: TradingView Lightweight Charts™ v5.3.0 (Apache 2.0) · ફક્ત જોવા માટે, કોઈ order નહીં.</div>
+<div class="note">D / W / M: 2001 થી end-of-day files (જૂનું નામ જોડ્યું, split/bonus ફક્ત સાદા ratio પર ગોઠવ્યું — ઉપર લખેલું) · ભૂતકાળનો data: પહેલાં backtest store (bt-data) માંથી, પછી disk cache, છેલ્લે Dhan એક જ વાર · આજનો data 15 s cache · live candle WebSocket થી · "ATM ઇતિહાસ" = nearest-month ATM નો rolling ઇતિહાસ (strike spot સાથે બદલાય; એક contract નથી). Chart: TradingView Lightweight Charts™ v5.3.0 (Apache 2.0) · ફક્ત જોવા માટે, કોઈ order નહીં.</div>
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
-<script src="/js/chart-kit/core.js?v=20261129c"></script>
+<script src="/js/chart-kit/core.js?v=20261129e"></script>
 <script>
 (function () {
   'use strict';
@@ -70,10 +85,14 @@ body.embed .note{display:none}
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } }
   var p = new URLSearchParams(location.search);
   if (p.get('embed') === '1') document.body.classList.add('embed');
-  var TF_SHOW = [1, 3, 5, 10, 15, 30, 60, 125];
+  var TF_SHOW = [1, 3, 5, 10, 15, 30, 60, 125, 'D', 'W', 'M'];
+  var parseTf = function (v) { v = String(v || '').toUpperCase(); return ['D', 'W', 'M'].indexOf(v) >= 0 ? v : (Number(v) || null); };
+  var isDaily = function (t) { return t === 'D' || t === 'W' || t === 'M'; };
   var S = {
     sym: (p.get('symbol') || lsGet('pc.sym') || 'NIFTY').toUpperCase(),
-    tf: Number(p.get('tf')) || Number(lsGet('pc.tf')) || 5,
+    tf: parseTf(p.get('tf')) || parseTf(lsGet('pc.tf')) || 5,
+    ctype: p.get('type') || lsGet('pc.type') || 'candles', scale: lsGet('pc.scale') || 'normal', breaks: lsGet('pc.breaks') !== '0',
+    cmp: [],
     layout: Number(p.get('layout')) || Number(lsGet('pc.layout')) || 1,
     mode: p.get('mode') || lsGet('pc.mode') || 'contract',
     expiry: p.get('expiry') || null, strike: p.get('strike') ? Number(p.get('strike')) : null,
@@ -102,6 +121,11 @@ body.embed .note{display:none}
       if (M.state === 'loading') M = { state: 'loading' };
     };
   }
+  function kitOpts(i, limit) {
+    return { onMeter: meterFor(i), limit: limit, chartType: S.ctype, scale: S.scale, sessionBreaks: S.breaks,
+      onLoad: i === 0 ? function (j) { var a = j.adjustments || [], ja = j.joined || [];
+        $('adj').textContent = (ja.length ? 'જૂનું નામ જોડ્યું: ' + ja.map(function (x) { return x.old; }).join(', ') + ' · ' : '') + (a.length ? a.length + ' split/bonus ગોઠવ્યા (' + a.map(function (x) { return x.day; }).join(', ') + ')' : '') + ((j.unadjusted || []).length ? ' · ગોઠવ્યા નથી: ' + j.unadjusted.map(function (x) { return x.day + ' ' + x.gapPct + '%'; }).join(', ') : ''); } : null };
+  }
   function destroyAll() { panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
 
   /* the three charts follow the stock chart's time window (each has its own bar count, so time, not index) */
@@ -124,21 +148,24 @@ body.embed .note{display:none}
     g.className = S.layout === 3 ? 'l3' : 'l1';
     if (S.layout !== 3) {
       g.innerHTML = paneHtml(0, S.sym, '');
-      panes.push(ChartKit.create($('cv0'), { onMeter: meterFor(0) }));
+      panes.push(ChartKit.create($('cv0'), kitOpts(0)));
       panes[0].load(S.sym, S.tf);
+      S.cmp.forEach(function (c) { panes[0].addCompare(c); });
       $('optbar').hidden = true;
       return;
     }
     $('optbar').hidden = false;
     var bt = S.mode === 'rolling' ? ' <span class="tag bt">backtest</span>' : '';
     g.innerHTML = paneHtml(0, S.sym + ' · stock', '') + paneHtml(1, optionTitle('CE'), '<span class="tag ce">CALL</span>' + bt) + paneHtml(2, optionTitle('PE'), '<span class="tag pe">PUT</span>' + bt);
-    var stock = ChartKit.create($('cv0'), { onMeter: meterFor(0) });
+    var stock = ChartKit.create($('cv0'), kitOpts(0));
     /* option charts open with ~5 sessions (fewer Dhan windows on a cold contract); older loads on scroll */
-    var ce = ChartKit.create($('cv1'), { onMeter: meterFor(1), limit: 400 });
-    var pe = ChartKit.create($('cv2'), { onMeter: meterFor(2), limit: 400 });
+    var ce = ChartKit.create($('cv1'), kitOpts(1, 400));
+    var pe = ChartKit.create($('cv2'), kitOpts(2, 400));
     panes = [stock, ce, pe];
     syncFrom(stock);
     stock.load(S.sym, S.tf);
+    S.cmp.forEach(function (c) { stock.addCompare(c); });
+    if (isDaily(S.tf)) { ['g1', 'g2'].forEach(function (id) { var e = $(id); if (e) { e.hidden = false; e.textContent = 'Option contract ના D / W / M bars નથી — minute timeframe પસંદ કરો'; } }); return; }
     loadOptions(ce, pe);
   }
   function loadOptions(ce, pe) {
@@ -173,6 +200,7 @@ body.embed .note{display:none}
   }
   function persist() {
     lsSet('pc.sym', S.sym); lsSet('pc.tf', String(S.tf)); lsSet('pc.layout', String(S.layout)); lsSet('pc.mode', S.mode);
+    lsSet('pc.type', S.ctype); lsSet('pc.scale', S.scale); lsSet('pc.breaks', S.breaks ? '1' : '0');
     var u = new URL(location.href);
     u.searchParams.set('symbol', S.sym); u.searchParams.set('tf', String(S.tf)); u.searchParams.set('layout', String(S.layout));
     if (S.layout === 3) { u.searchParams.set('mode', S.mode); if (S.expiry) u.searchParams.set('expiry', S.expiry); if (S.strike != null) u.searchParams.set('strike', String(S.strike)); }
@@ -180,7 +208,10 @@ body.embed .note{display:none}
     history.replaceState(null, '', u);
   }
   function marks() {
-    $('tfs').innerHTML = TF_SHOW.map(function (t) { return '<button type="button" data-tf="' + t + '" class="' + (t === S.tf ? 'on' : '') + '">' + (t === 60 ? '1h' : t + 'm') + '</button>'; }).join('');
+    $('tfs').innerHTML = TF_SHOW.map(function (t) { return '<button type="button" data-tf="' + t + '" class="' + (t === S.tf ? 'on' : '') + '">' + (t === 60 ? '1h' : isDaily(t) ? t : t + 'm') + '</button>'; }).join('');
+    $('tfmore').value = TF_SHOW.indexOf(S.tf) < 0 ? String(S.tf) : '';
+    $('ctype').value = S.ctype; $('breaks').checked = S.breaks;
+    $('scale').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === S.scale); });
     $('lay').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.l) === S.layout); });
     $('mode').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.m === S.mode); });
   }
@@ -189,21 +220,51 @@ body.embed .note{display:none}
     marks(); persist();
     if (S.layout === 3) fetchOptions().then(function () { persist(); build(); }); else build();
   }
-  $('tfs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tf]'); if (!b) return; S.tf = Number(b.dataset.tf); open(); });
+  $('tfs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tf]'); if (!b) return; S.tf = parseTf(b.dataset.tf); open(); });
+  $('tfmore').addEventListener('change', function () { var t = parseTf($('tfmore').value); if (t) { S.tf = t; open(); } });
+  $('ctype').addEventListener('change', function () { S.ctype = $('ctype').value; persist(); panes.forEach(function (k) { k.setType(S.ctype); }); });
+  $('scale').addEventListener('click', function (e) { var b = e.target.closest('button[data-s]'); if (!b) return; S.scale = b.dataset.s; persist(); marks(); panes.forEach(function (k) { k.setScale(S.scale); }); });
+  $('breaks').addEventListener('change', function () { S.breaks = $('breaks').checked; persist(); panes.forEach(function (k) { k.setSessionBreaks(S.breaks); }); });
+  function addCmp() { var v = String($('cmp').value || '').trim().toUpperCase(); if (!v || S.cmp.indexOf(v) >= 0 || S.cmp.length >= 4) return; S.cmp.push(v); $('cmp').value = ''; if (panes[0]) panes[0].addCompare(v); }
+  $('cmpAdd').addEventListener('click', addCmp);
+  $('cmp').addEventListener('keydown', function (e) { if (e.key === 'Enter') addCmp(); });
+  $('cmpClr').addEventListener('click', function () { S.cmp = []; if (panes[0]) panes[0].clearCompare(); });
+  $('csv').addEventListener('click', function () { panes.forEach(function (k) { k.exportCsv(); }); });
+  $('png').addEventListener('click', function () { panes.forEach(function (k) { k.exportPng(); }); });
   $('lay').addEventListener('click', function (e) { var b = e.target.closest('button[data-l]'); if (!b) return; S.layout = Number(b.dataset.l); open(); });
   $('mode').addEventListener('click', function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; S.mode = b.dataset.m; open(); });
   $('exp').addEventListener('change', function () { S.expiry = $('exp').value; S.strike = null; open(); });
   $('kdn').addEventListener('click', function () { stepStrike(-1); });
   $('kup').addEventListener('click', function () { stepStrike(1); });
   $('katm').addEventListener('click', function () { if (S.opt) { S.strike = S.opt.atm; $('kval').textContent = String(S.strike); persist(); build(); } });
+  /* search: indices, every F&O stock (+ name) and option contracts typed as "RELIANCE 1380 CE [2026-12-29]" */
+  var R = [], Ri = -1, sTimer = null;
+  function pick(r) {
+    $('res').hidden = true; if (!r || r.kind === 'none') return;
+    $('sym').value = r.symbol;
+    if (r.kind === 'option') { S.layout = 3; S.mode = 'contract'; S.sym = r.symbol; S.expiry = r.expiry; S.strike = r.strike; marks(); persist(); fetchOptions().then(function () { S.strike = r.strike; $('kval').textContent = String(r.strike); persist(); build(); }); return; }
+    open(r.symbol);
+  }
+  function paintRes() {
+    $('res').innerHTML = R.map(function (r, i) { return '<div data-i="' + i + '" class="' + (i === Ri ? 'on' : '') + '">' + esc(r.label) + (r.name ? '<small>' + esc(r.name) + '</small>' : '') + '<small>' + esc(r.kind) + '</small></div>'; }).join('') || '<div>કંઈ મળ્યું નહીં</div>';
+    $('res').hidden = false;
+  }
+  $('sym').addEventListener('input', function () {
+    clearTimeout(sTimer); var v = $('sym').value.trim(); if (!v) { $('res').hidden = true; return; }
+    sTimer = setTimeout(function () { fetch('/api/chart-kit/search?q=' + encodeURIComponent(v), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { R = j.results || []; Ri = R.length ? 0 : -1; paintRes(); }).catch(function () { R = []; }); }, 150);
+  });
+  $('sym').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' && R.length) { Ri = Math.min(R.length - 1, Ri + 1); paintRes(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp' && R.length) { Ri = Math.max(0, Ri - 1); paintRes(); e.preventDefault(); }
+    else if (e.key === 'Escape') $('res').hidden = true;
+    else if (e.key === 'Enter') { if (!$('res').hidden && R[Ri]) pick(R[Ri]); else { var v = String($('sym').value || '').trim().toUpperCase(); if (v) open(v); } }
+  });
+  $('res').addEventListener('mousedown', function (e) { var d = e.target.closest('div[data-i]'); if (d) { e.preventDefault(); pick(R[Number(d.dataset.i)]); } });
+  $('sym').addEventListener('blur', function () { setTimeout(function () { $('res').hidden = true; }, 150); });
   $('go').addEventListener('click', function () { var v = String($('sym').value || '').trim().toUpperCase(); if (v) open(v); });
-  $('sym').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var v = String($('sym').value || '').trim().toUpperCase(); if (v) open(v); } });
   $('sym').value = S.sym;
   open();
-  fetch('/api/chart/universe', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (u) {
-    var list = (u.indices || []).concat(u.stocks || []);
-    $('syms').innerHTML = list.map(function (s) { return '<option value="' + esc(typeof s === 'string' ? s : s.symbol) + '">'; }).join('');
-  }).catch(function () { /* the list is a convenience; typing still works */ });
+
 })();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>

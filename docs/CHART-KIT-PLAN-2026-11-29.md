@@ -93,3 +93,37 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
   - A cold option contract: ~2.1 s (the option charts open with ~5 sessions, older on scroll).
   - A cold stock: up to ~6.6 s until the 08:40 prewarm has run.
 - `test/chart-kit.test.js`: 47 checks.
+
+## Phase 1: DONE (29-11-2026 evening)
+
+### Timeframes
+- 1/2/3/5/10/15/25/30/45/60/75/125 minutes, plus D/W/M.
+- D/W/M come from `chart-kit/daily.js`, using end-of-day files already on disk:
+  - NSE bhavcopy for stocks from 2001; the NSE index archive for indices, with Yahoo daily before 2014 for NIFTY and SENSEX.
+  - Renamed stocks keep their old history. Example: INFOSYSTCH is joined to INFY.
+  - Split and bonus gaps are back-adjusted only when the ratio is plain. Every adjustment, and every gap left unadjusted, is shown on the page.
+  - Measured: INFY shows 6,192 daily bars from 2001-11 with 5 bonuses adjusted. RELIANCE's 2006 demerger gap is listed, not adjusted.
+
+### Search
+- `/api/chart-kit/search` covers indices, every F&O stock with its name, and option contracts typed as "RELIANCE 1380 CE".
+- An unlisted strike is reported; the nearest strike is never substituted.
+- Picking an option opens the stock + CALL + PUT panel at that strike.
+
+### Chart types and scales
+- Chart types: candles, hollow candles, Heikin Ashi, OHLC bars, line, step, area, baseline.
+- Scale: normal, log or %.
+
+### Other tools
+- **Legend:** OHLC, % change and volume for the bar under the crosshair.
+- **Compare:** up to 4 symbols, in % mode.
+- **Day separators:** a series primitive that marks the start of each day.
+- **Export:** CSV and PNG.
+- **Saved settings:** chart type, scale and separators are remembered.
+
+### Cache and tests
+- **Daily cache:** warmed for all 220 symbols; a cold D chart now loads in about 0.13 s. The morning prewarm also extends the daily cache.
+- **Fixed during testing:** switching the chart type used to slide the volume pane under the price (pane 0 was removed first). The new series is now added before the old one is removed.
+- **Tests:**
+  - `test/chart-kit-phase1.test.js`: 16 checks.
+  - `test/chart-kit.test.js`: 47 checks.
+  - Headless check: 0 errors.

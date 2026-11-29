@@ -11,6 +11,11 @@ const path = require('path');
 const zlib = require('zlib');
 const { BarStore, compact, TFS, rollingBars, istDay } = require('./store');
 const { LocalBars } = require('./local');
+const DAILY = require('./daily');
+const DAILY_TFS = Object.freeze(['D', 'W', 'M']);
+let _daily = null;
+function dailySrc() { return _daily || (_daily = require('../daily-candles.js').shared()); }
+const _dailyCache = new Map();   // symbol → { at, out } (end-of-day data: 10 min is plenty)
 const { LiveBars, attach } = require('./live');
 
 let _store = null, _live = new LiveBars(), _ws = null, _hist = null, _local = null;
@@ -77,6 +82,26 @@ function mount(app, opts = {}) {
       }
       const r = resolveTarget(req.query);
       if (r.error) return res.status(r.code).json({ ok: false, error: r.error, symbol: r.symbol || null });
+      /* phase 1: D / W / M from end-of-day files (2001→ stocks, renames joined, plain split/bonus gaps back-adjusted) */
+      const tfRaw = String(req.query.tf || '').toUpperCase();
+      if (DAILY_TFS.includes(tfRaw)) {
+        if (r.kind === 'option') return res.status(400).json({ ok: false, error: 'D / W / M are for stocks and indices; an option contract uses minute bars' });
+        let hit = _dailyCache.get(r.symbol);
+        if (!hit || Date.now() - hit.at > 10 * 60e3) { hit = { at: Date.now(), out: await DAILY.series(dailySrc(), r.symbol) }; _dailyCache.set(r.symbol, hit); }
+        const out = hit.out;
+        if (!out.ok) return res.status(404).json({ ok: false, error: out.error, symbol: r.symbol });
+        let bars = DAILY.aggregate(out.bars, tfRaw);
+        const to = req.query.to ? Number(req.query.to) : null;
+        if (Number.isFinite(to) && to > 0) bars = bars.filter((b) => b.t < to);
+        const lim = Math.max(10, Math.min(10000, parseInt(req.query.limit, 10) || 10000));
+        const more = bars.length > lim; if (more) bars = bars.slice(bars.length - lim);
+        const tg = r.target;
+        return sendJson(req, res, { ok: true, symbol: r.symbol, kind: r.kind, tf: tfRaw, key: `${String(tg.segment).toUpperCase()}:${Number(tg.securityId)}`,
+          ...compact(bars), count: bars.length, more, joined: out.joined, adjustments: out.adjustments, unadjusted: out.unadjusted,
+          timing: { serverMs: Date.now() - t0, dhanCalls: 0 },
+          source: 'end-of-day files on disk (NSE bhavcopy 2001→ / NSE index archive; Yahoo daily before 2014 for NIFTY/SENSEX). Split/bonus gaps back-adjusted only for plain ratios — listed in adjustments.',
+          at: new Date().toISOString() });
+      }
       const tf = parseInt(req.query.tf, 10) || 5;
       if (!TFS.includes(tf)) return res.status(400).json({ ok: false, error: 'tf must be one of ' + TFS.join(','), tfs: TFS });
       const to = req.query.to ? Number(req.query.to) : null;
@@ -116,6 +141,35 @@ function mount(app, opts = {}) {
         held: local().coverage(sym), note: atm === null ? 'ATM not known (no listed strikes or no last price)' : undefined });
     } catch (e) { res.status(500).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
   });
+  /* phase 1 symbol search: indices + every F&O stock (+ display name) and option contracts typed as
+     "RELIANCE 1380 CE [2026-12-29]" — resolved from the broker contract master, the nearest strike is never substituted */
+  let _names = null;
+  const names = () => {
+    if (_names) return _names;
+    _names = new Map();
+    try { for (const s of (JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'stock-universe.json'), 'utf8')).stocks || [])) if (s && s.s && (s.e === 'NSE' || !_names.has(String(s.s).toUpperCase()))) _names.set(String(s.s).toUpperCase(), s.n || s.name || ''); } catch (_) { /* names are a convenience */ }
+    return _names;
+  };
+  app.get('/api/chart-kit/search', (req, res) => {
+    try {
+      const H = hist(), q = String(req.query.q || '').trim().toUpperCase().replace(/\s+/g, ' ').slice(0, 60);
+      const idx = Object.keys(require('../dhan-history').INDEX || {});
+      const stocks = H.symbols ? H.symbols() : [];
+      const out = [];
+      const m = /^([A-Z0-9&-]+)\s+(\d+(?:\.\d+)?)\s*(CE|PE)(?:\s+(\d{4}-\d{2}-\d{2}))?$/.exec(q);
+      if (m) {
+        const t = H.resolveOption(m[1], { expiry: m[4] || null, strike: Number(m[2]), type: m[3] });
+        if (t) out.push({ kind: 'option', symbol: m[1], strike: Number(m[2]), type: m[3], expiry: t.expiry || m[4] || null, label: `${m[1]} ${m[2]} ${m[3]} ${t.expiry || ''}`.trim() });
+        else out.push({ kind: 'none', label: `${m[1]} ${m[2]} ${m[3]}: not listed (the nearest strike is not substituted)` });
+      }
+      const word = q.split(' ')[0];
+      const score = (s) => (s === word ? 0 : s.startsWith(word) ? 1 : s.includes(word) ? 2 : (names().get(s) || '').toUpperCase().includes(word) ? 3 : 9);
+      for (const s of idx) { const sc = q ? score(s) : 1; if (sc < 9) out.push({ kind: 'index', symbol: s, label: s, sc }); }
+      for (const s of stocks) { const sc = q ? score(s) : 9; if (sc < 9) out.push({ kind: 'stock', symbol: s, name: names().get(s) || null, label: s, sc }); }
+      out.sort((a, b) => (a.sc ?? -1) - (b.sc ?? -1));
+      res.json({ ok: true, q, results: out.slice(0, 30).map(({ sc, ...x }) => x), total: idx.length + stocks.length });
+    } catch (e) { res.status(500).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
+  });
   app.get('/api/chart-kit/status', (_req, res) => {
     const S = _store;
     res.json({ ok: true, tfs: TFS, store: S ? { ...S.stats, memDays: S.mem.size, todayKeys: S.today.size } : null,
@@ -142,7 +196,7 @@ async function prewarmRun(day) {
     for (const n of names) {
       const t = H.resolve(typeof n === 'string' ? n : n.symbol);
       if (!t) { _prewarm.failed++; continue; }
-      try { await S.minutes(t, days); _prewarm.done++; }
+      try { await S.minutes(t, days); try { await DAILY.series(dailySrc(), typeof n === 'string' ? n : n.symbol); } catch (_) { _prewarm.dailyFailed = (_prewarm.dailyFailed || 0) + 1; } _prewarm.done++; }
       catch (e) { _prewarm.failed++; _prewarm.lastError = String(e && e.message || e).slice(0, 160); if (/RATE|RESTING|refus/i.test(_prewarm.lastError)) break; }
     }
   } catch (e) { _prewarm.lastError = String(e && e.message || e).slice(0, 160); }
