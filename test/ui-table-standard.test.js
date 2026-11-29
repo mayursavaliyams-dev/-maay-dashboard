@@ -35,4 +35,16 @@ ok('news-ai: phone cells wrap long words, headers stay whole', () => {
   const s = read('news-ai.html');
   assert.ok(/@media\(max-width:640px\)\{th,td\{padding:5px 5px\}td\{overflow-wrap:anywhere\}th\{[^}]*word-break:keep-all/.test(s));
 });
+ok('option-chains (#2): Simple view = 11 columns with Call / Put pairs in one cell; Full keeps every column', () => {
+  const s = read('option-chains.html');
+  const m = /const SIMPLE = \[([^\]]+)\]/.exec(s); assert.ok(m, 'SIMPLE list');
+  const cols = m[1].split(',').map((x) => x.trim().replace(/'/g, ''));
+  assert.strictEqual(cols.length, 11);
+  for (const k of ['cepe', 'hl', 'open', 'flow']) assert.ok(cols.includes(k), k);
+  assert.ok(s.includes("const PAIR = { cepe: ['ce', 'pe'], hl: ['hlCe', 'hlPe'], open: ['openCe', 'openPe'], flow: ['ceFlow', 'peFlow'] }"));
+  assert.ok(s.includes('if (PAIR[k]) k = PAIR[k][0]'), 'a pair sorts by its Call side');
+});
+ok('shared toolbar spans the whole grid row (it pushed the option-chains table into the news column)', () => {
+  assert.ok(read('../public/css/app.css'.replace('../public/', 'css/').replace('css/css/', 'css/')).includes('.uit-bar.uit-bar-own{grid-column:1/-1}'));
+});
 console.log('ui-table-standard: ' + n + ' tests — ' + (process.exitCode ? 'FAILED' : 'all passed'));

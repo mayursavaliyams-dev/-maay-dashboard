@@ -288,6 +288,9 @@ table.uit.uit-dense td,table.uit.uit-dense th{padding-top:2px !important;padding
 table.uit button.uit-chev{display:none}
 .uit-bar{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--font-ui);font-size:var(--fs-12)}
 .uit-bar.uit-bar-own{display:flex;margin:4px 0}
+/* S2 29-11: the toolbar is inserted next to the table box; inside a page grid (e.g. option-chains table | news) it must
+   span the whole row, not take a column of its own and push the table into the narrow side column */
+.uit-bar.uit-bar-own{grid-column:1/-1}
 .uit-q{width:130px;min-height:28px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel);color:var(--text);padding:2px 8px;font:inherit}
 .uit-n{color:var(--muted);font-variant-numeric:tabular-nums}
 .uit-b{min-height:28px;padding:0 9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--panel2);color:var(--text);font:inherit;font-weight:800;cursor:pointer}

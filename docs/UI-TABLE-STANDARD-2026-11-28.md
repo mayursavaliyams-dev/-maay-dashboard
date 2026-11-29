@@ -68,3 +68,9 @@ TanStack Table/Virtual docs; freeCodeCamp forum + taniarascia.com on sticky head
   verify-panel: phone rows = labelled cards; "failed=[object Object]" now lists the stocks (ACUTAAS, APARINDS: no Dhan securityId).
   news-ai: phone cells wrap long words, headers whole. Guard test: test/ui-table-standard.test.js (no curly-quoted attributes anywhere).
 - Next: #2 option-chains.
+- **#2 DONE 29-11** option-chains: was +849 px sideways AND the table sat in the 380 px news column (the shared table
+  toolbar took the left grid column — fixed for every page in app.css: `.uit-bar.uit-bar-own{grid-column:1/-1}`).
+  Simple view 16 → 11 columns: Call / Put pairs in one cell (C on top, P below), "Read at / next" only in Full; news
+  panel 300 px; cost / change stacked; Biggest-X contract wraps. Measured with sample rows: 0 px sideways at 1440 / 390.
+  Real rows not seen yet (Sunday, nothing read) — check Monday.
+- Next: #3 opt-watch (312 screens).

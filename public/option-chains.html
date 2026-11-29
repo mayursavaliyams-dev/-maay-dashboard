@@ -48,9 +48,14 @@
     .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
     .tablewrap{overflow:auto}
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
-    th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+    th,td{padding:6px 5px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
     td.cn{white-space:normal;min-width:9em} /* T173: a full contract name wraps, never cut */
-    th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:.74rem;font-weight:800;cursor:pointer;z-index:1;user-select:none;line-height:1.25;white-space:normal;min-width:74px;vertical-align:bottom}
+    th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:.74rem;font-weight:800;cursor:pointer;z-index:1;user-select:none;line-height:1.25;white-space:normal;min-width:52px;vertical-align:bottom}
+    /* S2 29-11: headers may wrap to 3 short lines; the Simple view then fits beside the news panel at 1440 px */
+    th .h{display:inline-block;max-width:9ch}
+    /* the Biggest X contract name wraps inside a narrow cell instead of widening the table */
+    td.cn{white-space:normal;min-width:11ch;max-width:15ch}
+    td.cn .ag-ctr{white-space:normal}
     th .h{border-bottom:1px dotted rgba(170,181,196,.5)}
     th.l,td.l{text-align:left}
     tbody tr{cursor:pointer}
@@ -92,11 +97,17 @@
     /* table + news side by side. Owner rule 2026-10-12 (docs/233 "full-page scroll"): neither pane scrolls inside
        itself any more — both show at full length, the page scrolls, and the table header and the news heading stick
        under the fixed top bar. */
-    .split[data-fit]{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:10px;overflow:visible;align-items:start}
+    .split[data-fit]{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,300px);gap:10px;overflow:visible;align-items:start}
     .split > .card{overflow:visible;min-height:0}
     .split > .tablewrap{overflow-x:auto;overflow-y:hidden}   /* the table is wider than a laptop: sideways only — /js/fit.js keeps its header under the top bar */
     .nhd{top:var(--workspace-offset, var(--uik-top-h, 0px))}
     .split.nonews{grid-template-columns:minmax(0,1fr)}
+    td.pair{padding-top:3px;padding-bottom:3px}
+    td.pair .pr{display:block;white-space:nowrap;line-height:1.35}
+    td.pair .pr .hl{display:inline-block;vertical-align:top}
+    td.pair .pr.c::before{content:'C ';color:var(--muted);font-size:.68rem;font-weight:700}
+    td.pair .pr.p::before{content:'P ';color:var(--muted);font-size:.68rem;font-weight:700}
+    td.pair .pr.p{border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent);margin-top:2px;padding-top:2px}
     .split.nonews .newsp{display:none}
     @media(max-width:1100px){
       .split[data-fit]{grid-template-columns:minmax(0,1fr)}
@@ -500,13 +511,21 @@
 
   const ALL = ['symbol', 'spot', 'atmStrike', 'ce', 'pe', 'cost', 'hlCe', 'hlPe', 'bestX', 'sincePrev', 'straddlePct', 'atmIv', 'openCe', 'openPe', 'openIv', 'ceFlow', 'peFlow', 'pcrOi',
                'ceOiChg', 'peOiChg', 'ceVol', 'peVol', 'maxPainDistPct', 'ceSpreadPct', 'dte', 'news', 'readTimes', 'ageMin'];
-  const SIMPLE = ['symbol', 'spot', 'ce', 'pe', 'cost', 'hlCe', 'hlPe', 'bestX', 'sincePrev', 'atmIv', 'openCe', 'openPe', 'ceFlow', 'peFlow', 'news', 'readTimes'];
+  /* table standard v1 (S2 29-11): the Simple view fits the screen beside the news panel — each Call / Put pair is ONE
+     column (Call on top, Put below), 16 → 11 columns (Read at / next only in Full). Full view keeps every column separate. */
+  const SIMPLE = ['symbol', 'spot', 'cepe', 'cost', 'hl', 'bestX', 'sincePrev', 'atmIv', 'open', 'flow', 'news'];   // 'Read at / next' stays in Full
+  const PAIR = { cepe: ['ce', 'pe'], hl: ['hlCe', 'hlPe'], open: ['openCe', 'openPe'], flow: ['ceFlow', 'peFlow'] };
   /* a time as HH:MM in India time, from epoch ms or an ISO string; null stays a dash */
   const hm = (x) => { if (x === null || x === undefined || x === '') return '—'; const d = new Date(typeof x === 'number' ? x : Date.parse(x)); return Number.isFinite(d.getTime()) ? d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '—'; };
   const dhm = (x) => { if (!x) return '—'; const d = new Date(typeof x === 'number' ? x : Date.parse(x)); if (!Number.isFinite(d.getTime())) return '—';
     const day = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' }); const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' });
     return (day === today ? '' : day + ' ') + hm(x); };
-  const colText = (k) => W().cols[k] || W().cols2[k] || [k, ''];
+  const PAIR_TEXT = {
+    en: { cepe: ['Call / Put price', 'Top: CALL price · bottom: PUT price (nearest strike)'], hl: ['High / low today (C / P)', 'Top: CALL high/low · bottom: PUT high/low today, at our reads'],
+      open: ['Change today (C / P)', 'Top: CALL · bottom: PUT — change since today\'s first reading'], flow: ['Who is active (C / P)', 'Top: CALLS · bottom: PUTS — buyers / sellers near the nearest strike since the last read'] },
+    gu: { cepe: ['Call / Put ભાવ', 'ઉપર CALL નો ભાવ · નીચે PUT નો ભાવ (નજીકનો strike)'], hl: ['આજનો ઊંચો / નીચો (C / P)', 'ઉપર CALL · નીચે PUT — આજે અમારા reads પર ઊંચો/નીચો'],
+      open: ['આજનો ફેરફાર (C / P)', 'ઉપર CALL · નીચે PUT — આજના પહેલા read થી ફેરફાર'], flow: ['કોણ સક્રિય (C / P)', 'ઉપર CALLS · નીચે PUTS — છેલ્લા read થી નજીકના strike પર buyers / sellers'] } };
+  const colText = (k) => (PAIR[k] ? (PAIR_TEXT[OPT.lang === 'gu' ? 'gu' : 'en'][k]) : null) || W().cols[k] || W().cols2[k] || [k, ''];
   /* flow sorts ONLY_BUYERS first, then ONLY_SELLERS, MIXED, and not-evaluable last */
   const FLOW_RANK = { ONLY_BUYERS: 3, ONLY_SELLERS: 2, MIXED: 1 };
   const flowOf = (r, s) => (r.flow && r.flow[s] ? r.flow[s] : null);
@@ -519,7 +538,7 @@
                 readTimes: (r) => (r.timing ? r.timing.lastReadAt : null),
                 cost: (r) => (r.cost && r.cost.both !== null ? r.cost.both : null),
                 bestX: (r) => (r.bestX ? r.bestX.x : null) };
-  const valOf = (r, k) => (GET[k] ? GET[k](r) : r[k]);
+  const valOf = (r, k) => { if (PAIR[k]) k = PAIR[k][0]; return GET[k] ? GET[k](r) : r[k]; };
   const cols = () => (OPT.cols === 'full' ? ALL : SIMPLE);
 
   let DATA = null;
@@ -560,6 +579,10 @@
   }
 
   function cell(r, k) {
+    if (PAIR[k]) {
+      const inner = (h) => { const m = /^<td([^>]*)>([\s\S]*)<\/td>$/.exec(h.trim()); return m ? '<div class="pr"' + m[1] + '>' + m[2] + '</div>' : h; };
+      return '<td class="pair">' + inner(cell(r, PAIR[k][0])).replace('class="pr"', 'class="pr c"').replace(/<div class="pr c" class="/, '<div class="pr c ') + inner(cell(r, PAIR[k][1])).replace('class="pr"', 'class="pr p"').replace(/<div class="pr p" class="/, '<div class="pr p ') + '</td>';
+    }
     const w = W();
     const so = r.sinceOpen || {};
     const rolled = so.basis && so.basis !== 'same ATM contract';
@@ -604,12 +627,12 @@
         const p = r.sincePrevRead;
         if (!p || !p.available) return `<td class="mu" title="${esc((p && p.why) || '')}">—</td>`;
         if (!p.sameAtm) return `<td class="mu" title="${esc(p.why || '')}">↻</td>`;
-        return `<td><div class="hl">C ${sgn(p.ceLtpPct)} · P ${sgn(p.peLtpPct)}<br><i>${esc(w.minApart(p.minutes ?? '—'))}</i></div></td>`;
+        return `<td><div class="hl">C ${sgn(p.ceLtpPct)}<br>P ${sgn(p.peLtpPct)}<br><i>${esc(w.minApart(p.minutes ?? '—'))}</i></div></td>`;
       }
       case 'cost': {
         const c = r.cost;
         if (!c || !c.lot) return `<td class="mu" title="${esc((c && c.why) || '')}">—</td>`;
-        return `<td title="${esc(c.basis)}"><div class="hl">C ${rs(c.ce)} · P ${rs(c.pe)}<br><i>${esc(W().lotWord(c.lot.toLocaleString('en-IN')))}</i></div></td>`;
+        return `<td title="${esc(c.basis)}"><div class="hl">C ${rs(c.ce)}<br>P ${rs(c.pe)}<br><i>${esc(W().lotWord(c.lot.toLocaleString('en-IN')))}</i></div></td>`;
       }
       case 'news': {
         const n = r.news;
