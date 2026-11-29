@@ -157,3 +157,38 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
 ### Fixed during testing
 - Indicator-on-indicator now draws in the source pane. It had been squashing the price pane.
 - Pane bookkeeping now changes only when a pane is really removed.
+
+## Phase 3 — DONE (29-11-2026 night)
+
+### Tools
+`public/js/chart-kit/drawings.js` is a primitive on the main series. It is re-attached when the chart type changes.
+
+**13 tools:**
+- Trend line, Ray
+- Horizontal line, Vertical line
+- Rectangle, Parallel channel
+- Fib retracement, Fib extension, Auto Fib
+- Arrow, Text note
+- Price/date range measure (Δ, %, bars)
+- Long and Short position (entry / target / stop, %, R:R)
+
+**Controls:**
+- Magnet snaps a point to O/H/L/C within 12 px.
+- Lock, Hide, Delete (button or Delete key), Clear.
+- Esc cancels a drawing in progress.
+
+### Storage and layout
+- Points are stored as (bar time, price) in localStorage per symbol. In the stock + CALL + PUT layout each chart keeps its own set, keyed by contract.
+- Tools act on the active chart.
+
+### Bug found and fixed during testing
+- **Problem:** the chart swallowed a 2nd click that came within ~0.4 s, so a quickly drawn trend line lost its 2nd point.
+- **Fix:** clicks are now read from DOM pointer events. A press that moves more than 5 px is treated as a pan, not a click.
+
+### Tests
+- `test/chart-kit-drawings.test.js`: 15 checks on a fake chart.
+- Headless run: all 13 tools drawn with fast clicks, persisted, reloaded and deleted, with 0 errors.
+
+### Not built
+- Nested drawing groups.
+- Dragging a drawing's points to edit it. For now, delete it and redraw.

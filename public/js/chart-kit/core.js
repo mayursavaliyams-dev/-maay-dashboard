@@ -134,7 +134,7 @@
 
     var st = { sym: null, tf: null, key: null, data: [], vol: [], more: false, loadingOlder: false, unsub: null, lastWs: 0, poll: null, minutes: {}, gen: 0, quiet: quiet,
       type: TYPES.indexOf(opts.chartType) >= 0 ? opts.chartType : 'candles', scale: opts.scale || 'normal', compares: [], ha: [], oi: null,
-      inds: [], indSeq: 0, indTimer: null };
+      inds: [], indSeq: 0, indTimer: null, prims: [] };
     var main = null;
     var breaks = new SessionBreaks(); breaks.on = opts.sessionBreaks !== false;
 
@@ -167,8 +167,13 @@
       var old = main;
       st.type = TYPES.indexOf(type) >= 0 ? type : 'candles';
       main = mainSeries(st.type);
-      if (old) { try { old.detachPrimitive(breaks); } catch (_) { skipped('primitive not attached'); } chart.removeSeries(old); }
+      if (old) {
+        try { old.detachPrimitive(breaks); } catch (_) { skipped('primitive not attached'); }
+        (st.prims || []).forEach(function (pr) { try { old.detachPrimitive(pr); } catch (_) { skipped('primitive not attached'); } });
+        chart.removeSeries(old);
+      }
       main.attachPrimitive(breaks);
+      (st.prims || []).forEach(function (pr) { main.attachPrimitive(pr); });   // phase 3: drawings follow the main series
       if (st.data.length) { main.setData(shape(st.data)); if (st.type === 'baseline') main.applyOptions({ baseValue: { type: 'price', price: st.data[0].close } }); }
       applyScale();
     }
@@ -402,6 +407,8 @@
       addCompare: addCompare, clearCompare: clearCompare,
       setSessionBreaks: function (on) { breaks.setOn(on); },
       exportCsv: exportCsv, exportPng: exportPng,
+      attachPrimitive: function (pr) { st.prims.push(pr); main.attachPrimitive(pr); },
+      el: el,
       addIndicator: addIndicator, removeIndicator: removeIndicator, updateIndicator: updateIndicator, indicators: function () { return st.inds; },
       destroy: function () { clearInterval(st.poll); if (st.unsub) st.unsub(); chart.remove(); } };
   }

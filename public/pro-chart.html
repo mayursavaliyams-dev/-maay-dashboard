@@ -53,6 +53,11 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .chip.err{border-color:var(--down)}
 .form{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:6px;margin:6px 0}
 .form input,.form select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:3px 6px;font:inherit}
+.bar3{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 12px;border-bottom:1px solid var(--line);background:var(--panel);font-size:12px}
+.bar3 button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font:inherit;cursor:pointer}
+.bar3 button.on{background:var(--amber,#f6c343);border-color:var(--amber,#f6c343);color:#000}
+.bar3 input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font:inherit;width:120px}
+.pane.active{outline:1px solid var(--accent,#2962ff)}
 .note{padding:4px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
 body.embed .note{display:none}
 @media (max-width:700px){#grid.l3{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr 1fr}#grid.l3 .p0{grid-column:1}.bar input{width:110px}.pane{min-height:240px}}
@@ -88,6 +93,20 @@ body.embed .note{display:none}
   <button class="go" id="csv" type="button">⬇ CSV</button><button class="go" id="png" type="button">⬇ PNG</button>
   <span class="m" id="adj" style="color:var(--muted);margin-left:auto"></span>
 </div>
+<div class="bar3" id="draw">
+  <b style="margin-right:4px">✏️</b>
+  <button type="button" data-t="trend" title="Trend line (2 click)">╱ Trend</button><button type="button" data-t="ray" title="Ray (2 click)">→ Ray</button>
+  <button type="button" data-t="hline" title="Horizontal line (1 click)">― H-line</button><button type="button" data-t="vline" title="Vertical line (1 click)">│ V-line</button>
+  <button type="button" data-t="rect" title="Rectangle (2 click)">▭ Box</button><button type="button" data-t="channel" title="Parallel channel (3 click)">▱ Channel</button>
+  <button type="button" data-t="fib" title="Fib retracement (2 click)">Fib</button><button type="button" data-t="fibext" title="Fib extension (3 click)">Fib ext</button><button type="button" id="autofib" title="Screen પરના high-low પરથી Fib">Auto Fib</button>
+  <button type="button" data-t="arrow" title="Arrow (2 click)">↗ Arrow</button><button type="button" data-t="text" title="Text / note (1 click)">T Note</button><input id="noteText" placeholder="note નું લખાણ">
+  <button type="button" data-t="measure" title="ભાવ / સમય માપ (2 click)">📏 Measure</button>
+  <button type="button" data-t="long" title="Long position: entry click → target click (stop = R:R 2)">🟢 Long</button><button type="button" data-t="short" title="Short position">🔴 Short</button>
+  <span class="sep"></span>
+  <button type="button" id="magnet" class="on" title="O/H/L/C પર ચોંટે">🧲 Magnet</button><button type="button" id="dlock" title="Drawings lock">🔒 Lock</button><button type="button" id="dhide" title="Drawings છુપાવો">👁 Hide</button>
+  <button type="button" id="ddel" title="પસંદ કરેલું drawing કાઢો (Delete key)">🗑 Delete</button><button type="button" id="dclear" title="આ chart ના બધા drawings કાઢો">બધા કાઢો</button>
+  <span class="m" id="dinfo" style="color:var(--muted)"></span>
+</div>
 <div id="grid" class="l1"></div>
 <div class="indp" id="indp" hidden>
   <div class="ih"><input id="indq" placeholder="શોધો: RSI, EMA, VWAP…" autocomplete="off"><select id="tpl" title="Templates"><option value="">Templates…</option></select><button class="go" id="indX" type="button" aria-label="બંધ">✕</button></div>
@@ -101,7 +120,8 @@ body.embed .note{display:none}
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
 <script src="/js/chart-kit/indicators.js?v=20261130a"></script>
-<script src="/js/chart-kit/core.js?v=20261130b"></script>
+<script src="/js/chart-kit/core.js?v=20261130c"></script>
+<script src="/js/chart-kit/drawings.js?v=20261130c"></script>
 <script>
 (function () {
   'use strict';
@@ -237,6 +257,40 @@ body.embed .note{display:none}
     var ut = userTpl(); ut[nm] = S.inds; lsSet('pc.tpl', JSON.stringify(ut)); $('tplName').value = ''; paintList();
   });
 
+  /* ── phase 3: drawing tools — one drawer per chart, saved per symbol / contract; tools act on the ACTIVE chart ── */
+  var drawers = [], active = 0, dState = { magnet: true, locked: false, hidden: false };
+  function attachDrawers(keys) {
+    drawers.forEach(function (d) { if (d) d.destroy(); });
+    drawers = panes.map(function (k, i) {
+      if (!window.ChartKitDraw) return null;
+      var dr = window.ChartKitDraw.attach(k, { storageKey: 'pc.draw.' + keys[i], askText: function () { return $('noteText').value.trim(); },
+        onTool: function () { paintDraw(); }, onChange: function () { paintDraw(); } });
+      dr.setMagnet(dState.magnet); dr.setLocked(dState.locked); dr.setHidden(dState.hidden);
+      var paneEl = k.el && k.el.parentNode;
+      if (paneEl) paneEl.addEventListener('mousedown', function () { if (active !== i) { if (drawers[active]) drawers[active].setTool(null); active = i; paintDraw(); } });
+      return dr;
+    });
+    active = 0; paintDraw();
+  }
+  function paintDraw() {
+    var dr = drawers[active], t = dr ? dr.tool() : null;
+    $('draw').querySelectorAll('[data-t]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
+    $('magnet').classList.toggle('on', dState.magnet); $('dlock').classList.toggle('on', dState.locked); $('dhide').classList.toggle('on', dState.hidden);
+    document.querySelectorAll('.pane').forEach(function (p, i) { p.classList.toggle('active', drawers.length > 1 && i === active); });
+    var n = dr ? dr.list().length : 0, T = window.ChartKitDraw && t ? window.ChartKitDraw.TOOLS[t] : null;
+    $('dinfo').textContent = (T ? T.name + ': chart પર ' + T.n + ' click · Esc રદ · ' : '') + n + ' drawing' + (drawers.length > 1 ? ' (chart ' + (active + 1) + ')' : '');
+  }
+  $('draw').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-t]'); if (!b || !drawers[active]) return;
+    drawers[active].setTool(drawers[active].tool() === b.dataset.t ? null : b.dataset.t); paintDraw();
+  });
+  $('autofib').addEventListener('click', function () { if (drawers[active]) drawers[active].autoFib(); paintDraw(); });
+  $('magnet').addEventListener('click', function () { dState.magnet = !dState.magnet; drawers.forEach(function (d) { if (d) d.setMagnet(dState.magnet); }); paintDraw(); });
+  $('dlock').addEventListener('click', function () { dState.locked = !dState.locked; drawers.forEach(function (d) { if (d) d.setLocked(dState.locked); }); paintDraw(); });
+  $('dhide').addEventListener('click', function () { dState.hidden = !dState.hidden; drawers.forEach(function (d) { if (d) d.setHidden(dState.hidden); }); paintDraw(); });
+  $('ddel').addEventListener('click', function () { if (drawers[active]) drawers[active].deleteSelected(); paintDraw(); });
+  $('dclear').addEventListener('click', function () { if (drawers[active]) drawers[active].clear(); paintDraw(); });
+
   function destroyAll() { panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
 
   /* the three charts follow the stock chart's time window (each has its own bar count, so time, not index) */
@@ -263,6 +317,7 @@ body.embed .note{display:none}
       panes[0].load(S.sym, S.tf);
       S.cmp.forEach(function (c) { panes[0].addCompare(c); });
       applyInds();
+      attachDrawers([S.sym]);
       $('optbar').hidden = true;
       return;
     }
@@ -277,6 +332,7 @@ body.embed .note{display:none}
     syncFrom(stock);
     stock.load(S.sym, S.tf);
     applyInds();
+    attachDrawers([S.sym, S.mode === 'rolling' ? S.sym + '_CE_ATM' : S.sym + '_' + S.strike + 'CE_' + S.expiry, S.mode === 'rolling' ? S.sym + '_PE_ATM' : S.sym + '_' + S.strike + 'PE_' + S.expiry]);
     S.cmp.forEach(function (c) { stock.addCompare(c); });
     if (isDaily(S.tf)) { ['g1', 'g2'].forEach(function (id) { var e = $(id); if (e) { e.hidden = false; e.textContent = 'Option contract ના D / W / M bars નથી — minute timeframe પસંદ કરો'; } }); return; }
     loadOptions(ce, pe);
