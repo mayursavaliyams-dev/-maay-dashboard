@@ -2086,3 +2086,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - Window 2026-11-23 (partial), 11-25, 11-26, 11-27 = 4 sessions, cost 1 % premium: option PF signal vs random - E12-01 0.677 (71) vs 0.818 (58); E12-15 0.694 (33) vs 0.836 (25); E12-17 1.059 (14) vs 1.103 (14). Signal below random on all three -> NO EDGE (context only, no OOS). T286B first weekly pass complete; row stays weekly (rerun as opt1m days grow).
 - Nothing in background. Temp outputs data-s3/_e12o-*.txt left (no delete). Commit = own files via git commit -o.
   TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
+
+## 2026-11-29 11:2x IST - S3 runner pass (248th, hard stop 11:48, new-work stop 11:40)
+- Inbox: same 15 ORDER files without S3.done (11-24 1235 .. 11-25 1640), none has a "## S3" section; no new ORDER. No live night job (newest log night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: no new line since 01:0x. APPROVALS A34: no owner answer, T320 stays WAITING-OWNER.
+- Dhan: 0 calls (outside 16:00-08:00 window).
+- Status-only pass: T286B first weekly pass already complete (run 247, NO EDGE, report reports/s3/E12O-REPORT-2026-11-29.md); next rerun when new opt1m days are recorded (first new trading day Mon 11-30). T284K-E9 still blocked on stock-option 1-min history; T222/T254/T269 WAITING-OWNER. STRATEGY-S3.md is the frozen spec - not edited. No code change.
+- Nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
+  TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
