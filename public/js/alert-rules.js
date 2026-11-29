@@ -55,22 +55,36 @@
   /** improvement actions for one rule from its live summary (+ optional backtest summary by side) */
   function actions(src, h, extra) {
     var v = verdict(h), out = [], s15 = stat(h && h['15']), rule = BY[src] || {};
-    if (v.code === 'WRONG_WAY') out.push({ p: 1, t: 'Goes the wrong way more often: re-check the rule (direction, entry candle); backtest the opposite side; mark INFO only until fixed.' });
-    if (v.code === 'WEAK_WRONG') out.push({ p: 2, t: 'Slightly more wrong than right: add a trend / volume filter and backtest it before trusting the alert.' });
-    if (v.code === 'NO_EDGE') out.push({ p: 2, t: 'Coin toss: add one filter (trend with EMA50 / VWAP side, RVOL ≥ 1.5, time window) and backtest the change before using it.' });
-    if (v.code === 'WEAK') out.push({ p: 3, t: 'Small edge: backtest by side / hour / stock and keep only the part that works.' });
-    if (v.code === 'WORKS') out.push({ p: 4, t: 'Works: keep; re-check weekly; consider phone alert / paper trade only after an out-of-sample check.' });
-    if (v.code === 'TOO_FEW') out.push({ p: 4, t: 'Too few alerts to judge: keep collecting; review again after 30+ right-or-wrong alerts.' });
-    if (s15 && s15.unclear != null && s15.unclear > 70) out.push({ p: 3, t: Math.round(s15.unclear) + '% of alerts move < 0.3 % in 15 min: judge it at 60 min / close, or require a stronger move before alerting.' });
-    if (extra && extra.firstShare != null && extra.firstShare < 0.4) out.push({ p: 3, t: 'Only ' + Math.round(extra.firstShare * 100) + '% are first-time alerts: many repeats for the same stock — de-duplicate.' });
-    if (extra && extra.noDataShare != null && extra.noDataShare > 0.1) out.push({ p: 2, t: Math.round(extra.noDataShare * 100) + '% of alerts have no minute data to score: fix the bar recording for these stocks.' });
+    if (v.code === 'WRONG_WAY') out.push({ p: 1, k: 'wrong-way', t: 'Goes the wrong way more often: re-check the rule (direction, entry candle); backtest the opposite side; mark INFO only until fixed.' });
+    if (v.code === 'WEAK_WRONG') out.push({ p: 2, k: 'weak-wrong', t: 'Slightly more wrong than right: add a trend / volume filter and backtest it before trusting the alert.' });
+    if (v.code === 'NO_EDGE') out.push({ p: 2, k: 'no-edge', t: 'Coin toss: add one filter (trend with EMA50 / VWAP side, RVOL ≥ 1.5, time window) and backtest the change before using it.' });
+    if (v.code === 'WEAK') out.push({ p: 3, k: 'weak', t: 'Small edge: backtest by side / hour / stock and keep only the part that works.' });
+    if (v.code === 'WORKS') out.push({ p: 4, k: 'works', t: 'Works: keep; re-check weekly; consider phone alert / paper trade only after an out-of-sample check.' });
+    if (v.code === 'TOO_FEW') out.push({ p: 4, k: 'too-few', t: 'Too few alerts to judge: keep collecting; review again after 30+ right-or-wrong alerts.' });
+    if (s15 && s15.unclear != null && s15.unclear > 70) out.push({ p: 3, k: 'unclear-15', t: Math.round(s15.unclear) + '% of alerts move < 0.3 % in 15 min: judge it at 60 min / close, or require a stronger move before alerting.' });
+    if (extra && extra.firstShare != null && extra.firstShare < 0.4) out.push({ p: 3, k: 'repeats', t: 'Only ' + Math.round(extra.firstShare * 100) + '% are first-time alerts: many repeats for the same stock — de-duplicate.' });
+    if (extra && extra.noDataShare != null && extra.noDataShare > 0.1) out.push({ p: 2, k: 'no-data', t: Math.round(extra.noDataShare * 100) + '% of alerts have no minute data to score: fix the bar recording for these stocks.' });
     if (extra && extra.side) {
       var c = stat(extra.side.CALL && extra.side.CALL.h && extra.side.CALL.h.close), p = stat(extra.side.PUT && extra.side.PUT.h && extra.side.PUT.h.close);
-      if (c && p && c.edge != null && p.edge != null && Math.abs(c.edge - p.edge) >= 10) out.push({ p: 2, t: 'CALL and PUT behave differently in the backtest (CALL ' + c.edge.toFixed(1) + ' vs PUT ' + p.edge.toFixed(1) + ' points): keep only the side that works or add a market-trend filter.' });
+      if (c && p && c.edge != null && p.edge != null && Math.abs(c.edge - p.edge) >= 10) out.push({ p: 2, k: 'side-split', t: 'CALL and PUT behave differently in the backtest (CALL ' + c.edge.toFixed(1) + ' vs PUT ' + p.edge.toFixed(1) + ' points): keep only the side that works or add a market-trend filter.' });
     }
-    if (rule.bt && !extra) out.push({ p: 4, t: 'Run the backtest (Backtest tab) for this rule over the full held period to confirm.' });
+    if (rule.bt && !extra) out.push({ p: 4, k: 'run-bt', t: 'Run the backtest (Backtest tab) for this rule over the full held period to confirm.' });
     return { verdict: v, actions: out.sort(function (a, b) { return a.p - b.p; }) };
   }
-  var api = { RULES: R, bySource: function (s) { return BY[s] || null; }, HZ: HZ, stat: stat, verdict: verdict, actions: actions };
+  /** how to CHECK that an action is done — shown on the Improvement Task page (owner 30-11: make the tab clear) */
+  var HOW = {
+    'wrong-way': 'Alert Report → Backtest the rule; the fix is done when the close edge is above 0 on both periods.',
+    'weak-wrong': 'Alert Report → Improvement → Filter study: a filter that helps on LEARN and TEST; then the live record turns positive.',
+    'no-edge': 'Alert Report → Improvement → Filter study (if the rule is backtestable) or a filter tag on the live alert for 2 weeks.',
+    weak: 'Alert Report → Backtest → By side / By hour / Best and worst stocks: keep the part with edge > 0 on both periods.',
+    works: 'Alert Report → Live record: the verdict stays WORKS week after week.',
+    'too-few': 'Alert Report → Live record: wait for 30+ right-or-wrong alerts.',
+    'unclear-15': 'Alert Report → Live record: compare 15 min vs 60 min / close for this rule.',
+    repeats: 'Alert Report → Live record: First-time column close to the Alerts column.',
+    'no-data': 'Alert Report → Live record → click the rule → Result = NO DATA should be near 0.',
+    'side-split': 'Alert Report → Backtest → By side: CALL and PUT edge both above 0.',
+    'run-bt': 'Alert Report → Backtest: run the rule over All held.',
+  };
+  var api = { RULES: R, HOW: HOW, bySource: function (s) { return BY[s] || null; }, HZ: HZ, stat: stat, verdict: verdict, actions: actions };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.agAlertRules = api;
 })(typeof window !== 'undefined' ? window : this);

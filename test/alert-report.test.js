@@ -145,7 +145,7 @@ ok('Improvement Task: research tasks lead the list (group "improve"), can be tic
   const M = MT.create({ dir, improveFile: path.join(dir, 'improve.json'), now: () => Date.parse('2026-11-29T12:00:00+05:30') });
   const v = M.view();
   assert.strictEqual(v.tasks.length, MT.TASKS.length + 1);
-  const t = v.tasks.find((x) => x.id === 'imp-x-0'); assert.ok(t && t.group === 'improve' && /P1/.test(t.how));
+  const t = v.tasks.find((x) => x.id === 'imp-x-0'); assert.ok(t && t.group === 'improve' && t.p === 1);
   assert.strictEqual(MT.GROUPS[0][0], 'improve');
   M.set('imp-x-0', { done: true }); assert.ok(M.view().tasks.find((x) => x.id === 'imp-x-0').done);
   assert.throws(() => M.set('imp-nope', { done: true }));
@@ -179,6 +179,37 @@ ok('signals carry context (EMA50 side, day move, 20-day trend) without changing 
 ok('route: a bad filter is refused (400); the filter study answers before it has run', () => {
   assert.strictEqual(api.start({ rule: 'ema3', from: '2026-11-01', to: '2026-11-02', filter: 'x' }).code, 400);
   const r = call('GET /api/alert-report/filter-study').body; assert.strictEqual(r.ok, true); assert.deepStrictEqual(r.rules, []);
+});
+ok('Improvement tab (30-11): status, fix + live proof from the day log, how-to-check, IST time pass through', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-imp2-')), logs = path.join(dir, 'log');
+  fs.mkdirSync(logs); fs.writeFileSync(path.join(logs, '2026-11-30.jsonl'), '{"id":"a"}\n{"id":"b"}\n');
+  fs.writeFileSync(path.join(dir, 'improve.json'), JSON.stringify({ builtAt: '2026-11-30T10:00:00Z', tasks: [
+    { id: 'imp-x-live-incomplete', p: 1, title: 'X: Live record incomplete', status: 'FIXED_WAITING', how: 'check here', fix: { at: '2026-11-30', commit: 'abc', what: 'day log', check: 'stEmaDayLog' } },
+    { id: 'imp-x-filter', p: 2, title: 'X: add filter', status: 'NEW', ruleName: 'X' }] }));
+  const M = MT.create({ dir, improveFile: path.join(dir, 'improve.json'), stLogDir: logs });
+  const t = M.view().tasks.filter((x) => x.group === 'improve');
+  assert.strictEqual(t[0].status, 'FIXED_WAITING'); assert.strictEqual(t[0].by, 'bot'); assert.strictEqual(t[0].how, 'check here');
+  assert.ok(t[0].live && t[0].live.s === 'OK' && /2 alerts written/.test(t[0].live.t));
+  assert.strictEqual(t[0].researchAt, '2026-11-30 15:30 IST');
+  assert.strictEqual(t[1].status, 'NEW'); assert.strictEqual(t[1].live, null);
+  const A = require('../public/js/alert-rules.js');
+  const acts = A.actions('EMA 9/21 3m', { '60': { CORRECT: 50, WRONG: 50, BREAKEVEN: 10 }, close: { CORRECT: 50, WRONG: 50, BREAKEVEN: 10 } }, {}).actions;
+  assert.ok(acts.every((x) => x.k && A.HOW[x.k]), 'every action has a stable key and a how-to-check line');
+});
+ok('pullback rule (research): fires on the break of the pullback candle, not on the cross; first-only variant fires less', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'ema-scanner.json'), 'utf8'));
+  const days = ['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-11-02'];
+  let bars = []; days.slice(0, 5).forEach((d) => { bars = bars.concat(minuteBars(d, () => 100)); });
+  /* up-trend with repeated dips: rise 0.06/min, every 30 min a 9-minute dip of 0.12/min */
+  let px = 100; bars = bars.concat(minuteBars('2026-11-02', (i) => { px += (i % 30) < 21 ? 0.06 : -0.1; return px; }));
+  const all = BT.signalsOf('TEST', bars, 'ema3-pb', cfg, '2026-11-02', '2026-11-02'), first = BT.signalsOf('TEST', bars, 'ema3-pb1', cfg, '2026-11-02', '2026-11-02');
+  assert.ok(all.length >= 1 && all.every((x) => x.dir === 1 && /Pullback to EMA9/.test(x.detail)), 'CALL pullback signals in an up-trend');
+  assert.ok(first.length <= all.length, 'first-only never fires more (a pullback before 09:30 also uses up the leg)');
+  assert.ok(all.every((x) => x.ctx && 'vwap' in x.ctx && 'adx' in x.ctx && 'rsi' in x.ctx && 'rvol' in x.ctx), 'indicator context present');
+});
+ok('indicators: RSI 100 on a straight rise, ADX high on a straight trend', () => {
+  const cl = Array.from({ length: 40 }, (_, i) => 100 + i); const r = BT.rsi(cl, 14); assert.strictEqual(r[39], 100);
+  const c = cl.map((x) => ({ o: x - 0.5, h: x + 0.2, l: x - 0.6, c: x })); const a = BT.adx(c, 14); assert.ok(a[39] > 50, 'adx ' + a[39]);
 });
 ok('no order code in the new files', () => {
   for (const f of ['tools/alert-backtest.js', 'tools/improve-research.js', 'tools/alert-filter-study.js', 'alert-report/mount.js', 'public/js/alert-rules.js', 'public/alert-report.html'])

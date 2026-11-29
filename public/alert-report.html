@@ -81,8 +81,8 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
     <div class="card">
       <div class="sub" id="range">Held 1-min data: …</div>
       <div class="bar">
-        <label class="sub">Rule <select id="bRule"><option value="ema3">EMA 9/21 cross · 3-min</option><option value="ema5">EMA 9/21 cross · 5-min</option><option value="ema15">EMA 9/21 cross · 15-min</option><option value="st-ema">SuperTrend + EMA agree · 3-min</option></select></label>
-        <label class="sub">Filter <select id="bFilter"><option value="none">No filter (live rule)</option><option value="breadth">Market breadth agrees</option><option value="breadth+ema50">Breadth + EMA50 agree</option><option value="breadth+day">Breadth + day move agree</option><option value="day">Day move agrees</option><option value="ema50">EMA50 side agrees</option><option value="trend">20-day trend agrees</option></select></label>
+        <label class="sub">Rule <select id="bRule"><option value="ema3">EMA 9/21 cross · 3-min</option><option value="ema5">EMA 9/21 cross · 5-min</option><option value="ema15">EMA 9/21 cross · 15-min</option><option value="st-ema">SuperTrend + EMA agree · 3-min</option><optgroup label="Research (no live alert yet)"><option value="ema3-pb">EMA pullback + break · 3-min</option><option value="ema3-pb1">EMA FIRST pullback of the leg · 3-min</option><option value="ema5-pb">EMA pullback + break · 5-min</option></optgroup></select></label>
+        <label class="sub">Filter <select id="bFilter"><option value="none">No filter (live rule)</option><option value="breadth">Market breadth agrees</option><option value="breadth+ema50">Breadth + EMA50 agree</option><option value="breadth+day">Breadth + day move agree</option><option value="day">Day move agrees</option><option value="ema50">EMA50 side agrees</option><option value="trend">20-day trend agrees</option><optgroup label="Indicators (research 30-11)"><option value="vwap">VWAP side agrees</option><option value="adx20">ADX ≥ 20 (trend, not chop)</option><option value="adx25">ADX ≥ 25 (strong trend)</option><option value="rvol">Volume ≥ 1.5 × usual</option><option value="rsi">RSI not stretched</option><option value="vwap+adx20">VWAP + ADX ≥ 20</option><option value="breadth+vwap">Breadth + VWAP</option></optgroup></select></label>
         <span id="periods"></span>
         <label class="sub">From <input type="date" id="bFrom"></label><label class="sub">To <input type="date" id="bTo"></label>
         <label class="sub">Stocks <input id="bSyms" placeholder="all (or SBIN, TCS)" style="width:160px"></label>
@@ -219,15 +219,17 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
     fetch('/api/alert-report/backtest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rule: $('bRule').value, filter: $('bFilter').value, from: $('bFrom').value, to: $('bTo').value, symbols: syms }) })
       .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { $('bStatus').textContent = j.error || 'failed'; $('bRun').disabled = false; if (j.id) { JOB = j.id; watch(); } return; } JOB = j.id; T.off = 0; watch(); }, function () { $('bStatus').textContent = 'bot not reachable'; $('bRun').disabled = false; });
   };
+  var misses = 0;   // review 30-11: a poll that hits the moment a file is replaced (or a bot restart) no longer stops the watch
   function watch() {
     clearTimeout(poll);
     jget('/api/alert-report/backtest/' + JOB).then(function (s) {
-      if (s.status === 'DONE') { $('bProg').hidden = true; $('bRun').disabled = false; $('bStatus').innerHTML = '✅ Done in ' + s.secs + ' s · ' + int(s.tradeCount) + ' trades · job ' + esc(JOB); render(s); jobs(); return; }
-      if (s.status === 'FAILED' || s.ok === false) { $('bProg').hidden = true; $('bRun').disabled = false; $('bStatus').textContent = '❌ ' + (s.error || 'failed'); return; }
+      if (s.status === 'DONE' && s.summary) { misses = 0; $('bProg').hidden = true; $('bRun').disabled = false; $('bStatus').innerHTML = '✅ Done in ' + s.secs + ' s · ' + int(s.tradeCount) + ' trades · job ' + esc(JOB); render(s); jobs(); return; }
+      if (s.status === 'FAILED' || (s.ok === false && ++misses > (s.__status === 0 ? 20 : 5))) { misses = 0; $('bProg').hidden = true; $('bRun').disabled = false; $('bStatus').textContent = '❌ ' + (s.error || 'failed'); jobs(); return; }
+      if (s.ok !== false) misses = 0;
       $('bProg').hidden = false; $('bProg').firstChild.style.width = (s.total ? s.done / s.total * 100 : 3) + '%';
-      $('bStatus').textContent = 'Running… ' + (s.done || 0) + ' / ' + (s.total || '?') + ' stocks · ' + int(s.trades || 0) + ' trades so far';
+      $('bStatus').textContent = s.status === 'WRITING' ? 'Saving the result…' : 'Running… ' + (s.done || 0) + ' / ' + (s.total || '?') + ' stocks · ' + int(s.trades || 0) + ' trades so far';
       poll = setTimeout(watch, 1500);
-    });
+    }, function () { if (++misses > 20) { $('bStatus').textContent = 'bot not reachable — press Open on the job below when it is back'; $('bRun').disabled = false; return; } poll = setTimeout(watch, 3000); });
   }
   function block(title, S) {   // one summary block {n, h:{15,30,60,close}}
     var hz = ['15', '30', '60', 'close'];

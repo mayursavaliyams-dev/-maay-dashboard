@@ -92,6 +92,34 @@
     },
   };
   let V = null;
+  /* owner 30-11 (photo of this tab): the improvement list was one long table with vague columns ("by hand", priority hidden
+     in "How to check", a fixed task still looking open, times in UTC). Now: priority chip, rule, status (OPEN / NEW from
+     the filter study / FIXED — waiting for live proof, with the live proof read from the bot's own files), a real
+     "how to check" line, evidence apart, filters by priority / status / rule. Ticks work as before. */
+  const IMP = { p: '', st: '', rule: '' };
+  const impRows = () => (V ? V.tasks.filter((t) => t.group === 'improve') : []);
+  const impN = (p) => impRows().filter((t) => !t.done && t.p === p && t.status !== 'FIXED_WAITING').length;
+  const impAt = () => { const t = impRows()[0]; return t && t.researchAt ? t.researchAt.slice(5) : '—'; };
+  const STL = { OPEN: ['OPEN', 'WAIT'], NEW: ['NEW · filter study', 'OK'], FIXED_WAITING: ['FIXED · waiting live proof', 'MAN'] };
+  function improveBlock(name, rows) {
+    const rules = [...new Set(rows.map((t) => t.ruleName || t.rule).filter(Boolean))].sort();
+    const vis = rows.filter((t) => (!IMP.p || (IMP.p === '34' ? t.p >= 3 : String(t.p) === IMP.p)) && (!IMP.st || (IMP.st === 'done' ? t.done : !t.done && t.status === IMP.st)) && (!IMP.rule || (t.ruleName || t.rule) === IMP.rule));
+    const chip = (k, v, label) => `<button type="button" class="b ${IMP[k] === v ? 'OK' : 'MAN'}" data-imp="${k}" data-v="${esc(v)}" style="cursor:pointer;border:0;margin:2px">${label}</button>`;
+    const open = rows.filter((t) => !t.done && t.status !== 'FIXED_WAITING').length;
+    return `<h2>${esc(name)} <span class="cnt">${open} open · ${rows.filter((t) => t.status === 'FIXED_WAITING' && !t.done).length} fixed, waiting · ${rows.filter((t) => t.done).length} ticked · research ${esc(rows[0].researchAt || '—')} · <a class="go" href="/alert-report.html#improve">Alert Report → Improvement ›</a></span></h2>
+      <div style="margin:4px 0 8px">${chip('p', '', 'All')}${chip('p', '1', 'P1 · first')}${chip('p', '2', 'P2')}${chip('p', '34', 'P3 + P4')}
+        <span style="margin:0 6px;color:var(--muted)">|</span>${chip('st', '', 'Any status')}${chip('st', 'OPEN', 'Open')}${chip('st', 'NEW', 'New (filter study)')}${chip('st', 'FIXED_WAITING', 'Fixed, waiting')}${chip('st', 'done', 'Ticked')}
+        <select id="impRule" style="margin-left:6px;width:auto;max-width:260px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit;font-size:.78rem"><option value="">every rule</option>${rules.map((r) => `<option${r === IMP.rule ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+      <div class="tw"><table class="sortable" id="g-improve"><thead><tr><th>Done</th><th>P</th><th>Rule</th><th>What to do · how to check · evidence</th><th>Status · live proof</th><th>Page</th></tr></thead><tbody>${vis.map((t) => { const s = STL[t.status] || STL.OPEN; return `<tr class="${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
+        <td><input type="checkbox" ${t.done ? 'checked' : ''} data-id="${esc(t.id)}" title="tick when done"></td>
+        <td class="nw"><span class="b ${t.p === 1 ? 'NO' : t.p === 2 ? 'WAIT' : 'MAN'}">P${esc(t.p)}</span></td>
+        <td class="nw">${esc(t.ruleName || t.rule || '—')}${t.verdict ? `<div class="ck">${esc(t.verdict)}</div>` : ''}</td>
+        <td class="t">${esc(String(t.title).replace((t.ruleName || '') + ': ', ''))}${t.how ? `<div class="ck" style="font-weight:400">✓ <b>Check:</b> ${esc(t.how)}</div>` : ''}${t.evidence ? `<div class="how" style="font-weight:400">${esc(t.evidence)}</div>` : ''}${t.note ? `<div class="ck">note: ${esc(t.note)}</div>` : ''}</td>
+        <td><span class="b ${t.done ? 'OK' : s[1]}">${t.done ? 'TICKED ' + esc(t.doneAt || '') : s[0]}</span>${t.fix ? `<div class="ck">${esc(t.fix.at)} · ${esc(t.fix.commit)} — ${esc(t.fix.what)}</div>` : ''}${t.live ? `<div class="ck"><span class="b ${esc(t.live.s)}">${t.live.s === 'OK' ? 'LIVE OK' : 'WAIT'}</span> ${esc(t.live.t)}</div>` : ''}</td>
+        <td class="nw">${t.page ? `<a class="go" href="${esc(t.page)}">open ›</a>` : '—'}</td></tr>`; }).join('') || '<tr><td colspan="6" class="how">No task matches the filter.</td></tr>'}</tbody></table></div>`;
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-imp]'); if (!b) return; IMP[b.dataset.imp] = b.dataset.v; draw(); });
+  document.addEventListener('change', (e) => { if (e.target && e.target.id === 'impRule') { IMP.rule = e.target.value; draw(); } });
   /* Telegram removed (owner 2026-09-14, re-confirmed 2026-10-12). The task list comes from master-task.js (S1)
      and may still carry such tasks: a task whose live check this page no longer runs, or an open task about the
      removed channel, is hidden; any other task has that phrase cut from its text. */
@@ -101,17 +129,18 @@
   const cleanTasks = (list) => (list || []).filter(keepTask).map((t) => ({ ...t, title: scrub(t.title), how: scrub(t.how), note: scrub(t.note) }));
   const dueCls = (t) => { if (!t.due || t.done) return ''; const d = ist(); return t.due < d ? 'late' : t.due === d ? 'soon' : ''; };
   function draw() {
-    const open = V.tasks.filter((t) => !t.done && !t.excluded), d = ist();
+    const open = V.tasks.filter((t) => !t.done && !t.excluded && t.status !== 'FIXED_WAITING'), d = ist();
     const dueNow = open.filter((t) => t.due && t.due <= d).length, yours = open.filter((t) => t.by === 'owner').length;
     $('cards').innerHTML = [
       ['Open', open.length, 'jobs left', open.length ? 'hot' : 'good'],
       ['Due today or late', dueNow, 'see the red / yellow dates', dueNow ? 'hot' : ''],
       ['For you', yours, 'only you can do these', yours ? 'hot' : ''],
       ['Done', V.counts.done, 'ticked or finished', 'good'],
-      ['Next expiry week', '21–27 Oct', 'most 5x / 26x come then', ''],
+      ['Improvement research', impAt(), 'P1 ' + impN(1) + ' · P2 ' + impN(2) + ' · fixed, waiting ' + V.tasks.filter((t) => t.group === 'improve' && !t.done && t.status === 'FIXED_WAITING').length, impN(1) ? 'hot' : ''],
     ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
     $('groups').innerHTML = V.groups.map(([g, name]) => {
       const rows = V.tasks.filter((t) => t.group === g); if (!rows.length) return '';
+      if (g === 'improve') return improveBlock(name, rows);
       return `<h2>${esc(name)} <span class="cnt">${rows.filter((t) => !t.done && !t.excluded).length} open · ${rows.length} total</span></h2>
       <div class="tw"><table class="sortable" id="g-${g}"><thead><tr><th>Done</th><th>Task</th><th>Who</th><th>Due</th><th>Live check</th><th>Page</th><th>How to check</th></tr></thead><tbody>${rows.map((t) => `<tr class="${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
         <td><input type="checkbox" ${t.excluded ? 'disabled' : ''} ${t.done ? 'checked' : ''} data-id="${esc(t.id)}" title="tick when done"></td>

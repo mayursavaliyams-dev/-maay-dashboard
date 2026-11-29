@@ -63,8 +63,20 @@ function create(deps = {}) {
   function improveTasks() {
     let j = null; try { j = require('./safe-write').readJsonSync(deps.improveFile || path.join(__dirname, 'data', 'alert-report', 'improve.json')); } catch (_) { j = null; }
     if (!j || !Array.isArray(j.tasks)) return [];
-    return j.tasks.map((t) => ({ id: String(t.id), group: 'improve', title: String(t.title), by: 'me', due: null, page: t.page || '/alert-report.html', check: null,
-      how: 'Priority P' + t.p + ' · verdict ' + (t.verdict || '—') + ' · ' + (t.evidence || '') + ' · research ' + String(j.builtAt || '').slice(0, 16).replace('T', ' '), p: t.p }));
+    const at = Date.parse(j.builtAt), ist = Number.isFinite(at) ? new Date(at + 330 * 60e3).toISOString().slice(0, 16).replace('T', ' ') + ' IST' : '—';
+    return j.tasks.map((t) => ({ id: String(t.id), group: 'improve', title: String(t.title), by: t.status === 'FIXED_WAITING' ? 'bot' : 'me', due: null, page: t.page || '/alert-report.html', check: null,
+      how: t.how || '', p: t.p, rule: t.rule || null, ruleName: t.ruleName || null, verdict: t.verdict || null, evidence: t.evidence || null, status: t.status || 'OPEN',
+      fix: t.fix || null, live: t.fix && t.fix.check ? fixCheck(t.fix.check) : null, researchAt: ist }));
+  }
+  /* live proof of a fix that is already in the code (read from disk, no API call) */
+  function fixCheck(kind) {
+    if (kind !== 'stEmaDayLog') return null;
+    const dir = deps.stLogDir || path.join(__dirname, 'data', 'stock-paper-supertrend-log');
+    let files = []; try { files = fs.readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f)).sort(); } catch (_) { files = []; }
+    if (!files.length) return { s: 'WAIT', t: 'no day log yet — the first one is written in the next session (alerts from 09:36)' };
+    const last = files[files.length - 1]; let n = 0;
+    try { n = fs.readFileSync(path.join(dir, last), 'utf8').split('\n').filter(Boolean).length; } catch (_) { n = 0; }
+    return { s: n ? 'OK' : 'WAIT', t: files.length + ' day log(s) · ' + last.slice(0, 10) + ': ' + n + ' alerts written' };
   }
   function view() {
     const st = read();

@@ -23,8 +23,10 @@ module.exports = function mountAlertReport(app, deps = {}) {
   const DIR = path.join(ROOT, 'data', 'alert-report'), BT = path.join(DIR, 'bt');
   const node = process.execPath;
   let running = null, rangeMemo = null;
-  const RULES = ['ema3', 'ema5', 'ema15', 'st-ema'];
-  const FILTERS = ['none', 'ema50', 'day', 'trend', 'breadth', 'breadth+day', 'breadth+ema50'];
+  /* the rule / filter names come from the engine itself (owner 30-11 added pullback rules + VWAP / ADX / RSI / RVOL filters) */
+  let BTM = null; try { BTM = require(path.join(ROOT, 'tools', 'alert-backtest.js')); } catch (_) { BTM = null; }
+  const RULES = BTM ? Object.keys(BTM.RULES) : ['ema3', 'ema5', 'ema15', 'st-ema'];
+  const FILTERS = BTM ? Object.keys(BTM.FILTERS) : ['none'];
   // missing -> null (fallback); corrupt (no .bak) -> null, same as before (job file not readable yet).
   const readJson = (f) => { try { return readJsonSync(f, { fallback: null }); } catch (_) { return null; } };
 
@@ -74,7 +76,9 @@ module.exports = function mountAlertReport(app, deps = {}) {
     const r = result(id);
     if (r) { const { trades, ...rest } = r; return Object.assign({ status: 'DONE', id, tradeCount: trades.length }, rest); }
     const p = readJson(path.join(BT, id + '.progress.json'));
-    return p ? Object.assign({ id }, p) : null;
+    if (!p) return running && running.id === id ? { id, status: 'RUNNING' } : null;   // the progress file is being replaced right now
+    if (p.status === 'DONE') return Object.assign({ id }, p, { status: 'WRITING' });   // DONE without a readable result yet: keep polling
+    return Object.assign({ id }, p);
   }
   function trades(id, q) {
     const r = result(id); if (!r) return null;
