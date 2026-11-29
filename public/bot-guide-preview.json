@@ -32,7 +32,7 @@
       "facts": [
         {
           "text": "Live યાદીમાં Alerts એટલે /alerts.html.",
-          "source": "public/js/rail.js:70"
+          "source": "public/js/rail.js:71"
         },
         {
           "text": "Quant Center માં paper P&L, win rate અને trade count છે.",
@@ -40,7 +40,7 @@
         },
         {
           "text": "Stock Backtest Report નું પાનું /stock-weekly-backtest.html છે.",
-          "source": "public/js/rail.js:102"
+          "source": "public/js/rail.js:106"
         }
       ]
     },
@@ -53,7 +53,7 @@
         },
         {
           "text": "Stock યાદીમાં /stock-paper.html છે.",
-          "source": "public/js/rail.js:88"
+          "source": "public/js/rail.js:90"
         },
         {
           "text": "Trade માં પેપર પોઝિશન અને option chains દેખાય છે.",
@@ -237,7 +237,7 @@
       "answer": "Live યાદીમાં Alerts એટલે /alerts.html.",
       "mode": "SEARCH",
       "sources": [
-        "public/js/rail.js:70"
+        "public/js/rail.js:71"
       ]
     },
     {
@@ -245,7 +245,7 @@
       "answer": "Stock યાદીમાં /stock-paper.html છે.",
       "mode": "SEARCH",
       "sources": [
-        "public/js/rail.js:88"
+        "public/js/rail.js:90"
       ]
     },
     {
@@ -253,7 +253,7 @@
       "answer": "Stock Backtest Report નું પાનું /stock-weekly-backtest.html છે.",
       "mode": "SEARCH",
       "sources": [
-        "public/js/rail.js:102"
+        "public/js/rail.js:106"
       ]
     },
     {

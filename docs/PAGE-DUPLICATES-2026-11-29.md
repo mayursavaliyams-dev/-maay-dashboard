@@ -49,3 +49,12 @@ Bot Builder · AI Agent · Reel Scripts · F&O Monitor · Strangle · Watchlists
    or move to "Old pages". Suggested mains: Home · Stock 360 · Dhan Live Options · News → one "News" page with source
    tabs · News Map · Big Move Watch · Blast Watch · IV·OI·EMA · All Trades · Bot Progress Report · System Map ·
    Scanner Scorecard · Pro Chart · Alerts · Buy Low — measured.
+
+## Done 29-11 (owner "A + B karo")
+- Rail regrouped: one entry per question (24 groups + 6 direct pages), main page first in its tabs with ★ (hub.js reads
+  each hub's `order`). New groups: Bot Maps, News Health, Events & Chains, Premium ×2, EMA Signals, Big Move Next Day,
+  Charts, Signal Accuracy. Renamed: Paper Engines → Paper Results, Evidence → Backtests.
+- A (true doubles) side by side, main first; the second tab says "same engine as <main> ★" with a link:
+  Greeks ★ / Payoff · F&O Suite ★ / Screener · PoP Seller ★ / Strategy · World Clock ★ / Morning Brief.
+- Bot Guide stays a direct rail link (help page). Nothing deleted; every page still opens by its own URL.
+- To undo: restore backups/s2-tables-20261128/rail.js.pre-regroup.

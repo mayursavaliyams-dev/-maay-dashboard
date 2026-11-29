@@ -44,6 +44,10 @@
     remember(p.h);
     $('hubFrame').src = p.h;
     $('hubOpen').href = p.h;
+    /* a true double (same engine as the main page) says so — docs/PAGE-DUPLICATES-2026-11-29.md */
+    var sm = p.same ? D.pages.filter(function (x) { return x.h === p.same; })[0] : null;
+    $('hubNote').hidden = !sm;
+    if (sm) $('hubNote').innerHTML = 'ℹ️ આ tab એ જ engine વાપરે છે જે <b>' + esc(sm.t) + ' ★</b> · same engine as the main tab — <a href="#" data-go="' + esc(sm.h) + '">' + esc(sm.t) + ' ખોલો</a>';
     $('hubTabs').querySelectorAll('.tab').forEach(function (b) {
       var on = b.getAttribute('data-h') === p.h;
       b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -54,7 +58,8 @@
   }
 
   $('hubTabs').innerHTML = members.map(function (p) {
-    return '<button type="button" class="tab" role="tab" data-h="' + esc(p.h) + '" title="' + esc(p.s || p.t) + '">' + p.i + ' ' + esc(p.t) + '</button>';
+    var main = hub.order && hub.order[0] === p.h;   // 29-11 A + B: the question's main page first, marked ★
+    return '<button type="button" class="tab' + (main ? ' main' : '') + '" role="tab" data-h="' + esc(p.h) + '" title="' + esc((main ? 'Main page · ' : '') + (p.s || p.t)) + '">' + p.i + ' ' + esc(p.t) + (main ? ' ★' : '') + '</button>';
   }).join('');
   $('hubTabs').addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('.tab');
@@ -62,6 +67,7 @@
     var p = members.filter(function (x) { return x.h === b.getAttribute('data-h'); })[0];
     if (p) show(p, true);
   });
+  $('hubNote').addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); var t = members.filter(function (x) { return x.h === a.getAttribute('data-go'); })[0]; if (t) show(t, true); });
   window.addEventListener('resize', size);
   if (cur) show(cur, !!want);
   else { $('hubNote').hidden = false; $('hubNote').textContent = 'આ hub માં કોઈ page નથી · no page in this hub'; }
