@@ -101,6 +101,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .pane.active{outline:1px solid var(--accent,#2962ff)}
 .note{padding:4px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
 body.embed .note{display:none}
+/* inside the F&O table panel (embed=1) the charts get the room: the tool rows stay on the big chart (↗ મોટો chart) */
+body.embed .bar2,body.embed .bar3,body.embed #finfo,body.embed #oinfo,body.embed #lay,body.embed #syncs{display:none}
 @media (max-width:700px){#grid.l3{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr 1fr}#grid.l3 .p0{grid-column:1}.bar input{width:110px}.pane{min-height:240px}}
 </style>
 </head>
