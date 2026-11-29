@@ -13,7 +13,8 @@ const ID = { NIFTY: '13', BANKNIFTY: '25', FINNIFTY: '27', MIDCPNIFTY: '442', SE
 const plus1 = (d) => new Date(Date.parse(d + 'T00:00:00Z') + 86400e3).toISOString().slice(0, 10);
 const held = (f) => { try { return fs.statSync(f).size > 20; } catch (_) { return false; } };
 async function main() {
-  const jobs = JSON.parse(fs.readFileSync(path.join(D, 'dhan-index-jobs.json'), 'utf8'));
+  const JOBS = process.argv.includes('--jobs') ? process.argv[process.argv.indexOf('--jobs') + 1] : 'dhan-index-jobs.json';
+  const jobs = JSON.parse(fs.readFileSync(path.join(D, JOBS), 'utf8'));
   S.init('map1y-index', { gapMs: 300 }); const st = { calls: 0, ok: 0, empty: 0, fail: 0, stopped: null };
   for (const j of jobs) {
     const id = ID[j.sym], dir = path.join(D, 'dhan', j.sym, j.T), bse = j.sym === 'SENSEX';
