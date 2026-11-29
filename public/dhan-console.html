@@ -106,13 +106,13 @@ td.k{text-align:center;background:color-mix(in srgb,var(--line) 35%,transparent)
   function drawCalls(c) {
     if (!c || c.ok === false) { $('kpis').innerHTML = '<div class="kpi err">Call counter unavailable</div>'; return; }
     var pct = isNum(c.total) && isNum(c.limit) && c.limit ? c.total / c.limit * 100 : null;
-    var bar = function (p) { return '<div class="bar"><i class="' + (p >= 90 ? 'bad' : p >= 70 ? 'warn' : '') + '" style="width:' + Math.min(100, p || 0).toFixed(1) + '%"></i></div>'; };
+    var bar = function (p) { return '<div class="bar"><i class="' + (p >= 90 ? 'bad' : p >= 70 ? 'warn' : '') + '" style="width:' + (isNum(p) ? Math.max(0, Math.min(100, p)).toFixed(1) : '0') + '%"></i></div>'; };
     var k = '<div class="kpi"><span class="sub">આજે કુલ</span><b>' + int(c.total) + '</b><span class="sub">/ ' + int(c.limit) + ' (' + (pct == null ? D : pct.toFixed(1) + '%') + ')</span>' + bar(pct) + '</div>';
     Object.keys(c.byGroup || {}).forEach(function (g) {
       var x = c.byGroup[g];
       k += '<div class="kpi"><span class="sub">' + esc(g) + (x.enforced ? '' : ' · count only') + '</span><b>' + int(x.used) + '</b><span class="sub">/ ' + int(x.share) + (x.window ? ' · ' + esc(x.window.from) + '–' + esc(x.window.to) : '') + '</span>' + bar(x.pct) + '</div>';
     });
-    if (c.console) k += '<div class="kpi"><span class="sub">આ console થી</span><b>' + int(c.console.used) + '</b><span class="sub">/ ' + int(c.console.cap) + ' per day</span>' + bar(c.console.cap ? c.console.used / c.console.cap * 100 : 0) + '</div>';
+    if (c.console) k += '<div class="kpi"><span class="sub">આ console થી</span><b>' + int(c.console.used) + '</b><span class="sub">/ ' + int(c.console.cap) + ' per day</span>' + bar(isNum(c.console.used) && isNum(c.console.cap) && c.console.cap ? c.console.used / c.console.cap * 100 : null) + '</div>';
     $('kpis').innerHTML = k;
     var src = Object.keys(c.bySource || {}).map(function (s) { return [s, c.bySource[s]]; }).sort(function (a, b) { return b[1] - a[1]; });
     $('bySource').innerHTML = '<thead><tr><th>Source</th><th class="n">Calls</th><th class="n">%</th></tr></thead><tbody>'
