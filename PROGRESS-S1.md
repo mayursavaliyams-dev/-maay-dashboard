@@ -2951,3 +2951,11 @@ TESTS: pass 19 fail 0 (test/perf-budget, chart-kit-drawings, chart-kit, bot-guid
 - Gujarati: push બંધ - remote `mayursavaliyams-dev/-maay-dashboard` protocol ના `ajaysavaliya8` સાથે મેળ ખાતો નથી (A25 હજી ખુલ્લો).
 - Gujarati: snapshot પણ નહીં (S1.lock પકડાયેલો), કોઈ code/config/remote ફેરફાર નહીં, 0 Dhan call, restart નહીં.
 - Gujarati: આગળનું પગલું = A25 નો owner નો જવાબ (repo private કરો અથવા ajaysavaliya8 repo આપો), પછી 21:00 push ફરી.
+
+Nightly plan 2026-11-29 22:30 (usage-limited: local summary, Claude not called; limit until 2026-11-29T23:30:00): no new TASKS rows tonight; sessions continue their existing TODO rows by priority.
+- S1: TODO 13, DOING 11, BLOCKED 2, WAITING-OWNER 4, WAITING-MARKET 0, REVIEW 36
+- S2: TODO 0, DOING 0, BLOCKED 1, WAITING-OWNER 0, WAITING-MARKET 0, REVIEW 100
+- S3: TODO 0, DOING 0, BLOCKED 0, WAITING-OWNER 4, WAITING-MARKET 0, REVIEW 7
+
+2026-11-29 23:3x IST S1 runner (160th, Sunday, market closed, hard stop 23:58, stop-new-work 23:50): no new ORDER for S1 (newest 20261126-1455 S1 done; older undone markers have no S1 section / handled earlier), no new MAILBOX request to S1 (22:30 nightly plan = no new rows), no A36+ owner answer (A33/A34/A35 open, defaults), no new IDEAS line. Commits since 21:00 (Pro Chart phase 5/6/7, 4d247e715..94319aec2) need nothing from S1. perf-budget on the WORKING COPY is red: reads 65>64, the only new site is another session's uncommitted master-task.js improveTasks() (raw JSON.parse(readFileSync improve.json), mtime 21:12). Committed HEAD = 54/64/228 baseline. Not edited (never overwrite another session's uncommitted lines); MAILBOX FYI with the readJsonSync fix. Limit not raised. T317 stays DOING for the Mon 08:15 slot. estate-boundary (A35) + route-guard-install still red -> not committed. No restart, 0 Dhan, no code change.
+TESTS: pass 16 fail 1 (test/perf-budget.test.js reads 65>64 from uncommitted master-task.js, not S1; bot-guide, dhan-near-lot, ema-scanner-equity-end pass)
