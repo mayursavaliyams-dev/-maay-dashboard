@@ -12,8 +12,8 @@
   'use strict';
   function attach(kit, opts) {
     opts = opts || {};
-    var R = null;              // { full, fullVol, frames, i, timer, trades, pos }
-    function emit() { if (opts.onState) try { opts.onState(state()); } catch (_) { /* caller's display hook */ } }
+    var R = null, hookErrors = 0;   // a failing display hook is counted, never thrown into the replay              // { full, fullVol, frames, i, timer, trades, pos }
+    function emit() { if (opts.onState) try { opts.onState(state()); } catch (_) { hookErrors++; } }
     function bucket(t) { var CK = root.ChartKit; return CK && CK.bucketOf ? CK.bucketOf(t, kit.state.tf) : t; }
 
     /* frames: what the chart shows at each step. bar unit: k bars. minute unit: k whole bars + one partial bar */
@@ -78,7 +78,7 @@
       var sum = summary(); R = null;
       if (kit.setComparesVisible) kit.setComparesVisible(true);
       if (kit.repaint) kit.repaint();
-      if (opts.onState) try { opts.onState({ on: false, summary: sum }); } catch (_) { /* display hook */ }
+      if (opts.onState) try { opts.onState({ on: false, summary: sum }); } catch (_) { hookErrors++; }
     }
     /* paper positions: one at a time, 1 unit (× lot when known). sell while long = exit; sell while flat = short */
     function open(side) { var b = last(); R.pos = { side: side, entry: b.close, at: b.time }; }
@@ -96,7 +96,7 @@
     function state() {
       if (!R) return { on: false };
       var f = R.frames[R.i];
-      return { on: true, i: R.i, n: R.frames.length, at: f.at, playing: !!R.timer, unit: R.unit, end: R.i >= R.frames.length - 1, summary: summary() };
+      return { on: true, hookErrors: hookErrors, i: R.i, n: R.frames.length, at: f.at, playing: !!R.timer, unit: R.unit, end: R.i >= R.frames.length - 1, summary: summary() };
     }
     return { start: start, step: step, back: back, play: play, pause: pause, stop: stop, buy: buy, sell: sell, flat: function () { flat(); emit(); }, state: state, summary: summary };
   }

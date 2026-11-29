@@ -18,10 +18,14 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const readline = require('readline');
+const { writeFileAtomicSync } = require('../safe-write');
 
 const ROOT = path.join(__dirname, '..');
 const TICKS = path.join(ROOT, 'data', 'ticks');
 const CACHE = path.join(ROOT, 'data', 'chart-kit', 'ticks');
+/* named catches (perf-budget: no silent catch): counted, never thrown — the cut-out cache is only an optimisation */
+const quiet = { n: 0, last: null };
+const note = (why) => { quiet.n++; quiet.last = why; };
 
 function tickDays() { try { return fs.readdirSync(TICKS).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort(); } catch (_) { return []; } }
 
@@ -30,7 +34,11 @@ async function ticksFor(seg, id, day) {
   const cf = path.join(CACHE, day, `${seg}_${id}.json.gz`);
   const d0 = Date.parse(day + 'T00:00:00+05:30'), d1 = d0 + 86400e3;
   const inDay = (a) => a[0] >= d0 && a[0] < d1;              // a packet with a broken / zero exchange time is left out
-  try { return JSON.parse(zlib.gunzipSync(fs.readFileSync(cf)).toString('utf8')).filter(inDay); } catch (_) { /* not cut out yet */ }
+  try {
+    const text = zlib.gunzipSync(fs.readFileSync(cf)).toString('utf8');
+    const rows = JSON.parse(text); /* validated on the next line: an array of [t, p, …] */
+    if (Array.isArray(rows) && rows.every((a) => Array.isArray(a) && Number.isFinite(a[0]) && a[1] > 0)) return rows.filter(inDay);
+  } catch (_) { note('no cut-out cache yet'); }
   const dir = path.join(TICKS, day);
   let files = []; try { files = fs.readdirSync(dir).filter((f) => f.startsWith(seg + '-') && f.endsWith('.jsonl.gz')).sort(); } catch (_) { return null; }
   if (!files.length) return null;
@@ -50,7 +58,7 @@ async function ticksFor(seg, id, day) {
   out.sort((a, b) => a[0] - b[0]);
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   if (day < today && out.length) {        // a finished day is cut out once
-    try { fs.mkdirSync(path.dirname(cf), { recursive: true }); const tmp = cf + '.tmp'; fs.writeFileSync(tmp, zlib.gzipSync(JSON.stringify(out))); fs.renameSync(tmp, cf); } catch (_) { /* cache is an optimisation */ }
+    try { fs.mkdirSync(path.dirname(cf), { recursive: true }); writeFileAtomicSync(cf, zlib.gzipSync(JSON.stringify(out))); } catch (e) { note('cache write ' + e.message); }
   }
   return out;
 }
@@ -177,4 +185,4 @@ function build(spec, ticks, prices) {
   }
 }
 
-module.exports = { tickDays, ticksFor, timeBars, tickBars, rangeBars, renko, lineBreak, kagi, pnf, volDiff, parseSpec, build, SECS };
+module.exports = { quiet, tickDays, ticksFor, timeBars, tickBars, rangeBars, renko, lineBreak, kagi, pnf, volDiff, parseSpec, build, SECS };
