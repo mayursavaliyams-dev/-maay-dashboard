@@ -131,6 +131,16 @@ function main() {
     const rs = syms.map((s) => m.get(s)).filter((x) => x !== undefined);
     return rs.length ? mean(rs) - I.mkt.get(d) : null;
   };
+  /* open → close of the India session: what is left after the 09:15 gap (research: US → India works mostly through the gap) */
+  const mktOC = new Map(idays.map((d) => { const m = I.oc.get(d); let t = 0; for (const v of m.values()) t += v; return [d, m.size ? t / m.size : 0]; }));
+  const groupOC = (g, i) => {
+    if (i < 0 || i >= idays.length) return null;
+    const d = idays[i], m = I.oc.get(d);
+    if (g === 'MARKET') return mktOC.get(d);
+    const syms = groups[g]; if (!syms) return null;
+    const rs = syms.map((s) => m.get(s)).filter((x) => x !== undefined);
+    return rs.length ? mean(rs) - mktOC.get(d) : null;
+  };
   const worldCache = new Map();
   const W = (k) => { if (!worldCache.has(k)) { try { worldCache.set(k, loadWorld(k)); } catch (_) { worldCache.set(k, null); } } return worldCache.get(k); };
   const spx = new Map(W('SPX') || []);
@@ -147,7 +157,7 @@ function main() {
       // India group move on D → US peer excess on the same date D
       for (let i = 250; i < idays.length; i++) {
         const d = idays[i], x = groupEx(src, i); if (x == null) continue;
-        const y = isPeer(dst) && dst !== 'EEM' ? peerEx(dst, d) : moveOn(dst, d); if (y == null) continue;
+        const y = isPeer(dst) || dst === 'EEM' ? peerEx(dst, d) : moveOn(dst, d); if (y == null) continue;   // abroad targets net of the S&P 500 (INDA/EEM overnight moves are mostly US beta)
         pairs.push({ d, x, y });
       }
       // z of the India move from its own past
@@ -164,6 +174,8 @@ function main() {
           const i = mode === 'same' ? (sameIdx.has(d) ? sameIdx.get(d) : -1) : nextIdx(d);
           if (i < 0) continue;
           y = groups[dst] || dst === 'MARKET' ? groupEx(dst, i) : null;
+          if (y != null) { const oc = groupOC(dst, i); pairs.push({ d, x, z: z.z, y, oc }); }
+          continue;
         }
         if (y == null) continue;
         pairs.push({ d, x, z: z.z, y });
@@ -176,11 +188,12 @@ function main() {
       return { n: list.length, hit: Math.round(100 * adj.filter((v) => v > 0).length / list.length), mean: r3(mean(adj) * 100), t: r3(tstat(adj)) };
     };
     const z1 = sel(1), z2 = sel(2);
+    const ocStat = (list) => { const a = list.filter((p) => p.oc != null).map((p) => Math.sign(p.x) * sign * p.oc); return a.length ? { n: a.length, hit: Math.round(100 * a.filter((v) => v > 0).length / a.length), mean: r3(mean(a) * 100), t: r3(tstat(a)) } : null; };
     const eras = G.eras.map((_, e) => stat(z1.filter((p) => eraOf(p.d) === e)));
     const okEras = eras.filter((e) => e.n >= 20);
     const stable = okEras.length >= 2 && okEras.every((e) => e.hit > 50);
     return { from: src, to: dst, kind: edge.kind, mode: mode || null, sign, first: pairs[0] ? pairs[0].d : null, days: pairs.length,
-      corr: r3(corr(pairs.map((p) => p.x), pairs.map((p) => p.y)) * (sign || 1)), z1: stat(z1), z2: stat(z2), eras, stable,
+      corr: r3(corr(pairs.map((p) => p.x), pairs.map((p) => p.y)) * (sign || 1)), z1: stat(z1), z2: stat(z2), z2AfterOpen: ocStat(z2), eras, stable,
       bigDays: z2.slice(-6).map((p) => ({ d: p.d, srcPct: r3(p.x * 100), dstPct: r3(p.y * 100) })) };
   }
 
