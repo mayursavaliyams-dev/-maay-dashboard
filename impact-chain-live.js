@@ -217,9 +217,10 @@ class ImpactChainLive {
       const adrSeries = {};
       for (const key of Object.keys(ADRS)) {
         const m = new Map();
-        try { for (const r of (readJsonSync(path.join(WORLD_MAX, key + '.json')).rows || [])) if (r[4] > 0) m.set(r[0], r[4]); } catch (_) { /* no history file: the recent month alone is too short → skipped */ }
-        try { const rec = await fetchRecent(key, this.get); for (const [d, v] of Object.entries(rec)) m.set(d, v); fetch[key] = { ok: true, last: Object.keys(rec).sort().pop() || null }; }
-        catch (e) { fetch[key] = { ok: false, error: String(e.message || e).slice(0, 120) }; }
+        let history = 'ok';   // no history file: the recent month alone is too short -> adrSignals skips it; named in fetch[key].history
+        try { for (const r of (readJsonSync(path.join(WORLD_MAX, key + '.json')).rows || [])) if (r[4] > 0) m.set(r[0], r[4]); } catch (e) { history = 'missing: ' + String(e.message || e).slice(0, 80); }
+        try { const rec = await fetchRecent(key, this.get); for (const [d, v] of Object.entries(rec)) m.set(d, v); fetch[key] = { ok: true, last: Object.keys(rec).sort().pop() || null, history }; }
+        catch (e) { fetch[key] = { ok: false, error: String(e.message || e).slice(0, 120), history }; }
         adrSeries[key] = [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
       }
       const adr = adrSignals({ adrSeries, lastSession, graph });
