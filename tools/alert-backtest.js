@@ -141,6 +141,16 @@ function signalsOf(sym, bars, rule, cfg, from, to) {
   const e9 = ema(close, 9, seed), e21 = ema(close, 21, seed), out = [];
   const S = cfg.signals || {}, gapAtr = isNum(S.crossMinGapAtr) ? S.crossMinGapAtr : 0.1, whip = S.whipsawBars || 6, cool = S.cooldownBars || 3, perDay = S.maxPerSymbolPerDay || 4;
   const minBars = Math.min((cfg.warmup && cfg.warmup.minBars) || 200, 200);
+  /* market-context of each signal (owner 30-11, P2 "CALL / PUT behave differently: add a trend filter"): read later by
+     the filters — nothing here changes which signals fire.
+       e50    side of the close vs EMA50 of the same timeframe (+1 above, −1 below)
+       dayPct % from the day's first open to the signal close
+       trend  side of the previous day's close vs the 20-day average of daily closes (+1 / −1; null until 20 days) */
+  const e50 = ema(close, 50, seed), openOf = {}, lastOf = {}, days = [];
+  c.forEach((x) => { if (openOf[x.day] == null) { openOf[x.day] = x.o; days.push(x.day); } lastOf[x.day] = x.c; });
+  const trendOf = {};
+  for (let k = 21; k < days.length; k++) { let sm = 0; for (let j = k - 21; j < k - 1; j++) sm += lastOf[days[j]]; trendOf[days[k]] = Math.sign(lastOf[days[k - 1]] - sm / 20) || null; }
+  const ctxAt = (i) => ({ e50: isNum(e50[i]) ? (Math.sign(c[i].c - e50[i]) || null) : null, dayPct: +((c[i].c / openOf[c[i].day] - 1) * 100).toFixed(3), trend: trendOf[c[i].day] == null ? null : trendOf[c[i].day] });
   if (R.kind === 'ema') {
     const a14 = atr(c, 14); let lastOpp = { 1: -1e9, '-1': -1e9 }, lastSig = { 1: -1e9, '-1': -1e9 }; const perDayN = {};
     for (let i = 1; i < c.length; i++) {
@@ -155,7 +165,7 @@ function signalsOf(sym, bars, rule, cfg, from, to) {
       if (blockedOpp || i - lastSig[dir] <= cool) continue;
       const kd = x.day + dir; if ((perDayN[kd] = (perDayN[kd] || 0) + 1) > perDay) continue;
       lastSig[dir] = i;
-      out.push({ symbol: sym, day: x.day, at: x.end, dir, price: x.c, detail: 'EMA9 ' + e9[i].toFixed(2) + ' × EMA21 ' + e21[i].toFixed(2) + ' · gap ' + (Math.abs(e9[i] - e21[i]) / a14[i]).toFixed(2) + ' ATR' });
+      out.push({ symbol: sym, day: x.day, at: x.end, dir, price: x.c, ctx: ctxAt(i), detail: 'EMA9 ' + e9[i].toFixed(2) + ' × EMA21 ' + e21[i].toFixed(2) + ' · gap ' + (Math.abs(e9[i] - e21[i]) / a14[i]).toFixed(2) + ' ATR' });
     }
   } else {
     /* the LIVE rule (stock-paper-movement.js supertrendEma), same indicator module, computed once per stock:
@@ -164,7 +174,6 @@ function signalsOf(sym, bars, rule, cfg, from, to) {
        was ready but not aligned or aligned the other way. */
     const IND = require(path.join(ROOT, 'ema-scanner', 'indicators.js'));
     const closes = c.map((x) => x.c), st = IND.supertrend(c, 10, 2), fast = IND.ema(closes, 9, seed), slow = IND.ema(closes, 21, seed), a10 = IND.atr(c, 10);
-    const openOf = {}; c.forEach((x) => { if (openOf[x.day] == null) openOf[x.day] = x.o; });
     const snap = (i) => {
       if (i < 3) return { ready: false };
       const x = c[i], direction = st.dir[i], sign = direction === 'UP' ? 1 : -1;
@@ -184,7 +193,7 @@ function signalsOf(sym, bars, rule, cfg, from, to) {
       const x = c[i]; if (x.day < from || x.day > to) continue;
       const hm = hmOf(x.end); if (hm < '09:30' || hm > '15:00') continue;
       const dir = cur.direction === 'UP' ? 1 : -1;
-      out.push({ symbol: sym, day: x.day, at: x.end, dir, price: x.c, detail: 'SuperTrend ' + cur.direction.toLowerCase() + ' + EMA9/21 + slopes + no-chase (5 of 5)' });
+      out.push({ symbol: sym, day: x.day, at: x.end, dir, price: x.c, ctx: ctxAt(i), detail: 'SuperTrend ' + cur.direction.toLowerCase() + ' + EMA9/21 + slopes + no-chase (5 of 5)' });
     }
   }
   return out;
@@ -226,6 +235,17 @@ function summarize(trades, hz) {
   return { all: fin(all), side: { CALL: fin(side.CALL), PUT: fin(side.PUT) }, month: map(month), hour: map(hour), symbol: map(sym) };
 }
 
+/** filters (a signal is kept when the context agrees with its side); 'none' keeps all. Breadth = share of held stocks
+    above their own day open at the last closed minute before the signal (a market-direction proxy; NIFTY 1-min is not held). */
+const FILTERS = {
+  none: { name: 'No filter', keep: () => true },
+  ema50: { name: 'Side of EMA50 agrees', keep: (t) => t.ctx && t.ctx.e50 === t.dir },
+  day: { name: 'Day move agrees (above / below the day open)', keep: (t) => t.ctx && Math.sign(t.ctx.dayPct) === t.dir },
+  trend: { name: '20-day trend agrees', keep: (t) => t.ctx && t.ctx.trend === t.dir },
+  breadth: { name: 'Market breadth agrees (≥ 55 % of stocks up for CALL, ≤ 45 % for PUT)', keep: (t) => t.ctx && isNum(t.ctx.breadth) && (t.dir > 0 ? t.ctx.breadth >= 55 : t.ctx.breadth <= 45) },
+  'breadth+day': { name: 'Breadth and day move agree', keep: (t) => FILTERS.breadth.keep(t) && FILTERS.day.keep(t) },
+  'breadth+ema50': { name: 'Breadth and EMA50 agree', keep: (t) => FILTERS.breadth.keep(t) && FILTERS.ema50.keep(t) },
+};
 function run(o) {
   const t0 = Date.now(), rule = o.rule;
   if (!RULES[rule]) throw new Error('unknown rule ' + rule + ' (use ' + Object.keys(RULES).join(', ') + ')');
@@ -234,23 +254,37 @@ function run(o) {
   const cfgL = L.loadCfg(path.join(ROOT, 'config', 'scanner-scorecard.json')), hz = [...cfgL.horizonsMin.map(String), 'close'];
   const warmFrom = new Date(Date.parse(o.from + 'T00:00:00Z') - 30 * 86400e3).toISOString().slice(0, 10);
   const syms = (o.symbols && o.symbols.length ? o.symbols : [...new Set(safeDir(CACHE).concat(safeDir(LIVE1M)))]).filter((s) => /^[A-Z0-9&-]{1,20}$/.test(s)).sort();
-  const progress = (k, extra) => { if (o.progress) try { fs.writeFileSync(o.progress, JSON.stringify(Object.assign({ status: 'RUNNING', rule, from: o.from, to: o.to, done: k, total: syms.length, at: new Date().toISOString() }, extra || {}))); } catch (_) { /* best effort */ } };
+  const progress = (k, extra) => { if (o.progress) try { fs.writeFileSync(o.progress, JSON.stringify(Object.assign({ status: 'RUNNING', rule, from: o.from, to: o.to, filter: o.filter || 'none', done: k, total: syms.length, at: new Date().toISOString() }, extra || {}))); } catch (_) { /* best effort */ } };
   const trades = [], days = new Set(); let missingSyms = 0;
+  const breadth = new Map();   // minute → [stocks above their day open, stocks with a bar]
   syms.forEach((sym, k) => {
     if (k % 10 === 0) progress(k, { trades: trades.length });
     const bars = eqBars(sym, warmFrom, o.to); if (!bars.length) { missingSyms++; return; }
     const byDay = new Map(); for (const b of bars) { const d = dayOf(b.t); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(b); }
     for (const d of byDay.keys()) if (d >= o.from && d <= o.to) days.add(d);
+    for (const [d, list] of byDay) {
+      if (d < o.from || d > o.to) continue;
+      const first = list.find((b) => b.t >= at(d, '09:15')); if (!first) continue;
+      for (const b of list) { if (b.t < first.t) continue; const v = breadth.get(b.t) || [0, 0]; if (b.c > first.o) v[0]++; v[1]++; breadth.set(b.t, v); }
+    }
     for (const s of signalsOf(sym, bars, rule, cfg, o.from, o.to)) {
       const v = L.verifyOne({ dir: s.dir, at: s.at, kind: 'stock' }, s.day, byDay.get(s.day) || [], cfgL);
       const opt = optionOutcome(s, v, cfgL);
-      trades.push({ symbol: sym, day: s.day, hm: hmOf(s.at), at: s.at, dir: s.dir, side: s.dir > 0 ? 'CALL' : 'PUT', price: s.price, detail: s.detail, entry: v.entry, h: v.h, opt });
+      trades.push({ symbol: sym, day: s.day, hm: hmOf(s.at), at: s.at, dir: s.dir, side: s.dir > 0 ? 'CALL' : 'PUT', price: s.price, detail: s.detail, ctx: s.ctx, entry: v.entry, h: v.h, opt });
     }
   });
+  for (const t of trades) {   // the 1-min bar that closed at the signal time starts 1 minute earlier
+    const v = breadth.get(t.at - MIN); t.ctx = Object.assign({}, t.ctx, { breadth: v && v[1] >= 20 ? Math.round(v[0] / v[1] * 1000) / 10 : null });
+  }
+  const filter = o.filter && o.filter !== 'none' ? o.filter : 'none';
+  if (!FILTERS[filter]) throw new Error('unknown filter ' + filter + ' (use ' + Object.keys(FILTERS).join(', ') + ')');
+  const allN = trades.length;
+  if (filter !== 'none') { const keep = trades.filter(FILTERS[filter].keep); trades.length = 0; trades.push(...keep); }
   trades.sort((a, b) => a.at - b.at || (a.symbol < b.symbol ? -1 : 1));
   const out = { ok: true, version: 'alert-backtest-v1', rule, ruleName: RULES[rule].name, from: o.from, to: o.to, builtAt: new Date().toISOString(), secs: Math.round((Date.now() - t0) / 1000),
     symbols: syms.length, symbolsWithData: syms.length - missingSyms, days: [...days].sort(), scoring: { horizonsMin: cfgL.horizonsMin, close: cfgL.closeHHMM, bandPct: cfgL.bandPct },
     ruleParams: RULES[rule].kind === 'ema' ? { tfMin: RULES[rule].tf, ema: [9, 21], seed: (cfg.indicators || {}).emaSeed, crossMinGapAtr: cfg.signals.crossMinGapAtr, whipsawBars: cfg.signals.whipsawBars, cooldownBars: cfg.signals.cooldownBars, maxPerSymbolPerDay: cfg.signals.maxPerSymbolPerDay, window: '09:30–15:00' } : { tfMin: 3, supertrend: [10, 2], ema: [9, 21], window: '09:30–15:00' },
+    filter, filterName: FILTERS[filter].name, beforeFilter: allN,
     summary: summarize(trades, hz), trades,
     limits: ['Held REST 1-min candles (may include later revisions) — not proof of live delivery.', 'Stock data ends 15:14 (Dhan equity intraday); missing minutes are never filled.',
       'Option = the held rolling nearest-month ATM leg of the signal side; premium % only, no lot P&L, no costs, no fills.', 'Correct / wrong = underlying move ≥ 0.3 % in / against the signal side (scorecard rule).'] };
@@ -262,7 +296,7 @@ if (require.main === module) {
   const a = process.argv.slice(2), arg = (k) => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : null; };
   try {
     if (a.includes('--range')) { console.log(JSON.stringify(heldRange())); process.exit(0); }
-    const out = run({ rule: arg('rule'), from: arg('from'), to: arg('to'), symbols: arg('symbols') ? arg('symbols').split(',') : null, progress: arg('progress') });
+    const out = run({ rule: arg('rule'), from: arg('from'), to: arg('to'), filter: arg('filter'), symbols: arg('symbols') ? arg('symbols').split(',') : null, progress: arg('progress') });
     const f = arg('out'); if (f) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(out)); }
     console.log('[alert-backtest] ' + out.rule + ' ' + out.from + '..' + out.to + ' · ' + out.trades.length + ' trades · ' + out.secs + ' s');
   } catch (e) {
@@ -270,4 +304,4 @@ if (require.main === module) {
     console.error('[alert-backtest] FAILED: ' + e.message); process.exit(1);
   }
 }
-module.exports = { run, heldRange, signalsOf, aggregate, ema, atr, supertrend, summarize, RULES };
+module.exports = { run, heldRange, signalsOf, aggregate, ema, atr, supertrend, summarize, RULES, FILTERS };

@@ -24,6 +24,7 @@ module.exports = function mountAlertReport(app, deps = {}) {
   const node = process.execPath;
   let running = null, rangeMemo = null;
   const RULES = ['ema3', 'ema5', 'ema15', 'st-ema'];
+  const FILTERS = ['none', 'ema50', 'day', 'trend', 'breadth', 'breadth+day', 'breadth+ema50'];
   // missing -> null (fallback); corrupt (no .bak) -> null, same as before (job file not readable yet).
   const readJson = (f) => { try { return readJsonSync(f, { fallback: null }); } catch (_) { return null; } };
 
@@ -37,13 +38,16 @@ module.exports = function mountAlertReport(app, deps = {}) {
     if (!RULES.includes(rule)) return { code: 400, body: { ok: false, error: 'rule must be one of ' + RULES.join(', ') } };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) return { code: 400, body: { ok: false, error: 'from / to = YYYY-MM-DD, from ≤ to' } };
     const syms = Array.isArray(body.symbols) ? body.symbols.map((s) => String(s).toUpperCase()).filter((s) => /^[A-Z0-9&-]{1,20}$/.test(s)).slice(0, 250) : [];
+    const filter = body.filter == null || body.filter === '' ? 'none' : String(body.filter);
+    if (!FILTERS.includes(filter)) return { code: 400, body: { ok: false, error: 'filter must be one of ' + FILTERS.join(', ') } };
     if (running) return { code: 409, body: { ok: false, error: 'a job is already running (' + running.id + ')', id: running.id } };
     fs.mkdirSync(BT, { recursive: true });
     const id = 'bt' + Date.now().toString(36);
     const out = path.join(BT, id + '.json'), prog = path.join(BT, id + '.progress.json');
-    writeFileAtomicSync(prog, JSON.stringify({ status: 'QUEUED', rule, from, to, symbols: syms, at: new Date().toISOString() }));
+    writeFileAtomicSync(prog, JSON.stringify({ status: 'QUEUED', rule, from, to, filter, symbols: syms, at: new Date().toISOString() }));
     const args = [path.join(ROOT, 'tools', 'alert-backtest.js'), '--rule', rule, '--from', from, '--to', to, '--out', out, '--progress', prog];
     if (syms.length) args.push('--symbols', syms.join(','));
+    if (filter !== 'none') args.push('--filter', filter);
     const log = fs.openSync(path.join(BT, id + '.log'), 'w');   // the child's stderr / stdout, so a failure has a reason
     const ch = spawn(node, args, { cwd: ROOT, windowsHide: true, stdio: ['ignore', log, log] });
     running = { id, kind: 'backtest', ch };
@@ -84,7 +88,7 @@ module.exports = function mountAlertReport(app, deps = {}) {
   }
   function jobs() {
     let f = []; try { f = fs.readdirSync(BT).filter((x) => /^bt[a-z0-9]+\.progress\.json$/.test(x)); } catch (_) { f = []; }
-    return f.map((x) => { const id = x.replace('.progress.json', ''); const p = readJson(path.join(BT, x)) || {}; return { id, status: p.status, rule: p.rule, from: p.from, to: p.to, trades: p.trades, at: p.at }; })
+    return f.map((x) => { const id = x.replace('.progress.json', ''); const p = readJson(path.join(BT, x)) || {}; return { id, status: p.status, rule: p.rule, from: p.from, to: p.to, filter: p.filter || 'none', trades: p.trades, at: p.at }; })
       .sort((a, b) => (a.id < b.id ? 1 : -1)).slice(0, 30);
   }
   function research() {
@@ -120,6 +124,7 @@ module.exports = function mountAlertReport(app, deps = {}) {
     app.get('/api/alert-report/live', (req, res) => { const r = live(req.query || {}); res.status(r.code).json(r.body); });
     app.get('/api/alert-report/live-days', (_req, res) => res.json({ ok: true, days: days() }));
     app.get('/api/alert-report/improve', (_req, res) => res.json(Object.assign({ ok: true }, readJson(path.join(DIR, 'improve.json')) || { tasks: [], builtAt: null, note: 'research not run yet' })));
+    app.get('/api/alert-report/filter-study', (_req, res) => res.json(Object.assign({ ok: true }, readJson(path.join(DIR, 'filter-study.json')) || { rules: [], builtAt: null, note: 'filter study not run yet (node tools/alert-filter-study.js)' })));
     app.post('/api/alert-report/research', (_req, res) => { const r = research(); res.status(r.code).json(r.body); });
   }
   return { start, status, trades, jobs, range };

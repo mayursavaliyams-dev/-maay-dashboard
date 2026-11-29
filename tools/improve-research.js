@@ -55,6 +55,13 @@ async function main() {
     }
     res.actions.forEach((x, i) => tasks.push({ id: 'imp-' + s.source.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase() + '-' + i, p: x.p, title: meta.name + ': ' + x.t, rule: s.source, verdict: res.verdict.label, page: '/alert-report.html', evidence: s.n + ' live alerts (' + days + ' days)' + (bt ? ' · backtest ' + bts[meta.bt].trades + ' trades ' + bts[meta.bt].from + '…' + bts[meta.bt].to : '') }));
   }
+  /* filter study (tools/alert-filter-study.js, P2 30-11): a filter that helped on LEARN and TEST becomes a concrete task */
+  let fs2 = null; try { fs2 = require('../safe-write').readJsonSync(path.join(path.dirname(OUT), 'filter-study.json')); } catch (_) { fs2 = null; }
+  for (const r of (fs2 && fs2.rules) || []) {
+    if (!r.robust || !r.robustGain) continue;
+    tasks.push({ id: 'imp-filter-' + r.rule, p: 2, title: r.ruleName + ': add the filter "' + r.robustName + '" — it raised the close edge by +' + r.robustGain.learn + ' (LEARN) and +' + r.robustGain.test + ' (TEST, from ' + fs2.split + '). Show it as a tag on the alert first (INFO_ONLY), check 2 weeks live, then decide.',
+      rule: r.rule, verdict: r.verdict, page: '/alert-report.html#improve', evidence: 'filter study ' + String(fs2.builtAt || '').slice(0, 10) + ' · ' + r.learnTrades + ' LEARN + ' + r.testTrades + ' TEST alerts' });
+  }
   /* bot-wide items the evidence shows */
   const scoredRules = rules.filter((r) => r.verdict.code !== 'NOT_SCORED' && r.verdict.code !== 'TOO_FEW');
   const works = scoredRules.filter((r) => r.verdict.code === 'WORKS' || r.verdict.code === 'WEAK');

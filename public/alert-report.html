@@ -81,6 +81,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
       <div class="sub" id="range">Held 1-min data: …</div>
       <div class="bar">
         <label class="sub">Rule <select id="bRule"><option value="ema3">EMA 9/21 cross · 3-min</option><option value="ema5">EMA 9/21 cross · 5-min</option><option value="ema15">EMA 9/21 cross · 15-min</option><option value="st-ema">SuperTrend + EMA agree · 3-min</option></select></label>
+        <label class="sub">Filter <select id="bFilter"><option value="none">No filter (live rule)</option><option value="breadth">Market breadth agrees</option><option value="breadth+ema50">Breadth + EMA50 agree</option><option value="breadth+day">Breadth + day move agree</option><option value="day">Day move agrees</option><option value="ema50">EMA50 side agrees</option><option value="trend">20-day trend agrees</option></select></label>
         <span id="periods"></span>
         <label class="sub">From <input type="date" id="bFrom"></label><label class="sub">To <input type="date" id="bTo"></label>
         <label class="sub">Stocks <input id="bSyms" placeholder="all (or SBIN, TCS)" style="width:160px"></label>
@@ -100,6 +101,9 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
     <div class="card" id="rTasks"></div>
     <h2>Each rule — live record vs backtest</h2>
     <div class="wrap"><table id="rRules"></table></div>
+    <h2>Filter study — does a market filter fix the CALL / PUT problem?</h2>
+    <div class="sub" id="fMeta"></div>
+    <div id="fOut"></div>
   </section>
 </main>
 <script src="/js/alert-rules.js?v=20261129"></script>
@@ -123,7 +127,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
   function edgeCell(st) { return st && st.scored ? '<span class="' + (st.edge > 0 ? 'up' : st.edge < 0 ? 'dn' : 'mu') + '">' + sg(st.edge) + '</span><div class="sub">z ' + (isNum(st.z) ? st.z.toFixed(1) : D) + '</div>' : D; }
 
   /* ---------- navigation ---------- */
-  function nav() { var s = (location.hash || '#live').slice(1); if (!$('s-' + s)) s = 'live'; ['live', 'bt', 'improve'].forEach(function (k) { $('s-' + k).hidden = k !== s; }); [].forEach.call($('nav').querySelectorAll('a'), function (a) { a.classList.toggle('on', a.getAttribute('data-s') === s); }); if (s === 'bt') loadBt(); if (s === 'improve') loadImprove(); }
+  function nav() { var s = (location.hash || '#live').slice(1); if (!$('s-' + s)) s = 'live'; ['live', 'bt', 'improve'].forEach(function (k) { $('s-' + k).hidden = k !== s; }); [].forEach.call($('nav').querySelectorAll('a'), function (a) { a.classList.toggle('on', a.getAttribute('data-s') === s); }); if (s === 'bt') loadBt(); if (s === 'improve') { loadImprove(); loadFilters(); } }
   window.addEventListener('hashchange', nav);
 
   /* ---------- LIVE record ---------- */
@@ -211,7 +215,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
   $('bRun').onclick = function () {
     var syms = $('bSyms').value.split(/[\s,]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean);
     $('bRun').disabled = true; $('bStatus').textContent = 'starting…';
-    fetch('/api/alert-report/backtest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rule: $('bRule').value, from: $('bFrom').value, to: $('bTo').value, symbols: syms }) })
+    fetch('/api/alert-report/backtest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rule: $('bRule').value, filter: $('bFilter').value, from: $('bFrom').value, to: $('bTo').value, symbols: syms }) })
       .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { $('bStatus').textContent = j.error || 'failed'; $('bRun').disabled = false; if (j.id) { JOB = j.id; watch(); } return; } JOB = j.id; T.off = 0; watch(); }, function () { $('bStatus').textContent = 'bot not reachable'; $('bRun').disabled = false; });
   };
   function watch() {
@@ -239,7 +243,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
       + '<div class="kpi"><span class="sub">CALL alerts</span><b>' + int(ci.n) + '</b><span class="sub">close edge ' + sg(ci.h.close.edge) + '</span></div>'
       + '<div class="kpi"><span class="sub">PUT alerts</span><b>' + int(pu.n) + '</b><span class="sub">close edge ' + sg(pu.h.close.edge) + '</span></div>'
       + '<div class="kpi"><span class="sub">ATM option (median, close)</span><b>' + (isNum(c.optMedianPct) ? sg(c.optMedianPct, 1) + '%' : D) + '</b><span class="sub">up in ' + f1(c.optUpPct) + '% · ' + int(c.optN) + ' with data</span></div></div>'
-      + '<div class="sub" style="margin-top:6px">Rule params: ' + esc(JSON.stringify(s.ruleParams)) + '</div></div>';
+      + '<div class="sub" style="margin-top:6px">' + (s.filter && s.filter !== 'none' ? '<b>Filter: ' + esc(s.filterName) + '</b> — kept ' + int(S.all.n) + ' of ' + int(s.beforeFilter) + ' alerts · ' : 'No filter (the live rule) · ') + 'Rule params: ' + esc(JSON.stringify(s.ruleParams)) + '</div></div>';
     h += '<h2>By side</h2><div class="wrap"><table>' + head + '<tbody>' + block('All', S.all) + block('CALL (up)', S.side.CALL) + block('PUT (down)', S.side.PUT) + '</tbody></table></div>';
     h += '<div class="cols2"><div><h2>By month</h2><div class="wrap"><table>' + head + '<tbody>' + Object.keys(S.month).map(function (k) { return block(k, S.month[k]); }).join('') + '</tbody></table></div></div>'
       + '<div><h2>By hour of the alert</h2><div class="wrap"><table>' + head + '<tbody>' + Object.keys(S.hour).map(function (k) { return block(k, S.hour[k]); }).join('') + '</tbody></table></div></div></div>';
@@ -295,6 +299,21 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info)
       var R2 = j.rules || [];
       $('rRules').innerHTML = '<thead><tr><th>Rule</th><th class="n">Live alerts</th><th>Live verdict</th><th>Live close ✓/✗/~</th><th>Backtest</th><th>Backtest close ✓/✗/~</th><th>Backtest CALL / PUT edge</th></tr></thead><tbody>'
         + R2.map(function (r) { var b = r.backtest; return '<tr><td><b>' + esc(r.name) + '</b><div class="rule">' + esc(r.rule) + '</div></td><td class="n">' + int(r.n) + '</td><td>' + vchip(r.verdict) + '</td><td>' + (r.verdict.s ? trip(r.verdict.s) : D) + '</td><td>' + (b ? vchip(b.verdict) + '<div class="sub">' + int(b.trades) + ' trades · ' + esc(b.from) + ' → ' + esc(b.to) + '</div>' : '<span class="mu">not backtestable yet</span>') + '</td><td>' + (b ? trip(A.stat(b.all.h.close)) : D) + '</td><td>' + (b ? '<span class="up">CALL ' + sg(b.side.CALL.h.close.edge) + '</span> · <span class="dn">PUT ' + sg(b.side.PUT.h.close.edge) + '</span>' : D) + '</td></tr>'; }).join('') + '</tbody>';
+    });
+  }
+  /* filter study (tools/alert-filter-study.js): chosen on LEARN, measured on TEST */
+  function loadFilters() {
+    jget('/api/alert-report/filter-study').then(function (j) {
+      if (!j.builtAt) { $('fMeta').textContent = j.note || 'Not run yet.'; $('fOut').innerHTML = ''; return; }
+      $('fMeta').innerHTML = 'Built ' + esc(j.builtAt.slice(0, 16).replace('T', ' ')) + ' UTC · LEARN = before ' + esc(j.split) + ', TEST = from ' + esc(j.split) + '. ' + esc(j.method) + '<br>' + (j.limits || []).map(esc).join('<br>');
+      var e = function (b) { return b && isNum(b.close.edge) ? '<span class="' + (b.close.edge > 0 ? 'up' : 'dn') + '">' + sg(b.close.edge) + '</span> <span class="sub">z ' + (isNum(b.close.z) ? b.close.z.toFixed(1) : D) + '</span>' : D; };
+      $('fOut').innerHTML = (j.rules || []).map(function (r) {
+        return '<div class="card"><b>' + esc(r.ruleName) + '</b> <span class="sub">LEARN ' + int(r.learnTrades) + ' alerts / ' + r.learnDays + ' days · TEST ' + int(r.testTrades) + ' / ' + r.testDays + ' days</span>'
+          + '<div class="sub">Most robust filter: <b>' + esc(r.robustName || 'none') + '</b>' + (r.robustGain ? ' (edge +' + r.robustGain.learn + ' on LEARN, +' + r.robustGain.test + ' on TEST vs no filter)' : '') + ' · best on LEARN: ' + esc(r.bestName || D) + ' → ' + esc(r.verdict) + '</div>'
+          + '<div class="wrap"><table><thead><tr><th>Filter</th><th class="n">Kept LEARN / TEST</th><th>LEARN edge (close)</th><th>LEARN CALL / PUT</th><th>TEST edge (close)</th><th>TEST CALL / PUT</th><th>TEST 60 min</th><th>Helps in both?</th></tr></thead><tbody>'
+          + r.rows.map(function (x) { return '<tr' + (x.filter === r.robust ? ' style="outline:2px solid var(--up,#2ecc71)"' : '') + '><td><b>' + esc(x.name) + '</b></td><td class="n">' + (isNum(x.keptLearn) ? x.keptLearn + '%' : D) + ' / ' + (isNum(x.keptTest) ? x.keptTest + '%' : D) + '</td><td>' + e(x.learn.all) + '</td><td>' + e(x.learn.CALL) + ' · ' + e(x.learn.PUT) + '</td><td>' + e(x.test.all) + '</td><td>' + e(x.test.CALL) + ' · ' + e(x.test.PUT) + '</td><td>' + (isNum(x.test.all.h60.edge) ? sg(x.test.all.h60.edge) : D) + '</td><td>' + (x.filter === 'none' ? '<span class="mu">base</span>' : !x.judged ? '<span class="mu">too few</span>' : x.helpsBoth ? '<b class="up">yes</b>' : x.helpsTest ? 'TEST only' : x.helpsLearn ? 'LEARN only' : '<span class="dn">no</span>') + '</td></tr>'; }).join('')
+          + '</tbody></table></div></div>';
+      }).join('');
     });
   }
   $('rRun').onclick = function () {

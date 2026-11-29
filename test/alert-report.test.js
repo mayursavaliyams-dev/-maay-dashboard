@@ -157,8 +157,31 @@ ok('pages: Alert Report in the rail as the main Signal Accuracy page; Master Tas
   assert.ok(/t: 'Improvement Task'/.test(rail));
   assert.ok(/<h1>Improvement Task<\/h1>/.test(fs.readFileSync(path.join(__dirname, '..', 'public', 'master-task.html'), 'utf8')));
 });
+ok('filters (P2, 30-11): keep a signal only when the context agrees with its side; unknown context is not kept', () => {
+  const F = BT.FILTERS, t = (dir, ctx) => ({ dir, ctx });
+  assert.ok(F.none.keep(t(1, null)));
+  assert.ok(F.ema50.keep(t(1, { e50: 1 })) && !F.ema50.keep(t(-1, { e50: 1 })) && !F.ema50.keep(t(1, { e50: null })));
+  assert.ok(F.day.keep(t(-1, { dayPct: -0.4 })) && !F.day.keep(t(1, { dayPct: -0.4 })));
+  assert.ok(F.trend.keep(t(1, { trend: 1 })) && !F.trend.keep(t(1, { trend: null })));
+  assert.ok(F.breadth.keep(t(1, { breadth: 55 })) && !F.breadth.keep(t(1, { breadth: 54.9 })) && F.breadth.keep(t(-1, { breadth: 45 })) && !F.breadth.keep(t(-1, { breadth: null })));
+  assert.ok(F['breadth+day'].keep(t(1, { breadth: 60, dayPct: 0.2 })) && !F['breadth+day'].keep(t(1, { breadth: 60, dayPct: -0.2 })));
+  assert.throws(() => BT.run({ rule: 'ema3', from: '2026-11-02', to: '2026-11-02', symbols: ['NOSUCHSYM'], filter: 'bogus' }), /unknown filter/);
+});
+ok('signals carry context (EMA50 side, day move, 20-day trend) without changing which signals fire', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'ema-scanner.json'), 'utf8'));
+  const days = ['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-11-02'];
+  let bars = []; days.slice(0, 5).forEach((d) => { bars = bars.concat(minuteBars(d, () => 100)); });
+  bars = bars.concat(minuteBars('2026-11-02', (i) => (i < 120 ? 100 - i * 0.02 : 97.6 + (i - 120) * 0.05)));
+  const s = BT.signalsOf('TEST', bars, 'ema3', cfg, '2026-11-02', '2026-11-02');
+  assert.ok(s.length && s.every((x) => x.ctx && 'e50' in x.ctx && isFinite(x.ctx.dayPct) && 'trend' in x.ctx));
+  assert.strictEqual(s[0].ctx.trend, null, 'fewer than 22 days → no 20-day trend');
+});
+ok('route: a bad filter is refused (400); the filter study answers before it has run', () => {
+  assert.strictEqual(api.start({ rule: 'ema3', from: '2026-11-01', to: '2026-11-02', filter: 'x' }).code, 400);
+  const r = call('GET /api/alert-report/filter-study').body; assert.strictEqual(r.ok, true); assert.deepStrictEqual(r.rules, []);
+});
 ok('no order code in the new files', () => {
-  for (const f of ['tools/alert-backtest.js', 'tools/improve-research.js', 'alert-report/mount.js', 'public/js/alert-rules.js', 'public/alert-report.html'])
+  for (const f of ['tools/alert-backtest.js', 'tools/improve-research.js', 'tools/alert-filter-study.js', 'alert-report/mount.js', 'public/js/alert-rules.js', 'public/alert-report.html'])
     assert.ok(!/placeOrder|\/v2\/orders|super\/orders/i.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')), f);
 });
 console.log('\n' + n + ' checks');
