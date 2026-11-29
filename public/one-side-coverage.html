@@ -37,6 +37,12 @@ tr:last-child td{border-bottom:0}
 select,input[type=search]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
 select:focus-visible,input:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
 td.w{min-width:200px;max-width:420px;overflow-wrap:anywhere}
+td .pc{color:var(--muted);font-size:11px;font-family:var(--font-num,inherit);white-space:nowrap;margin-top:2px}
+@media(max-width:640px){td .pc{white-space:normal}}
+/* table standard v1: 218 rows → pages of 100 (50 / all on choice) */
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0;font-size:12px;color:var(--muted)}
+.pager button,.pager select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+.pager button[disabled]{opacity:.4;cursor:default}.pager b{color:var(--text)}
 label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
 th[data-k]{cursor:pointer;user-select:none}
 th[data-k]:hover{color:var(--text)}
@@ -84,9 +90,11 @@ button.btn:focus-visible{outline:2px solid var(--focus,var(--info));outline-offs
     <button type="button" id="refresh" class="btn">↻ Refresh</button>
     <span class="sub" id="shown"></span>
   </div>
+  <div class="pager" id="pgTop"></div>
   <div class="wrap"><table id="rows"><thead><tr>
-    <th data-k="sym">શેર</th><th data-k="state">Tracking</th><th data-k="dir">ચાલ</th><th class="n" data-k="fromOpenPct">Open થી %</th><th class="n" data-k="movePct">ચાલ %</th><th class="n" data-k="efficiency">સીધાપણું</th><th data-k="lastClosedAt">છેલ્લી FINAL candle</th><th data-k="verdict">ભાવ ચકાસણી</th><th class="n" data-k="dOpen">Open ફરક</th><th class="n" data-k="dHigh">High ફરક</th><th class="n" data-k="dLow">Low ફરક</th><th class="n" data-k="botLast">Bot ની છેલ્લી મિનિટ</th><th data-k="why">કારણ</th>
+    <th data-k="sym">શેર</th><th data-k="state">Tracking</th><th data-k="dir">ચાલ</th><th class="n" data-k="fromOpenPct">Open થી %</th><th class="n" data-k="movePct">ચાલ %</th><th class="n" data-k="efficiency">સીધાપણું</th><th data-k="lastClosedAt">છેલ્લી FINAL candle</th><th data-k="verdict" title="NSE ની સત્તાવાર ફાઇલ સામે: નીચેની નાની line = Open / High / Low નો ફરક અને bot ની છેલ્લી મિનિટ · bars">ભાવ ચકાસણી</th><th data-k="why">કારણ</th>
   </tr></thead><tbody></tbody></table></div>
+  <div class="pager" id="pgBot"></div>
 
   <p class="sub">"Open થી %" = ચાલની દિશામાં, bot ની પોતાની candles પરથી; open ન મળે તો "—" અને tag નક્કી થતો નથી. સીધાપણું (efficiency) = કુલ ચાલમાંથી કેટલી એક દિશામાં ગઈ (0–1); 0.65 કે વધુ જોઈએ. તે પુરાવાની મજબૂતી છે, સંભાવના નથી. ભાવનો ફરક = bot − NSE (₹); એક tick (0.05) સુધી "મળે છે".
   Snapshot બનાવવા: <code>node tools/one-side-coverage.js</code> (ચાલતા bot ને ફક્ત memory માંથી પૂછે છે; 0 Dhan call).</p>
@@ -189,8 +197,25 @@ button.btn:focus-visible{outline:2px solid var(--focus,var(--info));outline-offs
     th.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
   });
 
+  var PER = 100, PAGE = 0, PSIG = '';
+  try { var sv = localStorage.getItem('osc_per'); if (sv === '50' || sv === '100' || sv === '0') PER = Number(sv); } catch (e) { /* storage blocked: 100 */ }
+  function pager(n) {
+    var pages = PER ? Math.max(1, Math.ceil(n / PER)) : 1; if (PAGE > pages - 1) PAGE = pages - 1;
+    var a = n ? (PER ? PAGE * PER : 0) + 1 : 0, b = PER ? Math.min(n, (PAGE + 1) * PER) : n;
+    var h = '<button type="button" data-pg="-1"' + (PAGE <= 0 ? ' disabled' : '') + '>◀ Prev</button><span>Rows <b>' + a + '–' + b + '</b> of <b>' + n + '</b> · page <b>' + (PAGE + 1) + '</b> / ' + pages + '</span>'
+      + '<button type="button" data-pg="1"' + (PAGE >= pages - 1 ? ' disabled' : '') + '>Next ▶</button><label>per page <select data-per>'
+      + [50, 100, 0].map(function (v) { return '<option value="' + v + '"' + (v === PER ? ' selected' : '') + '>' + (v || 'all') + '</option>'; }).join('') + '</select></label>';
+    $('pgTop').innerHTML = h; $('pgBot').innerHTML = h;
+  }
+  ['pgTop', 'pgBot'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-pg]'); if (!b || b.disabled) return; PAGE += Number(b.getAttribute('data-pg')); render(); if (id === 'pgBot') $('pgTop').scrollIntoView({ block: 'start' }); });
+    $(id).addEventListener('change', function (e) { if (!e.target.hasAttribute('data-per')) return; PER = Number(e.target.value) || 0; PAGE = 0; try { localStorage.setItem('osc_per', String(PER)); } catch (x) { /* per-viewer only */ } render(); });
+  });
   function render() {
-    var rows = sorted(filtered()), tb = $('rows').tBodies[0]; tb.textContent = '';
+    var all = sorted(filtered()), tb = $('rows').tBodies[0]; tb.textContent = '';
+    var sig = [$('q') && $('q').value, sortK, sortD].join('|') + '|' + all.length; if (sig !== PSIG) { PSIG = sig; PAGE = 0; }
+    pager(all.length);
+    var rows = PER ? all.slice(PAGE * PER, PAGE * PER + PER) : all;
     rows.forEach(function (r) {
       var p = price[r.sym] || null, tr = el('tr');
       var s = el('td', null, r.sym);
@@ -208,16 +233,16 @@ button.btn:focus-visible{outline:2px solid var(--focus,var(--info));outline-offs
       tr.appendChild(el('td', 'n ' + (r.movePct == null ? 'mu' : r.movePct > 0 ? 'up' : r.movePct < 0 ? 'dn' : 'mu'), r.movePct == null ? '—' : (r.movePct > 0 ? '+' : '') + r.movePct.toFixed(2) + '%'));
       tr.appendChild(el('td', 'n', num(r.efficiency)));
       tr.appendChild(el('td', 'n', r.lastClosedAt ? ist(r.lastClosedAt) + ' · ' + (r.closedBars == null ? '—' : r.closedBars) + ' bars' : '—'));
-      tr.appendChild(el('td', !p ? 'mu' : p.verdict === 'MATCH' ? 'up' : p.verdict === 'MISMATCH' ? 'dn' : 'wn', p ? PRICE_GU[p.verdict] || p.verdict : '—'));
-      tr.appendChild(el('td', 'n', p ? diff(p.dOpen) : '—'));
-      tr.appendChild(el('td', 'n', p ? diff(p.dHigh) : '—'));
-      tr.appendChild(el('td', 'n', p ? diff(p.dLow) : '—'));
-      tr.appendChild(el('td', 'n', p && p.bot ? p.bot.last + ' · ' + p.bot.bars : '—'));
+      /* table standard v1 (S2 29-11): Open / High / Low ફરક and the bot's last minute sit as one small line under the
+         verdict (they were 4 own columns and pushed the table 180 px past a 1440 px screen) */
+      var vTd = el('td', !p ? 'mu' : p.verdict === 'MATCH' ? 'up' : p.verdict === 'MISMATCH' ? 'dn' : 'wn', p ? PRICE_GU[p.verdict] || p.verdict : '—');
+      if (p) vTd.appendChild(el('div', 'pc', 'O ' + diff(p.dOpen) + ' · H ' + diff(p.dHigh) + ' · L ' + diff(p.dLow) + ' · bot ' + (p.bot ? p.bot.last + ' · ' + p.bot.bars : '—')));
+      tr.appendChild(vTd);
       tr.appendChild(el('td', 'w mu', r.state === 'TRACKED' ? (r.status === 'DETECTED' ? '' : (r.whyGu || '')) : (r.whyGu || r.why || '')));
       tb.appendChild(tr);
     });
-    if (!rows.length) { var tr = el('tr'), td = el('td', 'mu', 'આ filter માં કોઈ શેર નથી.'); td.colSpan = 13; tr.appendChild(td); tb.appendChild(tr); }
-    $('shown').textContent = rows.length + ' / ' + data.rows.length + ' બતાવ્યા';
+    if (!rows.length) { var tr = el('tr'), td = el('td', 'mu', 'આ filter માં કોઈ શેર નથી.'); td.colSpan = 9; tr.appendChild(td); tb.appendChild(tr); }
+    $('shown').textContent = all.length + ' / ' + data.rows.length + ' બતાવ્યા';
   }
 
   // Rebuild a select's options (keeps the first "all" option and the current choice).

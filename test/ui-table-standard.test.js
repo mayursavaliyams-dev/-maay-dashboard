@@ -47,4 +47,13 @@ ok('option-chains (#2): Simple view = 11 columns with Call / Put pairs in one ce
 ok('shared toolbar spans the whole grid row (it pushed the option-chains table into the news column)', () => {
   assert.ok(read('../public/css/app.css'.replace('../public/', 'css/').replace('css/css/', 'css/')).includes('.uit-bar.uit-bar-own{grid-column:1/-1}'));
 });
+ok('one-side-coverage (#4): 9 columns (price-check details as one small line), pages of 100', () => {
+  const s = read('one-side-coverage.html');
+  assert.ok(!s.includes('data-k="dOpen">Open ફરક</th>') && s.includes("vTd.appendChild(el('div', 'pc', 'O '"));
+  assert.ok(s.includes('td.colSpan = 9;') && s.includes('var PER = 100, PAGE = 0') && s.includes('id="pgTop"') && s.includes('id="pgBot"'));
+});
+ok('mobile-fit: an empty table on a phone hides its header (no 16 headers pushing the page sideways)', () => {
+  const s = read('js/mobile-fit.js');
+  assert.ok(s.includes('table.ag-mf-empty thead{display:none}') && s.includes('function markEmpty(phone)') && s.includes('markEmpty(phone);'));
+});
 console.log('ui-table-standard: ' + n + ' tests — ' + (process.exitCode ? 'FAILED' : 'all passed'));

@@ -30,6 +30,8 @@
       'button,.btn,select{min-height:32px}' +
       'img,canvas,video{max-width:100%;height:auto}' +
       'pre{white-space:pre-wrap;word-break:break-word}' +
+      /* S2 29-11 table standard: a table with no data rows (weekend / before the open) shows its message, not 16 headers */
+      'table.ag-mf-empty thead{display:none}table.ag-mf-empty{width:100%!important;min-width:0!important}table.ag-mf-empty td{white-space:normal!important}' +
       '}';
     document.head.appendChild(s);
   }
@@ -66,10 +68,24 @@
     }
     return out;
   }
+  /* a phone table wider than the screen with no data row (only an empty-message row, or none) — its header row alone
+     pushed pages sideways (ema-scanner +541 px on a Sunday). Marked .ag-mf-empty → the header hides; unmarked again
+     as soon as real rows arrive (then the card path below takes over). */
+  function markEmpty(phone) {
+    var W = window.innerWidth, ts = document.querySelectorAll('table');
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i], data = 0;
+      for (var b = 0; b < t.tBodies.length; b++) for (var r = 0; r < t.tBodies[b].rows.length; r++) { var row = t.tBodies[b].rows[r]; if (!(row.cells.length === 1 && row.cells[0].colSpan > 1)) data++; }
+      var was = t.classList.contains('ag-mf-empty');
+      var want = phone && !data && !!t.tHead && (was || t.getBoundingClientRect().width > W + 4);
+      if (want !== was) t.classList.toggle('ag-mf-empty', want);
+    }
+  }
   function scan() {
     if (!window.UIKit || !window.UIKit.table) return;
     var phone = !!(PHONE && PHONE.matches);
     if (phone ? off : offDesk) return;
+    markEmpty(phone);
     var list = candidates(phone);
     if (!list.length) return;
     ensureCardCss().then(function (ok) { if (ok) enhance(list); });

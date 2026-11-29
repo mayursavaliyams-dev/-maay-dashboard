@@ -79,3 +79,9 @@ TanStack Table/Virtual docs; freeCodeCamp forum + taniarascia.com on sticky head
   sort; a live tick keeps the page. Desktop: 6 rarely used columns (Prev close, UCL, LCL, 52W H/L, Avg) start hidden in
   Columns → 13 columns fit 1440 (was +535 px). Measured: 7.8 screens desktop, 15.7 phone; 0 px page sideways.
 - Next: #4 one-side-coverage, live-edge, ema-scanner.
+- **#4 DONE 29-11** one-side-coverage: 13 → 9 columns (Open/High/Low ફરક + bot's last minute = one small line under
+  ભાવ ચકાસણી), was +180 px at 1440 → 0; pages of 100 (50 / all) → 13.5 → 6.9 screens. live-edge already fit (0 px).
+  ema-scanner phone +541 px → 0: shared mobile-fit rule — a phone table with no data rows hides its header
+  (weekend / pre-open empty tables everywhere). Full audit now: phone sideways tables 41 → 21, cut-off 4 → 0, pages
+  wider than the phone 3 → 0. (Desktop "cut-off" 2 = chart library internals on pro-chart / chart-any, not data tables.)
+- Next: #5 iv-oi-ema (38 cols), fno-table (30), stock-hl (17) → column presets.
