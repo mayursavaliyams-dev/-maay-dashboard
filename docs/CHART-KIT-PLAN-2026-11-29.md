@@ -1,0 +1,75 @@
+# Chart Kit plan — TradingView Ultimate features on our own chart (owner approved #1, 29-11-2026)
+
+Decision (owner, 29-11): **Lightweight Charts v5.3 (Apache 2.0) + our own chart kit.** Every Ultimate feature that is useful for an NSE F&O stock-option trader gets added.
+This is the plan only; nothing is built yet. Research: [CHART-ENGINE-RESEARCH-2026-11-29.md](CHART-ENGINE-RESEARCH-2026-11-29.md), [TRADINGVIEW-PREMIUM-ULTIMATE-RESEARCH-2026-11-29.md](TRADINGVIEW-PREMIUM-ULTIMATE-RESEARCH-2026-11-29.md).
+
+## Ground rules
+- **Paper only, read only.** No order button anywhere. The replay "trading" uses paper books.
+- **Never call Dhan per chart load.** Charts read the server cache: today's WebSocket bars, the 1m store, and the tick archive in `data/ticks/` (22 days held, ~770 MB/day). Dhan REST is used only to fill a missing range, once, through the existing rate lanes.
+- **A new page, `/pro-chart.html`.** Existing chart pages stay until the new one is equal or better (phase 12).
+- **Every phase ships with tests and a headless check.** Indicators must match the bot's own EMA/SuperTrend values (the no-repaint rule).
+- **Missing data shows as `ડેટા મળ્યો નથી`**, never as an invented candle.
+
+## Speed targets
+| Measure | Target | Today |
+|---|---|---|
+| First chart paint, data cached | < 300 ms | 0.07 s data + page |
+| First paint, data not cached | < 1.2 s | ~1.05 s (Dhan call) |
+| 16 charts open, live | smooth (60 fps), hidden charts throttled | — (one chart) |
+| Payload, first paint | ≤ 2,000 bars per chart, compact arrays + gzip | 91 KB JSON for 2 days of 1m |
+
+## Phases
+
+| Phase | What gets built | Ultimate features covered | Size |
+|---|---|---|---|
+| **0 Foundation** | Lightweight Charts v5.3 vendored and pinned. Server `chart-kit/` module: `GET /api/bars?sym&tf&from&to` (memory LRU + disk, compact arrays, gzip, scroll paging), WebSocket `/ws/bars` (forming bar only). Client core `public/js/chart-kit/` and page `/pro-chart.html` with a speed meter | fast loading, historical bars (40K target) | M |
+| **1 Chart basics** | Symbol search (218 stocks + indices + option contracts by name). Timeframes 1/2/3/5/10/15/25/30/60 min, D/W/M, custom. Chart types: candle, hollow, bar, line, area, baseline, Heikin Ashi, step, volume candles. Log/percent scale, legend, crosshair, compare symbol, session breaks, chart data export (CSV/PNG), save/restore state | custom intervals, chart types, data export, compare, volume candles | M |
+| **2 Indicator engine** | Web Worker engine, panes, settings, templates, indicator-on-indicator. **50 indicators** — trend: SMA, EMA, WMA, HMA, VWMA, DEMA, TEMA, SuperTrend, PSAR, Ichimoku, Bollinger, Keltner, Donchian, VWAP+bands, anchored VWAP. Momentum: RSI, Stoch, StochRSI, MACD, CCI, ROC, Momentum, Williams %R, ADX/DMI, Aroon, TRIX, Ultimate Osc, Awesome Osc. Volume: OBV, MFI, CMF, A/D, Volume MA, relative volume. Volatility: ATR, historical vol, BB width. F&O: OI, OI change, PCR, IV, Greeks, max-pain line, plus the bot's own signals as overlays | 50 indicators per chart, indicators on indicators, templates | L |
+| **3 Drawing tools** | Trend line, ray, horizontal/vertical line, rectangle, parallel channel, Fib retracement/extension, auto fib, text/note, arrow, price/date range measure, long/short position tool. Magnet, lock, hide, groups; saved per symbol | unlimited drawings, nested drawing groups | M |
+| **4 Layouts** | Grids of 1/2/4/6/8/16 charts. Sync symbol / interval / crosshair / time, linked colour groups, saved layouts, ready templates (stock + CE + PE + NIFTY). Phone: 1–2 charts with a swipe | 16 charts per tab, saved layouts | M |
+| **5 Bars from ticks** | Server builds from the tick archive and live WS: second bars (1/5/15/30 s), tick bars (N ticks), range bars, Renko, Kagi, Line break, Point & Figure. Only for days that are in the archive | second intervals, tick intervals, range bars, price-based charts | M |
+| **6 Bar Replay** | Day, minute, second and **tick** replay; play/pause/speed/step, jump to date/time. No look-ahead: indicators see only the past. Paper buy/sell inside replay with a P&L summary | Bar Replay (all levels, tick = Ultimate), trading in replay | M |
+| **7 Orderflow** | Volume profile (visible range, session, fixed range), TPO, volume footprint, delta. Dhan ticks carry no buy/sell side, so footprint and delta use the tick rule and are labelled **approximate** | volume profile, TPO, footprint | M |
+| **8 Alerts** | Price alerts (drag a line), indicator and drawing alerts, a **multi-condition** builder ("A AND B, within N bars"), **watchlist alerts** (one rule over a list), second-based alerts, no expiry, up to 1,000 active. Evaluated on the server on live bars, so alerts work with the page closed. Delivered to the bot inbox + browser notification; any other channel needs the owner's choice | 1,000 price + 1,000 technical, multi-condition, watchlist, second-based alerts | L |
+| **9 Options tools** | **Expected move** band (ATM straddle) for today / expiry / results. Options volume profile (OI and volume by strike drawn on the price axis). CE/PE strike overlay. IV/OI panes. **Spread charts** (A−B, A/B, e.g. CE−PE, stock ÷ NIFTY). Saved option strategies with payoff | options volume profile, expected move, spread charts, saved option strategies | M |
+| **10 Screener + patterns** | Formula screener over the 218 stocks (Pine-Screener style) running the same engine on the server, chart view + heatmap view. Auto chart patterns (double top/bottom, head & shoulders, triangles, flags) and candlestick patterns, each scored by the bot's own outcome history | Pine Screener, auto chart patterns, candlestick patterns, heatmap | L |
+| **11 AI** | Plain Gujarati/English → screener formula and → alert rule (Claude through the existing gateway, with a daily cap). "Explain this chart" Copilot that cites the data it used | AI Screener, AI alert generation, AI Copilot | M |
+| **12 Move-over** | Switch the 7 Lightweight Charts pages and the 2 Highcharts pages (charts4, strike-history) to the kit. This removes the Highcharts licence risk. Old pages are archived, not deleted | — | M |
+
+Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of focused work, each ending with tests + a restart only if the server changes).
+
+## Ultimate features not in the plan, and why
+- 200 parallel connections, unlimited data subscriptions, professional data: we have one Dhan feed and one user.
+- Community contests, social posting, invite-only scripts, crypto/bond/ETF screeners: not relevant to NSE F&O.
+- Financials per chart: the event DB already holds results and corporate actions; it can come later as an overlay if wanted.
+
+## Order and why
+0 → 1 → 2 first: everything else stands on fast bars and the indicator engine. Then 4 (layouts) and 8 (alerts), the biggest daily value. Then 9 (options tools), 6 (replay), 5 + 7 (tick-based work), 3 (drawings), 10–11, and 12 last.
+
+## Owner decisions needed before or during the work
+1. **Alert delivery:** bot inbox + browser notification only, or another channel too (Telegram was removed — A16)?
+2. **Tick archive retention:** keep ticks longer for second/tick charts and tick replay? About 770 MB/day; C: has ~316 GB free, so about 1 year fits.
+3. **Footprint / delta:** OK to show them as approximate, since Dhan ticks carry no buy/sell side?
+4. **AI phase:** daily cap on Claude calls for AI screener / alerts / Copilot.
+5. **Old chart pages:** replace them in phase 12, or keep both side by side?
+
+## Owner decisions (29-11-2026)
+1. Alerts: bot inbox + browser notification.
+2. Tick archive: keep about one expiry cycle (30 days); older days are deleted automatically. This will be done in phase 5. Today `tools/data-retention.ps1` keeps 20 day-folders on C: and MOVES older ones to `E:\Expiry-Friday-5x-archive\ticks`. The E: copies will be deleted only after one more confirmation with their size.
+3. Footprint/delta shown as "approximate": OK.
+4. AI: Claude sets the daily cap from measured use. A table of AI APIs with what each one is like (mapping) is part of phase 11.
+5. Old chart pages: replace them with the kit (phase 12).
+
+## Phase 0 — DONE (29-11-2026)
+- `public/vendor/lightweight-charts-5.3.0.js`: official npm package; shasum f4a90dca971cf0727f9bbaceb1e5090cb3b5b4c9 matches the registry. Apache 2.0, LICENSE kept next to it.
+- `chart-kit/store.js`: finished days of 1-minute bars are fetched from Dhan once and then kept on disk in `data/chart-kit/1m/` (gitignored). Today's bars are kept for 15 s; a request already in flight is shared; non-trading days are never asked. Bars are aggregated from 09:15 IST to 1/2/3/5/10/15/25/30/45/60/75/125 min and sent as compact arrays.
+- `chart-kit/live.js`: WS `/ws/chart-kit` sends the forming 1-minute bar, built from the bot's existing Dhan WebSocket ticks. It never subscribes new ids. Volume comes from the difference in cumulative volume; a late tick never repaints.
+- `chart-kit/mount.js`: `GET /api/bars` (gzip, paging with `to`), `GET /api/chart-kit/status`, and a pre-market prewarm (08:40–09:00 IST on trading days, 25 days, indices + F&O stocks).
+- `public/js/chart-kit/core.js` + `/pro-chart.html` (rail: Charts → Pro Chart): candles + volume pane, IST axis, older history on scroll, live WS updates with a 15 s REST fallback, speed meter.
+- Measured on 29-11 with data on disk:
+  - RELIANCE 5m, 1,451 bars: server 6–16 ms, 19 KB gzip.
+  - NIFTY 15m, 3,000 bars: 0.1–0.2 s.
+  - First paint: 13 ms.
+  - Cold (nothing on disk): about 6 s for 21 days of 1m from Dhan; NIFTY 15m with 120 days took 38 s once. The prewarm avoids this for the default views.
+- Parity: the last 200 RELIANCE 5m bars are identical (OHLC and volume) to the existing `/api/chart/candles`.
+- `test/chart-kit.test.js`: 39 checks pass (aggregation, disk cache across restart, trading days, today TTL, shared reads, failure not cached, paging, live bar, gzip route, 404/400, WebSocket, prewarm).

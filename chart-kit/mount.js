@@ -1,0 +1,129 @@
+'use strict';
+/**
+ * chart-kit/mount — routes for the new Pro Chart (phase 0, docs/CHART-KIT-PLAN-2026-11-29.md).
+ *   GET /api/bars?symbol=RELIANCE&tf=5[&to=<sec>][&limit=1500][&strike=&type=CE|PE&expiry=]
+ *       → { ok, symbol, kind, tf, key, resolved, t[],o[],h[],l[],c[],v[]?,oi[]?, more, timing }  (gzip when asked)
+ *   GET /api/chart-kit/status
+ *   WS  /ws/chart-kit (attachWs, after listen)
+ * Read only. Paper bot: no order code here.
+ */
+const path = require('path');
+const zlib = require('zlib');
+const { BarStore, compact, TFS } = require('./store');
+const { LiveBars, attach } = require('./live');
+
+let _store = null, _live = new LiveBars(), _ws = null, _hist = null;
+
+function hist() { return _hist || (_hist = new (require('../dhan-history'))({})); }
+function store() {
+  if (_store) return _store;
+  let isTradingDay = null;
+  try { const MC = require('../market-calendar'); isTradingDay = (d) => MC.isExchangeTradingDay(d, 'NSE_FNO') === true; } catch (_) { isTradingDay = null; }
+  _store = new BarStore({ hist: hist(), dir: path.join(__dirname, '..', 'data', 'chart-kit', '1m'), isTradingDay });
+  return _store;
+}
+
+function sendJson(req, res, body) {
+  const s = JSON.stringify(body);
+  res.setHeader('Cache-Control', 'no-store');
+  if (/\bgzip\b/.test(String(req.headers['accept-encoding'] || '')) && s.length > 2048) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Encoding', 'gzip');
+    res.setHeader('Vary', 'Accept-Encoding');
+    return res.end(zlib.gzipSync(s, { level: 6 }));
+  }
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.end(s);
+}
+
+function resolveTarget(q) {
+  const H = hist();
+  const symbol = String(q.symbol || '').trim().toUpperCase();
+  if (!/^[A-Z0-9&_-]{1,30}$/.test(symbol)) return { error: 'symbol required', code: 400 };
+  const strike = q.strike === undefined || q.strike === '' ? null : Number(q.strike);
+  const type = q.type ? String(q.type).toUpperCase() : null;
+  if (strike !== null && (type === 'CE' || type === 'PE')) {
+    const t = H.resolveOption(symbol, { expiry: q.expiry || null, strike, type });
+    if (!t) return { error: 'contract not listed (the nearest strike is not substituted)', code: 404, symbol };
+    return { symbol, target: t, kind: 'option' };
+  }
+  const t = H.resolve(symbol);
+  if (!t) return { error: 'unknown symbol', code: 404, symbol };
+  return { symbol, target: t, kind: t.kind || null };
+}
+
+function mount(app, opts = {}) {
+  if (opts.prewarm !== false) startPrewarm();
+  app.get('/api/bars', async (req, res) => {
+    const t0 = Date.now();
+    try {
+      const r = resolveTarget(req.query);
+      if (r.error) return res.status(r.code).json({ ok: false, error: r.error, symbol: r.symbol || null });
+      const tf = parseInt(req.query.tf, 10) || 5;
+      if (!TFS.includes(tf)) return res.status(400).json({ ok: false, error: 'tf must be one of ' + TFS.join(','), tfs: TFS });
+      const to = req.query.to ? Number(req.query.to) : null;
+      const limit = parseInt(req.query.limit, 10) || 1500;
+      const S = store(), before = { ...S.stats };
+      const out = await S.bars(r.target, tf, { to: Number.isFinite(to) && to > 0 ? to : null, limit });
+      const tg = r.target;
+      return sendJson(req, res, {
+        ok: true, symbol: r.symbol, kind: r.kind, tf,
+        key: `${String(tg.segment).toUpperCase()}:${Number(tg.securityId)}`,
+        resolved: { securityId: tg.securityId, segment: tg.segment, instrument: tg.instrument || null, expiry: tg.expiry || null, strike: tg.strike ?? null, type: tg.type || null, lot: tg.lot ?? null },
+        ...compact(out.bars), count: out.bars.length, more: out.more, oldestDay: out.oldestDay, lastMinT: out.lastMinT,
+        timing: { serverMs: Date.now() - t0, fetchedDays: S.stats.fetchedDays - before.fetchedDays, dhanCalls: S.stats.fetchCalls - before.fetchCalls,
+          diskDays: S.stats.diskHits - before.diskHits, memDays: S.stats.memHits - before.memHits },
+        source: 'chart-kit store: past days on disk (asked from Dhan once), today 15 s cache; live forming bar on WS /ws/chart-kit',
+        at: new Date().toISOString(),
+      });
+    } catch (e) {
+      return res.status(e && e.code === 'BAD_TF' ? 400 : 502).json({ ok: false, error: String(e && e.message || e).slice(0, 200), code: e && e.code || null });
+    }
+  });
+  app.get('/api/chart-kit/status', (_req, res) => {
+    const S = _store;
+    res.json({ ok: true, tfs: TFS, store: S ? { ...S.stats, memDays: S.mem.size, todayKeys: S.today.size } : null,
+      prewarm: { days: PREWARM_DAYS, window: '08:40-09:00 IST, trading days', lastDay: _prewarm.lastDay, running: _prewarm.running, startedAt: _prewarm.startedAt, doneAt: _prewarm.doneAt, symbols: _prewarm.symbols, done: _prewarm.done, failed: _prewarm.failed, lastError: _prewarm.lastError },
+      live: _live.status(), ws: _ws ? { attached: _ws.attached, path: _ws.path, reason: _ws.reason, clients: _ws.attached ? _ws.clients() : 0 } : null });
+  });
+}
+
+/* PREWARM (phase 0): once per trading day at 08:40-09:00 IST, the past PREWARM_DAYS trading days of 1-minute bars
+   for the indices + every F&O stock are put on disk, so the first chart of the day opens from disk. First run
+   ~1,300 Dhan candle calls (5-day windows); after that one new day per symbol (~225 calls). Sequential, through
+   dhan-history's own rate lane; it stops at the first Dhan refusal and tries again the next day. Read only. */
+const PREWARM_DAYS = 25;
+const _prewarm = { lastDay: null, running: false, startedAt: null, doneAt: null, symbols: 0, done: 0, failed: 0, lastError: null, timer: null };
+async function prewarmRun(day) {
+  if (_prewarm.running) return _prewarm;
+  _prewarm.running = true; _prewarm.lastDay = day; _prewarm.startedAt = new Date().toISOString(); _prewarm.done = 0; _prewarm.failed = 0; _prewarm.lastError = null;
+  try {
+    const H = hist(), S = store();
+    const names = Object.keys(require('../dhan-history').INDEX || {}).concat(H.symbols ? H.symbols() : []);
+    _prewarm.symbols = names.length;
+    const days = S.tradingDaysBack(require('./store').istDay(Date.now() - 86400e3), PREWARM_DAYS);
+    for (const n of names) {
+      const t = H.resolve(typeof n === 'string' ? n : n.symbol);
+      if (!t) { _prewarm.failed++; continue; }
+      try { await S.minutes(t, days); _prewarm.done++; }
+      catch (e) { _prewarm.failed++; _prewarm.lastError = String(e && e.message || e).slice(0, 160); if (/RATE|RESTING|refus/i.test(_prewarm.lastError)) break; }
+    }
+  } catch (e) { _prewarm.lastError = String(e && e.message || e).slice(0, 160); }
+  _prewarm.running = false; _prewarm.doneAt = new Date().toISOString();
+  return _prewarm;
+}
+function startPrewarm() {
+  if (_prewarm.timer) return;
+  _prewarm.timer = setInterval(() => {
+    const now = Date.now(), d = new Date(now + 5.5 * 3600e3), day = d.toISOString().slice(0, 10), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (m < 8 * 60 + 40 || m > 9 * 60 || _prewarm.lastDay === day || _prewarm.running) return;
+    let trading = true; try { trading = require('../market-calendar').isExchangeTradingDay(day, 'NSE_FNO') === true; } catch (_) { trading = true; }
+    if (!trading) { _prewarm.lastDay = day; return; }
+    prewarmRun(day).catch(() => { /* recorded in _prewarm.lastError */ });
+  }, 60e3);
+  if (_prewarm.timer.unref) _prewarm.timer.unref();
+}
+
+function attachWs(server) { _ws = attach(server, _live); return _ws; }
+
+module.exports = { mount, attachWs, prewarmRun, _prewarm, _live: () => _live, _setStore: (s) => { _store = s; }, _setHist: (h) => { _hist = h; } };

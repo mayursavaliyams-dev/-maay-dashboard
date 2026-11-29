@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pro Chart</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif);display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.bar h1{font-size:15px;margin:0 8px 0 0}
+.bar input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:170px;font:inherit;text-transform:uppercase}
+.tfs{display:flex;flex-wrap:wrap;gap:3px}
+.tfs button,.go{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;cursor:pointer}
+.tfs button.on{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff}
+.meter{margin-left:auto;color:var(--muted);font:12px/1.3 var(--font-num,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.meter b{color:var(--text)}
+#chart{flex:1;min-height:420px;position:relative}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;font-size:14px}
+.note{padding:4px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
+@media (max-width:600px){.bar input{width:120px}.meter{margin-left:0;width:100%}#chart{min-height:360px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>📈 Pro Chart</h1>
+  <input id="sym" list="syms" value="NIFTY" aria-label="symbol" autocomplete="off">
+  <datalist id="syms"></datalist>
+  <button class="go" id="go" type="button">ખોલો</button>
+  <div class="tfs" id="tfs"></div>
+  <div class="meter" id="meter">—</div>
+</div>
+<div id="chart"><div class="msg" id="msg">લોડ થાય છે…</div></div>
+<div class="note">તબક્કો 0 (પાયો): ભૂતકાળના દિવસ disk માં (Dhan ને એક જ વાર પૂછાય), આજનો data 15 s cache, live candle WebSocket થી. Chart: TradingView Lightweight Charts™ v5.3.0 (Apache 2.0) · ફક્ત જોવા માટે, કોઈ order નહીં.</div>
+
+<script src="/vendor/lightweight-charts-5.3.0.js"></script>
+<script src="/js/chart-kit/core.js?v=20261129a"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var p = new URLSearchParams(location.search);
+  var TF_SHOW = [1, 3, 5, 10, 15, 30, 60, 125];
+  var tf = Number(p.get('tf')) || Number(localStorageGet('pc.tf')) || 5, sym = (p.get('symbol') || localStorageGet('pc.sym') || 'NIFTY').toUpperCase();
+  function localStorageGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } }
+  var M = {};
+  function meter(x) {
+    Object.keys(x).forEach(function (k) { M[k] = x[k]; });
+    var parts = [];
+    if (M.state === 'error') { $('msg').hidden = false; $('msg').textContent = 'ડેટા મળ્યો નથી — ' + (M.error || ''); }
+    else if (M.state === 'empty') { $('msg').hidden = false; $('msg').textContent = 'ડેટા મળ્યો નથી (આ સમયમાં candle નથી)'; }
+    else if (M.state === 'loading') { $('msg').hidden = false; $('msg').textContent = 'લોડ થાય છે…'; }
+    else $('msg').hidden = true;
+    if (M.bars != null) parts.push('<b>' + M.bars + '</b> bars');
+    if (M.fetchMs != null) parts.push('data <b>' + M.fetchMs + ' ms</b>');
+    if (M.serverMs != null) parts.push('server ' + M.serverMs + ' ms');
+    if (M.paintMs != null) parts.push('paint ' + M.paintMs + ' ms');
+    if (M.dhanCalls != null) parts.push('Dhan calls ' + M.dhanCalls);
+    if (M.live) parts.push('live: ' + esc(M.live));
+    $('meter').innerHTML = parts.join(' · ') || '—';
+  }
+  var kit = ChartKit.create($('chart'), { onMeter: meter });
+  function tfButtons() {
+    $('tfs').innerHTML = TF_SHOW.map(function (t) { return '<button type="button" data-tf="' + t + '" class="' + (t === tf ? 'on' : '') + '">' + (t >= 60 ? (t === 60 ? '1h' : t + 'm') : t + 'm') + '</button>'; }).join('');
+  }
+  function open() {
+    sym = String($('sym').value || sym).trim().toUpperCase(); if (!sym) return;
+    localStorageSet('pc.sym', sym); localStorageSet('pc.tf', String(tf));
+    var u = new URL(location.href); u.searchParams.set('symbol', sym); u.searchParams.set('tf', String(tf)); history.replaceState(null, '', u);
+    M = {}; kit.load(sym, tf);
+  }
+  $('tfs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tf]'); if (!b) return; tf = Number(b.dataset.tf); tfButtons(); open(); });
+  $('go').addEventListener('click', open);
+  $('sym').addEventListener('keydown', function (e) { if (e.key === 'Enter') open(); });
+  $('sym').value = sym; tfButtons(); open();
+  fetch('/api/chart/universe', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (u) {
+    var list = (u.indices || []).concat(u.stocks || []);
+    $('syms').innerHTML = list.map(function (s) { return '<option value="' + esc(typeof s === 'string' ? s : s.symbol) + '">'; }).join('');
+  }).catch(function () { /* the list is a convenience; typing still works */ });
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>
