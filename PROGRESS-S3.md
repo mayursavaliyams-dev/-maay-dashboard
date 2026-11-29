@@ -2172,3 +2172,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - Dhan: this runner made 0 calls. Status-only pass: T286B rerun waits on new opt1m days (Mon 11-30); T222/T254/T269 WAITING-OWNER. No code change.
 - Nothing in background started by this run. Commit = PROGRESS-S3.md only via git commit -o.
   TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
+
+## 2026-11-29 17:5x IST - S3 runner pass (261st, hard stop 18:18, new-work stop 18:10)
+- Inbox: same 15 ORDER files without S3.done (11-24 1235 .. 11-25 1640), none has a "## S3" section; no new ORDER (newest 1126-1455 done). No live night job (newest log night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: newest line 17:4x S2 perf-budget FYI (not S3). APPROVALS: A34 no owner answer, T320 stays WAITING-OWNER.
+- move8-ctrl: worker PID 7508 no longer running; log data-s3/logs/move8-dhan-ctrl.log shows DONE (events 7689, calls 4584, ok 4439, empty 144, fail 1, 82 symbols noId); result already committed in 870f4ed3f (reports/s3/move8/DHAN-NEWS-RESULT.md: negative controls, no edge). Last log line 17:24:58 "ctrl stopped (cap/window) - retry in 30 min" from its own wrapper - not started or touched by this runner.
+- Dhan: this runner made 0 calls. Status-only pass: T286B rerun waits on new opt1m days (Mon 11-30); T222/T254/T269 WAITING-OWNER. No code change.
+- Nothing in background started by this run. Commit = PROGRESS-S3.md only via git commit -o.
+  TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
