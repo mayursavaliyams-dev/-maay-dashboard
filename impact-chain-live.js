@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const { writeFileAtomicSync, readJsonSync } = require('./safe-write.js');
 
 const ROOT = __dirname;
 const WORLD = path.join(ROOT, 'bt-data', 'world-daily');
@@ -54,11 +55,10 @@ async function fetchRecent(key, get = getJson) {
 
 function mergeCache(key, recent, dir = WORLD) {
   const f = path.join(dir, key + '.json');
-  let all = {}; try { all = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { all = {}; }   // a first run starts the cache
+  let all = {}; try { all = readJsonSync(f) || {}; } catch (_) { all = {}; }   // a first run starts the cache
   let added = 0; for (const [d, v] of Object.entries(recent)) { if (all[d] !== v) { if (all[d] === undefined) added++; all[d] = v; } }
   if (added || !fs.existsSync(f)) {
-    fs.mkdirSync(dir, { recursive: true });
-    const tmp = f + '.tmp-' + process.pid; fs.writeFileSync(tmp, JSON.stringify(all)); fs.renameSync(tmp, f);
+    writeFileAtomicSync(f, JSON.stringify(all));   // safe-write: mkdir + tmp + fsync + rename (perf-budget "all writes atomic")
   }
   return { rows: Object.keys(all).sort().map((d) => [d, all[d]]), added };
 }
@@ -129,14 +129,14 @@ class ImpactChainLive {
     this.alerts = alerts;
     this.isTradingDay = isTradingDay || ((d) => { try { return require('./market-calendar').isExchangeTradingDay(d, 'NSE_FNO') === true; } catch (_) { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w > 0 && w < 6; } });
     this.last = null; this.lastRunDay = null; this.running = false;
-    try { this.last = JSON.parse(fs.readFileSync(stateFile, 'utf8')); this.lastRunDay = this.last && this.last.mode === 'LIVE' ? this.last.runDay : null; } catch (_) { this.last = null; }   // first run: no state yet
+    try { this.last = readJsonSync(stateFile); this.lastRunDay = this.last && this.last.mode === 'LIVE' ? this.last.runDay : null; } catch (_) { this.last = null; }   // first run: no state yet
   }
   async run({ deliver = true } = {}) {
     if (this.running) return this.last;
     this.running = true;
     try {
-      const cfg = JSON.parse(fs.readFileSync(CFG, 'utf8'));
-      let result = null; try { result = JSON.parse(fs.readFileSync(RESULT, 'utf8')); } catch (e) { result = null; }
+      const cfg = readJsonSync(CFG);
+      let result = null; try { result = readJsonSync(RESULT); } catch (e) { result = null; }
       if (!result) throw new Error('no backtest result yet: run node tools/impact-chain-backtest.js');
       const needed = new Set();
       for (const c of result.results || []) if ((c.targets || []).some((t) => t.verdict === 'WORKS')) {
@@ -148,7 +148,7 @@ class ImpactChainLive {
         try { const rec = await fetchRecent(key, this.get); const m = mergeCache(key, rec, this.dir); series[key] = m.rows; fetch[key] = { ok: true, added: m.added, last: m.rows.length ? m.rows[m.rows.length - 1][0] : null }; }
         catch (e) {
           fetch[key] = { ok: false, error: String(e.message || e).slice(0, 120) };
-          try { const all = JSON.parse(fs.readFileSync(path.join(this.dir, key + '.json'), 'utf8')); series[key] = Object.keys(all).sort().map((d) => [d, all[d]]); } catch (_) { series[key] = null; }   // stale cache: evaluate() refuses it by date
+          try { const all = readJsonSync(path.join(this.dir, key + '.json')); series[key] = Object.keys(all).sort().map((d) => [d, all[d]]); } catch (_) { series[key] = null; }   // stale cache: evaluate() refuses it by date
         }
       }
       const now = this.now(), lastSession = lastClosedSession(now, this.isTradingDay);
@@ -166,7 +166,7 @@ class ImpactChainLive {
         note: 'INFO_ONLY. A fired chain names only targets that held out-of-sample (2022–26). Not advice, no order.' };
       this.last.mode = deliver ? 'LIVE' : 'PREVIEW';
       if (deliver) this.lastRunDay = this.last.runDay;        // a PREVIEW never blocks the morning live run
-      try { fs.mkdirSync(path.dirname(this.stateFile), { recursive: true }); const tmp = this.stateFile + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(this.last, null, 1)); fs.renameSync(tmp, this.stateFile); }
+      try { writeFileAtomicSync(this.stateFile, JSON.stringify(this.last, null, 1)); }
       catch (e) { this.last.stateError = e.message; }
       return this.last;
     } catch (e) {
