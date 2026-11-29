@@ -2216,3 +2216,9 @@ TESTS: pass 0 fail 0 (no code touched)
 - No live night job, no data-s3/chain.lock. Dhan: 0 calls. T286B waits on opt1m days (Mon 11-30); T222/T254/T269 WAITING-OWNER.
 - Nothing in background. Commit = own S3 files only.
   TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
+
+## 2026-11-30 00:2x IST - S3 runner pass (268th, hard stop 00:48, new-work stop 00:40)
+- Inbox: ORDER-20261129-2345 "## S3" (S3-E29 candle patterns) step 2 done: backtest-s3/e29-patterns.js (10 frozen patterns, finalized 09:15-aligned 3-min bars, window close 09:30..14:15, first event per pattern/stock/day) + test/s3/e29-patterns.test.js. Runner e29-run.js (step 3) not started: did not fit safely before 00:40 -> outbox REPORT-S3-20261130-0025.md STATUS partial, no .S3.done. Other 15 old ORDER files: still no "## S3" section.
+- No live night job (night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: 00:0x S1 Copilot patches FYI, no S3 action. Dhan: 0 calls (no result numbers yet).
+- Nothing in background. Commit = own S3 files only.
+  TESTS: pass 8 fail 0 (test/s3/e29-patterns.test.js)
