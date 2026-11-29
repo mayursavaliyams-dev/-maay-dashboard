@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bot Builder</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1280px;margin:0 auto;padding:14px 16px 56px}
+@media(min-width:1920px){main{max-width:1600px}}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12px}
+.pill{display:inline-block;border:1px solid var(--amber-line,var(--line));color:var(--warn-text);border-radius:999px;padding:1px 9px;font-size:11px}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 8px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-bottom:2px solid transparent;font-weight:700;font-size:13px}
+.nav a.on{color:var(--text);border-bottom-color:var(--info)}
+.nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+section.sec{margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{margin:0;font-size:15px}
+.card .when{font-size:12px;color:var(--info);font-weight:700}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
+.chain .pg{border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--bg);white-space:nowrap}
+.chain .ar{color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.btn.go{background:var(--info);border-color:var(--info);color:#fff;font-weight:700}
+.btn.small{padding:3px 8px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:default}
+.lk{color:var(--warn-text);font-size:11px;font-weight:700}
+/* builder */
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:860px){.builder{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.field input,.field select,.field textarea,.search{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:14px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+ol.steps{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;counter-reset:s}
+ol.steps li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--bg);counter-increment:s}
+ol.steps li::before{content:counter(s);color:var(--muted);font-weight:700;min-width:16px}
+ol.steps li .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.empty{color:var(--muted);padding:10px 0}
+.msg{font-size:13px;min-height:20px}
+.msg.ok{color:var(--up-text)}.msg.bad{color:var(--down-text)}
+/* all tabs */
+.secs{columns:4 260px;column-gap:14px}
+.grp{break-inside:avoid;margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:8px 10px}
+.grp h3{margin:0 0 4px;font-size:12px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.tile{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+.tile:last-child{border-bottom:0}
+.tile a{flex:1;min-width:0;color:var(--text);text-decoration:none}
+.tile a:hover{text-decoration:underline}
+.tile .s{display:block;color:var(--muted);font-size:11px}
+.tile .add{flex:0 0 auto}
+.used{font-size:10px;color:var(--info);border:1px solid var(--line);border-radius:999px;padding:0 5px;margin-left:4px}
+/* map */
+.map{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:8px;overflow-x:auto}
+.map svg{display:block;min-width:900px;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.legend button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}
+.legend button.on{border-color:var(--info);box-shadow:inset 0 0 0 1px var(--info)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(max-width:640px){main{padding:10px 10px 48px}.secs{columns:1}}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><h1>🧩 Bot Builder</h1><span class="pill">તમારી રીતે bot ગોઠવો · INFO_ONLY</span></div>
+  <div class="sub">બધાં pages એક જગ્યાએ. Pages ને એક પછી એક જોડીને પોતાની "chain" બનાવો (A ▸ B ▸ C), એક click માં tabs તરીકે ખૂલે અને "Next ▶" થી આગળ. "Linked stock" ચાલુ હોય તો એક વાર stock લખો, chain નાં બધાં pages એ જ stock બતાવે.</div>
+  <nav class="nav" id="nav">
+    <a href="#presets" data-s="presets">⭐ Best chains</a>
+    <a href="#mine" data-s="mine">🧩 My chains</a>
+    <a href="#all" data-s="all">🗂 All tabs</a>
+    <a href="#map" data-s="map">🕸 Connections map</a>
+  </nav>
+
+  <section class="sec" id="s-presets">
+    <h2>⭐ Best chains — તૈયાર</h2>
+    <div class="sub">દરેક chain નો સમય અને કારણ લખેલું છે. "Open ▶" થી સીધું ખોલો, અથવા "Copy → My chains" કરીને તમારી રીતે બદલો.</div>
+    <div class="grid" id="presets" style="margin-top:10px"></div>
+  </section>
+
+  <section class="sec" id="s-mine" hidden>
+    <h2>🧩 My chains</h2>
+    <div class="grid" id="mine" style="margin-top:8px"></div>
+    <div class="card" style="margin-top:12px" id="builderCard">
+      <h3 id="bTitle">નવી chain બનાવો</h3>
+      <div class="builder">
+        <div>
+          <div class="row2">
+            <label class="field" style="flex:1;min-width:180px">નામ<input id="bName" maxlength="40" placeholder="My morning"></label>
+            <label class="field">Icon<select id="bIcon"><option>🔗</option><option>🌅</option><option>🌍</option><option>🇮🇳</option><option>📈</option><option>⛓️</option><option>📰</option><option>🧾</option><option>🌙</option><option>🩺</option><option>⭐</option></select></label>
+          </div>
+          <label class="field" style="margin-top:8px"><span><input type="checkbox" id="bLinked"> 🔗 Linked stock — chain નાં બધાં pages એક જ stock સાથે ખૂલે (?q=SYMBOL)</span></label>
+          <label class="field" style="margin-top:8px">નોંધ (ક્યારે / કેમ)<textarea id="bNote" rows="2" maxlength="200" placeholder="09:15 પછી, gap stocks માટે"></textarea></label>
+          <div class="row2" style="margin-top:8px">
+            <label class="field" style="flex:1;min-width:200px">Page ઉમેરો<select id="bAdd"></select></label>
+            <button type="button" class="btn" id="bAddBtn">+ Add</button>
+          </div>
+        </div>
+        <div>
+          <div class="sub">ક્રમ (▲ ▼ થી બદલો) · 2 થી 14 pages</div>
+          <ol class="steps" id="bSteps"></ol>
+          <div class="btns">
+            <button type="button" class="btn go" id="bSave">💾 Save</button>
+            <button type="button" class="btn" id="bTry">▶ Try without saving</button>
+            <button type="button" class="btn" id="bClear">New / clear</button>
+          </div>
+          <div class="msg" id="bMsg" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="s-all" hidden>
+    <h2>🗂 All tabs — bot નાં બધાં pages</h2>
+    <div class="row2" style="margin:6px 0 10px"><input class="search" id="q" placeholder="Search a page…" style="flex:1;min-width:200px" aria-label="Search pages"><span class="sub" id="allCount"></span></div>
+    <div class="secs" id="all"></div>
+  </section>
+
+  <section class="sec" id="s-map" hidden>
+    <h2>🕸 Connections map</h2>
+    <div class="sub">દરેક ગોળ = એક page, દરેક રંગીન line = એક chain નો ક્રમ. Chain નું નામ દબાવો એટલે તે એકલી દેખાય.</div>
+    <div class="legend" id="legend"></div>
+    <div class="map" id="map"></div>
+  </section>
+</main>
+<script src="/js/flow-presets.js?v=20261129"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var PRESETS = (window.agFlowPresets && window.agFlowPresets.PRESETS) || [];
+  var KIND = { live: 'Live', stock: 'Stock', options: 'Options', charts: 'Charts', engines: 'Engines', data: 'Data', research: 'Research', learn: 'Learn', old: 'Old pages' };
+  var PAGES = [], MINE = [], api = true, edit = null, steps = [];
+  function pages() { var D = window.agRailData; return D ? D.pages.filter(function (p) { return p.k !== 'old' && !/\/hub\.html/.test(p.h); }) : []; }
+  function pageOf(h) { return PAGES.filter(function (p) { return p.h === h; })[0] || { h: h, i: '•', t: h.replace(/^\/|\.html$/g, '') }; }
+  function chainHtml(list) { return '<div class="chain">' + list.map(function (h, k) { var p = pageOf(h); return '<span class="pg" title="' + esc(p.s || '') + '">' + (k + 1) + '. ' + p.i + ' ' + esc(p.t) + '</span>' + (k < list.length - 1 ? '<span class="ar">▸</span>' : ''); }).join('') + '</div>'; }
+
+  /* ---- sections ---- */
+  function nav() {
+    var s = (location.hash || '#presets').slice(1); if (!$('s-' + s)) s = 'presets';
+    ['presets', 'mine', 'all', 'map'].forEach(function (k) { $('s-' + k).hidden = k !== s; });
+    [].forEach.call($('nav').querySelectorAll('a'), function (a) { a.classList.toggle('on', a.getAttribute('data-s') === s); });
+    if (s === 'map') drawMap();
+  }
+  window.addEventListener('hashchange', nav);
+
+  function drawPresets() {
+    $('presets').innerHTML = PRESETS.map(function (p) {
+      return '<div class="card"><h3>' + p.icon + ' ' + esc(p.name) + (p.linked ? ' <span class="lk">🔗 linked stock</span>' : '') + '</h3><div class="when">⏰ ' + esc(p.when) + '</div>'
+        + '<div class="sub">' + esc(p.why) + '</div>' + chainHtml(p.pages)
+        + '<div class="btns"><a class="btn go" href="/hub.html?flow=' + esc(p.fid) + '">Open ▶</a><button type="button" class="btn" data-copy="' + esc(p.fid) + '">Copy → My chains</button></div></div>';
+    }).join('');
+  }
+  function drawMine() {
+    if (!api) { $('mine').innerHTML = '<div class="empty">My chains bot પર સચવાય છે, પણ /api/flows હજી ચાલુ નથી (bot restart પછી). Best chains અને All tabs ચાલે છે.</div>'; return; }
+    $('mine').innerHTML = MINE.length ? MINE.map(function (f) {
+      return '<div class="card"><h3>' + esc(f.icon) + ' ' + esc(f.name) + (f.linked ? ' <span class="lk">🔗 linked stock</span>' : '') + '</h3>' + (f.note ? '<div class="sub">' + esc(f.note) + '</div>' : '') + chainHtml(f.pages)
+        + '<div class="btns"><a class="btn go" href="/hub.html?flow=' + esc(f.id) + '">Open ▶</a><button type="button" class="btn" data-edit="' + esc(f.id) + '">✎ Edit</button><button type="button" class="btn" data-del="' + esc(f.id) + '">🗑 Delete</button></div></div>';
+    }).join('') : '<div class="empty">હજી કોઈ chain નથી — નીચે બનાવો, અથવા "Best chains" માંથી Copy કરો.</div>';
+  }
+  function drawAll() {
+    var q = $('q').value.trim().toLowerCase(), used = {};
+    PRESETS.concat(MINE).forEach(function (f) { f.pages.forEach(function (h) { used[h] = (used[h] || 0) + 1; }); });
+    var groups = {}, n = 0;
+    PAGES.forEach(function (p) {
+      if (q && (p.t + ' ' + (p.s || '') + ' ' + p.h).toLowerCase().indexOf(q) < 0) return;
+      (groups[p.k] = groups[p.k] || []).push(p); n++;
+    });
+    $('all').innerHTML = Object.keys(KIND).filter(function (k) { return groups[k]; }).map(function (k) {
+      return '<div class="grp"><h3>' + esc(KIND[k]) + ' · ' + groups[k].length + '</h3>' + groups[k].map(function (p) {
+        return '<div class="tile"><a href="' + esc(p.h) + '"><span>' + p.i + ' ' + esc(p.t) + (used[p.h] ? '<span class="used" title="Used in ' + used[p.h] + ' chain(s)">' + used[p.h] + ' chain</span>' : '') + '</span>' + (p.s ? '<span class="s">' + esc(p.s) + '</span>' : '') + '</a>'
+          + '<button type="button" class="btn small add" data-add="' + esc(p.h) + '" title="Add to the chain being built">+ chain</button></div>';
+      }).join('') + '</div>';
+    }).join('') || '<div class="empty">કોઈ page મળ્યું નથી.</div>';
+    $('allCount').textContent = n + ' / ' + PAGES.length + ' pages';
+  }
+
+  /* ---- builder ---- */
+  function drawBuilder() {
+    $('bTitle').textContent = edit ? 'Edit: ' + edit.name : 'નવી chain બનાવો';
+    $('bSteps').innerHTML = steps.length ? steps.map(function (h, k) { var p = pageOf(h);
+      return '<li><span class="t">' + p.i + ' ' + esc(p.t) + '</span><button type="button" class="btn small" data-up="' + k + '"' + (k ? '' : ' disabled') + ' aria-label="Move up">▲</button><button type="button" class="btn small" data-down="' + k + '"' + (k < steps.length - 1 ? '' : ' disabled') + ' aria-label="Move down">▼</button><button type="button" class="btn small" data-rm="' + k + '" aria-label="Remove">✕</button></li>'; }).join('')
+      : '<div class="empty">ઉપરથી page પસંદ કરો, અથવા "All tabs" માં "+ chain" દબાવો.</div>';
+    $('bSave').disabled = steps.length < 2 || !api; $('bTry').disabled = steps.length < 2;
+  }
+  function load(f, asCopy) {
+    edit = asCopy ? null : f; steps = f.pages.slice();
+    $('bName').value = asCopy ? f.name + ' (my copy)' : f.name; $('bIcon').value = f.icon || '🔗'; $('bLinked').checked = !!f.linked; $('bNote').value = f.note || (asCopy ? f.when + ' — ' + f.why : '');
+    $('bNote').value = $('bNote').value.slice(0, 200);
+    msg(''); drawBuilder(); location.hash = '#mine'; setTimeout(function () { $('builderCard').scrollIntoView({ block: 'start' }); }, 50);
+  }
+  function msg(t, ok) { $('bMsg').textContent = t; $('bMsg').className = 'msg' + (t ? ok ? ' ok' : ' bad' : ''); }
+  function add(h) { if (steps.length >= 14) { msg('Chain માં વધુમાં વધુ 14 pages.'); return; } steps.push(h); drawBuilder(); msg('ઉમેર્યું: ' + pageOf(h).t, true); }
+  $('bAddBtn').onclick = function () { var v = $('bAdd').value; if (v) add(v); };
+  $('bSteps').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var k;
+    if (b.hasAttribute('data-up')) { k = +b.getAttribute('data-up'); steps.splice(k - 1, 0, steps.splice(k, 1)[0]); }
+    else if (b.hasAttribute('data-down')) { k = +b.getAttribute('data-down'); steps.splice(k + 1, 0, steps.splice(k, 1)[0]); }
+    else if (b.hasAttribute('data-rm')) { steps.splice(+b.getAttribute('data-rm'), 1); }
+    drawBuilder();
+  });
+  $('bClear').onclick = function () { edit = null; steps = []; $('bName').value = ''; $('bNote').value = ''; $('bLinked').checked = false; $('bIcon').value = '🔗'; msg(''); drawBuilder(); };
+  $('bTry').onclick = function () {
+    /* try = a one-off preset-like chain in this tab only (sessionStorage), nothing saved on the bot */
+    var f = { id: 'p:try', fid: 'p:try', preset: true, name: $('bName').value.trim() || 'Try', icon: $('bIcon').value, pages: steps.slice(), linked: $('bLinked').checked };
+    try { sessionStorage.setItem('ag-flow-try', JSON.stringify(f)); } catch (x) { /* storage blocked: try needs saving */ }
+    location.href = '/hub.html?flow=p:try';
+  };
+  $('bSave').onclick = function () {
+    var body = { flow: { id: edit ? edit.id : undefined, name: $('bName').value.trim(), icon: $('bIcon').value, pages: steps, linked: $('bLinked').checked, note: $('bNote').value.trim() } };
+    if (!body.flow.name) { msg('નામ લખો.'); $('bName').focus(); return; }
+    fetch('/api/flows', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) { msg(j.error || 'Save failed'); return; }
+        msg('Saved ✓ — ' + j.flow.name, true); edit = j.flow; refresh();
+      }, function () { msg('Bot સુધી પહોંચાયું નહીં.'); });
+  };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-add],[data-copy],[data-edit],[data-del],[data-del-yes]'); if (!a) return;
+    if (a.hasAttribute('data-add')) { add(a.getAttribute('data-add')); if (location.hash !== '#mine') { a.textContent = '✓ added'; setTimeout(function () { a.textContent = '+ chain'; }, 1200); } }
+    else if (a.hasAttribute('data-copy')) load(window.agFlowPresets.byId(a.getAttribute('data-copy')), true);
+    else if (a.hasAttribute('data-edit')) load(MINE.filter(function (f) { return f.id === a.getAttribute('data-edit'); })[0]);
+    else if (a.hasAttribute('data-del')) { a.outerHTML = '<button type="button" class="btn" data-del-yes="' + esc(a.getAttribute('data-del')) + '" style="border-color:var(--down-text)">Sure? Delete</button>'; }
+    else if (a.hasAttribute('data-del-yes')) fetch('/api/flows/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.getAttribute('data-del-yes') }) }).then(function () { refresh(); });
+  });
+
+  /* ---- connections map: pages used in chains as nodes (columns by section), each chain a coloured path ---- */
+  var COLORS = ['#2f80ed', '#27ae60', '#eb5757', '#f2994a', '#9b51e0', '#00a3a3', '#d4a017', '#e84393', '#6c5ce7', '#16a085'], only = null;
+  function drawMap() {
+    var chains = PRESETS.map(function (p) { return { id: p.fid, name: p.icon + ' ' + p.name, pages: p.pages }; }).concat(MINE.map(function (f) { return { id: f.id, name: f.icon + ' ' + f.name, pages: f.pages }; }));
+    $('legend').innerHTML = '<button type="button" data-only=""' + (only ? '' : ' class="on"') + '>All</button>' + chains.map(function (c, i) { return '<button type="button" data-only="' + esc(c.id) + '"' + (only === c.id ? ' class="on"' : '') + '><i style="background:' + COLORS[i % COLORS.length] + '"></i>' + esc(c.name) + '</button>'; }).join('');
+    var used = {}; chains.forEach(function (c) { c.pages.forEach(function (h) { used[h] = 1; }); });
+    var cols = Object.keys(KIND).filter(function (k) { return k !== 'old'; }), byCol = {};
+    Object.keys(used).forEach(function (h) { var p = pageOf(h), k = cols.indexOf(p.k) >= 0 ? p.k : 'live'; (byCol[k] = byCol[k] || []).push(p); });
+    var activeCols = cols.filter(function (k) { return byCol[k]; }), W = Math.max(900, activeCols.length * 170), rowH = 46, maxN = 0;
+    activeCols.forEach(function (k) { maxN = Math.max(maxN, byCol[k].length); });
+    var H = 60 + maxN * rowH, pos = {};
+    activeCols.forEach(function (k, ci) { var x = 85 + ci * ((W - 170) / Math.max(1, activeCols.length - 1)); byCol[k].forEach(function (p, ri) { pos[p.h] = { x: x, y: 60 + ri * rowH + rowH / 2 }; }); });
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Pages and the chains that connect them">';
+    activeCols.forEach(function (k, ci) { var x = 85 + ci * ((W - 170) / Math.max(1, activeCols.length - 1)); s += '<text x="' + x + '" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted)">' + esc(KIND[k]) + '</text>'; });
+    chains.forEach(function (c, i) {
+      if (only && only !== c.id) return;
+      var col = COLORS[i % COLORS.length], d = '', off = (i % 5 - 2) * 3;
+      c.pages.forEach(function (h, k) { var p = pos[h]; if (!p) return; if (!d) d = 'M' + p.x + ' ' + (p.y + off); else { var q = pos[c.pages[k - 1]]; var mx = (q.x + p.x) / 2; d += ' C' + mx + ' ' + (q.y + off) + ' ' + mx + ' ' + (p.y + off) + ' ' + p.x + ' ' + (p.y + off); } });
+      s += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (only ? 3.5 : 2.2) + '" opacity="' + (only ? 0.95 : 0.7) + '"><title>' + esc(c.name) + '</title></path>';
+      if (only) c.pages.forEach(function (h, k) { var p = pos[h]; if (p) s += '<text x="' + (p.x - 70) + '" y="' + (p.y + 4) + '" font-size="12" font-weight="800" fill="' + col + '">' + (k + 1) + '</text>'; });
+    });
+    Object.keys(pos).forEach(function (h) { var p = pos[h], pg = pageOf(h);
+      s += '<a href="' + esc(h) + '"><rect x="' + (p.x - 62) + '" y="' + (p.y - 15) + '" width="124" height="30" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="' + p.x + '" y="' + (p.y + 4) + '" text-anchor="middle" font-size="11" fill="var(--text)">' + esc((pg.i + ' ' + pg.t).slice(0, 20)) + '</text><title>' + esc(pg.t + (pg.s ? ' — ' + pg.s : '')) + '</title></a>'; });
+    $('map').innerHTML = s + '</svg>';
+  }
+  $('legend').addEventListener('click', function (e) { var b = e.target.closest('[data-only]'); if (!b) return; only = b.getAttribute('data-only') || null; drawMap(); });
+
+  function refresh() {
+    return fetch('/api/flows', { cache: 'no-store' }).then(function (r) { if (r.status === 404) { api = false; return null; } return r.json(); }, function () { api = false; return null; })
+      .then(function (j) { MINE = j && j.flows ? j.flows : []; drawMine(); drawAll(); drawBuilder(); if (!$('s-map').hidden) drawMap(); });
+  }
+  function init() {
+    PAGES = pages();
+    $('bAdd').innerHTML = '<option value="">— page પસંદ કરો —</option>' + Object.keys(KIND).map(function (k) {
+      var g = PAGES.filter(function (p) { return p.k === k; }); if (!g.length) return '';
+      return '<optgroup label="' + esc(KIND[k]) + '">' + g.map(function (p) { return '<option value="' + esc(p.h) + '">' + p.i + ' ' + esc(p.t) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+    $('q').addEventListener('input', drawAll);
+    drawPresets(); drawBuilder(); nav(); refresh();
+  }
+  if (window.agRailData) init(); else window.addEventListener('load', init);
+})();
+</script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

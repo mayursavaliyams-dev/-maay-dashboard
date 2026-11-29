@@ -11,6 +11,7 @@
   if (!D) { $('hubNote').hidden = false; $('hubNote').textContent = 'rail.js did not load — reload the page'; return; }
 
   var params = new URLSearchParams(location.search);
+  if (params.get('flow')) return;   // a Bot Builder chain: /js/flow-hub.js draws it (S2 29-11)
   var id = params.get('h') || '';
   var hub = D.hubs.filter(function (x) { return x.id === id; })[0];
   if (!hub) {

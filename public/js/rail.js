@@ -79,6 +79,7 @@
     { h: '/nse-positioning.html',  i: '🏦', t: 'FII / DII OI + Ban', k: 'live', s: 'NSE participant OI · MWPL · ban list', hub: 'home' },
     { h: '/market-clock.html',     i: '🌍', t: 'World Clock & Markets', k: 'live', s: 'Live world · news · ⟳ update', hub: 'world' },
     { h: '/bot-guide.html', i: '◇', t: 'Bot Guide', k: 'live', s: 'How the bot works · INFO_ONLY' },
+    { h: '/flows.html',            i: '🧩', t: 'Bot Builder', k: 'live', s: 'All tabs · my chains · best chains' },   // owner 29-11
     { h: '/ai-summary.html', i: '🧠', t: 'AI Summary', k: 'live', s: 'Gemini · hourly · day · week' },   // owner 28-11 'all day chalvi joie'
     { h: '/trade.html',            i: '💼', t: 'Trade',          k: 'live', s: 'Paper' },
 

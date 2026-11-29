@@ -27,6 +27,12 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .note{color:var(--muted);font-size:12px;padding:12px}
 .note a{color:var(--blue)}
 iframe{display:block;width:100%;border:0;background:var(--bg)}
+/* Bot Builder chains (S2 29-11): numbered tabs with ▸ between, linked-stock box, Next button */
+.flowarr{color:var(--muted);align-self:center;font-size:12px}
+.flowsym{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.flowsym input{width:110px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;text-transform:uppercase}
+button.open{background:transparent;cursor:pointer;font:inherit;font-size:12px}
+button.open[disabled]{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -39,6 +45,8 @@ iframe{display:block;width:100%;border:0;background:var(--bg)}
 <iframe id="hubFrame" data-aghub="1" title="Hub page"></iframe>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261013f"></script>
-<script src="/js/hub.js?v=20261126"></script>
+<script src="/js/flow-presets.js?v=20261129"></script>
+<script src="/js/flow-hub.js?v=20261129"></script>
+<script src="/js/hub.js?v=20261129"></script>
 </body>
 </html>

@@ -14995,6 +14995,11 @@ try {
   console.log('[dhan-console] mounted — GET /api/dhan-console/calls, POST /api/dhan-console/ask (read-only, counted)');
 } catch (e) { console.error('[dhan-console] mount failed:', e.message); }
 /* <<< dhan-console mount <<< */
+/* >>> flows mount (S2 2026-11-29, owner: Bot Builder — all tabs, my page chains, best chains). UI preference only:
+   GET /api/flows, POST /api/flows, POST /api/flows/delete → data/flows/flows.json. No trading setting, no order, no Dhan. */
+try { require('./flows/mount')(app); console.log('[flows] mounted — GET/POST /api/flows (Bot Builder chains)'); }
+catch (e) { console.error('[flows] mount failed:', e.message); }
+/* <<< flows mount <<< */
 try { require('./signal-ledger/mount')(app); console.log('[scorecard] mounted — /api/scorecard, /api/scorecard/first-seen (INFO_ONLY, read-only)'); } catch (e) { console.error('[scorecard] mount failed:', e.message); }
 /* >>> rss-feeds mount (S1 2026-11-24, Claude chat "RSS FEEDS") — owner RSS/Atom/RDF feeds → verified → polled → matched F&O
    news into data/oneside-store/news/<date>.jsonl (ONE-SIDE NEWS tag). INFO_ONLY, no AI, no order code. See rss-feeds/mount.js. */
