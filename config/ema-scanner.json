@@ -11,7 +11,14 @@
     "openHHMM": "09:15",
     "closeHHMM": "15:30",
     "equityIntradayEndHHMM": "15:15",
-    "_equityIntradayEnd": "Measured in dhan-history.js header (2026-09-25): Dhan's equity intraday series ends at 15:14. Index series is complete to 15:29."
+    "_equityIntradayEnd": "Measured in dhan-history.js header (2026-09-25): Dhan's equity intraday series ends at 15:14. Index series is complete to 15:29.",
+    "equityIntradayEndFrom": [
+      {
+        "from": "2026-12-07",
+        "hhmm": "15:30"
+      }
+    ],
+    "_equityIntradayEndFrom": "Owner 29-11-2026: from 2026-12-07 SEBI circular HO/47/11/11(3)2025-MRD-POD2/I/23843/2026 (15-10-2026) moves cash continuous trading to 15:30 (CAS 15:30-15:40), so stock candles and the SESSION END line move to 15:30. Signal/entry cutoffs (gates.lastSignalHHMM 14:45, squareOffHHMM 15:15) are unchanged by owner decision."
   },
   "timeframes": {
     "signalMin": [
@@ -205,7 +212,11 @@
   },
   "ws": {
     "enabled": true,
-    "indexOptions": ["NIFTY", "BANKNIFTY", "SENSEX"],
+    "indexOptions": [
+      "NIFTY",
+      "BANKNIFTY",
+      "SENSEX"
+    ],
     "indexStrikesEachSide": 10,
     "budgetPct": 90,
     "perConnection": 5000,

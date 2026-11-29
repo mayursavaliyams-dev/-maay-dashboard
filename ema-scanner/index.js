@@ -135,7 +135,8 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   const DEC_TFS = [...cfg.timeframes.signalMin].sort((a, b) => a - b);
   /* no signal from a bar that ends after 15:15 (equity intraday end; Dhan serves no equity
      minute after 15:14) — applied to every symbol so the rule is one rule */
-  const lastDecMin = cfg._derived.equityEndMin;
+  const lastDecMin = cfg._derived.equityEndMin;   // base value; per day use lastDecMinFor(day)
+  const lastDecMinFor = (day) => { const m = require('./config').equityEndMinFor(cfg, day); return m === null ? lastDecMin : m; };
   const tzSuffix = (() => { const m = cfg.session.tzOffsetMin, a = Math.abs(m); return `${m < 0 ? '-' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`; })();
   const isoLocal = (ms) => new Date(ms + cfg._derived.tzOffsetMs).toISOString().slice(0, 19) + tzSuffix;
   /* the stable, write-once event id (docs/199 D2): SYMBOL_<TF>M_<cross close ISO IST>_<BULL|BEAR> */
@@ -290,7 +291,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       past = await up.intraday1m(desc, from, lastPast);
       /* Dhan's equity series ends at 15:14 (measured); Upstox's runs to 15:29. The extra
          bars would shift every EMA against the bot's own (Dhan) chart, so they are cut. */
-      if (desc.kind === 'equity') past = past.filter((r) => minOf(r.ts) < cfg._derived.equityEndMin);
+      if (desc.kind === 'equity') past = past.filter((r) => minOf(r.ts) < lastDecMinFor(dayOf(r.ts)));
       /* no bars at all for the past days: a weekend / holiday gap after a cached day (the
          usual case) — or an instrument Upstox has no history for. Either way Dhan reads the
          same short range; this is not counted as an Upstox failure. */
@@ -447,7 +448,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       const full = I.computeAll(bars, cfg);
       for (let i = 1; i < bars.length; i++) {
         const b = bars[i];
-        if (b.day !== day || minOf(C.barEnd(b)) > lastDecMin) continue;
+        if (b.day !== day || minOf(C.barEnd(b)) > lastDecMinFor(day)) continue;
         const fin = x.builder.finality(b);
         if (!fin.final || fin.gap) continue;                       // WAIT, as live
         if (!S.crossAt(full.series.emaFast, full.series.emaSlow, i)) continue;
@@ -658,7 +659,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     const out = { day, note: 'equity 15:15-15:29 one-minute bars built from 10-s quotes (sampled: an extreme between two quotes can be missed). Dhan intraday does not serve these minutes.', symbols: {} };
     for (const x of st.sym.values()) {
       if (x.kind !== 'equity') continue;
-      const rows = x.builder.bars1m().filter((b) => dayOf(b.t) === day && minOf(b.t) >= cfg._derived.equityEndMin && b.src === 'tick')
+      const rows = x.builder.bars1m().filter((b) => dayOf(b.t) === day && minOf(b.t) >= lastDecMinFor(day) && b.src === 'tick')
         .map((b) => [b.t, b.o, b.h, b.l, b.c, b.v]);
       if (rows.length) out.symbols[x.symbol] = rows;
     }
@@ -765,7 +766,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     const day = dayOf(t), span = SESSION.forDay(day, cfg, sessionCalendar, segment);
     if (!span.tradingDay) return null;
     const open = C.istMs(day, span.openMin, cfg);
-    const cap = capMin === null ? (span.special ? span.closeMin : lastDecMin) : Math.min(capMin, span.closeMin);
+    const cap = capMin === null ? (span.special ? span.closeMin : lastDecMinFor(day)) : Math.min(capMin, span.closeMin);
     let m = Math.min(Math.floor((t - lagMs - open) / MIN), cap - span.openMin);
     while (m > 0 && !DEC_TFS.some((tf) => m % tf === 0)) m--;
     return m > 0 ? open + m * MIN : null;
@@ -825,7 +826,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
         let full = null;
         for (; i < bars.length; i++) {
           const b = bars[i], end = C.barEnd(b);
-          if (minOf(end) > lastDecMin) { x.done[tf] = b.t; changed = true; noteWait(x, tf, b, 'SESSION END', 'no signal from a bar ending after 15:15 (no exchange equity minute after 15:14)'); continue; }
+          if (minOf(end) > lastDecMinFor(dayOf(end))) { x.done[tf] = b.t; changed = true; noteWait(x, tf, b, 'SESSION END', 'no signal from a bar ending after 15:15 (no exchange equity minute after 15:14)'); continue; }
           const fin = x.builder.finality(b);
           if (!fin.final) { noteWait(x, tf, b, fin.reason, fin.detail); x.retryAt = nextMinute(t); break; }
           const f15 = trendFinality(x, end, t);
@@ -878,7 +879,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     if (!x.warm || !x.id || x.deciding) return false;
     const span = SESSION.forDay(dayOf(t), cfg, sessionCalendar, x.builder.segment);
     if (!span.tradingDay) return false;
-    const lb = lastBoundary(t, span.special ? span.closeMin : lastDecMin, x.builder.segment);
+    const lb = lastBoundary(t, span.special ? span.closeMin : lastDecMinFor(dayOf(t)), x.builder.segment);
     if (lb === null) return false;
     if (!(x.lastTryAt >= lb + lagMs)) return true;
     return !!(x.retryAt && t >= x.retryAt);
@@ -911,7 +912,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     /* after 15:15 no read is needed (no signal can come), but the bars that close are still
        answered — WAIT "SESSION END" — once a minute, from the bars already held */
     const t1 = now();
-    if (minOf(t1) > lastDecMin && Math.floor(t1 / MIN) !== st.sessionEndMin) {
+    if (minOf(t1) > lastDecMinFor(dayOf(t1)) && Math.floor(t1 / MIN) !== st.sessionEndMin) {
       st.sessionEndMin = Math.floor(t1 / MIN);
       for (const x of st.sym.values()) await decideSymbol(x, t1);
     }

@@ -195,6 +195,11 @@ function validate(raw) {
        limit below either would make every OI "too old" by construction */
     if (raw.ivoi.oi.maxAgeSec < Math.max(60, raw.optionChart.quoteSec)) bad.push('ivoi.oi.maxAgeSec must be >= 60 (one minute bucket) and >= optionChart.quoteSec');
   }
+  if (raw.session && raw.session.equityIntradayEndFrom !== undefined) {
+    const L = raw.session.equityIntradayEndFrom;
+    const okRow = (r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.from || '') && hhmm(r.hhmm) && SESSION_MIN(r.hhmm) > SESSION_MIN(raw.session.openHHMM) && SESSION_MIN(r.hhmm) <= SESSION_MIN(raw.session.closeHHMM);
+    if (!Array.isArray(L) || !L.every(okRow)) bad.push('session.equityIntradayEndFrom: must be [{from:"YYYY-MM-DD", hhmm:"HH:MM"}] inside the session');
+  }
   if (raw.history !== undefined) {
     const h = raw.history || {};
     if (!['upstox', 'dhan'].includes(h.priorDaysSource)) bad.push(`history.priorDaysSource: must be "upstox" or "dhan", got ${JSON.stringify(h.priorDaysSource)}`);
@@ -207,6 +212,10 @@ function validate(raw) {
     openMin: SESSION_MIN(cfg.session.openHHMM),
     closeMin: SESSION_MIN(cfg.session.closeHHMM),
     equityEndMin: SESSION_MIN(cfg.session.equityIntradayEndHHMM),
+    /* dated changes of the equity intraday end (owner 29-11-2026: from 2026-12-07 SEBI's CAS review moves
+       cash continuous trading to 15:30, so stock candles run to 15:30). Sorted; equityEndMinFor() picks one. */
+    equityEndFrom: (cfg.session.equityIntradayEndFrom || []).map((r) => ({ from: r.from, min: SESSION_MIN(r.hhmm) }))
+      .sort((a, b) => a.from.localeCompare(b.from)),
     orbStartMin: SESSION_MIN(cfg.orb.startHHMM),
     orbEndMin: SESSION_MIN(cfg.orb.endHHMM),
     tzOffsetMs: cfg.session.tzOffsetMin * 60e3,
@@ -332,4 +341,13 @@ function optionSystemLayer() { return _layer; }
    scanner keeps the config it mounted with: a wired change takes effect at the next restart. */
 OC.onChange(() => { reset(); });
 
-module.exports = { load, validate, reset, SCHEMA, SCORE_KEYS, DEFAULT_FILE, applyOptionSystem, optionSystemLayer, OS_MAP };
+/** the equity intraday end (minute of day) in force on `day` (YYYY-MM-DD): the latest dated row whose
+    from <= day, else session.equityIntradayEndHHMM. A missing/invalid day keeps the base value. */
+function equityEndMinFor(cfg, day) {
+  const D = cfg && cfg._derived; if (!D) return null;
+  let m = D.equityEndMin;
+  if (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}/.test(day)) for (const r of D.equityEndFrom || []) if (r.from <= day.slice(0, 10)) m = r.min;
+  return m;
+}
+
+module.exports = { equityEndMinFor, load, validate, reset, SCHEMA, SCORE_KEYS, DEFAULT_FILE, applyOptionSystem, optionSystemLayer, OS_MAP };
