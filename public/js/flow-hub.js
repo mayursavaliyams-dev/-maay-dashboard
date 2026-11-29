@@ -9,6 +9,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var SYM_RE = /^[A-Z][A-Z0-9&-]{0,19}$/;
+  var agc = function (tag, e, why) { if (window.agCatch) window.agCatch(tag, e, why); };
   function note(t) { $('hubNote').hidden = false; $('hubNote').innerHTML = t; }
   function pageOf(h) { var D = window.agRailData; var p = D && D.pages.filter(function (x) { return x.h === h; })[0]; return p || { h: h, i: '•', t: h.replace(/^\/|\.html$/g, '') }; }
   function size() { var top = $('hubFrame').getBoundingClientRect().top; $('hubFrame').style.height = Math.max(320, window.innerHeight - top) + 'px'; }
@@ -19,14 +20,14 @@
     $('hubTitle').innerHTML = '<i>' + esc(flow.icon || '🔗') + '</i>' + esc(flow.name);
     var pages = flow.pages.map(pageOf), cur = 0;
     var symKey = 'ag-flow-sym:' + fid, sym = params.get('q') || '';
-    if (!sym) { try { sym = sessionStorage.getItem(symKey) || ''; } catch (e) { sym = ''; } }
+    if (!sym) { try { sym = sessionStorage.getItem(symKey) || ''; } catch (e) { sym = ''; agc('flow-hub.sym.get', e, 'storage blocked: no remembered linked stock'); } }
     sym = String(sym).toUpperCase(); if (!SYM_RE.test(sym)) sym = '';
     var bar = $('hubTabs').parentNode;
     if (flow.linked) {
       var box = document.createElement('form'); box.className = 'flowsym'; box.autocomplete = 'off';
       box.innerHTML = '<label>🔗 Linked stock <input id="flowSym" maxlength="20" placeholder="SBIN" value="' + esc(sym) + '" aria-label="Stock for every page of this chain"></label><button type="submit" class="open">Apply</button>';
       bar.insertBefore(box, $('hubOpen'));
-      box.addEventListener('submit', function (e) { e.preventDefault(); var v = $('flowSym').value.trim().toUpperCase(); sym = SYM_RE.test(v) ? v : ''; try { sessionStorage.setItem(symKey, sym); } catch (x) { /* per tab only */ } show(cur); });
+      box.addEventListener('submit', function (e) { e.preventDefault(); var v = $('flowSym').value.trim().toUpperCase(); sym = SYM_RE.test(v) ? v : ''; try { sessionStorage.setItem(symKey, sym); } catch (x) { agc('flow-hub.sym.set', x, 'storage blocked: linked stock kept for this view only'); } show(cur); });
     }
     var next = document.createElement('button'); next.type = 'button'; next.className = 'open'; next.id = 'flowNext';
     bar.insertBefore(next, $('hubOpen'));
@@ -48,8 +49,8 @@
     var st = Number(params.get('step')); show(st >= 1 && st <= pages.length ? st - 1 : 0);
   }
 
-  if (fid === 'p:try') { var tf = null; try { tf = JSON.parse(sessionStorage.getItem('ag-flow-try') || 'null'); } catch (e) { tf = null; } start(tf); }   // Bot Builder 'Try without saving'
+  if (fid === 'p:try') { var tf = null; try { tf = JSON.parse(sessionStorage.getItem('ag-flow-try') || 'null'); } catch (e) { tf = null; agc('flow-hub.try', e, 'unsaved chain unreadable: chain not found shown'); } start(tf); }   // Bot Builder 'Try without saving'
   else if (/^p:/.test(fid)) start(window.agFlowPresets && window.agFlowPresets.byId(fid));
-  else fetch('/api/flows', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+  else fetch('/api/flows', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function (e) { agc('flow-hub.fetch', e, 'chains not reachable: chain not found shown'); return null; })
     .then(function (j) { start(j && j.flows ? j.flows.filter(function (f) { return f.id === fid; })[0] : null); });
 })();

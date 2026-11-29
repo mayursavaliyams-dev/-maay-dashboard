@@ -16,6 +16,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync, readJsonSync } = require('../safe-write');
 
 const MAX_FLOWS = 40, MAX_PAGES = 14;
 const HREF = /^\/[a-z0-9][a-z0-9-]{0,60}\.html$/;
@@ -25,12 +26,10 @@ module.exports = function mountFlows(app, deps = {}) {
   const file = path.join(dir, 'flows.json');
   const now = deps.now || Date.now;
 
-  function load() { try { const j = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(j.flows) ? j.flows : []; } catch (_) { return []; } }
+  // Missing file = no chains yet. A corrupt file THROWS (fail closed: a later save must never overwrite it with []).
+  function load() { const j = readJsonSync(file, { fallback: { flows: [] } }); return j && Array.isArray(j.flows) ? j.flows : []; }
   function save(list) {
-    fs.mkdirSync(dir, { recursive: true });
-    const tmp = file + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify({ v: 1, savedAt: new Date(now()).toISOString(), flows: list }, null, 2));
-    fs.renameSync(tmp, file);
+    writeFileAtomicSync(file, JSON.stringify({ v: 1, savedAt: new Date(now()).toISOString(), flows: list }, null, 2));
   }
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 
@@ -64,7 +63,7 @@ module.exports = function mountFlows(app, deps = {}) {
   }
 
   if (app) {
-    app.get('/api/flows', (_req, res) => res.json({ ok: true, flows: load(), max: { flows: MAX_FLOWS, pages: MAX_PAGES } }));
+    app.get('/api/flows', (_req, res) => { try { res.json({ ok: true, flows: load(), max: { flows: MAX_FLOWS, pages: MAX_PAGES } }); } catch (e) { res.status(500).json({ ok: false, error: e.message.slice(0, 120) }); } });
     app.post('/api/flows', (req, res) => { try { const r = upsert(req.body); res.status(r.code).json(r.body); } catch (e) { res.status(500).json({ ok: false, error: e.message.slice(0, 120) }); } });
     app.post('/api/flows/delete', (req, res) => { try { const r = remove(req.body); res.status(r.code).json(r.body); } catch (e) { res.status(500).json({ ok: false, error: e.message.slice(0, 120) }); } });
   }
