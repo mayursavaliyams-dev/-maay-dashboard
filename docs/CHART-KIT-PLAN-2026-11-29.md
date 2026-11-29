@@ -249,3 +249,13 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
 - **Routes:** `GET /api/chart-alerts`, `POST /api/chart-alerts`, `POST /api/chart-alerts/:id`, `POST /api/chart-alerts/:id/delete` — mounted after route-guard, so the POSTs are gated (loopback / token) like every mutating route.
 - Tests: `test/chart-kit-alerts.test.js` 22 checks. Headless: quick price alert, EMA builder, watchlist, line drag (1395.45 → 1387.2 saved), toggle, delete → 0 page errors.
 - **Monday first live check:** a real price alert firing during market hours (built and tested offline on a Sunday).
+
+## Phase 9 — DONE 29-11: options tools
+- **Chain:** stocks → new `GET /api/chart-kit/chain?symbol=&expiry=` (Dhan option chain through the shared chain lane, 1 call / 3 s for the whole process, 60 s cache); indices → the bot's own `/api/option-chain-full`. Info row: expiry, spot, ATM straddle, expected move %, max pain, PCR, lot.
+- **Expected move:** band spot ± ATM straddle (CE + PE at the strike nearest spot) to that expiry. RELIANCE 29-12: straddle 78.30 = ±5.66 %.
+- **OI profile on the price axis:** OI / OI change / volume per strike (CE red, PE green) + max-pain mark.
+- **CE / PE overlay:** ATM call and put prices as two lines on the left axis of the stock chart.
+- **IV:** on the option charts of the Stock + CALL + PUT layout, a model IV line (Black-Scholes, r 6.5 %, spot = the stock chart's close at the same bar time) on the left axis. Labelled model, not the exchange's IV.
+- **Spread charts:** type `HDFCBANK/ICICIBANK` (ratio) or `NIFTY - BANKNIFTY` (difference; the minus needs spaces so BAJAJ-AUTO stays one symbol). Built on matching bar times from opens and closes (a spread's true high/low is not knowable from two candles).
+- **📐 Strategy:** legs (Buy/Sell, CE/PE/FUT, strike from the chain, lots, premium + IV filled from the chain, editable), templates (long straddle, short strangle, bull call, bear put, iron condor), payoff at expiry + today's model curve, max profit / loss (unlimited shown as such), breakevens, net credit/debit in ₹ × lot, saved in the browser (`pc.strats`, up to 100). A sketch only — no order.
+- Tests: `test/chart-kit-options.test.js` 15 checks (straddle, max pain, PCR, BSM + IV round trip, parity, payoffs, spread parser). Headless: EM + OI + overlay on RELIANCE, iron condor (+₹7,450 / −₹2,550, BE 1345.1 / 1414.9), ratio + difference spreads, IV on CE/PE → 0 page errors.

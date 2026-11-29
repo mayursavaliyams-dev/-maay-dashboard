@@ -114,6 +114,9 @@ async function xbarsAnswer(r, spec, q, t0) {
 }
 function tfLabel(spec) { return { sec: spec.n + 'S', tick: 'T' + spec.n, range: 'R' + spec.n, renko: 'RENKO' + spec.n, lb: 'LB' + spec.n, kagi: 'KAGI' + spec.n, pnf: 'PNF' + spec.n + 'X' + spec.rev }[spec.kind]; }
 
+const _chainCache = new Map();   // symbol|expiry → { at, out }
+let _chain = null;
+function chainSrc() { return _chain || (_chain = new (require('../dhan-chain').DhanChain)()); }
 let _alerts = null;
 function chartAlerts(opts = {}) {
   if (_alerts) return _alerts;
@@ -207,8 +210,30 @@ function mount(app, opts = {}) {
       return res.status(e && e.code === 'BAD_TF' ? 400 : 502).json({ ok: false, error: String(e && e.message || e).slice(0, 200), code: e && e.code || null });
     }
   });
-  /* what the 3-chart panel needs for one stock: expiries, the ATM strike near the last price, the CE/PE contracts,
-     and what the backtest store holds for it */
+  /* phase 9: one stock's option chain for the chart (expected move, OI profile, strategy premiums).
+     Dhan /v2/optionchain through the shared chain lane (1 call per 3 s for the whole process); 60 s cache per
+     symbol + expiry. Indices: the page reads the bot's /api/option-chain-full instead (already cached there). */
+  app.get('/api/chart-kit/chain', async (req, res) => {
+    const t0 = Date.now();
+    try {
+      const sym = String(req.query.symbol || '').trim().toUpperCase();
+      if (!/^[A-Z0-9&_-]{1,30}$/.test(sym)) return res.status(400).json({ ok: false, error: 'symbol required' });
+      const expiry = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.expiry || '')) ? String(req.query.expiry) : null;
+      const ck = sym + '|' + (expiry || ''), hit = _chainCache.get(ck);
+      if (hit && Date.now() - hit.at < 60e3) return sendJson(req, res, { ...hit.out, cached: true, ageSec: Math.round((Date.now() - hit.at) / 1000), timing: { serverMs: Date.now() - t0, dhanCalls: 0 } });
+      const C = chainSrc();
+      const r = await C.getFull(sym, { expiry });
+      if (!r.ok) return res.json({ ok: false, symbol: sym, error: 'ડેટા મળ્યો નથી — ' + r.reason + (r.detail ? ': ' + String(r.detail).slice(0, 120) : '') });
+      const leg = (s) => { const m = (s && s.market_data) || {}, g = (s && s.option_greeks) || {};
+        return m.ltp == null && m.oi == null ? null : { ltp: m.ltp, oi: m.oi, changeOI: m.oi != null && m.prev_oi != null ? m.oi - m.prev_oi : null, volume: m.volume, iv: g.iv ?? null, delta: g.delta ?? null, prevClose: m.close_price }; };
+      const rows = r.rows.map((x) => ({ strike: x.strike_price, ce: leg(x.call_options), pe: leg(x.put_options) }));
+      const ids = C.ids(sym);
+      const out = { ok: true, symbol: sym, expiry: r.expiry, spot: r.rows.length ? r.rows[0].underlying_spot_price : null, lot: ids ? ids.lot : null, rows,
+        source: 'Dhan option chain (shared chain lane, 1 call / 3 s)', at: new Date().toISOString() };
+      _chainCache.set(ck, { at: Date.now(), out });
+      return sendJson(req, res, { ...out, cached: false, timing: { serverMs: Date.now() - t0, dhanCalls: 1 } });
+    } catch (e) { return res.status(502).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
+  });
   /* phase 7: footprint + delta per minute bar from the tick archive (APPROXIMATE side: quote rule, else tick rule) */
   app.get('/api/chart-kit/orderflow', async (req, res) => {
     const t0 = Date.now();

@@ -31,6 +31,26 @@
     var b = Math.floor((m - OPEN_MIN) / tf);
     return (day * 86400 + (OPEN_MIN + b * tf) * 60) - IST;
   }
+  /* phase 9: spread charts. "HDFCBANK/ICICIBANK" = ratio, "NIFTY - BANKNIFTY" = difference (a minus needs spaces:
+     BAJAJ-AUTO is one symbol). Built from both closes on matching bar times; O/H/L of a spread are not knowable
+     from two candles, so a spread bar is drawn from the two opens and two closes (labelled). */
+  function parseSpread(sym) {
+    var m = /^\s*([A-Z0-9&_-]+)\s*\/\s*([A-Z0-9&_-]+)\s*$/i.exec(sym) || /^\s*([A-Z0-9&_-]+)\s+-\s+([A-Z0-9&_-]+)\s*$/i.exec(sym);
+    if (!m) return null;
+    return { a: m[1].toUpperCase(), b: m[2].toUpperCase(), op: sym.indexOf('/') >= 0 ? '/' : '-' };
+  }
+  function spreadJson(sp, ja, jb) {
+    if (!ja.ok || !jb.ok) return { ok: false, error: 'ડેટા મળ્યો નથી — ' + (!ja.ok ? sp.a + ': ' + ja.error : sp.b + ': ' + jb.error) };
+    var ib = {}; for (var i = 0; i < jb.t.length; i++) ib[jb.t[i]] = i;
+    var f = sp.op === '/' ? function (x, y) { return y ? x / y : null; } : function (x, y) { return x - y; };
+    var o = { ok: true, t: [], o: [], h: [], l: [], c: [], count: 0, more: false, key: null, spread: sp, timing: { dhanCalls: ((ja.timing || {}).dhanCalls || 0) + ((jb.timing || {}).dhanCalls || 0) } };
+    for (var k = 0; k < ja.t.length; k++) {
+      var j = ib[ja.t[k]]; if (j == null) continue;
+      var op = f(ja.o[k], jb.o[j]), cl = f(ja.c[k], jb.c[j]); if (op == null || cl == null) continue;
+      o.t.push(ja.t[k]); o.o.push(op); o.c.push(cl); o.h.push(Math.max(op, cl)); o.l.push(Math.min(op, cl));
+    }
+    o.count = o.t.length; return o;
+  }
   function toRows(j) {
     var c = [], v = [], up = css('--up', '#26a69a'), dn = css('--down', '#ef5350');
     for (var i = 0; i < j.t.length; i++) {
@@ -390,7 +410,8 @@
 
     function load(sym, tf, more) {
       if (more) Object.keys(more).forEach(function (k) { opts[k] = more[k]; });
-      st.sym = String(sym || st.sym || 'NIFTY').toUpperCase();
+      st.sym = String(sym || st.sym || 'NIFTY').toUpperCase().trim();
+      st.spread = parseSpread(st.sym);
       var t = tf != null ? tf : st.tf != null ? st.tf : 5; st.tf = normTf(t);
       st.label = opts.strike && opts.type ? st.sym + ' ' + opts.strike + ' ' + opts.type : opts.rolling ? st.sym + ' ' + opts.rolling + ' ATM' : st.sym;
       st.gen++;
@@ -398,7 +419,9 @@
       st.data = []; st.vol = []; st.minutes = {}; st.ha = [];
       chart.applyOptions({ timeScale: { timeVisible: !isDaily(st.tf), secondsVisible: isX(st.tf) } });
       meter({ state: 'loading', symbol: st.sym, tf: st.tf });
-      return fetchBars(isX(st.tf) ? {} : { limit: isDaily(st.tf) ? 10000 : (opts.limit || 1500) }).then(function (j) {
+      var lim = isX(st.tf) ? {} : { limit: isDaily(st.tf) ? 10000 : (opts.limit || 1500) };
+      var getting = st.spread ? Promise.all([fetchBars(lim, st.spread.a), fetchBars(lim, st.spread.b)]).then(function (jj) { var x = spreadJson(st.spread, jj[0], jj[1]); x._fetchMs = Math.max(jj[0]._fetchMs || 0, jj[1]._fetchMs || 0); return x; }) : fetchBars(lim);
+      return getting.then(function (j) {
         if (g !== st.gen) return j;
         if (!j.ok) { main.setData([]); volume.setData([]); legend.textContent = ''; meter({ state: 'error', error: j.error || 'ડેટા મળ્યો નથી' }); return j; }
         var p0 = performance.now();
