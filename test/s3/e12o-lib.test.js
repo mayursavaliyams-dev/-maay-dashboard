@@ -64,3 +64,11 @@ test('optLeg: held contract -> OPT1M/STALE, none held or empty file -> ESTIMATE;
   assert.deepStrictEqual(L.labelCounts([a, b, c, d]), { OPT1M: 1, STALE: 1, ESTIMATE: 2, total: 4, realNets: [9] });
   assert.deepStrictEqual(L.labelCounts(null), { OPT1M: 0, STALE: 0, ESTIMATE: 0, total: 0, realNets: [] });
 });
+
+test('rndDir: deterministic +1/-1 and both sides appear', () => {
+  const { rndDir } = require('../../backtest-s3/e12o-lib');
+  assert.strictEqual(rndDir('a|b|1'), rndDir('a|b|1'));
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) { const d = rndDir(`2026-11-25|SYM${i}|${i * 60000}`); assert.ok(d === 1 || d === -1); seen.add(d); }
+  assert.strictEqual(seen.size, 2);
+});

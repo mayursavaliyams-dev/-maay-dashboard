@@ -33,8 +33,11 @@ function pool(files) {
     const und = legs.map((x) => x.und).filter(Number.isFinite);
     const real = legs.filter((x) => x.label === 'OPT1M' && Number.isFinite(x.net)).map((x) => x.net);
     const cnt = (lab) => legs.filter((x) => x.label === lab).length;
+    // random-direction baseline (same symbol / minutes, coin-flip CE/PE); legs without rnd fields -> not counted
+    const rnd = legs.filter((x) => x.rndLabel === 'OPT1M' && Number.isFinite(x.rndNet)).map((x) => x.rndNet);
     return { id, def, n: legs.length, und: { pf: pfOf(und), meanNet: mean(und) },
-      opt: { OPT1M: real.length, STALE: cnt('STALE'), ESTIMATE: cnt('ESTIMATE'), pf: pfOf(real), meanNet: mean(real) } };
+      opt: { OPT1M: real.length, STALE: cnt('STALE'), ESTIMATE: cnt('ESTIMATE'), pf: pfOf(real), meanNet: mean(real) },
+      rnd: { OPT1M: rnd.length, pf: pfOf(rnd), meanNet: mean(rnd) } };
   });
   return { days: [...new Set(days)].sort(), filesWithoutLegs: missingLegs, rows };
 }
@@ -46,11 +49,11 @@ function main() {
   const names = fs.readdirSync(dir).filter((n) => /^E12O-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort();
   const files = names.map((n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')));
   const out = { study: 'S3-E12 option rerun pooled (T286B)', sources: names, ...pool(files),
-    caveats: ['4 sessions max - context only, no out-of-sample, no random baseline yet, no edge claim',
+    caveats: ['4 sessions max - context only, no out-of-sample, random baseline = coin-flip CE/PE at the same minutes, no edge claim',
       'only OPT1M legs in option PF; option cost 1 % premium round trip', 'survivorship: current F&O list', 'paper, INFO_ONLY'] };
   fs.writeFileSync(path.join(dir, 'E12O-pooled.json'), JSON.stringify(out, null, 1));
   console.log(JSON.stringify({ days: out.days, filesWithoutLegs: out.filesWithoutLegs,
-    rows: out.rows.map((r) => [r.id, r.n, r.und.pf, r.opt.OPT1M, r.opt.STALE, r.opt.ESTIMATE, r.opt.pf, r.opt.meanNet]) }));
+    rows: out.rows.map((r) => [r.id, r.n, r.und.pf, r.opt.OPT1M, r.opt.STALE, r.opt.ESTIMATE, r.opt.pf, r.opt.meanNet, r.rnd.OPT1M, r.rnd.pf, r.rnd.meanNet]) }));
 }
 if (require.main === module) main();
 module.exports = { pool, pfOf };

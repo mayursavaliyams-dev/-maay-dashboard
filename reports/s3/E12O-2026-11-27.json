@@ -48,252 +48,324 @@
      "symbol": "BANKINDIA",
      "und": -1.7274150317767343,
      "label": "STALE",
-     "net": -18.3645
+     "net": -18.3645,
+     "rndLabel": "STALE",
+     "rndNet": -18.3645
     },
     {
      "day": "2026-11-27",
      "symbol": "BDL",
      "und": 1.577647058823538,
      "label": "OPT1M",
-     "net": 9.7843
+     "net": 9.7843,
+     "rndLabel": "OPT1M",
+     "rndNet": 9.7843
     },
     {
      "day": "2026-11-27",
      "symbol": "BEL",
      "und": 0.09867203710485395,
      "label": "OPT1M",
-     "net": 0.9455
+     "net": 0.9455,
+     "rndLabel": "OPT1M",
+     "rndNet": -3.2321
     },
     {
      "day": "2026-11-27",
      "symbol": "BRITANNIA",
      "und": 1.45911076443057,
      "label": "STALE",
-     "net": 29.0272
+     "net": 29.0272,
+     "rndLabel": "STALE",
+     "rndNet": 29.0272
     },
     {
      "day": "2026-11-27",
      "symbol": "CAMS",
      "und": -1.8182490121931714,
      "label": "OPT1M",
-     "net": -26.3499
+     "net": -26.3499,
+     "rndLabel": "OPT1M",
+     "rndNet": -26.3499
     },
     {
      "day": "2026-11-27",
      "symbol": "DELHIVERY",
      "und": -1.4977142857142827,
      "label": "STALE",
-     "net": -22.2766
+     "net": -22.2766,
+     "rndLabel": "OPT1M",
+     "rndNet": 18.8718
     },
     {
      "day": "2026-11-27",
      "symbol": "HAVELLS",
      "und": 2.0204676753782707,
      "label": "STALE",
-     "net": 32.0484
+     "net": 32.0484,
+     "rndLabel": "STALE",
+     "rndNet": 32.0484
     },
     {
      "day": "2026-11-27",
      "symbol": "JIOFIN",
      "und": 1.3132004429678823,
      "label": "OPT1M",
-     "net": 25.4526
+     "net": 25.4526,
+     "rndLabel": "OPT1M",
+     "rndNet": 25.4526
     },
     {
      "day": "2026-11-27",
      "symbol": "LODHA",
      "und": -1.8784328234579426,
      "label": "OPT1M",
-     "net": -22.0164
+     "net": -22.0164,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.0164
     },
     {
      "day": "2026-11-27",
      "symbol": "MAZDOCK",
      "und": 0.3649893752656183,
      "label": "OPT1M",
-     "net": -4.8636
+     "net": -4.8636,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-27",
      "symbol": "NBCC",
      "und": -1.7850041869033764,
      "label": "OPT1M",
-     "net": -25.7734
+     "net": -25.7734,
+     "rndLabel": "STALE",
+     "rndNet": 19.1299
     },
     {
      "day": "2026-11-27",
      "symbol": "POLICYBZR",
      "und": -2.282076949591713,
      "label": "OPT1M",
-     "net": -23.3684
+     "net": -23.3684,
+     "rndLabel": "OPT1M",
+     "rndNet": 17.5128
     },
     {
      "day": "2026-11-27",
      "symbol": "RBLBANK",
      "und": -1.5212024019272925,
      "label": "OPT1M",
-     "net": -20.8582
+     "net": -20.8582,
+     "rndLabel": "OPT1M",
+     "rndNet": -20.8582
     },
     {
      "day": "2026-11-27",
      "symbol": "SONACOMS",
      "und": -1.3753920742660015,
      "label": "OPT1M",
-     "net": -16.4799
+     "net": -16.4799,
+     "rndLabel": "STALE",
+     "rndNet": 13.7009
     },
     {
      "day": "2026-11-27",
      "symbol": "SUZLON",
      "und": -1.145481682496604,
      "label": "OPT1M",
-     "net": -17.8605
+     "net": -17.8605,
+     "rndLabel": "OPT1M",
+     "rndNet": -17.8605
     },
     {
      "day": "2026-11-27",
      "symbol": "COCHINSHIP",
      "und": 0.126849363822396,
      "label": "OPT1M",
-     "net": 4.1
+     "net": 4.1,
+     "rndLabel": "STALE",
+     "rndNet": -1.6353
     },
     {
      "day": "2026-11-27",
      "symbol": "DATAPATTNS",
      "und": 0.8284732288987608,
      "label": "OPT1M",
-     "net": 13.2241
+     "net": 13.2241,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.2241
     },
     {
      "day": "2026-11-27",
      "symbol": "ANGELONE",
      "und": 2.0391332611050923,
      "label": "STALE",
-     "net": 29.3468
+     "net": 29.3468,
+     "rndLabel": "STALE",
+     "rndNet": -19.2857
     },
     {
      "day": "2026-11-27",
      "symbol": "RVNL",
      "und": 0.32955569593597633,
      "label": "OPT1M",
-     "net": -1.9174
+     "net": -1.9174,
+     "rndLabel": "STALE",
+     "rndNet": -8.6477
     },
     {
      "day": "2026-11-27",
      "symbol": "DIXON",
      "und": 1.3702280633938926,
      "label": "OPT1M",
-     "net": 16.7226
+     "net": 16.7226,
+     "rndLabel": "OPT1M",
+     "rndNet": 16.7226
     },
     {
      "day": "2026-11-27",
      "symbol": "HAL",
      "und": 1.0557601115760111,
      "label": "OPT1M",
-     "net": 13.8684
+     "net": 13.8684,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.8684
     },
     {
      "day": "2026-11-27",
      "symbol": "SOLARINDS",
      "und": 3.9498243365903147,
      "label": "OPT1M",
-     "net": 62.1942
+     "net": 62.1942,
+     "rndLabel": "OPT1M",
+     "rndNet": -41.1284
     },
     {
      "day": "2026-11-27",
      "symbol": "UNIONBANK",
      "und": -1.4899034299034355,
      "label": "OPT1M",
-     "net": -19.1714
+     "net": -19.1714,
+     "rndLabel": "OPT1M",
+     "rndNet": -19.1714
     },
     {
      "day": "2026-11-27",
      "symbol": "CANBK",
      "und": -1.5567762561943732,
      "label": "OPT1M",
-     "net": -19.7146
+     "net": -19.7146,
+     "rndLabel": "STALE",
+     "rndNet": 15.3755
     },
     {
      "day": "2026-11-27",
      "symbol": "PNB",
      "und": -1.8010594887861608,
      "label": "OPT1M",
-     "net": -20.8036
+     "net": -20.8036,
+     "rndLabel": "OPT1M",
+     "rndNet": -20.8036
     },
     {
      "day": "2026-11-27",
      "symbol": "AUBANK",
      "und": -1.5551540461744506,
      "label": "OPT1M",
-     "net": -21.5714
+     "net": -21.5714,
+     "rndLabel": "OPT1M",
+     "rndNet": -21.5714
     },
     {
      "day": "2026-11-27",
      "symbol": "GODREJCP",
      "und": 1.0376003443451989,
      "label": "OPT1M",
-     "net": 19.8984
+     "net": 19.8984,
+     "rndLabel": "OPT1M",
+     "rndNet": -21.9756
     },
     {
      "day": "2026-11-27",
      "symbol": "BSE",
      "und": -1.651481163781593,
      "label": "OPT1M",
-     "net": -19.1985
+     "net": -19.1985,
+     "rndLabel": "OPT1M",
+     "rndNet": 14.9076
     },
     {
      "day": "2026-11-27",
      "symbol": "ADANIPORTS",
      "und": 1.1506918238993662,
      "label": "OPT1M",
-     "net": 23.4716
+     "net": 23.4716,
+     "rndLabel": "OPT1M",
+     "rndNet": -27.6564
     },
     {
      "day": "2026-11-27",
      "symbol": "BANKBARODA",
      "und": -1.4543579568579583,
      "label": "OPT1M",
-     "net": -25.0631
+     "net": -25.0631,
+     "rndLabel": "OPT1M",
+     "rndNet": 18.3827
     },
     {
      "day": "2026-11-27",
      "symbol": "MAHABANK",
      "und": -1.1245994832041355,
      "label": "OPT1M",
-     "net": -16.0538
+     "net": -16.0538,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-27",
      "symbol": "POWERGRID",
      "und": -1.2414457512884818,
      "label": "OPT1M",
-     "net": -22.0191
+     "net": -22.0191,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.0191
     },
     {
      "day": "2026-11-27",
      "symbol": "UJJIVANSFB",
      "und": -1.3282090831191122,
      "label": "STALE",
-     "net": -22.1429
+     "net": -22.1429,
+     "rndLabel": "STALE",
+     "rndNet": 11.1429
     },
     {
      "day": "2026-11-27",
      "symbol": "PIDILITIND",
      "und": -1.2207475640274763,
      "label": "STALE",
-     "net": -19.4545
+     "net": -19.4545,
+     "rndLabel": "STALE",
+     "rndNet": -19.4545
     },
     {
      "day": "2026-11-27",
      "symbol": "TATAELXSI",
      "und": -0.36848329048843187,
      "label": "OPT1M",
-     "net": -8.7508
+     "net": -8.7508,
+     "rndLabel": "STALE",
+     "rndNet": 5.4581
     },
     {
      "day": "2026-11-27",
      "symbol": "TIINDIA",
      "und": -1.470199556541028,
      "label": "STALE",
-     "net": -19.3824
+     "net": -19.3824,
+     "rndLabel": "STALE",
+     "rndNet": -19.3824
     }
    ]
   },
@@ -321,63 +393,81 @@
      "symbol": "BANKINDIA",
      "und": -1.7274150317767343,
      "label": "STALE",
-     "net": -18.3645
+     "net": -18.3645,
+     "rndLabel": "STALE",
+     "rndNet": -18.3645
     },
     {
      "day": "2026-11-27",
      "symbol": "BDL",
      "und": 1.577647058823538,
      "label": "OPT1M",
-     "net": 9.7843
+     "net": 9.7843,
+     "rndLabel": "OPT1M",
+     "rndNet": 9.7843
     },
     {
      "day": "2026-11-27",
      "symbol": "CAMS",
      "und": -1.8182490121931714,
      "label": "OPT1M",
-     "net": -26.3499
+     "net": -26.3499,
+     "rndLabel": "OPT1M",
+     "rndNet": -26.3499
     },
     {
      "day": "2026-11-27",
      "symbol": "LODHA",
      "und": -1.8784328234579426,
      "label": "OPT1M",
-     "net": -22.0164
+     "net": -22.0164,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.0164
     },
     {
      "day": "2026-11-27",
      "symbol": "ANGELONE",
      "und": 2.0391332611050923,
      "label": "STALE",
-     "net": 29.3468
+     "net": 29.3468,
+     "rndLabel": "STALE",
+     "rndNet": -19.2857
     },
     {
      "day": "2026-11-27",
      "symbol": "HAL",
      "und": 1.0557601115760111,
      "label": "OPT1M",
-     "net": 13.8684
+     "net": 13.8684,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.8684
     },
     {
      "day": "2026-11-27",
      "symbol": "BSE",
      "und": -1.651481163781593,
      "label": "OPT1M",
-     "net": -19.1985
+     "net": -19.1985,
+     "rndLabel": "OPT1M",
+     "rndNet": 14.9076
     },
     {
      "day": "2026-11-27",
      "symbol": "ADANIPORTS",
      "und": 1.1506918238993662,
      "label": "OPT1M",
-     "net": 23.4716
+     "net": 23.4716,
+     "rndLabel": "OPT1M",
+     "rndNet": -27.6564
     },
     {
      "day": "2026-11-27",
      "symbol": "UJJIVANSFB",
      "und": -1.3282090831191122,
      "label": "STALE",
-     "net": -22.1429
+     "net": -22.1429,
+     "rndLabel": "STALE",
+     "rndNet": 11.1429
     }
    ]
   },
@@ -405,98 +495,126 @@
      "symbol": "BANKINDIA",
      "und": -1.7213896823484878,
      "label": "OPT1M",
-     "net": -22.1449
+     "net": -22.1449,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.1449
     },
     {
      "day": "2026-11-27",
      "symbol": "BDL",
      "und": 1.577647058823538,
      "label": "OPT1M",
-     "net": 10.1111
+     "net": 10.1111,
+     "rndLabel": "OPT1M",
+     "rndNet": -16.0754
     },
     {
      "day": "2026-11-27",
      "symbol": "BEL",
      "und": 0.14759555501282762,
      "label": "OPT1M",
-     "net": 1.3437
+     "net": 1.3437,
+     "rndLabel": "OPT1M",
+     "rndNet": 1.3437
     },
     {
      "day": "2026-11-27",
      "symbol": "DELHIVERY",
      "und": -1.496029344616599,
      "label": "OPT1M",
-     "net": -22.2766
+     "net": -22.2766,
+     "rndLabel": "STALE",
+     "rndNet": 13.8734
     },
     {
      "day": "2026-11-27",
      "symbol": "MAZDOCK",
      "und": 0.6163593758321375,
      "label": "OPT1M",
-     "net": -1.5291
+     "net": -1.5291,
+     "rndLabel": "OPT1M",
+     "rndNet": -1.5291
     },
     {
      "day": "2026-11-27",
      "symbol": "RBLBANK",
      "und": -1.5164368145652616,
      "label": "OPT1M",
-     "net": -24.1076
+     "net": -24.1076,
+     "rndLabel": "STALE",
+     "rndNet": 24.5319
     },
     {
      "day": "2026-11-27",
      "symbol": "HAVELLS",
      "und": 1.4446696644759676,
      "label": "STALE",
-     "net": 17.2278
+     "net": 17.2278,
+     "rndLabel": "STALE",
+     "rndNet": -20.9713
     },
     {
      "day": "2026-11-27",
      "symbol": "SUZLON",
      "und": -1.4647105911330074,
      "label": "OPT1M",
-     "net": -17.0428
+     "net": -17.0428,
+     "rndLabel": "STALE",
+     "rndNet": 12.3333
     },
     {
      "day": "2026-11-27",
      "symbol": "HAL",
      "und": 1.2495380684313564,
      "label": "OPT1M",
-     "net": 19.3142
+     "net": 19.3142,
+     "rndLabel": "OPT1M",
+     "rndNet": -18.4881
     },
     {
      "day": "2026-11-27",
      "symbol": "SOLARINDS",
      "und": 3.5570212765957443,
      "label": "OPT1M",
-     "net": 53.8318
+     "net": 53.8318,
+     "rndLabel": "OPT1M",
+     "rndNet": -37.5455
     },
     {
      "day": "2026-11-27",
      "symbol": "ANGELONE",
      "und": 0.9989812332439647,
      "label": "STALE",
-     "net": 9.3933
+     "net": 9.3933,
+     "rndLabel": "OPT1M",
+     "rndNet": -11.1093
     },
     {
      "day": "2026-11-27",
      "symbol": "BANKBARODA",
      "und": -1.4541593586587194,
      "label": "OPT1M",
-     "net": -25.1379
+     "net": -25.1379,
+     "rndLabel": "OPT1M",
+     "rndNet": -25.1379
     },
     {
      "day": "2026-11-27",
      "symbol": "MAHABANK",
      "und": -1.0017365207492464,
      "label": "OPT1M",
-     "net": -14.1868
+     "net": -14.1868,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-27",
      "symbol": "DATAPATTNS",
      "und": -0.4064203233256351,
      "label": "OPT1M",
-     "net": -2.87
+     "net": -2.87,
+     "rndLabel": "OPT1M",
+     "rndNet": -2.87
     }
    ]
   },
@@ -524,28 +642,36 @@
      "symbol": "SHRIRAMFIN",
      "und": 1.0214862404968437,
      "label": "OPT1M",
-     "net": 10.2388
+     "net": 10.2388,
+     "rndLabel": "OPT1M",
+     "rndNet": 10.2388
     },
     {
      "day": "2026-11-27",
      "symbol": "PREMIERENE",
      "und": -1.972558474271324,
      "label": "STALE",
-     "net": -23.3906
+     "net": -23.3906,
+     "rndLabel": "STALE",
+     "rndNet": 21.1675
     },
     {
      "day": "2026-11-27",
      "symbol": "ADANIPORTS",
      "und": 0.8859246413369068,
      "label": "OPT1M",
-     "net": 14.1235
+     "net": 14.1235,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.9672
     },
     {
      "day": "2026-11-27",
      "symbol": "ZYDUSLIFE",
      "und": 0.8842060085836909,
      "label": "OPT1M",
-     "net": 19.7063
+     "net": 19.7063,
+     "rndLabel": "OPT1M",
+     "rndNet": 19.7063
     }
    ]
   },
@@ -605,7 +731,9 @@
      "symbol": "MAZDOCK",
      "und": -0.08644243481939817,
      "label": "OPT1M",
-     "net": -1.1323
+     "net": -1.1323,
+     "rndLabel": "OPT1M",
+     "rndNet": -1.1323
     }
    ]
   },
@@ -649,84 +777,108 @@
      "symbol": "BANKINDIA",
      "und": -1.7274150317767343,
      "label": "STALE",
-     "net": -18.3645
+     "net": -18.3645,
+     "rndLabel": "STALE",
+     "rndNet": -18.3645
     },
     {
      "day": "2026-11-27",
      "symbol": "LODHA",
      "und": -1.8784328234579426,
      "label": "OPT1M",
-     "net": -22.0164
+     "net": -22.0164,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.0164
     },
     {
      "day": "2026-11-27",
      "symbol": "BEL",
      "und": 0.14759555501282762,
      "label": "OPT1M",
-     "net": 1.3437
+     "net": 1.3437,
+     "rndLabel": "OPT1M",
+     "rndNet": 1.3437
     },
     {
      "day": "2026-11-27",
      "symbol": "RBLBANK",
      "und": -1.5164368145652616,
      "label": "OPT1M",
-     "net": -24.1076
+     "net": -24.1076,
+     "rndLabel": "STALE",
+     "rndNet": 24.5319
     },
     {
      "day": "2026-11-27",
      "symbol": "HAL",
      "und": 1.0557601115760111,
      "label": "OPT1M",
-     "net": 13.8684
+     "net": 13.8684,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.8684
     },
     {
      "day": "2026-11-27",
      "symbol": "HAVELLS",
      "und": 1.4446696644759676,
      "label": "STALE",
-     "net": 17.2278
+     "net": 17.2278,
+     "rndLabel": "STALE",
+     "rndNet": -20.9713
     },
     {
      "day": "2026-11-27",
      "symbol": "SUZLON",
      "und": -1.4647105911330074,
      "label": "OPT1M",
-     "net": -17.0428
+     "net": -17.0428,
+     "rndLabel": "STALE",
+     "rndNet": 12.3333
     },
     {
      "day": "2026-11-27",
      "symbol": "SOLARINDS",
      "und": 3.5570212765957443,
      "label": "OPT1M",
-     "net": 53.8318
+     "net": 53.8318,
+     "rndLabel": "OPT1M",
+     "rndNet": -37.5455
     },
     {
      "day": "2026-11-27",
      "symbol": "BSE",
      "und": -1.651481163781593,
      "label": "OPT1M",
-     "net": -19.1985
+     "net": -19.1985,
+     "rndLabel": "OPT1M",
+     "rndNet": 14.9076
     },
     {
      "day": "2026-11-27",
      "symbol": "BANKBARODA",
      "und": -1.4541593586587194,
      "label": "OPT1M",
-     "net": -25.1379
+     "net": -25.1379,
+     "rndLabel": "OPT1M",
+     "rndNet": -25.1379
     },
     {
      "day": "2026-11-27",
      "symbol": "MAHABANK",
      "und": -1.0017365207492464,
      "label": "OPT1M",
-     "net": -14.1868
+     "net": -14.1868,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-27",
      "symbol": "DATAPATTNS",
      "und": -0.4064203233256351,
      "label": "OPT1M",
-     "net": -2.87
+     "net": -2.87,
+     "rndLabel": "OPT1M",
+     "rndNet": -2.87
     }
    ]
   },
@@ -754,42 +906,54 @@
      "symbol": "BDL",
      "und": 1.577647058823538,
      "label": "OPT1M",
-     "net": 9.7843
+     "net": 9.7843,
+     "rndLabel": "OPT1M",
+     "rndNet": 9.7843
     },
     {
      "day": "2026-11-27",
      "symbol": "DELHIVERY",
      "und": -1.496029344616599,
      "label": "OPT1M",
-     "net": -22.2766
+     "net": -22.2766,
+     "rndLabel": "STALE",
+     "rndNet": 13.8734
     },
     {
      "day": "2026-11-27",
      "symbol": "MAZDOCK",
      "und": 0.6163593758321375,
      "label": "OPT1M",
-     "net": -1.5291
+     "net": -1.5291,
+     "rndLabel": "OPT1M",
+     "rndNet": -1.5291
     },
     {
      "day": "2026-11-27",
      "symbol": "ANGELONE",
      "und": 2.0391332611050923,
      "label": "STALE",
-     "net": 29.3468
+     "net": 29.3468,
+     "rndLabel": "STALE",
+     "rndNet": -19.2857
     },
     {
      "day": "2026-11-27",
      "symbol": "ADANIPORTS",
      "und": 1.1506918238993662,
      "label": "OPT1M",
-     "net": 23.4716
+     "net": 23.4716,
+     "rndLabel": "OPT1M",
+     "rndNet": -27.6564
     },
     {
      "day": "2026-11-27",
      "symbol": "UJJIVANSFB",
      "und": -1.3282090831191122,
      "label": "STALE",
-     "net": -22.1429
+     "net": -22.1429,
+     "rndLabel": "STALE",
+     "rndNet": 11.1429
     }
    ]
   },
@@ -817,7 +981,9 @@
      "symbol": "CAMS",
      "und": -1.8182490121931714,
      "label": "OPT1M",
-     "net": -26.3499
+     "net": -26.3499,
+     "rndLabel": "OPT1M",
+     "rndNet": -26.3499
     }
    ]
   },
@@ -845,21 +1011,27 @@
      "symbol": "ADANIPORTS",
      "und": 0.8859246413369068,
      "label": "OPT1M",
-     "net": 14.1235
+     "net": 14.1235,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.9672
     },
     {
      "day": "2026-11-27",
      "symbol": "ZYDUSLIFE",
      "und": 0.8842060085836909,
      "label": "OPT1M",
-     "net": 19.7063
+     "net": 19.7063,
+     "rndLabel": "OPT1M",
+     "rndNet": 19.7063
     },
     {
      "day": "2026-11-27",
      "symbol": "MAZDOCK",
      "und": -0.08644243481939817,
      "label": "OPT1M",
-     "net": -1.1323
+     "net": -1.1323,
+     "rndLabel": "OPT1M",
+     "rndNet": -1.1323
     }
    ]
   },
@@ -887,14 +1059,18 @@
      "symbol": "SHRIRAMFIN",
      "und": 1.0214862404968437,
      "label": "OPT1M",
-     "net": 10.2388
+     "net": 10.2388,
+     "rndLabel": "OPT1M",
+     "rndNet": 10.2388
     },
     {
      "day": "2026-11-27",
      "symbol": "PREMIERENE",
      "und": -1.972558474271324,
      "label": "STALE",
-     "net": -23.3906
+     "net": -23.3906,
+     "rndLabel": "STALE",
+     "rndNet": 21.1675
     }
    ]
   },
@@ -938,133 +1114,171 @@
      "symbol": "BANKINDIA",
      "und": -1.7274150317767343,
      "label": "STALE",
-     "net": -18.3645
+     "net": -18.3645,
+     "rndLabel": "STALE",
+     "rndNet": -18.3645
     },
     {
      "day": "2026-11-27",
      "symbol": "BDL",
      "und": 1.577647058823538,
      "label": "OPT1M",
-     "net": 9.7843
+     "net": 9.7843,
+     "rndLabel": "OPT1M",
+     "rndNet": 9.7843
     },
     {
      "day": "2026-11-27",
      "symbol": "CAMS",
      "und": -1.8182490121931714,
      "label": "OPT1M",
-     "net": -26.3499
+     "net": -26.3499,
+     "rndLabel": "OPT1M",
+     "rndNet": -26.3499
     },
     {
      "day": "2026-11-27",
      "symbol": "LODHA",
      "und": -1.8784328234579426,
      "label": "OPT1M",
-     "net": -22.0164
+     "net": -22.0164,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.0164
     },
     {
      "day": "2026-11-27",
      "symbol": "BEL",
      "und": 0.14759555501282762,
      "label": "OPT1M",
-     "net": 1.3437
+     "net": 1.3437,
+     "rndLabel": "OPT1M",
+     "rndNet": 1.3437
     },
     {
      "day": "2026-11-27",
      "symbol": "DELHIVERY",
      "und": -1.496029344616599,
      "label": "OPT1M",
-     "net": -22.2766
+     "net": -22.2766,
+     "rndLabel": "STALE",
+     "rndNet": 13.8734
     },
     {
      "day": "2026-11-27",
      "symbol": "MAZDOCK",
      "und": 0.6163593758321375,
      "label": "OPT1M",
-     "net": -1.5291
+     "net": -1.5291,
+     "rndLabel": "OPT1M",
+     "rndNet": -1.5291
     },
     {
      "day": "2026-11-27",
      "symbol": "ANGELONE",
      "und": 2.0391332611050923,
      "label": "STALE",
-     "net": 29.3468
+     "net": 29.3468,
+     "rndLabel": "STALE",
+     "rndNet": -19.2857
     },
     {
      "day": "2026-11-27",
      "symbol": "RBLBANK",
      "und": -1.5164368145652616,
      "label": "OPT1M",
-     "net": -24.1076
+     "net": -24.1076,
+     "rndLabel": "STALE",
+     "rndNet": 24.5319
     },
     {
      "day": "2026-11-27",
      "symbol": "HAL",
      "und": 1.0557601115760111,
      "label": "OPT1M",
-     "net": 13.8684
+     "net": 13.8684,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.8684
     },
     {
      "day": "2026-11-27",
      "symbol": "HAVELLS",
      "und": 1.4446696644759676,
      "label": "STALE",
-     "net": 17.2278
+     "net": 17.2278,
+     "rndLabel": "STALE",
+     "rndNet": -20.9713
     },
     {
      "day": "2026-11-27",
      "symbol": "SUZLON",
      "und": -1.4647105911330074,
      "label": "OPT1M",
-     "net": -17.0428
+     "net": -17.0428,
+     "rndLabel": "STALE",
+     "rndNet": 12.3333
     },
     {
      "day": "2026-11-27",
      "symbol": "SOLARINDS",
      "und": 3.5570212765957443,
      "label": "OPT1M",
-     "net": 53.8318
+     "net": 53.8318,
+     "rndLabel": "OPT1M",
+     "rndNet": -37.5455
     },
     {
      "day": "2026-11-27",
      "symbol": "BSE",
      "und": -1.651481163781593,
      "label": "OPT1M",
-     "net": -19.1985
+     "net": -19.1985,
+     "rndLabel": "OPT1M",
+     "rndNet": 14.9076
     },
     {
      "day": "2026-11-27",
      "symbol": "ADANIPORTS",
      "und": 1.1506918238993662,
      "label": "OPT1M",
-     "net": 23.4716
+     "net": 23.4716,
+     "rndLabel": "OPT1M",
+     "rndNet": -27.6564
     },
     {
      "day": "2026-11-27",
      "symbol": "BANKBARODA",
      "und": -1.4541593586587194,
      "label": "OPT1M",
-     "net": -25.1379
+     "net": -25.1379,
+     "rndLabel": "OPT1M",
+     "rndNet": -25.1379
     },
     {
      "day": "2026-11-27",
      "symbol": "MAHABANK",
      "und": -1.0017365207492464,
      "label": "OPT1M",
-     "net": -14.1868
+     "net": -14.1868,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-27",
      "symbol": "UJJIVANSFB",
      "und": -1.3282090831191122,
      "label": "STALE",
-     "net": -22.1429
+     "net": -22.1429,
+     "rndLabel": "STALE",
+     "rndNet": 11.1429
     },
     {
      "day": "2026-11-27",
      "symbol": "DATAPATTNS",
      "und": -0.4064203233256351,
      "label": "OPT1M",
-     "net": -2.87
+     "net": -2.87,
+     "rndLabel": "OPT1M",
+     "rndNet": -2.87
     }
    ]
   },
@@ -1092,70 +1306,90 @@
      "symbol": "LODHA",
      "und": -1.8784328234579426,
      "label": "OPT1M",
-     "net": -22.0164
+     "net": -22.0164,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.0164
     },
     {
      "day": "2026-11-27",
      "symbol": "UJJIVANSFB",
      "und": -1.3282090831191122,
      "label": "STALE",
-     "net": -22.1429
+     "net": -22.1429,
+     "rndLabel": "STALE",
+     "rndNet": 11.1429
     },
     {
      "day": "2026-11-27",
      "symbol": "BANKINDIA",
      "und": -1.7274150317767343,
      "label": "STALE",
-     "net": -18.3645
+     "net": -18.3645,
+     "rndLabel": "STALE",
+     "rndNet": -18.3645
     },
     {
      "day": "2026-11-27",
      "symbol": "SOLARINDS",
      "und": 3.5570212765957443,
      "label": "OPT1M",
-     "net": 53.8318
+     "net": 53.8318,
+     "rndLabel": "OPT1M",
+     "rndNet": -37.5455
     },
     {
      "day": "2026-11-27",
      "symbol": "ANGELONE",
      "und": 2.0391332611050923,
      "label": "STALE",
-     "net": 29.3468
+     "net": 29.3468,
+     "rndLabel": "STALE",
+     "rndNet": -19.2857
     },
     {
      "day": "2026-11-27",
      "symbol": "CAMS",
      "und": -1.8182490121931714,
      "label": "OPT1M",
-     "net": -26.3499
+     "net": -26.3499,
+     "rndLabel": "OPT1M",
+     "rndNet": -26.3499
     },
     {
      "day": "2026-11-27",
      "symbol": "BDL",
      "und": 1.577647058823538,
      "label": "OPT1M",
-     "net": 9.7843
+     "net": 9.7843,
+     "rndLabel": "OPT1M",
+     "rndNet": 9.7843
     },
     {
      "day": "2026-11-27",
      "symbol": "BSE",
      "und": -1.651481163781593,
      "label": "OPT1M",
-     "net": -19.1985
+     "net": -19.1985,
+     "rndLabel": "OPT1M",
+     "rndNet": 14.9076
     },
     {
      "day": "2026-11-27",
      "symbol": "MAHABANK",
      "und": -1.0017365207492464,
      "label": "OPT1M",
-     "net": -14.1868
+     "net": -14.1868,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-27",
      "symbol": "HAVELLS",
      "und": 1.4446696644759676,
      "label": "STALE",
-     "net": 17.2278
+     "net": 17.2278,
+     "rndLabel": "STALE",
+     "rndNet": -20.9713
     }
    ]
   },
@@ -1183,35 +1417,45 @@
      "symbol": "SHRIRAMFIN",
      "und": 1.0214862404968437,
      "label": "OPT1M",
-     "net": 10.2388
+     "net": 10.2388,
+     "rndLabel": "OPT1M",
+     "rndNet": 10.2388
     },
     {
      "day": "2026-11-27",
      "symbol": "PREMIERENE",
      "und": -1.972558474271324,
      "label": "STALE",
-     "net": -23.3906
+     "net": -23.3906,
+     "rndLabel": "STALE",
+     "rndNet": 21.1675
     },
     {
      "day": "2026-11-27",
      "symbol": "ADANIPORTS",
      "und": 0.8859246413369068,
      "label": "OPT1M",
-     "net": 14.1235
+     "net": 14.1235,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.9672
     },
     {
      "day": "2026-11-27",
      "symbol": "ZYDUSLIFE",
      "und": 0.8842060085836909,
      "label": "OPT1M",
-     "net": 19.7063
+     "net": 19.7063,
+     "rndLabel": "OPT1M",
+     "rndNet": 19.7063
     },
     {
      "day": "2026-11-27",
      "symbol": "MAZDOCK",
      "und": -0.08644243481939817,
      "label": "OPT1M",
-     "net": -1.1323
+     "net": -1.1323,
+     "rndLabel": "OPT1M",
+     "rndNet": -1.1323
     }
    ]
   },
@@ -1239,35 +1483,45 @@
      "symbol": "PREMIERENE",
      "und": -1.972558474271324,
      "label": "STALE",
-     "net": -23.3906
+     "net": -23.3906,
+     "rndLabel": "STALE",
+     "rndNet": 21.1675
     },
     {
      "day": "2026-11-27",
      "symbol": "SHRIRAMFIN",
      "und": 1.0214862404968437,
      "label": "OPT1M",
-     "net": 10.2388
+     "net": 10.2388,
+     "rndLabel": "OPT1M",
+     "rndNet": 10.2388
     },
     {
      "day": "2026-11-27",
      "symbol": "MAZDOCK",
      "und": -0.08644243481939817,
      "label": "OPT1M",
-     "net": -1.1323
+     "net": -1.1323,
+     "rndLabel": "OPT1M",
+     "rndNet": -1.1323
     },
     {
      "day": "2026-11-27",
      "symbol": "ZYDUSLIFE",
      "und": 0.8842060085836909,
      "label": "OPT1M",
-     "net": 19.7063
+     "net": 19.7063,
+     "rndLabel": "OPT1M",
+     "rndNet": 19.7063
     },
     {
      "day": "2026-11-27",
      "symbol": "ADANIPORTS",
      "und": 0.8859246413369068,
      "label": "OPT1M",
-     "net": 14.1235
+     "net": 14.1235,
+     "rndLabel": "OPT1M",
+     "rndNet": -22.9672
     }
    ]
   }

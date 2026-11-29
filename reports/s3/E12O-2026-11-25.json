@@ -48,322 +48,414 @@
      "symbol": "APOLLOHOSP",
      "und": -1.1635716225548447,
      "label": "OPT1M",
-     "net": -26.2174
+     "net": -26.2174,
+     "rndLabel": "OPT1M",
+     "rndNet": -26.2174
     },
     {
      "day": "2026-11-25",
      "symbol": "AUBANK",
      "und": -0.5362849771780069,
      "label": "OPT1M",
-     "net": -9.2667
+     "net": -9.2667,
+     "rndLabel": "OPT1M",
+     "rndNet": -9.2667
     },
     {
      "day": "2026-11-25",
      "symbol": "BAJAJFINSV",
      "und": 0.1694654498044376,
      "label": "STALE",
-     "net": 6.84
+     "net": 6.84,
+     "rndLabel": "STALE",
+     "rndNet": 6.84
     },
     {
      "day": "2026-11-25",
      "symbol": "BANDHANBNK",
      "und": -1.66382277697208,
      "label": "OPT1M",
-     "net": -19.9796
+     "net": -19.9796,
+     "rndLabel": "OPT1M",
+     "rndNet": -19.9796
     },
     {
      "day": "2026-11-25",
      "symbol": "BHARTIARTL",
      "und": 0.7674121166791239,
      "label": "OPT1M",
-     "net": 20.0714
+     "net": 20.0714,
+     "rndLabel": "OPT1M",
+     "rndNet": -16.2692
     },
     {
      "day": "2026-11-25",
      "symbol": "COFORGE",
      "und": 3.2888766426451843,
      "label": "STALE",
-     "net": 46.1334
+     "net": 46.1334,
+     "rndLabel": "STALE",
+     "rndNet": -35.3672
     },
     {
      "day": "2026-11-25",
      "symbol": "GMRAIRPORT",
      "und": 0.2326829268292655,
      "label": "STALE",
-     "net": 0.4085
+     "net": 0.4085,
+     "rndLabel": "STALE",
+     "rndNet": 0.4085
     },
     {
      "day": "2026-11-25",
      "symbol": "INDHOTEL",
      "und": -1.3126176695593035,
      "label": "OPT1M",
-     "net": -18.6642
+     "net": -18.6642,
+     "rndLabel": "OPT1M",
+     "rndNet": -18.6642
     },
     {
      "day": "2026-11-25",
      "symbol": "ITC",
      "und": 1.2667813267813304,
      "label": "OPT1M",
-     "net": 13.2857
+     "net": 13.2857,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.2857
     },
     {
      "day": "2026-11-25",
      "symbol": "JINDALSTEL",
      "und": 1.4686171347316073,
      "label": "STALE",
-     "net": 30.7487
+     "net": 30.7487,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "KALYANKJIL",
      "und": 1.5843266832917813,
      "label": "OPT1M",
-     "net": 11.2655
+     "net": 11.2655,
+     "rndLabel": "STALE",
+     "rndNet": -11.625
     },
     {
      "day": "2026-11-25",
      "symbol": "MCX",
      "und": -2.180254716672656,
      "label": "OPT1M",
-     "net": -25.0201
+     "net": -25.0201,
+     "rndLabel": "OPT1M",
+     "rndNet": 18.4444
     },
     {
      "day": "2026-11-25",
      "symbol": "MOTHERSON",
      "und": -1.0897970873194796,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "NAVINFLUOR",
      "und": -0.0952165819791719,
      "label": "STALE",
-     "net": 2.1833
+     "net": 2.1833,
+     "rndLabel": "STALE",
+     "rndNet": 2.1833
     },
     {
      "day": "2026-11-25",
      "symbol": "NYKAA",
      "und": -1.475208086329204,
      "label": "STALE",
-     "net": -18.5182
+     "net": -18.5182,
+     "rndLabel": "OPT1M",
+     "rndNet": 15.8724
     },
     {
      "day": "2026-11-25",
      "symbol": "PFC",
      "und": 1.1711901504787996,
      "label": "OPT1M",
-     "net": 15.895
+     "net": 15.895,
+     "rndLabel": "OPT1M",
+     "rndNet": -3.7778
     },
     {
      "day": "2026-11-25",
      "symbol": "RELIANCE",
      "und": -0.9987387387387452,
      "label": "OPT1M",
-     "net": -13.3173
+     "net": -13.3173,
+     "rndLabel": "OPT1M",
+     "rndNet": -13.3173
     },
     {
      "day": "2026-11-25",
      "symbol": "SBICARD",
      "und": -0.8021150278293097,
      "label": "STALE",
-     "net": -7.0665
+     "net": -7.0665,
+     "rndLabel": "STALE",
+     "rndNet": 6.4586
     },
     {
      "day": "2026-11-25",
      "symbol": "SYRMA",
      "und": 3.003991323210415,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "STALE",
+     "rndNet": -27.1059
     },
     {
      "day": "2026-11-25",
      "symbol": "UJJIVANSFB",
      "und": -1.488685677725986,
      "label": "OPT1M",
-     "net": -15.0212
+     "net": -15.0212,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "ENRIN",
      "und": -2.020705517886367,
      "label": "STALE",
-     "net": -12.25
+     "net": -12.25,
+     "rndLabel": "STALE",
+     "rndNet": -12.25
     },
     {
      "day": "2026-11-25",
      "symbol": "COLPAL",
      "und": 0.6271328826332756,
      "label": "OPT1M",
-     "net": 5.6713
+     "net": 5.6713,
+     "rndLabel": "STALE",
+     "rndNet": -15.0625
     },
     {
      "day": "2026-11-25",
      "symbol": "DIXON",
      "und": 2.4315572232645404,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "ICICILIFE",
      "und": -1.5170778683681925,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "IDFCFIRSTB",
      "und": -0.5853540429419917,
      "label": "STALE",
-     "net": -7.7055
+     "net": -7.7055,
+     "rndLabel": "STALE",
+     "rndNet": 4.9748
     },
     {
      "day": "2026-11-25",
      "symbol": "COROMANDEL",
      "und": 0.5394773786954985,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "TITAN",
      "und": -0.9873237006685358,
      "label": "OPT1M",
-     "net": -18.2
+     "net": -18.2,
+     "rndLabel": "OPT1M",
+     "rndNet": 6.5401
     },
     {
      "day": "2026-11-25",
      "symbol": "KAYNES",
      "und": 2.4512917795844626,
      "label": "STALE",
-     "net": 20.934
+     "net": 20.934,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "LODHA",
      "und": -2.0524324073752176,
      "label": "STALE",
-     "net": -1
+     "net": -1,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "NESTLEIND",
      "und": 1.4948711785472881,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "GODREJPROP",
      "und": -0.018458822307614774,
      "label": "STALE",
-     "net": -2.7485
+     "net": -2.7485,
+     "rndLabel": "STALE",
+     "rndNet": -2.7485
     },
     {
      "day": "2026-11-25",
      "symbol": "HYUNDAI",
      "und": -0.1879438942330388,
      "label": "STALE",
-     "net": -0.8589
+     "net": -0.8589,
+     "rndLabel": "OPT1M",
+     "rndNet": 4.1908
     },
     {
      "day": "2026-11-25",
      "symbol": "HDFCAMC",
      "und": -1.034306887860649,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "STALE",
+     "rndNet": 7.6
     },
     {
      "day": "2026-11-25",
      "symbol": "HDFCLIFE",
      "und": -1.4622696376854505,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DABUR",
      "und": 3.8727894800925444,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DMART",
      "und": -0.9748779329818307,
      "label": "OPT1M",
-     "net": -15.6079
+     "net": -15.6079,
+     "rndLabel": "OPT1M",
+     "rndNet": 12.007
     },
     {
      "day": "2026-11-25",
      "symbol": "KPITTECH",
      "und": 2.1942148134116266,
      "label": "STALE",
-     "net": 24
+     "net": 24,
+     "rndLabel": "STALE",
+     "rndNet": 24
     },
     {
      "day": "2026-11-25",
      "symbol": "BIOCON",
      "und": 0.4772640859622506,
      "label": "OPT1M",
-     "net": 13.0426
+     "net": 13.0426,
+     "rndLabel": "STALE",
+     "rndNet": -13.2363
     },
     {
      "day": "2026-11-25",
      "symbol": "OFSS",
      "und": 2.7929396311669206,
      "label": "OPT1M",
-     "net": 34.4706
+     "net": 34.4706,
+     "rndLabel": "OPT1M",
+     "rndNet": 34.4706
     },
     {
      "day": "2026-11-25",
      "symbol": "TATACONSUM",
      "und": 0.22044531316392918,
      "label": "OPT1M",
-     "net": 3.8656
+     "net": 3.8656,
+     "rndLabel": "OPT1M",
+     "rndNet": 3.8656
     },
     {
      "day": "2026-11-25",
      "symbol": "SIEMENS",
      "und": 0.8496997432749165,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "CAMS",
      "und": -0.7622471910112358,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "STALE",
+     "rndNet": 13.4615
     },
     {
      "day": "2026-11-25",
      "symbol": "INOXWIND",
      "und": 0.8633088373845901,
      "label": "STALE",
-     "net": 4.5738
+     "net": 4.5738,
+     "rndLabel": "STALE",
+     "rndNet": 4.5738
     },
     {
      "day": "2026-11-25",
      "symbol": "MAZDOCK",
      "und": -0.07669727834362745,
      "label": "STALE",
-     "net": -1.8118
+     "net": -1.8118,
+     "rndLabel": "STALE",
+     "rndNet": -1.8118
     },
     {
      "day": "2026-11-25",
      "symbol": "SAGILITY",
      "und": 1.0899240616185746,
      "label": "STALE",
-     "net": 12.9394
+     "net": 12.9394,
+     "rndLabel": "STALE",
+     "rndNet": -13.7962
     },
     {
      "day": "2026-11-25",
      "symbol": "UNITDSPR",
      "und": -1.2342012449130793,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     }
    ]
   },
@@ -391,105 +483,135 @@
      "symbol": "BAJAJFINSV",
      "und": 0.1694654498044376,
      "label": "STALE",
-     "net": 6.84
+     "net": 6.84,
+     "rndLabel": "STALE",
+     "rndNet": 6.84
     },
     {
      "day": "2026-11-25",
      "symbol": "COFORGE",
      "und": 3.2888766426451843,
      "label": "STALE",
-     "net": 46.1334
+     "net": 46.1334,
+     "rndLabel": "STALE",
+     "rndNet": -35.3672
     },
     {
      "day": "2026-11-25",
      "symbol": "ITC",
      "und": 1.2667813267813304,
      "label": "OPT1M",
-     "net": 13.2857
+     "net": 13.2857,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.2857
     },
     {
      "day": "2026-11-25",
      "symbol": "UJJIVANSFB",
      "und": -1.488685677725986,
      "label": "OPT1M",
-     "net": -15.0212
+     "net": -15.0212,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "COLPAL",
      "und": 0.6271328826332756,
      "label": "OPT1M",
-     "net": 5.6713
+     "net": 5.6713,
+     "rndLabel": "STALE",
+     "rndNet": -15.0625
     },
     {
      "day": "2026-11-25",
      "symbol": "DIXON",
      "und": 2.4315572232645404,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "ICICILIFE",
      "und": -1.5170778683681925,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "IDFCFIRSTB",
      "und": -0.5853540429419917,
      "label": "STALE",
-     "net": -7.7055
+     "net": -7.7055,
+     "rndLabel": "STALE",
+     "rndNet": 4.9748
     },
     {
      "day": "2026-11-25",
      "symbol": "LODHA",
      "und": -2.0524324073752176,
      "label": "STALE",
-     "net": -1
+     "net": -1,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "HYUNDAI",
      "und": -0.1879438942330388,
      "label": "STALE",
-     "net": -0.8589
+     "net": -0.8589,
+     "rndLabel": "OPT1M",
+     "rndNet": 4.1908
     },
     {
      "day": "2026-11-25",
      "symbol": "HDFCLIFE",
      "und": -1.4622696376854505,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DABUR",
      "und": 3.8727894800925444,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DMART",
      "und": -0.9748779329818307,
      "label": "OPT1M",
-     "net": -15.6079
+     "net": -15.6079,
+     "rndLabel": "OPT1M",
+     "rndNet": 12.007
     },
     {
      "day": "2026-11-25",
      "symbol": "OFSS",
      "und": 2.7929396311669206,
      "label": "OPT1M",
-     "net": 34.4706
+     "net": 34.4706,
+     "rndLabel": "OPT1M",
+     "rndNet": 34.4706
     },
     {
      "day": "2026-11-25",
      "symbol": "TATACONSUM",
      "und": 0.22044531316392918,
      "label": "OPT1M",
-     "net": 3.8656
+     "net": 3.8656,
+     "rndLabel": "OPT1M",
+     "rndNet": 3.8656
     }
    ]
   },
@@ -517,119 +639,153 @@
      "symbol": "AUBANK",
      "und": -0.5412224041276006,
      "label": "OPT1M",
-     "net": -12.5681
+     "net": -12.5681,
+     "rndLabel": "STALE",
+     "rndNet": 3.7554
     },
     {
      "day": "2026-11-25",
      "symbol": "RELIANCE",
      "und": -0.9986710867685278,
      "label": "OPT1M",
-     "net": -14.4021
+     "net": -14.4021,
+     "rndLabel": "OPT1M",
+     "rndNet": -14.4021
     },
     {
      "day": "2026-11-25",
      "symbol": "SYRMA",
      "und": 3.0171316253219524,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "UJJIVANSFB",
      "und": -1.4859487319832159,
      "label": "OPT1M",
-     "net": -15.5455
+     "net": -15.5455,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "NAVINFLUOR",
      "und": -0.23128463476070527,
      "label": "STALE",
-     "net": 1.7435
+     "net": 1.7435,
+     "rndLabel": "STALE",
+     "rndNet": -1.022
     },
     {
      "day": "2026-11-25",
      "symbol": "ICICILIFE",
      "und": -1.5172285330221442,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "BHARTIARTL",
      "und": 0.38580009385265135,
      "label": "OPT1M",
-     "net": 7.3067
+     "net": 7.3067,
+     "rndLabel": "OPT1M",
+     "rndNet": 7.3067
     },
     {
      "day": "2026-11-25",
      "symbol": "BAJAJFINSV",
      "und": -0.13279155617947608,
      "label": "STALE",
-     "net": 2.137
+     "net": 2.137,
+     "rndLabel": "STALE",
+     "rndNet": -2.8692
     },
     {
      "day": "2026-11-25",
      "symbol": "DIXON",
      "und": 2.3509959441189725,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "SBICARD",
      "und": -1.4150815558343828,
      "label": "OPT1M",
-     "net": -15.8064
+     "net": -15.8064,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.8064
     },
     {
      "day": "2026-11-25",
      "symbol": "HDFCLIFE",
      "und": -1.4641286412651147,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "HYUNDAI",
      "und": -0.46389641244951296,
      "label": "STALE",
-     "net": -6.4198
+     "net": -6.4198,
+     "rndLabel": "STALE",
+     "rndNet": -6.4198
     },
     {
      "day": "2026-11-25",
      "symbol": "DABUR",
      "und": 3.771650650772412,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DMART",
      "und": -0.972696104500429,
      "label": "OPT1M",
-     "net": -20.8578
+     "net": -20.8578,
+     "rndLabel": "OPT1M",
+     "rndNet": 17.1642
     },
     {
      "day": "2026-11-25",
      "symbol": "COLPAL",
      "und": 0.6606208425720621,
      "label": "OPT1M",
-     "net": 7.4615
+     "net": 7.4615,
+     "rndLabel": "STALE",
+     "rndNet": -15.2202
     },
     {
      "day": "2026-11-25",
      "symbol": "OFSS",
      "und": 2.6549321266968327,
      "label": "OPT1M",
-     "net": 33.3478
+     "net": 33.3478,
+     "rndLabel": "OPT1M",
+     "rndNet": 33.3478
     },
     {
      "day": "2026-11-25",
      "symbol": "TATACONSUM",
      "und": 0.365531914893617,
      "label": "OPT1M",
-     "net": 3.4643
+     "net": 3.4643,
+     "rndLabel": "OPT1M",
+     "rndNet": 3.4643
     }
    ]
   },
@@ -657,28 +813,36 @@
      "symbol": "TATASTEEL",
      "und": -1.9112771648862639,
      "label": "OPT1M",
-     "net": -18.7232
+     "net": -18.7232,
+     "rndLabel": "OPT1M",
+     "rndNet": 17.5309
     },
     {
      "day": "2026-11-25",
      "symbol": "BRITANNIA",
      "und": 2.216406313233509,
      "label": "OPT1M",
-     "net": 39.2899
+     "net": 39.2899,
+     "rndLabel": "OPT1M",
+     "rndNet": 39.2899
     },
     {
      "day": "2026-11-25",
      "symbol": "APLAPOLLO",
      "und": -2.0606646726487146,
      "label": "OPT1M",
-     "net": -27.6831
+     "net": -27.6831,
+     "rndLabel": "OPT1M",
+     "rndNet": -5.9057
     },
     {
      "day": "2026-11-25",
      "symbol": "SBILIFE",
      "und": -1.2206224031073678,
      "label": "STALE",
-     "net": -19.1513
+     "net": -19.1513,
+     "rndLabel": "STALE",
+     "rndNet": 19.2929
     }
    ]
   },
@@ -722,21 +886,27 @@
      "symbol": "APLAPOLLO",
      "und": -2.906794298885184,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "LTF",
      "und": -1.630516474746318,
      "label": "OPT1M",
-     "net": -15.1109
+     "net": -15.1109,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.1109
     },
     {
      "day": "2026-11-25",
      "symbol": "TATASTEEL",
      "und": -0.015994216382728875,
      "label": "STALE",
-     "net": 41.6724
+     "net": 41.6724,
+     "rndLabel": "STALE",
+     "rndNet": 41.6724
     }
    ]
   },
@@ -780,14 +950,18 @@
      "symbol": "BAJAJFINSV",
      "und": -1.3573865541911072,
      "label": "OPT1M",
-     "net": -19.0124
+     "net": -19.0124,
+     "rndLabel": "OPT1M",
+     "rndNet": -19.0124
     },
     {
      "day": "2026-11-25",
      "symbol": "MFSL",
      "und": 0.029353220152600307,
      "label": "STALE",
-     "net": 1.5452
+     "net": 1.5452,
+     "rndLabel": "OPT1M",
+     "rndNet": -3.5953
     }
    ]
   },
@@ -815,56 +989,72 @@
      "symbol": "COFORGE",
      "und": 3.2888766426451843,
      "label": "STALE",
-     "net": 46.1334
+     "net": 46.1334,
+     "rndLabel": "STALE",
+     "rndNet": -35.3672
     },
     {
      "day": "2026-11-25",
      "symbol": "ITC",
      "und": 1.2667813267813304,
      "label": "OPT1M",
-     "net": 13.2857
+     "net": 13.2857,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.2857
     },
     {
      "day": "2026-11-25",
      "symbol": "RELIANCE",
      "und": -0.9986710867685278,
      "label": "OPT1M",
-     "net": -14.4021
+     "net": -14.4021,
+     "rndLabel": "OPT1M",
+     "rndNet": -14.4021
     },
     {
      "day": "2026-11-25",
      "symbol": "ICICILIFE",
      "und": -1.5170778683681925,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "LODHA",
      "und": -2.0524324073752176,
      "label": "STALE",
-     "net": -1
+     "net": -1,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "BHARTIARTL",
      "und": 0.38580009385265135,
      "label": "OPT1M",
-     "net": 7.3067
+     "net": 7.3067,
+     "rndLabel": "OPT1M",
+     "rndNet": 7.3067
     },
     {
      "day": "2026-11-25",
      "symbol": "HYUNDAI",
      "und": -0.1879438942330388,
      "label": "STALE",
-     "net": -0.8589
+     "net": -0.8589,
+     "rndLabel": "OPT1M",
+     "rndNet": 4.1908
     },
     {
      "day": "2026-11-25",
      "symbol": "DABUR",
      "und": 3.8727894800925444,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     }
    ]
   },
@@ -892,42 +1082,54 @@
      "symbol": "BAJAJFINSV",
      "und": 0.1694654498044376,
      "label": "STALE",
-     "net": 6.84
+     "net": 6.84,
+     "rndLabel": "STALE",
+     "rndNet": 6.84
     },
     {
      "day": "2026-11-25",
      "symbol": "AUBANK",
      "und": -0.5412224041276006,
      "label": "OPT1M",
-     "net": -12.5681
+     "net": -12.5681,
+     "rndLabel": "STALE",
+     "rndNet": 3.7554
     },
     {
      "day": "2026-11-25",
      "symbol": "SYRMA",
      "und": 3.0171316253219524,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "COLPAL",
      "und": 0.6271328826332756,
      "label": "OPT1M",
-     "net": 5.6713
+     "net": 5.6713,
+     "rndLabel": "STALE",
+     "rndNet": -15.0625
     },
     {
      "day": "2026-11-25",
      "symbol": "IDFCFIRSTB",
      "und": -0.5853540429419917,
      "label": "STALE",
-     "net": -7.7055
+     "net": -7.7055,
+     "rndLabel": "STALE",
+     "rndNet": 4.9748
     },
     {
      "day": "2026-11-25",
      "symbol": "TATACONSUM",
      "und": 0.22044531316392918,
      "label": "OPT1M",
-     "net": 3.8656
+     "net": 3.8656,
+     "rndLabel": "OPT1M",
+     "rndNet": 3.8656
     }
    ]
   },
@@ -955,49 +1157,63 @@
      "symbol": "UJJIVANSFB",
      "und": -1.488685677725986,
      "label": "OPT1M",
-     "net": -15.0212
+     "net": -15.0212,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DIXON",
      "und": 2.4315572232645404,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "NAVINFLUOR",
      "und": -0.23128463476070527,
      "label": "STALE",
-     "net": 1.7435
+     "net": 1.7435,
+     "rndLabel": "STALE",
+     "rndNet": -1.022
     },
     {
      "day": "2026-11-25",
      "symbol": "HDFCLIFE",
      "und": -1.4622696376854505,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "SBICARD",
      "und": -1.4150815558343828,
      "label": "OPT1M",
-     "net": -15.8064
+     "net": -15.8064,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.8064
     },
     {
      "day": "2026-11-25",
      "symbol": "DMART",
      "und": -0.9748779329818307,
      "label": "OPT1M",
-     "net": -15.6079
+     "net": -15.6079,
+     "rndLabel": "OPT1M",
+     "rndNet": 12.007
     },
     {
      "day": "2026-11-25",
      "symbol": "OFSS",
      "und": 2.7929396311669206,
      "label": "OPT1M",
-     "net": 34.4706
+     "net": 34.4706,
+     "rndLabel": "OPT1M",
+     "rndNet": 34.4706
     }
    ]
   },
@@ -1025,28 +1241,36 @@
      "symbol": "TATASTEEL",
      "und": -1.9112771648862639,
      "label": "OPT1M",
-     "net": -18.7232
+     "net": -18.7232,
+     "rndLabel": "OPT1M",
+     "rndNet": 17.5309
     },
     {
      "day": "2026-11-25",
      "symbol": "APLAPOLLO",
      "und": -2.0606646726487146,
      "label": "OPT1M",
-     "net": -27.6831
+     "net": -27.6831,
+     "rndLabel": "OPT1M",
+     "rndNet": -5.9057
     },
     {
      "day": "2026-11-25",
      "symbol": "LTF",
      "und": -1.630516474746318,
      "label": "OPT1M",
-     "net": -15.1109
+     "net": -15.1109,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.1109
     },
     {
      "day": "2026-11-25",
      "symbol": "BAJAJFINSV",
      "und": -1.3573865541911072,
      "label": "OPT1M",
-     "net": -19.0124
+     "net": -19.0124,
+     "rndLabel": "OPT1M",
+     "rndNet": -19.0124
     }
    ]
   },
@@ -1074,14 +1298,18 @@
      "symbol": "BRITANNIA",
      "und": 2.216406313233509,
      "label": "OPT1M",
-     "net": 39.2899
+     "net": 39.2899,
+     "rndLabel": "OPT1M",
+     "rndNet": 39.2899
     },
     {
      "day": "2026-11-25",
      "symbol": "SBILIFE",
      "und": -1.2206224031073678,
      "label": "STALE",
-     "net": -19.1513
+     "net": -19.1513,
+     "rndLabel": "STALE",
+     "rndNet": 19.2929
     }
    ]
   },
@@ -1109,7 +1337,9 @@
      "symbol": "MFSL",
      "und": 0.029353220152600307,
      "label": "STALE",
-     "net": 1.5452
+     "net": 1.5452,
+     "rndLabel": "OPT1M",
+     "rndNet": -3.5953
     }
    ]
   },
@@ -1137,147 +1367,189 @@
      "symbol": "BAJAJFINSV",
      "und": 0.1694654498044376,
      "label": "STALE",
-     "net": 6.84
+     "net": 6.84,
+     "rndLabel": "STALE",
+     "rndNet": 6.84
     },
     {
      "day": "2026-11-25",
      "symbol": "COFORGE",
      "und": 3.2888766426451843,
      "label": "STALE",
-     "net": 46.1334
+     "net": 46.1334,
+     "rndLabel": "STALE",
+     "rndNet": -35.3672
     },
     {
      "day": "2026-11-25",
      "symbol": "ITC",
      "und": 1.2667813267813304,
      "label": "OPT1M",
-     "net": 13.2857
+     "net": 13.2857,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.2857
     },
     {
      "day": "2026-11-25",
      "symbol": "UJJIVANSFB",
      "und": -1.488685677725986,
      "label": "OPT1M",
-     "net": -15.0212
+     "net": -15.0212,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "AUBANK",
      "und": -0.5412224041276006,
      "label": "OPT1M",
-     "net": -12.5681
+     "net": -12.5681,
+     "rndLabel": "STALE",
+     "rndNet": 3.7554
     },
     {
      "day": "2026-11-25",
      "symbol": "RELIANCE",
      "und": -0.9986710867685278,
      "label": "OPT1M",
-     "net": -14.4021
+     "net": -14.4021,
+     "rndLabel": "OPT1M",
+     "rndNet": -14.4021
     },
     {
      "day": "2026-11-25",
      "symbol": "SYRMA",
      "und": 3.0171316253219524,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "COLPAL",
      "und": 0.6271328826332756,
      "label": "OPT1M",
-     "net": 5.6713
+     "net": 5.6713,
+     "rndLabel": "STALE",
+     "rndNet": -15.0625
     },
     {
      "day": "2026-11-25",
      "symbol": "DIXON",
      "und": 2.4315572232645404,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "ICICILIFE",
      "und": -1.5170778683681925,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "IDFCFIRSTB",
      "und": -0.5853540429419917,
      "label": "STALE",
-     "net": -7.7055
+     "net": -7.7055,
+     "rndLabel": "STALE",
+     "rndNet": 4.9748
     },
     {
      "day": "2026-11-25",
      "symbol": "NAVINFLUOR",
      "und": -0.23128463476070527,
      "label": "STALE",
-     "net": 1.7435
+     "net": 1.7435,
+     "rndLabel": "STALE",
+     "rndNet": -1.022
     },
     {
      "day": "2026-11-25",
      "symbol": "LODHA",
      "und": -2.0524324073752176,
      "label": "STALE",
-     "net": -1
+     "net": -1,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "BHARTIARTL",
      "und": 0.38580009385265135,
      "label": "OPT1M",
-     "net": 7.3067
+     "net": 7.3067,
+     "rndLabel": "OPT1M",
+     "rndNet": 7.3067
     },
     {
      "day": "2026-11-25",
      "symbol": "HYUNDAI",
      "und": -0.1879438942330388,
      "label": "STALE",
-     "net": -0.8589
+     "net": -0.8589,
+     "rndLabel": "OPT1M",
+     "rndNet": 4.1908
     },
     {
      "day": "2026-11-25",
      "symbol": "HDFCLIFE",
      "und": -1.4622696376854505,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "SBICARD",
      "und": -1.4150815558343828,
      "label": "OPT1M",
-     "net": -15.8064
+     "net": -15.8064,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.8064
     },
     {
      "day": "2026-11-25",
      "symbol": "DABUR",
      "und": 3.8727894800925444,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DMART",
      "und": -0.9748779329818307,
      "label": "OPT1M",
-     "net": -15.6079
+     "net": -15.6079,
+     "rndLabel": "OPT1M",
+     "rndNet": 12.007
     },
     {
      "day": "2026-11-25",
      "symbol": "OFSS",
      "und": 2.7929396311669206,
      "label": "OPT1M",
-     "net": 34.4706
+     "net": 34.4706,
+     "rndLabel": "OPT1M",
+     "rndNet": 34.4706
     },
     {
      "day": "2026-11-25",
      "symbol": "TATACONSUM",
      "und": 0.22044531316392918,
      "label": "OPT1M",
-     "net": 3.8656
+     "net": 3.8656,
+     "rndLabel": "OPT1M",
+     "rndNet": 3.8656
     }
    ]
   },
@@ -1305,70 +1577,90 @@
      "symbol": "SBICARD",
      "und": -1.4150815558343828,
      "label": "OPT1M",
-     "net": -15.8064
+     "net": -15.8064,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.8064
     },
     {
      "day": "2026-11-25",
      "symbol": "OFSS",
      "und": 2.7929396311669206,
      "label": "OPT1M",
-     "net": 34.4706
+     "net": 34.4706,
+     "rndLabel": "OPT1M",
+     "rndNet": 34.4706
     },
     {
      "day": "2026-11-25",
      "symbol": "UJJIVANSFB",
      "und": -1.488685677725986,
      "label": "OPT1M",
-     "net": -15.0212
+     "net": -15.0212,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "HDFCLIFE",
      "und": -1.4622696376854505,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DMART",
      "und": -0.9748779329818307,
      "label": "OPT1M",
-     "net": -15.6079
+     "net": -15.6079,
+     "rndLabel": "OPT1M",
+     "rndNet": 12.007
     },
     {
      "day": "2026-11-25",
      "symbol": "HYUNDAI",
      "und": -0.1879438942330388,
      "label": "STALE",
-     "net": -0.8589
+     "net": -0.8589,
+     "rndLabel": "OPT1M",
+     "rndNet": 4.1908
     },
     {
      "day": "2026-11-25",
      "symbol": "ICICILIFE",
      "und": -1.5170778683681925,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "DABUR",
      "und": 3.8727894800925444,
      "label": "ESTIMATE",
-     "net": null
+     "net": null,
+     "rndLabel": "ESTIMATE",
+     "rndNet": null
     },
     {
      "day": "2026-11-25",
      "symbol": "TATACONSUM",
      "und": 0.22044531316392918,
      "label": "OPT1M",
-     "net": 3.8656
+     "net": 3.8656,
+     "rndLabel": "OPT1M",
+     "rndNet": 3.8656
     },
     {
      "day": "2026-11-25",
      "symbol": "ITC",
      "und": 1.2667813267813304,
      "label": "OPT1M",
-     "net": 13.2857
+     "net": 13.2857,
+     "rndLabel": "OPT1M",
+     "rndNet": 13.2857
     }
    ]
   },
@@ -1396,49 +1688,63 @@
      "symbol": "TATASTEEL",
      "und": -1.9112771648862639,
      "label": "OPT1M",
-     "net": -18.7232
+     "net": -18.7232,
+     "rndLabel": "OPT1M",
+     "rndNet": 17.5309
     },
     {
      "day": "2026-11-25",
      "symbol": "BRITANNIA",
      "und": 2.216406313233509,
      "label": "OPT1M",
-     "net": 39.2899
+     "net": 39.2899,
+     "rndLabel": "OPT1M",
+     "rndNet": 39.2899
     },
     {
      "day": "2026-11-25",
      "symbol": "APLAPOLLO",
      "und": -2.0606646726487146,
      "label": "OPT1M",
-     "net": -27.6831
+     "net": -27.6831,
+     "rndLabel": "OPT1M",
+     "rndNet": -5.9057
     },
     {
      "day": "2026-11-25",
      "symbol": "SBILIFE",
      "und": -1.2206224031073678,
      "label": "STALE",
-     "net": -19.1513
+     "net": -19.1513,
+     "rndLabel": "STALE",
+     "rndNet": 19.2929
     },
     {
      "day": "2026-11-25",
      "symbol": "LTF",
      "und": -1.630516474746318,
      "label": "OPT1M",
-     "net": -15.1109
+     "net": -15.1109,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.1109
     },
     {
      "day": "2026-11-25",
      "symbol": "BAJAJFINSV",
      "und": -1.3573865541911072,
      "label": "OPT1M",
-     "net": -19.0124
+     "net": -19.0124,
+     "rndLabel": "OPT1M",
+     "rndNet": -19.0124
     },
     {
      "day": "2026-11-25",
      "symbol": "MFSL",
      "und": 0.029353220152600307,
      "label": "STALE",
-     "net": 1.5452
+     "net": 1.5452,
+     "rndLabel": "OPT1M",
+     "rndNet": -3.5953
     }
    ]
   },
@@ -1466,52 +1772,66 @@
      "symbol": "BRITANNIA",
      "und": 2.216406313233509,
      "label": "OPT1M",
-     "net": 39.2899
+     "net": 39.2899,
+     "rndLabel": "OPT1M",
+     "rndNet": 39.2899
     },
     {
      "day": "2026-11-25",
      "symbol": "TATASTEEL",
      "und": -1.9112771648862639,
      "label": "OPT1M",
-     "net": -18.7232
+     "net": -18.7232,
+     "rndLabel": "OPT1M",
+     "rndNet": 17.5309
     },
     {
      "day": "2026-11-25",
      "symbol": "SBILIFE",
      "und": -1.2206224031073678,
      "label": "STALE",
-     "net": -19.1513
+     "net": -19.1513,
+     "rndLabel": "STALE",
+     "rndNet": 19.2929
     },
     {
      "day": "2026-11-25",
      "symbol": "LTF",
      "und": -1.630516474746318,
      "label": "OPT1M",
-     "net": -15.1109
+     "net": -15.1109,
+     "rndLabel": "OPT1M",
+     "rndNet": -15.1109
     },
     {
      "day": "2026-11-25",
      "symbol": "BAJAJFINSV",
      "und": -1.3573865541911072,
      "label": "OPT1M",
-     "net": -19.0124
+     "net": -19.0124,
+     "rndLabel": "OPT1M",
+     "rndNet": -19.0124
     },
     {
      "day": "2026-11-25",
      "symbol": "APLAPOLLO",
      "und": -2.0606646726487146,
      "label": "OPT1M",
-     "net": -27.6831
+     "net": -27.6831,
+     "rndLabel": "OPT1M",
+     "rndNet": -5.9057
     },
     {
      "day": "2026-11-25",
      "symbol": "MFSL",
      "und": 0.029353220152600307,
      "label": "STALE",
-     "net": 1.5452
+     "net": 1.5452,
+     "rndLabel": "OPT1M",
+     "rndNet": -3.5953
     }
    ]
   }
  ],
- "runtimeSec": 66
+ "runtimeSec": 64
 }

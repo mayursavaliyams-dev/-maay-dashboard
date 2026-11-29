@@ -28,6 +28,11 @@
     "ESTIMATE": 137,
     "pf": 0.677,
     "meanNet": -3.458
+   },
+   "rnd": {
+    "OPT1M": 58,
+    "pf": 0.818,
+    "meanNet": -1.812
    }
   },
   {
@@ -44,6 +49,11 @@
     "ESTIMATE": 37,
     "pf": 1.093,
     "meanNet": 0.769
+   },
+   "rnd": {
+    "OPT1M": 14,
+    "pf": 1.118,
+    "meanNet": 1.003
    }
   },
   {
@@ -60,6 +70,11 @@
     "ESTIMATE": 59,
     "pf": 0.618,
     "meanNet": -3.923
+   },
+   "rnd": {
+    "OPT1M": 18,
+    "pf": 0.624,
+    "meanNet": -3.565
    }
   },
   {
@@ -76,6 +91,11 @@
     "ESTIMATE": 0,
     "pf": 1.888,
     "meanNet": 5.887
+   },
+   "rnd": {
+    "OPT1M": 7,
+    "pf": 3.153,
+    "meanNet": 8.879
    }
   },
   {
@@ -92,6 +112,11 @@
     "ESTIMATE": 0,
     "pf": 0.564,
     "meanNet": -3.511
+   },
+   "rnd": {
+    "OPT1M": 2,
+    "pf": 0,
+    "meanNet": -13.58
    }
   },
   {
@@ -106,6 +131,11 @@
     "OPT1M": 2,
     "STALE": 1,
     "ESTIMATE": 1,
+    "pf": 0.905,
+    "meanNet": -0.717
+   },
+   "rnd": {
+    "OPT1M": 2,
     "pf": 0.905,
     "meanNet": -0.717
    }
@@ -124,6 +154,11 @@
     "ESTIMATE": 0,
     "pf": 0,
     "meanNet": -1.132
+   },
+   "rnd": {
+    "OPT1M": 1,
+    "pf": 0,
+    "meanNet": -1.132
    }
   },
   {
@@ -140,6 +175,11 @@
     "ESTIMATE": 0,
     "pf": 0,
     "meanNet": -12.745
+   },
+   "rnd": {
+    "OPT1M": 2,
+    "pf": 0,
+    "meanNet": -11.304
    }
   },
   {
@@ -156,6 +196,11 @@
     "ESTIMATE": 4,
     "pf": 0.792,
     "meanNet": -2.095
+   },
+   "rnd": {
+    "OPT1M": 16,
+    "pf": 0.865,
+    "meanNet": -1.217
    }
   },
   {
@@ -172,6 +217,11 @@
     "ESTIMATE": 10,
     "pf": 1.004,
     "meanNet": 0.023
+   },
+   "rnd": {
+    "OPT1M": 5,
+    "pf": 0.392,
+    "meanNet": -4.226
    }
   },
   {
@@ -188,6 +238,11 @@
     "ESTIMATE": 55,
     "pf": 0.36,
     "meanNet": -10.219
+   },
+   "rnd": {
+    "OPT1M": 4,
+    "pf": 1.103,
+    "meanNet": 1.08
    }
   },
   {
@@ -204,6 +259,11 @@
     "ESTIMATE": 0,
     "pf": 0.535,
     "meanNet": -4.095
+   },
+   "rnd": {
+    "OPT1M": 9,
+    "pf": 0.552,
+    "meanNet": -3.741
    }
   },
   {
@@ -218,6 +278,11 @@
     "OPT1M": 3,
     "STALE": 2,
     "ESTIMATE": 0,
+    "pf": null,
+    "meanNet": 21.068
+   },
+   "rnd": {
+    "OPT1M": 3,
     "pf": null,
     "meanNet": 21.068
    }
@@ -236,6 +301,11 @@
     "ESTIMATE": 0,
     "pf": 0,
     "meanNet": -16.124
+   },
+   "rnd": {
+    "OPT1M": 2,
+    "pf": 0,
+    "meanNet": -9.86
    }
   },
   {
@@ -252,6 +322,11 @@
     "ESTIMATE": 69,
     "pf": 0.694,
     "meanNet": -3.059
+   },
+   "rnd": {
+    "OPT1M": 25,
+    "pf": 0.836,
+    "meanNet": -1.452
    }
   },
   {
@@ -268,6 +343,11 @@
     "ESTIMATE": 13,
     "pf": 0.924,
     "meanNet": -0.828
+   },
+   "rnd": {
+    "OPT1M": 14,
+    "pf": 1.083,
+    "meanNet": 0.775
    }
   },
   {
@@ -284,6 +364,11 @@
     "ESTIMATE": 0,
     "pf": 1.059,
     "meanNet": 0.438
+   },
+   "rnd": {
+    "OPT1M": 14,
+    "pf": 1.103,
+    "meanNet": 0.701
    }
   },
   {
@@ -300,11 +385,16 @@
     "ESTIMATE": 0,
     "pf": 1.059,
     "meanNet": 0.438
+   },
+   "rnd": {
+    "OPT1M": 14,
+    "pf": 1.103,
+    "meanNet": 0.701
    }
   }
  ],
  "caveats": [
-  "4 sessions max - context only, no out-of-sample, no random baseline yet, no edge claim",
+  "4 sessions max - context only, no out-of-sample, random baseline = coin-flip CE/PE at the same minutes, no edge claim",
   "only OPT1M legs in option PF; option cost 1 % premium round trip",
   "survivorship: current F&O list",
   "paper, INFO_ONLY"

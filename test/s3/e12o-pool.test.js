@@ -23,3 +23,12 @@ test('pool: old file without legs is counted, not silently pooled; pfOf no loss 
   assert.strictEqual(p.rows[0].n, 0);
   assert.strictEqual(pfOf([1, 2]), null);
 });
+
+test('pool: random baseline PF only from rnd OPT1M legs', () => {
+  const p = pool([{ window: { days: ['2026-11-25'] }, result: [{ id: 'X', def: 'x', legs: [
+    { und: 1, label: 'OPT1M', net: 1, rndLabel: 'OPT1M', rndNet: 4 },
+    { und: 1, label: 'OPT1M', net: 1, rndLabel: 'OPT1M', rndNet: -2 },
+    { und: 1, label: 'OPT1M', net: 1, rndLabel: 'STALE', rndNet: 50 },
+    { und: 1, label: 'OPT1M', net: 1 }] }] }]);
+  assert.deepStrictEqual(p.rows[0].rnd, { OPT1M: 2, pf: 2, meanNet: 1 });
+});

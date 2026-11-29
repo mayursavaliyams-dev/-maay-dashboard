@@ -77,12 +77,15 @@ function main() {
         const u = E12.trade(bars[e.symbol], e.closeT, e.dir, ctxBy[e.symbol].atr);
         if (!u) continue;
         const o = L.optLeg({ symbol: e.symbol, spot: u.entry, dir: e.dir, entryT: u.entryT, exitT: u.exitT }, files, readBars, OPT_COST);
-        rows[id].push({ day, symbol: e.symbol, und: u, opt: o });
+        const rd = L.rndDir(`${day}|${e.symbol}|${u.entryT}`);
+        const ro = L.optLeg({ symbol: e.symbol, spot: u.entry, dir: rd, entryT: u.entryT, exitT: u.exitT }, files, readBars, OPT_COST);
+        rows[id].push({ day, symbol: e.symbol, und: u, opt: o, rnd: ro });
       }
     }
   }
   const result = E12.SUB.map((s) => ({ id: s[0], def: s[1], ...summarize(rows[s[0]]),
-    legs: rows[s[0]].map((r) => ({ day: r.day, symbol: r.symbol, und: r.und.net, label: r.opt.label, net: r.opt.net })) }));
+    legs: rows[s[0]].map((r) => ({ day: r.day, symbol: r.symbol, und: r.und.net, label: r.opt.label, net: r.opt.net,
+      rndLabel: r.rnd ? r.rnd.label : null, rndNet: r.rnd ? r.rnd.net : null })) }));
   const out = { study: 'S3-E12 option rerun (T286B)', window: { days: optDays, sessions: optDays.length }, dayInfo, optCostPct: OPT_COST,
     caveats: [`${optDays.length} sessions only - context, no out-of-sample, no edge claim`, '2026-11-23 opt1m partial', 'first bar volume from cumulative counter = unverified',
       'STALE (v=0) and ESTIMATE legs excluded from option PF', 'survivorship: current F&O list', 'paper, INFO_ONLY'],

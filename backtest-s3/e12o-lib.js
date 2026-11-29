@@ -81,4 +81,14 @@ function labelCounts(legs) {
   return { ...n, total: (legs || []).length, realNets: (legs || []).filter((l) => l && l.label === 'OPT1M').map((l) => l.net) };
 }
 
-module.exports = { MIN, barAt, priceAt, optTrade, parseName, atmContract, optLeg, labelCounts };
+/**
+ * T286B step 5: random-direction baseline. Deterministic coin flip from a key (FNV-1a hash) -> +1 / -1, so a rerun gives
+ * the same baseline. The random leg uses the SAME symbol, spot and minutes as the real signal; only CE/PE is random.
+ */
+function rndDir(key) {
+  let h = 0x811c9dc5;
+  for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return (h >>> 7) & 1 ? 1 : -1;
+}
+
+module.exports = { MIN, barAt, priceAt, optTrade, parseName, atmContract, optLeg, labelCounts, rndDir };
