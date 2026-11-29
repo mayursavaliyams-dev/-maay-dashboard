@@ -61,13 +61,22 @@ function alertsEngine(dataDir, day) {
 /* 4. Stock Paper SuperTrend + EMA: the bot inbox keeps them (id "stock-paper-supertrend-ema:SYM:DAY:candleMs:UP|DOWN").
    Only what is still in the 500-row inbox can be read — older days are "ડેટા મળ્યો નથી", not invented. */
 function supertrendEma(dataDir, day) {
+  /* since 30-11 every delivered alert is also in the day log stock-paper-supertrend-log/<day>.jsonl (stock-paper-alerts.js);
+     older days only in the inbox. Both are read, one row per alert id. */
+  const out = [], seen = new Set();
+  for (const a of readLines(path.join(dataDir, 'stock-paper-supertrend-log', `${day}.jsonl`))) {
+    const at = Date.parse(a.at), p = typeof a.id === 'string' ? a.id.split(':') : [];
+    if (p.length < 5 || p[2] !== day || !(a.dir === 1 || a.dir === -1) || !Number.isFinite(at) || seen.has(a.id)) continue;
+    seen.add(a.id);
+    out.push({ source: 'SUPERTREND+EMA', key: p[1], symbol: p[1], kind: kindOf(p[1]), dir: a.dir, at, detail: '3m SuperTrend(10,2)+EMA9/21' + (Number.isFinite(a.score) ? ' · score ' + a.score : '') });
+  }
   const j = readJson(path.join(dataDir, 'alerts-inbox.json'));
   const rows = Array.isArray(j) ? j : (j && (j.items || j.rows)) || [];
-  const out = [];
   for (const a of rows) {
     if (a.kind !== 'stock-paper-supertrend-ema' || typeof a.id !== 'string') continue;
     const p = a.id.split(':');
-    if (p.length < 5 || p[2] !== day) continue;
+    if (p.length < 5 || p[2] !== day || seen.has(a.id)) continue;
+    seen.add(a.id);
     const dir = p[4] === 'UP' ? 1 : p[4] === 'DOWN' ? -1 : 0;
     const at = Date.parse(a.at);
     if (!dir || !Number.isFinite(at)) continue;
@@ -131,6 +140,7 @@ function heldDays(dataDir) {
   add('alerts-engine', /^alerts-(\d{4}-\d{2}-\d{2})\.jsonl$/);
   add('ema-scanner', /^cards-(\d{4}-\d{2}-\d{2})\.jsonl$/);
   add('dhan-news', /^(?:made-)?(\d{4}-\d{2}-\d{2})\.jsonl$/);
+  add('stock-paper-supertrend-log', /^(\d{4}-\d{2}-\d{2})\.jsonl$/);
   return [...s].sort();
 }
 

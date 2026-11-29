@@ -3,10 +3,15 @@ const SESSION = require('./ema-scanner/session');
 // INFO_ONLY notifications from held FINAL candles; never quotes, subscriptions or orders.
 const { dataPath } = require('./data-paths');
 const { readJsonSync, writeJsonSync } = require('./safe-write');
+const fs = require('fs'), path = require('path');
 const KIND = 'stock-paper-supertrend-ema', TF = 180000, IST = 19800000;
 function create(o) {
   const now = o.now || Date.now, calendar = o.calendar || require('./market-calendar');
   const file = o.file || dataPath('stock-paper-supertrend-alerts.json', 'STOCK_PAPER_ALERTS_FILE');
+  /* owner 29-11 (Alert Report P1): the inbox keeps only 500 rows, so the scorecard lost most of these alerts. Every delivered
+     alert is ALSO appended to a day log <dataDir>/stock-paper-supertrend-log/<day>.jsonl (append only, one line per alert). */
+  const logDir = o.logDir || path.join(path.dirname(file), 'stock-paper-supertrend-log');
+  function dayLog(day, row) { try { fs.mkdirSync(logDir, { recursive: true }); fs.appendFileSync(path.join(logDir, day + '.jsonl'), JSON.stringify(row) + '\n'); } catch (e) { view.logErrors = (view.logErrors || 0) + 1; view.logError = e.code || e.message; } }
   const defer = o.defer || (() => new Promise(resolve => setImmediate(resolve)));
   const every = o.setInterval || setInterval, clear = o.clearInterval || clearInterval;
   let timer = null, busy = false, stopped = false, slotSeen = null, evaluated = new Set(), readySymbols = new Set();
@@ -71,6 +76,7 @@ function create(o) {
             title: `${symbol} · SuperTrend + EMA · ${side}`,
             body: `3-minute candle ${r.lastClosedAt} પર નવી પુષ્ટિ. ${s.direction === 'UP' ? '+' : '−'} | Prediction score ${s.score}/10 (નિયમોનો મેળ, probability નથી). બંધ ભાવ ${s.close}; રદ-સ્તર ${s.cancelLevel}. SuperTrend(10,2) અને EMA9/21 એક દિશામાં. પાછળ ન દોડો; option premium/IV અલગ તપાસો. INFO_ONLY — આ ઐતિહાસિક alert છે, order નથી.` });
           if (!sent?.delivered) throw Error('ALERT_DELIVERY_FAILED');
+          dayLog(context.day, { id, symbol, kind: r.instrumentKind, dir: s.direction === 'UP' ? 1 : -1, direction: s.direction, at: new Date(now()).toISOString(), candleClosedAt: r.lastClosedAt, score: s.score, close: s.close, cancelLevel: s.cancelLevel });
         }
         ledger.ids[symbol] = id;
         writeJsonSync(file, ledger, { backup: true });
