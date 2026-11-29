@@ -30,3 +30,19 @@ test('optTrade labels and net after cost', () => {
   assert.strictEqual(e.label, 'ESTIMATE');
   assert.strictEqual(e.net, null);
 });
+
+test('parseName: exact symbol only (M&M vs M&MFIN), month code, decimal strike', () => {
+  assert.deepStrictEqual(L.parseName('M&M', 'M&M26DEC3500CE.json'), { file: 'M&M26DEC3500CE.json', yymm: 2612, strike: 3500, type: 'CE' });
+  assert.strictEqual(L.parseName('M&M', 'M&MFIN26DEC300CE.json'), null);
+  assert.strictEqual(L.parseName('IDEA', 'IDEA26DEC7.5PE.json').strike, 7.5);
+  assert.strictEqual(L.parseName('X', 'X26ABC100CE.json'), null);
+});
+
+test('atmContract: CE/PE by dir, nearest expiry month, nearest strike, tie -> lower, none -> null', () => {
+  const files = ['ABC26DEC100CE.json', 'ABC26DEC110CE.json', 'ABC27JAN105CE.json', 'ABC26DEC100PE.json', 'ABCD26DEC105CE.json'];
+  assert.strictEqual(L.atmContract('ABC', 108, 1, files).file, 'ABC26DEC110CE.json');
+  assert.strictEqual(L.atmContract('ABC', 105, 1, files).file, 'ABC26DEC100CE.json');
+  assert.strictEqual(L.atmContract('ABC', 108, -1, files).file, 'ABC26DEC100PE.json');
+  assert.strictEqual(L.atmContract('ZZZ', 108, 1, files), null);
+  assert.strictEqual(L.atmContract('ABC', NaN, 1, files), null);
+});

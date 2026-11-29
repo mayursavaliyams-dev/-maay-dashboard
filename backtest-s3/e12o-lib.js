@@ -38,4 +38,28 @@ function optTrade(bars, entryT, exitT, costPct) {
   return { label, entry: a.price, exit: b.price, net: +net.toFixed(4), legs: [a.label, b.label] };
 }
 
-module.exports = { MIN, barAt, priceAt, optTrade };
+const MON = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** parse an opt1m file name for exactly this symbol; null when it belongs to another symbol (e.g. M&M vs M&MFIN). */
+function parseName(sym, file) {
+  const m = new RegExp(`^${escRe(sym)}(\\d{2})([A-Z]{3})(\\d+(?:\\.\\d+)?)(CE|PE)\\.json$`).exec(file);
+  if (!m || !MON[m[2]]) return null;
+  return { file, yymm: Number(m[1]) * 100 + MON[m[2]], strike: Number(m[3]), type: m[4] };
+}
+
+/**
+ * T286B step 2: ATM contract for a signal. dir > 0 -> CE, dir < 0 -> PE; nearest held expiry month; strike nearest
+ * to spot (tie -> lower strike). files = names in the opt1m day dir. Returns null when nothing is held (-> ESTIMATE).
+ */
+function atmContract(sym, spot, dir, files) {
+  if (!(Number.isFinite(spot) && spot > 0) || !Array.isArray(files)) return null;
+  const type = dir > 0 ? 'CE' : 'PE';
+  const c = files.map((f) => parseName(sym, f)).filter((x) => x && x.type === type);
+  if (!c.length) return null;
+  const yymm = Math.min(...c.map((x) => x.yymm));
+  const same = c.filter((x) => x.yymm === yymm).sort((a, b) => (Math.abs(a.strike - spot) - Math.abs(b.strike - spot)) || (a.strike - b.strike));
+  return same[0];
+}
+
+module.exports = { MIN, barAt, priceAt, optTrade, parseName, atmContract };

@@ -2055,3 +2055,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - T286B step 1: new pure helper backtest-s3/e12o-lib.js (barAt / priceAt / optTrade; labels OPT1M, OPT1M_UNVERIFIED_VOL, STALE (v=0), MISSING -> ESTIMATE) + test/s3/e12o-lib.test.js (3 tests). No data read, no result yet. Next: e12o-run.js (signal -> ATM contract name -> opt1m file), random baseline, report; 4 sessions = context only.
 - Nothing in background. Commit = PROGRESS-S3.md + the two new files via git commit -o.
   TESTS: pass 43 fail 0 (test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
+
+## 2026-11-29 09:2x IST - S3 runner pass (244th, hard stop 09:48, new-work stop 09:40)
+- Inbox: same 15 ORDER files without S3.done (11-24 1235 .. 11-25 1640), none has a "## S3" section; no new ORDER (newest 1126-1455 done). No live night job (newest log night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: no new line since 01:0x. APPROVALS A34: no owner answer, T320 stays WAITING-OWNER, 5 env tests NOT RUN.
+- Dhan: 0 calls (outside 16:00-08:00 window).
+- T286B step 2: backtest-s3/e12o-lib.js gains parseName (exact symbol, so M&M never matches M&MFIN) + atmContract (dir>0 CE / dir<0 PE, nearest held expiry month, strike nearest spot, tie -> lower, nothing held -> null = ESTIMATE). Read-only check on real 11-25 names: 360ONE spot 1163 -> 360ONE26DEC1160CE, M&M 3500 PE -> M&M26DEC3500PE. Next: e12o-run.js (E12 SUB signals -> atmContract -> optTrade, random baseline, report; 4 sessions = context only). T286B stays TODO.
+- Nothing in background. Commit = PROGRESS-S3.md + e12o-lib.js + its test via git commit -o.
+  TESTS: pass 45 fail 0 (test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
