@@ -56,6 +56,28 @@ console.log('§2 helpers');
   ok(/GOLD_LOAN \(MUTHOOTFIN\)/.test(t.body) && /\+0\.58%/.test(t.body) && /INFO_ONLY/.test(t.body), 'the alert names the stocks, the measured numbers and says INFO_ONLY');
 }
 
+console.log('§2b chain-to-chain confirmation (owner a) and ADR alerts (owner b)');
+{
+  const d0 = '2026-11-26', d1 = '2026-11-27';
+  const series = { DAL: [[d0, 100], [d1, 103]], SPX: [[d0, 100], [d1, 101]], XOM: [[d0, 100], [d1, 98]] };
+  const graph = { twoHop: [{ track: 'BRENT', peer: 'DAL', confirmed: { n: 120, hit: 69, mean: 1 }, diverged: { n: 114, hit: 60, mean: 0.18 } }] };
+  const crudeDown = { series: 'BZ_F', date: d1, pct: -3.5 };
+  const a = L.confirmFor('AVIATION', crudeDown, series, graph);
+  ok(a.peer === 'DAL' && a.confirmed === true && Math.abs(a.peerExPct - 2) < 1e-9 && a.conf.hit === 69, 'crude down + Delta up vs the S&P → the peer CONFIRMS the IndiGo chain, with the 2001–26 stats');
+  const u = L.confirmFor('UPSTREAM_OIL', crudeDown, series, graph);
+  ok(u.confirmed === true, 'crude down + Exxon down vs the S&P → confirms the ONGC/Oil India chain');
+  ok(L.confirmFor('UPSTREAM_OIL', { ...crudeDown, pct: 3.5 }, series, graph).confirmed === false, 'crude UP while Exxon falls vs the S&P → does NOT confirm');
+  ok(L.confirmFor('OMC', crudeDown, series, graph) === null, 'no peer for OMCs: the Valero path failed the backtest, so none is invented');
+  // ADR: 300 quiet days then a 6 % jump
+  const rows = []; let v = 100; for (let i = 0; i < 300; i++) { v *= 1 + (i % 2 ? 0.004 : -0.004); rows.push(['2025-' + String(i).padStart(4, '0'), v]); }
+  rows.push(['2026-11-27', v * 1.06]);
+  const g2 = { edges: [{ kind: 'adr-india', from: 'INFY_ADR', z2: { hit: 72, mean: 1.336, n: 331 }, z2AfterOpen: { hit: 63, mean: 0.556 }, stable: true }] };
+  const s = L.adrSignals({ adrSeries: { INFY_ADR: rows }, lastSession: '2026-11-27', graph: g2 });
+  ok(s.length === 1 && s[0].fired && s[0].stock === 'INFY' && s[0].z > 2 && s[0].hit === 72, 'a 2σ Infosys ADR move fires an INFY alert with the measured 72 % hit');
+  ok(L.adrSignals({ adrSeries: { INFY_ADR: rows }, lastSession: '2026-11-30', graph: g2 }).length === 0, 'an ADR close older than the last Indian session is old news');
+  ok(/INFO_ONLY/.test(L.adrText(s[0]).body) && /INFY/.test(L.adrText(s[0]).title), 'the ADR alert names the stock and says INFO_ONLY');
+}
+
 console.log('§3 run: fetch → cache → inbox, once per world date');
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'icl-'));

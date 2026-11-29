@@ -82,8 +82,10 @@ td.l,th.l{text-align:left;white-space:normal}
   $('flt').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (!b) return; F = b.dataset.f; $('flt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); rows(); });
   function legTxt(l) { return esc(l.series) + ' ' + (l.pct > 0 ? '+' : '') + l.pct + '%' + (/TNX/.test(l.series) ? ' (' + Math.round(l.abs * 100) + ' bp)' : '') + ' <span class="why">' + esc(l.date) + '</span>'; }
   function chainCard(f, fired) {
-    return '<li>' + (fired ? '🔔 ' : '👀 ') + '<b>' + esc(f.label) + '</b> — ' + f.legs.map(legTxt).join(' + ') + '<ul>' + f.targets.map(function (t) {
-      return '<li>' + (t.sign > 0 ? '<span class="up">▲</span>' : '<span class="dn">▼</span>') + ' <b>' + esc(t.group) + '</b> <span class="why">' + esc((t.symbols || []).join(', ')) + '</span> · 2022–26 આગલો દિવસ ' + pc(t.oosMean1) + ', ' + t.oosHit1 + '% સાચું · 09:15 પછી ' + pc(t.afterOpen) + '</li>';
+    return '<li>' + (fired ? '🔔 ' : '👀 ') + (f.strength === 'STRONG' ? '<b class="up">💪 STRONG</b> ' : '') + '<b>' + esc(f.label) + '</b> — ' + f.legs.map(legTxt).join(' + ') + '<ul>' + f.targets.map(function (t) {
+      var c = t.confirm, ct = '';
+      if (c) ct = '<div class="why">વિદેશી ' + esc(c.peer) + ' ' + (c.peerPct == null ? 'ભાવ નથી' : (c.peerPct > 0 ? '+' : '') + c.peerPct + '% (S&amp;P સામે ' + (c.peerExPct > 0 ? '+' : '') + c.peerExPct + '%)') + ' → ' + (c.confirmed == null ? 'ખબર નથી' : c.confirmed ? '<b class="up">હા પાડે છે (confirm)</b>' : '<b class="dn">ના પાડે છે</b>') + (c.conf ? ' · 2001–26: હા હોય ત્યારે ' + c.conf.hit + '% (' + c.conf.mean + '%), ના હોય ત્યારે ' + c.div.hit + '% (' + c.div.mean + '%)' : '') + '</div>';
+      return '<li>' + (t.sign > 0 ? '<span class="up">▲</span>' : '<span class="dn">▼</span>') + ' <b>' + esc(t.group) + '</b> <span class="why">' + esc((t.symbols || []).join(', ')) + '</span> · 2022–26 આગલો દિવસ ' + pc(t.oosMean1) + ', ' + t.oosHit1 + '% સાચું · 09:15 પછી ' + pc(t.afterOpen) + ct + '</li>';
     }).join('') + '</ul></li>';
   }
   fetch('/api/impact-chains/today', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (T) {
@@ -91,6 +93,10 @@ td.l,th.l{text-align:left;white-space:normal}
     var h = '<div class="sub">છેલ્લી ચકાસણી ' + esc(String(T.at).slice(0, 16).replace('T', ' ')) + ' UTC · છેલ્લું ભારતીય session ' + esc(T.lastSession) + ' · ' + T.provenChains + ' સાબિત chains જોઈ</div>';
     h += T.fired && T.fired.length ? '<ul>' + T.fired.map(function (f) { return chainCard(f, true); }).join('') + '</ul>' : '<div>આજે કોઈ સાબિત chain fire થઈ નથી.</div>';
     if (T.watch && T.watch.length) h += '<div class="sub" style="margin-top:6px">નજીક (threshold ના 70%+, alert નથી):</div><ul>' + T.watch.map(function (f) { return chainCard(f, false); }).join('') + '</ul>';
+    var adrRow = function (a, fired) { return '<li>' + (fired ? '🔔 ' : '👀 ') + '<b>' + esc(a.adr) + ' ADR</b> ' + (a.pct > 0 ? '+' : '') + a.pct + '% (z ' + a.z + ', ' + esc(a.date) + ') → <b>' + esc(a.stock) + '</b> ' + (a.pct > 0 ? '<span class="up">▲</span>' : '<span class="dn">▼</span>') + (a.hit != null ? ' <span class="why">2001–26: ' + a.hit + '% સાચું, સરેરાશ ' + a.mean + '%' + (a.afterOpen ? ', 09:15 પછી ' + a.afterOpen.hit + '%' : '') + '</span>' : '') + '</li>'; };
+    h += '<div class="sub" style="margin-top:8px"><b>🇺🇸 ADR (Infosys, ICICI, Wipro, Dr Reddy\'s) — 2σ ચાલ પર alert</b></div>';
+    h += (T.adr && T.adr.length) ? '<ul>' + T.adr.map(function (a) { return adrRow(a, true); }).join('') + '</ul>' : '<div>આજે કોઈ ADR એ 2σ ચાલ કરી નથી.</div>';
+    if (T.adrWatch && T.adrWatch.length) h += '<ul>' + T.adrWatch.map(function (a) { return adrRow(a, false); }).join('') + '</ul>';
     h += '<div class="why">INFO_ONLY · trade ની સલાહ નથી · ખર્ચ બાદ નથી · 09:15 ના gap માં ઘણી વાર અડધી ચાલ થઈ જાય છે.</div>';
     $('today').innerHTML = h;
   }).catch(function () { $('today').textContent = 'ડેટા મળ્યો નથી'; });

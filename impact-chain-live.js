@@ -23,7 +23,23 @@ const RESULT = path.join(ROOT, 'outputs', 'impact-chains', 'result.json');
 const CFG = path.join(ROOT, 'config', 'impact-chains.json');
 const STATE = path.join(ROOT, 'data', 'impact-chains', 'today.json');
 const YAHOO = Object.freeze({ BZ_F: 'BZ=F', INR_X: 'INR=X', _TNX: '^TNX', DX_Y_NYB: 'DX-Y.NYB', HG_F: 'HG=F', ALI_F: 'ALI=F', _HSI: '^HSI',
-  GC_F: 'GC=F', SI_F: 'SI=F', NG_F: 'NG=F', SB_F: 'SB=F', _IXIC: '^IXIC', _SOX: '^SOX', XPH: 'XPH' });
+  GC_F: 'GC=F', SI_F: 'SI=F', NG_F: 'NG=F', SB_F: 'SB=F', _IXIC: '^IXIC', _SOX: '^SOX', XPH: 'XPH',
+  /* owner 29-11 (a): the global peer that must CONFIRM a chain, and the S&P 500 to net it against */
+  XOM: 'XOM', DAL: 'DAL', SHW: 'SHW', FCX: 'FCX', AA: 'AA', NEM: 'NEM', PAAS: 'PAAS', MT: 'MT', SPX: '^GSPC',
+  /* owner 29-11 (b): Indian ADRs */
+  INFY_ADR: 'INFY', IBN_ADR: 'IBN', WIT_ADR: 'WIT', RDY_ADR: 'RDY', HDB_ADR: 'HDB' });
+const GRAPH_RESULT = path.join(ROOT, 'outputs', 'chain-graph', 'result.json');
+const WORLD_MAX = path.join(ROOT, 'bt-data', 'world-max');
+/* (a) chain-to-chain confirmation: Indian group → the peer abroad that moves with it, and the way the peer moves
+   when the TRACK moves up (Brent up → Delta DOWN). Valero is NOT used for OMCs: that path failed (40 %). */
+const CONFIRM = Object.freeze({
+  AVIATION: { peer: 'DAL', withTrack: -1 }, UPSTREAM_OIL: { peer: 'XOM', withTrack: 1 }, PAINTS: { peer: 'SHW', withTrack: -1 },
+  COPPER: { peer: 'FCX', withTrack: 1 }, NONFERROUS: { peer: 'FCX', withTrack: 1 }, ALUMINIUM: { peer: 'AA', withTrack: 1 },
+  GOLD_LOAN: { peer: 'NEM', withTrack: 1 }, SILVER_ZINC: { peer: 'PAAS', withTrack: 1 }, STEEL: { peer: 'MT', withTrack: 1 },
+});
+const TRACK_NAME = Object.freeze({ BZ_F: 'BRENT', HG_F: 'COPPER', ALI_F: 'ALUMINIUM', GC_F: 'GOLD', SI_F: 'SILVER', _HSI: 'HSI', DX_Y_NYB: 'DXY', INR_X: 'USDINR' });
+/* (b) ADRs that held in every era of the 2001–26 backtest (z ≥ 2 → India next session) */
+const ADRS = Object.freeze({ INFY_ADR: 'INFY', IBN_ADR: 'ICICIBANK', WIT_ADR: 'WIPRO', RDY_ADR: 'DRREDDY' });
 const IST = 5.5 * 3600e3;
 const istDay = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
 const istMin = (ms) => { const d = new Date(ms + IST); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
@@ -82,7 +98,20 @@ function legState(rows, t) {
  * evaluate({ lastSession, series }) — pure: chains × latest legs → fired / watch.
  * lastSession = the last Indian session that has CLOSED; a world close dated before it is old news.
  */
-function evaluate({ cfg, result, series, lastSession }) {
+/** (a) did the peer abroad confirm? → { peer, peerPct, confirmed, conf, div } (stats from the 2001–26 chain graph) */
+function confirmFor(group, leg, series, graph) {
+  const c = CONFIRM[group]; if (!c || !leg) return null;
+  const p = series[c.peer], spx = series.SPX;
+  const mv = (rows, d) => { if (!rows) return null; const i = rows.findIndex((r) => r[0] === d); return i > 0 ? rows[i][1] / rows[i - 1][1] - 1 : null; };
+  const pm = mv(p, leg.date), sm = mv(spx, leg.date);
+  const ex = pm == null || sm == null ? null : pm - sm;
+  const want = Math.sign(leg.pct) * c.withTrack;
+  const hop = graph && (graph.twoHop || []).find((h) => h.track === TRACK_NAME[leg.series] && h.peer === c.peer);
+  return { peer: c.peer, peerPct: pm == null ? null : Math.round(pm * 10000) / 100, peerExPct: ex == null ? null : Math.round(ex * 10000) / 100,
+    confirmed: ex == null ? null : Math.sign(ex) === want, conf: hop ? hop.confirmed : null, div: hop ? hop.diverged : null };
+}
+
+function evaluate({ cfg, result, series, lastSession, graph = null }) {
   const proven = new Map();
   for (const c of (result && result.results) || []) {
     const works = (c.targets || []).filter((t) => t.verdict === 'WORKS');
@@ -97,7 +126,9 @@ function evaluate({ cfg, result, series, lastSession }) {
     if (legs.some((l) => l.date < lastSession)) { skipped.push({ id: ch.id, reason: 'no world close after the last Indian session (' + lastSession + ')', legs }); continue; }
     if (Array.isArray(ch.trigger.all) && new Set(legs.map((l) => l.date)).size > 1) { skipped.push({ id: ch.id, reason: 'linked legs are on different dates', legs }); continue; }
     const row = { id: ch.id, label: ch.label, why: ch.why, worldDate: legs[0].date, legs,
-      targets: works.map((t) => ({ group: t.group, sign: t.sign, symbols: t.symbols, oosMean1: t.oos.mean1, oosHit1: t.oos.hit1, oosT1: t.oos.t1, afterOpen: t.oos.meanOC, oosN: t.oos.n, mean3: t.oos.mean3 })) };
+      targets: works.map((t) => ({ group: t.group, sign: t.sign, symbols: t.symbols, oosMean1: t.oos.mean1, oosHit1: t.oos.hit1, oosT1: t.oos.t1, afterOpen: t.oos.meanOC, oosN: t.oos.n, mean3: t.oos.mean3,
+        confirm: confirmFor(t.group, legs[0], series, graph) })) };
+    row.strength = row.targets.some((t) => t.confirm && t.confirm.confirmed === true) ? 'STRONG' : 'NORMAL';
     if (legs.every((l) => l.fired)) fired.push(row);
     else if (legs.every((l) => l.fired || l.near)) watch.push(row);
   }
@@ -107,13 +138,39 @@ function evaluate({ cfg, result, series, lastSession }) {
 const fmtPct = (x) => (x == null ? '—' : (x > 0 ? '+' : '') + (x * 100).toFixed(2) + '%');
 function alertText(f) {
   const legs = f.legs.map((l) => `${l.series} ${l.pct > 0 ? '+' : ''}${l.pct}%${/TNX/.test(l.series) ? ' (' + (l.abs > 0 ? '+' : '') + Math.round(l.abs * 100) + ' bp)' : ''} (${l.date})`).join(' + ');
-  const title = `🔗 Impact chain: ${f.label}`;
+  const title = `${f.strength === 'STRONG' ? '💪 STRONG ' : ''}🔗 Impact chain: ${f.label}`;
   const lines = [`Trigger: ${legs}`];
   for (const t of f.targets) {
     lines.push(`${t.sign > 0 ? '▲' : '▼'} ${t.group} (${t.symbols.join(', ')}): 2022–26 next day ${fmtPct(t.oosMean1)} vs market, ${t.oosHit1}% right (n ${t.oosN}); after 09:15 open ${fmtPct(t.afterOpen)}; 3 days ${fmtPct(t.mean3)}`);
+    const c = t.confirm;
+    if (c) lines.push(`   peer ${c.peer} ${c.peerPct == null ? 'no close' : (c.peerPct > 0 ? '+' : '') + c.peerPct + '% (vs S&P ' + (c.peerExPct > 0 ? '+' : '') + c.peerExPct + '%)'} → ${c.confirmed == null ? 'unknown' : c.confirmed ? 'CONFIRMS' : 'does NOT confirm'}${c.conf ? ` · 2001–26: confirmed ${c.conf.hit}% (${c.conf.mean > 0 ? '+' : ''}${c.conf.mean}%), not confirmed ${c.div.hit}% (${c.div.mean > 0 ? '+' : ''}${c.div.mean}%)` : ''}`);
   }
   lines.push('INFO_ONLY: measured tendency, not a trade. Costs not deducted. Watch the 09:15 gap — about half the move is often already in it.');
   return { title, body: lines.join('\n') };
+}
+
+/** (b) ADR big moves: z = last move / σ of the previous 250 moves (ADR closes), dated after the last Indian session */
+function adrSignals({ adrSeries, lastSession, graph }) {
+  const out = [];
+  for (const [key, stock] of Object.entries(ADRS)) {
+    const rows = adrSeries[key]; if (!rows || rows.length < 120) continue;
+    const mv = []; for (let i = 1; i < rows.length; i++) mv.push([rows[i][0], rows[i][1] / rows[i - 1][1] - 1]);
+    const last = mv[mv.length - 1], hist = mv.slice(-251, -1).map((x) => x[1]);
+    if (!last || last[0] < lastSession || hist.length < 60) continue;
+    const m = hist.reduce((a, b) => a + b, 0) / hist.length, sd = Math.sqrt(hist.reduce((a, b) => a + (b - m) ** 2, 0) / hist.length);
+    const z = sd > 0 ? (last[1] - m) / sd : 0;
+    const e = graph && (graph.edges || []).find((x) => x.kind === 'adr-india' && x.from === key);
+    const row = { key, adr: YAHOO[key], stock, date: last[0], pct: Math.round(last[1] * 10000) / 100, z: Math.round(z * 100) / 100,
+      hit: e && e.z2 ? e.z2.hit : null, mean: e && e.z2 ? e.z2.mean : null, n: e && e.z2 ? e.z2.n : null, afterOpen: e && e.z2AfterOpen ? e.z2AfterOpen : null, stable: e ? e.stable : null };
+    if (Math.abs(z) >= 2) out.push({ ...row, fired: true }); else if (Math.abs(z) >= 1.5) out.push({ ...row, fired: false });
+  }
+  return out;
+}
+function adrText(a) {
+  return { title: `🇺🇸 ADR ${a.adr} ${a.pct > 0 ? '+' : ''}${a.pct}% (z ${a.z}) → ${a.stock} ${a.pct > 0 ? '▲' : '▼'}`,
+    body: [`${a.adr} closed ${a.pct > 0 ? '+' : ''}${a.pct}% on ${a.date} (US) — a ${Math.abs(a.z)}σ move.`,
+      `2001–26 backtest: after a 2σ ADR move, ${a.stock} moved the same way vs the F&O market on India's next session ${a.hit}% of the time (avg ${a.mean > 0 ? '+' : ''}${a.mean}%, n ${a.n})${a.afterOpen ? `; after the 09:15 open ${a.afterOpen.hit}% (${a.afterOpen.mean > 0 ? '+' : ''}${a.afterOpen.mean}%)` : ''}.`,
+      'INFO_ONLY: measured tendency, not a trade. Costs not deducted. Part of the move is usually in the 09:15 gap.'].join('\n') };
 }
 
 function lastClosedSession(now, isTradingDay) {
@@ -143,6 +200,9 @@ class ImpactChainLive {
         const ch = (cfg.chains || []).find((x) => x.id === c.id); if (!ch) continue;
         (Array.isArray(ch.trigger.all) ? ch.trigger.all : [ch.trigger]).forEach((t) => needed.add(t.series));
       }
+      for (const g of Object.keys(CONFIRM)) needed.add(CONFIRM[g].peer);
+      needed.add('SPX');
+      let graph = null; try { graph = readJsonSync(GRAPH_RESULT); } catch (_) { graph = null; }   // no chain-graph run yet: confirmation stats shown as missing
       const series = {}, fetch = {};
       for (const key of needed) {
         try { const rec = await fetchRecent(key, this.get); const m = mergeCache(key, rec, this.dir); series[key] = m.rows; fetch[key] = { ok: true, added: m.added, last: m.rows.length ? m.rows[m.rows.length - 1][0] : null }; }
@@ -152,7 +212,17 @@ class ImpactChainLive {
         }
       }
       const now = this.now(), lastSession = lastClosedSession(now, this.isTradingDay);
-      const ev = evaluate({ cfg, result, series, lastSession });
+      const ev = evaluate({ cfg, result, series, lastSession, graph });
+      /* (b) ADRs: 250-day history from bt-data/world-max + the latest closes */
+      const adrSeries = {};
+      for (const key of Object.keys(ADRS)) {
+        const m = new Map();
+        try { for (const r of (readJsonSync(path.join(WORLD_MAX, key + '.json')).rows || [])) if (r[4] > 0) m.set(r[0], r[4]); } catch (_) { /* no history file: the recent month alone is too short → skipped */ }
+        try { const rec = await fetchRecent(key, this.get); for (const [d, v] of Object.entries(rec)) m.set(d, v); fetch[key] = { ok: true, last: Object.keys(rec).sort().pop() || null }; }
+        catch (e) { fetch[key] = { ok: false, error: String(e.message || e).slice(0, 120) }; }
+        adrSeries[key] = [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+      }
+      const adr = adrSignals({ adrSeries, lastSession, graph });
       const delivered = [];
       if (deliver && this.alerts) {
         for (const f of ev.fired) {
@@ -160,9 +230,15 @@ class ImpactChainLive {
           const r = await this.alerts.send({ id: `impact-chain:${f.id}:${f.worldDate}`, title, body, kind: 'impact-chain' });
           delivered.push({ id: f.id, delivered: !!(r && r.delivered), reason: r && r.reason || null });
         }
+        for (const a of adr.filter((x) => x.fired)) {
+          const { title, body } = adrText(a);
+          const r = await this.alerts.send({ id: `adr:${a.key}:${a.date}`, title, body, kind: 'impact-chain' });
+          delivered.push({ id: 'adr:' + a.key, delivered: !!(r && r.delivered), reason: r && r.reason || null });
+        }
       }
       this.last = { ok: true, at: new Date(now).toISOString(), runDay: istDay(now), lastSession, provenChains: [...new Set((result.results || []).filter((c) => (c.targets || []).some((t) => t.verdict === 'WORKS')).map((c) => c.id))].length,
-        backtestAt: result.generatedAt, fetch, fired: ev.fired, watch: ev.watch, skipped: ev.skipped, delivered,
+        backtestAt: result.generatedAt, chainGraphAt: graph ? graph.generatedAt : null, fetch, fired: ev.fired, watch: ev.watch, skipped: ev.skipped,
+        adr: adr.filter((x) => x.fired), adrWatch: adr.filter((x) => !x.fired), delivered,
         note: 'INFO_ONLY. A fired chain names only targets that held out-of-sample (2022–26). Not advice, no order.' };
       this.last.mode = deliver ? 'LIVE' : 'PREVIEW';
       if (deliver) this.lastRunDay = this.last.runDay;        // a PREVIEW never blocks the morning live run
@@ -189,12 +265,12 @@ function mount(app, opts = {}) {
   const L = new ImpactChainLive({ alerts });
   const t = setInterval(() => L.tick(), 60e3); if (t.unref) t.unref();
   /* outside the morning window, a PREVIEW (no inbox write) fills the page once after a start */
-  if (!L.last && opts.preview !== false) { const p = setTimeout(() => { if (!L.running && !L.last) L.run({ deliver: false }).catch(() => { /* recorded */ }); }, 30e3); if (p.unref) p.unref(); }
+  if ((!L.last || L.last.mode !== 'LIVE') && opts.preview !== false) { const p = setTimeout(() => { if (!L.running && (!L.last || L.last.mode !== 'LIVE')) L.run({ deliver: false }).catch(() => { /* recorded */ }); }, 30e3); if (p.unref) p.unref(); }
   app.get('/api/impact-chains/today', (_req, res) => res.json(L.last || { ok: false, note: 'not run yet — runs 08:35–09:10 IST on trading days' }));
   return L;
 }
 
-module.exports = { mount, ImpactChainLive, evaluate, legState, alertText, lastClosedSession, fetchRecent, mergeCache, YAHOO };
+module.exports = { confirmFor, adrSignals, adrText, CONFIRM, ADRS, mount, ImpactChainLive, evaluate, legState, alertText, lastClosedSession, fetchRecent, mergeCache, YAHOO };
 
 if (require.main === module) {
   /* CLI: node impact-chain-live.js [--deliver]   (default: evaluate and print, no inbox write) */
