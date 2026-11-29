@@ -37,6 +37,36 @@ td.l,th.l{text-align:left;white-space:normal}
 .why{color:var(--muted);font-size:11px}
 .box{border:1px solid var(--line);border-left:3px solid var(--accent,#2962ff);border-radius:6px;background:var(--panel);padding:8px 12px;margin-top:10px}
 .box li{margin:3px 0}
+/* owner 30-11: diagram view — world trigger → sector → stocks, in simple words (phone first) */
+.dg{display:grid;gap:12px;margin-top:10px}
+.fl{display:grid;grid-template-columns:minmax(0,240px) 46px minmax(0,1fr);align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.fl.fire{border-color:color-mix(in srgb,var(--amber,orange) 70%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--amber,orange) 35%,transparent)}
+.trg{border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--accent,#2962ff) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--accent,#2962ff) 40%,var(--line));align-self:center}
+.trg .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:9px;padding:0 7px;margin-bottom:4px}
+.tag.fire{background:var(--amber,orange);color:#111}.tag.near{background:color-mix(in srgb,var(--muted) 30%,transparent);color:var(--text)}.tag.map{background:color-mix(in srgb,var(--up) 22%,transparent);color:var(--up)}
+.trg .big{font-size:15px;font-weight:700;line-height:1.3}
+.trg .mv{font:600 18px/1.3 var(--font-num,inherit);margin-top:2px}
+.trg .why{margin-top:4px}
+.arr{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:22px}
+.arr::after{content:'➜'}
+.brs{display:grid;gap:8px;min-width:0;position:relative;align-content:center}
+.br{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;border-left:3px solid var(--line);padding:6px 0 6px 12px;border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--bg) 60%,var(--panel))}
+.br.up{border-left-color:var(--up)}.br.dn{border-left-color:var(--down)}
+.br .sec{font-size:14px;font-weight:700}.br .sec .d{font-size:13px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;align-items:flex-start;gap:5px}
+.chips a{font:600 12px var(--font-num,inherit);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--text);text-decoration:none;background:var(--panel)}
+.chips a:hover{border-color:var(--accent,#2962ff)}
+.st{font-size:12px;color:var(--muted)}.st b{color:var(--text)}
+.meter{height:6px;border-radius:3px;background:color-mix(in srgb,var(--muted) 25%,transparent);overflow:hidden;max-width:220px}
+.meter i{display:block;height:100%;background:var(--up)}
+.br.dn .meter i{background:var(--down)}
+.cf{font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:6px}
+.dgtabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.dgtabs button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+.dgtabs button.on{background:var(--accent,#2962ff);border-color:var(--accent,#2962ff);color:#fff}
+details.more>summary{cursor:pointer;margin-top:22px;font-weight:700;font-size:14px}
+@media(max-width:760px){.fl{grid-template-columns:1fr}.arr{height:30px}.arr::after{content:'⬇'}}
 </style>
 </head>
 <body>
@@ -44,6 +74,14 @@ td.l,th.l{text-align:left;white-space:normal}
   <h1>🔗 Impact Chains — "આ થાય તો આ થાય" ની ચકાસણી</h1>
   <div class="sub" id="meta">લોડ થાય છે…</div>
   <div class="tiles" id="tiles"></div>
+  <h2>🧭 આજે શું થયું → કયા stocks પર અસર (diagram)</h2>
+  <div class="sub">ડાબે: દુનિયાના બજારમાં કાલે શું થયું · વચ્ચે ➜ · જમણે: ભારતમાં આજે કયા sector / stocks પર અસર આવી શકે, અને ભૂતકાળમાં (2022–26) કેટલી વાર સાચું પડ્યું.</div>
+  <div class="dg" id="dgToday">લોડ થાય છે…</div>
+  <div class="legend"><span><b class="up">▲ લીલું</b> = stock ઉપર જવાની શક્યતા</span><span><b class="dn">▼ લાલ</b> = નીચે જવાની શક્યતા</span><span>પટ્ટી = 100 માંથી કેટલી વાર સાચું</span><span>🇺🇸 = અમેરિકાની એ જ પ્રકારની કંપનીએ હા / ના પાડી</span></div>
+  <h2>🗺️ બધી સાબિત chains નો નકશો</h2>
+  <div class="dgtabs" id="dgTabs"><button type="button" data-v="WORKS" class="on">✅ સાબિત (કામ કરે)</button><button type="button" data-v="WEAK">🟡 નબળી પણ બતાવો</button></div>
+  <div class="dg" id="dgMap">લોડ થાય છે…</div>
+  <details class="more"><summary>📋 વિગતવાર આંકડા (table, news, રીત)</summary>
   <h2>🔔 આજનું live alert (સાબિત chains, દરેક trading day 08:35–09:10)</h2>
   <div class="box" id="today">લોડ થાય છે…</div>
   <div class="box" id="concl"></div>
@@ -60,6 +98,7 @@ td.l,th.l{text-align:left;white-space:normal}
     <li>"09:15 open પછી" = gap પછી trader ને ખરેખર મળી શકે એટલો ભાગ (open → close).</li>
     <li>News: event ની તારીખથી માપ્યું; media ના ઘણા સમાચાર ભાવ હલ્યા પછી આવે છે, એટલે news ના આંકડા "સાથે થયું" બતાવે છે, trade કરી શકાય એવું નહીં. ફક્ત નવેમ્બર 2026 સુધીના ~5 મહિના.</li>
   </ul></div>
+  </details>
 </main>
 <script>
 (function () {
@@ -88,7 +127,60 @@ td.l,th.l{text-align:left;white-space:normal}
       return '<li>' + (t.sign > 0 ? '<span class="up">▲</span>' : '<span class="dn">▼</span>') + ' <b>' + esc(t.group) + '</b> <span class="why">' + esc((t.symbols || []).join(', ')) + '</span> · 2022–26 આગલો દિવસ ' + pc(t.oosMean1) + ', ' + t.oosHit1 + '% સાચું · 09:15 પછી ' + pc(t.afterOpen) + ct + '</li>';
     }).join('') + '</ul></li>';
   }
+  /* ── diagram helpers (owner 30-11: simple language) ── */
+  var SER = { GC_F: 'સોનું (Gold)', SI_F: 'ચાંદી (Silver)', HG_F: 'કોપર (Copper)', BZ_F: 'ક્રૂડ ઓઇલ (Brent)', ALI_F: 'એલ્યુમિનિયમ', INR_X: 'ડોલર સામે રૂપિયો', _HSI: 'Hang Seng (ચીન બજાર)', DX_Y_NYB: 'ડોલર index', _TNX: 'અમેરિકાનું 10 વર્ષનું વ્યાજ', NG_F: 'Natural gas', SB_F: 'ખાંડ (Raw sugar)', _IXIC: 'Nasdaq (US tech)', _SOX: 'US chip કંપનીઓ', IHE: 'US pharma' };
+  var SEC = { GOLD_LOAN: 'ગોલ્ડ લોન કંપનીઓ', SILVER_ZINC: 'ચાંદી / ઝિંક', STEEL: 'સ્ટીલ કંપનીઓ', OMC: 'પેટ્રોલ-ડીઝલ વેચતી કંપનીઓ (OMC)', AVIATION: 'એરલાઇન', UPSTREAM_OIL: 'ક્રૂડ કાઢતી કંપનીઓ', PAINTS: 'પેઇન્ટ કંપનીઓ', COPPER: 'કોપર કંપનીઓ', NONFERROUS: 'ધાતુ (non-ferrous)', ALUMINIUM: 'એલ્યુમિનિયમ કંપનીઓ', TYRES: 'ટાયર', IT: 'IT કંપનીઓ', PHARMA_EXPORT: 'દવા export કંપનીઓ', PVT_BANKS: 'ખાનગી બેંકો', NBFC: 'NBFC', REALTY: 'Real estate', HIGH_BETA: 'ઝડપી ચાલતા stocks', JEWELLERY: 'ઝવેરાત', CITY_GAS: 'City gas', GAS_TRANSMIT: 'Gas pipeline', SUGAR: 'ખાંડ કંપનીઓ', EMS: 'Electronics બનાવતી કંપનીઓ' };
+  /* "Gold ≥ +1.5%" → "સોનું 1.5% થી વધુ વધે" (LINKED rules keep their own words) */
+  function simple(label) {
+    var L = String(label || '');
+    var names = [['Brent crude', 'ક્રૂડ ઓઇલ'], ['USD/INR', 'ડોલર-રૂપિયો'], ['US 10-year yield', 'અમેરિકાનું 10 વર્ષનું વ્યાજ'], ['Dollar index', 'ડોલર index'], ['Copper', 'કોપર'], ['Aluminium', 'એલ્યુમિનિયમ'], ['Hang Seng', 'Hang Seng (ચીન)'], ['Gold', 'સોનું'], ['Silver', 'ચાંદી'], ['Natural gas (Henry Hub)', 'Natural gas'], ['Raw sugar', 'ખાંડ'], ['Nasdaq', 'Nasdaq (US tech)'], ['US semiconductor index', 'US chip કંપનીઓ'], ['US pharma ETF', 'US pharma']];
+    if (/^LINKED/.test(L)) return L.replace(/^LINKED:\s*/, 'બંને એક સાથે: ').replace(/ AND /g, ' અને ').replace(/≥\s*\+?/g, '↑ ').replace(/≤\s*[−-]/g, '↓ ').replace(/the same day/, 'એ જ દિવસે').replace(/copper/g, 'કોપર').replace(/crude/g, 'ક્રૂડ').replace(/rupee weaker ↑ /, 'રૂપિયો નબળો ').replace(/dollar/g, 'ડોલર').replace(/US 10Y/, 'US 10 વર્ષનું વ્યાજ').replace(/\(China demand\)/, '(ચીનની માંગ)').replace(/↑ ([\d.]+)(%| bp)/g, '$1$2 થી વધુ વધે').replace(/↓ ([\d.]+)%/g, '$1% થી વધુ ઘટે');
+    var m = /^(.*?)\s*(≥|≤)\s*([+−-]?)([\d.]+)\s*(%|bp)(.*)$/.exec(L);
+    if (!m) return L;
+    var nm = m[1]; names.forEach(function (x) { if (nm === x[0]) nm = x[1]; });
+    var extra = m[6].replace(/in a day/, '').replace(/\(rupee weaker\)/, '(રૂપિયો નબળો)').replace(/\(rupee stronger\)/, '(રૂપિયો મજબૂત)').replace(/\(global risk-off\)/, '').replace(/\(China hope \/ stimulus\)/, '(ચીન માટે સારા સમાચાર)').trim();
+    return nm + ' ' + m[4] + (m[5] === 'bp' ? ' bp' : '%') + ' થી વધુ ' + (m[2] === '≥' ? 'વધે' : 'ઘટે') + (extra ? ' ' + extra : '');
+  }
+  var pct1 = function (x, mult) { if (x == null) return '—'; var v = x * (mult || 1); return (v > 0 ? '+' : '') + v.toFixed(2) + '%'; };
+  var chartLink = function (sym) { return '<a href="/pro-chart.html?symbol=' + encodeURIComponent(sym) + '&tf=15&layout=3" title="' + esc(sym) + ' નો Stock + CALL + PUT chart">' + esc(sym) + '</a>'; };
+  function branch(t, o) {
+    var up = t.sign > 0, hit = o.hit, mean = o.mean;
+    var cf = '';
+    if (t.confirm) { var c = t.confirm; cf = '<div class="cf">🇺🇸 અમેરિકાની એ જ પ્રકારની કંપની ' + esc(c.peer) + ' ' + (c.peerPct == null ? 'ભાવ નથી' : (c.peerPct > 0 ? '+' : '') + c.peerPct + '%') + ' → ' + (c.confirmed == null ? 'ખબર નથી' : c.confirmed ? '<b class="up">હા પાડે છે ✓</b>' : '<b class="dn">ના પાડે છે ✗</b>') + (c.conf ? ' <span class="why">(હા હોય ત્યારે ' + c.conf.hit + '% સાચું, ના હોય ત્યારે ' + c.div.hit + '%)</span>' : '') + '</div>'; }
+    return '<div class="br ' + (up ? 'up' : 'dn') + '"><div class="sec">' + esc(SEC[t.group] || t.group) + '<span class="d ' + (up ? 'up' : 'dn') + '">' + (up ? '▲ ઉપર' : '▼ નીચે') + '</span></div>' +
+      '<div class="chips">' + (t.symbols || []).map(chartLink).join('') + '</div>' +
+      '<div class="st">ભૂતકાળ (2022–26): 100 માંથી <b>' + (hit == null ? '—' : hit) + '</b> વાર સાચું · સરેરાશ આગલો દિવસ <b class="' + (mean > 0 ? 'up' : mean < 0 ? 'dn' : '') + '">' + pct1(mean, 100) + '</b>' + (o.after != null ? ' · 09:15 પછી ' + pct1(o.after, 100) : '') + (o.n ? ' · ' + o.n + ' વાર બન્યું' : '') + '</div>' +
+      (hit != null ? '<div class="meter" aria-label="' + hit + '% સાચું"><i style="width:' + Math.max(0, Math.min(100, hit)) + '%"></i></div>' : '') + cf + '</div>';
+  }
+  function flow(kind, title, moveHtml, why, branches) {
+    var tag = kind === 'fire' ? '<span class="tag fire">🔔 આજે alert</span>' : kind === 'near' ? '<span class="tag near">👀 નજીક છે (alert નથી)</span>' : '<span class="tag map">✅ સાબિત chain</span>';
+    return '<div class="fl ' + (kind === 'fire' ? 'fire' : '') + '"><div class="trg">' + tag + '<div class="big">' + title + '</div>' + (moveHtml ? '<div class="mv">' + moveHtml + '</div>' : '') + (why ? '<div class="why">' + esc(why) + '</div>' : '') + '</div><div class="arr" aria-hidden="true"></div><div class="brs">' + branches.join('') + '</div></div>';
+  }
+  function legMove(l) { var nm = SER[l.series] || l.series; return esc(nm) + ' <span class="' + (l.pct > 0 ? 'up' : 'dn') + '">' + (l.pct > 0 ? '+' : '') + l.pct + '%</span> <span class="why">(' + esc(l.date) + ')</span>'; }
+  function todayDiagram(T) {
+    var out = [];
+    (T.fired || []).forEach(function (f) { out.push(flow('fire', esc(simple(f.label)), f.legs.map(legMove).join('<br>'), '', f.targets.map(function (t) { return branch(t, { hit: t.oosHit1, mean: t.oosMean1, after: t.afterOpen, n: t.oosN }); }))); });
+    (T.adr || []).forEach(function (a) { out.push(flow('fire', '🇺🇸 ' + esc(a.adr) + ' ADR અમેરિકામાં મોટી ચાલ', esc(a.adr) + ' <span class="' + (a.pct > 0 ? 'up' : 'dn') + '">' + (a.pct > 0 ? '+' : '') + a.pct + '%</span>', 'સામાન્ય કરતાં ' + a.z + 'σ મોટી ચાલ', [branch({ group: a.stock, sign: a.pct > 0 ? 1 : -1, symbols: [a.stock] }, { hit: a.hit, mean: a.mean != null ? a.mean / 100 : null })])); });
+    (T.watch || []).forEach(function (f) { out.push(flow('near', esc(simple(f.label)), f.legs.map(legMove).join('<br>'), 'હજુ પૂરી શરત નથી થઈ', f.targets.map(function (t) { return branch(t, { hit: t.oosHit1, mean: t.oosMean1, after: t.afterOpen, n: t.oosN }); }))); });
+    (T.adrWatch || []).forEach(function (a) { out.push(flow('near', '🇺🇸 ' + esc(a.adr) + ' ADR', esc(a.adr) + ' ' + (a.pct > 0 ? '+' : '') + a.pct + '%', 'z ' + a.z, [branch({ group: a.stock, sign: a.pct > 0 ? 1 : -1, symbols: [a.stock] }, { hit: a.hit, mean: a.mean != null ? a.mean / 100 : null })])); });
+    $('dgToday').innerHTML = out.join('') || '<div class="box">આજે દુનિયાના બજારમાં કોઈ સાબિત chain જેટલી મોટી ચાલ નથી — એટલે આજે કોઈ અસર બતાવવાની નથી.<div class="why">છેલ્લું ભારતીય session ' + esc(T.lastSession) + '</div></div>';
+    $('dgToday').insertAdjacentHTML('beforeend', '<div class="why">છેલ્લી ચકાસણી ' + esc(String(T.at).slice(0, 16).replace('T', ' ')) + ' UTC · INFO_ONLY — trade ની સલાહ નથી · stock પર click કરો એટલે તેનો Stock + CALL + PUT chart ખુલશે.</div>');
+  }
+  var MAPV = 'WORKS';
+  function mapDiagram() {
+    if (!R) return;
+    var out = [];
+    (R.results || []).forEach(function (c) {
+      var ts = (c.targets || []).filter(function (t) { return t.verdict === 'WORKS' || (MAPV === 'WEAK' && t.verdict === 'WEAK'); });
+      if (!ts.length) return;
+      out.push(flow('map', esc(simple(c.label)), '', /same chain in reverse/i.test(c.why || '') ? 'ઉપરની chain નું ઊલટું' : (c.why ? 'કારણ: ' + c.why : ''), ts.map(function (t) { var o = t.oos || {}; return branch(t, { hit: o.hit1, mean: o.mean1, after: o.meanOC, n: o.n }) + (t.verdict === 'WEAK' ? '<div class="why" style="margin:-4px 0 4px 12px">🟡 નબળી: પૂરતી સાબિત નથી</div>' : ''); })));
+    });
+    $('dgMap').innerHTML = out.join('') || '<div class="box">ડેટા મળ્યો નથી</div>';
+  }
+  $('dgTabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (!b) return; MAPV = b.dataset.v; $('dgTabs').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); mapDiagram(); });
+
   fetch('/api/impact-chains/today', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (T) {
+    if (T && T.ok) todayDiagram(T); else $('dgToday').innerHTML = '<div class="box">' + esc((T && (T.error || T.note)) || 'ડેટા મળ્યો નથી') + '</div>';
     if (!T || !T.ok) { $('today').innerHTML = esc((T && (T.error || T.note)) || 'ડેટા મળ્યો નથી'); return; }
     var h = '<div class="sub">છેલ્લી ચકાસણી ' + esc(String(T.at).slice(0, 16).replace('T', ' ')) + ' UTC · છેલ્લું ભારતીય session ' + esc(T.lastSession) + ' · ' + T.provenChains + ' સાબિત chains જોઈ</div>';
     h += T.fired && T.fired.length ? '<ul>' + T.fired.map(function (f) { return chainCard(f, true); }).join('') + '</ul>' : '<div>આજે કોઈ સાબિત chain fire થઈ નથી.</div>';
@@ -99,7 +191,7 @@ td.l,th.l{text-align:left;white-space:normal}
     if (T.adrWatch && T.adrWatch.length) h += '<ul>' + T.adrWatch.map(function (a) { return adrRow(a, false); }).join('') + '</ul>';
     h += '<div class="why">INFO_ONLY · trade ની સલાહ નથી · ખર્ચ બાદ નથી · 09:15 ના gap માં ઘણી વાર અડધી ચાલ થઈ જાય છે.</div>';
     $('today').innerHTML = h;
-  }).catch(function () { $('today').textContent = 'ડેટા મળ્યો નથી'; });
+  }).catch(function () { $('today').textContent = 'ડેટા મળ્યો નથી'; $('dgToday').textContent = 'ડેટા મળ્યો નથી'; });
   fetch('/impact-chains.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     R = j;
     var tally = {}; (j.results || []).forEach(function (c) { (c.targets || []).forEach(function (t) { tally[t.verdict] = (tally[t.verdict] || 0) + 1; }); });
@@ -108,7 +200,7 @@ td.l,th.l{text-align:left;white-space:normal}
       .map(function (t) { return '<div class="tile"><b>' + t[1] + '</b><span>' + t[0] + '</span></div>'; }).join('');
     var works = []; (j.results || []).forEach(function (c) { (c.targets || []).forEach(function (t) { if (t.verdict === 'WORKS') works.push(esc(c.label) + ' → <b>' + esc(t.group) + '</b> ' + (t.sign > 0 ? '▲' : '▼') + ' (' + (t.oos.mean1 * 100).toFixed(2) + '%, ' + t.oos.hit1 + '% સાચું)'); }); });
     $('concl').innerHTML = '<b>નિષ્કર્ષ: 2022–26 માં સાબિત થયેલી chains</b><ul>' + (works.map(function (w) { return '<li>' + w + '</li>'; }).join('') || '<li>કોઈ નહીં</li>') + '</ul>';
-    rows();
+    rows(); mapDiagram();
     var N = j.news;
     if (N && N.types) {
       $('nmeta').textContent = N.events + ' stock-events · ' + (N.span ? N.span.from + ' → ' + N.span.to : '') + ' · સામાન્ય દિવસે stock નું |હલનચલન| ' + (N.normalAbs1 * 100).toFixed(2) + '%';
