@@ -33,7 +33,7 @@
       c.push({ time: j.t[i], open: j.o[i], high: j.h[i], low: j.l[i], close: j.c[i] });
       if (j.v) v.push({ time: j.t[i], value: j.v[i] == null ? 0 : j.v[i], color: (j.c[i] >= j.o[i] ? up : dn) + '80' });
     }
-    return { c: c, v: v, hasV: !!j.v };
+    return { c: c, v: v, hasV: !!j.v, oi: j.oi ? j.oi.slice() : null };
   }
   /* Heikin Ashi from plain candles; `prev` = the previous HA bar (or null) */
   function haBar(b, prev) {
@@ -92,6 +92,26 @@
     self.setOn = function (on) { self.on = !!on; if (self.request) self.request(); };
   }
 
+  /* ── phase 2: indicators computed off the main thread (Web Worker running indicators.js; falls back to the page) ── */
+  var _iw = null, _iwSeq = 0, _iwWait = {};
+  function indWorker() {
+    if (_iw !== null) return _iw;
+    try { _iw = new Worker('/js/chart-kit/indicators.js?v=20261130a'); _iw.onmessage = function (e) { var f = _iwWait[e.data.id]; delete _iwWait[e.data.id]; if (f) f(e.data); }; _iw.onerror = function () { _iw = false; }; }
+    catch (_) { _iw = false; }
+    return _iw;
+  }
+  function computeInds(reqs, data) {
+    var w = indWorker();
+    if (w) return new Promise(function (res) { var id = ++_iwSeq; _iwWait[id] = res; w.postMessage({ id: id, reqs: reqs, data: data }); setTimeout(function () { if (_iwWait[id]) { delete _iwWait[id]; res(computeLocal(reqs, data)); } }, 4000); });
+    return Promise.resolve(computeLocal(reqs, data));
+  }
+  function computeLocal(reqs, data) {
+    var I = root.ChartKitInd, out = {}, errs = {};
+    if (!I) return { out: out, errs: { _: 'indicators.js not loaded' } };
+    reqs.forEach(function (r) { try { var s = null; if (r.srcKey) { var p = r.srcKey.split('.'); s = out[p[0]] && out[p[0]][p[1]]; } out[r.key] = I.compute(r.id, data, r.params, s || null); } catch (e) { errs[r.key] = String(e && e.message || e); } });
+    return { out: out, errs: errs };
+  }
+
   function create(el, opts) {
     opts = opts || {};
     if (!LC) throw new Error('lightweight-charts 5.3.0 not loaded');
@@ -113,7 +133,8 @@
     try { chart.panes()[1].setHeight(90); } catch (_) { skipped('older build without pane heights'); }
 
     var st = { sym: null, tf: null, key: null, data: [], vol: [], more: false, loadingOlder: false, unsub: null, lastWs: 0, poll: null, minutes: {}, gen: 0, quiet: quiet,
-      type: TYPES.indexOf(opts.chartType) >= 0 ? opts.chartType : 'candles', scale: opts.scale || 'normal', compares: [], ha: [] };
+      type: TYPES.indexOf(opts.chartType) >= 0 ? opts.chartType : 'candles', scale: opts.scale || 'normal', compares: [], ha: [], oi: null,
+      inds: [], indSeq: 0, indTimer: null };
     var main = null;
     var breaks = new SessionBreaks(); breaks.on = opts.sessionBreaks !== false;
 
@@ -159,8 +180,74 @@
       main.setData(shape(st.data)); volume.setData(st.vol);
       if (st.type === 'baseline' && st.data.length) main.applyOptions({ baseValue: { type: 'price', price: st.data[0].close } });
       breaks.setTimes(isDaily(st.tf) ? [] : st.data);
+      scheduleInds(0);
     }
     setMain(st.type);
+
+    /* ── indicators ── */
+    var nextPane = function () { var n = 2; st.inds.forEach(function (x) { if (!x.overlay && x.pane >= n) n = x.pane + 1; }); return n; };
+    function defOf(id) { var I = root.ChartKitInd; return I ? I.LIST.filter(function (d) { return d.id === id; })[0] : null; }
+    function makeSeries(ind, def) {
+      ind.series = {};
+      def.outputs.forEach(function (o) {
+        var base = { color: o.color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: !ind.overlay, crosshairMarkerVisible: false, title: ind.overlay ? '' : (def.outputs.length > 1 ? o.k : def.name) };
+        var sr;
+        if (o.kind === 'hist') sr = chart.addSeries(LC.HistogramSeries, { color: o.color, priceLineVisible: false, lastValueVisible: !ind.overlay }, ind.pane);
+        else if (o.kind === 'dots') sr = chart.addSeries(LC.LineSeries, Object.assign(base, { lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 1.5 }), ind.pane);
+        else sr = chart.addSeries(LC.LineSeries, base, ind.pane);
+        ind.series[o.k] = sr;
+      });
+      if (def.levels && def.outputs.length) {
+        var first = ind.series[def.outputs[def.outputs.length - 1].k] || ind.series[def.outputs[0].k];
+        def.levels.forEach(function (lv) { first.createPriceLine({ price: lv, color: css('--muted', '#888'), lineWidth: 1, lineStyle: 2, axisLabelVisible: false }); });
+      }
+      try { if (!ind.overlay) chart.panes()[ind.pane].setHeight(110); } catch (_) { skipped('pane height'); }
+    }
+    function addIndicator(id, params, srcKey) {
+      var def = defOf(id); if (!def) return null;
+      /* indicator-on-indicator draws in its SOURCE's pane (an EMA of RSI belongs under the RSI, not on the price) */
+      var parent = srcKey ? st.inds.filter(function (x) { return x.key === srcKey.split('.')[0]; })[0] : null;
+      var overlay = parent ? parent.overlay : !!def.overlay;
+      var ind = { key: 'i' + (++st.indSeq), id: id, name: def.name, params: params || {}, srcKey: parent ? srcKey : null, overlay: overlay, pane: parent ? parent.pane : (overlay ? 0 : nextPane()), def: def };
+      makeSeries(ind, def); st.inds.push(ind); scheduleInds(0);
+      return ind.key;
+    }
+    function removeIndicator(key) {
+      var i = -1; st.inds.forEach(function (x, k) { if (x.key === key) i = k; }); if (i < 0) return;
+      var ind = st.inds[i]; st.inds.splice(i, 1);
+      st.inds.forEach(function (x) { if (x.srcKey && x.srcKey.split('.')[0] === key) x.srcKey = null; });   // a child of a removed indicator falls back to the price
+      Object.keys(ind.series).forEach(function (k) { chart.removeSeries(ind.series[k]); });
+      if (!ind.overlay) {
+        var gone = false;
+        try { var pn = chart.panes(); if (pn[ind.pane] && !pn[ind.pane].getSeries().length) { chart.removePane(ind.pane); gone = true; } } catch (_) { skipped('pane removal'); }
+        if (gone) st.inds.forEach(function (x) { if (!x.overlay && x.pane > ind.pane) x.pane--; });   // only when the pane really went
+      }
+    }
+    function updateIndicator(key, params, srcKey) {
+      st.inds.forEach(function (x) { if (x.key === key) { x.params = params || x.params; x.srcKey = srcKey === undefined ? x.srcKey : srcKey; } });
+      scheduleInds(0);
+    }
+    function scheduleInds(delay) { clearTimeout(st.indTimer); st.indTimer = setTimeout(runInds, delay == null ? 700 : delay); }
+    function runInds() {
+      if (!st.inds.length || !st.data.length) return;
+      var n = st.data.length, data = { t: new Array(n), o: new Array(n), h: new Array(n), l: new Array(n), c: new Array(n), v: new Array(n), oi: st.oi };
+      var vByT = {}; st.vol.forEach(function (x) { vByT[x.time] = x.value; });
+      for (var i = 0; i < n; i++) { var b = st.data[i]; data.t[i] = b.time; data.o[i] = b.open; data.h[i] = b.high; data.l[i] = b.low; data.c[i] = b.close; data.v[i] = vByT[b.time] != null ? vByT[b.time] : null; }
+      var reqs = st.inds.map(function (x) { return { key: x.key, id: x.id, params: x.params, srcKey: x.srcKey }; }), g = st.gen, t0 = performance.now();
+      computeInds(reqs, data).then(function (res) {
+        if (g !== st.gen) return;
+        st.inds.forEach(function (x) {
+          var r = res.out[x.key]; x.error = res.errs[x.key] || (r && r._note) || null;
+          Object.keys(x.series).forEach(function (k) {
+            var vals = r && r[k], pts = [];
+            if (vals) for (var i = 0; i < n; i++) { var v = vals[i]; if (v != null && isFinite(v)) pts.push({ time: data.t[i], value: v }); else pts.push({ time: data.t[i] }); }
+            x.series[k].setData(pts);
+          });
+        });
+        st.indMs = Math.round(performance.now() - t0);
+        if (opts.onInds) try { opts.onInds(st.inds, st.indMs); } catch (_) { skipped("caller's onInds hook"); }
+      });
+    }
 
     /* ── legend (OHLC / change / volume of the bar under the crosshair, else the last bar) ── */
     var legend = document.createElement('div');
@@ -216,6 +303,7 @@
         volume.update(vb);
       }
       paintLegend(null);
+      if (st.inds.length) scheduleInds(1000);
       meter({ live: 'WS', lastTickAt: Date.now() });
     }
     function refreshTail() {                                        // REST fallback when the WS is quiet
@@ -242,6 +330,7 @@
         var olderC = rows.c.filter(function (b) { return b.time < first; }), olderV = rows.v.filter(function (b) { return b.time < first; });
         if (!olderC.length) { st.more = false; return; }
         st.data = olderC.concat(st.data); st.vol = olderV.concat(st.vol);
+        if (st.oi && rows.oi) { var k0 = rows.c.length - olderC.length; st.oi = rows.oi.slice(0, rows.c.length).filter(function (_, i) { return rows.c[i].time < first; }).concat(st.oi); void k0; } else st.oi = null;
         paintAll();
         st.more = j.more;
         meter({ bars: st.data.length, olderMs: j._fetchMs });
@@ -291,7 +380,7 @@
         if (g !== st.gen) return j;
         if (!j.ok) { main.setData([]); volume.setData([]); legend.textContent = ''; meter({ state: 'error', error: j.error || 'ડેટા મળ્યો નથી' }); return j; }
         var p0 = performance.now();
-        var rows = toRows(j); st.data = rows.c; st.vol = rows.v; st.more = j.more; st.key = j.key; st.lastMinT = j.lastMinT; st.volBucket = null;
+        var rows = toRows(j); st.data = rows.c; st.vol = rows.v; st.oi = rows.oi; st.more = j.more; st.key = j.key; st.lastMinT = j.lastMinT; st.volBucket = null;
         paintAll();
         volume.applyOptions({ visible: rows.hasV });
         chart.timeScale().scrollToRealTime();
@@ -313,6 +402,7 @@
       addCompare: addCompare, clearCompare: clearCompare,
       setSessionBreaks: function (on) { breaks.setOn(on); },
       exportCsv: exportCsv, exportPng: exportPng,
+      addIndicator: addIndicator, removeIndicator: removeIndicator, updateIndicator: updateIndicator, indicators: function () { return st.inds; },
       destroy: function () { clearInterval(st.poll); if (st.unsub) st.unsub(); chart.remove(); } };
   }
   root.ChartKit = { create: create, bucketOf: bucketOf, haBar: haBar, TYPES: TYPES,

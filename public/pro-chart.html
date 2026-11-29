@@ -39,6 +39,20 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .res{position:absolute;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:6px;max-height:320px;overflow:auto;min-width:260px;box-shadow:0 6px 18px #0006}
 .res div{padding:5px 9px;cursor:pointer;white-space:nowrap}.res div:hover,.res div.on{background:var(--bg)}
 .res small{color:var(--muted);margin-left:6px}
+.indp{position:fixed;right:14px;top:120px;z-index:40;width:min(420px,calc(100vw - 28px));max-height:calc(100vh - 140px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0008}
+.indp .ih{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.indp .ih input{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+.indp .ib{overflow:auto;padding:6px 10px 10px}
+.indp h4{margin:8px 0 4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.indp .it{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-radius:5px;cursor:pointer}
+.indp .it:hover{background:var(--bg)}
+.indp .it small{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:1px 4px 1px 8px;font-size:11.5px;background:var(--bg)}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:0 3px}
+.chip.err{border-color:var(--down)}
+.form{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:6px;margin:6px 0}
+.form input,.form select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:3px 6px;font:inherit}
 .note{padding:4px 12px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
 body.embed .note{display:none}
 @media (max-width:700px){#grid.l3{grid-template-columns:1fr;grid-template-rows:1.2fr 1fr 1fr}#grid.l3 .p0{grid-column:1}.bar input{width:110px}.pane{min-height:240px}}
@@ -68,14 +82,26 @@ body.embed .note{display:none}
   <span class="sep"></span>
   <label>સરખાવો <input id="cmp" placeholder="NIFTY" style="width:110px;text-transform:uppercase"></label><button class="go" id="cmpAdd" type="button">+</button><button class="go" id="cmpClr" type="button" title="compare કાઢો">✕</button>
   <span class="sep"></span>
+  <button class="go" id="indBtn" type="button">📊 Indicators</button>
+  <span class="chips" id="chips"></span>
+  <span class="sep"></span>
   <button class="go" id="csv" type="button">⬇ CSV</button><button class="go" id="png" type="button">⬇ PNG</button>
   <span class="m" id="adj" style="color:var(--muted);margin-left:auto"></span>
 </div>
 <div id="grid" class="l1"></div>
+<div class="indp" id="indp" hidden>
+  <div class="ih"><input id="indq" placeholder="શોધો: RSI, EMA, VWAP…" autocomplete="off"><select id="tpl" title="Templates"><option value="">Templates…</option></select><button class="go" id="indX" type="button" aria-label="બંધ">✕</button></div>
+  <div class="ib">
+    <div id="indActive"></div>
+    <div style="display:flex;gap:6px;margin:6px 0"><input id="tplName" placeholder="આ set નું નામ" style="flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit"><button class="go" id="tplSave" type="button">💾 Template save</button><button class="go" id="indClear" type="button">બધા કાઢો</button></div>
+    <div id="indList"></div>
+  </div>
+</div>
 <div class="note">D / W / M: 2001 થી end-of-day files (જૂનું નામ જોડ્યું, split/bonus ફક્ત સાદા ratio પર ગોઠવ્યું — ઉપર લખેલું) · ભૂતકાળનો data: પહેલાં backtest store (bt-data) માંથી, પછી disk cache, છેલ્લે Dhan એક જ વાર · આજનો data 15 s cache · live candle WebSocket થી · "ATM ઇતિહાસ" = nearest-month ATM નો rolling ઇતિહાસ (strike spot સાથે બદલાય; એક contract નથી). Chart: TradingView Lightweight Charts™ v5.3.0 (Apache 2.0) · ફક્ત જોવા માટે, કોઈ order નહીં.</div>
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
-<script src="/js/chart-kit/core.js?v=20261129e"></script>
+<script src="/js/chart-kit/indicators.js?v=20261130a"></script>
+<script src="/js/chart-kit/core.js?v=20261130b"></script>
 <script>
 (function () {
   'use strict';
@@ -93,6 +119,7 @@ body.embed .note{display:none}
     tf: parseTf(p.get('tf')) || parseTf(lsGet('pc.tf')) || 5,
     ctype: p.get('type') || lsGet('pc.type') || 'candles', scale: lsGet('pc.scale') || 'normal', breaks: lsGet('pc.breaks') !== '0',
     cmp: [],
+    inds: (function () { try { var x = JSON.parse(lsGet('pc.inds') || '[]'); return Array.isArray(x) ? x.slice(0, 20) : []; } catch (_) { return []; } })(),
     layout: Number(p.get('layout')) || Number(lsGet('pc.layout')) || 1,
     mode: p.get('mode') || lsGet('pc.mode') || 'contract',
     expiry: p.get('expiry') || null, strike: p.get('strike') ? Number(p.get('strike')) : null,
@@ -123,9 +150,93 @@ body.embed .note{display:none}
   }
   function kitOpts(i, limit) {
     return { onMeter: meterFor(i), limit: limit, chartType: S.ctype, scale: S.scale, sessionBreaks: S.breaks,
+      onInds: i === 0 ? function (list, ms) { indErr = {}; list.forEach(function (x, k) { if (x.error) indErr[k] = x.error; }); indMs = ms; paintChips(); } : null,
       onLoad: i === 0 ? function (j) { var a = j.adjustments || [], ja = j.joined || [];
         $('adj').textContent = (ja.length ? 'જૂનું નામ જોડ્યું: ' + ja.map(function (x) { return x.old; }).join(', ') + ' · ' : '') + (a.length ? a.length + ' split/bonus ગોઠવ્યા (' + a.map(function (x) { return x.day; }).join(', ') + ')' : '') + ((j.unadjusted || []).length ? ' · ગોઠવ્યા નથી: ' + j.unadjusted.map(function (x) { return x.day + ' ' + x.gapPct + '%'; }).join(', ') : ''); } : null };
   }
+  /* ── phase 2: indicators (same set on every chart of the layout; indicator-on-indicator via "source") ── */
+  var IND = window.ChartKitInd ? window.ChartKitInd.LIST : [], indErr = {}, indMs = null, editIdx = null;
+  var defOf = function (id) { return IND.filter(function (d) { return d.id === id; })[0]; };
+  var TPL_BUILTIN = {
+    'Bot: EMA 9/21 + SuperTrend 10/2 + VWAP': [{ id: 'emacross', params: {} }, { id: 'st', params: {} }, { id: 'vwap', params: {} }],
+    'Momentum: RSI + MACD': [{ id: 'rsi', params: {} }, { id: 'macd', params: {} }],
+    'Trend: EMA 20/50/200 + ADX': [{ id: 'ema', params: { n: 20 } }, { id: 'ema', params: { n: 50 } }, { id: 'ema', params: { n: 200 } }, { id: 'adx', params: {} }],
+    'Volatility: Bollinger + ATR %': [{ id: 'bb', params: {} }, { id: 'natr', params: {} }],
+    'Volume: VWAP + OBV + Relative volume': [{ id: 'vwap', params: {} }, { id: 'obv', params: {} }, { id: 'relvol', params: {} }],
+    'Options: OI + OI change': [{ id: 'oi', params: {} }, { id: 'oichg', params: {} }],
+  };
+  function userTpl() { try { return JSON.parse(lsGet('pc.tpl') || '{}') || {}; } catch (_) { return {}; } }
+  function saveInds() { lsSet('pc.inds', JSON.stringify(S.inds)); }
+  function applyInds() {
+    panes.forEach(function (k) {
+      (k._indKeys || []).forEach(function (key) { k.removeIndicator(key); });
+      k._indKeys = [];
+      S.inds.forEach(function (x) { var src = x.srcIdx != null && k._indKeys[x.srcIdx] ? k._indKeys[x.srcIdx] + '.' + x.srcOut : null; k._indKeys.push(k.addIndicator(x.id, x.params, src)); });
+    });
+    paintChips();
+  }
+  function label(x) { var d = defOf(x.id); if (!d) return x.id; var vals = (d.inputs || []).filter(function (i) { return !i.opts; }).map(function (i) { return x.params && x.params[i.k] != null ? x.params[i.k] : i.def; }); return d.name + (vals.length ? ' (' + vals.join(', ') + ')' : '') + (x.srcIdx != null ? ' ← ' + (defOf(S.inds[x.srcIdx] && S.inds[x.srcIdx].id) || {}).name : ''); }
+  function paintChips() {
+    $('chips').innerHTML = S.inds.map(function (x, i) { return '<span class="chip' + (indErr[i] ? ' err' : '') + '" title="' + esc(indErr[i] || '') + '">' + esc(label(x)) + '<button type="button" data-ed="' + i + '" aria-label="settings">⚙</button><button type="button" data-rm="' + i + '" aria-label="કાઢો">✕</button></span>'; }).join('') + (S.inds.length && indMs != null ? ' <small style="color:var(--muted)">' + indMs + ' ms</small>' : '');
+    paintActive();
+  }
+  function paintActive() {
+    var h = S.inds.length ? '<h4>ચાર્ટ પર (' + S.inds.length + ')</h4>' : '';
+    S.inds.forEach(function (x, i) {
+      var d = defOf(x.id);
+      h += '<div class="it" data-ed="' + i + '"><span>' + esc(label(x)) + (indErr[i] ? ' <small style="color:var(--down)">' + esc(indErr[i]) + '</small>' : '') + '</span><span><button class="go" type="button" data-ed="' + i + '">⚙</button> <button class="go" type="button" data-rm="' + i + '">✕</button></span></div>';
+      if (editIdx === i && d) {
+        h += '<div class="form" data-form="' + i + '">' + (d.inputs || []).map(function (inp) {
+          var v = x.params && x.params[inp.k] != null ? x.params[inp.k] : inp.def;
+          return '<label>' + esc(inp.label) + '</label>' + (inp.opts ? '<select data-k="' + inp.k + '">' + inp.opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' : '<input type="number" data-k="' + inp.k + '" value="' + v + '" min="' + inp.min + '" max="' + inp.max + '" step="' + inp.step + '">');
+        }).join('') +
+        '<label>Source (indicator-on-indicator)</label><select data-src="1"><option value="">ભાવ (price)</option>' + S.inds.slice(0, i).map(function (y, j) { var dd = defOf(y.id); return (dd ? dd.outputs : []).map(function (o) { var val = j + '|' + o.k, on = x.srcIdx === j && x.srcOut === o.k; return '<option value="' + val + '"' + (on ? ' selected' : '') + '>' + esc((dd.name) + ' → ' + o.k) + '</option>'; }).join(''); }).join('') + '</select>' +
+        '<span></span><button class="go" type="button" data-apply="' + i + '">લાગુ કરો</button></div>';
+      }
+    });
+    $('indActive').innerHTML = h;
+  }
+  function paintList() {
+    var q = $('indq').value.trim().toLowerCase(), groups = {};
+    IND.forEach(function (d) { if (!q || d.name.toLowerCase().indexOf(q) >= 0 || d.id.indexOf(q) >= 0 || d.group.toLowerCase().indexOf(q) >= 0) (groups[d.group] = groups[d.group] || []).push(d); });
+    $('indList').innerHTML = Object.keys(groups).map(function (g) { return '<h4>' + esc(g) + ' (' + groups[g].length + ')</h4>' + groups[g].map(function (d) { return '<div class="it" data-add="' + d.id + '"><span>' + esc(d.name) + '</span><small>' + (d.overlay ? 'ચાર્ટ પર' : 'નીચે અલગ') + '</small></div>'; }).join(''); }).join('') || '<div class="it">કંઈ મળ્યું નહીં</div>';
+    var ut = userTpl();
+    $('tpl').innerHTML = '<option value="">Templates…</option>' + Object.keys(TPL_BUILTIN).map(function (k) { return '<option value="b:' + esc(k) + '">' + esc(k) + '</option>'; }).join('') + Object.keys(ut).map(function (k) { return '<option value="u:' + esc(k) + '">⭐ ' + esc(k) + '</option>'; }).join('');
+  }
+  $('indBtn').addEventListener('click', function () { $('indp').hidden = !$('indp').hidden; if (!$('indp').hidden) { paintList(); paintActive(); $('indq').focus(); } });
+  $('indX').addEventListener('click', function () { $('indp').hidden = true; });
+  $('indq').addEventListener('input', paintList);
+  $('indp').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-add]'), rm = e.target.closest('[data-rm]'), ed = e.target.closest('button[data-ed]'), ap = e.target.closest('[data-apply]');
+    if (a) { if (S.inds.length >= 20) return; S.inds.push({ id: a.dataset.add, params: {} }); saveInds(); applyInds(); return; }
+    if (rm) { removeAt(Number(rm.dataset.rm)); return; }
+    if (ed) { var i = Number(ed.dataset.ed); editIdx = editIdx === i ? null : i; paintActive(); return; }
+    if (ap) {
+      var k = Number(ap.dataset.apply), f = $('indActive').querySelector('[data-form="' + k + '"]'), pr = {};
+      f.querySelectorAll('[data-k]').forEach(function (el) { pr[el.dataset.k] = el.tagName === 'SELECT' ? el.value : Number(el.value); });
+      var sv = f.querySelector('[data-src]').value; S.inds[k].params = pr;
+      if (sv) { var sp = sv.split('|'); S.inds[k].srcIdx = Number(sp[0]); S.inds[k].srcOut = sp[1]; } else { delete S.inds[k].srcIdx; delete S.inds[k].srcOut; }
+      editIdx = null; saveInds(); applyInds();
+    }
+  });
+  function removeAt(i) {
+    S.inds.splice(i, 1);
+    S.inds.forEach(function (x) { if (x.srcIdx === i) { delete x.srcIdx; delete x.srcOut; } else if (x.srcIdx > i) x.srcIdx--; });
+    editIdx = null; saveInds(); applyInds();
+  }
+  $('chips').addEventListener('click', function (e) { var rm = e.target.closest('[data-rm]'), ed = e.target.closest('[data-ed]'); if (rm) removeAt(Number(rm.dataset.rm)); else if (ed) { editIdx = Number(ed.dataset.ed); $('indp').hidden = false; paintList(); paintActive(); } });
+  $('indClear').addEventListener('click', function () { S.inds = []; saveInds(); applyInds(); });
+  $('tpl').addEventListener('change', function () {
+    var v = $('tpl').value; if (!v) return;
+    var set = v.indexOf('b:') === 0 ? TPL_BUILTIN[v.slice(2)] : userTpl()[v.slice(2)];
+    if (set) { S.inds = JSON.parse(JSON.stringify(set)); saveInds(); applyInds(); }
+    $('tpl').value = '';
+  });
+  $('tplSave').addEventListener('click', function () {
+    var nm = $('tplName').value.trim(); if (!nm || !S.inds.length) return;
+    var ut = userTpl(); ut[nm] = S.inds; lsSet('pc.tpl', JSON.stringify(ut)); $('tplName').value = ''; paintList();
+  });
+
   function destroyAll() { panes.forEach(function (k) { try { k.destroy(); } catch (_) { /* already gone */ } }); panes = []; }
 
   /* the three charts follow the stock chart's time window (each has its own bar count, so time, not index) */
@@ -151,6 +262,7 @@ body.embed .note{display:none}
       panes.push(ChartKit.create($('cv0'), kitOpts(0)));
       panes[0].load(S.sym, S.tf);
       S.cmp.forEach(function (c) { panes[0].addCompare(c); });
+      applyInds();
       $('optbar').hidden = true;
       return;
     }
@@ -164,6 +276,7 @@ body.embed .note{display:none}
     panes = [stock, ce, pe];
     syncFrom(stock);
     stock.load(S.sym, S.tf);
+    applyInds();
     S.cmp.forEach(function (c) { stock.addCompare(c); });
     if (isDaily(S.tf)) { ['g1', 'g2'].forEach(function (id) { var e = $(id); if (e) { e.hidden = false; e.textContent = 'Option contract ના D / W / M bars નથી — minute timeframe પસંદ કરો'; } }); return; }
     loadOptions(ce, pe);

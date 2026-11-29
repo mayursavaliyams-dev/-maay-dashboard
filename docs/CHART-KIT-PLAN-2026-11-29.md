@@ -127,3 +127,33 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
   - `test/chart-kit-phase1.test.js`: 16 checks.
   - `test/chart-kit.test.js`: 47 checks.
   - Headless check: 0 errors.
+
+## Phase 2: DONE (29-11-2026 night)
+
+### Indicator engine
+- `public/js/chart-kit/indicators.js` holds **60 indicators**. The same file runs in a Web Worker, falls back to the page, and runs in node for tests.
+
+| Group | Count | Indicators |
+|---|---|---|
+| Trend | 20 | SMA, EMA, WMA, Hull, VWMA, DEMA, TEMA, RMA, ALMA, KAMA, EMA 9/21 (bot), SuperTrend 10/2 (bot), Parabolic SAR, Ichimoku, Bollinger, Keltner, Donchian, Envelopes, Linear regression, Pivot points |
+| Momentum | 18 | RSI, Stochastic, Stoch RSI, MACD, CCI, ROC, Momentum, Williams %R, ADX/DMI (bot), Aroon, TRIX, Ultimate, Awesome, CMO, DPO, TSI, PPO, Coppock |
+| Volume | 12 | VWAP ±σ (bot), Anchored VWAP, OBV, MFI, CMF, A/D, Volume+MA, Relative volume (bot), Force, Ease of Movement, PVT, Volume oscillator |
+| Volatility | 8 | ATR, HV, BB width, %B, StdDev, Choppiness (bot), Chaikin volatility, ATR % |
+| F&O | 2 | OI and OI change, from option/rolling bars. Stock bars say "no open interest" and draw no fake zero line |
+
+- **Parity with the bot:** `test/chart-kit-indicators.test.js` (22 checks) proves these equal `ema-scanner/indicators.js` on the same bars: EMA (SMA seed), RSI, ATR, ADX/DMI, SuperTrend 10/2 and session VWAP ±σ. The chart shows the bot's own numbers.
+
+### On the chart
+- Overlays draw on the price; oscillators draw in their own pane, with level lines.
+- **Indicator-on-indicator:** the "Source" setting can be any earlier indicator's output (for example EMA 5 of RSI 14), and it draws in its source's pane.
+- **Settings:** each indicator has a ⚙ form. Values are clamped to their range.
+- **Templates:** 6 built in (Bot EMA/ST/VWAP, Momentum, Trend, Volatility, Volume, Options) plus user templates.
+- The active set is remembered. In the stock + CALL + PUT layout the same set applies to all three charts.
+
+### Measured (29-11)
+- 5 indicators on 1,451 bars compute in 7 ms.
+- All 60 were added in a headless run: 0 page errors. The only flags were the 2 OI indicators on stock bars, which is correct.
+
+### Fixed during testing
+- Indicator-on-indicator now draws in the source pane. It had been squashing the price pane.
+- Pane bookkeeping now changes only when a pane is really removed.
