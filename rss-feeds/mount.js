@@ -263,8 +263,22 @@ function mountRss(app, deps = {}) {
       const rows = days.flatMap(readDay).filter((r) => r.feedId && r.t >= since && (!sym || r.sym === sym)).sort((a, b) => b.t - a.t).slice(0, 500);
       res.json({ ok: true, symbol: sym || null, since: new Date(since).toISOString(), count: rows.length, rows });
     });
-    app.get('/api/rss/status', (_req, res) => res.json({ ok: true, infoOnly: true, feeds: feeds.filter((f) => !f.archived).length, enabled: feeds.filter((f) => f.enabled && !f.archived).length,
-      byStatus: feeds.filter((f) => !f.archived).reduce((m, f) => { m[f.status] = (m[f.status] || 0) + 1; return m; }, {}), ...S }));
+    app.get('/api/rss/status', (_req, res) => {
+      const engineStats = ENG.enabled ? sw.readJsonSync(path.join(engineDir, 'stats.json'), { fallback: null }) : null;
+      const statsAt = engineStats && Date.parse(engineStats.at);
+      const engineStatsAgeSec = Number.isFinite(statsAt) ? Math.round((now() - statsAt) / 1000) : null;
+      const fresh = engineStatsAgeSec != null && engineStatsAgeSec >= 0 && engineStatsAgeSec <= 60;
+      const totalsStarted = engineStats && engineStats.scheduler && engineStats.scheduler.totals && engineStats.scheduler.totals.started;
+      const polls = Number.isSafeInteger(engineStats && engineStats.polls) ? engineStats.polls
+        : Number.isSafeInteger(totalsStarted) ? totalsStarted : 0;
+      const lastPollAt = engineStats && typeof engineStats.lastPollAt === 'string' && Number.isFinite(Date.parse(engineStats.lastPollAt))
+        ? engineStats.lastPollAt : null;
+      const activePoller = ENG.enabled
+        ? { polls: fresh ? polls : 0, lastPollAt: fresh ? lastPollAt : null, poller: 'v2', engineStatsAgeSec }
+        : { ...S, poller: 'v1' };
+      res.json({ ok: true, infoOnly: true, feeds: feeds.filter((f) => !f.archived).length, enabled: feeds.filter((f) => f.enabled && !f.archived).length,
+        byStatus: feeds.filter((f) => !f.archived).reduce((m, f) => { m[f.status] = (m[f.status] || 0) + 1; return m; }, {}), ...S, ...activePoller });
+    });
   }
   if (app) mountEngineRoutes(app, { ENG, engineDir, now });
   return { tick, poll, verify, add, feeds: () => feeds, engine: ENG,

@@ -158,9 +158,14 @@ test('engine end-to-end (fake fetch): first fetch = backlog rows, later new item
     return { ok: true, status: 200, headers: {}, text: xml([['Capital goods index gains in trade - ET', 'https://news.google.com/rss/articles/CBMiXXXXXXXXXXXXXXXXXXXXXXXX', 'sector wrap']]) };
   };
   const E = createEngine({ root: path.join(__dirname, '..'), engineDir, newsDir, v1File: path.join(root, 'v1.json'), configFile: path.join(root, 'cfg.json'), issuersFile: issuers, aliasMatcher: null, safeGet: get, spreadMs: 0 });
+  const bootAt = Date.now();
   E.start();
   const until = async (fn) => { for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); };
   await until(() => E.sched.stats.started >= 2 && E.sched.running === 0);
+  const bootStatus = E.stats(), lastPollMs = Date.parse(bootStatus.lastPollAt);
+  assert.ok(bootStatus.polls >= 2, 'engine starts polling enabled feeds during boot');
+  assert.ok(Number.isFinite(lastPollMs) && lastPollMs >= bootAt - 1000 && lastPollMs <= Date.now() + 1000, 'lastPollAt is a real poll start');
+  assert.ok(Date.now() - lastPollMs <= 5 * MIN, 'lastPollAt updates within five minutes of boot');
   gen = 2; const s = E.sched.feeds.get('n1'); E.sched._schedule(s, 0); E.sched.pump();
   await until(() => E.sched.stats.started >= 3 && E.sched.running === 0);
   await E.stop();

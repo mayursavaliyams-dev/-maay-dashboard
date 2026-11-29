@@ -118,7 +118,12 @@ function createEngine(o = {}) {
   const elDelay = monitorEventLoopDelay({ resolution: 20 }); elDelay.enable();
   function stats() {
     const m = process.memoryUsage();
+    let lastPollMs = 0;
+    for (const feed of sched.feeds.values()) {
+      if (Number.isFinite(feed.lastTryAt)) lastPollMs = Math.max(lastPollMs, feed.lastTryAt);
+    }
     return { ok: true, engine: 'v2', pid: process.pid, at: new Date(now()).toISOString(), uptimeSec: Math.round(process.uptime()), scheduler: sched.status(),
+      polls: sched.stats.started, lastPollAt: lastPollMs ? new Date(lastPollMs).toISOString() : null,
       analysis: { ...AS, seenKeys: seen.size, clusters: clusters.size },
       memoryMB: { rss: Math.round(m.rss / 1048576), heapUsed: Math.round(m.heapUsed / 1048576) },
       eventLoopMs: { p50: +(elDelay.percentile(50) / 1e6).toFixed(1), p99: +(elDelay.percentile(99) / 1e6).toFixed(1), max: +(elDelay.max / 1e6).toFixed(1) } };

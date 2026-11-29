@@ -206,3 +206,44 @@ test('mount: verify-all (4 parallel, 1/host) applies the enable rule to origin o
   const rows = fs.readFileSync(path.join(tmp, 'news', '2026-11-25.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.ok(rows.length >= 3 && rows.every((r) => r.sym === 'MARKET'));
 });
+
+test('mount status reports fresh v2 poll counts instead of idle v1 counters', () => {
+  const { EventEmitter } = require('events');
+  const childProcess = require('child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rssstatus-'));
+  const engineDir = path.join(tmp, 'engine'), statsFile = path.join(engineDir, 'stats.json');
+  fs.mkdirSync(engineDir, { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'engine-config.json'), JSON.stringify({ enabled: true }));
+  const lastPollAt = new Date(NOW - 30e3).toISOString();
+  fs.writeFileSync(statsFile, JSON.stringify({ at: new Date(NOW).toISOString(), polls: 12, lastPollAt }));
+  const routes = {};
+  const app = {
+    get: (route, ...handlers) => { routes['GET ' + route] = handlers.pop(); },
+    post: (route, ...handlers) => { routes['POST ' + route] = handlers.pop(); },
+    patch: (route, ...handlers) => { routes['PATCH ' + route] = handlers.pop(); },
+    delete: (route, ...handlers) => { routes['DELETE ' + route] = handlers.pop(); },
+  };
+  const child = new EventEmitter();
+  child.stdout = new EventEmitter(); child.stderr = new EventEmitter(); child.pid = 12345; child.kill = () => {};
+  const originalFork = childProcess.fork;
+  childProcess.fork = () => child;
+  let R;
+  try {
+    R = mountRss(app, { now: () => NOW, configFile: path.join(tmp, 'rss-feeds.json'), engineConfigFile: path.join(tmp, 'engine-config.json'),
+      engineDir, newsDir: path.join(tmp, 'news'), stateDir: path.join(tmp, 'state'), noTimer: true });
+  } finally {
+    childProcess.fork = originalFork;
+  }
+  try {
+    const res = { json(body) { this.body = body; } };
+    routes['GET /api/rss/status']({ query: {} }, res);
+    assert.strictEqual(R.engine.enabled, true);
+    assert.strictEqual(res.body.poller, 'v2');
+    assert.strictEqual(res.body.polls, 12);
+    assert.strictEqual(res.body.lastPollAt, lastPollAt);
+    assert.strictEqual(res.body.engineStatsAgeSec, 0);
+  } finally {
+    if (R) R.stop();
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
