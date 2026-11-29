@@ -1,13 +1,16 @@
 # data-retention.ps1 - keeps C:\Expiry-Friday-5x light (owner order 26-11-2026: "data should never keep growing").
 # Rules (owner said yes to all 26-11 ~21:40):
-#   ticks          keep newest 30 day-folders on C: (owner 29-11: ~one monthly expiry, for Pro Chart second/tick bars), older day-folders MOVE to E:\Expiry-Friday-5x-archive\ticks
+#   ticks          EXPIRY TO EXPIRY (owner 30-11-2026): C: keeps every day after the monthly expiry before the last
+#                  passed one (= last full expiry cycle + the running cycle; tools/expiry-cycle.js); older day-folders
+#                  MOVE to E:\Expiry-Friday-5x-archive\ticks. Deleting the E: copies of expired cycles is a separate
+#                  switch, -DeleteExpiredTicks (owner 30-11: "અત્યારે ડિલીટ ના કરો" - OFF until the owner turns it on).
 #   ws-bars        keep newest 20 day entries on C:, older MOVE to E:\Expiry-Friday-5x-archive\ws-bars
 #   iv-history     oi-*.jsonl older than 10 days -> gzip in place (.jsonl.gz), original removed after verify
 #   raw-journal    *.jsonl / *.ndjson older than 7 days -> gzip in place, original removed after verify
 #   *.bak / *.pre-* / *.stale-* under data, bt-data, config: older than 7 days -> delete
 #   data-s3\e13-store, data-s3\e13-out-chunked: MOVE to E: archive (one time; E13 = NO EDGE)
 # Default is a dry run (prints what it would do). -Apply does it. Log: data\logs\data-retention-YYYYMM.log
-param([switch]$Apply)
+param([switch]$Apply, [switch]$DeleteExpiredTicks)
 $ErrorActionPreference = 'Stop'
 $Root = 'C:\Expiry-Friday-5x'
 $Arch = 'E:\Expiry-Friday-5x-archive'
@@ -46,9 +49,30 @@ function Compress-File($f) {
     Remove-Item -LiteralPath $f.FullName -Force
   }
 }
-# 1 ticks: keep newest 30 day folders (owner 29-11-2026)
+# 1 ticks: expiry to expiry (owner 30-11-2026). Cutoff from tools/expiry-cycle.js (market-calendar aware).
 $t = Join-Path $Root 'data\ticks'
-if (Test-Path $t) { Get-ChildItem $t -Directory | Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' } | Sort-Object Name -Descending | Select-Object -Skip 30 | ForEach-Object { Move-ToArchive $_.FullName 'ticks' } }
+$cyc = $null
+try { $cyc = (& node (Join-Path $Root 'tools\expiry-cycle.js')) | ConvertFrom-Json } catch { $cyc = $null }
+if (-not $cyc -or -not $cyc.keepAfter) {
+  Write-Note 'ticks: expiry cycle unknown (node / calendar) - ticks left untouched'
+} else {
+  Write-Note ("ticks: keep days after {0} (cycle {0} -> {1}, running to {2})" -f $cyc.keepAfter, $cyc.lastExpiry, $cyc.nextExpiry)
+  if (Test-Path $t) { Get-ChildItem $t -Directory | Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}$' -and $_.Name -le $cyc.keepAfter } | Sort-Object Name | ForEach-Object { Move-ToArchive $_.FullName 'ticks' } }
+  # E: copies of expired cycles: deleted ONLY with -DeleteExpiredTicks -Apply (the owner's switch); otherwise reported
+  $et = Join-Path $Arch 'ticks'
+  if (Test-Path $et) {
+    $old = @(Get-ChildItem $et -Directory | Where-Object { $_.Name -match '^\d{4}-\d{2}-\d{2}' -and $_.Name.Substring(0, 10) -le $cyc.keepAfter } | Sort-Object Name)
+    $oldSz = 0; foreach ($o in $old) { $oldSz += (Get-Size $o.FullName) }
+    if ($old.Count) {
+      if ($DeleteExpiredTicks -and $Apply) {
+        foreach ($o in $old) { Write-Note ("delete expired-cycle ticks {0:N1} MB {1}" -f ((Get-Size $o.FullName) / 1MB), $o.FullName); Remove-Item -LiteralPath $o.FullName -Recurse -Force }
+        $script:freed += $oldSz
+      } else {
+        Write-Note ("ticks on E: from expired cycles (<= {0}): {1} day-folders {2}..{3}, {4:N2} GB - NOT deleted (needs -DeleteExpiredTicks -Apply, owner's switch)" -f $cyc.keepAfter, $old.Count, $old[0].Name, $old[-1].Name, ($oldSz / 1GB))
+      }
+    }
+  }
+}
 # 2 ws-bars: keep newest 20 day entries (folders or files named by date)
 $w = Join-Path $Root 'data\ema-scanner\ws-bars'
 if (Test-Path $w) {
