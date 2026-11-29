@@ -2041,3 +2041,10 @@ TESTS: pass 0 fail 0 (no code touched)
 - T286B (Sun 11-29 weekly E12 option rerun) still not started: needs a new opt1m-based rerun script + tests, too big for this ~20-min pass. Left TODO for the Sunday daytime runs (09:18-15:18).
 - Nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
   TESTS: pass 40 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js)
+
+## 2026-11-29 08:5x IST - S3 runner pass (242nd, hard stop 09:18, new-work stop 09:10)
+- Inbox: same 15 ORDER files without S3.done (11-24 1235 .. 11-25 1640), none has a "## S3" section; no new ORDER since 11-28 23:00; newest S3 order 1126-1455 already done. No live night job (newest log night-20261124-2253 ALL DONE), no data-s3/chain.lock. MAILBOX: no new line since 01:0x. APPROVALS A34 (pip install duckdb scipy): no owner answer, T320 stays WAITING-OWNER, 5 env tests NOT RUN.
+- Dhan: 0 calls (outside 16:00-08:00 window).
+- T286B small step: measured opt1m store (read-only) and wrote reports/s3/T286B-SCOPE-2026-11-29.md - 4 days held (11-23 partial 2,747 files, 11-25 2,764, 11-26 3,648, 11-27 3,304; 12,463 contract files), bar format {t,o,h,l,c,v,oi}, firstFromCum volume = unverified, flat v=0 bars = STALE. Runner e12o-run.js + test NOT built yet (needs >= 40 min); 4 sessions = context only, no OOS. T286B stays TODO.
+- Nothing in background. Commit = PROGRESS-S3.md + the scope report via git commit -o.
+  TESTS: pass 40 fail 0 (test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js test/s3/nightly-audit.test.js test/s3/strategy-status.test.js test/s3/dhan-gate.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js)
