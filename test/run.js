@@ -8,8 +8,11 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { guardFileSystemDeletes, removeTempTree } = require('./temp-delete-guard');
 
-const dir = __dirname;
+guardFileSystemDeletes(fs);
+const dir = process.env.TEST_SOURCE_DIR || __dirname;
+const deleteGuard = process.env.TEST_DELETE_GUARD_PATH || path.join(__dirname, 'temp-delete-guard.js');
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.test.js')).sort();
 if (!files.length) { console.log('no test files found'); process.exit(0); }
 
@@ -35,6 +38,9 @@ if (!files.length) { console.log('no test files found'); process.exit(0); }
  * `test/data-path-overrides.test.js` counts what is still unprotected. */
 const LEDGER_TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-test-ledgers-'));
 const LEDGER_ENV = {
+  DATA_DIR: path.join(LEDGER_TMP, 'data'),
+  DOTENV_CONFIG_PATH: path.join(LEDGER_TMP, 'dotenv-disabled'),
+  SMOKE_BASE: 'http://127.0.0.1:59999',
   STOCK_PAPER_DIR:        path.join(LEDGER_TMP, 'stock-paper'),
   STOCK_REPORTS_DIR:      path.join(LEDGER_TMP, 'stock-reports'),
   STOCK_REPORT_DATA_DIR:  path.join(LEDGER_TMP, 'stock-report-data'),
@@ -139,6 +145,14 @@ const REQUIRE_EVALUABLE = String(process.env.REQUIRE_EVALUABLE || 'false').toLow
  * "it never came back" need different fixes, and reporting them the same way
  * sends the reader to the wrong place. Same reasoning as UNEVALUABLE above. */
 const SUITE_TIMEOUT_MS = Number(process.env.SUITE_TIMEOUT_MS) || 300000;
+const POLICY_BLOCKED = new Map([
+  ['charges.test.js', '.env and .env.example are read directly'],
+  ['env-example.test.js', '.env.example is read directly'],
+  ['estate-boundary.test.js', 'tracked .env.example files are read directly'],
+  ['greek-provenance.test.js', 'queries the live bot option-chain route and may trigger Dhan data access'],
+  ['readiness.test.js', '.env.example is read directly'],
+  ['secret-scan.test.js', 'the tracked-tree scan reads .env.example'],
+]);
 
 let failed = 0;
 const failedNames = [];
@@ -146,8 +160,15 @@ const unevaluable = [];
 const hung = [];
 for (const f of files) {
   console.log(`\n── ${f} ──`);
-  const r = spawnSync(process.execPath, [path.join(dir, f)],
-    { stdio: 'inherit', env: { ...process.env, ...LEDGER_ENV },
+  if (POLICY_BLOCKED.has(f)) {
+    unevaluable.push(f);
+    console.error(`? ${f} UNEVALUABLE — blocked by secret-file safety policy: ${POLICY_BLOCKED.get(f)}`);
+    continue;
+  }
+  const guardNodeOption = `--require="${deleteGuard.replace(/\\/g, '/')}"`;
+  const nodeOptions = [process.env.NODE_OPTIONS, guardNodeOption].filter(Boolean).join(' ');
+  const r = spawnSync(process.execPath, ['--require', deleteGuard, path.join(dir, f)],
+    { stdio: 'inherit', env: { ...process.env, ...LEDGER_ENV, NODE_OPTIONS: nodeOptions },
       timeout: SUITE_TIMEOUT_MS, killSignal: 'SIGKILL' });
 
   /* A killed child reports status null with error ETIMEDOUT — and `status === null`
@@ -167,7 +188,7 @@ for (const f of files) {
     console.error(`✗ ${f} FAILED`);
   }
 }
-try { fs.rmSync(LEDGER_TMP, { recursive: true, force: true }); } catch (_) { /* a leftover temp dir is not a failure */ }
+try { removeTempTree(fs, LEDGER_TMP); } catch (_) { /* a leftover temp dir is not a failure */ }
 
 const passed = files.length - failed - unevaluable.length;
 console.log(`\n${passed}/${files.length} suites passed`
