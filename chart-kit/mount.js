@@ -114,6 +114,39 @@ async function xbarsAnswer(r, spec, q, t0) {
 }
 function tfLabel(spec) { return { sec: spec.n + 'S', tick: 'T' + spec.n, range: 'R' + spec.n, renko: 'RENKO' + spec.n, lb: 'LB' + spec.n, kagi: 'KAGI' + spec.n, pnf: 'PNF' + spec.n + 'X' + spec.rev }[spec.kind]; }
 
+/* phase 10 screener helpers: F&O universe + last ~400 daily bars per symbol (30 min cache; end-of-day data) */
+const _screenCache = new Map();
+function screenUniverse() {
+  let l = [];
+  try { l = require('../nse-sources').foSymbols() || []; } catch (e) { l = []; }
+  if (!l.length) { try { l = (require('../safe-write').readJsonSync(path.join(__dirname, '..', 'data', 'stock-universe.json'), { fallback: { stocks: [] } }).stocks || []).filter((r) => r && r.f === 1).map((r) => r.s); } catch (e) { l = []; } }
+  return [...new Set(l.map((x) => String(x).toUpperCase()))].sort();
+}
+async function screenBars(sym) {
+  const hit = _screenCache.get(sym);
+  if (hit && Date.now() - hit.at < 6 * 3600e3 && hit.day === istDay(Date.now())) return hit.bars;   // end-of-day data: once a day
+  const dc = _dailyCache.get(sym);
+  const out = dc && Date.now() - dc.at < 6 * 3600e3 ? dc.out : await DAILY.series(dailySrc(), sym);
+  const bars = out.ok ? DAILY.aggregate(out.bars, 'D').slice(-400).map((b) => ({ ...b, day: istDay(b.t * 1000) })) : null;
+  _screenCache.set(sym, { at: Date.now(), day: istDay(Date.now()), bars });
+  return bars;
+}
+/* the first screen of a day would read ~218 symbols' history (≈ 2 min inside the busy bot): warm it in the
+   background — 2 min after start, then once a day after 08:45 IST (the cache is per day; today's bar comes from the live feed) — one symbol at a time, yielding */
+let _screenWarm = { running: false, done: 0, at: null, error: null };
+async function warmScreen() {
+  if (_screenWarm.running) return; _screenWarm = { running: true, done: 0, at: new Date().toISOString(), error: null };
+  try { for (const s of screenUniverse()) { await screenBars(s); _screenWarm.done++; await new Promise((r) => setTimeout(r, 25)); } }
+  catch (e) { _screenWarm.error = String(e.message || e).slice(0, 160); }
+  _screenWarm.running = false;
+}
+function startScreenWarm() {
+  const t1 = setTimeout(warmScreen, 120e3); if (t1.unref) t1.unref();
+  let lastDay = null;
+  const t2 = setInterval(() => { const now = Date.now(), d = istDay(now), m = new Date(now + 5.5 * 3600e3); const hm = m.getUTCHours() * 60 + m.getUTCMinutes();
+    if (hm >= 8 * 60 + 45 && lastDay !== d) { lastDay = d; warmScreen(); } }, 10 * 60e3);
+  if (t2.unref) t2.unref();
+}
 const _chainCache = new Map();   // symbol|expiry → { at, out }
 let _chain = null;
 function chainSrc() { return _chain || (_chain = new (require('../dhan-chain').DhanChain)()); }
@@ -146,7 +179,7 @@ function mountAlerts(app, opts = {}) {
 }
 
 function mount(app, opts = {}) {
-  if (opts.prewarm !== false) startPrewarm();
+  if (opts.prewarm !== false) { startPrewarm(); startScreenWarm(); }
   if (opts.localIndex !== false) local().index();          // background build of the backtest-store index
   app.get('/api/bars', async (req, res) => {
     const t0 = Date.now();
@@ -209,6 +242,50 @@ function mount(app, opts = {}) {
     } catch (e) {
       return res.status(e && e.code === 'BAD_TF' ? 400 : 502).json({ ok: false, error: String(e && e.message || e).slice(0, 200), code: e && e.code || null });
     }
+  });
+  /* phase 10: formula screener over the F&O stocks on D / W bars (end-of-day files 2001→, 0 Dhan) + today's bar from the
+     bot's live feed when the market is open. GET /api/chart-kit/screen?f=<formula>&sort=<formula>&tf=D|W */
+  app.get('/api/chart-kit/screen', async (req, res) => {
+    const t0 = Date.now();
+    try {
+      const F = require('../public/js/chart-kit/formula.js');
+      const f = F.compile(String(req.query.f || '').slice(0, 600));
+      if (!f.ok) return res.status(400).json({ ok: false, error: f.error });
+      const sortF = req.query.sort ? F.compile(String(req.query.sort).slice(0, 300)) : null;
+      if (sortF && !sortF.ok) return res.status(400).json({ ok: false, error: 'sort: ' + sortF.error });
+      const tf = String(req.query.tf || 'D').toUpperCase() === 'W' ? 'W' : 'D';
+      const syms = screenUniverse();
+      const feed = (() => { try { return require('../dhan-tick-feed').peek(); } catch (e) { return null; } })();
+      const today = istDay(Date.now());
+      /* a live bar only on an NSE trading day after 09:15 IST (a weekend feed still holds Friday's quote) */
+      let liveOk = false;
+      try { const MC = require('../market-calendar'); const m = new Date(Date.now() + 5.5 * 3600e3); liveOk = MC.isExchangeTradingDay(today, 'NSE_FNO') === true && m.getUTCHours() * 60 + m.getUTCMinutes() >= 9 * 60 + 15; } catch (e) { liveOk = false; }
+      const rows = [], errors = [];
+      let live = 0;
+      for (const sym of syms) {
+        let bars;
+        try { bars = await screenBars(sym); } catch (e) { errors.push({ symbol: sym, error: String(e.message || e).slice(0, 80) }); continue; }
+        if (!bars || bars.length < 2) { errors.push({ symbol: sym, error: 'ડેટા મળ્યો નથી' }); continue; }
+        bars = bars.slice();
+        /* today's forming daily bar from the live feed (open/high/low/last/volume) */
+        if (liveOk && feed && typeof feed.quote === 'function' && bars[bars.length - 1].day < today) {
+          const tg = hist().resolve(sym), q = tg ? feed.quote(tg.segment, tg.securityId) : null;
+          if (q && q.last_price > 0 && q.ohlc && q.ohlc.open > 0) { bars.push({ day: today, t: Math.floor(Date.parse(today + 'T09:15:00+05:30') / 1000), o: q.ohlc.open, h: Math.max(q.ohlc.high || 0, q.last_price), l: Math.min(q.ohlc.low || q.last_price, q.last_price), c: q.last_price, v: q.volume ?? null, live: true }); live++; }
+        }
+        const use = tf === 'W' ? DAILY.aggregate(bars, 'W') : bars;
+        try {
+          const pass = f.run(use), sv = sortF ? sortF.run(use) : null, n = use.length;
+          const c = use[n - 1].c, pc = n > 1 ? use[n - 2].c : null;
+          rows.push({ symbol: sym, pass: !!pass, value: typeof pass === 'number' && pass !== 0 && pass !== 1 ? pass : null, sort: sv, close: c, chg: pc ? (c / pc - 1) * 100 : null,
+            day: bars[bars.length - 1].day, live: !!bars[bars.length - 1].live });
+        } catch (e) { errors.push({ symbol: sym, error: String(e.message || e).slice(0, 80) }); }
+      }
+      const matched = rows.filter((r) => r.pass);
+      matched.sort((a, b) => (b.sort ?? -Infinity) - (a.sort ?? -Infinity) || (b.chg ?? -Infinity) - (a.chg ?? -Infinity));
+      return sendJson(req, res, { ok: true, tf, universe: syms.length, scanned: rows.length, matched: matched.length, rows: matched, all: req.query.all === '1' ? rows : undefined,
+        heat: rows.map((r) => [r.symbol, r.chg == null ? null : Math.round(r.chg * 100) / 100, r.pass ? 1 : 0]), liveBars: live, errors: errors.slice(0, 30), errorCount: errors.length,
+        warm: _screenWarm, timing: { serverMs: Date.now() - t0, dhanCalls: 0 }, source: 'end-of-day files (NSE bhavcopy, split/bonus back-adjusted) + live feed bar for today', at: new Date().toISOString() });
+    } catch (e) { return res.status(502).json({ ok: false, error: String(e && e.message || e).slice(0, 200) }); }
   });
   /* phase 9: one stock's option chain for the chart (expected move, OI profile, strategy premiums).
      Dhan /v2/optionchain through the shared chain lane (1 call per 3 s for the whole process); 60 s cache per

@@ -69,6 +69,14 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .alp h4{margin:8px 0 4px;font-size:13px}
 .altoast{position:fixed;right:16px;bottom:64px;z-index:60;width:min(360px,calc(100vw - 32px));background:var(--panel);border:1px solid #f6c343;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px #0008;font-size:13px}
 .altoast[hidden]{display:none}
+.scp{width:min(760px,calc(100vw - 28px))}
+.scp textarea{width:100%;min-height:54px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:12.5px ui-monospace,Consolas,monospace}
+.scp select,.scp input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.scp table{width:100%;border-collapse:collapse;font-size:12.5px}.scp th,.scp td{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line)}.scp th:first-child,.scp td:first-child{text-align:left}
+.scp tbody tr{cursor:pointer}.scp tbody tr:hover{background:color-mix(in srgb,var(--accent,#2962ff) 12%,transparent)}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:3px}
+.heat div{padding:5px 4px;border-radius:4px;font-size:11px;text-align:center;cursor:pointer;color:#fff;line-height:1.25}
+.heat div.hit{outline:2px solid #f6c343}
 .stp table{width:100%;border-collapse:collapse;font-size:12.5px}.stp td{padding:2px 3px}
 .stp select,.stp input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:2px 4px;font:inherit}
 .stp canvas{width:100%;height:220px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin:6px 0}
@@ -137,6 +145,10 @@ body.embed .note{display:none}
   <label title="Option chart પર model IV (Black-Scholes) ડાબી axis"><input type="checkbox" id="ivOn"> IV</label>
   <button class="go" id="stBtn" type="button" title="Option strategy: legs, payoff, સેવ">📐 Strategy</button></span>
   <span class="sep"></span>
+  <button class="go" id="scBtn" type="button" title="Formula screener: F&O stocks, D / W">🔎 Screener</button>
+  <label title="Candle patterns (bar પર નિશાન)"><input type="checkbox" id="cpOn"> Candles</label>
+  <label title="Auto chart patterns: double top/bottom, H&S, triangles (zig-zag)"><input type="checkbox" id="chpOn"> Patterns</label>
+  <span class="sep"></span>
   <button class="go" id="alBtn" type="button" title="Chart alerts: server પર ચાલે, bot inbox + browser notification">🔔 Alerts</button><button class="go" id="alPrice" type="button" title="Chart પર click: તે ભાવ પર alert (ક્રોસ)">🔔+ ભાવ</button>
   <span class="sep"></span>
   <button class="go" id="rpBtn" type="button" title="Bar Replay: ભૂતકાળમાં જઈ bar-by-bar ચલાવો (paper, page માં જ)">⏮ Replay</button>
@@ -194,11 +206,27 @@ body.embed .note{display:none}
   </div>
 </div>
 <div class="altoast" id="altoast" hidden></div>
+<div class="indp scp" id="scp" hidden>
+  <div class="ih"><b style="flex:1">🔎 Formula screener <span class="m" id="scInfo" style="color:var(--muted);font-weight:400"></span></b><select id="scPreset"><option value="">Preset…</option></select><button class="go" id="scX" type="button" aria-label="બંધ">✕</button></div>
+  <div class="ib">
+    <textarea id="scF" spellcheck="false" placeholder="close > ema(close,20) and rsi(close,14) > 60">close > ema(close,20) and rsi(close,14) > 60</textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0">
+      <label>Sort <input id="scSort" value="chg" style="width:160px"></label>
+      <label>TF <select id="scTf"><option value="D">Day</option><option value="W">Week</option></select></label>
+      <button class="go" id="scRun" type="button" style="background:var(--accent,#2962ff);color:#fff">▶ ચલાવો</button>
+      <div class="grp" id="scView"><button type="button" data-v="table" class="on">Table</button><button type="button" data-v="heat">Heatmap</button><button type="button" id="scCharts">16 chart માં</button></div>
+      <input id="scName" placeholder="નામ" style="width:110px"><button class="go" id="scSave" type="button">💾</button>
+    </div>
+    <div class="m" id="scMsg" style="color:var(--muted);font-size:12px"></div>
+    <div id="scOut"></div>
+    <div class="m" style="color:var(--muted);font-size:11.5px;margin-top:6px">ભાષા: open high low close volume · chg gap · sma ema rsi atr highest lowest avg roc stdev supertrend crossup crossdown abs max min · and or not · x[1] = પાછલો bar · candle નામ: doji hammer shootingstar bullengulf bearengulf bullharami bearharami morningstar eveningstar bullmarubozu bearmarubozu threewhite threeblack. Data: end-of-day files (0 Dhan) + market ચાલુ હોય ત્યારે આજનો live bar. Screener = શોધ, ભલામણ નહીં.</div>
+  </div>
+</div>
 <div class="indp stp" id="stp" hidden>
   <div class="ih"><b style="flex:1">📐 Option strategy <span id="stSym"></span></b><select id="stTpl"><option value="">Template…</option><option value="ls">Long straddle</option><option value="ss">Short strangle</option><option value="bcs">Bull call spread</option><option value="bps">Bear put spread</option><option value="ic">Iron condor</option></select><button class="go" id="stX" type="button" aria-label="બંધ">✕</button></div>
   <div class="ib">
     <div class="kv" id="stHead"></div>
-    <table><thead><tr><td></td><td>Type</td><td>Strike</td><td>Lots</td><td>Premium</td><td>IV%</td><td></td></tr></thead><tbody id="stLegs"></tbody></table>
+    <table data-no-tools><thead><tr><td></td><td>Type</td><td>Strike</td><td>Lots</td><td>Premium</td><td>IV%</td><td></td></tr></thead><tbody id="stLegs"></tbody></table>
     <div style="margin:4px 0"><button class="go" id="stAdd" type="button">+ Leg</button> <button class="go" id="stRef" type="button" title="Chain ફરી લાવો">↻ ભાવ</button></div>
     <canvas id="stCv" width="800" height="440"></canvas>
     <div class="kv" id="stOut"></div>
@@ -223,6 +251,7 @@ body.embed .note{display:none}
 <script src="/js/chart-kit/replay.js?v=20261130b"></script>
 <script src="/js/chart-kit/orderflow.js?v=20261130b"></script>
 <script src="/js/chart-kit/options.js?v=20261130b"></script>
+<script src="/js/chart-kit/patterns.js?v=20261130a"></script>
 <script>
 (function () {
   'use strict';
@@ -284,6 +313,7 @@ body.embed .note{display:none}
       onInds: i === 0 ? function (list, ms) { indErr = {}; list.forEach(function (x, k) { if (x.error) indErr[k] = x.error; }); indMs = ms; paintChips(); } : null,
       onLoad: function (j) {
         if (flows[i]) flows[i].reload();
+        if (pats[i]) pats[i].redraw();
         if (opts9[i]) opts9[i].reload();
         if (oState.iv && typeof paintIV === 'function') setTimeout(paintIV, 300);
         if (i === 0 && typeof alLines === 'function') alLines();
@@ -421,7 +451,46 @@ body.embed .note{display:none}
       s.setData(pts); ivSeries.push({ k: k, s: s });
     });
   }
+  /* ── phase 10: candle + chart patterns drawn on each chart (primitive; follows chart-type changes) ── */
+  var pats = [], pState = { c: lsGet('pc.cp') === '1', ch: lsGet('pc.chp') === '1' };
+  function attachPats() {
+    pats = panes.map(function (k) {
+      if (!window.ChartKitPat) return null;
+      var req = null, cache = { n: -1, last: null, c: [], ch: [] };
+      var Y = function (p) { var m = k.main(); return m ? m.priceToCoordinate(p) : null; }, X = function (t) { return k.chart.timeScale().timeToCoordinate(t); };
+      function compute() {
+        var d = k.state.data, lt = d.length ? d[d.length - 1].time : null;
+        if (cache.n === d.length && cache.last === lt) return;
+        cache.n = d.length; cache.last = lt;
+        cache.c = pState.c ? ChartKitPat.candles(d, Math.max(0, d.length - 400)) : [];
+        cache.ch = pState.ch ? ChartKitPat.chart(d, 3) : [];
+      }
+      var renderer = { draw: function (target) { target.useMediaCoordinateSpace(function (sc) {
+        if (!pState.c && !pState.ch) return;
+        var ctx = sc.context, d = k.state.data; compute(); ctx.save(); ctx.font = '600 9.5px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center';
+        var sp = k.chart.timeScale().options().barSpacing || 6;
+        if (pState.c && sp >= 5) cache.c.forEach(function (p) {
+          var b = d[p.i]; if (!b) return; var x = X(b.time); if (x == null) return;
+          var bull = p.side > 0, y = bull ? Y(b.low) + 12 : Y(b.high) - 6; if (y == null) return;
+          ctx.fillStyle = bull ? '#26a69a' : p.side < 0 ? '#ef5350' : '#9e9e9e';
+          ctx.fillText((bull ? '▲' : p.side < 0 ? '▼' : '◆') + (sp >= 14 ? ' ' + p.name.split(' ').map(function (w) { return w[0]; }).join('') : ''), x, y);
+        });
+        if (pState.ch) cache.ch.forEach(function (p) {
+          var col = p.side > 0 ? '#26a69a' : p.side < 0 ? '#ef5350' : '#f6c343'; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath();
+          var pts = p.pts.map(function (q) { var b = d[q.i]; return b ? [X(b.time), Y(q.p)] : [null, null]; }).filter(function (z) { return z[0] != null && z[1] != null; });
+          pts.forEach(function (z, i) { if (i) ctx.lineTo(z[0], z[1]); else ctx.moveTo(z[0], z[1]); }); ctx.stroke();
+          if (p.neckline && pts.length) { ctx.setLineDash([4, 3]); var yN = Y(p.neckline); ctx.beginPath(); ctx.moveTo(pts[0][0], yN); ctx.lineTo(pts[pts.length - 1][0] + 40, yN); ctx.stroke(); ctx.setLineDash([]); }
+          if (pts.length) { ctx.fillStyle = col; ctx.font = '600 11px sans-serif'; ctx.fillText(p.name + (p.confirmed ? ' ✓' : ''), pts[pts.length - 1][0], pts[pts.length - 1][1] + (p.side > 0 ? 18 : -10)); }
+        });
+        ctx.restore();
+      }); } };
+      var view = { renderer: function () { return renderer; }, zOrder: function () { return 'top'; } };
+      k.attachPrimitive({ paneViews: function () { return [view]; }, updateAllViews: function () {}, attached: function (p) { req = p.requestUpdate; }, detached: function () { req = null; } });
+      return { redraw: function () { cache.n = -1; if (req) req(); }, list: function () { compute(); return cache; } };
+    });
+  }
   function attachFlows() {
+    attachPats();
     attachOpts();
     flows = panes.map(function (k, i) {
       if (!window.ChartKitFlow) return null;
@@ -863,6 +932,72 @@ body.embed .note{display:none}
     stPaint();
   });
   $('stDel').addEventListener('click', function () { var i = $('stSaved').value; if (i === '') return; var list = stSavedList(); list.splice(Number(i), 1); lsSet('pc.strats', JSON.stringify(list)); stSavedPaint(); });
+
+  /* ── phase 10 controls: patterns + screener ── */
+  $('cpOn').checked = pState.c; $('chpOn').checked = pState.ch;
+  $('cpOn').addEventListener('change', function () { pState.c = $('cpOn').checked; lsSet('pc.cp', pState.c ? '1' : '0'); pats.forEach(function (x) { if (x) x.redraw(); }); });
+  $('chpOn').addEventListener('change', function () { pState.ch = $('chpOn').checked; lsSet('pc.chp', pState.ch ? '1' : '0'); pats.forEach(function (x) { if (x) x.redraw(); });
+    if (pState.ch && pats[0]) { var L = pats[0].list().ch; $('oinfo').textContent = L.length ? 'Chart patterns: ' + L.map(function (p) { return p.name + (p.confirmed ? ' (neckline તૂટી)' : ''); }).join(' · ') + ' — આકાર છે, આગાહી નહીં' : 'Chart patterns: છેલ્લા pivots માં કોઈ નથી (zig-zag 3 %)'; } });
+  var SC = { view: 'table', last: null };
+  var SC_PRESETS = [
+    ['EMA 20 ઉપર + RSI 60', 'close > ema(close,20) and rsi(close,14) > 60', 'rsi(close,14)'],
+    ['20 દિવસનો નવો high', 'close >= highest(high,20)[1]', 'chg'],
+    ['Volume 2× + ભાવ ઉપર', 'volume > 2*avg(volume,20) and chg > 1', 'volume/avg(volume,20)'],
+    ['EMA 9/21 ઉપર ક્રોસ', 'crossup(ema(close,9), ema(close,21))', 'chg'],
+    ['SuperTrend ઉપર બદલાયો', 'supertrend(10,3) == 1 and supertrend(10,3)[1] == -1', 'chg'],
+    ['Bullish engulfing', 'bullengulf', 'chg'],
+    ['RSI 30 નીચે (oversold)', 'rsi(close,14) < 30', '-rsi(close,14)'],
+    ['Gap up 2 %', 'gap > 2', 'gap'],
+  ];
+  function scSaved() { try { return JSON.parse(lsGet('pc.screens') || '[]') || []; } catch (e) { agWarn('saved screens parse', e); return []; } }
+  function scPresetPaint() {
+    $('scPreset').innerHTML = '<option value="">Preset…</option>' + SC_PRESETS.map(function (x, i) { return '<option value="p' + i + '">' + esc(x[0]) + '</option>'; }).join('') +
+      scSaved().map(function (x, i) { return '<option value="s' + i + '">💾 ' + esc(x.name) + '</option>'; }).join('');
+  }
+  function heatColor(v) { if (v == null) return '#555'; var a = Math.min(1, Math.abs(v) / 4); return v >= 0 ? 'rgba(38,166,154,' + (0.25 + a * 0.75) + ')' : 'rgba(239,83,80,' + (0.25 + a * 0.75) + ')'; }
+  function scPaint() {
+    var j = SC.last; if (!j) return;
+    var f2 = function (x, d) { return x == null ? '—' : x.toFixed(d == null ? 2 : d); };
+    if (SC.view === 'heat') {
+      $('scOut').innerHTML = '<div class="heat">' + j.heat.slice().sort(function (a, b) { return (b[2] - a[2]) || ((b[1] ?? -99) - (a[1] ?? -99)); }).map(function (h) {
+        return '<div data-sym="' + esc(h[0]) + '" class="' + (h[2] ? 'hit' : '') + '" style="background:' + heatColor(h[1]) + '"><b>' + esc(h[0]) + '</b><br>' + (h[1] == null ? '—' : (h[1] >= 0 ? '+' : '') + h[1].toFixed(2) + '%') + '</div>';
+      }).join('') + '</div>';
+    } else {
+      $('scOut').innerHTML = j.rows.length ? '<table data-no-tools><thead><tr><th>Stock</th><th>Close</th><th>Chg %</th><th>Sort</th><th>Bar</th></tr></thead><tbody>' + j.rows.map(function (r) {
+        return '<tr data-sym="' + esc(r.symbol) + '"><td><b>' + esc(r.symbol) + '</b></td><td>' + f2(r.close) + '</td><td style="color:' + (r.chg >= 0 ? '#26a69a' : '#ef5350') + '">' + (r.chg >= 0 ? '+' : '') + f2(r.chg) + '</td><td>' + f2(r.sort, 3) + '</td><td>' + esc(r.day) + (r.live ? ' (live)' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<div class="m" style="color:var(--muted)">કોઈ stock મળ્યો નથી.</div>';
+    }
+  }
+  function scRun() {
+    var q = new URLSearchParams({ f: $('scF').value.trim(), tf: $('scTf').value });
+    if ($('scSort').value.trim()) q.set('sort', $('scSort').value.trim());
+    $('scMsg').textContent = 'ચાલે છે… (પહેલી વાર ~15 s: 218 stocks નો ઇતિહાસ disk પરથી)';
+    return fetch('/api/chart-kit/screen?' + q.toString(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) { $('scMsg').textContent = 'ભૂલ: ' + j.error; $('scOut').innerHTML = ''; return; }
+      SC.last = j;
+      $('scMsg').textContent = j.matched + ' / ' + j.scanned + ' stocks (' + j.universe + ' F&O) · ' + j.tf + ' · ' + j.timing.serverMs + ' ms · Dhan 0' + (j.liveBars ? ' · ' + j.liveBars + ' live bars' : ' · આજનો live bar નથી (market બંધ)') + (j.errorCount ? ' · ' + j.errorCount + ' ડેટા વગર' : '');
+      $('scInfo').textContent = j.matched + ' મળ્યા';
+      scPaint();
+    }).catch(function (e) { $('scMsg').textContent = 'ભૂલ: ' + e.message; });
+  }
+  $('scBtn').addEventListener('click', function () { var p = $('scp'); p.hidden = !p.hidden; if (!p.hidden) { scPresetPaint(); if (!SC.last) scRun(); } });
+  $('scX').addEventListener('click', function () { $('scp').hidden = true; });
+  $('scRun').addEventListener('click', scRun);
+  $('scF').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); scRun(); } });
+  $('scPreset').addEventListener('change', function () {
+    var v = $('scPreset').value; if (!v) return;
+    var x = v[0] === 'p' ? SC_PRESETS[Number(v.slice(1))] : null, sv = v[0] === 's' ? scSaved()[Number(v.slice(1))] : null;
+    if (x) { $('scF').value = x[1]; $('scSort').value = x[2]; } else if (sv) { $('scF').value = sv.f; $('scSort').value = sv.sort || ''; $('scTf').value = sv.tf || 'D'; $('scName').value = sv.name; }
+    $('scPreset').value = ''; scRun();
+  });
+  $('scSave').addEventListener('click', function () { var name = $('scName').value.trim(); if (!name) { $('scMsg').textContent = 'નામ લખો'; return; } var l = scSaved().filter(function (x) { return x.name !== name; }); l.push({ name: name, f: $('scF').value.trim(), sort: $('scSort').value.trim(), tf: $('scTf').value }); lsSet('pc.screens', JSON.stringify(l.slice(-50))); scPresetPaint(); $('scMsg').textContent = '💾 ' + name; });
+  $('scView').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; SC.view = b.dataset.v; $('scView').querySelectorAll('[data-v]').forEach(function (x) { x.classList.toggle('on', x === b); }); scPaint(); });
+  $('scOut').addEventListener('click', function (e) { var r = e.target.closest('[data-sym]'); if (!r) return; S.layout = 1; open(r.dataset.sym); });
+  $('scCharts').addEventListener('click', function () {
+    if (!SC.last || !SC.last.rows.length) return;
+    var top = SC.last.rows.slice(0, 16).map(function (r) { return r.symbol; }), n = top.length <= 4 ? 4 : top.length <= 8 ? 8 : 16;
+    S.cells = top.concat(S.cells.slice(top.length)); lsSet('pc.cells', JSON.stringify(S.cells)); S.layout = n; $('scp').hidden = true; open(top[0]);
+  });
 
   /* ── phase 8: chart alerts (server-evaluated; bot inbox + browser notification) ── */
   var AL = { rules: [], seen: null, lines: [], drag: null, status: null };
