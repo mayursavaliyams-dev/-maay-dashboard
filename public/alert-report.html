@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert Report</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1320px;margin:0 auto;padding:14px 16px 56px}
+@media(min-width:1920px){main{max-width:1650px}}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:16px 0 6px}
+.sub{color:var(--muted);font-size:12px}
+.pill{display:inline-block;border:1px solid var(--amber-line,var(--line));color:var(--warn-text);border-radius:999px;padding:1px 9px;font-size:11px}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.nav{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 8px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-bottom:2px solid transparent;font-weight:700;font-size:13px}
+.nav a.on{color:var(--text);border-bottom-color:var(--info)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:8px 0}
+.bar select,.bar input,.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+.btn{cursor:pointer}.btn.go{background:var(--info);border-color:var(--info);color:#fff;font-weight:700}.btn[disabled]{opacity:.45;cursor:default}
+.btn.on{border-color:var(--info);box-shadow:inset 0 0 0 1px var(--info)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:12px 14px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.kpi b{display:block;font-size:19px;font-family:var(--font-num,inherit)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit);white-space:nowrap}
+tr.pick{cursor:pointer}tr.pick:hover td{background:color-mix(in srgb,var(--info) 6%,transparent)}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}.wn{color:var(--warn-text)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.v-WORKS{color:var(--up-text);border-color:var(--green-line,var(--up-text))}
+.v-WEAK{color:var(--up-text)}
+.v-WRONG_WAY{color:var(--down-text);border-color:var(--red-line,var(--down-text))}
+.v-WEAK_WRONG{color:var(--down-text)}
+.v-NO_EDGE{color:var(--warn-text);border-color:var(--amber-line,var(--line))}
+.v-TOO_FEW,.v-NOT_SCORED{color:var(--muted)}
+.o-CORRECT{color:var(--up-text);font-weight:700}.o-WRONG{color:var(--down-text);font-weight:700}.o-BREAKEVEN{color:var(--muted)}.o-NO_DATA,.o-NA,.o-INFO{color:var(--muted);font-style:italic}
+.rule{color:var(--muted);font-size:12px;max-width:520px}
+.trip{display:inline-flex;gap:4px;font-family:var(--font-num,inherit);font-size:12px;white-space:nowrap}
+.bar3{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:3px;min-width:90px}
+.bar3 i{display:block}.bar3 .c{background:var(--up-text)}.bar3 .w{background:var(--down-text)}.bar3 .b{background:color-mix(in srgb,var(--line) 90%,transparent)}
+.prog{height:8px;border-radius:4px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--info)}
+.task{display:flex;gap:10px;align-items:flex-start;border-bottom:1px dashed color-mix(in srgb,var(--line) 70%,transparent);padding:8px 0}
+.task:last-child{border-bottom:0}
+.pp{flex:0 0 auto;font-weight:800;font-size:12px;border-radius:6px;padding:1px 7px;border:1px solid var(--line)}
+.p1{color:var(--down-text);border-color:var(--down-text)}.p2{color:var(--warn-text);border-color:var(--amber-line,var(--line))}.p3{color:var(--info)}.p4{color:var(--muted)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:860px){.cols2{grid-template-columns:1fr}}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--info);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+@media(max-width:640px){main{padding:10px 10px 48px}.rule{max-width:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="head"><h1>📊 Alert Report</h1><span class="pill">INFO_ONLY · bot ના પોતાના alerts નું પરિણામ</span></div>
+  <div class="sub">દરેક alert નો નિયમ, તે કેટલી વાર સાચો / ખોટો પડ્યો, CALL / PUT પ્રમાણે, અને શું સુધારવું. માપ: alert પછીની પહેલી 1-મિનિટ candle ના open થી, stock alert ની દિશામાં ≥ 0.3 % (index 0.15 %) ચાલે = <b class="up">સાચું</b>, ઊંધું ≥ 0.3 % = <b class="dn">ખોટું</b>, વચ્ચે = <span class="mu">અસ્પષ્ટ</span> — 15 / 30 / 60 મિનિટ અને 15:15 પર. Edge = સાચું % − ખોટું %.</div>
+  <nav class="nav" id="nav"><a href="#live" data-s="live">🔔 Live record</a><a href="#bt" data-s="bt">🧪 Backtest</a><a href="#improve" data-s="improve">🛠 Improvement</a></nav>
+
+  <!-- LIVE -->
+  <section id="s-live">
+    <div class="bar"><label class="sub">Period <select id="lDays"><option value="5">last 5 days</option><option value="10">last 10 days</option><option value="20" selected>last 20 days</option><option value="30">last 30 days</option><option value="60">last 60 days</option></select></label>
+      <label class="sub">Verdict at <select id="lH"><option value="best">best of 60 min / close</option><option value="15">15 min</option><option value="60">60 min</option><option value="close">close</option></select></label>
+      <span class="sub" id="lMeta"></span></div>
+    <div class="wrap"><table id="lTable"></table></div>
+    <div id="lDrill"></div>
+  </section>
+
+  <!-- BACKTEST -->
+  <section id="s-bt" hidden>
+    <div class="card">
+      <div class="sub" id="range">Held 1-min data: …</div>
+      <div class="bar">
+        <label class="sub">Rule <select id="bRule"><option value="ema3">EMA 9/21 cross · 3-min</option><option value="ema5">EMA 9/21 cross · 5-min</option><option value="ema15">EMA 9/21 cross · 15-min</option><option value="st-ema">SuperTrend + EMA agree · 3-min</option></select></label>
+        <span id="periods"></span>
+        <label class="sub">From <input type="date" id="bFrom"></label><label class="sub">To <input type="date" id="bTo"></label>
+        <label class="sub">Stocks <input id="bSyms" placeholder="all (or SBIN, TCS)" style="width:160px"></label>
+        <button type="button" class="btn go" id="bRun">▶ Run backtest</button>
+      </div>
+      <div id="bStatus" class="sub"></div>
+      <div class="prog" id="bProg" hidden><i style="width:0"></i></div>
+    </div>
+    <div id="bOut"></div>
+    <h2>Earlier backtests</h2>
+    <div class="wrap"><table id="bJobs"></table></div>
+  </section>
+
+  <!-- IMPROVEMENT -->
+  <section id="s-improve" hidden>
+    <div class="bar"><button type="button" class="btn" id="rRun">🔬 Run the research now</button><span class="sub" id="rMeta"></span><a class="btn" href="/master-task.html">✅ Improvement Task page</a></div>
+    <div class="card" id="rTasks"></div>
+    <h2>Each rule — live record vs backtest</h2>
+    <div class="wrap"><table id="rRules"></table></div>
+  </section>
+</main>
+<script src="/js/alert-rules.js?v=20261129"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var A = window.agAlertRules, D = '—';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var isNum = function (x) { return typeof x === 'number' && isFinite(x); };
+  var f1 = function (x) { return isNum(x) ? x.toFixed(1) : D; };
+  var sg = function (x, d) { return isNum(x) ? (x > 0 ? '+' : '') + x.toFixed(d == null ? 1 : d) : D; };
+  var int = function (x) { return isNum(x) ? Math.round(x).toLocaleString('en-IN') : D; };
+  var OUT = { CORRECT: 'સાચું', WRONG: 'ખોટું', BREAKEVEN: 'અસ્પષ્ટ', NO_DATA: 'ડેટા નથી', NA: '—', INFO: 'માહિતી' };
+  function jget(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.json().then(function (j) { j.__status = r.status; return j; }, function () { return { ok: false, __status: r.status }; }); }, function () { return { ok: false, __status: 0 }; }); }
+  function trip(st) {   // right / wrong / unclear with a small bar
+    if (!st || !st.scored) return '<span class="mu">' + D + '</span>';
+    return '<span class="trip"><b class="up">' + f1(st.right) + '</b>/<b class="dn">' + f1(st.wrong) + '</b>/<span class="mu">' + f1(st.unclear) + '</span></span><div class="bar3"><i class="c" style="width:' + st.right + '%"></i><i class="w" style="width:' + st.wrong + '%"></i><i class="b" style="width:' + st.unclear + '%"></i></div>';
+  }
+  function vchip(v) { return '<span class="chip v-' + v.code + '" title="' + esc(v.why) + '">' + esc(v.label) + '</span>'; }
+  function edgeCell(st) { return st && st.scored ? '<span class="' + (st.edge > 0 ? 'up' : st.edge < 0 ? 'dn' : 'mu') + '">' + sg(st.edge) + '</span><div class="sub">z ' + (isNum(st.z) ? st.z.toFixed(1) : D) + '</div>' : D; }
+
+  /* ---------- navigation ---------- */
+  function nav() { var s = (location.hash || '#live').slice(1); if (!$('s-' + s)) s = 'live'; ['live', 'bt', 'improve'].forEach(function (k) { $('s-' + k).hidden = k !== s; }); [].forEach.call($('nav').querySelectorAll('a'), function (a) { a.classList.toggle('on', a.getAttribute('data-s') === s); }); if (s === 'bt') loadBt(); if (s === 'improve') loadImprove(); }
+  window.addEventListener('hashchange', nav);
+
+  /* ---------- LIVE record ---------- */
+  var LIVE = null;
+  function loadLive() {
+    $('lMeta').textContent = 'loading…';
+    jget('/api/scorecard?days=' + $('lDays').value).then(function (j) {
+      LIVE = j; var rows = Array.isArray(j.summary) ? j.summary : [];
+      $('lMeta').textContent = rows.length + ' alert sources · ' + (j.days || []).length + ' trading days' + (j.days && j.days.length ? ' (' + j.days[0] + ' → ' + j.days[j.days.length - 1] + ')' : '') + ' · click a row for every alert';
+      var hk = $('lH').value;
+      $('lTable').innerHTML = '<thead><tr><th>Rule · what it does</th><th class="n">Alerts</th><th class="n">First-time</th><th>15 min ✓/✗/~ %</th><th>60 min ✓/✗/~ %</th><th>Close ✓/✗/~ %</th><th class="n">Edge</th><th>Verdict</th><th>What to fix first</th></tr></thead><tbody>'
+        + rows.map(function (s) {
+          var meta = A.bySource(s.source) || { name: s.source, rule: '' }, res = A.actions(s.source, s.h, { firstShare: s.n ? s.first / s.n : null });
+          var st = hk === 'best' ? (res.verdict.s || null) : A.stat(s.h[hk]);
+          return '<tr class="pick" data-src="' + esc(s.source) + '"><td><b>' + esc(meta.name) + '</b> <span class="sub">(' + esc(s.source) + ')</span><div class="rule">' + esc(meta.rule) + '</div></td>'
+            + '<td class="n">' + int(s.n) + '</td><td class="n">' + int(s.first) + '</td><td>' + trip(A.stat(s.h['15'])) + '</td><td>' + trip(A.stat(s.h['60'])) + '</td><td>' + trip(A.stat(s.h.close)) + '</td>'
+            + '<td class="n">' + edgeCell(st) + '</td><td>' + vchip(res.verdict) + '</td><td class="rule">' + esc(res.actions[0] ? res.actions[0].t : D) + (meta.bt ? '<div><a href="#bt" data-bt="' + meta.bt + '">🧪 backtest this rule</a></div>' : '') + '</td></tr>';
+        }).join('') + '</tbody>';
+    });
+  }
+  $('lDays').onchange = loadLive; $('lH').onchange = loadLive;
+  var DR = { src: null, day: null, off: 0, side: '', outcome: '', q: '' };
+  $('lTable').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-bt]'); if (b) { $('bRule').value = b.getAttribute('data-bt'); return; }
+    var tr = e.target.closest('tr[data-src]'); if (!tr) return;
+    DR.src = tr.getAttribute('data-src'); DR.off = 0; DR.day = (LIVE.days || []).slice(-1)[0]; drill();
+  });
+  function drill() {
+    var u = '/api/alert-report/live?day=' + DR.day + '&source=' + encodeURIComponent(DR.src) + '&offset=' + DR.off + '&limit=100' + (DR.side ? '&side=' + DR.side : '') + (DR.outcome ? '&outcome=' + DR.outcome + '&h=close' : '') + (DR.q ? '&q=' + encodeURIComponent(DR.q) : '');
+    $('lDrill').innerHTML = '<div class="card">loading…</div>';
+    jget(u).then(function (j) {
+      var days = (LIVE.days || []).slice().reverse();
+      var h = '<div class="card"><h2 style="margin-top:0">' + esc(DR.src) + ' — every alert of the day</h2><div class="bar"><label class="sub">Day <select id="dDay">' + days.map(function (d) { return '<option' + (d === DR.day ? ' selected' : '') + '>' + d + '</option>'; }).join('') + '</select></label>'
+        + '<label class="sub">Side <select id="dSide"><option value="">CALL + PUT</option><option' + (DR.side === 'CALL' ? ' selected' : '') + '>CALL</option><option' + (DR.side === 'PUT' ? ' selected' : '') + '>PUT</option></select></label>'
+        + '<label class="sub">Result at close <select id="dOut"><option value="">all</option>' + ['CORRECT', 'WRONG', 'BREAKEVEN', 'NO_DATA'].map(function (o) { return '<option value="' + o + '"' + (DR.outcome === o ? ' selected' : '') + '>' + OUT[o] + '</option>'; }).join('') + '</select></label>'
+        + '<input id="dQ" placeholder="Stock…" value="' + esc(DR.q) + '" style="width:120px"><span class="sub">' + (j.ok ? int(j.total) + ' alerts' : esc(j.error || 'no data')) + '</span></div>';
+      if (j.ok) {
+        h += '<div class="wrap"><table><thead><tr><th>Time</th><th>Stock</th><th>Side</th><th>What the alert said</th><th class="n">Entry</th><th>15 min</th><th>30 min</th><th>60 min</th><th>Close 15:15</th><th>First?</th></tr></thead><tbody>'
+          + (j.rows.length ? j.rows.map(function (r) {
+            var cell = function (k) { var o = r.h && r.h[k] || {}; return '<td class="o-' + (o.outcome || 'NA') + '">' + esc(OUT[o.outcome] || D) + (isNum(o.pct) ? ' <span class="sub">' + sg(o.pct, 2) + '%</span>' : '') + '</td>'; };
+            return '<tr><td class="n">' + esc(r.hm) + '</td><td><b>' + esc(r.symbol) + '</b></td><td>' + (r.dir > 0 ? '<b class="up">CALL</b>' : r.dir < 0 ? '<b class="dn">PUT</b>' : '<span class="mu">info</span>') + '</td><td class="rule">' + esc(r.detail || '') + '</td><td class="n">' + (isNum(r.entry) ? r.entry.toFixed(2) : D) + '</td>' + cell('15') + cell('30') + cell('60') + cell('close') + '<td>' + (r.isFirst ? '🟢 first' : '<span class="mu">repeat · ' + esc(r.firstHM || '') + '</span>') + '</td></tr>';
+          }).join('') : '<tr><td colspan="10" class="mu">No alert matches.</td></tr>') + '</tbody></table></div>'
+          + '<div class="bar"><button type="button" class="btn" id="dPrev"' + (DR.off ? '' : ' disabled') + '>◀ Prev</button><span class="sub">' + (j.total ? (DR.off + 1) + '–' + Math.min(j.total, DR.off + 100) + ' of ' + int(j.total) : '') + '</span><button type="button" class="btn" id="dNext"' + (DR.off + 100 < j.total ? '' : ' disabled') + '>Next ▶</button></div>';
+      }
+      $('lDrill').innerHTML = h + '</div>';
+      $('dDay').onchange = function () { DR.day = this.value; DR.off = 0; drill(); };
+      $('dSide').onchange = function () { DR.side = this.value; DR.off = 0; drill(); };
+      $('dOut').onchange = function () { DR.outcome = this.value; DR.off = 0; drill(); };
+      $('dQ').onchange = function () { DR.q = this.value.trim(); DR.off = 0; drill(); };
+      if ($('dPrev')) $('dPrev').onclick = function () { DR.off = Math.max(0, DR.off - 100); drill(); };
+      if ($('dNext')) $('dNext').onclick = function () { DR.off += 100; drill(); };
+      $('lDrill').scrollIntoView({ block: 'start' });
+    });
+  }
+
+  /* ---------- BACKTEST ---------- */
+  var RANGE = null, JOB = null, poll = null, T = { off: 0, side: '', outcome: '', h: 'close', q: '' };
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function setPeriod(m) {
+    if (!RANGE || !RANGE.max) return;
+    var to = new Date(RANGE.max + 'T00:00:00Z'), from = m ? new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() - m, to.getUTCDate() + 1)) : new Date(RANGE.min + 'T00:00:00Z');
+    var f = iso(from); if (f < RANGE.min) f = RANGE.min;
+    $('bFrom').value = f; $('bTo').value = RANGE.max;
+    [].forEach.call($('periods').querySelectorAll('button'), function (b) { b.classList.toggle('on', Number(b.getAttribute('data-m')) === m); });
+  }
+  function loadBt() {
+    if (!RANGE) jget('/api/alert-report/range').then(function (r) {
+      RANGE = r;
+      $('range').innerHTML = r.min ? 'Held 1-min data: <b>' + r.min + ' → ' + r.max + '</b> · ' + r.symbols + ' stocks (' + esc((r.sources || []).join(' + ')) + '). The 5-year backfill keeps adding older months — longer periods become possible by themselves.' : 'No held 1-min data found.';
+      $('periods').innerHTML = [1, 2, 3, 6, 12, 0].map(function (m) { return '<button type="button" class="btn" data-m="' + m + '">' + (m ? m + ' mo' : 'All held') + '</button>'; }).join(' ');
+      $('periods').onclick = function (e) { var b = e.target.closest('[data-m]'); if (b) setPeriod(Number(b.getAttribute('data-m'))); };
+      $('bFrom').min = $('bTo').min = r.min || ''; $('bFrom').max = $('bTo').max = r.max || '';
+      setPeriod(3);
+    });
+    jobs();
+  }
+  function jobs() {
+    jget('/api/alert-report/jobs').then(function (j) {
+      var L = j.jobs || [];
+      $('bJobs').innerHTML = '<thead><tr><th>Job</th><th>Rule</th><th>Period</th><th class="n">Trades</th><th>Status</th><th></th></tr></thead><tbody>'
+        + (L.length ? L.map(function (x) { return '<tr><td>' + esc(x.id) + '</td><td>' + esc(x.rule) + '</td><td>' + esc(x.from) + ' → ' + esc(x.to) + '</td><td class="n">' + int(x.trades) + '</td><td>' + esc(x.status) + '</td><td>' + (x.status === 'DONE' ? '<button type="button" class="btn" data-open="' + esc(x.id) + '">Open</button>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="6" class="mu">No backtest yet.</td></tr>') + '</tbody>';
+    });
+  }
+  $('bJobs').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) { JOB = b.getAttribute('data-open'); T.off = 0; watch(); } });
+  $('bRun').onclick = function () {
+    var syms = $('bSyms').value.split(/[\s,]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean);
+    $('bRun').disabled = true; $('bStatus').textContent = 'starting…';
+    fetch('/api/alert-report/backtest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rule: $('bRule').value, from: $('bFrom').value, to: $('bTo').value, symbols: syms }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { $('bStatus').textContent = j.error || 'failed'; $('bRun').disabled = false; if (j.id) { JOB = j.id; watch(); } return; } JOB = j.id; T.off = 0; watch(); }, function () { $('bStatus').textContent = 'bot not reachable'; $('bRun').disabled = false; });
+  };
+  function watch() {
+    clearTimeout(poll);
+    jget('/api/alert-report/backtest/' + JOB).then(function (s) {
+      if (s.status === 'DONE') { $('bProg').hidden = true; $('bRun').disabled = false; $('bStatus').innerHTML = '✅ Done in ' + s.secs + ' s · ' + int(s.tradeCount) + ' trades · job ' + esc(JOB); render(s); jobs(); return; }
+      if (s.status === 'FAILED' || s.ok === false) { $('bProg').hidden = true; $('bRun').disabled = false; $('bStatus').textContent = '❌ ' + (s.error || 'failed'); return; }
+      $('bProg').hidden = false; $('bProg').firstChild.style.width = (s.total ? s.done / s.total * 100 : 3) + '%';
+      $('bStatus').textContent = 'Running… ' + (s.done || 0) + ' / ' + (s.total || '?') + ' stocks · ' + int(s.trades || 0) + ' trades so far';
+      poll = setTimeout(watch, 1500);
+    });
+  }
+  function block(title, S) {   // one summary block {n, h:{15,30,60,close}}
+    var hz = ['15', '30', '60', 'close'];
+    return '<tr><td><b>' + esc(title) + '</b></td><td class="n">' + int(S.n) + '</td>' + hz.map(function (k) { var b = S.h[k]; return '<td>' + trip(A.stat(b)) + '<div class="sub">edge ' + sg(b.edge) + ' · opt ' + (isNum(b.optMedianPct) ? sg(b.optMedianPct, 1) + '% med' : D) + '</div></td>'; }).join('') + '<td>' + vchip(A.verdict(S.h)) + '</td></tr>';
+  }
+  function render(s) {
+    var S = s.summary, v = A.verdict(S.all.h), H = ['15', '30', '60', 'close'];
+    var head = '<thead><tr><th></th><th class="n">Trades</th>' + H.map(function (k) { return '<th>' + (k === 'close' ? 'Close 15:15' : k + ' min') + ' ✓/✗/~ %</th>'; }).join('') + '<th>Verdict</th></tr></thead>';
+    var c = S.all.h.close, ci = S.side.CALL, pu = S.side.PUT;
+    var h = '<div class="card"><h2 style="margin-top:0">' + esc(s.ruleName) + ' · ' + esc(s.from) + ' → ' + esc(s.to) + ' ' + vchip(v) + '</h2>'
+      + '<div class="kpis"><div class="kpi"><span class="sub">Trades (alerts)</span><b>' + int(S.all.n) + '</b><span class="sub">' + s.days.length + ' days · ' + s.symbolsWithData + ' stocks</span></div>'
+      + '<div class="kpi"><span class="sub">Right at close</span><b class="up">' + f1(c.correctPct) + '%</b><span class="sub">wrong ' + f1(c.wrongPct) + '% · unclear ' + f1(c.breakevenPct) + '%</span></div>'
+      + '<div class="kpi"><span class="sub">Edge at close</span><b class="' + (c.edge > 0 ? 'up' : 'dn') + '">' + sg(c.edge) + '</b><span class="sub">z ' + (isNum(c.z) ? c.z.toFixed(1) : D) + ' (|z| ≥ 2 = real)</span></div>'
+      + '<div class="kpi"><span class="sub">CALL alerts</span><b>' + int(ci.n) + '</b><span class="sub">close edge ' + sg(ci.h.close.edge) + '</span></div>'
+      + '<div class="kpi"><span class="sub">PUT alerts</span><b>' + int(pu.n) + '</b><span class="sub">close edge ' + sg(pu.h.close.edge) + '</span></div>'
+      + '<div class="kpi"><span class="sub">ATM option (median, close)</span><b>' + (isNum(c.optMedianPct) ? sg(c.optMedianPct, 1) + '%' : D) + '</b><span class="sub">up in ' + f1(c.optUpPct) + '% · ' + int(c.optN) + ' with data</span></div></div>'
+      + '<div class="sub" style="margin-top:6px">Rule params: ' + esc(JSON.stringify(s.ruleParams)) + '</div></div>';
+    h += '<h2>By side</h2><div class="wrap"><table>' + head + '<tbody>' + block('All', S.all) + block('CALL (up)', S.side.CALL) + block('PUT (down)', S.side.PUT) + '</tbody></table></div>';
+    h += '<div class="cols2"><div><h2>By month</h2><div class="wrap"><table>' + head + '<tbody>' + Object.keys(S.month).map(function (k) { return block(k, S.month[k]); }).join('') + '</tbody></table></div></div>'
+      + '<div><h2>By hour of the alert</h2><div class="wrap"><table>' + head + '<tbody>' + Object.keys(S.hour).map(function (k) { return block(k, S.hour[k]); }).join('') + '</tbody></table></div></div></div>';
+    var syms = Object.keys(S.symbol).map(function (k) { return { k: k, s: S.symbol[k] }; }).filter(function (x) { return x.s.h.close.scored >= 10; }).sort(function (a, b) { return (b.s.h.close.edge || 0) - (a.s.h.close.edge || 0); });
+    h += '<div class="cols2"><div><h2>Best stocks (≥ 10 trades)</h2><div class="wrap"><table>' + head + '<tbody>' + syms.slice(0, 10).map(function (x) { return block(x.k, x.s); }).join('') + '</tbody></table></div></div>'
+      + '<div><h2>Worst stocks (≥ 10 trades)</h2><div class="wrap"><table>' + head + '<tbody>' + syms.slice(-10).reverse().map(function (x) { return block(x.k, x.s); }).join('') + '</tbody></table></div></div></div>';
+    h += '<h2>Every trade</h2><div class="bar"><label class="sub">Side <select id="tSide"><option value="">CALL + PUT</option><option>CALL</option><option>PUT</option></select></label>'
+      + '<label class="sub">Result <select id="tOut"><option value="">all</option>' + ['CORRECT', 'WRONG', 'BREAKEVEN', 'NO_DATA'].map(function (o) { return '<option value="' + o + '">' + OUT[o] + '</option>'; }).join('') + '</select></label>'
+      + '<label class="sub">at <select id="tH"><option value="close">close</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label>'
+      + '<input id="tQ" placeholder="Stock or date…" style="width:150px"><button type="button" class="btn" id="tCsv">⤓ CSV (all trades)</button><span class="sub" id="tCount"></span></div><div class="wrap"><table id="tTable"></table></div><div class="bar" id="tPager"></div>';
+    h += '<div class="note">' + s.limits.map(esc).join('<br>') + '</div>';
+    $('bOut').innerHTML = h;
+    $('tSide').onchange = function () { T.side = this.value; T.off = 0; trades(); };
+    $('tOut').onchange = function () { T.outcome = this.value; T.off = 0; trades(); };
+    $('tH').onchange = function () { T.h = this.value; T.off = 0; trades(); };
+    $('tQ').onchange = function () { T.q = this.value.trim(); T.off = 0; trades(); };
+    $('tCsv').onclick = csv;
+    T = { off: 0, side: '', outcome: '', h: 'close', q: '' }; trades();
+  }
+  function tq(off, lim) { return '/api/alert-report/backtest/' + JOB + '/trades?offset=' + off + '&limit=' + lim + (T.side ? '&side=' + T.side : '') + (T.outcome ? '&outcome=' + T.outcome + '&h=' + T.h : '') + (T.q ? '&q=' + encodeURIComponent(T.q) : ''); }
+  function trades() {
+    jget(tq(T.off, 100)).then(function (j) {
+      var cell = function (r, k) { var o = r.h[k] || {}, op = r.opt && r.opt.h ? r.opt.h[k] : null; return '<td class="o-' + (o.outcome || 'NA') + '">' + esc(OUT[o.outcome] || D) + (isNum(o.pct) ? ' <span class="sub">' + sg(o.pct, 2) + '%</span>' : '') + '<div class="sub">opt ' + (isNum(op) ? sg(op, 1) + '%' : D) + '</div></td>'; };
+      $('tTable').innerHTML = '<thead><tr><th>Day</th><th>Time</th><th>Stock</th><th>Side</th><th>Why (rule)</th><th class="n">Entry</th><th>ATM option</th><th>15 min</th><th>30 min</th><th>60 min</th><th>Close</th></tr></thead><tbody>'
+        + (j.rows && j.rows.length ? j.rows.map(function (r) { return '<tr><td>' + esc(r.day) + '</td><td class="n">' + esc(r.hm) + '</td><td><b>' + esc(r.symbol) + '</b></td><td>' + (r.dir > 0 ? '<b class="up">CALL</b>' : '<b class="dn">PUT</b>') + '</td><td class="rule">' + esc(r.detail) + '</td><td class="n">' + (isNum(r.entry) ? r.entry.toFixed(2) : D) + '</td><td>' + (r.opt && r.opt.entry ? esc(r.opt.type) + ' ' + esc(r.opt.strike) + ' @ ' + r.opt.entry : '<span class="mu">' + D + '</span>') + '</td>' + cell(r, '15') + cell(r, '30') + cell(r, '60') + cell(r, 'close') + '</tr>'; }).join('') : '<tr><td colspan="11" class="mu">No trade matches.</td></tr>') + '</tbody>';
+      $('tCount').textContent = int(j.total) + ' trades';
+      $('tPager').innerHTML = '<button type="button" class="btn" id="tPrev"' + (T.off ? '' : ' disabled') + '>◀ Prev</button><span class="sub">' + (j.total ? (T.off + 1) + '–' + Math.min(j.total, T.off + 100) + ' of ' + int(j.total) : '') + '</span><button type="button" class="btn" id="tNext"' + (T.off + 100 < j.total ? '' : ' disabled') + '>Next ▶</button>';
+      $('tPrev').onclick = function () { T.off = Math.max(0, T.off - 100); trades(); };
+      $('tNext').onclick = function () { T.off += 100; trades(); };
+    });
+  }
+  function csv() {
+    $('tCsv').disabled = true; $('tCsv').textContent = 'building…';
+    jget(tq(0, 1000)).then(function first(j) {
+      var all = j.rows || [], total = j.total || 0, off = 1000;
+      function more() { if (off >= total) return Promise.resolve(); return jget(tq(off, 1000)).then(function (k) { all = all.concat(k.rows || []); off += 1000; return more(); }); }
+      return more().then(function () {
+        var H = ['15', '30', '60', 'close'], q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+        var lines = [['day', 'time', 'stock', 'side', 'rule detail', 'entry', 'option', 'option strike', 'option entry'].concat(H.map(function (k) { return 'result ' + k; }), H.map(function (k) { return 'move % ' + k; }), H.map(function (k) { return 'option % ' + k; })).join(',')];
+        all.forEach(function (r) { lines.push([r.day, r.hm, r.symbol, r.side, r.detail, r.entry, r.opt && r.opt.type, r.opt && r.opt.strike, r.opt && r.opt.entry].concat(H.map(function (k) { return r.h[k] && r.h[k].outcome; }), H.map(function (k) { return r.h[k] && r.h[k].pct; }), H.map(function (k) { return r.opt && r.opt.h ? r.opt.h[k] : ''; })).map(q).join(',')); });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' })); a.download = 'backtest_' + JOB + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        $('tCsv').disabled = false; $('tCsv').textContent = '⤓ CSV (all trades)';
+      });
+    });
+  }
+
+  /* ---------- IMPROVEMENT ---------- */
+  function loadImprove() {
+    jget('/api/alert-report/improve').then(function (j) {
+      $('rMeta').textContent = j.builtAt ? 'Last research ' + j.builtAt.slice(0, 16).replace('T', ' ') + ' UTC · ' + j.days + ' live days · data ' + (j.range && j.range.min || D) + ' → ' + (j.range && j.range.max || D) + ' · daily 16:20' : 'Research has not run yet — press the button.';
+      var T2 = j.tasks || [];
+      $('rTasks').innerHTML = '<h2 style="margin-top:0">What the bot needs most now (' + T2.length + ')</h2>' + (T2.length ? T2.map(function (t) { return '<div class="task"><span class="pp p' + t.p + '">P' + t.p + '</span><div><b>' + esc(t.title) + '</b><div class="sub">' + esc(t.evidence || '') + (t.verdict ? ' · verdict ' + esc(t.verdict) : '') + '</div></div></div>'; }).join('') : '<div class="sub">No task yet.</div>');
+      var R2 = j.rules || [];
+      $('rRules').innerHTML = '<thead><tr><th>Rule</th><th class="n">Live alerts</th><th>Live verdict</th><th>Live close ✓/✗/~</th><th>Backtest</th><th>Backtest close ✓/✗/~</th><th>Backtest CALL / PUT edge</th></tr></thead><tbody>'
+        + R2.map(function (r) { var b = r.backtest; return '<tr><td><b>' + esc(r.name) + '</b><div class="rule">' + esc(r.rule) + '</div></td><td class="n">' + int(r.n) + '</td><td>' + vchip(r.verdict) + '</td><td>' + (r.verdict.s ? trip(r.verdict.s) : D) + '</td><td>' + (b ? vchip(b.verdict) + '<div class="sub">' + int(b.trades) + ' trades · ' + esc(b.from) + ' → ' + esc(b.to) + '</div>' : '<span class="mu">not backtestable yet</span>') + '</td><td>' + (b ? trip(A.stat(b.all.h.close)) : D) + '</td><td>' + (b ? '<span class="up">CALL ' + sg(b.side.CALL.h.close.edge) + '</span> · <span class="dn">PUT ' + sg(b.side.PUT.h.close.edge) + '</span>' : D) + '</td></tr>'; }).join('') + '</tbody>';
+    });
+  }
+  $('rRun').onclick = function () {
+    $('rRun').disabled = true; $('rMeta').textContent = 'Research running (about 2–4 minutes: every rule is backtested over all held data)…';
+    fetch('/api/alert-report/research', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) { $('rMeta').textContent = j.error || 'failed'; $('rRun').disabled = false; return; }
+      var t = setInterval(function () { jget('/api/alert-report/jobs').then(function (k) { if (!k.running) { clearInterval(t); $('rRun').disabled = false; loadImprove(); } }); }, 5000);
+    });
+  };
+
+  loadLive(); nav();
+})();
+</script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

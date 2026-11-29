@@ -52,19 +52,28 @@ const TASKS = [
   { id: 'trap-check', group: 'build', title: 'After 10 sessions: compare the live trap watch list (≥1.5% up/down within 60 min) with the 6-month numbers', by: 'me', due: '2026-10-19', page: '/orb-scanner.html', check: null, how: 'Trap watch list card: measured ≥1.5% up vs down per kind.' },
   { id: 'd-stocks-only', group: 'done', title: 'Option ORB: stocks only (indices off); every signal ends with an outcome or NO DATA', by: 'me', doneAt: '2026-10-05', page: '/orb-scanner.html' },
 ];
-const GROUPS = [['today', 'Next trading session (05-10)'], ['expiry', 'Expiry week 21–27 Oct'], ['owner', 'You do it'], ['build', 'Build next'], ['done', 'Done']];
+const GROUPS = [['improve', 'Improvement tasks — from the Alert Report research (auto, daily 16:20)'], ['today', 'Next trading session (05-10)'], ['expiry', 'Expiry week 21–27 Oct'], ['owner', 'You do it'], ['build', 'Build next'], ['done', 'Done']];
 
 function create(deps = {}) {
   const dir = deps.dir || process.env.MASTER_TASK_DIR || path.join(__dirname, 'data', 'master-task');
   const file = path.join(dir, 'state.json'), now = deps.now || Date.now;
   const read = () => { try { return require('./safe-write').readJsonSync(file); } catch (_) { return {}; } };
+  /* owner 29-11: "Master Task nu naam Improvement Task" — the research run (tools/improve-research.js) writes
+     data/alert-report/improve.json; its tasks lead the list (group "improve"), ticks are kept like any other task. */
+  function improveTasks() {
+    let j = null; try { j = require('./safe-write').readJsonSync(deps.improveFile || path.join(__dirname, 'data', 'alert-report', 'improve.json')); } catch (_) { j = null; }
+    if (!j || !Array.isArray(j.tasks)) return [];
+    return j.tasks.map((t) => ({ id: String(t.id), group: 'improve', title: String(t.title), by: 'me', due: null, page: t.page || '/alert-report.html', check: null,
+      how: 'Priority P' + t.p + ' · verdict ' + (t.verdict || '—') + ' · ' + (t.evidence || '') + ' · research ' + String(j.builtAt || '').slice(0, 16).replace('T', ' '), p: t.p }));
+  }
   function view() {
     const st = read();
-    const tasks = TASKS.map((t) => { const s = st[t.id] || {}; const done = s.done != null ? !!s.done : t.group === 'done'; return { ...t, done, doneAt: s.doneAt || t.doneAt || null, note: s.note || null }; });
+    const ALL = improveTasks().concat(TASKS);
+    const tasks = ALL.map((t) => { const s = st[t.id] || {}; const done = s.done != null ? !!s.done : t.group === 'done'; return { ...t, done, doneAt: s.doneAt || t.doneAt || null, note: s.note || null }; });
     return { ok: true, groups: GROUPS, tasks, counts: { open: tasks.filter((t) => !t.done).length, done: tasks.filter((t) => t.done).length } };
   }
   function set(id, { done, note } = {}) {
-    if (!TASKS.some((t) => t.id === id)) throw new Error('no such task');
+    if (!TASKS.some((t) => t.id === id) && !improveTasks().some((t) => t.id === id)) throw new Error('no such task');
     const st = read(); const s = st[id] || {};
     if (done != null) { s.done = !!done; s.doneAt = done ? new Date(now()).toISOString().slice(0, 10) : null; }
     if (note != null) s.note = String(note).slice(0, 300);

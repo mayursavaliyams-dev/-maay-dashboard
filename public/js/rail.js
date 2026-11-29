@@ -62,7 +62,7 @@
        "is this number stale?" is answered by the feed, not by the number. */
     { h: '/home.html',             i: '🏠', t: 'Home',           k: 'live', s: 'Overview', hub: 'home' },      // UI Step 3 (docs/232): market, signals, hits, news, buzz, health, paper P&L, risk, events
     { h: '/outlook.html',          i: '🌏', t: 'Outlook',        k: 'live', s: 'Overnight world → NIFTY · info only', hub: 'world' }, // docs/227 + docs/234: overnight world → NIFTY gap lean, measured record
-    { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs', hub: 'status' },
+    { h: '/master-task.html',      i: '✅', t: 'Improvement Task',    k: 'live', s: 'What to improve next · from the alert report', hub: 'status' },
     { h: '/bot-readiness.html',    i: '📋', t: 'Bot Progress Report', k: 'live', s: 'સ્થિતિ · ડેટા · બાકી કામ', hub: 'status' },
     { h: '/bot-audit.html',        i: '🩺', t: 'Bot Health Audit (AI)', k: 'live', s: 'રોજ 18:30 · 🔴🟡🟢', hub: 'status' },
     { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live', hub: 'home' },
@@ -136,6 +136,7 @@
     { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options', hub: 'scanners' },
     { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI', hub: 'bigmove' },
     { h: '/big-move-watch.html',   i: '💥', t: 'Big Move Watch', k: 'options', s: 'D1 context · info only', hub: 'bigmove' },   // T255 part 3 (docs/261 §3)
+    { h: '/alert-report.html',     i: '📊', t: 'Alert Report', k: 'research', s: 'Every alert: rule · right / wrong · backtest', hub: 'accuracy' },   // owner 29-11
     { h: '/scorecard.html',        i: '🎯', t: 'Scanner Scorecard', k: 'research', s: 'પહેલી વાર · ✅ / ❌ / ➖ %', hub: 'accuracy' },   // owner 26-11: every scanner's first-seen + verified outcome
     { h: '/verify-panel.html',     i: '✅', t: 'Single-Verify',  k: 'research', s: 'Accuracy · data · OI span', hub: 'accuracy' },
     { h: '/best-of-best.html',     i: '🏆', t: 'Best of Best',   k: 'research', s: 'Top evidence · research', hub: 'accuracy' },
@@ -216,7 +217,7 @@
     { id: 'home', i: '🏠', t: 'Market', k: 'live', s: 'Home · Command · FII / DII', order: ['/home.html', '/dashboard.html', '/nse-positioning.html'] },
     { id: 'scanners', i: '📡', t: 'Scanners', k: 'options', s: 'Movers · high-low · two-side · writing · patterns', order: ['/market-movers.html', '/stock-hl.html', '/two-side.html', '/writing-board.html', '/pattern-signals.html'] },
     { id: 'alerts', i: '🔔', t: 'Alerts', k: 'live', s: 'Alerts · verified news inbox', order: ['/alerts.html', '/notifications.html'] },
-    { id: 'status', i: '📋', t: 'Bot Status', k: 'live', s: 'Progress · tasks · readiness · AI audit · data speed', order: ['/bot-readiness.html', '/master-task.html', '/readiness.html', '/bot-audit.html', '/data-panel.html'] },
+    { id: 'status', i: '📋', t: 'Bot Status', k: 'live', s: 'Progress · tasks · readiness · AI audit · data speed', order: ['/master-task.html', '/bot-readiness.html', '/readiness.html', '/bot-audit.html', '/data-panel.html'] },
     { id: 'oneside', i: '⚡', t: 'One-Side', k: 'stock', s: 'LIVE EDGE · 9:15 · pre-open · tracking', order: ['/live-edge.html', '/early915.html', '/preopen-gap.html', '/one-side-coverage.html'] },
     { id: 'stock', i: '📊', t: 'Stock', k: 'stock', s: 'Stock 360 · view · paper · universe', order: ['/stock-360.html', '/stock.html', '/stock-paper.html', '/universe.html'] },
     { id: 'chain', i: '⛓️', t: 'Option Chain & OI', k: 'options', s: 'Stock chains · NIFTY chain · OI · strike history', order: ['/option-chains.html', '/dhan-live-options.html', '/heatmap.html', '/oi-panel.html', '/oi.html', '/strike-history.html'] },
@@ -233,7 +234,7 @@
     { id: 'ema', i: '〽', t: 'EMA Signals', k: 'options', s: 'IV · OI · EMA · EMA 9/21 · ORB / EMA-X', order: ['/iv-oi-ema.html', '/ema-scanner.html', '/orb-scanner.html'] },
     { id: 'bigmove', i: '🚀', t: 'Big Move Next Day', k: 'options', s: 'Big move watch · move watch · D1 discovery', order: ['/big-move-watch.html', '/move-watch.html', '/discovery.html'] },
     { id: 'charts', i: '📈', t: 'Charts', k: 'charts', s: 'Pro chart · any chart · index diagram', order: ['/pro-chart.html', '/chart-any.html', '/index-diagram.html'] },
-    { id: 'accuracy', i: '🎯', t: 'Signal Accuracy', k: 'research', s: 'Scorecard · day report · verify · best of best', order: ['/scorecard.html', '/day-report.html', '/verify-panel.html', '/best-of-best.html'] },
+    { id: 'accuracy', i: '🎯', t: 'Signal Accuracy', k: 'research', s: 'Scorecard · day report · verify · best of best', order: ['/alert-report.html', '/scorecard.html', '/day-report.html', '/verify-panel.html', '/best-of-best.html'] },
     { id: 'help',     i: '📖', t: 'Help',              k: 'learn',    s: 'Manual · glossary · what is inside' },
     { id: 'old',      i: '🗃', t: 'Old pages',         k: 'old',      s: 'Retired / superseded' }
   ];

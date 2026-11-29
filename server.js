@@ -15002,6 +15002,11 @@ try {
 try { require('./flows/mount')(app); console.log('[flows] mounted — GET/POST /api/flows (Bot Builder chains)'); }
 catch (e) { console.error('[flows] mount failed:', e.message); }
 /* <<< flows mount <<< */
+/* >>> alert-report mount (owner 29-11: every alert's rule, right / wrong, backtest by months, improvement tasks).
+   INFO_ONLY, 0 broker calls; backtests run as a child process on held 1-min data. See alert-report/mount.js. */
+try { require('./alert-report/mount')(app); console.log('[alert-report] mounted — /api/alert-report/* (live record, backtest jobs, improvement)'); }
+catch (e) { console.error('[alert-report] mount failed:', e.message); }
+/* <<< alert-report mount <<< */
 try { require('./signal-ledger/mount')(app); console.log('[scorecard] mounted — /api/scorecard, /api/scorecard/first-seen (INFO_ONLY, read-only)'); } catch (e) { console.error('[scorecard] mount failed:', e.message); }
 /* >>> rss-feeds mount (S1 2026-11-24, Claude chat "RSS FEEDS") — owner RSS/Atom/RDF feeds → verified → polled → matched F&O
    news into data/oneside-store/news/<date>.jsonl (ONE-SIDE NEWS tag). INFO_ONLY, no AI, no order code. See rss-feeds/mount.js. */

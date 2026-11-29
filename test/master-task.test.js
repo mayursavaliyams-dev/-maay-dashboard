@@ -5,7 +5,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m
 const MT = require('../master-task.js');
 console.log('master-task\n');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-'));
-const M = MT.create({ dir, now: () => Date.parse('2026-10-05T10:00:00+05:30') });
+const M = MT.create({ dir, improveFile: path.join(dir, 'no-improve.json'), now: () => Date.parse('2026-10-05T10:00:00+05:30') });
 const v = M.view();
 ok(v.ok && v.tasks.length === MT.TASKS.length && v.counts.open + v.counts.done === v.tasks.length, `${v.tasks.length} tasks: ${v.counts.open} open, ${v.counts.done} done`);
 ok(v.tasks.filter((t) => t.group === 'done').every((t) => t.done) && v.tasks.filter((t) => t.group !== 'done').every((t) => !t.done), 'the "done" group starts ticked, every other task starts open');
