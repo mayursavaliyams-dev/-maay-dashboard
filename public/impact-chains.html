@@ -44,6 +44,8 @@ td.l,th.l{text-align:left;white-space:normal}
   <h1>🔗 Impact Chains — "આ થાય તો આ થાય" ની ચકાસણી</h1>
   <div class="sub" id="meta">લોડ થાય છે…</div>
   <div class="tiles" id="tiles"></div>
+  <h2>🔔 આજનું live alert (સાબિત chains, દરેક trading day 08:35–09:10)</h2>
+  <div class="box" id="today">લોડ થાય છે…</div>
   <div class="box" id="concl"></div>
   <h2>📊 Chains (વિશ્વ બજાર → NSE stocks, આગલા દિવસે)</h2>
   <div class="flt" id="flt"><button data-f="ALL" class="on">બધા</button><button data-f="WORKS">✅ કામ કરે</button><button data-f="WEAK">🟡 નબળું</button><button data-f="NO EDGE">⚪ edge નથી</button><button data-f="LINKED">🔗 જોડેલી chains</button></div>
@@ -78,6 +80,20 @@ td.l,th.l{text-align:left;white-space:normal}
     $('tb').innerHTML = out.join('') || '<tr><td class="l" colspan="11">ડેટા મળ્યો નથી</td></tr>';
   }
   $('flt').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (!b) return; F = b.dataset.f; $('flt').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); rows(); });
+  function legTxt(l) { return esc(l.series) + ' ' + (l.pct > 0 ? '+' : '') + l.pct + '%' + (/TNX/.test(l.series) ? ' (' + Math.round(l.abs * 100) + ' bp)' : '') + ' <span class="why">' + esc(l.date) + '</span>'; }
+  function chainCard(f, fired) {
+    return '<li>' + (fired ? '🔔 ' : '👀 ') + '<b>' + esc(f.label) + '</b> — ' + f.legs.map(legTxt).join(' + ') + '<ul>' + f.targets.map(function (t) {
+      return '<li>' + (t.sign > 0 ? '<span class="up">▲</span>' : '<span class="dn">▼</span>') + ' <b>' + esc(t.group) + '</b> <span class="why">' + esc((t.symbols || []).join(', ')) + '</span> · 2022–26 આગલો દિવસ ' + pc(t.oosMean1) + ', ' + t.oosHit1 + '% સાચું · 09:15 પછી ' + pc(t.afterOpen) + '</li>';
+    }).join('') + '</ul></li>';
+  }
+  fetch('/api/impact-chains/today', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (T) {
+    if (!T || !T.ok) { $('today').innerHTML = esc((T && (T.error || T.note)) || 'ડેટા મળ્યો નથી'); return; }
+    var h = '<div class="sub">છેલ્લી ચકાસણી ' + esc(String(T.at).slice(0, 16).replace('T', ' ')) + ' UTC · છેલ્લું ભારતીય session ' + esc(T.lastSession) + ' · ' + T.provenChains + ' સાબિત chains જોઈ</div>';
+    h += T.fired && T.fired.length ? '<ul>' + T.fired.map(function (f) { return chainCard(f, true); }).join('') + '</ul>' : '<div>આજે કોઈ સાબિત chain fire થઈ નથી.</div>';
+    if (T.watch && T.watch.length) h += '<div class="sub" style="margin-top:6px">નજીક (threshold ના 70%+, alert નથી):</div><ul>' + T.watch.map(function (f) { return chainCard(f, false); }).join('') + '</ul>';
+    h += '<div class="why">INFO_ONLY · trade ની સલાહ નથી · ખર્ચ બાદ નથી · 09:15 ના gap માં ઘણી વાર અડધી ચાલ થઈ જાય છે.</div>';
+    $('today').innerHTML = h;
+  }).catch(function () { $('today').textContent = 'ડેટા મળ્યો નથી'; });
   fetch('/impact-chains.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     R = j;
     var tally = {}; (j.results || []).forEach(function (c) { (c.targets || []).forEach(function (t) { tally[t.verdict] = (tally[t.verdict] || 0) + 1; }); });

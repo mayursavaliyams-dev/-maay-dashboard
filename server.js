@@ -201,6 +201,7 @@ try { const _ls = require('./last-session.js'); _ls.installHook(app); _ls.mount(
 try { require('./dhan-data-map.js').mount(app); } catch (e) { console.error('[dhan-data-map] not mounted:', e.message); }
 try { require('./process-memory.js').mount(app); console.log('[process-memory] mounted — GET /api/process/memory, 15-min heap log data/logs/server-heap-YYYYMM.log'); } catch (e) { console.error('[process-memory] not mounted:', e.message); }
 try { require('./chart-kit/mount.js').mount(app); console.log('[chart-kit] mounted — GET /api/bars, /api/chart-kit/status, WS /ws/chart-kit after listen (Pro Chart phase 0, read only)'); } catch (e) { console.error('[chart-kit] not mounted:', e.message); }
+try { require('./impact-chain-live.js').mount(app, { alerts: alerter }); console.log('[impact-chain] mounted — proven chains → bot inbox 08:35-09:10 IST trading days, GET /api/impact-chains/today (INFO_ONLY)'); } catch (e) { console.error('[impact-chain] not mounted:', e.message); }
 
 // ── AUTH (opt-in · no-op unless AUTH_ENABLED=true) ───────────────────────────
 const auth = require('./auth');
