@@ -74,3 +74,8 @@ TanStack Table/Virtual docs; freeCodeCamp forum + taniarascia.com on sticky head
   panel 300 px; cost / change stacked; Biggest-X contract wraps. Measured with sample rows: 0 px sideways at 1440 / 390.
   Real rows not seen yet (Sunday, nothing read) — check Monday.
 - Next: #3 opt-watch (312 screens).
+- **#3 DONE 29-11** opt-watch: 2,948 rows were one page (312 screens desktop / 438 phone) → pages of 100 (50 / 200 / all
+  on choice, remembered), Prev / Next / first / last above and below the table, back to page 1 on a new search / tab /
+  sort; a live tick keeps the page. Desktop: 6 rarely used columns (Prev close, UCL, LCL, 52W H/L, Avg) start hidden in
+  Columns → 13 columns fit 1440 (was +535 px). Measured: 7.8 screens desktop, 15.7 phone; 0 px page sideways.
+- Next: #4 one-side-coverage, live-edge, ema-scanner.

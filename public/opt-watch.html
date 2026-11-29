@@ -59,6 +59,12 @@
       #note{order:9;flex:1 1 100%;font-size:.72rem;line-height:1.2} #note:empty{display:none}
       /* 2026-10-12: the page scrolls (full-page rule), so the search / sort bar pins just under the fixed top bar while the cards scroll */
       .bar{position:sticky;top:var(--workspace-offset, var(--uik-top-h, 0px));z-index:4;background:var(--bg-wash,var(--panel));padding:6px 0 4px;box-shadow:0 -12px 0 var(--bg-wash,var(--panel))} }
+  /* table standard v1 (S2 29-11): 2,940 rows were ONE page 312 screens long — now pages of 100 (choice 50 / 100 / 200 / all) */
+  .pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0;font-size:12px;color:var(--muted)}
+  .pager button,.pager select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+  .pager button[disabled]{opacity:.4;cursor:default}
+  .pager b{color:var(--text)}
+  .pager button:focus-visible,.pager select:focus-visible{outline:2px solid var(--info);outline-offset:1px}
   </style>
 </head>
 <body  data-workspace="options">
@@ -79,7 +85,9 @@
     <select id="psort" aria-label="Sort the rows"></select>
     <span class="note" id="note"></span>
   </div>
+  <div class="pager" id="pagerTop" aria-label="Pages"></div>
   <div class="tw" data-fit><table id="owt"><thead><tr id="hd"></tr></thead><tbody id="tb"><tr><td colspan="18" class="mut">loading…</td></tr></tbody></table></div>
+  <div class="pager" id="pagerBot" aria-label="Pages"></div>
   <div class="sub" id="foot" style="margin-top:6px"></div>
 </main>
 <script>
@@ -221,18 +229,44 @@
   /* T68: UIKit.table data-source virtual mode. The helper draws only the rows near the viewport from DATA + ORDER
      (the worker's search/side/sort over the FULL list); a tick patches the drawn rows in place when they are
      still the same rows (the flash animates on the real cell), else the band is rebuilt with the flash classes. */
+  const PER_OPTS = [50, 100, 200, 0];                                                  // 0 = all rows on one page
+  const PER_SAVED = ls.get('ow_per');                                                  // null = never chosen → 100
+  let PER = PER_SAVED === null || PER_SAVED === '' ? 100 : Number(PER_SAVED); if (!PER_OPTS.includes(PER)) PER = 100;
+  let PAGE = 0, VIEWSIG = '';
+  const pageOff = () => (PER ? PAGE * PER : 0);
+  const pageLen = () => (!DATA ? 0 : PER ? Math.max(0, Math.min(PER, ORDER.length - pageOff())) : ORDER.length);
+  const pages = () => (PER && ORDER.length ? Math.ceil(ORDER.length / PER) : 1);
+  function pager() {
+    const n = ORDER.length, a = n ? pageOff() + 1 : 0, b = pageOff() + pageLen(), last = pages() - 1;
+    const h = '<button type="button" data-pg="first"' + (PAGE <= 0 ? ' disabled' : '') + ' title="First page">«</button>'
+      + '<button type="button" data-pg="prev"' + (PAGE <= 0 ? ' disabled' : '') + '>◀ Prev</button>'
+      + '<span>Rows <b>' + a.toLocaleString('en-IN') + '–' + b.toLocaleString('en-IN') + '</b> of <b>' + n.toLocaleString('en-IN') + '</b> · page <b>' + (PAGE + 1) + '</b> / ' + (last + 1) + '</span>'
+      + '<button type="button" data-pg="next"' + (PAGE >= last ? ' disabled' : '') + '>Next ▶</button>'
+      + '<button type="button" data-pg="last"' + (PAGE >= last ? ' disabled' : '') + ' title="Last page">»</button>'
+      + '<label>per page <select data-per>' + PER_OPTS.map((v) => '<option value="' + v + '"' + (v === PER ? ' selected' : '') + '>' + (v || 'all') + '</option>').join('') + '</select></label>';
+    $('pagerTop').innerHTML = h; $('pagerBot').innerHTML = h;
+  }
+  function goPage(pg, top) {
+    PAGE = Math.max(0, Math.min(pages() - 1, pg)); render('order');
+    if (top) { const t = $('pagerTop'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'start' }); }
+  }
+  ['pagerTop', 'pagerBot'].forEach((id) => {
+    $(id).addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pg]'); if (!b || b.disabled) return;
+      const k = b.getAttribute('data-pg'); goPage(k === 'first' ? 0 : k === 'prev' ? PAGE - 1 : k === 'next' ? PAGE + 1 : pages() - 1, id === 'pagerBot'); });
+    $(id).addEventListener('change', (e) => { if (!e.target.hasAttribute('data-per')) return; PER = Number(e.target.value) || 0; ls.set('ow_per', String(PER)); goPage(0, false); });
+  });
   const LASTH = new Map();                                                            // row index → the cell HTML it was built with
   const SRC = {
     overscan: OVER,
-    count: () => DATA ? ORDER.length : 0,
-    key: (i) => DATA.rows[ORDER[i]].key,
+    count: () => pageLen(),
+    key: (i) => DATA.rows[ORDER[pageOff() + i]].key,
     row: (i) => {
-      const r = DATA.rows[ORDER[i]], cs = cells(r), fl = FLASH ? FLASH.get(r.key) : '';
+      const r = DATA.rows[ORDER[pageOff() + i]], cs = cells(r), fl = FLASH ? FLASH.get(r.key) : '';
       LASTH.set(i, cs.map((x) => x[1]));
       return cs.map((x, j) => tdHtml(x, j === 1 ? fl : '')).join('');
     },
     patch: (tr, i) => {
-      const r = DATA.rows[ORDER[i]], cs = cells(r), fl = FLASH && FLASH.get(r.key);
+      const r = DATA.rows[ORDER[pageOff() + i]], cs = cells(r), fl = FLASH && FLASH.get(r.key);
       if (!tr._h) tr._h = (LASTH.get(i) || []).slice();
       cs.forEach((x, j) => {
         const td = tr.children[j], cls = x[0], html = x[1];
@@ -243,18 +277,23 @@
         else if (td.className.replace(/\s*\bfl[ud]\b/, '').trim() !== cls) td.className = cls;                     // a finished flash class may stay
       });
     },
-    csv: (i) => cells(DATA.rows[ORDER[i]]).map((x) => textOf(x[1])),
+    csv: (i) => cells(DATA.rows[ORDER[pageOff() + i]]).map((x) => textOf(x[1])),   // CSV = the rows of this page
     empty: () => !DATA ? 'loading…' : DATA.rows.length ? 'no row matches the search' : 'no prices yet — the lists load when the market day starts',
     onDraw: () => foot(),
   };
-  function render(kind) { if (T) T.refresh(kind); foot(); }
+  function render(kind) {
+    const sig = [TAB, SORT, DIR, ($('q') || {}).value || '', ($('side') || {}).value || ''].join('|');
+    if (sig !== VIEWSIG) { VIEWSIG = sig; PAGE = 0; }
+    if (PAGE > pages() - 1) PAGE = pages() - 1;
+    if (T) T.refresh(kind); pager(); foot();
+  }
   function foot() {
     if (!DATA) return;
     $('foot').textContent = `${ORDER.length} rows shown · ${T ? T.drawnCount() : 0} drawn on screen (virtual list) · Time = when that row's price last came in (IST) · ${DATA.missing}`;
   }
   function initTable() {
     if (!window.UIKit || !UIKit.table) { agc('opt-watch.table', 'UIKit.table missing'); $('note').textContent = 'table helper (/js/ui-kit.js) did not load — reload the page'; return; }
-    UIKit.table(table, { key: 'opt-watch', stick: 1, toolbar: $('bar'), source: SRC, card: { title: ['Scrip'], keys: ['LTP', 'Change %', 'OI'] } })
+    UIKit.table(table, { key: 'opt-watch', stick: 1, toolbar: $('bar'), source: SRC, defaultHidden: ['Previous Close', 'UCL', 'LCL', '52 Wk High', '52 Wk Low', 'Average Price'], card: { title: ['Scrip'], keys: ['LTP', 'Change %', 'OI'] } })
       .then((t) => { T = t; render('order'); })
       .catch((e) => { agc('opt-watch.table', e); $('note').textContent = 'table helper (/js/ui-table.js) did not load — reload the page'; });
   }

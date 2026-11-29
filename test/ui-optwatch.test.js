@@ -30,8 +30,11 @@ const page = read('opt-watch.html'), js = inline(page).join('\n'), code = strip(
 // ── 1. wiring ───────────────────────────────────────────────────────────────
 { let err = null; try { new vm.Script(js, { filename: 'opt-watch.inline.js' }); } catch (e) { err = e.message; } ok(!err, 'opt-watch inline script parses' + (err ? ': ' + err : '')); }
 ok(/UIKit\.table\(table, \{[^}]*source: SRC/.test(code), 'the page calls UIKit.table(#owt, { source: SRC }) — the data-source virtual mode');
-ok(/count: \(\) => DATA \? ORDER\.length : 0/.test(code) && /key: \(i\) => DATA\.rows\[ORDER\[i\]\]\.key/.test(code) && /row: \(i\) =>/.test(code) && /patch: \(tr, i\) =>/.test(code) && /csv: \(i\) =>/.test(code),
-  'SRC gives count / key / row / patch / csv over DATA + ORDER (the full, worker-ordered list)');
+ok(/count: \(\) => pageLen\(\)/.test(code) && /key: \(i\) => DATA\.rows\[ORDER\[pageOff\(\) \+ i\]\]\.key/.test(code) && /row: \(i\) =>/.test(code) && /patch: \(tr, i\) =>/.test(code) && /csv: \(i\) =>/.test(code),
+  'SRC gives count / key / row / patch / csv over DATA + ORDER, one page at a time (table standard v1, 29-11: pages of 100, was one 312-screen list)');
+ok(/const PER_OPTS = \[50, 100, 200, 0\]/.test(code) && /PER_SAVED === null \|\| PER_SAVED === '' \? 100/.test(code), 'default 100 rows per page; 50 / 200 / all on choice; nothing saved → 100 (not "all")');
+ok(/if \(sig !== VIEWSIG\) \{ VIEWSIG = sig; PAGE = 0; \}/.test(code), 'a new search / side / tab / sort goes back to page 1; a data tick keeps the page');
+ok(/defaultHidden: \['Previous Close', 'UCL', 'LCL', '52 Wk High', '52 Wk Low', 'Average Price'\]/.test(code), 'desktop: 6 rarely used columns start hidden (Columns button brings them back) — 13 columns fit 1440 px');
 ok(!/function paint\(/.test(code) && !/class="vsp"/.test(code) && !/tb\.innerHTML\s*=/.test(code), 'the page no longer draws rows or spacers itself (one virtual list: the shared helper)');
 ok(/T\.refresh\(kind\)/.test(code) && /render\('order'\)/.test(code) && /render\('data'\)/.test(code), "a new search/sort → refresh('order'); a data tick → refresh('data')");
 ok(/void td\.offsetWidth/.test(code) && /FLASH\.set\(r\.key/.test(code), 'a live tick still restarts the LTP flash on the real cell');
