@@ -18,6 +18,9 @@ const NICE = [1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10, 2 / 3, 3 / 4, 4 / 5, 1 / 1.5, 
 const OPEN_SEC = (9 * 60 + 15) * 60;
 
 let _renames = null;
+/** why an optional source was skipped (perf-budget: no silent catch) — read via notes() */
+const _notes = { renames: null, worldMax: {} };
+const notes = () => _notes;
 /** new symbol → [{ old, until }] (the old name traded until the change date) */
 function renames() {
   if (_renames) return _renames;
@@ -34,7 +37,7 @@ function renames() {
       if (!_renames.has(nu)) _renames.set(nu, []);
       _renames.get(nu).push({ old, until });
     }
-  } catch (_) { /* no file: names are used as printed */ }
+  } catch (e) { _notes.renames = 'skipped: ' + String(e && e.code || e && e.message || e).slice(0, 120); /* names are used as printed */ }
   return _renames;
 }
 
@@ -60,11 +63,12 @@ async function series(daily, symbol, from = '2001-01-01') {
   /* an index before the NSE archive starts (2014-09): Yahoo daily history held in bt-data/world-max (NIFTY 2007→, SENSEX 2000→) */
   if (r.kind === 'index' && ['NIFTY', 'SENSEX'].includes(symbol)) {
     try {
-      const w = JSON.parse(fs.readFileSync(path.join(ROOT, 'bt-data', 'world-max', symbol + '.json'), 'utf8'));
+      // missing file -> null (index starts at the NSE archive); corrupt without .bak -> throws into the catch below
+      const w = require('../safe-write').readJsonSync(path.join(ROOT, 'bt-data', 'world-max', symbol + '.json'), { fallback: null });
       const first = bars.length ? bars[0].day : '9999';
-      const add = (w.rows || []).filter((x) => x[0] < first && x[0] >= from && x[4] > 0).map((x) => ({ day: x[0], o: x[1] || x[4], h: x[2] || x[4], l: x[3] || x[4], c: x[4], v: null }));
+      const add = (w && Array.isArray(w.rows) ? w.rows : []).filter((x) => Array.isArray(x)).filter((x) => x[0] < first && x[0] >= from && x[4] > 0).map((x) => ({ day: x[0], o: x[1] || x[4], h: x[2] || x[4], l: x[3] || x[4], c: x[4], v: null }));
       if (add.length) { bars = add.concat(bars); joined.push({ old: symbol + ' (Yahoo daily, before the NSE archive)', until: first, bars: add.length }); }
-    } catch (_) { /* no world-max file: the index starts where the NSE archive does */ }
+    } catch (e) { _notes.worldMax[symbol] = 'skipped: ' + String(e && e.message || e).slice(0, 120); /* the index starts where the NSE archive does */ }
   }
   bars.sort((a, b) => (a.day < b.day ? -1 : 1));
   const adjustments = [], unadjusted = [];
@@ -99,4 +103,4 @@ function aggregate(bars, tf) {
   return out;
 }
 
-module.exports = { series, aggregate, renames, weekKey, monthKey, secOf, NICE };
+module.exports = { series, aggregate, renames, weekKey, monthKey, secOf, NICE, notes };

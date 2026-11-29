@@ -147,7 +147,7 @@ function mount(app, opts = {}) {
   const names = () => {
     if (_names) return _names;
     _names = new Map();
-    try { for (const s of (JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'stock-universe.json'), 'utf8')).stocks || [])) if (s && s.s && (s.e === 'NSE' || !_names.has(String(s.s).toUpperCase()))) _names.set(String(s.s).toUpperCase(), s.n || s.name || ''); } catch (_) { /* names are a convenience */ }
+    try { for (const s of (JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'stock-universe.json'), 'utf8')).stocks || [])) if (s && s.s && (s.e === 'NSE' || !_names.has(String(s.s).toUpperCase()))) _names.set(String(s.s).toUpperCase(), s.n || s.name || ''); } catch (e) { _names.skipped = String(e && e.message || e).slice(0, 120); /* names are a convenience */ }
     return _names;
   };
   app.get('/api/chart-kit/search', (req, res) => {
