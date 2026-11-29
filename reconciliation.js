@@ -55,6 +55,22 @@ function legKey(p) {
   return parts.join('|');
 }
 
+function isComparableLeg(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) || Array.isArray(p.legs)) return false;
+  const instrument = String(p.instrument || p.symbol || '').trim();
+  const optionType = String(p.optionType || p.type || '').trim();
+  const side = String(p.side || '').trim();
+  return instrument !== ''
+    && p.strike !== null
+    && p.strike !== undefined
+    && String(p.strike).trim() !== ''
+    && num(p.strike) !== null
+    && optionType !== ''
+    && side !== ''
+    && Object.prototype.hasOwnProperty.call(p, 'lots')
+    && (p.lots === null || p.lots === undefined || String(p.lots).trim() !== '');
+}
+
 const VERDICT = {
   AGREED: 'AGREED',
   MISMATCH: 'MISMATCH',
@@ -102,6 +118,17 @@ function reconcile({ internal, broker } = {}) {
       differences: null, counts: null,
       reason: `the internal book is unavailable: ${(internal && internal.reason) || 'no internal result supplied'}`,
       operatorAction: 'The engines could not report their positions. Do not trade until this is understood.',
+    };
+  }
+
+  if (!Array.isArray(broker.positions)
+      || !internal.positions.every(isComparableLeg)
+      || !broker.positions.every(isComparableLeg)) {
+    return {
+      at, verdict: VERDICT.UNAVAILABLE, blocking: true,
+      differences: null, counts: null,
+      reason: 'position rows are not comparable: both books must provide flat contract legs with instrument, strike, option type, side, and signed lots',
+      operatorAction: 'Keep reconciliation blocking until both books expose normalized contract legs with the same identity and lot units; verify positions in the broker app.',
     };
   }
 
