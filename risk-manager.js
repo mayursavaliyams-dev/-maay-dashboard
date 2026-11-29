@@ -33,6 +33,7 @@
 'use strict';
 
 const riskConfig = require('./risk-config');
+const crypto = require('crypto');
 
 const isNum = (v) => v !== null && v !== undefined && Number.isFinite(Number(v));
 const n = (v) => (isNum(v) ? Number(v) : null);
@@ -130,6 +131,7 @@ class RiskManager {
     this.killSwitch = deps.killSwitch || null;
     this.log = deps.log || console;
     this.now = deps.now || (() => Date.now());
+    this.nonce = typeof deps.nonce === 'function' ? deps.nonce : () => crypto.randomBytes(12).toString('hex');
     this.blocks = [];                 // in-memory audit trail
     this.onEvent = deps.onEvent || null;
   }
@@ -427,7 +429,7 @@ class RiskManager {
      approved — so an approval cannot be reused for a different order. */
   _approve(intent, lots, checks, why) {
     return {
-      token: `RA-${this.now()}-${Math.abs(hash(`${intent.instrument}${intent.strike}${intent.optionType}${intent.side}${lots}`)) % 1000000}`,
+      token: `RA-${this.now()}-${Math.abs(hash(`${intent.instrument}${intent.strike}${intent.optionType}${intent.side}${lots}`)) % 1000000}-${this.nonce()}`,
       issuedAt: new Date(this.now()).toISOString(),
       strategy: intent.strategy || null,
       instrument: intent.instrument, strike: intent.strike ?? null,

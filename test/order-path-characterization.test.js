@@ -204,7 +204,7 @@ function res(status, body) {
 }
 
 (async () => {
-  /* B1 — a 500 on order placement is retried */
+  /* B1 — an order-like POST is never retried */
   await withFakeFetch(
     async () => res(500, { errorMessage: 'server error' }),
     async (DhanClient) => {
@@ -219,14 +219,11 @@ function res(status, body) {
       const body = { transactionType: 'BUY', securityId: '1', quantity: 65, correlationId: 'ag-fixed' };
       await client._post('/v2/orders', body).then(() => calls.push('resolved')).catch(e => calls.push(e.status));
 
-      defect(attempts === 4,
-        `the client's DEFAULT retry policy still submits ${attempts} times on HTTP 500 — it is written for reads`);
+      ok(attempts === 1,
+        `the order-like POST made ${attempts} transport attempt(s) on HTTP 500 — it must never retry`);
       ok(calls[0] === 500, 'the caller eventually sees the 500 — the failure is not swallowed');
 
-      /* FIXED 2026-07-31, Phase 2. live-connector now passes retries:0 for
-         orders specifically. The default above is pinned as a defect because it
-         is still the default: any new order path that forgets the option
-         inherits four submissions per intent. */
+      /* Defense in depth: live-connector still passes retries:0 explicitly. */
       let attempts0 = 0;
       const c2 = new DhanClient({ clientId: '1100000000', accessToken: FAKE_TOKEN });
       const rt2 = c2._throttle.bind(c2);
@@ -261,7 +258,7 @@ function res(status, body) {
     }
   );
 
-  /* B3 — in-flight coalescing DOES apply to orders. */
+  /* B3 — in-flight coalescing does not apply to order-like POSTs. */
   await withFakeFetch(
     async () => { await new Promise(r => setTimeout(r, 40)); return res(200, { orderId: 'X2' }); },
     async (DhanClient) => {
@@ -272,8 +269,8 @@ function res(status, body) {
 
       const body = { securityId: '1', quantity: 65, correlationId: 'ag-concurrent' };
       const [a, b] = await Promise.all([client._post('/v2/orders', body), client._post('/v2/orders', body)]);
-      defect(attempts === 1 && a === b,
-        'two CONCURRENT identical orders are coalesced into ONE submission and both callers receive the same response');
+      ok(attempts === 2 && a !== b,
+        'two CONCURRENT identical order intents make independent submissions and receive independent responses');
     }
   );
 
@@ -442,20 +439,17 @@ function res(status, body) {
     ok(!mgr.evaluate(intent(), noTotal).approved,
       'the flag does not defeat the check itself — an unknown TOTAL risk is still UNEVALUABLE and still blocks');
 
-    /* Also found by the harness: the approval token is
-       `RA-<millisecond>-<hash of instrument|strike|type|side|lots>`. No counter,
-       no randomness. Two IDENTICAL intents inside one millisecond collide.
-       Recorded rather than alarmed about: the collision makes the second order
-       fail as a replay, which is the safe direction. It is pinned because the
-       safety is an artefact of clock resolution rather than a decision, and
-       because any future coarsening of that clock would turn a rare refusal
-       into a routine one. */
-    const frozen = new RiskManager({ cfg: () => CFG, log: quietLog, now: () => 1_700_000_000_000 });
+    /* A unique nonce keeps identical same-millisecond intents distinct. */
+    let nonce = 0;
+    const frozen = new RiskManager({
+      cfg: () => CFG, log: quietLog, now: () => 1_700_000_000_000,
+      nonce: () => `test-${++nonce}`,
+    });
     const zs = state(); zs.riskByStrike['NIFTY|24000|CE'] = 0;
     const t1 = frozen.evaluate(intent(), zs).approval.token;
     const t2 = frozen.evaluate(intent(), zs).approval.token;
-    defect(t1 === t2,
-      'two identical intents in the same millisecond receive the SAME approval token — it carries no counter and no randomness');
+    ok(t1 !== t2,
+      'two identical intents in the same millisecond receive distinct approval tokens');
     ok(frozen.evaluate(intent({ optionType: 'PE' }), (() => { const s = state(); s.riskByStrike['NIFTY|24000|PE'] = 0; return s; })()).approval.token !== t1,
       'intents that differ in any bound field receive different tokens — the collision is confined to genuinely identical intents');
   }

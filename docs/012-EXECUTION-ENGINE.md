@@ -53,6 +53,13 @@ ENABLED RIGHT NOW (data/config-overrides.json)     STOPPED BY THE KILL SWITCH?
 
 **Severity: CRITICAL.** Contained today only by `TRADE_MODE=paper`.
 
+> **Mode is latched per engine instance.** `execution-engine.js` and
+> `afternoon-engine.js` read `TRADE_MODE` when constructed; editing
+> `process.env.TRADE_MODE` later does not change an existing engine's
+> `paperMode`. Use an authorized `setTradeMode()` transition or a fresh engine
+> instance under the normal restart checks. An environment edit alone is not a
+> disarm.
+
 ---
 
 # SECTION 1 — 🟢 PAPER/LIVE ISOLATION HOLDS — AND I ALMOST REPORTED OTHERWISE

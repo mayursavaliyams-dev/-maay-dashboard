@@ -21,6 +21,10 @@ const PATH_CACHE_TTL_MS = {
   '/v2/charts/intraday':  2500
 };
 
+function isOrderPostPath(path) {
+  return /^\/v2\/(?:(?:super|forever)\/)?orders?(?:\/|$)/i.test(String(path).split('?')[0]);
+}
+
 function extractDhanError(data, text, status) {
   const nested = data?.data && typeof data.data === 'object'
     ? Object.entries(data.data)[0]
@@ -173,6 +177,7 @@ class DhanClient {
 
   async _post(path, body, { retries = 3 } = {}) {
     this._throwIfAuthBlocked(path);
+    if (isOrderPostPath(path)) return this._postUncoalesced(path, body, { retries: 0 });
     const key = this._cacheKey(path, body);
     const ttl = PATH_CACHE_TTL_MS[path] ?? DEFAULT_CACHE_TTL_MS;
 
