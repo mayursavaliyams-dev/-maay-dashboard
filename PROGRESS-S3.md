@@ -2211,3 +2211,8 @@ TESTS: pass 0 fail 0 (no code touched)
 - Dhan: this runner made 0 calls. T286B rerun waits on new opt1m days (Mon 11-30); T222/T254/T269 WAITING-OWNER. No code change.
 - Nothing in background. Commit = PROGRESS-S3.md only via git commit -o.
   TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)
+## 2026-11-29 23:5x IST - S3 runner pass (267th, hard stop 00:18, new-work stop 00:10)
+- Inbox: NEW ORDER-20261129-2345 has a "## S3" section (E24-CANDLE, Copilot T14 candle patterns). S3-E24..E28 already taken -> new ID S3-E29. Frozen reports/s3/E29-PREREG.md before any run (10 3-min patterns x alone / RVOL>=2+VWAP, gated exit 30 min, BUILD < 2026-05-26 <= DECIDE, seed 2901); ledger +20 (TRIALS.md, data-s3/trials.json). Runner e29-run.js not written yet (time) -> outbox REPORT-S3-20261129-2355.md STATUS partial, no .S3.done. Other 15 old ORDER files: still no "## S3" section.
+- No live night job, no data-s3/chain.lock. Dhan: 0 calls. T286B waits on opt1m days (Mon 11-30); T222/T254/T269 WAITING-OWNER.
+- Nothing in background. Commit = own S3 files only.
+  TESTS: pass 52 fail 0 (test/s3/e12o-pool.test.js test/s3/e12o-run.test.js test/s3/e12o-lib.test.js test/s3/e12-run.test.js test/s3/e12b-run.test.js test/s3/dhan-gate.test.js test/s3/strategy-status.test.js test/s3/nightly-audit.test.js test/s3/e10-baseline.test.js test/s3/e10-agg.test.js test/s3/e10-run.test.js test/s3/e11-run.test.js)

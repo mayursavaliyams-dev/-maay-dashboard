@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1244**
+**Total trials: 1251**
 
 | Study | Trials |
 |---|---|
@@ -31,6 +31,9 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | S3-E23 repo rules | 4 |
 | S3-E24 late threshold | 4 |
 | S3-E25 alert buy window | 8 |
+| S3-E26 index 09:20 direction | 3 |
+| S3-E27 stock 09:20 direction | 1 |
+| S3-E28 news big-day picker | 3 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
@@ -85,3 +88,7 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | S3-E23 repo rules | e23 run R1-R4 | 4 | 4 rules, each own verdict per E23-PREREG.md; E23-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
 | S3-E24 late threshold | e24 run | 4 | V3/V2/V15/VRUN per E24-PREREG.md; E24-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
 | S3-E25 alert buy window | e25 run | 8 | 8 rule rows (6 milestones + cand2x/cand5x), descriptive; E25-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json) | 2026-11-28 14:21 IST |
+| S3-E26 index 09:20 direction | e26 prereg 2026-11-29 | 3 | H1 price, H2 ATM CE/PE flow, H3 both; E26-PREREG.md | 2026-11-29 19:16 IST |
+| S3-E27 stock 09:20 direction | e27 prereg 2026-11-29 | 1 | E26 H1 unchanged on 220 F&O stocks; E27-PREREG.md | 2026-11-29 19:46 IST |
+| S3-E28 news big-day picker | e28 prereg 2026-11-29 | 3 | H-A both, H-B gap, H-C first5; side ATM option 09:20 -> bhav close; E28-PREREG.md | 2026-11-29 20:21 IST |
+| S3-E29 candle patterns | e29 prereg 2026-11-29 | 20 | 10 3-min candle patterns x (alone / RVOL>=2+VWAP side), gated exit 30 min; ORDER-20261129-2345 (asked E24, taken); E29-PREREG.md | 2026-11-29 23:55 IST |

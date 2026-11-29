@@ -361,6 +361,34 @@
    "rows": 8,
    "note": "8 rule rows (6 milestones + cand2x/cand5x), descriptive; E25-RESULT.md (ledger fix 2026-11-28: was missing from data-s3/trials.json)",
    "at": "2026-11-28 14:21 IST"
+  },
+  {
+   "study": "S3-E26 index 09:20 direction",
+   "run": "e26 prereg 2026-11-29",
+   "rows": 3,
+   "note": "H1 price, H2 ATM CE/PE flow, H3 both; E26-PREREG.md",
+   "at": "2026-11-29 19:16 IST"
+  },
+  {
+   "study": "S3-E27 stock 09:20 direction",
+   "run": "e27 prereg 2026-11-29",
+   "rows": 1,
+   "note": "E26 H1 unchanged on 220 F&O stocks; E27-PREREG.md",
+   "at": "2026-11-29 19:46 IST"
+  },
+  {
+   "study": "S3-E28 news big-day picker",
+   "run": "e28 prereg 2026-11-29",
+   "rows": 3,
+   "note": "H-A both, H-B gap, H-C first5; side ATM option 09:20 -> bhav close; E28-PREREG.md",
+   "at": "2026-11-29 20:21 IST"
+  },
+  {
+   "study": "S3-E29 candle patterns",
+   "run": "e29 prereg 2026-11-29",
+   "rows": 20,
+   "note": "10 3-min candle patterns x (alone | RVOL>=2+VWAP side), gated exit 30 min; ORDER-20261129-2345 (asked E24, taken); E29-PREREG.md",
+   "at": "2026-11-29 23:55 IST"
   }
  ]
 }
