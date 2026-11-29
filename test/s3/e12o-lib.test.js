@@ -46,3 +46,21 @@ test('atmContract: CE/PE by dir, nearest expiry month, nearest strike, tie -> lo
   assert.strictEqual(L.atmContract('ZZZ', 108, 1, files), null);
   assert.strictEqual(L.atmContract('ABC', NaN, 1, files), null);
 });
+
+test('optLeg: held contract -> OPT1M/STALE, none held or empty file -> ESTIMATE; labelCounts keeps only OPT1M nets', () => {
+  const files = ['ABC26DEC100CE.json', 'ABC26DEC100PE.json'];
+  const read = (f) => (f === 'ABC26DEC100CE.json' ? bars : []);
+  const sig = { symbol: 'ABC', spot: 101, dir: 1, entryT: T0, exitT: T0 + 120e3 };
+  const a = L.optLeg(sig, files, read, 1);
+  assert.strictEqual(a.contract, 'ABC26DEC100CE.json');
+  assert.strictEqual(a.label, 'OPT1M');
+  assert.strictEqual(a.net, 9);
+  const b = L.optLeg({ ...sig, exitT: T0 + 60e3 }, files, read, 1);
+  assert.strictEqual(b.label, 'STALE');
+  const c = L.optLeg({ ...sig, dir: -1 }, files, read, 1);
+  assert.deepStrictEqual([c.contract, c.label, c.net], ['ABC26DEC100PE.json', 'ESTIMATE', null]);
+  const d = L.optLeg({ ...sig, symbol: 'ZZZ' }, files, read, 1);
+  assert.deepStrictEqual([d.contract, d.label], [null, 'ESTIMATE']);
+  assert.deepStrictEqual(L.labelCounts([a, b, c, d]), { OPT1M: 1, STALE: 1, ESTIMATE: 2, total: 4, realNets: [9] });
+  assert.deepStrictEqual(L.labelCounts(null), { OPT1M: 0, STALE: 0, ESTIMATE: 0, total: 0, realNets: [] });
+});

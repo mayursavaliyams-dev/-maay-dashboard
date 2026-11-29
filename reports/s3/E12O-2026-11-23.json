@@ -1,0 +1,331 @@
+{
+ "study": "S3-E12 option rerun (T286B)",
+ "window": {
+  "days": [
+   "2026-11-23"
+  ],
+  "sessions": 1
+ },
+ "dayInfo": [
+  {
+   "day": "2026-11-23",
+   "optFiles": 2747,
+   "events": 569,
+   "news": 53
+  }
+ ],
+ "optCostPct": 1,
+ "caveats": [
+  "1 sessions only - context, no out-of-sample, no edge claim",
+  "2026-11-23 opt1m partial",
+  "first bar volume from cumulative counter = unverified",
+  "STALE (v=0) and ESTIMATE legs excluded from option PF",
+  "survivorship: current F&O list",
+  "paper, INFO_ONLY"
+ ],
+ "result": [
+  {
+   "id": "E12-01",
+   "def": "STARTING 09:30-10:00",
+   "underlying": {
+    "n": 124,
+    "pf": 2.917,
+    "win": 69.4,
+    "meanNet": 0.5862,
+    "meanR": 0.429
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 124,
+    "total": 124,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-02",
+   "def": "STARTING + RVOL>=1.5 09:30-10:00",
+   "underlying": {
+    "n": 33,
+    "pf": 2.357,
+    "win": 60.6,
+    "meanNet": 0.6517,
+    "meanR": 0.467
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 33,
+    "total": 33,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-03",
+   "def": "RUNNING 09:30-10:00",
+   "underlying": {
+    "n": 54,
+    "pf": 2.58,
+    "win": 70.4,
+    "meanNet": 0.5286,
+    "meanR": 0.409
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 54,
+    "total": 54,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-04",
+   "def": "LATE STARTING RVOL>=3 hour 10",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-05",
+   "def": "LATE STARTING RVOL>=3 hour 11",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-06",
+   "def": "LATE STARTING RVOL>=3 hour 12",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-07",
+   "def": "LATE STARTING RVOL>=3 hour 13",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-08",
+   "def": "LATE STARTING RVOL>=3 hour 14",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-09",
+   "def": "ONE-SIDE lane, news BEFORE",
+   "underlying": {
+    "n": 2,
+    "pf": null,
+    "win": 100,
+    "meanNet": 6.6241,
+    "meanR": 4.26
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 2,
+    "total": 2,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-10",
+   "def": "ONE-SIDE lane, news AFTER",
+   "underlying": {
+    "n": 9,
+    "pf": 3.478,
+    "win": 77.8,
+    "meanNet": 0.7973,
+    "meanR": 0.634
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 9,
+    "total": 9,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-11",
+   "def": "ONE-SIDE lane, news NONE",
+   "underlying": {
+    "n": 53,
+    "pf": 2.25,
+    "win": 67.9,
+    "meanNet": 0.435,
+    "meanR": 0.332
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 53,
+    "total": 53,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-12",
+   "def": "LATE lane, news BEFORE",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-13",
+   "def": "LATE lane, news AFTER",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-14",
+   "def": "LATE lane, news NONE",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-15",
+   "def": "ONE-SIDE ALL",
+   "underlying": {
+    "n": 64,
+    "pf": 3.037,
+    "win": 70.3,
+    "meanNet": 0.6794,
+    "meanR": 0.497
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 64,
+    "total": 64,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-16",
+   "def": "ONE-SIDE TOP10/day",
+   "underlying": {
+    "n": 10,
+    "pf": 2.392,
+    "win": 40,
+    "meanNet": 0.9817,
+    "meanR": 0.606
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 10,
+    "total": 10,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-17",
+   "def": "LATE ALL",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-18",
+   "def": "LATE TOP10/day",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  }
+ ],
+ "runtimeSec": 63
+}

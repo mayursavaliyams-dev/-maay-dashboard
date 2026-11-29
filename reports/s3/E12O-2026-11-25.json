@@ -1,0 +1,363 @@
+{
+ "study": "S3-E12 option rerun (T286B)",
+ "window": {
+  "days": [
+   "2026-11-25"
+  ],
+  "sessions": 1
+ },
+ "dayInfo": [
+  {
+   "day": "2026-11-25",
+   "optFiles": 2764,
+   "events": 517,
+   "news": 917
+  }
+ ],
+ "optCostPct": 1,
+ "caveats": [
+  "1 sessions only - context, no out-of-sample, no edge claim",
+  "2026-11-23 opt1m partial",
+  "first bar volume from cumulative counter = unverified",
+  "STALE (v=0) and ESTIMATE legs excluded from option PF",
+  "survivorship: current F&O list",
+  "paper, INFO_ONLY"
+ ],
+ "result": [
+  {
+   "id": "E12-01",
+   "def": "STARTING 09:30-10:00",
+   "underlying": {
+    "n": 46,
+    "pf": 1.278,
+    "win": 47.8,
+    "meanNet": 0.1552,
+    "meanR": 0.098
+   },
+   "opt": {
+    "OPT1M": 17,
+    "STALE": 17,
+    "ESTIMATE": 12,
+    "total": 46,
+    "pf": 0.729,
+    "meanNet": -2.572
+   }
+  },
+  {
+   "id": "E12-02",
+   "def": "STARTING + RVOL>=1.5 09:30-10:00",
+   "underlying": {
+    "n": 15,
+    "pf": 1.774,
+    "win": 53.3,
+    "meanNet": 0.4268,
+    "meanR": 0.365
+   },
+   "opt": {
+    "OPT1M": 6,
+    "STALE": 5,
+    "ESTIMATE": 4,
+    "total": 15,
+    "pf": 1.871,
+    "meanNet": 4.444
+   }
+  },
+  {
+   "id": "E12-03",
+   "def": "RUNNING 09:30-10:00",
+   "underlying": {
+    "n": 17,
+    "pf": 1.432,
+    "win": 41.2,
+    "meanNet": 0.2343,
+    "meanR": 0.153
+   },
+   "opt": {
+    "OPT1M": 9,
+    "STALE": 3,
+    "ESTIMATE": 5,
+    "total": 17,
+    "pf": 0.651,
+    "meanNet": -3.067
+   }
+  },
+  {
+   "id": "E12-04",
+   "def": "LATE STARTING RVOL>=3 hour 10",
+   "underlying": {
+    "n": 4,
+    "pf": 0.427,
+    "win": 25,
+    "meanNet": -0.744,
+    "meanR": -0.289
+   },
+   "opt": {
+    "OPT1M": 3,
+    "STALE": 1,
+    "ESTIMATE": 0,
+    "total": 4,
+    "pf": 0.847,
+    "meanNet": -2.372
+   }
+  },
+  {
+   "id": "E12-05",
+   "def": "LATE STARTING RVOL>=3 hour 11",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-06",
+   "def": "LATE STARTING RVOL>=3 hour 12",
+   "underlying": {
+    "n": 3,
+    "pf": 0,
+    "win": 0,
+    "meanNet": -1.5178,
+    "meanR": -0.689
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 1,
+    "ESTIMATE": 1,
+    "total": 3,
+    "pf": 0,
+    "meanNet": -15.111
+   }
+  },
+  {
+   "id": "E12-07",
+   "def": "LATE STARTING RVOL>=3 hour 13",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-08",
+   "def": "LATE STARTING RVOL>=3 hour 14",
+   "underlying": {
+    "n": 2,
+    "pf": 0.022,
+    "win": 50,
+    "meanNet": -0.664,
+    "meanR": -0.514
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 1,
+    "ESTIMATE": 0,
+    "total": 2,
+    "pf": 0,
+    "meanNet": -19.012
+   }
+  },
+  {
+   "id": "E12-09",
+   "def": "ONE-SIDE lane, news BEFORE",
+   "underlying": {
+    "n": 8,
+    "pf": 1.853,
+    "win": 50,
+    "meanNet": 0.5073,
+    "meanR": 0.444
+   },
+   "opt": {
+    "OPT1M": 3,
+    "STALE": 3,
+    "ESTIMATE": 2,
+    "total": 8,
+    "pf": 1.43,
+    "meanNet": 2.063
+   }
+  },
+  {
+   "id": "E12-10",
+   "def": "ONE-SIDE lane, news AFTER",
+   "underlying": {
+    "n": 6,
+    "pf": 3.581,
+    "win": 66.7,
+    "meanNet": 0.4846,
+    "meanR": 0.276
+   },
+   "opt": {
+    "OPT1M": 3,
+    "STALE": 2,
+    "ESTIMATE": 1,
+    "total": 6,
+    "pf": 0.759,
+    "meanNet": -1.01
+   }
+  },
+  {
+   "id": "E12-11",
+   "def": "ONE-SIDE lane, news NONE",
+   "underlying": {
+    "n": 7,
+    "pf": 0.938,
+    "win": 28.6,
+    "meanNet": -0.0497,
+    "meanR": -0.061
+   },
+   "opt": {
+    "OPT1M": 4,
+    "STALE": 1,
+    "ESTIMATE": 2,
+    "total": 7,
+    "pf": 0.742,
+    "meanNet": -2.991
+   }
+  },
+  {
+   "id": "E12-12",
+   "def": "LATE lane, news BEFORE",
+   "underlying": {
+    "n": 4,
+    "pf": 0,
+    "win": 0,
+    "meanNet": -1.74,
+    "meanR": -0.959
+   },
+   "opt": {
+    "OPT1M": 4,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 4,
+    "pf": 0,
+    "meanNet": -20.132
+   }
+  },
+  {
+   "id": "E12-13",
+   "def": "LATE lane, news AFTER",
+   "underlying": {
+    "n": 2,
+    "pf": 1.816,
+    "win": 50,
+    "meanNet": 0.4979,
+    "meanR": 0.296
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 1,
+    "ESTIMATE": 0,
+    "total": 2,
+    "pf": null,
+    "meanNet": 39.29
+   }
+  },
+  {
+   "id": "E12-14",
+   "def": "LATE lane, news NONE",
+   "underlying": {
+    "n": 1,
+    "pf": null,
+    "win": 100,
+    "meanNet": 0.0294,
+    "meanR": 0.019
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 1,
+    "ESTIMATE": 0,
+    "total": 1,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-15",
+   "def": "ONE-SIDE ALL",
+   "underlying": {
+    "n": 21,
+    "pf": 1.578,
+    "win": 47.6,
+    "meanNet": 0.3151,
+    "meanR": 0.228
+   },
+   "opt": {
+    "OPT1M": 10,
+    "STALE": 6,
+    "ESTIMATE": 5,
+    "total": 21,
+    "pf": 0.88,
+    "meanNet": -0.881
+   }
+  },
+  {
+   "id": "E12-16",
+   "def": "ONE-SIDE TOP10/day",
+   "underlying": {
+    "n": 10,
+    "pf": 1.157,
+    "win": 40,
+    "meanNet": 0.1107,
+    "meanR": 0.142
+   },
+   "opt": {
+    "OPT1M": 6,
+    "STALE": 1,
+    "ESTIMATE": 3,
+    "total": 10,
+    "pf": 1.112,
+    "meanNet": 0.864
+   }
+  },
+  {
+   "id": "E12-17",
+   "def": "LATE ALL",
+   "underlying": {
+    "n": 7,
+    "pf": 0.275,
+    "win": 28.6,
+    "meanNet": -0.8478,
+    "meanR": -0.46
+   },
+   "opt": {
+    "OPT1M": 5,
+    "STALE": 2,
+    "ESTIMATE": 0,
+    "total": 7,
+    "pf": 0.488,
+    "meanNet": -8.248
+   }
+  },
+  {
+   "id": "E12-18",
+   "def": "LATE TOP10/day",
+   "underlying": {
+    "n": 7,
+    "pf": 0.275,
+    "win": 28.6,
+    "meanNet": -0.8478,
+    "meanR": -0.46
+   },
+   "opt": {
+    "OPT1M": 5,
+    "STALE": 2,
+    "ESTIMATE": 0,
+    "total": 7,
+    "pf": 0.488,
+    "meanNet": -8.248
+   }
+  }
+ ],
+ "runtimeSec": 65
+}

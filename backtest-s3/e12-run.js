@@ -43,15 +43,16 @@ function trade(bars, closeT, dir, atr) {
   const i = bars.findIndex((b) => b.t >= closeT);
   if (i < 0 || !(atr > 0)) return null;
   const entry = bars[i].o, risk = F.stopAtr * atr, stop = dir > 0 ? entry - risk : entry + risk;
-  let exit = null, how = 'EXIT1515';
+  let exit = null, how = 'EXIT1515', exitT = null;
   for (let j = i; j < bars.length; j++) {
     const b = bars[j];
-    if (dir > 0 ? b.l <= stop : b.h >= stop) { exit = dir > 0 ? Math.min(stop, b.o) : Math.max(stop, b.o); how = 'STOP'; break; }
-    if (K.istHHMM(b.t) >= F.exitHHMM) { exit = b.o; break; }
+    if (dir > 0 ? b.l <= stop : b.h >= stop) { exit = dir > 0 ? Math.min(stop, b.o) : Math.max(stop, b.o); how = 'STOP'; exitT = b.t; break; }
+    if (K.istHHMM(b.t) >= F.exitHHMM) { exit = b.o; exitT = b.t; break; }
   }
-  if (exit === null) { exit = bars[bars.length - 1].c; how = 'LASTBAR(15:14)'; }
+  if (exit === null) { exit = bars[bars.length - 1].c; how = 'LASTBAR(15:14)'; exitT = bars[bars.length - 1].t; }
   const net = dir * (exit - entry) / entry * 100 - F.costPct;
-  return { net, r: net / (risk / entry * 100), how };
+  // entryT/exitT/entry added for T286B (option leg at the same minutes); net/r/how unchanged.
+  return { net, r: net / (risk / entry * 100), how, entry, entryT: bars[i].t, exitT };
 }
 function stats(ts) {
   const n = ts.length; if (!n) return { n: 0 };

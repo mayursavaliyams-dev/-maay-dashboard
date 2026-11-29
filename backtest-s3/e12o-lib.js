@@ -62,4 +62,23 @@ function atmContract(sym, spot, dir, files) {
   return same[0];
 }
 
-module.exports = { MIN, barAt, priceAt, optTrade, parseName, atmContract };
+/**
+ * T286B step 3: option leg for one underlying E12 trade. sig = {symbol, spot, dir, entryT, exitT}; files = names in the
+ * opt1m day dir; readBars(file) -> bars array or null (caller does the I/O). No contract held -> ESTIMATE (net null).
+ */
+function optLeg(sig, files, readBars, costPct) {
+  const c = atmContract(sig.symbol, sig.spot, sig.dir, files);
+  if (!c) return { contract: null, label: 'ESTIMATE', net: null, legs: ['MISSING', 'MISSING'] };
+  const bars = readBars(c.file);
+  if (!Array.isArray(bars) || !bars.length) return { contract: c.file, label: 'ESTIMATE', net: null, legs: ['MISSING', 'MISSING'] };
+  return { contract: c.file, ...optTrade(bars, sig.entryT, sig.exitT, costPct) };
+}
+
+/** count legs per label; only OPT1M legs may enter a PF (STALE / ESTIMATE are reported, never mixed in). */
+function labelCounts(legs) {
+  const n = { OPT1M: 0, STALE: 0, ESTIMATE: 0 };
+  for (const l of legs || []) if (l && n[l.label] !== undefined) n[l.label]++;
+  return { ...n, total: (legs || []).length, realNets: (legs || []).filter((l) => l && l.label === 'OPT1M').map((l) => l.net) };
+}
+
+module.exports = { MIN, barAt, priceAt, optTrade, parseName, atmContract, optLeg, labelCounts };

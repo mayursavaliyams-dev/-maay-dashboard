@@ -1,0 +1,367 @@
+{
+ "study": "S3-E12 option rerun (T286B)",
+ "window": {
+  "days": [
+   "2026-11-26"
+  ],
+  "sessions": 1
+ },
+ "dayInfo": [
+  {
+   "day": "2026-11-26",
+   "optFiles": 3648,
+   "events": 519,
+   "news": 2251
+  }
+ ],
+ "optCostPct": 1,
+ "caveats": [
+  "1 sessions only - context, no out-of-sample, no edge claim",
+  "2026-11-23 opt1m partial",
+  "first bar volume from cumulative counter = unverified",
+  "STALE (v=0) and ESTIMATE legs excluded from option PF",
+  "survivorship: current F&O list",
+  "paper, INFO_ONLY"
+ ],
+ "result": [
+  {
+   "id": "E12-01",
+   "def": "STARTING 09:30-10:00",
+   "underlying": {
+    "n": 49,
+    "pf": 1.122,
+    "win": 42.9,
+    "meanNet": 0.074,
+    "meanR": -0.003
+   },
+   "opt": {
+    "OPT1M": 26,
+    "STALE": 22,
+    "ESTIMATE": 1,
+    "total": 49,
+    "pf": 0.776,
+    "meanNet": -2.293
+   }
+  },
+  {
+   "id": "E12-02",
+   "def": "STARTING + RVOL>=1.5 09:30-10:00",
+   "underlying": {
+    "n": 6,
+    "pf": 3.194,
+    "win": 50,
+    "meanNet": 1.1612,
+    "meanR": 0.717
+   },
+   "opt": {
+    "OPT1M": 4,
+    "STALE": 2,
+    "ESTIMATE": 0,
+    "total": 6,
+    "pf": 1.179,
+    "meanNet": 1.519
+   }
+  },
+  {
+   "id": "E12-03",
+   "def": "RUNNING 09:30-10:00",
+   "underlying": {
+    "n": 8,
+    "pf": 2.157,
+    "win": 50,
+    "meanNet": 0.6551,
+    "meanR": 0.394
+   },
+   "opt": {
+    "OPT1M": 4,
+    "STALE": 4,
+    "ESTIMATE": 0,
+    "total": 8,
+    "pf": 0.462,
+    "meanNet": -6.447
+   }
+  },
+  {
+   "id": "E12-04",
+   "def": "LATE STARTING RVOL>=3 hour 10",
+   "underlying": {
+    "n": 1,
+    "pf": null,
+    "win": 100,
+    "meanNet": 0.7802,
+    "meanR": 0.658
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 1,
+    "pf": null,
+    "meanNet": 4.257
+   }
+  },
+  {
+   "id": "E12-05",
+   "def": "LATE STARTING RVOL>=3 hour 11",
+   "underlying": {
+    "n": 2,
+    "pf": 1.401,
+    "win": 50,
+    "meanNet": 0.1968,
+    "meanR": -0.159
+   },
+   "opt": {
+    "OPT1M": 2,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 2,
+    "pf": 0.564,
+    "meanNet": -3.511
+   }
+  },
+  {
+   "id": "E12-06",
+   "def": "LATE STARTING RVOL>=3 hour 12",
+   "underlying": {
+    "n": 1,
+    "pf": null,
+    "win": 100,
+    "meanNet": 0.6721,
+    "meanR": 0.988
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 1,
+    "pf": null,
+    "meanNet": 13.676
+   }
+  },
+  {
+   "id": "E12-07",
+   "def": "LATE STARTING RVOL>=3 hour 13",
+   "underlying": {
+    "n": 0
+   },
+   "opt": {
+    "OPT1M": 0,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 0,
+    "pf": null,
+    "meanNet": null
+   }
+  },
+  {
+   "id": "E12-08",
+   "def": "LATE STARTING RVOL>=3 hour 14",
+   "underlying": {
+    "n": 1,
+    "pf": 0,
+    "win": 0,
+    "meanNet": -0.2301,
+    "meanR": -0.15
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 1,
+    "pf": 0,
+    "meanNet": -6.478
+   }
+  },
+  {
+   "id": "E12-09",
+   "def": "ONE-SIDE lane, news BEFORE",
+   "underlying": {
+    "n": 8,
+    "pf": 1.368,
+    "win": 62.5,
+    "meanNet": 0.2163,
+    "meanR": 0.162
+   },
+   "opt": {
+    "OPT1M": 6,
+    "STALE": 2,
+    "ESTIMATE": 0,
+    "total": 8,
+    "pf": 1.181,
+    "meanNet": 1.587
+   }
+  },
+  {
+   "id": "E12-10",
+   "def": "ONE-SIDE lane, news AFTER",
+   "underlying": {
+    "n": 3,
+    "pf": 5.697,
+    "win": 33.3,
+    "meanNet": 1.8703,
+    "meanR": 1.042
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 2,
+    "ESTIMATE": 0,
+    "total": 3,
+    "pf": 0,
+    "meanNet": -6.236
+   }
+  },
+  {
+   "id": "E12-11",
+   "def": "ONE-SIDE lane, news NONE",
+   "underlying": {
+    "n": 2,
+    "pf": 0,
+    "win": 0,
+    "meanNet": -0.9071,
+    "meanR": -0.559
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 1,
+    "ESTIMATE": 0,
+    "total": 2,
+    "pf": 0,
+    "meanNet": -23.002
+   }
+  },
+  {
+   "id": "E12-12",
+   "def": "LATE lane, news BEFORE",
+   "underlying": {
+    "n": 3,
+    "pf": 9.365,
+    "win": 66.7,
+    "meanNet": 0.6415,
+    "meanR": 0.419
+   },
+   "opt": {
+    "OPT1M": 3,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 3,
+    "pf": 2.062,
+    "meanNet": 2.294
+   }
+  },
+  {
+   "id": "E12-13",
+   "def": "LATE lane, news AFTER",
+   "underlying": {
+    "n": 1,
+    "pf": null,
+    "win": 100,
+    "meanNet": 0.6721,
+    "meanR": 0.988
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 1,
+    "pf": null,
+    "meanNet": 13.676
+   }
+  },
+  {
+   "id": "E12-14",
+   "def": "LATE lane, news NONE",
+   "underlying": {
+    "n": 1,
+    "pf": 0,
+    "win": 0,
+    "meanNet": -0.9808,
+    "meanR": -1.065
+   },
+   "opt": {
+    "OPT1M": 1,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 1,
+    "pf": 0,
+    "meanNet": -16.124
+   }
+  },
+  {
+   "id": "E12-15",
+   "def": "ONE-SIDE ALL",
+   "underlying": {
+    "n": 13,
+    "pf": 1.717,
+    "win": 46.2,
+    "meanNet": 0.4252,
+    "meanR": 0.254
+   },
+   "opt": {
+    "OPT1M": 8,
+    "STALE": 5,
+    "ESTIMATE": 0,
+    "total": 13,
+    "pf": 0.759,
+    "meanNet": -2.464
+   }
+  },
+  {
+   "id": "E12-16",
+   "def": "ONE-SIDE TOP10/day",
+   "underlying": {
+    "n": 10,
+    "pf": 2.099,
+    "win": 50,
+    "meanNet": 0.6544,
+    "meanR": 0.382
+   },
+   "opt": {
+    "OPT1M": 5,
+    "STALE": 5,
+    "ESTIMATE": 0,
+    "total": 10,
+    "pf": 0.98,
+    "meanNet": -0.225
+   }
+  },
+  {
+   "id": "E12-17",
+   "def": "LATE ALL",
+   "underlying": {
+    "n": 5,
+    "pf": 2.334,
+    "win": 60,
+    "meanNet": 0.3232,
+    "meanR": 0.236
+   },
+   "opt": {
+    "OPT1M": 5,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 5,
+    "pf": 1.196,
+    "meanNet": 0.887
+   }
+  },
+  {
+   "id": "E12-18",
+   "def": "LATE TOP10/day",
+   "underlying": {
+    "n": 5,
+    "pf": 2.334,
+    "win": 60,
+    "meanNet": 0.3232,
+    "meanR": 0.236
+   },
+   "opt": {
+    "OPT1M": 5,
+    "STALE": 0,
+    "ESTIMATE": 0,
+    "total": 5,
+    "pf": 1.196,
+    "meanNet": 0.887
+   }
+  }
+ ],
+ "runtimeSec": 64
+}
