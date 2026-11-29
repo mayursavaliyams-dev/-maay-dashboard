@@ -16,7 +16,8 @@
   var FIBX = [0, 0.618, 1, 1.272, 1.618, 2, 2.618];
   function css(n, fb) { try { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || fb; } catch (_) { return fb; } }
   function load(key) { try { var x = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(x) ? x : []; } catch (_) { return []; } }
-  function save(key, list) { try { localStorage.setItem(key, JSON.stringify(list)); } catch (_) { /* private mode: drawings last until reload */ } }
+  // Private mode / quota full: drawings last until reload; the reason is kept (root.ChartKitDrawSaveError) instead of lost.
+  function save(key, list) { try { localStorage.setItem(key, JSON.stringify(list)); root.ChartKitDrawSaveError = null; } catch (e) { root.ChartKitDrawSaveError = 'save skipped: ' + String(e && e.message || e); } }
   function distSeg(px, py, x1, y1, x2, y2) { var dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy, t = L ? ((px - x1) * dx + (py - y1) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); var x = x1 + t * dx, y = y1 + t * dy; return Math.hypot(px - x, py - y); }
   var fmt = function (v) { return v == null ? '' : Math.abs(v) >= 1000 ? v.toFixed(1) : v.toFixed(2); };
 
