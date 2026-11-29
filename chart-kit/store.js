@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { writeFileAtomicSync } = require('../safe-write');
 
 const IST = 5.5 * 3600e3;
 const MIN = 60e3;
@@ -93,7 +94,8 @@ class BarStore {
   _readDisk(key, day) {
     const f = this._file(key, day); if (!f) return null;
     try {
-      const j = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
+      const text = zlib.gunzipSync(fs.readFileSync(f)).toString('utf8');
+      const j = JSON.parse(text); /* validated on the next line: day + rows shape */
       if (!j || j.day !== day || !Array.isArray(j.rows)) return null;
       return j.rows.map((a) => ({ ts: a[0], open: a[1], high: a[2], low: a[3], close: a[4], volume: a[5], oi: a[6] === undefined ? null : a[6] }));
     } catch (e) { if (e.code !== 'ENOENT') { this.stats.errors++; this.stats.lastError = 'disk read ' + e.message; } return null; }
@@ -103,9 +105,7 @@ class BarStore {
     try {
       fs.mkdirSync(path.dirname(f), { recursive: true });
       const body = { day, savedAt: new Date(this.now()).toISOString(), rows: rows.map((r) => [r.ts, r.open, r.high, r.low, r.close, r.volume ?? null, r.oi ?? null]) };
-      const tmp = f + '.tmp-' + process.pid;
-      fs.writeFileSync(tmp, zlib.gzipSync(JSON.stringify(body)));
-      fs.renameSync(tmp, f);
+      writeFileAtomicSync(f, zlib.gzipSync(JSON.stringify(body)));
     } catch (e) { this.stats.errors++; this.stats.lastError = 'disk write ' + e.message; }
   }
 

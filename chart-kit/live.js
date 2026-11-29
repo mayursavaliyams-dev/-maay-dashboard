@@ -12,6 +12,9 @@
  * carries no invented volume). Index: no volume.
  */
 const { lttMs } = require('../ema-scanner/candles');
+/* named catch (perf-budget: no silent catch): a socket that is already gone is counted, never thrown */
+const quiet = { n: 0, last: null };
+const gone = (why) => { quiet.n++; quiet.last = why; };
 const MIN = 60e3;
 const PATH = '/ws/chart-kit';
 const MAX_CLIENTS = 40, MAX_SUBS = 64, THROTTLE_MS = 250, HEARTBEAT_SEC = 30;
@@ -92,7 +95,7 @@ function attach(server, live, o = {}) {
   const onUpgrade = (req, socket, head) => {
     let p; try { p = new URL(req.url, 'http://x').pathname; } catch (_) { p = null; }
     if (p !== PATH) return;                                   // another channel's path: leave it to its own handler
-    if (wss.clients.size >= MAX_CLIENTS) { try { socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); } catch (_) { /* socket already gone */ } socket.destroy(); return; }
+    if (wss.clients.size >= MAX_CLIENTS) { try { socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); } catch (_) { gone("socket already gone"); } socket.destroy(); return; }
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   };
   server.on('upgrade', onUpgrade);
@@ -100,7 +103,7 @@ function attach(server, live, o = {}) {
   wss.on('connection', (ws) => {
     live.stats.clients = wss.clients.size;
     const mine = new Set();
-    const send = (m) => { if (ws.readyState === 1) { try { ws.send(JSON.stringify(m)); } catch (_) { /* closed mid-send */ } } };
+    const send = (m) => { if (ws.readyState === 1) { try { ws.send(JSON.stringify(m)); } catch (_) { gone("closed mid-send"); } } };
     send({ type: 'hello', channel: 'chart-kit', feedAttached: live.ensureFeed(), throttleMs: THROTTLE_MS, heartbeatSec: HEARTBEAT_SEC });
     ws.on('message', (raw) => {
       let m; try { m = JSON.parse(String(raw).slice(0, 500)); } catch (_) { return; }
@@ -110,13 +113,13 @@ function attach(server, live, o = {}) {
     });
     let alive = true;
     ws.on('pong', () => { alive = true; });
-    const hb = setInterval(() => { if (!alive) { try { ws.terminate(); } catch (_) { /* gone */ } return; } alive = false; try { ws.ping(); } catch (_) { /* gone */ } }, HEARTBEAT_SEC * 1000);
+    const hb = setInterval(() => { if (!alive) { try { ws.terminate(); } catch (_) { gone("gone"); } return; } alive = false; try { ws.ping(); } catch (_) { gone("gone"); } }, HEARTBEAT_SEC * 1000);
     if (hb.unref) hb.unref();
     const done = () => { for (const k of mine) live.unsub(k, send); mine.clear(); clearInterval(hb); live.stats.clients = wss.clients.size; };
     ws.on('close', done); ws.on('error', done);
   });
   return { attached: true, path: PATH, reason: null, clients: () => wss.clients.size,
-    close: () => { clearInterval(feedTimer); server.removeListener('upgrade', onUpgrade); for (const c of wss.clients) { try { c.terminate(); } catch (_) { /* gone */ } } wss.close(); } };
+    close: () => { clearInterval(feedTimer); server.removeListener('upgrade', onUpgrade); for (const c of wss.clients) { try { c.terminate(); } catch (_) { gone("gone"); } } wss.close(); } };
 }
 
 module.exports = { LiveBars, attach, PATH };

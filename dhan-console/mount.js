@@ -21,11 +21,15 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { readJsonSync } = require('../safe-write');
 
 const CONSOLE_CAP = Number(process.env.DHAN_CONSOLE_CAP || 300);
 const istDay = (ms) => new Date((ms || Date.now()) + 19800e3).toISOString().slice(0, 10);
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const num = (x) => (x === null || x === undefined || x === '' ? null : (isNum(Number(x)) ? Number(x) : null));
+/* named catch (perf-budget: no silent catch): best-effort reads/logs are counted, never thrown */
+const quiet = { n: 0, last: null };
+const gone = (why) => { quiet.n++; quiet.last = why; };
 const SYM_RE = /^[A-Z][A-Z0-9&-]{0,19}$/;
 
 module.exports = function mountDhanConsole(app, deps = {}) {
@@ -37,9 +41,9 @@ module.exports = function mountDhanConsole(app, deps = {}) {
   const now = deps.now || Date.now;
   let used = { day: istDay(), n: 0 };
 
-  function mapOf() { try { return JSON.parse(fs.readFileSync(mapFile, 'utf8')).map || {}; } catch (_) { return {}; } }
+  function mapOf() { try { const j = readJsonSync(mapFile); return j && typeof j.map === 'object' && j.map ? j.map : {}; } catch (_) { return {}; } }
   function total() { const s = counter(); return s && isNum(s.total) ? s.total : null; }
-  function log(row) { try { fs.mkdirSync(logDir, { recursive: true }); fs.appendFileSync(path.join(logDir, 'log.jsonl'), JSON.stringify({ at: new Date(now()).toISOString(), ...row }) + '\n'); } catch (_) { /* log is best-effort */ } }
+  function log(row) { try { fs.mkdirSync(logDir, { recursive: true }); fs.appendFileSync(path.join(logDir, 'log.jsonl'), JSON.stringify({ at: new Date(now()).toISOString(), ...row }) + '\n'); } catch (_) { gone("log is best-effort"); } }
   function budget(n) {
     const d = istDay(now()); if (used.day !== d) used = { day: d, n: 0 };
     if (used.n + n > CONSOLE_CAP) return false;
@@ -52,9 +56,9 @@ module.exports = function mountDhanConsole(app, deps = {}) {
     const days = [];
     try {
       fs.readdirSync(callsDir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(-7).forEach((f) => {
-        try { const j = JSON.parse(fs.readFileSync(path.join(callsDir, f), 'utf8')); days.push({ day: f.slice(0, 10), total: num(j.total), refused: j.refused ? num(j.refused.total) : null, bySource: j.bySource || {} }); } catch (_) { days.push({ day: f.slice(0, 10), total: null }); }
+        try { const j = readJsonSync(path.join(callsDir, f)); if (!j || typeof j !== 'object') throw new Error('bad day file'); days.push({ day: f.slice(0, 10), total: num(j.total), refused: j.refused ? num(j.refused.total) : null, bySource: j.bySource || {} }); } catch (_) { days.push({ day: f.slice(0, 10), total: null }); }
       });
-    } catch (_) { /* no history dir */ }
+    } catch (_) { gone("no history dir"); }
     return { ok: true, day: s.day || istDay(now()), total: num(s.total), limit: num(s.limit), byGroup: s.byGroup || {}, bySource: s.bySource || {},
       byEndpoint: s.byEndpoint || {}, refused: s.refused || null, updatedAt: s.updatedAt || null, console: { day: used.day, used: used.n, cap: CONSOLE_CAP }, days };
   }
@@ -108,10 +112,10 @@ module.exports = function mountDhanConsole(app, deps = {}) {
   async function news(sym) {
     const out = { ok: true, symbol: sym, items: [], sources: [] };
     try {
-      const j = JSON.parse(fs.readFileSync(path.join(root, 'public', 'dhan-news.json'), 'utf8'));
-      (j.rows || []).filter((x) => x.sym === sym || x.fno === sym).slice(0, 15).forEach((x) => out.items.push({ src: 'Dhan news + bot reading', day: x.d, title: x.h, sentiment: x.s, why: x.x ? String(x.x).slice(0, 300) : null }));
+      const j = readJsonSync(path.join(root, 'public', 'dhan-news.json'));
+      (j && Array.isArray(j.rows) ? j.rows : []).filter((x) => x.sym === sym || x.fno === sym).slice(0, 15).forEach((x) => out.items.push({ src: 'Dhan news + bot reading', day: x.d, title: x.h, sentiment: x.s, why: x.x ? String(x.x).slice(0, 300) : null }));
       out.sources.push('public/dhan-news.json');
-    } catch (_) { /* mirror missing */ }
+    } catch (_) { gone("mirror missing"); }
     if (deps.fetchLocal) {
       const get = async (p) => { try { const r = await deps.fetchLocal(p); return r && (r.json || r.body || r); } catch (_) { return null; } };
       const ai = await get('/api/news-ai/stock/' + encodeURIComponent(sym));
