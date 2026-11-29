@@ -1,7 +1,7 @@
 'use strict';
 /**
  * oneside/optflow-mount — OPTION FLOW recorder + read-only routes (ORDER-20261126-1455). INFO_ONLY, paper, no order code.
- * OFF unless env OPTFLOW_RECORD=1 (the recorder shares the Dhan chain queue, 1 req / 3.1 s - owner/budget check first).
+ * ON by default; set OPTFLOW_RECORD=0 to disable. The recorder shares the Dhan chain queue (about 1 req / 3.1 s).
  * One symbol per tick (rotation over the universe, 09:20-15:30 IST, trading days) -> data/oneside-store/optflow/<day>.jsonl.
  *   GET /api/optflow/{unusual,contracts,premium,buildup,results}   (rows with Side = WAIT; "contracts" needs 5 days of files)
  */
@@ -13,7 +13,8 @@ const BU = require('./optflow-buildup');
 const { istDay, istMinute } = require('./store');
 
 module.exports = function mountOptFlow(app, deps = {}) {
-  const enabled = deps.enabled != null ? deps.enabled : process.env.OPTFLOW_RECORD === '1';
+  const recordFlag = process.env.OPTFLOW_RECORD;
+  const enabled = deps.enabled != null ? deps.enabled : recordFlag === undefined || recordFlag === '1';
   const now = deps.now || (() => Date.now());
   const dir = path.join(deps.root, 'optflow');
   const S = { day: null, i: 0, base: new Map(), baseSpot: new Map(), latest: new Map(), unusual: [], premium: [], sweeps: 0, errors: 0, last: null, busy: false };
@@ -48,7 +49,7 @@ module.exports = function mountOptFlow(app, deps = {}) {
   const reply = (res, rows, extra = {}) => res.json({ ok: true, day: S.day, enabled, info: 'INFO_ONLY', rows, ...extra });
   app.get('/api/optflow/unusual', (_q, res) => reply(res, S.unusual));
   app.get('/api/optflow/premium', (_q, res) => reply(res, S.premium));
-  app.get('/api/optflow/contracts', (_q, res) => reply(res, [], { note: 'needs 5 days of optflow files (recording starts the first trading day OPTFLOW_RECORD=1)' }));
+  app.get('/api/optflow/contracts', (_q, res) => reply(res, [], { note: 'needs 5 days of optflow files (recording starts next trading session by default; OPTFLOW_RECORD=0 disables it)' }));
   app.get('/api/optflow/buildup', (_q, res) => { const b = BU.load(deps.root); reply(res, b.rows, { source: 'held NSE F&O bhavcopy (end of day), largest-OI stock future vs same contract previous file; big price jumps may be corporate actions (not checked)', bhavDay: b.day, file: b.file, error: b.error }); });
   app.get('/api/optflow/results', (_q, res) => reply(res, RES.rows(deps.filingsDir || path.join(deps.root, '..', 'nse-filings')), { source: 'held NSE filings (last 3 days), board meeting / results only' }));
   app.get('/api/optflow/status', (_q, res) => res.json({ ok: true, enabled, day: S.day, sweeps: S.sweeps, symbolsSeen: S.latest.size, errors: S.errors, last: S.last }));

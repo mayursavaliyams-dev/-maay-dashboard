@@ -402,7 +402,7 @@ module.exports = function mountOneSide(app, deps = {}) {
   /* LIVE EDGE read-only routes (/api/edge/*, kit STEP 4 MVP-1 subset) — see oneside/edge.js */
   const edge = require('./edge')(app, { state: () => S, deps, now });
 
-  /* OPTION FLOW recorder + /api/optflow/* (ORDER 26-11 14:55; recorder OFF unless OPTFLOW_RECORD=1) */
+  /* OPTION FLOW recorder + /api/optflow/* (ORDER 26-11 14:55; enabled by default, OPTFLOW_RECORD=0 disables) */
   let optflow = null;
   try { optflow = require('./optflow-mount')(app, { root, universe: deps.universe, chain: deps.chain, now, isTradingDay: tradingDay }); } catch (e) { log('[optflow] mount failed: ' + e.message); }
 

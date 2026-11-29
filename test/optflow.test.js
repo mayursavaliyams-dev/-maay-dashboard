@@ -44,13 +44,45 @@ test('flatten keeps ATM window and nulls missing fields', () => {
   assert.deepStrictEqual(O.flatten({ ok: false }, 'X', 't'), []);
 });
 
-test('optflow-mount: disabled by default -> routes answer, no recording', async () => {
+test('optflow-mount: explicit dependency disable -> routes answer, no recording', async () => {
   const routes = {};
   const app = { get: (p, h) => { routes[p] = h; } };
   const M = require('../oneside/optflow-mount')(app, { root: require('os').tmpdir(), enabled: false });
   let body; routes['/api/optflow/unusual']({}, { json: (b) => { body = b; } });
   assert.strictEqual(body.enabled, false); assert.deepStrictEqual(body.rows, []);
   await M.step(); M.stop();
+});
+test('optflow-mount: defaults on for the next trading session, but does not fetch after the window', async () => {
+  const fs = require('fs'), os = require('os'), path = require('path');
+  const old = process.env.OPTFLOW_RECORD;
+  delete process.env.OPTFLOW_RECORD;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'of-default-'));
+  const routes = {}; const app = { get: (p, h) => { routes[p] = h; } };
+  let calls = 0;
+  const M = require('../oneside/optflow-mount')(app, { root, now: () => Date.parse('2026-11-27T16:00:00+05:30'),
+    isTradingDay: () => true, universe: async () => ['X'], chain: { getFull: async () => { calls++; return { ok: true }; } } });
+  try {
+    let status; routes['/api/optflow/status']({}, { json: (body) => { status = body; } });
+    await M.step();
+    assert.strictEqual(status.enabled, true);
+    assert.strictEqual(calls, 0, 'outside 09:20–15:30 the recorder makes no chain request');
+  } finally {
+    M.stop(); fs.rmSync(root, { recursive: true, force: true });
+    if (old === undefined) delete process.env.OPTFLOW_RECORD; else process.env.OPTFLOW_RECORD = old;
+  }
+});
+test('optflow-mount: explicit OPTFLOW_RECORD=0 keeps recording off', () => {
+  const old = process.env.OPTFLOW_RECORD;
+  process.env.OPTFLOW_RECORD = '0';
+  const routes = {}; const app = { get: (p, h) => { routes[p] = h; } };
+  const M = require('../oneside/optflow-mount')(app, { root: require('os').tmpdir() });
+  try {
+    let status; routes['/api/optflow/status']({}, { json: (body) => { status = body; } });
+    assert.strictEqual(status.enabled, false);
+  } finally {
+    M.stop();
+    if (old === undefined) delete process.env.OPTFLOW_RECORD; else process.env.OPTFLOW_RECORD = old;
+  }
 });
 test('optflow-mount: records one symbol per step and flags unusual OI', async () => {
   const fs = require('fs'), os = require('os'), path = require('path');
