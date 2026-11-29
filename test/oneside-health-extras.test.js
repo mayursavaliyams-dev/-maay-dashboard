@@ -20,6 +20,11 @@ test('build ages and delays', () => {
   assert.strictEqual(r.gitHead, 'abc');
   assert.strictEqual(r.wsSockets, null);
 });
+test('build exposes bar coverage in health extras', () => {
+  const barCoverage = { status: 'GAP', cutoff: '09:20 IST', expected: 2, withBars: 1, zeroBars: 1, missingSymbols: ['ACUTAAS'] };
+  const r = H.build({ now: 1, barCoverage });
+  assert.deepEqual(r.barCoverage, barCoverage);
+});
 test('build with nothing -> nulls, falls back to alerts delayMs', () => {
   const r = H.build({ now: 1, alerts: [{ delayMs: 7 }] });
   assert.strictEqual(r.lastTickAgeSec, null);

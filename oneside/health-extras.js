@@ -7,7 +7,7 @@ function pct(arr, q) {
   if (!a.length) return null;
   return a[Math.min(a.length - 1, Math.max(0, Math.ceil(q * a.length) - 1))];
 }
-function build({ now, lastTickIso, lastWriteMs, delays, alerts, gitHead, sockets } = {}) {
+function build({ now, lastTickIso, lastWriteMs, delays, alerts, gitHead, sockets, barCoverage } = {}) {
   const t = isNum(now) ? now : Date.now();
   const lt = lastTickIso ? Date.parse(lastTickIso) : NaN;
   const lastTickAgeSec = isNum(lt) ? Math.max(0, Math.round((t - lt) / 1000)) : null;
@@ -15,7 +15,7 @@ function build({ now, lastTickIso, lastWriteMs, delays, alerts, gitHead, sockets
   const d = (delays && delays.length) ? delays : (alerts || []).map((a) => a && a.delayMs);
   return { ok: true, infoOnly: true, asOf: new Date(t).toISOString(), lastTickAgeSec, barLagSec,
     alertDelayMs: { n: d.filter(isNum).length, p50: pct(d, 0.5), p90: pct(d, 0.9) },
-    gitHead: gitHead || null, wsSockets: isNum(sockets) ? sockets : null };
+    gitHead: gitHead || null, wsSockets: isNum(sockets) ? sockets : null, barCoverage: barCoverage || null };
 }
 function readGitHead(root) {
   try {

@@ -23,6 +23,7 @@ const path = require('path');
 const K = require('../vendor/oneside-kit');
 const { Store, istDay, istMinute } = require('./store');
 const SC = require('./scanner');
+const BarHealth = require('./bar-health');
 
 const MIN = 60e3;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -43,6 +44,11 @@ module.exports = function mountOneSide(app, deps = {}) {
   const S0 = () => ({ day: null, ctxBy: null, scanner: null, bars: new Map(), syms: [], lastWrite: 0, lastNews: 0, newsSeen: new Set(),
     sent: new Set(), capSummary: new Set(), eventKeys: new Set(), alerts: [], report: null, reportTries: 0, lastReportTry: 0, error: null, lastTick: null, delays: [] });
   let S = S0();
+  const barCoverage = (t = now()) => BarHealth.build({
+    minute: istMinute(t),
+    symbols: S.day === istDay(t) && S.syms.length ? [...S.syms, 'NIFTY'] : [],
+    bars: S.bars,
+  });
   /* 26-11: read-only in-process view for alerts-engine (stock track next to a 2940 alert) — no HTTP, copies only */
   module.exports.peek = () => ({ day: S.day, row: (sym) => (S.scanner ? S.scanner.row(String(sym).toUpperCase()) : null),
     bars: (sym) => { const b = S.bars.get(String(sym).toUpperCase()); return b ? b.slice() : null; } });
@@ -368,10 +374,10 @@ module.exports = function mountOneSide(app, deps = {}) {
     });
     app.get('/api/continuous/status', (_req, res) => res.json({ ok: true, infoOnly: true, kitVersion: K.VERSION, day: S.day, lastTick: S.lastTick,
       ctx: S.ctxBy ? { stocks: S.syms.length, dataGap: S.syms.filter((s) => S.ctxBy[s].atr == null || S.ctxBy[s].sigma == null).length } : null,
-      recording: { symbols: [...S.bars.values()].filter((b) => b.length).length, lastWrite: S.lastWrite ? new Date(S.lastWrite).toISOString() : null },
+      recording: { symbols: [...S.bars.values()].filter((b) => b.length).length, lastWrite: S.lastWrite ? new Date(S.lastWrite).toISOString() : null, barCoverage: barCoverage() },
       alerts: { total: S.alerts.length, sent: S.alerts.filter((a) => a.sent).length, capped: S.alerts.filter((a) => a.capped).length, phoneCap: PHONE_CAP, withNews: S.alerts.filter((a) => a.sent && a.news !== 'NO NEWS').length, delayMs: p(S.delays) },
       report: S.report, error: S.error }));
-    app.get('/api/health/extras', (_req, res) => { const HX = require('./health-extras'); res.json(HX.build({ lastTickIso: S.lastTick, lastWriteMs: S.lastWrite, delays: S.delays, alerts: S.alerts, gitHead: HX.readGitHead(path.join(__dirname, '..')) })); });
+    app.get('/api/health/extras', (_req, res) => { const HX = require('./health-extras'); res.json(HX.build({ lastTickIso: S.lastTick, lastWriteMs: S.lastWrite, delays: S.delays, alerts: S.alerts, barCoverage: barCoverage(), gitHead: HX.readGitHead(path.join(__dirname, '..')) })); });
     app.get('/api/continuous/alerts', (req, res) => {
       const d = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : S.day;
       res.json({ day: d, rows: d === S.day ? S.alerts : readJsonl(alFile(d)).filter((a) => a.type === 'alert') });

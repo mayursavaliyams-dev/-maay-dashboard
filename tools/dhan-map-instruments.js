@@ -55,7 +55,7 @@ function cells(line) {
   console.log(`master: ${(fs.statSync(CSV).size / 1e6).toFixed(1)} MB, ${age.toFixed(1)} h old${age > 24 ? '  ← older than a day; pass --refresh' : ''}`);
 
   /* ── our side ─────────────────────────────────────────────────────────── */
-  const uni = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'stock-universe.json'), 'utf8')).stocks.filter((r) => r && r.f === 1);
+  const { rows: uni, snapshotDay } = require('./dhan-map-universe').loadUniverse(ROOT);
   const master = JSON.parse(fs.readFileSync(path.join(ROOT, 'market-data', 'india_stock_master.json'), 'utf8'));
   const isinBySym = new Map();
   for (const r of master) if (r && r.nse_symbol && r.isin) isinBySym.set(String(r.nse_symbol).toUpperCase(), String(r.isin).trim());
