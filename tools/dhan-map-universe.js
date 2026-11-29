@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJsonSync } = require('../safe-write');
 
 function mergeUniverse(staticRows, snapshot) {
   const rows = new Map();
@@ -38,7 +39,9 @@ function loadUniverse(root) {
     if (e.code !== 'ENOENT') throw e;
   }
   const latest = files.length ? files[files.length - 1] : null;
-  const snapshot = latest ? JSON.parse(fs.readFileSync(path.join(dir, latest), 'utf8')) : null;
+  // readJsonSync: missing/corrupt still throws (no fallback) - same fail-closed rule, validated read (perf-budget).
+  const snapshot = latest ? readJsonSync(path.join(dir, latest)) : null;
+  if (latest && (!snapshot || typeof snapshot !== 'object')) throw new Error('F&O snapshot has an invalid shape');
   if (latest && snapshot.day !== latest.slice(0, 10)) throw new Error('F&O snapshot date does not match its filename');
   return mergeUniverse(stockDoc.stocks, snapshot);
 }

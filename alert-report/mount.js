@@ -13,6 +13,9 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { writeFileAtomicSync, readJsonSync } = require('../safe-write');
+// Last job-file I/O failure (close / FAILED-status write); kept instead of a silent catch (perf-budget), read by GET /jobs.
+let lastIoError = null;
 const { spawn } = require('child_process');
 
 module.exports = function mountAlertReport(app, deps = {}) {
@@ -21,7 +24,8 @@ module.exports = function mountAlertReport(app, deps = {}) {
   const node = process.execPath;
   let running = null, rangeMemo = null;
   const RULES = ['ema3', 'ema5', 'ema15', 'st-ema'];
-  const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return null; } };
+  // missing -> null (fallback); corrupt (no .bak) -> null, same as before (job file not readable yet).
+  const readJson = (f) => { try { return readJsonSync(f, { fallback: null }); } catch (_) { return null; } };
 
   function range() {
     if (rangeMemo && Date.now() - rangeMemo.at < 10 * 60e3) return rangeMemo.v;
@@ -37,21 +41,21 @@ module.exports = function mountAlertReport(app, deps = {}) {
     fs.mkdirSync(BT, { recursive: true });
     const id = 'bt' + Date.now().toString(36);
     const out = path.join(BT, id + '.json'), prog = path.join(BT, id + '.progress.json');
-    fs.writeFileSync(prog, JSON.stringify({ status: 'QUEUED', rule, from, to, symbols: syms, at: new Date().toISOString() }));
+    writeFileAtomicSync(prog, JSON.stringify({ status: 'QUEUED', rule, from, to, symbols: syms, at: new Date().toISOString() }));
     const args = [path.join(ROOT, 'tools', 'alert-backtest.js'), '--rule', rule, '--from', from, '--to', to, '--out', out, '--progress', prog];
     if (syms.length) args.push('--symbols', syms.join(','));
     const log = fs.openSync(path.join(BT, id + '.log'), 'w');   // the child's stderr / stdout, so a failure has a reason
     const ch = spawn(node, args, { cwd: ROOT, windowsHide: true, stdio: ['ignore', log, log] });
     running = { id, kind: 'backtest', ch };
     ch.on('exit', (code, sig) => {
-      running = null; try { fs.closeSync(log); } catch (_) { /* closed */ }
+      running = null; try { fs.closeSync(log); } catch (e) { lastIoError = 'close log: ' + e.message; }
       if (!fs.existsSync(out)) {   // ended without a result: say so instead of leaving RUNNING forever
         let tail = ''; try { tail = fs.readFileSync(path.join(BT, id + '.log'), 'utf8').slice(-300); } catch (_) { tail = ''; }
         const p0 = readJson(prog) || {};
-        if (p0.status !== 'FAILED') try { fs.writeFileSync(prog, JSON.stringify(Object.assign(p0, { status: 'FAILED', error: 'stopped (code ' + code + (sig ? ', ' + sig : '') + ') ' + tail.trim() }))); } catch (_) { /* best effort */ }
+        if (p0.status !== 'FAILED') try { writeFileAtomicSync(prog, JSON.stringify(Object.assign(p0, { status: 'FAILED', error: 'stopped (code ' + code + (sig ? ', ' + sig : '') + ') ' + tail.trim() }))); } catch (e) { lastIoError = 'write FAILED status: ' + e.message; }
       }
     });
-    ch.on('error', (e) => { running = null; try { fs.writeFileSync(prog, JSON.stringify({ status: 'FAILED', error: e.message })); } catch (_) { /* */ } });
+    ch.on('error', (e) => { running = null; try { writeFileAtomicSync(prog, JSON.stringify({ status: 'FAILED', error: e.message })); } catch (e2) { lastIoError = 'write FAILED status: ' + e2.message; } });
     return { code: 200, body: { ok: true, id } };
   }
   const memo = new Map();   // id → parsed result (last 3)
@@ -112,7 +116,7 @@ module.exports = function mountAlertReport(app, deps = {}) {
     app.post('/api/alert-report/backtest', (req, res) => { const r = start(req.body); res.status(r.code).json(r.body); });
     app.get('/api/alert-report/backtest/:id', (req, res) => { const s = status(req.params.id); if (!s) return res.status(404).json({ ok: false, error: 'no job' }); res.json(Object.assign({ ok: true }, s)); });
     app.get('/api/alert-report/backtest/:id/trades', (req, res) => { const t = trades(req.params.id, req.query || {}); if (!t) return res.status(404).json({ ok: false, error: 'no result' }); res.json(t); });
-    app.get('/api/alert-report/jobs', (_req, res) => res.json({ ok: true, running: running ? { id: running.id, kind: running.kind } : null, jobs: jobs() }));
+    app.get('/api/alert-report/jobs', (_req, res) => res.json({ ok: true, running: running ? { id: running.id, kind: running.kind } : null, lastIoError, jobs: jobs() }));
     app.get('/api/alert-report/live', (req, res) => { const r = live(req.query || {}); res.status(r.code).json(r.body); });
     app.get('/api/alert-report/live-days', (_req, res) => res.json({ ok: true, days: days() }));
     app.get('/api/alert-report/improve', (_req, res) => res.json(Object.assign({ ok: true }, readJson(path.join(DIR, 'improve.json')) || { tasks: [], builtAt: null, note: 'research not run yet' })));
