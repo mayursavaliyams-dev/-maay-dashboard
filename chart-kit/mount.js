@@ -424,7 +424,7 @@ function mount(app, opts = {}) {
   app.get('/api/chart-kit/status', (_req, res) => {
     const S = _store;
     res.json({ ok: true, tfs: TFS, store: S ? { ...S.stats, memDays: S.mem.size, todayKeys: S.today.size } : null,
-      prewarm: { days: PREWARM_DAYS, window: '08:40-09:00 IST, trading days', lastDay: _prewarm.lastDay, running: _prewarm.running, startedAt: _prewarm.startedAt, doneAt: _prewarm.doneAt, symbols: _prewarm.symbols, done: _prewarm.done, failed: _prewarm.failed, lastError: _prewarm.lastError },
+      prewarm: { days: PREWARM_DAYS, window: '08:40 IST (catch-up until 15:30 when started late), trading days', lastDay: _prewarm.lastDay, running: _prewarm.running, startedAt: _prewarm.startedAt, doneAt: _prewarm.doneAt, symbols: _prewarm.symbols, done: _prewarm.done, failed: _prewarm.failed, lastError: _prewarm.lastError },
       local: _local ? _local.stats : null,
       live: _live.status(), ws: _ws ? { attached: _ws.attached, path: _ws.path, reason: _ws.reason, clients: _ws.attached ? _ws.clients() : 0 } : null });
   });
@@ -447,6 +447,9 @@ async function prewarmRun(day) {
     for (const n of names) {
       const t = H.resolve(typeof n === 'string' ? n : n.symbol);
       if (!t) { _prewarm.failed++; continue; }
+      /* during market hours (a catch-up after a late start) go gently: one symbol every 1.5 s */
+      const mm = new Date(Date.now() + 5.5 * 3600e3), mins = mm.getUTCHours() * 60 + mm.getUTCMinutes();
+      if (mins >= 9 * 60 + 15 && mins <= 15 * 60 + 30) await new Promise((r) => setTimeout(r, 1500));
       try { await S.minutes(t, days); try { await DAILY.series(dailySrc(), typeof n === 'string' ? n : n.symbol); } catch (_) { _prewarm.dailyFailed = (_prewarm.dailyFailed || 0) + 1; } _prewarm.done++; }
       catch (e) { _prewarm.failed++; _prewarm.lastError = String(e && e.message || e).slice(0, 160); if (/RATE|RESTING|refus/i.test(_prewarm.lastError)) break; }
     }
@@ -458,7 +461,8 @@ function startPrewarm() {
   if (_prewarm.timer) return;
   _prewarm.timer = setInterval(() => {
     const now = Date.now(), d = new Date(now + 5.5 * 3600e3), day = d.toISOString().slice(0, 10), m = d.getUTCHours() * 60 + d.getUTCMinutes();
-    if (m < 8 * 60 + 40 || m > 9 * 60 || _prewarm.lastDay === day || _prewarm.running) return;
+    /* 08:40 normally; when the bot (or the PC) starts later — measured 30-11: the PC booted 09:15 — catch up until 15:30 */
+    if (m < 8 * 60 + 40 || m > 15 * 60 + 30 || _prewarm.lastDay === day || _prewarm.running) return;
     let trading = true; try { trading = require('../market-calendar').isExchangeTradingDay(day, 'NSE_FNO') === true; } catch (_) { trading = true; }
     if (!trading) { _prewarm.lastDay = day; return; }
     prewarmRun(day).catch(() => { /* recorded in _prewarm.lastError */ });
