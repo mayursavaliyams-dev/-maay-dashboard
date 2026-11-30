@@ -174,7 +174,10 @@
       return chart.addSeries(LC.CandlestickSeries, { upColor: up, downColor: dn, borderVisible: false, wickUpColor: up, wickDownColor: dn });
     }
     var isOhlc = function (t) { return t === 'candles' || t === 'hollow' || t === 'bars' || t === 'heikin'; };
+    /* phase 13: Pine barcolor() — a colour per bar time on candle / bar types */
+    function tint(b) { var c = st.barColors && st.barColors[b.time]; return c ? Object.assign({}, b, { color: c, wickColor: c, borderColor: c }) : b; }
     function shape(bars) {
+      if (st.barColors && isOhlc(st.type) && st.type !== 'heikin') return bars.map(tint);
       if (st.type === 'heikin') { st.ha = []; var prev = null; for (var i = 0; i < bars.length; i++) { prev = haBar(bars[i], prev); st.ha.push(prev); } return st.ha; }
       if (isOhlc(st.type)) return bars;
       return bars.map(function (b) { return { time: b.time, value: b.close }; });
@@ -182,7 +185,7 @@
     function shapeOne(bar) {
       if (st.type === 'heikin') { var n = st.ha.length, prev = n && st.ha[n - 1].time < bar.time ? st.ha[n - 1] : (n > 1 ? st.ha[n - 2] : null); var h = haBar(bar, prev);
         if (n && st.ha[n - 1].time === bar.time) st.ha[n - 1] = h; else st.ha.push(h); return h; }
-      if (isOhlc(st.type)) return bar;
+      if (isOhlc(st.type)) return st.barColors ? tint(bar) : bar;
       return { time: bar.time, value: bar.close };
     }
     function setMain(type) {
@@ -241,9 +244,29 @@
       makeSeries(ind, def); st.inds.push(ind); scheduleInds(0);
       return ind.key;
     }
+    /* a custom layer: { name, overlay, run(data, api), dispose() } — api.series(key, kind, options) gives a series in the
+       layer's own pane (created once), api.pane, api.chart, api.kit */
+    function customApi(ind) {
+      return { pane: ind.pane, overlay: ind.overlay, chart: chart, kit: api, main: function () { return main; },
+        series: function (key, kind, o) {
+          if (ind.series[key]) { try { ind.series[key].applyOptions(o || {}); } catch (e) { skipped('series options'); } return ind.series[key]; }
+          var C = { line: LC.LineSeries, histogram: LC.HistogramSeries, area: LC.AreaSeries, candle: LC.CandlestickSeries, bar: LC.BarSeries, baseline: LC.BaselineSeries }[kind] || LC.LineSeries;
+          ind.series[key] = chart.addSeries(C, Object.assign({ priceLineVisible: false, lastValueVisible: false }, o || {}), ind.pane);
+          return ind.series[key];
+        },
+        dropSeries: function (key) { if (ind.series[key]) { chart.removeSeries(ind.series[key]); delete ind.series[key]; } },
+        keys: function () { return Object.keys(ind.series); } };
+    }
+    function addCustom(spec) {
+      var ind = { key: 'i' + (++st.indSeq), id: 'custom', name: spec.name || 'custom', params: {}, srcKey: null, overlay: !!spec.overlay, pane: spec.overlay ? 0 : nextPane(), def: { outputs: [] }, series: {}, custom: spec };
+      st.inds.push(ind); scheduleInds(0);
+      return ind.key;
+    }
+    function rerunCustom(key) { scheduleInds(0); void key; }
     function removeIndicator(key) {
       var i = -1; st.inds.forEach(function (x, k) { if (x.key === key) i = k; }); if (i < 0) return;
       var ind = st.inds[i]; st.inds.splice(i, 1);
+      if (ind.custom && ind.custom.dispose) { try { ind.custom.dispose(customApi(ind)); } catch (e) { skipped('custom dispose'); } }
       st.inds.forEach(function (x) { if (x.srcKey && x.srcKey.split('.')[0] === key) x.srcKey = null; });   // a child of a removed indicator falls back to the price
       Object.keys(ind.series).forEach(function (k) { chart.removeSeries(ind.series[k]); });
       if (!ind.overlay) {
@@ -262,10 +285,14 @@
       var n = st.data.length, data = { t: new Array(n), o: new Array(n), h: new Array(n), l: new Array(n), c: new Array(n), v: new Array(n), oi: st.oi };
       var vByT = {}; st.vol.forEach(function (x) { vByT[x.time] = x.value; });
       for (var i = 0; i < n; i++) { var b = st.data[i]; data.t[i] = b.time; data.o[i] = b.open; data.h[i] = b.high; data.l[i] = b.low; data.c[i] = b.close; data.v[i] = vByT[b.time] != null ? vByT[b.time] : null; }
-      var reqs = st.inds.map(function (x) { return { key: x.key, id: x.id, params: x.params, srcKey: x.srcKey }; }), g = st.gen, t0 = performance.now();
+      /* phase 13: custom layers (Pine scripts) run here on the main thread; they draw their own series */
+      st.inds.forEach(function (x) { if (!x.custom) return; try { x.error = null; x.custom.run(data, customApi(x)); } catch (e) { x.error = String(e && e.message || e); } });
+      var builtin = st.inds.filter(function (x) { return !x.custom; });
+      if (!builtin.length) { if (opts.onInds) try { opts.onInds(st.inds, 0); } catch (_) { skipped("caller's onInds hook"); } return; }
+      var reqs = builtin.map(function (x) { return { key: x.key, id: x.id, params: x.params, srcKey: x.srcKey }; }), g = st.gen, t0 = performance.now();
       computeInds(reqs, data).then(function (res) {
         if (g !== st.gen) return;
-        st.inds.forEach(function (x) {
+        builtin.forEach(function (x) {
           var r = res.out[x.key]; x.error = res.errs[x.key] || (r && r._note) || null;
           Object.keys(x.series).forEach(function (k) {
             var vals = r && r[k], pts = [];
@@ -442,7 +469,7 @@
     }
     st.poll = setInterval(function () { if (st.key) refreshTail(); }, 15e3);
     if (opts.symbol) load(opts.symbol, opts.tf);
-    return { load: load, chart: chart, volume: volume, state: st, main: function () { return main; },
+    var api = { load: load, chart: chart, volume: volume, state: st, main: function () { return main; },
       setType: function (t) { setMain(t); paintLegend(null); },
       setScale: function (m) { st.scale = m; applyScale(); },
       addCompare: addCompare, clearCompare: clearCompare,
@@ -454,9 +481,13 @@
       fetchRaw: function (extra) { return fetchBars(extra); },
       optsOf: function () { return opts; },   // same instrument, other params (e.g. tf=1 minutes for replay)
       attachPrimitive: function (pr) { st.prims.push(pr); main.attachPrimitive(pr); },
+      detachPrimitive: function (pr) { st.prims = st.prims.filter(function (x) { return x !== pr; }); try { main.detachPrimitive(pr); } catch (e) { skipped('primitive not attached'); } },
       el: el,
+      addCustom: addCustom, rerunCustom: rerunCustom,
+      setBarColors: function (m) { st.barColors = m && Object.keys(m).length ? m : null; main.setData(shape(st.data)); },
       addIndicator: addIndicator, removeIndicator: removeIndicator, updateIndicator: updateIndicator, indicators: function () { return st.inds; },
-      destroy: function () { st.gen++; st.dead = true; clearInterval(st.poll); if (st.unsub) st.unsub(); clearTimeout(st.indTimer); chart.remove(); } };   /* gen++: a fetch still in flight for this chart is ignored */
+      destroy: function () { st.gen++; st.dead = true; clearInterval(st.poll); if (st.unsub) st.unsub(); clearTimeout(st.indTimer); chart.remove(); } };
+    return api;   /* gen++: a fetch still in flight for this chart is ignored */
   }
   root.ChartKit = { create: create, bucketOf: bucketOf, haBar: haBar, TYPES: TYPES,
     TFS: [1, 2, 3, 5, 10, 15, 25, 30, 45, 60, 75, 125, 'D', 'W', 'M'] };

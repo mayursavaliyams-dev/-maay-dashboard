@@ -293,3 +293,15 @@ Size: S ≈ 1 session, M ≈ 2–3 sessions, L ≈ 4–6 sessions (sessions of f
 ### Tick retention — owner 30-11: "એક્સપાયરી ટુ એક્સપાયરી ડેટા ડિલીટ કરવાનો રાખો, અત્યારે ડિલીટ ના કરો"
 - Rule is now **expiry to expiry** (replaces "30 days"): `tools/expiry-cycle.js` finds the NSE monthly expiry (last Tuesday, earlier trading day on a holiday: Nov 2026 → 23-11). C: keeps every day after the expiry before the last one (last full cycle + running cycle); older day-folders move to E:.
 - Deleting E: copies of expired cycles needs `tools/data-retention.ps1 -Apply -DeleteExpiredTicks` — **OFF**; nothing was deleted. Dry run 30-11: cutoff 27-10 → E: 26-10 and 27-10 (0.52 GB) would be the first to go when the owner switches it on. No scheduled task runs the retention script on this PC.
+
+
+## Phase 13 — 30-11: TradingView Pine Script on Pro Chart (owner: "પાઇન સ્ક્રિપ્ટ પેસ્ટ કરી શકવા જોઈએ")
+- **📜 Pine** button: paste a v5 / v6 script → "▶ chart પર ઉમેરો". Our own engine (no TradingView or AGPL code): `pine-parse.js` (Pine layout rules), `pine-run.js` (bar-by-bar runtime), `pine-view.js` (drawing). Static files: no server change, no restart.
+- **Language:** indicator / strategy, var / varip, typed declarations, `:=` / `+=` …, x[n] history, if / switch / for / for-in / while (also as values), user functions (each call site keeps its own history), tuples, ternary, na / nz / fixnan, strings, colours, arrays.
+- **Library:** input.* (auto settings form), ta.* (sma ema rma wma vwma hma alma swma rsi atr tr stdev variance dev highest lowest highestbars lowestbars crossover crossunder cross change mom roc barssince valuewhen cum supertrend dmi macd bb bbw kc vwap obv pivothigh pivotlow linreg cci mfi stoch wpr percentrank median rising falling correlation cmo tsi sar), math.*, str.*, color.*, time / timestamp / session filters, syminfo / timeframe / barstate.
+- **request.security:** higher time frame of the same symbol (script re-runs on the bigger bars; value appears only when that bar is complete = no repaint; lookahead_on supported) and other symbols (fetched once). Lower time frames refused with a message.
+- **Output:** plot (all styles, per-bar colours, offset), plotshape / plotchar / plotarrow, hline, fill, bgcolor, barcolor, label / line / box, table, alertcondition / alert (recorded).
+- **Strategy tester:** entry / order / exit (stop, limit, profit, loss) / close / close_all / cancel, pyramiding, fixed / cash / % equity, commission; market orders at next open, stops / limits on TradingView's intrabar path. Report + trade markers. Paper only.
+- **Not yet:** library import, user-defined types / methods / enums, lower-TF security, request.financial, bar magnifier, Pine alerts to the bot inbox — each refused with its line number.
+- **Owner's 6 .pine files:** all parse and run. Notes: `liquidity-sweep-reversal-pro-max.pine` uses `dayofyear()` and `ema_9_21_trade_hunter.pine` has a `/* … */` block — TradingView itself rejects both; the bot runs them and says so.
+- Tests: `test/chart-kit-pine.test.js` 50 checks incl. parity of ta.ema / sma / rsi / atr / macd / bb / wma / hma / cci / supertrend with the chart engine.

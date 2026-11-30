@@ -77,6 +77,17 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-u
 .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:3px}
 .heat div{padding:5px 4px;border-radius:4px;font-size:11px;text-align:center;cursor:pointer;color:#fff;line-height:1.25}
 .heat div.hit{outline:2px solid #f6c343}
+.pnp{width:min(780px,calc(100vw - 28px))}
+.pnp textarea{width:100%;min-height:220px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:12px/1.45 ui-monospace,Consolas,monospace;tab-size:4;white-space:pre}
+.pnp .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}
+.pnp select,.pnp input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:inherit}
+.pnp .err{color:var(--down,#ef5350);font-size:12.5px;white-space:pre-wrap}.pnp .ok{color:var(--up,#26a69a);font-size:12.5px}
+.pnp .scr{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:6px 0}
+.pnp .scr .hd2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pnp .scr .hd2 b{flex:1;min-width:0}
+.pnp .inp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 10px;margin-top:6px}
+.pnp .inp label{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px}
+.pnp .inp input[type=number],.pnp .inp input[type=text]{width:90px}
+.pnp table{width:100%;border-collapse:collapse;font-size:12px}.pnp td,.pnp th{padding:2px 6px;border-bottom:1px solid var(--line);text-align:right}.pnp td:first-child,.pnp th:first-child{text-align:left}
 .aip{width:min(720px,calc(100vw - 28px))}
 .aip textarea{width:100%;min-height:48px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
 .aip pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12.5px/1.5 inherit}
@@ -152,6 +163,7 @@ body.embed .bar2,body.embed .bar3,body.embed #finfo,body.embed #oinfo,body.embed
   <label title="Option chart પર model IV (Black-Scholes) ડાબી axis"><input type="checkbox" id="ivOn"> IV</label>
   <button class="go" id="stBtn" type="button" title="Option strategy: legs, payoff, સેવ">📐 Strategy</button></span>
   <span class="sep"></span>
+  <button class="go" id="pnBtn" type="button" title="TradingView Pine Script (v5 / v6) paste કરો — chart પર ચાલે">📜 Pine</button>
   <button class="go" id="aiBtn" type="button" title="AI: શબ્દોમાંથી screener / alert, chart સમજાવો, API table">🤖 AI</button>
   <button class="go" id="scBtn" type="button" title="Formula screener: F&O stocks, D / W">🔎 Screener</button>
   <label title="Candle patterns (bar પર નિશાન)"><input type="checkbox" id="cpOn"> Candles</label>
@@ -214,6 +226,17 @@ body.embed .bar2,body.embed .bar3,body.embed #finfo,body.embed #oinfo,body.embed
   </div>
 </div>
 <div class="altoast" id="altoast" hidden></div>
+<div class="indp pnp" id="pnp" hidden>
+  <div class="ih"><b style="flex:1">📜 Pine Script <span class="m" style="color:var(--muted);font-weight:400">TradingView v5 / v6</span></b><select id="pnLib" aria-label="સેવ કરેલી scripts"><option value="">સેવ કરેલી…</option></select><button class="go" id="pnX" type="button" aria-label="બંધ">✕</button></div>
+  <div class="ib">
+    <textarea id="pnSrc" spellcheck="false" placeholder="//@version=5&#10;indicator(&quot;My script&quot;, overlay=true)&#10;plot(ta.ema(close, 20))"></textarea>
+    <div class="row"><button class="go" id="pnAdd" type="button" style="background:var(--accent,#2962ff);color:#fff">▶ chart પર ઉમેરો</button><button class="go" id="pnCheck" type="button">✓ ફક્ત ચકાસો</button><button class="go" id="pnEx" type="button" title="ઉદાહરણ: EMA 9/21 + SuperTrend MTF">ઉદાહરણ</button><input id="pnName" placeholder="નામ (સેવ માટે)" style="width:150px"><button class="go" id="pnSave" type="button">💾 સેવ</button><button class="go" id="pnDel" type="button" title="પસંદ કરેલી સેવ કરેલી script કાઢો">🗑</button></div>
+    <div id="pnMsg"></div>
+    <h4 style="margin:8px 0 4px">ચાર્ટ પરની scripts</h4>
+    <div id="pnList"></div>
+    <div class="m" style="color:var(--muted);font-size:11.5px;margin-top:6px">Pine અહીં બોટનું પોતાનું engine ચલાવે છે (TradingView નો code નહીં): indicator / strategy, input.*, ta.* (sma ema rma wma vwma hma rsi atr supertrend dmi macd bb kc vwap stdev highest lowest pivot … ), request.security (મોટો timeframe, બીજો symbol), plot / plotshape / plotchar / hline / fill / bgcolor / barcolor, label / line / box / table, alertcondition, strategy.entry / exit / close (report સાથે). Library import, user-defined type / method હજુ નથી — ભૂલ line સાથે દેખાશે. Strategy = paper backtest જ, કોઈ order નહીં.</div>
+  </div>
+</div>
 <div class="indp aip" id="aip" hidden>
   <div class="ih"><b style="flex:1">🤖 Chart AI <span class="m" id="aiCap" style="color:var(--muted);font-weight:400"></span></b>
     <div class="grp" id="aiTabs"><button type="button" data-t="rule" class="on">શબ્દો → rule</button><button type="button" data-t="explain">Chart સમજાવો</button><button type="button" data-t="map">API table</button></div>
@@ -272,12 +295,15 @@ body.embed .bar2,body.embed .bar3,body.embed #finfo,body.embed #oinfo,body.embed
 
 <script src="/vendor/lightweight-charts-5.3.0.js"></script>
 <script src="/js/chart-kit/indicators.js?v=20261130a"></script>
-<script src="/js/chart-kit/core.js?v=20261130h"></script>
+<script src="/js/chart-kit/core.js?v=20261130i"></script>
 <script src="/js/chart-kit/drawings.js?v=20261130c"></script>
 <script src="/js/chart-kit/replay.js?v=20261130b"></script>
 <script src="/js/chart-kit/orderflow.js?v=20261130b"></script>
 <script src="/js/chart-kit/options.js?v=20261130b"></script>
 <script src="/js/chart-kit/patterns.js?v=20261130a"></script>
+<script src="/js/chart-kit/pine-parse.js?v=20261130a"></script>
+<script src="/js/chart-kit/pine-run.js?v=20261130a"></script>
+<script src="/js/chart-kit/pine-view.js?v=20261130a"></script>
 <script src="/js/contract-name.js?v=20261013f"></script>
 <script>
 (function () {
@@ -517,7 +543,26 @@ body.embed .bar2,body.embed .bar3,body.embed #finfo,body.embed #oinfo,body.embed
       return { redraw: function () { cache.n = -1; if (req) req(); }, list: function () { compute(); return cache; } };
     });
   }
+  /* ── phase 13: Pine scripts on the charts ── */
+  var PN = { active: (function () { try { var x = JSON.parse(lsGet('pc.pine.active') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } })(), layers: [], results: {} };
+  function pnPersist() { lsSet('pc.pine.active', JSON.stringify(PN.active)); }
+  function pnFetchBars(sym, tf) {
+    return fetch('/api/bars?symbol=' + encodeURIComponent(sym) + '&tf=' + encodeURIComponent(tf) + '&limit=3000', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (j) { return j && j.ok ? { t: j.t, o: j.o, h: j.h, l: j.l, c: j.c, v: j.v } : null; });
+  }
+  function attachPine() {
+    PN.layers = [];
+    if (!window.ChartKitPine || !window.ChartKitPine.attach) return;
+    var targets = panes.length <= 4 ? panes : panes.slice(0, 1);
+    targets.forEach(function (k, pi) {
+      PN.active.forEach(function (sc) {
+        var L = ChartKitPine.attach(k, { source: sc.src, name: sc.name, inputs: sc.inputs || {}, fetchBars: pnFetchBars, onResult: function (r) { if (pi === 0) { PN.results[sc.id] = r; pnPaintList(); } } });
+        PN.layers.push({ id: sc.id, pane: pi, L: L });
+      });
+    });
+  }
   function attachFlows() {
+    attachPine();
     attachPats();
     attachOpts();
     flows = panes.map(function (k, i) {
@@ -1072,6 +1117,79 @@ body.embed .bar2,body.embed .bar3,body.embed #finfo,body.embed #oinfo,body.embed
   $('aiScreen').addEventListener('click', function () { aiRule('screen'); });
   $('aiAlert').addEventListener('click', function () { aiRule('alert'); });
   $('aiExplain').addEventListener('click', aiExplain);
+
+  /* ── phase 13: Pine panel ── */
+  function pnLib() { try { var x = JSON.parse(lsGet('pc.pine.lib') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { agWarn('pine library parse', e); return []; } }
+  function pnLibPaint() { $('pnLib').innerHTML = '<option value="">સેવ કરેલી…</option>' + pnLib().map(function (x, i) { return '<option value="' + i + '">' + esc(x.name) + '</option>'; }).join(''); }
+  function pnShowErrors(errs) {
+    $('pnMsg').innerHTML = '<div class="err">' + errs.slice(0, 5).map(function (e) { return (e.line ? 'Line ' + e.line + ': ' : '') + esc(e.msg); }).join('\n') + '</div>';
+    var e0 = errs[0]; if (e0 && e0.line) { var ta = $('pnSrc'), lines = ta.value.split('\n'), st0 = 0; for (var i = 0; i < e0.line - 1 && i < lines.length; i++) st0 += lines[i].length + 1; try { ta.focus(); ta.setSelectionRange(st0, st0 + (lines[e0.line - 1] || '').length); } catch (e) { agWarn('select error line', e); } }
+  }
+  function pnCheck() {
+    var src = $('pnSrc').value; if (!src.trim()) return null;
+    var p = ChartKitPine.parse(src); if (!p.ok) { pnShowErrors(p.errors); return null; }
+    var k = panes[0]; if (!k || !k.state.data.length) { $('pnMsg').innerHTML = '<div class="ok">Syntax બરાબર (chart નો data હજુ નથી)</div>'; return p; }
+    var d = k.state.data, vb = {}; k.state.vol.forEach(function (x) { vb[x.time] = x.value; });
+    var r = ChartKitPine.run(p, { t: d.map(function (b) { return b.time; }), o: d.map(function (b) { return b.open; }), h: d.map(function (b) { return b.high; }), l: d.map(function (b) { return b.low; }), c: d.map(function (b) { return b.close; }), v: d.map(function (b) { return vb[b.time] == null ? null : vb[b.time]; }) }, { symbol: k.state.sym, tf: String(k.state.tf) });
+    if (!r.ok && !r.errors.some(function (e) { return /નો data પહેલાં લાવવો/.test(e.msg); })) { pnShowErrors(r.errors); return null; }
+    $('pnMsg').innerHTML = '<div class="ok">✓ ' + esc(r.decl.kind) + ' "' + esc(r.decl.title) + '" · ' + d.length + ' bars પર ' + r.ms + ' ms · ' + r.plots.length + ' plot, ' + r.shapes.length + ' shape, ' + r.inputs.length + ' input' + (r.strategy ? ' · strategy ' + r.strategy.trades + ' trades' : '') + '</div>' + (r.warnings.length ? '<div class="err">' + r.warnings.map(function (w) { return esc(w.msg); }).join('<br>') + '</div>' : '');
+    return p;
+  }
+  function pnInputsHtml(sc, r) {
+    if (!r || !r.inputs || !r.inputs.length) return '';
+    return '<div class="inp">' + r.inputs.map(function (m) {
+      var cur = sc.inputs && sc.inputs[m.key] !== undefined ? sc.inputs[m.key] : m.defval, id = 'pi-' + sc.id + '-' + m.key, lab = '<span>' + esc(m.title) + '</span>';
+      if (m.kind === 'bool') return '<label for="' + id + '">' + lab + '<input type="checkbox" id="' + id + '" data-sc="' + sc.id + '" data-k="' + m.key + '" data-kind="bool"' + (cur === true || cur === 'true' ? ' checked' : '') + '></label>';
+      if (m.options) return '<label for="' + id + '">' + lab + '<select id="' + id + '" data-sc="' + sc.id + '" data-k="' + m.key + '" data-kind="str">' + m.options.map(function (o) { return '<option' + (String(o) === String(cur) ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>';
+      if (m.kind === 'source') return '<label for="' + id + '">' + lab + '<select id="' + id + '" data-sc="' + sc.id + '" data-k="' + m.key + '" data-kind="str">' + ['open', 'high', 'low', 'close', 'hl2', 'hlc3', 'ohlc4', 'hlcc4', 'volume'].map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>';
+      if (m.kind === 'int' || m.kind === 'float' || m.kind === 'price' || (m.kind === 'auto' && typeof m.defval === 'number')) return '<label for="' + id + '">' + lab + '<input type="number" id="' + id + '" step="' + (m.step || (m.kind === 'int' ? 1 : 'any')) + '" value="' + esc(cur) + '" data-sc="' + sc.id + '" data-k="' + m.key + '" data-kind="num"></label>';
+      if (m.kind === 'color' || m.kind === 'time') return '';
+      return '<label for="' + id + '">' + lab + '<input type="text" id="' + id + '" value="' + esc(cur) + '" data-sc="' + sc.id + '" data-k="' + m.key + '" data-kind="str"></label>';
+    }).join('') + '</div>';
+  }
+  function pnReport(r) {
+    var s = r && r.strategy; if (!s) return '';
+    var f = function (x, d) { return x == null || !isFinite(x) ? '—' : Number(x).toLocaleString('en-IN', { maximumFractionDigits: d == null ? 0 : d }); };
+    return '<details style="margin-top:6px"><summary>📊 Strategy report — ' + s.trades + ' trades · net ₹' + f(s.netProfit) + ' (' + f(s.netProfitPct, 2) + '%) · win ' + f(s.winRate, 1) + '%</summary>' +
+      '<table data-no-tools><tbody><tr><td>Net profit</td><td>₹' + f(s.netProfit) + '</td><td>Profit factor</td><td>' + f(s.profitFactor, 2) + '</td></tr><tr><td>Gross profit / loss</td><td>₹' + f(s.grossProfit) + ' / ₹' + f(s.grossLoss) + '</td><td>Max drawdown</td><td>₹' + f(s.maxDrawdown) + ' (' + f(s.maxDrawdownPct, 2) + '%)</td></tr><tr><td>Trades (જીત / હાર)</td><td>' + s.trades + ' (' + s.wins + ' / ' + s.losses + ')</td><td>Avg trade</td><td>₹' + f(s.avgTrade) + '</td></tr></tbody></table>' +
+      '<table data-no-tools style="margin-top:4px"><thead><tr><th>#</th><th>દિશા</th><th>Entry</th><th>Exit</th><th>Qty</th><th>P&amp;L</th></tr></thead><tbody>' + s.list.slice(-30).reverse().map(function (t, i) { var dt = function (ms) { return new Date(ms + 19800e3).toISOString().slice(5, 16).replace('T', ' '); }; return '<tr><td>' + esc(t.entryId) + '</td><td>' + (t.dir > 0 ? 'Long' : 'Short') + '</td><td>' + dt(t.entryTime) + ' @' + f(t.entryPrice, 2) + '</td><td>' + dt(t.exitTime) + ' @' + f(t.exitPrice, 2) + '</td><td>' + f(t.qty) + '</td><td style="color:' + (t.pnl >= 0 ? 'var(--up)' : 'var(--down)') + '">' + f(t.pnl) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<div class="m" style="color:var(--muted);font-size:11px">' + esc(s.note) + '</div></details>';
+  }
+  function pnPaintList() {
+    if ($('pnp').hidden) return;
+    $('pnList').innerHTML = PN.active.map(function (sc) {
+      var r = PN.results[sc.id], ok = r && r.ok;
+      return '<div class="scr"><div class="hd2"><b>' + esc(sc.name) + '</b><span class="' + (ok ? 'ok' : 'err') + '">' + (r ? (ok ? '✓ ' + r.ms + ' ms' : (r.errors[0].line ? 'Line ' + r.errors[0].line + ': ' : '') + esc(r.errors[0].msg)) : '…') + '</span><button class="go" type="button" data-edit="' + sc.id + '" title="code ખોલો">✎</button><button class="go" type="button" data-rm="' + sc.id + '" aria-label="ચાર્ટ પરથી કાઢો">✕</button></div>' +
+        (r && r.warnings && r.warnings.length ? '<div class="err">' + r.warnings.map(function (w) { return esc(w.msg); }).join('<br>') + '</div>' : '') + pnInputsHtml(sc, r) + pnReport(r) + '</div>';
+    }).join('') || '<div class="m" style="color:var(--muted)">હજુ કોઈ script ઉમેરી નથી.</div>';
+  }
+  function pnRebuild() { pnPersist(); build(); }
+  $('pnBtn').addEventListener('click', function () { var p = $('pnp'); p.hidden = !p.hidden; if (!p.hidden) { pnLibPaint(); pnPaintList(); } });
+  $('pnX').addEventListener('click', function () { $('pnp').hidden = true; });
+  $('pnCheck').addEventListener('click', pnCheck);
+  $('pnAdd').addEventListener('click', function () {
+    var p = pnCheck(); if (!p) return;
+    var title = ''; try { var a0 = p.decl.args[0] || p.decl.named.title; title = a0 && a0.t === 'str' ? a0.v : ''; } catch (e) { title = ''; }
+    var sc = { id: 's' + Date.now().toString(36), name: $('pnName').value.trim() || title || 'Pine script', src: $('pnSrc').value, inputs: {} };
+    PN.active.push(sc); pnRebuild();
+  });
+  $('pnEx').addEventListener('click', function () { fetch('/ema_9_21_trade_hunter.pine', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { $('pnSrc').value = t; $('pnName').value = 'EMA 9/21 Trade Hunter'; pnCheck(); }).catch(function (e) { $('pnMsg').textContent = 'ભૂલ: ' + e.message; }); });
+  $('pnSave').addEventListener('click', function () { var name = $('pnName').value.trim(); if (!name || !$('pnSrc').value.trim()) { $('pnMsg').textContent = 'નામ અને code બંને જોઈએ'; return; } var l = pnLib().filter(function (x) { return x.name !== name; }); l.push({ name: name, src: $('pnSrc').value }); lsSet('pc.pine.lib', JSON.stringify(l.slice(-60))); pnLibPaint(); $('pnMsg').innerHTML = '<div class="ok">💾 ' + esc(name) + '</div>'; });
+  $('pnLib').addEventListener('change', function () { var x = pnLib()[Number($('pnLib').value)]; if (!x) return; $('pnSrc').value = x.src; $('pnName').value = x.name; pnCheck(); });
+  $('pnDel').addEventListener('click', function () { var i = $('pnLib').value; if (i === '') return; var l = pnLib(); l.splice(Number(i), 1); lsSet('pc.pine.lib', JSON.stringify(l)); pnLibPaint(); });
+  $('pnList').addEventListener('click', function (e) {
+    var rm = e.target.closest('[data-rm]'), ed = e.target.closest('[data-edit]');
+    if (rm) { PN.active = PN.active.filter(function (x) { return x.id !== rm.dataset.rm; }); delete PN.results[rm.dataset.rm]; pnRebuild(); pnPaintList(); }
+    if (ed) { var sc = PN.active.filter(function (x) { return x.id === ed.dataset.edit; })[0]; if (sc) { $('pnSrc').value = sc.src; $('pnName').value = sc.name; } }
+  });
+  $('pnList').addEventListener('change', function (e) {
+    var el = e.target; if (!el.dataset || !el.dataset.sc) return;
+    var sc = PN.active.filter(function (x) { return x.id === el.dataset.sc; })[0]; if (!sc) return;
+    sc.inputs = sc.inputs || {};
+    sc.inputs[el.dataset.k] = el.dataset.kind === 'bool' ? el.checked : el.dataset.kind === 'num' ? Number(el.value) : el.value;
+    pnPersist();
+    PN.layers.forEach(function (x) { if (x.id === sc.id) x.L.setInputs(sc.inputs); });
+  });
 
   /* ── phase 8: chart alerts (server-evaluated; bot inbox + browser notification) ── */
   var AL = { rules: [], seen: null, lines: [], drag: null, status: null };
